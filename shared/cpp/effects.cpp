@@ -1156,9 +1156,37 @@ std::string EffectRuntime::load(const std::string& xml) {
     if (!root || root->name != "effect" || !root->attr("id")) return "shader error: bad definition " + error;
     Definition d;
     for (const auto& c : root->children) {
-        if (c->name != "param" || !c->attr("name")) continue;
-        d.defaults[c->attr("name")] = ParseAnimNode(c.get());
-        if (c->attr("value")) d.texts[c->attr("name")] = c->attr("value");
+        if (c->name == "param" && c->attr("name")) {
+            d.defaults[c->attr("name")] = ParseAnimNode(c.get());
+            if (c->attr("value")) d.texts[c->attr("name")] = c->attr("value");
+            if (const char* sh = c->attr("shader"); sh && *sh) d.paramMap[sh] = c->attr("name");
+        } else if (c->name == "stage" && c->attr("sksl")) {
+            const char* sSksl = c->attr("sksl");
+            auto result = SkRuntimeEffect::MakeForShader(SkString(sSksl));
+            if (!result.effect) {
+                const std::string text = result.errorText.c_str();
+                return "shader error: " + text.substr(0, text.find('\n')) + "\n" + text;
+            }
+            if (result.effect->findChild("backdrop") || result.effect->findChild("amzt_backdrop")) d.backdrop = true;
+            if (result.effect->findChild("below") || result.effect->findChild("amzt_below")) d.below = true;
+            if (result.effect->findUniform("time") && Mentions(sSksl, "time") > 1) d.timed = true;
+            float ds = 1.0f;
+            if (const char* rawDs = c->attr("downsample"); rawDs && *rawDs) {
+                const float parsed = std::strtof(rawDs, nullptr);
+                if (std::isfinite(parsed) && parsed > 0.0f) ds = parsed;
+            }
+            Stage st;
+            st.shader = std::move(result.effect);
+            st.target = c->attr("target") ? c->attr("target") : "";
+            st.downsample = ds;
+            d.stages.push_back(std::move(st));
+        }
+    }
+    if (const char* iter = root->attr("iterations"); iter && *iter) {
+        char* endPtr = nullptr;
+        const long parsed = std::strtol(iter, &endPtr, 10);
+        if (endPtr && *endPtr == '\0' && parsed > 0) d.iterFixed = (int)std::clamp(parsed, 1L, 16L);
+        else d.iterParam = iter;
     }
     const std::string id = root->attr("id");
     const bool added = id.compare(0, 5, "user.") == 0;
@@ -1169,7 +1197,9 @@ std::string EffectRuntime::load(const std::string& xml) {
         return "ok";
     }
     const char* sksl = root->attr("sksl");
-    if (!sksl || !*sksl) {
+    if (!d.stages.empty()) {
+        // Multi-pass stages compiled above
+    } else if (!sksl || !*sksl) {
         if (!BuiltIn(id) && !pieces3d::IsEffect(id) && !MotionEffect(id) && !RepeatEffect(id) && !TextEffect(id) && !DrawingEffect(id) && !ParticleEffect(id)) return "shader error: no shader and no built-in called " + id;
         d.backdrop = id == "absent.glow";
         if (pieces3d::IsEffect(id)) NoteOrientedEffect(id);
@@ -1189,8 +1219,8 @@ std::string EffectRuntime::load(const std::string& xml) {
         d.plainBlur = result.effect->findChild("blurred") != nullptr;
         d.wide = result.effect->findChild("wide") != nullptr && result.effect->findChild("wider") != nullptr;
         d.blurred = d.brightPass || d.plainBlur;
-        d.backdrop = result.effect->findChild("backdrop") != nullptr;
-        d.below = result.effect->findChild("below") != nullptr;
+        d.backdrop = result.effect->findChild("backdrop") != nullptr || result.effect->findChild("amzt_backdrop") != nullptr;
+        d.below = result.effect->findChild("below") != nullptr || result.effect->findChild("amzt_below") != nullptr;
         d.extent = result.effect->findChild("extent") != nullptr;
         d.pointwise = Pointwise(sksl);
         d.timed = (result.effect->findUniform("time") && Mentions(sksl, "time") > 1) || result.effect->findUniform("beat") ||
@@ -1201,6 +1231,13 @@ std::string EffectRuntime::load(const std::string& xml) {
         d.matrix = result.effect->findChild("thresholds") != nullptr;
         d.glyphs = result.effect->findChild("glyphs") != nullptr;
         d.shader = std::move(result.effect);
+        if (!d.iterParam.empty() || d.iterFixed > 1) {
+            Stage st;
+            st.shader = d.shader;
+            st.target = "";
+            st.downsample = 1.0f;
+            d.stages.push_back(std::move(st));
+        }
     }
     fDefinitions[id] = std::move(d);
     return "ok";
@@ -1265,7 +1302,7 @@ bool EffectRuntime::active(const Layer& layer) const {
     return std::any_of(layer.effects.begin(), layer.effects.end(), [&](const LayerEffect& e) {
         if (e.hidden) return false;
         const Definition* d = find(e.id);
-        return BuiltIn(e.id) || pieces3d::IsEffect(e.id) || (d && d->shader);
+        return BuiltIn(e.id) || pieces3d::IsEffect(e.id) || (d && d->hasShader());
     });
 }
 
@@ -1294,7 +1331,7 @@ bool EffectRuntime::spills(const Layer& layer, double timeMs) const {
 bool EffectRuntime::needs(const Layer& layer, bool Definition::*input) const {
     return std::any_of(layer.effects.begin(), layer.effects.end(), [&](const LayerEffect& e) {
         const Definition* d = e.hidden ? nullptr : find(e.id);
-        return d && (d->shader || BuiltIn(e.id)) && d->*input;
+        return d && (d->hasShader() || BuiltIn(e.id)) && d->*input;
     });
 }
 
@@ -1330,7 +1367,7 @@ bool EffectRuntime::reaches(const Layer& layer) const {
         if (e.hidden || e.id == kLift) return false;
         if (BuiltIn(e.id)) return true;
         const Definition* d = find(e.id);
-        return d && d->shader && (!d->pointwise || d->blurred);
+        return d && d->hasShader() && (!d->pointwise || d->blurred || !d->stages.empty());
     });
 }
 
@@ -1424,7 +1461,7 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
             if (next.hidden || next.id == kLift || (layer.video && next.id == "absent.datamosh")) continue;
             if (next.id == kPuppet || BuiltIn(next.id)) return false;
             const Definition* d = find(next.id);
-            if (d && d->shader && (!d->pointwise || d->blurred)) return false;
+            if (d && d->hasShader() && (!d->pointwise || d->blurred || !d->stages.empty())) return false;
         }
         return true;
     };
@@ -1450,6 +1487,85 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
             } else {
                 f = BuiltInFilter(e.id, value, f, SkRect::MakeXYWH(-area.left(), -area.top(), scene.width, scene.height));
             }
+        } else if (d && !d->stages.empty()) {
+            int iterCount = d->iterFixed;
+            if (!d->iterParam.empty()) {
+                iterCount = std::clamp((int)std::lround(Value(e, defaults, d->iterParam, 0, t, 1.0f)), 1, 16);
+            }
+            const float stageReach = reach + std::hypot(bounds.centerX(), bounds.centerY());
+            sk_sp<SkImageFilter> cur = f;
+            for (int iter = 0; iter < iterCount; iter++) {
+                std::map<std::string, sk_sp<SkImageFilter>> buffers;
+                sk_sp<SkImageFilter> iterIn = cur;
+                for (size_t stageIdx = 0; stageIdx < d->stages.size(); stageIdx++) {
+                    const Stage& st = d->stages[stageIdx];
+                    if (!st.shader) continue;
+                    SkRuntimeShaderBuilder b(st.shader);
+                    for (const SkRuntimeEffect::Uniform& u : st.shader->uniforms()) {
+                        const std::string name(u.name);
+                        const int n = (int)(u.sizeInBytes() / 4);
+                        std::vector<float> v(n);
+                        const bool mapped = d->paramMap.count(name) > 0;
+                        const bool isAmzp = name.compare(0, 5, "amzp_") == 0;
+                        const std::string paramName = mapped ? d->paramMap.at(name) : (isAmzp ? name.substr(5) : name);
+                        const bool automatic = !d->paramMap.empty() ? (!mapped && !isAmzp) : !(defaults && defaults->count(name));
+                        if (automatic && name == "size") v = {area.width(), area.height()};
+                        else if (automatic && name == "time") v = {e.owner ? (float)((layer.steppedMs(timeMs) - e.ownerStart) / 1000.0) : seconds};
+                        else if (automatic && name == "layer") v = {std::max(own().width(), 1.0f), std::max(own().height(), 1.0f)};
+                        else if (automatic && name == "fromLayer") v = columns(fromLayer());
+                        else if (automatic && name == "toLayer") {
+                            SkMatrix inverse;
+                            v = columns(fromLayer().invert(&inverse) ? inverse : SkMatrix::I());
+                        }
+                        else if (automatic && name == "screen") v = {-area.left(), -area.top(), (float)scene.width, (float)scene.height};
+                        else if (automatic && name == "amzIteration") v = {(float)iter};
+                        else if (automatic && name == "amzPass") v = {(float)stageIdx};
+                        else if (automatic && name == "duration") v = {(float)((layer.endTime - layer.startTime) / 1000.0)};
+                        else if (automatic && name == "visible") {
+                            const SkRect r = seen.makeOffset(-area.left(), -area.top());
+                            v = {r.left(), r.top(), r.right(), r.bottom()};
+                        }
+                        else if (automatic && name == "pixel") v = {tPixel > 0 ? tPixel : 1.0f};
+                        else if (u.isColor() && n == 4) v = {Value(e, defaults, paramName, 1, t, 0), Value(e, defaults, paramName, 2, t, 0),
+                                                             Value(e, defaults, paramName, 3, t, 0), Value(e, defaults, paramName, 0, t, 1)};
+                        else {
+                            for (int i = 0; i < n; i++) v[i] = Value(e, defaults, paramName, i, t, 0);
+                        }
+                        v.resize(n);
+                        if (u.type >= SkRuntimeEffect::Uniform::Type::kInt) {
+                            std::vector<int> ints(v.begin(), v.end());
+                            b.uniform(u.name).set(ints.data(), n);
+                        } else {
+                            b.uniform(u.name).set(v.data(), n);
+                        }
+                    }
+                    std::vector<std::string_view> names;
+                    std::vector<sk_sp<SkImageFilter>> inputs;
+                    for (const auto& child : st.shader->children()) {
+                        if (child.type != SkRuntimeEffect::ChildType::kShader) continue;
+                        names.push_back(child.name);
+                        if (child.name == "image" || child.name == "amzt_inputImg") inputs.push_back(iterIn);
+                        else if (child.name == "backdrop" || child.name == "amzt_backdrop") inputs.push_back(nullptr);
+                        else if (child.name == "below" || child.name == "amzt_below") inputs.push_back(below ? below : SkImageFilters::Empty());
+                        else if (auto found = buffers.find(std::string(child.name)); found != buffers.end()) inputs.push_back(found->second);
+                        else inputs.push_back(SkImageFilters::Empty());
+                    }
+                    if (names.empty()) continue;
+                    sk_sp<SkImageFilter> out = SkImageFilters::RuntimeShader(b, stageReach, names.data(), inputs.data(), (int)inputs.size());
+                    const float ds = st.downsample > 0.0f ? st.downsample : 1.0f;
+                    const SkRect stageCrop = ds > 1.001f
+                        ? SkRect::MakeLTRB(std::floor(bounds.left() / ds), std::floor(bounds.top() / ds),
+                                           std::ceil(bounds.right() / ds), std::ceil(bounds.bottom() / ds))
+                        : bounds;
+                    out = SkImageFilters::Crop(stageCrop, std::move(out));
+                    if (st.target.empty()) cur = std::move(out);
+                    else {
+                        buffers[st.target] = out;
+                        buffers["amzt_" + st.target] = std::move(out);
+                    }
+                }
+            }
+            f = std::move(cur);
         } else if (d && d->shader) {
             SkRuntimeShaderBuilder b(d->shader);
             const std::shared_ptr<const Palette> colors = d->palette ? this->palette(e, d, t) : nullptr;
@@ -1479,7 +1595,10 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                 const std::string name(u.name);
                 const int n = (int)(u.sizeInBytes() / 4);
                 std::vector<float> v(n);
-                const bool automatic = !(defaults && defaults->count(name));
+                const bool mapped = d->paramMap.count(name) > 0;
+                const bool isAmzp = name.compare(0, 5, "amzp_") == 0;
+                const std::string paramName = mapped ? d->paramMap.at(name) : (isAmzp ? name.substr(5) : name);
+                const bool automatic = !d->paramMap.empty() ? (!mapped && !isAmzp) : !(defaults && defaults->count(name));
                 if (automatic && name == "size") v = {area.width(), area.height()};
                 else if (automatic && name == "time") v = {e.owner ? (float)((layer.steppedMs(timeMs) - e.ownerStart) / 1000.0) : seconds};
                 else if (automatic && name == "layer") v = {std::max(own().width(), 1.0f), std::max(own().height(), 1.0f)};
@@ -1514,14 +1633,15 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                 else if (automatic && name == "pixel") v = {tPixel > 0 ? tPixel : 1.0f};
                 else if (automatic && name == "sourceInset" && (e.id == "absent.box" || e.id == "absent.flip")) v = {any ? 0.0f : sourceInset};
                 else if (automatic && name == "screen") v = {-area.left(), -area.top(), (float)scene.width, (float)scene.height};
+                else if (automatic && name == "amzIteration") v = {0.0f};
                 else if (automatic && name == "beat") v = {particles::Envelope(beatNow().since, Value(e, defaults, "decay", 0, t, 0.4f))};
                 else if (automatic && name == "beatTime") v = {(float)beatNow().since};
                 else if (automatic && name == "beatIndex") v = {(float)beatNow().index};
-                else if (u.isColor() && n == 4) v = {Value(e, defaults, name, 1, t, 0), Value(e, defaults, name, 2, t, 0),
-                                                     Value(e, defaults, name, 3, t, 0), Value(e, defaults, name, 0, t, 1)};
+                else if (u.isColor() && n == 4) v = {Value(e, defaults, paramName, 1, t, 0), Value(e, defaults, paramName, 2, t, 0),
+                                                     Value(e, defaults, paramName, 3, t, 0), Value(e, defaults, paramName, 0, t, 1)};
                 else {
                     const float paramScale = e.id == "absent.flip" && (name == "position" || name == "pivot") ? tEffectScale : 1;
-                    for (int i = 0; i < n; i++) v[i] = Value(e, defaults, name, i, t, 0) * paramScale;
+                    for (int i = 0; i < n; i++) v[i] = Value(e, defaults, paramName, i, t, 0) * paramScale;
                 }
                 v.resize(n);
                 if (u.type >= SkRuntimeEffect::Uniform::Type::kInt) {
@@ -1638,11 +1758,11 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                 inputs.push_back(deepLight && sigma > 0 ? SkImageFilters::Blur(sigma * 3, sigma * 3, SkTileMode::kDecal, deepLight) : SkImageFilters::Empty());
             }
             if (d->backdrop) {
-                names.push_back("backdrop");
+                names.push_back(d->shader->findChild("amzt_backdrop") ? "amzt_backdrop" : "backdrop");
                 inputs.push_back(nullptr);
             }
             if (d->below) {
-                names.push_back("below");
+                names.push_back(d->shader->findChild("amzt_below") ? "amzt_below" : "below");
                 inputs.push_back(below ? below : SkImageFilters::Empty());
             }
             if (d->extent) {
@@ -1858,7 +1978,7 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
         const auto bare = [&](int from, int to) {
             for (int j = std::max(from, 0); j < to; j++) {
                 const Definition* dx = layer.effects[j].hidden ? nullptr : find(layer.effects[j].id);
-                if (dx && (dx->shader || BuiltIn(layer.effects[j].id))) return false;
+                if (dx && (dx->hasShader() || BuiltIn(layer.effects[j].id))) return false;
             }
             return true;
         };
@@ -1951,7 +2071,7 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
         bool glowOnly = true;
         for (const LayerEffect& e : layer.effects) {
             const Definition* d = find(e.id);
-            if (e.hidden || !(BuiltIn(e.id) || (d && d->shader))) continue;
+            if (e.hidden || !(BuiltIn(e.id) || (d && d->hasShader()))) continue;
             if (e.id != "absent.glow") { glowOnly = false; break; }
             reach += GlowExtent([&](const char* name, int i, float fallback) { return Value(e, d ? &d->defaults : nullptr, name, i, t, fallback); });
         }
