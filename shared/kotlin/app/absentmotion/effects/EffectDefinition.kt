@@ -31,6 +31,7 @@ data class EffectParam(
     val header: Boolean = false,
     val slider: Pair<Float, Float>? = null,
     val drag: Float = 0f,
+    val shaderId: String? = null,
 ) {
     val type: String get() = when (kind) { "point" -> "vec2"; "color" -> "color"; "switch" -> "bool"; "text" -> "string"; else -> "float" }
     val missingDefault: String get() = legacyDefault ?: default
@@ -94,6 +95,8 @@ data class EffectPreset(
     val slug: String = name.lowercase(Locale.US).replace(Regex("[^a-z0-9]+"), "-").trim('-'),
 )
 
+data class EffectStage(val target: String, val downsample: Float, val sksl: String)
+
 data class EffectDefinition(
     val id: String,
     val key: String,
@@ -118,6 +121,8 @@ data class EffectDefinition(
     internal val addedVersion: Long = 1L,
     internal val addedPack: String? = null,
     internal val addedModified: Long = 0L,
+    val stages: List<EffectStage> = emptyList(),
+    val iterations: String? = null,
 ) {
     val available: Boolean get() = status == "ok"
     val isAdded: Boolean get() = id.startsWith(AddedEffectPrefix)
@@ -177,8 +182,33 @@ data class EffectDefinition(
         return number?.let { kotlin.math.round(it).toInt() } in values
     }
 
-    fun runtimeXml(): String = XmlNode("effect", listOfNotNull("id" to id, sksl?.let { "sksl" to it }).toMap(),
-        params.map { XmlNode("param", mapOf("name" to it.id, "value" to it.missingDefault)) }).toXml()
+    fun runtimeXml(): String = XmlNode(
+        "effect",
+        listOfNotNull(
+            "id" to id,
+            sksl?.let { "sksl" to it },
+            iterations?.let { "iterations" to it },
+        ).toMap(),
+        params.map { p ->
+            XmlNode(
+                "param",
+                listOfNotNull(
+                    "name" to p.id,
+                    "value" to p.missingDefault,
+                    p.shaderId?.let { "shader" to it },
+                ).toMap()
+            )
+        } + stages.map { s ->
+            XmlNode(
+                "stage",
+                mapOf(
+                    "target" to s.target,
+                    "downsample" to s.downsample.toString(),
+                    "sksl" to s.sksl,
+                )
+            )
+        }
+    ).toXml()
 
     companion object {
         fun parse(json: JSONObject): EffectDefinition {
