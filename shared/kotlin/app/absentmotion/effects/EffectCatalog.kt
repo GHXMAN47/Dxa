@@ -9,6 +9,8 @@ import app.absentmotion.ui.editor.matchesSearch
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.InputStream
+import java.util.Locale
+import java.util.zip.ZipInputStream
 
 val EffectCategories: List<Pair<String, String>> = EffectCatalog.Categories.toList() + (if (app.absentmotion.platform.PlatformFeatures.ai) listOf("ai" to "AI") else emptyList())
 
@@ -70,7 +72,9 @@ data class EffectCatalog(
     }
 
     val categories: List<Pair<String, String>> get() =
-        ((if (definitions.any(::isNew)) listOf("new" to "New") else emptyList()) + EffectCategories).map { (k, v) -> k to (categoryNames[k] ?: v) }
+        ((if (definitions.any(::isNew)) listOf("new" to "New") else emptyList()) +
+            (if (definitions.any { it.category == "amz" }) listOf("amz" to "AMZ") else emptyList()) +
+            EffectCategories).map { (k, v) -> k to (categoryNames[k] ?: v) }
 
     internal fun withAdded(store: AddedEffectStore): EffectCatalog {
         val pictures = mutableMapOf<String, java.io.File>()
@@ -115,6 +119,7 @@ data class EffectCatalog(
             app.absentmotion.i18n.LanguagePacks.prepare(context, tag)
             return parse(tag) { app.absentmotion.i18n.LanguagePacks.open(context, tag, "effects/$it") }
                 .let { if (it.message != null) it.copy(message = context.getString(R.string.effects_not_loaded)) else it }
+                .withAfterZ { app.absentmotion.i18n.LanguagePacks.open(context, tag, it) }
                 .withAdded(AddedEffectStore(context))
         }
 
@@ -180,4 +185,185 @@ internal fun newestLine(versions: List<String>): Set<String> {
     fun line(version: String) = version.split('.').let { (it.getOrNull(0)?.toIntOrNull() ?: -1) to (it.getOrNull(1)?.toIntOrNull() ?: 0) }
     val top = versions.map(::line).maxWithOrNull(compareBy({ it.first }, { it.second })) ?: return emptySet()
     return versions.filterTo(HashSet()) { line(it) == top }
+}
+
+private fun EffectCatalog.withAfterZ(open: (String) -> InputStream): EffectCatalog {
+    val loaded = readAfterZPack(open)
+    if (loaded.isEmpty()) return this
+    val seen = definitions.mapTo(HashSet()) { it.id }
+    val fresh = loaded.filter { seen.add(it.id) }
+    return if (fresh.isEmpty()) this else copy(definitions = definitions + fresh)
+}
+
+private fun readAfterZPack(open: (String) -> InputStream): List<EffectDefinition> {
+    val out = mutableListOf<EffectDefinition>()
+    val stream = runCatching { open("afterz-pack.zip") }.getOrNull()
+        ?: runCatching { open("afterz/afterz-pack.zip") }.getOrNull()
+        ?: runCatching { open("effects/afterz-pack.zip") }.getOrNull()
+        ?: return emptyList()
+    runCatching {
+        stream.use { raw ->
+            ZipInputStream(raw.buffered()).use { zip ->
+                var entry = zip.nextEntry
+                while (entry != null) {
+                    if (!entry.isDirectory && entry.name.endsWith(".json", ignoreCase = true)) {
+                        val text = zip.readBytes().toString(Charsets.UTF_8)
+                        runCatching { parseAfterZ(JSONObject(text)) }.getOrNull()?.let(out::add)
+                    }
+                    zip.closeEntry()
+                    entry = zip.nextEntry
+                }
+            }
+        }
+    }
+    return out.sortedBy { it.name.lowercase(Locale.US) }
+}
+
+private fun parseAfterZ(json: JSONObject): EffectDefinition? {
+    val key = json.optString("id").takeIf { it.isNotBlank() } ?: return null
+    val runtimeId = json.optString("runtimeId").takeIf { it.isNotBlank() } ?: "afterz.$key"
+    val sourceId = json.optString("sourceId").takeIf { it.isNotBlank() }
+    val name = json.optString("name").ifBlank { key }
+    val description = json.optString("description")
+    val rawCat = json.optString("category").lowercase(Locale.US).removePrefix("amz-")
+    val mappedCat = if (rawCat in EffectCatalog.Categories) rawCat else "other"
+
+    val stagesArray = json.optJSONArray("stages")
+    val stages = if (stagesArray != null && stagesArray.length() > 0) {
+        List(stagesArray.length()) { i ->
+            val s = stagesArray.getJSONObject(i)
+            val ds = s.optDouble("downsample", 1.0).toFloat()
+            EffectStage(
+                target = s.optString("target", ""),
+                downsample = if (ds.isFinite() && ds > 0f) ds else 1f,
+                sksl = s.optString("sksl", ""),
+            )
+        }.filter { it.sksl.isNotBlank() }
+    } else emptyList()
+
+    val sksl = json.optString("sksl").takeIf { it.isNotBlank() }
+    if (stages.isEmpty() && sksl == null) return null
+
+    val iterations = if (json.isNull("iterations")) null
+    else json.opt("iterations")?.toString()?.takeIf { it.isNotBlank() && it != "null" }
+
+    val paramsArray = json.optJSONArray("params") ?: JSONArray()
+    val params = (0 until paramsArray.length()).mapNotNull { i ->
+        parseAfterZParam(paramsArray.getJSONObject(i))
+    }
+
+    val aliases = buildList {
+        add("AMZ")
+        add("AfterZ")
+        if (sourceId != null) add(sourceId)
+        val extra = json.optJSONArray("aliases")
+        if (extra != null) {
+            for (i in 0 until extra.length()) {
+                val a = extra.optString(i)
+                if (a.isNotBlank()) add(a)
+            }
+        }
+    }.distinct()
+
+    return EffectDefinition(
+        id = runtimeId,
+        key = key,
+        name = name,
+        category = "amz",
+        description = description,
+        params = params,
+        sksl = if (stages.isEmpty()) sksl else null,
+        native = false,
+        page = name.lowercase(Locale.US).replace(Regex("[^a-z0-9]"), ""),
+        alsoIn = listOf(mappedCat),
+        aliases = aliases,
+        stages = stages,
+        iterations = iterations,
+    )
+}
+
+private fun parseAfterZParam(json: JSONObject): EffectParam? {
+    val id = json.optString("id").takeIf { it.isNotBlank() } ?: return null
+    val label = json.optString("label").ifBlank { id }
+    val shaderId = json.optString("shaderId").takeIf { it.isNotBlank() }
+    val rawType = json.optString("type").lowercase(Locale.US)
+    val kind = when (rawType) {
+        "point", "vec2" -> "point"
+        "color" -> "color"
+        "switch", "bool", "boolean" -> "switch"
+        "angle" -> "angle"
+        "choice", "enum", "select" -> "choice"
+        "text", "string" -> "text"
+        else -> "float"
+    }
+    val rawDefault = json.opt("default")
+    val section = json.optString("section").takeIf { it.isNotBlank() }
+
+    if (kind == "choice") {
+        val optArr = json.optJSONArray("options")
+        val options = if (optArr != null) List(optArr.length()) { optArr.optString(it) } else emptyList()
+        if (options.isNotEmpty()) {
+            val idx = ((rawDefault as? Number)?.toInt() ?: 0).coerceIn(0, options.size - 1)
+            return EffectParam(
+                id = id,
+                label = label,
+                kind = "choice",
+                default = EffectParam.format(id, "choice", idx),
+                min = 0f,
+                max = (options.size - 1).toFloat(),
+                step = 1f,
+                options = options,
+                section = section,
+                shaderId = shaderId,
+            )
+        }
+    }
+
+    val finalKind = if (kind == "choice") "float" else kind
+    var numericDefault: Float? = null
+    val formattedDefault = when (finalKind) {
+        "point" -> {
+            val arr = rawDefault as? JSONArray
+            val x = arr?.optDouble(0, 0.0)?.toFloat()?.takeIf { it.isFinite() } ?: 0f
+            val y = arr?.optDouble(1, 0.0)?.toFloat()?.takeIf { it.isFinite() } ?: 0f
+            EffectParam.format(id, "point", JSONArray().put(x.toDouble()).put(y.toDouble()))
+        }
+        "color" -> {
+            val hex = (rawDefault as? String)?.trim()?.lowercase(Locale.US) ?: "#ffffffff"
+            when {
+                Regex("#[0-9a-f]{8}").matches(hex) -> hex
+                Regex("#[0-9a-f]{6}").matches(hex) -> "#ff" + hex.drop(1)
+                else -> "#ffffffff"
+            }
+        }
+        "switch" -> (rawDefault == true || (rawDefault as? Number)?.toInt() == 1 || rawDefault?.toString() == "true").toString()
+        "text" -> rawDefault?.toString() ?: ""
+        else -> {
+            val num = (rawDefault as? Number)?.toFloat()?.takeIf { it.isFinite() } ?: 0f
+            numericDefault = num
+            EffectParam.format(id, finalKind, num)
+        }
+    }
+
+    val rawMin = json.optDouble("min", -10000.0).toFloat().takeIf { it.isFinite() } ?: -10000f
+    val rawMax = json.optDouble("max", 10000.0).toFloat().takeIf { it.isFinite() } ?: 10000f
+    val min = numericDefault?.let { minOf(rawMin, rawMax, it) } ?: minOf(rawMin, rawMax)
+    val max = numericDefault?.let { maxOf(rawMin, rawMax, it) } ?: maxOf(rawMin, rawMax)
+    val defaultStep = if (rawType == "int" || rawType == "integer") 1.0 else 0.01
+    val step = json.optDouble("step", defaultStep).toFloat().takeIf { it.isFinite() && it > 0f } ?: 0.01f
+
+    return EffectParam(
+        id = id,
+        label = label,
+        kind = finalKind,
+        default = formattedDefault,
+        min = min,
+        max = max,
+        step = step,
+        percent = json.optBoolean("percent"),
+        pixels = json.optBoolean("pixels"),
+        unit = json.optString("unit"),
+        section = section,
+        shaderId = shaderId,
+    )
 }
