@@ -46,8 +46,17 @@ private:
         SkIRect taken = SkIRect::MakeEmpty(), subset = SkIRect::MakeEmpty();
         sk_sp<SkImage> image;
     };
+    struct Stage {
+        sk_sp<SkRuntimeEffect> shader;
+        std::string target;
+        float downsample = 1.0f;
+    };
     struct Definition {
         sk_sp<SkRuntimeEffect> shader;
+        std::vector<Stage> stages;
+        std::string iterParam;
+        int iterFixed = 1;
+        std::map<std::string, std::string> paramMap;
         bool blurred = false;
         bool brightPass = false;
         bool plainBlur = false;
@@ -62,6 +71,7 @@ private:
         bool glyphs = false;
         std::map<std::string, Anim> defaults;
         std::map<std::string, std::string> texts;
+        bool hasShader() const { return shader != nullptr || !stages.empty(); }
     };
     const Definition* find(const std::string& id) const;
     int liftAt(const Layer& layer) const;
