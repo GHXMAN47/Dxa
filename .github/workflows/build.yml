@@ -72,12 +72,13 @@ jobs:
         run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/foss/release/*.apk
       - name: Sign foss APK
         run: |
-          keytool -genkey -v -keystore /tmp/dxa-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias dxa -storepass android123 -keypass android123 -dname "CN=Dxa, OU=Dev, O=Dxa, L=IN, S=IN, C=IN"
+          echo "${{ secrets.DXA_KEYSTORE_BASE64 }}" | base64 -d > /tmp/dxa-release.p12
           mkdir -p signed-apks
           for apk in android/build/outputs/apk/foss/release/*.apk; do
             base=$(basename "$apk" .apk)
             "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign \
-              --ks /tmp/dxa-release.jks \
+              --ks /tmp/dxa-release.p12 \
+              --ks-type PKCS12 \
               --ks-pass pass:android123 \
               --key-pass pass:android123 \
               --ks-key-alias dxa \
