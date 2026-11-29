@@ -20,9 +20,7 @@ jobs:
         with:
           node-version: '22'
       - name: Install Gemini CLI
-        run: sudo apt-get update && sudo apt-get install -y ripgrep && npm install -g @google/gemini-cli
-          sudo apt-get update && sudo apt-get install -y ripgrep
-          npm install -g @google/gemini-cli
+        run: npm install -g @google/gemini-cli
       - name: Run Gemini on Issue
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
