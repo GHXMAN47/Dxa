@@ -148,7 +148,7 @@ internal fun SettingsPage(settings: AppSettings, onRestored: () -> Unit, onClose
     if (language) app.absentmotion.ui.onboarding.LanguageDialog { language = false }
     if (tools) CustomizeToolsSheet(settings) { tools = false }
     if (help) HelpScreen { help = false }
-    if (about) AboutScreen(settings) { about = false }
+    if (about) AboutScreen { about = false }
     if (whatsNew) CurrentWhatsNew(settings) { whatsNew = false }
     if (demoNote) AlertDialog(
         onDismissRequest = { demoNote = false },
@@ -209,7 +209,7 @@ private fun Main(
         Header(stringResource(R.string.settings), scroll, onClose)
         Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             var i = 0
-            Appear(i++) { AppCard(settings, onWhatsNew) }
+            Appear(i++) { AppCard(onWhatsNew) }
             Appear(i++) { WideTile(SettingsSection.Customization, swatches = true) { onOpen(SettingsSection.Customization) } }
             listOf(SettingsSection.Editor, SettingsSection.Playback, SettingsSection.Projects, SettingsSection.Ai, SettingsSection.Backup,
                 SettingsSection.Tools, SettingsSection.Language, SettingsSection.Help).chunked(2).forEach { pair ->
@@ -238,7 +238,7 @@ private fun Main(
 }
 
 @Composable
-private fun AppCard(settings: AppSettings, onWhatsNew: () -> Unit) {
+private fun AppCard(onWhatsNew: () -> Unit) {
     val context = LocalContext.current
     val version = app.absentmotion.platform.appVersion().trim()
     val notes = remember { WhatsNewNotes.currentName(context) != null }
@@ -247,12 +247,11 @@ private fun AppCard(settings: AppSettings, onWhatsNew: () -> Unit) {
             AppLogo(56.dp)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text("AbsentMotion", color = Am.HomeInk, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                Text("Dxa", color = Am.HomeInk, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
                 if (version.isNotEmpty()) Text(stringResource(R.string.about_version, version), color = Am.HomeDim, fontSize = 14.sp)
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            CardButton(stringResource(R.string.update_check_now), Modifier.weight(1f), primary = true, busy = Updates.checking) { Updates.check(context, settings, manual = true) }
             if (notes) CardButton(stringResource(R.string.settings_whats_new), Modifier.weight(1f), primary = false, onClick = onWhatsNew)
         }
     }
@@ -348,8 +347,6 @@ private fun Page(
                             LinkRow(stringResource(R.string.settings_help), onClick = onHelp)
                         }
                         SettingsSection.Advanced -> {
-                            SwitchRow(stringResource(R.string.update_check_on_open), settings.autoUpdateCheck, enabled = true) { settings.chooseUpdates(it) }
-                            Divider(10.dp)
                             PlaybackAdvancedRows(settings)
                             DemoModeRow(settings, onDemoMode)
                             AiGpuRow()

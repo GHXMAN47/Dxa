@@ -319,7 +319,7 @@
     <string name="update_check_on_open">Check for a new version each time the app opens</string>
     <string name="update_check_note">It only asks GitHub for the latest version number.</string>
     <string name="update_check_now">Check for Update</string>
-    <string name="update_available">AbsentMotion %1$s is available</string>
+    <string name="update_available">Dxa %1$s is available</string>
     <string name="update_download">Download</string>
     <string name="update_later">Later</string>
     <string name="update_latest">You have the latest version</string>
@@ -770,9 +770,9 @@
         <item quantity="other">%1$s projects were not restored because their size or frame rate is not valid.</item>
     </plurals>
     <string name="about_version">Version %1$s</string>
-    <string name="about_licence_line">Free and open source, licensed under the GNU General Public License v3.0.</string>
-    <string name="about_independent_note">AbsentMotion is an independent project. It is not affiliated with, endorsed by or sponsored by any other app maker; names of other products belong to their owners.</string>
-    <string name="about_compatibility_note">AbsentMotion can open scene XML files and .amproj packages exported from Alight Motion, and it exports scene XML in the same format. It saves its own packages as .absproj.</string>
+    <string name="about_licence_line">Dxa Motion is a custom motion graphics and video editing app tailored for smooth mobile editing, keyframe animation, and custom effects.</string>
+    <string name="about_independent_note">Supports opening and exporting Alight Motion scene XML files and .amproj packages, and saves native projects as .absproj.</string>
+    <string name="about_compatibility_note">Built on open-source technology and licensed under the GNU General Public License v3.0.</string>
     <string name="about_loading">Loading…</string>
     <string name="about_licence_unreadable">The license text could not be read.</string>
     <string name="template_use_title">Use Template</string>
@@ -2090,6 +2090,7 @@
     <string name="edit_panel_frame_shadow">Frame &amp; Shadow</string>
     <string name="edit_panel_opacity_blend">Opacity</string>
     <string name="edit_panel_effects">Effects</string>
+    <string name="edit_panel_text_animator">Text Animator</string>
     <string name="edit_panel_camera_options">Camera Options</string>
     <string name="edit_keep_copying">Copying “%1$s” into the project…</string>
     <string name="edit_keep_no_space">Not enough free storage to keep a copy of “%1$s” in the project. It still uses the original file.</string>

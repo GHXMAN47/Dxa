@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -62,31 +60,26 @@ import app.absentmotion.Tier
 import app.absentmotion.ui.HoldName
 
 internal const val HOME_PAGE ="https://github.com/Comett1225/AbsentMotion"
-internal const val WEBSITE = "https://absentmotion.com/"
 
 internal const val LICENCES_ASSET = "licenses.txt"
 
 @Composable
-fun AboutScreen(settings: app.absentmotion.library.AppSettings, onClose: () -> Unit) {
+fun AboutScreen(onClose: () -> Unit) {
     var licences by remember { mutableStateOf(false) }
-    var whatsNew by remember { mutableStateOf(false) }
     Dialog({ if (licences) licences = false else onClose() }, sheetDialogProperties()) {
         PhoneScreen {
             DialogStatusBarIcons(darkIcons = Am.Card.luminance() > 0.5f)
             Box(Modifier.fillMaxSize().background(Am.SheetBg)) {
                 if (licences) LicencesPage { licences = false }
-                else AboutPage(onClose, onLicences = { licences = true }, onWhatsNew = { whatsNew = true })
+                else AboutPage(onClose, onLicences = { licences = true })
             }
         }
     }
-    if (whatsNew) CurrentWhatsNew(settings) { whatsNew = false }
 }
 
 @Composable
-private fun AboutPage(onClose: () -> Unit, onLicences: () -> Unit, onWhatsNew: () -> Unit) {
+private fun AboutPage(onClose: () -> Unit, onLicences: () -> Unit) {
     val version = appVersion()
-    val context = LocalContext.current
-    val notes = remember { WhatsNewNotes.currentName(context) }
     val wide = app.absentmotion.ui.adaptive.LocalAdaptiveSpace.current?.wide == true
     Column(Modifier.fillMaxSize().navigationBarsPadding()) {
         TitleBar(stringResource(R.string.settings_about), HomeIcons.Close, stringResource(R.string.action_close), onClose)
@@ -97,16 +90,9 @@ private fun AboutPage(onClose: () -> Unit, onLicences: () -> Unit, onWhatsNew: (
             val room = maxWidth
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.widthIn(max = room * 0.66f)) {
-                    Text("AbsentMotion", color = Am.Navy, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                    Text("Dxa Motion", color = Am.Navy, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                     if (version.isNotEmpty()) Text(stringResource(if (Tier.compatible) R.string.about_version_compatible else R.string.about_version, version),
                         Modifier.padding(top = 2.dp), color = Am.HomeMid, fontSize = 14.sp)
-                    if (notes != null) Box(
-                        Modifier.padding(top = 14.dp).heightIn(min = 44.dp).clip(RoundedCornerShape(50)).background(Am.Navy)
-                            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onWhatsNew).padding(horizontal = 20.dp, vertical = 10.dp),
-                        Alignment.Center,
-                    ) {
-                        Text(stringResource(R.string.whats_new_see, WhatsNewNotes.key(version) ?: notes), color = Am.OnNavy, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                    }
                 }
                 BoxWithConstraints(Modifier.weight(1f).padding(start = 16.dp), contentAlignment = Alignment.Center) {
                     app.absentmotion.ui.adaptive.AppLogo(minOf(maxWidth, 104.dp))
@@ -124,8 +110,6 @@ private fun AboutPage(onClose: () -> Unit, onLicences: () -> Unit, onWhatsNew: (
                 Body(it)
             }
             Spacer(Modifier.height(20.dp))
-            DiscordButton()
-            Spacer(Modifier.height(12.dp))
             Row(
                 Modifier.fillMaxWidth().height(44.dp).clip(RowShape).background(Am.Card).clickable(onClick = onLicences).padding(start = 15.dp, end = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -134,42 +118,12 @@ private fun AboutPage(onClose: () -> Unit, onLicences: () -> Unit, onWhatsNew: (
                 Icon(HomeIcons.ChevronRight, null, Modifier.size(24.dp), tint = Am.HomeMid)
             }
             Spacer(Modifier.height(24.dp))
-            Link(stringResource(R.string.project_home_page), HOME_PAGE)
-            Spacer(Modifier.height(16.dp))
-            Link(stringResource(R.string.about_website), WEBSITE)
-            Spacer(Modifier.height(24.dp))
         }
         }
     }
 }
 
 private val RowShape = RoundedCornerShape(7.dp)
-
-private val DiscordBlue = androidx.compose.ui.graphics.Color(0xFF5865F2)
-
-@Composable
-internal fun DiscordButton(modifier: Modifier = Modifier) {
-    val links = LocalUriHandler.current
-    val found = rememberReportLinks()
-    Row(
-        modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(12.dp)).background(DiscordBlue)
-            .clickable(role = androidx.compose.ui.semantics.Role.Button) { runCatching { links.openUri(found.discord) } }.padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
-    ) {
-        Icon(HomeIcons.Discord, null, Modifier.size(26.dp), tint = androidx.compose.ui.graphics.Color.White)
-        Spacer(Modifier.size(10.dp))
-        Text(stringResource(R.string.join_discord), color = androidx.compose.ui.graphics.Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-    }
-}
-
-@Composable
-private fun Link(label: String, url: String) {
-    val links = LocalUriHandler.current
-    Column(Modifier.fillMaxWidth().clip(RowShape).clickable { runCatching { links.openUri(url) } }.padding(vertical = 4.dp)) {
-        Text(label, color = Am.HomeMid, fontSize = 12.sp)
-        Text(url, Modifier.padding(top = 2.dp), color = Am.Accent, fontSize = 14.sp, textDecoration = TextDecoration.Underline)
-    }
-}
 
 @Composable
 private fun Body(text: String) = Text(text, color = Am.HomeInk, fontSize = 14.sp, lineHeight = 20.sp)

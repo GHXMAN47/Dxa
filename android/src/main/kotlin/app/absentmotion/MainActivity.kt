@@ -330,7 +330,6 @@ class MainActivity : ComponentActivity() {
                 if (open == null && first != null) {
                     Onboarding(settings, first, { engine }) { firstRun = null; app.absentmotion.ui.tutorial.Tutorial.firstRunFinished(settings) }
                 } else if (open == null) {
-                    LaunchedEffect(settings.autoUpdateCheck) { if (settings.autoUpdateCheck) Updates.atStart(applicationContext, settings) }
                     val returning = remember { cameFromEditor }
                     Box(Modifier.fillMaxSize().then(if (returning) Modifier.enterFade() else Modifier)) {
                         val config = LocalConfiguration.current
@@ -431,8 +430,7 @@ class MainActivity : ComponentActivity() {
                 }
                 val offer = recovered
                 val homeFree = open == null && first == null && !opening && editingTemplate == null && exportingFromList == null && app.absentmotion.ui.export.PresetSharing.preset == null && offer == null && crashed == null && !problemShown && imported.isEmpty() && whatsNew == null && !app.absentmotion.ui.home.FfampOffer.pending(settings)
-                if (Updater.fromNotification && !Updater.hidden && Updater.busy) UpdateDialog()
-                else if (problemShown) Unit
+                if (problemShown) Unit
                 else if (open == null && !opening && (offer != null || crashed != null)) ClosedDialog(
                     crashed, offer?.title, outdated,
                     onRestore = { seenCrash(outdated != null); offer?.let { answerRecovery(it, true) } },
@@ -446,7 +444,7 @@ class MainActivity : ComponentActivity() {
                         if (Tutorial.running || Tutorial.offerDismissed || settings.tutorialAsk != Tutorial.ASK) {
                             SharedMediaDialog(sharedMedia, store, projectsChanged, { openShared(null) }, ::openShared) { sharedMedia = emptyList() }
                         }
-                    } else if (settings.updatesAsked) { UpdateDialog(); app.absentmotion.ui.home.PackUpdateAlert(settings) { engine } } else UpdateAskDialog(settings)
+                    } else if (settings.updatesAsked) { app.absentmotion.ui.home.PackUpdateAlert(settings) { engine } } else UpdateAskDialog(settings)
                 }
                 app.absentmotion.ui.tutorial.TutorialHost(
                     open, store, settings,
@@ -473,7 +471,7 @@ class MainActivity : ComponentActivity() {
         when (sheet) {
             DeskSheet.Settings -> app.absentmotion.ui.home.SettingsPage(settings, onRestored = { projectsChanged++ }, onClose = onClose)
             DeskSheet.Help -> app.absentmotion.ui.home.HelpScreen(onClose = onClose)
-            DeskSheet.About -> app.absentmotion.ui.home.AboutScreen(settings, onClose)
+            DeskSheet.About -> app.absentmotion.ui.home.AboutScreen(onClose)
             DeskSheet.CrashLogs -> app.absentmotion.ui.home.CrashLogsScreen(onClose)
         }
     }

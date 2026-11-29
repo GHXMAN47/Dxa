@@ -34,12 +34,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.absentmotion.R
@@ -49,7 +47,6 @@ import app.absentmotion.i18n.text
 import app.absentmotion.library.CrashEntry
 import app.absentmotion.library.CrashLogs
 import app.absentmotion.platform.LocalContext
-import app.absentmotion.library.AppSettings
 import app.absentmotion.platform.appVersion
 import app.absentmotion.ui.export.ExportIcons
 import app.absentmotion.ui.theme.Am
@@ -67,26 +64,20 @@ private fun PageHeader(title: String, onBack: (() -> Unit)? = null, trailing: @C
 }
 
 @Composable
-internal fun DeskAbout(settings: AppSettings) {
+internal fun DeskAbout() {
     var licences by remember { mutableStateOf(false) }
-    var whatsNew by remember { mutableStateOf(false) }
     DeskBack.Handler(licences) { licences = false }
-    if (licences) DeskLicences { licences = false } else AboutBody({ licences = true }, { whatsNew = true })
-    if (whatsNew) CurrentWhatsNew(settings) { whatsNew = false }
+    if (licences) DeskLicences { licences = false } else AboutBody({ licences = true })
 }
 
 @Composable
-private fun AboutBody(onLicences: () -> Unit, onWhatsNew: () -> Unit) {
+private fun AboutBody(onLicences: () -> Unit) {
     val version = appVersion()
-    val context = LocalContext.current
-    val notes = remember { WhatsNewNotes.currentName(context) }
-    val links = LocalUriHandler.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.widthIn(max = 520.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("AbsentMotion", color = Am.Navy, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                Text("Dxa Motion", color = Am.Navy, fontSize = 28.sp, fontWeight = FontWeight.Bold)
                 if (version.isNotEmpty()) Text(stringResource(if (Tier.compatible) R.string.about_version_compatible else R.string.about_version, version), color = Am.HomeMid, fontSize = 14.sp)
-                if (notes != null) DeskButton(stringResource(R.string.whats_new_see, WhatsNewNotes.key(version) ?: notes), onWhatsNew, icon = HomeIcons.Notes)
             }
             Box(Modifier.weight(1f).padding(start = 28.dp), contentAlignment = Alignment.Center) {
                 app.absentmotion.ui.adaptive.AppLogo(112.dp)
@@ -98,7 +89,6 @@ private fun AboutBody(onLicences: () -> Unit, onWhatsNew: () -> Unit) {
         AboutText(stringResource(R.string.about_compatibility_note))
         compatibleNote()?.let { AboutText(it) }
         Spacer(Modifier.height(4.dp))
-        DiscordButton(Modifier.widthIn(max = 420.dp))
         Row(
             Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(10.dp)).background(Am.HomePanel).deskPress(10.dp).clickable(onClick = onLicences).padding(start = 16.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -106,22 +96,12 @@ private fun AboutBody(onLicences: () -> Unit, onWhatsNew: () -> Unit) {
             Text(stringResource(R.string.open_source_licences), Modifier.weight(1f), color = Am.HomeInk, fontSize = 14.sp)
             Icon(HomeIcons.ChevronRight, null, Modifier.size(24.dp), tint = Am.HomeMid)
         }
-        Spacer(Modifier.height(4.dp))
-        AboutLink(stringResource(R.string.project_home_page), HOME_PAGE) { runCatching { links.openUri(it) } }
-        AboutLink(stringResource(R.string.about_website), WEBSITE) { runCatching { links.openUri(it) } }
     }
 }
 
 @Composable
 private fun AboutText(text: String) = Text(text, color = Am.HomeInk, fontSize = 14.sp, lineHeight = 21.sp)
 
-@Composable
-private fun AboutLink(label: String, url: String, open: (String) -> Unit) {
-    Column(Modifier.clip(RoundedCornerShape(6.dp)).deskPress(6.dp).clickable { open(url) }.padding(vertical = 4.dp)) {
-        Text(label, color = Am.HomeMid, fontSize = 12.sp)
-        Text(url, Modifier.padding(top = 2.dp), color = Am.HomeAccent, fontSize = 14.sp, textDecoration = TextDecoration.Underline)
-    }
-}
 
 @Composable
 private fun DeskLicences(onBack: () -> Unit) {
