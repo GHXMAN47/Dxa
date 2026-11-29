@@ -1,0 +1,105 @@
+name: Keep English Only (Cleanup)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Remove non-English language files
+        run: |
+          python3 - <<'PY'
+          import re
+          import shutil
+          from pathlib import Path
+
+          removed = []
+
+          # 1. Remove non-English help folders (keep en, assets, effects)
+          help_dir = Path("shared/assets/help")
+          if help_dir.is_dir():
+              for entry in sorted(help_dir.iterdir()):
+                  if entry.is_dir() and entry.name not in {"en", "assets", "effects"}:
+                      shutil.rmtree(entry)
+                      removed.append(str(entry))
+
+          # 2. Remove non-English JSON files inside any i18n directory under shared/assets
+          assets_dir = Path("shared/assets")
+          if assets_dir.is_dir():
+              for i18n_dir in sorted(assets_dir.rglob("i18n")):
+                  if not i18n_dir.is_dir():
+                      continue
+                  for entry in sorted(i18n_dir.iterdir()):
+                      if entry.is_file() and entry.suffix == ".json" and entry.stem != "en":
+                          entry.unlink()
+                          removed.append(str(entry))
+
+          # 3. Remove non-English Android values-* resource directories (keep values, values-en*, values-night, values-v*, etc.)
+          non_locale = re.compile(
+              r"^(night|notnight|land|port|v\d+|sw\d+dp|w\d+dp|h\d+dp|"
+              r"ldpi|mdpi|hdpi|xhdpi|xxhdpi|xxxhdpi|nodpi|tvdpi|anydpi|"
+              r"small|normal|large|xlarge|long|notlong|round|notround|"
+              r"ldltr|ldrtl|car|desk|television|appliance|watch|vrheadset|"
+              r"hdr|lowdr|widecg|nowidecg|en|en-.*)$"
+          )
+          locale_qual = re.compile(
+              r"^([a-z]{2,3}(-r[A-Z0-9]{2,3})?|b\+[a-z]{2,3}(\+[A-Za-z0-9]+)*)$"
+          )
+          for res_root in [Path("shared/res"), Path("android/src/main/res")]:
+              if not res_root.is_dir():
+                  continue
+              for entry in sorted(res_root.iterdir()):
+                  if not entry.is_dir() or not entry.name.startswith("values-"):
+                      continue
+                  qual = entry.name[len("values-"):]
+                  if non_locale.match(qual):
+                      continue
+                  if locale_qual.match(qual):
+                      shutil.rmtree(entry)
+                      removed.append(str(entry))
+
+          # 4. Remove non-English Fastlane/F-Droid metadata folders if present
+          fastlane_dir = Path("fastlane/metadata/android")
+          if fastlane_dir.is_dir():
+              for entry in sorted(fastlane_dir.iterdir()):
+                  if entry.is_dir() and not entry.name.startswith("en"):
+                      shutil.rmtree(entry)
+                      removed.append(str(entry))
+
+          # 5. Update locales_config.xml to English only if present
+          locales_cfg = Path("android/src/main/res/xml/locales_config.xml")
+          if locales_cfg.is_file():
+              locales_cfg.write_text(
+                  '<?xml version="1.0" encoding="utf-8"?>\n'
+                  '<locale-config xmlns:android="http://schemas.android.com/apk/res/android">\n'
+                  '    <locale android:name="en" />\n'
+                  '</locale-config>\n',
+                  encoding="utf-8",
+              )
+              print("Updated:", locales_cfg)
+
+          print(f"Removed {len(removed)} non-English files/folders.")
+          for item in removed[:80]:
+              print(" -", item)
+          PY
+
+      - name: Commit and push English-only cleanup
+        run: |
+          git add -A
+          echo "Remaining tracked files:"
+          git ls-files | wc -l
+          if git diff --cached --quiet; then
+            echo "No non-English files found to remove."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: keep English only and remove non-English language files"
+          git push
