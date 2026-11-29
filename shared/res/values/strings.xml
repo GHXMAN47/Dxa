@@ -339,7 +339,7 @@
     <string name="update_downloading">Downloading the update</string>
     <string name="update_progress">%1$s of %2$s</string>
     <string name="update_checking_download">Checking the update</string>
-    <string name="update_permission_title">Allow updates from AbsentMotion</string>
+    <string name="update_permission_title">Allow updates from Dxa Motion</string>
     <string name="update_permission_body">Android installs updates only from apps you allow. Tap Open Settings, turn on Allow from this source, then come back. Your projects stay as they are.</string>
     <string name="update_permission_first">Android installs updates only from apps you allow, so this is asked before the download. Tap Open Settings, turn on Allow from this source, then come back and the download starts. Your projects stay as they are.</string>
     <string name="update_permission_denied">Installing updates is still not allowed. Open Settings and turn on Allow from this source, or cancel.</string>

@@ -303,7 +303,6 @@ private fun SupportCard(onCrashLogs: () -> Unit) {
     val rows = listOf(
         Triple("flag", R.string.settings_report_issue, Color(0xFFE5484D)) to { runCatching { links.openUri(found.form) }; Unit },
         Triple("bulb", R.string.settings_suggest_feature, Color(0xFFE0A100)) to { runCatching { links.openUri(found.feature) }; Unit },
-        Triple("chat", R.string.join_discord, Color(0xFF5865F2)) to { runCatching { links.openUri(found.discord) }; Unit },
         Triple("alert", R.string.crash_logs, Color(0xFF8A8F98)) to onCrashLogs,
     )
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Am.Card)) {
@@ -350,7 +349,6 @@ private fun Page(
                         SettingsSection.Backup -> BackupRows(settings, onRestored)
                         SettingsSection.Help -> {
                             LinkRow(stringResource(R.string.settings_help), onClick = onHelp)
-                            app.absentmotion.ui.tutorial.TutorialRows(settings)
                         }
                         SettingsSection.Advanced -> {
                             SwitchRow(stringResource(R.string.update_check_on_open), settings.autoUpdateCheck, enabled = true) { settings.chooseUpdates(it) }

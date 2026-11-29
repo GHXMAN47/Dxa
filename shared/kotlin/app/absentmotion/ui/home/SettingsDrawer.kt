@@ -141,23 +141,16 @@ fun SettingsDrawer(settings: AppSettings, drawer: androidx.compose.material3.Dra
             Spacer(Modifier.height(CardGap))
             LinkRow(stringResource(R.string.settings_help)) { help = true }
             Spacer(Modifier.height(CardGap))
-            app.absentmotion.ui.tutorial.TutorialRows(settings)
-            Spacer(Modifier.height(CardGap))
             LinkRow(stringResource(R.string.settings_about)) { about = true }
             Spacer(Modifier.height(CardGap))
             val links = LocalUriHandler.current
             val found = rememberReportLinks()
             Row(Modifier.padding(horizontal = 6.dp).fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Pill(stringResource(R.string.settings_report_issue), PanelColor, Am.HomeInk, Modifier.weight(1f).fillMaxHeight(), pad = 8.dp) { runCatching { links.openUri(found.form) } }
-                Pill(stringResource(R.string.settings_suggest_feature), PanelColor, Am.HomeInk, Modifier.weight(1f).fillMaxHeight(), pad = 8.dp) { runCatching { links.openUri(found.feature) } }
+                Pill(stringResource(R.string.settings_suggest_feature), PanelColor, Am.HomeInk, Modifier.weight(1f).fillMaxHeight
+                (), pad = 8.dp) { runCatching { links.openUri(found.feature) } }
             }
             Text(
-                stringResource(R.string.join_discord),
-                Modifier.padding(horizontal = 6.dp).clickable { runCatching { links.openUri(found.discord) } }.padding(horizontal = 15.dp, vertical = 10.dp),
-                color = Am.HomeInk, fontSize = 13.sp, textDecoration = TextDecoration.Underline,
-            )
-            LinkRow(stringResource(R.string.crash_logs)) { crashLogs = true }
-        }
     }
     if (language) LanguageDialog { language = false }
     if (help) HelpScreen { help = false }
