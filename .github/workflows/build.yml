@@ -67,7 +67,7 @@ jobs:
       - name: Build FFamp's Xvid library
         run: third_party/FFamp/third_party/build_android.sh build/ffamp-android
       - name: Build the foss APK
-        run: ./gradlew :app:assembleFossRelease --no-daemon
+        run: sh ./gradlew :app:assembleFossRelease --no-daemon
       - name: Check unsigned APK packaging
         run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/foss/release/*.apk
       - name: Sign foss APK
