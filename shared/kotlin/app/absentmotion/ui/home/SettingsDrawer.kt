@@ -150,7 +150,7 @@ fun SettingsDrawer(settings: AppSettings, drawer: androidx.compose.material3.Dra
                 Pill(stringResource(R.string.settings_suggest_feature), PanelColor, Am.HomeInk, Modifier.weight(1f).fillMaxHeight
                 (), pad = 8.dp) { runCatching { links.openUri(found.feature) } }
             }
-            Text(
+        }
     }
     if (language) LanguageDialog { language = false }
     if (help) HelpScreen { help = false }
