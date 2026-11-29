@@ -133,7 +133,7 @@ jobs:
       - name: Build FFamp's Xvid library
         run: third_party/FFamp/third_party/build_android.sh build/ffamp-android
       - name: Build the compat APKs
-        run: ./gradlew :app:assembleCompatRelease :app:assembleCompat32Release --no-daemon
+        run: sh ./gradlew :app:assembleCompatRelease :app:assembleCompat32Release --no-daemon
       - name: Check unsigned APK packaging
         run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/compat/release/*.apk android/build/outputs/apk/compat32/release/*.apk
       - name: Sign compat APKs
