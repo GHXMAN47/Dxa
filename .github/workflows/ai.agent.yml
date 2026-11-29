@@ -1,1 +1,50 @@
+name: AI Issue Agent
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  run-agent:
+    runs-on: ubuntu-latest
+    if: github.actor == 'GHXMAN47'
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Gemini CLI
+        run: npm install -g @google/gemini-cli
+      - name: Run Gemini on Issue
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          gemini -y -p "Work on this Dxa Android (Kotlin/Compose/C++) repo. Task: $ISSUE_TITLE. Details: $ISSUE_BODY. Rules: Make only needed changes, keep zero Kotlin compiler warnings (allWarningsAsErrors is enabled), and do not touch signing configs or .github/workflows/."
+      - name: Create Pull Request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_NUM: ${{ github.event.issue.number }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            gh issue comment "$ISSUE_NUM" --body "No file changes were made."
+            exit 0
+          fi
+          BRANCH="ai/issue-$ISSUE_NUM"
+          git config user.name "GHXMAN47"
+          git config user.email "GHXMAN47@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add -A
+          git commit -m "AI: $ISSUE_TITLE (#$ISSUE_NUM)"
+          git push -u origin "$BRANCH"
+          PR_URL=$(gh pr create --title "AI: $ISSUE_TITLE" --body "Fixes #$ISSUE_NUM" --base main --head "$BRANCH")
+          gh issue comment "$ISSUE_NUM" --body "Ready! PR: $PR_URL"
 
