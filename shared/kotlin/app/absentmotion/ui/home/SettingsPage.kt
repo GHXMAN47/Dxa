@@ -120,7 +120,6 @@ internal fun SettingsPage(settings: AppSettings, onRestored: () -> Unit, onClose
     var open by remember { mutableStateOf<SettingsSection?>(null) }
     var about by remember { mutableStateOf(false) }
     var help by remember { mutableStateOf(false) }
-    var crashLogs by remember { mutableStateOf(false) }
     var language by remember { mutableStateOf(false) }
     var demoNote by remember { mutableStateOf(false) }
     var whatsNew by remember { mutableStateOf(false) }
@@ -141,7 +140,7 @@ internal fun SettingsPage(settings: AppSettings, onRestored: () -> Unit, onClose
                 (slideInHorizontally(tween(300, easing = FastOutSlowInEasing)) { if (forward) it / 5 else -it / 5 } + fadeIn(tween(240, 60))) togetherWith
                     (slideOutHorizontally(tween(300, easing = FastOutSlowInEasing)) { if (forward) -it / 5 else it / 5 } + fadeOut(tween(160)))
             }, label = "settings") { page ->
-                if (page == null) Main(settings, mainScroll, ::choose, { whatsNew = true }, { about = true }, { crashLogs = true }, onClose)
+                if (page == null) Main(settings, mainScroll, ::choose, { whatsNew = true }, { about = true }, onClose)
                 else Page(page, settings, onRestored, { help = true }, { demoNote = it }) { open = null }
             }
         }
@@ -150,7 +149,6 @@ internal fun SettingsPage(settings: AppSettings, onRestored: () -> Unit, onClose
     if (tools) CustomizeToolsSheet(settings) { tools = false }
     if (help) HelpScreen { help = false }
     if (about) AboutScreen(settings) { about = false }
-    if (crashLogs) CrashLogsScreen { crashLogs = false }
     if (whatsNew) CurrentWhatsNew(settings) { whatsNew = false }
     if (demoNote) AlertDialog(
         onDismissRequest = { demoNote = false },
@@ -205,7 +203,7 @@ private fun summary(section: SettingsSection): String =
 @Composable
 private fun Main(
     settings: AppSettings, scroll: ScrollState, onOpen: (SettingsSection) -> Unit, onWhatsNew: () -> Unit,
-    onAbout: () -> Unit, onCrashLogs: () -> Unit, onClose: () -> Unit,
+    onAbout: () -> Unit, onClose: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
         Header(stringResource(R.string.settings), scroll, onClose)
@@ -223,7 +221,7 @@ private fun Main(
             }
             Appear(i++) { WideTile(SettingsSection.Advanced) { onOpen(SettingsSection.Advanced) } }
             Appear(i++) { Text(stringResource(R.string.settings_section_support), Modifier.padding(start = 4.dp, top = 8.dp), color = Am.HomeDim, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
-            Appear(i++) { SupportCard(onCrashLogs) }
+            Appear(i++) { SupportCard() }
             Appear(i) {
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Am.Card).pressable(onAbout).padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically) {
@@ -297,13 +295,12 @@ private fun Tile(section: SettingsSection, modifier: Modifier, onClick: () -> Un
 }
 
 @Composable
-private fun SupportCard(onCrashLogs: () -> Unit) {
+private fun SupportCard() {
     val links = LocalUriHandler.current
     val found = rememberReportLinks()
     val rows = listOf(
         Triple("flag", R.string.settings_report_issue, Color(0xFFE5484D)) to { runCatching { links.openUri(found.form) }; Unit },
         Triple("bulb", R.string.settings_suggest_feature, Color(0xFFE0A100)) to { runCatching { links.openUri(found.feature) }; Unit },
-        Triple("alert", R.string.crash_logs, Color(0xFF8A8F98)) to onCrashLogs,
     )
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Am.Card)) {
         rows.forEachIndexed { i, (row, action) ->

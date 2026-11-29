@@ -121,7 +121,6 @@ private const val DESK = app.absentmotion.platform.PlatformFeatures.desktop
 fun SettingsDrawer(settings: AppSettings, drawer: androidx.compose.material3.DrawerState, onAdvanced: () -> Unit) {
     var about by remember { mutableStateOf(false) }
     var help by remember { mutableStateOf(false) }
-    var crashLogs by remember { mutableStateOf(false) }
     var language by remember { mutableStateOf(false) }
     var whatsNew by remember { mutableStateOf(false) }
     ModalDrawerSheet(
@@ -155,7 +154,6 @@ fun SettingsDrawer(settings: AppSettings, drawer: androidx.compose.material3.Dra
     if (language) LanguageDialog { language = false }
     if (help) HelpScreen { help = false }
     if (about) AboutScreen(settings) { about = false }
-    if (crashLogs) CrashLogsScreen { crashLogs = false }
     if (whatsNew) CurrentWhatsNew(settings) { whatsNew = false }
 }
 
