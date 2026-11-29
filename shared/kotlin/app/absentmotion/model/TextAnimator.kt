@@ -229,4 +229,4 @@ object TextPresetBrowser {
     fun find(name: String): TextPreset? = TextPresets.firstOrNull { it.name == name }
 }
 
-object TextAnimatorPresetBrowser : TextPresetBrowser()
+val TextAnimatorPresetBrowser = TextPresetBrowser
