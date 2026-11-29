@@ -27,8 +27,8 @@ jobs:
           ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_BODY: ${{ github.event.issue.body }}
         run: |
-        curl -s -H "x-goog-api-key: $GEMINI_API_KEY" "https://generativelanguage.googleapis.com/v1beta/models" | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8'));(d.models||[]).filter(m=>m.supportedGenerationMethods?.includes('generateContent')).forEach(m=>console.log(m.name));"
-exit 0
+          curl -s -H "x-goog-api-key: $GEMINI_API_KEY" "https://generativelanguage.googleapis.com/v1beta/models" | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8'));(d.models||[]).filter(m=>m.supportedGenerationMethods?.includes('generateContent')).forEach(m=>console.log(m.name));"
+          exit 0
 
           gemini -y --skip-trust -p "Work on this Dxa Android (Kotlin/Compose/C++) repo. Task: $ISSUE_TITLE. Details: $ISSUE_BODY. Rules: Make only needed changes, keep zero Kotlin compiler warnings (allWarningsAsErrors is enabled), and do not touch signing configs or .github/workflows/."
 
