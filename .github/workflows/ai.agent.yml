@@ -21,7 +21,7 @@ jobs:
           node-version: '22'
       - name: Install Gemini CLI
         run: npm install -g @google/gemini-cli
-        sudo apt-get update && sudo apt-get install -y ripgrep
+          sudo apt-get update && sudo apt-get install -y ripgrep
           npm install -g @google/gemini-cli
       - name: Run Gemini on Issue
         env:
