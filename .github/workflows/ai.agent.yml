@@ -28,7 +28,7 @@ jobs:
           ISSUE_BODY: ${{ github.event.issue.body }}
         run: |
 
-          gemini -y --skip-trust -m gemini-3.5-flash-lite -p "Work on this Dxa Android repo. Task: $ISSUE_TITLE. Details: $ISSUE_BODY. Rules: Do NOT scan the whole repo; only find and edit the exact files mentioned. Make only needed changes, keep zero Kotlin compiler warnings, and do not touch signing configs or .github/workflows/."
+          gemini -y --skip-trust -p "Work on this Dxa Android (Kotlin/Compose/C++) repo. Task: $ISSUE_TITLE. Details: $ISSUE_BODY. Rules: Do NOT scan the whole repo; only find and edit the exact files mentioned. Make only needed changes, keep zero Kotlin compiler warnings (allWarningsAsErrors is enabled), and do not touch signing configs or .github/workflows/."
 
       - name: Create Pull Request
         env:
