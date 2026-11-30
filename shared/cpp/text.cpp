@@ -53,6 +53,20 @@ struct TextLine {
     long start = -1;
     std::unique_ptr<Paragraph> paragraph;
 };
+struct TextAnimatorData {
+    float start = 0, end = 100, offset = 0;
+    int basedOn = 0, shape = 0;
+    float easeHigh = 0, easeLow = 0;
+    bool randomizeOrder = false;
+    int randomSeed = 0;
+    std::vector<float> position, scale, rotation;
+    float opacity = 1;
+    bool hasOpacity = false, hasFillColor = false, hasStrokeColor = false;
+    uint32_t fillColor = 0, strokeColor = 0;
+    float strokeWidth = 0; bool hasStrokeWidth = false;
+    float tracking = 0; bool hasTracking = false;
+    float blurX = 0, blurY = 0; bool hasBlur = false;
+};
 struct TextLayout {
     std::string content, family, path, align, emoji, flags, locale;
     float size = 54, width = 512, height = 0, letterSpacing = 0, lineSpacing = 1;
@@ -61,6 +75,8 @@ struct TextLayout {
     sk_sp<FontCollection> fonts;
     std::vector<TextLine> lines;
     bool inked = false;
+    bool enablePerCharacter3D = false;
+    std::vector<TextAnimatorData> textAnimators;
     SkRect ink = SkRect::MakeEmpty();
     std::map<std::string, std::unique_ptr<Paragraph>> shown;
 };
@@ -526,6 +542,71 @@ std::shared_ptr<TextLayout> ParseText(const XmlNode& n) {
             l.start = line->attr("from") ? std::strtol(line->attr("from"), nullptr, 10) : -1;
             text->lines.push_back(std::move(l));
         }
+    }
+    text->enablePerCharacter3D = attr(n, "enablePerCharacter3D") == "true";
+    for (const auto& child : n.children) {
+        if (child->name != "textAnimator") continue;
+        TextAnimatorData a;
+        const XmlNode* rs = child->child("rangeSelector");
+        if (rs) {
+            a.start = number(*rs, "start", 0);
+            a.end = number(*rs, "end", 100);
+            a.offset = number(*rs, "offset", 0);
+            std::string bo = attr(*rs, "basedOn", "Characters");
+            if (bo == "Words") a.basedOn = 2;
+            else if (bo == "Lines") a.basedOn = 3;
+            else a.basedOn = (bo == "CharactersExcludingSpaces") ? 0 : 0;
+            // map basedOn to kind: Characters/CharsExcluding ->0, Words->1, Lines->2
+            if (bo == "Words") a.basedOn = 1;
+            if (bo == "Lines") a.basedOn = 2;
+            if (bo == "Characters" || bo == "CharactersExcludingSpaces") a.basedOn = 0;
+            std::string sh = attr(*rs, "shape", "Square");
+            if (sh == "RampUp") a.shape = 1;
+            else if (sh == "RampDown") a.shape = 2;
+            else if (sh == "Triangle") a.shape = 3;
+            else if (sh == "Round") a.shape = 4;
+            else if (sh == "Smooth") a.shape = 5;
+            else a.shape = 0;
+            a.easeHigh = number(*rs, "easeHigh", 0);
+            a.easeLow = number(*rs, "easeLow", 0);
+            a.randomizeOrder = attr(*rs, "randomizeOrder") == "true";
+            a.randomSeed = (int)number(*rs, "randomSeed", 0);
+            auto parseFloats = [&](const char* key, std::vector<float>& out) {
+                const char* v = rs->attr(key);
+                if (!v) return;
+                std::string s = v;
+                size_t pos = 0;
+                while (true) {
+                    size_t comma = s.find(',', pos);
+                    std::string part = (comma == std::string::npos) ? s.substr(pos) : s.substr(pos, comma - pos);
+                    if (!part.empty()) out.push_back(strtof(part.c_str(), nullptr));
+                    if (comma == std::string::npos) break;
+                    pos = comma + 1;
+                }
+            };
+            parseFloats("position", a.position);
+            parseFloats("scale", a.scale);
+            parseFloats("rotation", a.rotation);
+            if (rs->attr("opacity")) { a.opacity = number(*rs, "opacity", 1); a.hasOpacity = true; }
+            if (rs->attr("fillColor")) {
+                const char* v = rs->attr("fillColor");
+                a.fillColor = (uint32_t)strtoul(v + (v[0]=='#'?1:0), nullptr, 16);
+                a.hasFillColor = true;
+            }
+            if (rs->attr("strokeColor")) {
+                const char* v = rs->attr("strokeColor");
+                a.strokeColor = (uint32_t)strtoul(v + (v[0]=='#'?1:0), nullptr, 16);
+                a.hasStrokeColor = true;
+            }
+            if (rs->attr("strokeWidth")) { a.strokeWidth = number(*rs, "strokeWidth", 0); a.hasStrokeWidth = true; }
+            if (rs->attr("trackingAmount")) { a.tracking = number(*rs, "trackingAmount", 0); a.hasTracking = true; }
+            if (rs->attr("blurX") || rs->attr("blurY")) {
+                a.blurX = rs->attr("blurX") ? number(*rs, "blurX", 0) : 0;
+                a.blurY = rs->attr("blurY") ? number(*rs, "blurY", 0) : 0;
+                a.hasBlur = true;
+            }
+        }
+        text->textAnimators.push_back(a);
     }
     return text;
 }
@@ -1113,11 +1194,61 @@ void Cut(const Layer& l, float t, std::vector<Glyph>* glyphs) {
     *glyphs = std::move(cut);
 }
 
+void ApplyTextAnimators(const Layer& l, float t, const std::string& shown, const textanim::Segments& seg, std::vector<Glyph>* glyphs) {
+    if (!l.text) return;
+    for (const TextAnimatorData& a : l.text->textAnimators) {
+        int count = 0;
+        const int kind = a.basedOn <= 2 ? a.basedOn : 0;
+        std::vector<int> unit = Units(*glyphs, seg, kind, true, &count);
+        if (count <= 0) continue;
+        int steps = 0;
+        uint64_t seed = textanim::Mix((uint64_t)l.id ^ (uint64_t)a.randomSeed);
+        std::vector<int> rank = textanim::Ranks(count, a.randomizeOrder ? textanim::kRandom : textanim::kFromStart, seed, &steps);
+        std::vector<SkRect> box(count, SkRect::MakeEmpty());
+        std::vector<SkPoint> fallback(count, SkPoint{0,0});
+        for (size_t i = 0; i < glyphs->size(); i++) {
+            if (unit[i] < 0) continue;
+            box[unit[i]].join((*glyphs)[i].bounds);
+            fallback[unit[i]] = (*glyphs)[i].at;
+        }
+        const float effOffset = (a.offset + t * 100.0f);
+        for (int u = 0; u < count; u++) {
+            const float w = std::clamp(textanim::RangeWeight(a.shape, rank[u], count, (a.start + effOffset) / 100.0f, (a.end + effOffset) / 100.0f), 0.0f, 1.0f);
+            if (w <= 0.0001f) continue;
+            const SkPoint c = box[u].isEmpty() ? fallback[u] : box[u].center();
+            SkMatrix m = SkMatrix::Translate(-c.fX, -c.fY);
+            float sx = 1, sy = 1;
+            if (!a.scale.empty()) { sx = a.scale.size() > 0 ? a.scale[0] : 1; sy = a.scale.size() > 1 ? a.scale[1] : sx; }
+            float px = 0, py = 0;
+            if (!a.position.empty()) { px = a.position.size() > 0 ? a.position[0] : 0; py = a.position.size() > 1 ? a.position[1] : 0; }
+            float rot = 0;
+            if (!a.rotation.empty()) rot = a.rotation.size() > 2 ? a.rotation[2] : (a.rotation.size() > 0 ? a.rotation[0] : 0);
+            float sc = 1 + (sx - 1) * w;
+            m.postScale(sc, (sy == 0 ? sc : (1 + (sy - 1) * w)));
+            m.postRotate(rot * w);
+            m.postTranslate(c.fX + px * w, c.fY + py * w);
+            for (size_t i = 0; i < glyphs->size(); i++) {
+                if (unit[i] != u) continue;
+                Glyph& g = (*glyphs)[i];
+                g.matrix.postConcat(m);
+                if (a.hasOpacity) g.alpha *= (1 - w) + w * a.opacity;
+                if (a.hasBlur) g.blur = std::max(g.blur, std::max(a.blurX, a.blurY) * w);
+                if (a.hasFillColor) {
+                    SkColor4f col = {(float)((a.fillColor >> 16) & 0xFF) / 255.0f, (float)((a.fillColor >> 8) & 0xFF) / 255.0f, (float)(a.fillColor & 0xFF) / 255.0f, 1.0f};
+                    SkColor4f tint = {col.fR, col.fG, col.fB, w};
+                    g.tint = Blend(g.tint.fA > 0 ? g.tint : SkColor4f{0,0,0,0}, tint);
+                }
+            }
+        }
+    }
+}
 std::vector<Glyph> Animate(const Layer& l, float t, int fps) {
     std::string shown;
     std::vector<Glyph> glyphs = Collect(Pieces(*l.text, l, t, fps, &shown));
     Cut(l, t, &glyphs);
-    Apply(l, t, (float)(t * std::max(0, l.endTime - l.startTime) / 1000.0), shown, textanim::Split(shown, WordBreaks(shown)), &glyphs);
+    const textanim::Segments seg = textanim::Split(shown, WordBreaks(shown));
+    Apply(l, t, (float)(t * std::max(0, l.endTime - l.startTime) / 1000.0), shown, seg, &glyphs);
+    ApplyTextAnimators(l, t, shown, seg, &glyphs);
     OnPath(l, t, &glyphs);
     return glyphs;
 }
@@ -1176,7 +1307,9 @@ bool TextEffect(const std::string& id) {
     return std::any_of(std::begin(kTextIds), std::end(kTextIds), [&](const char* k) { return id == k; });
 }
 bool TextAnimated(const Layer& layer) {
-    return layer.text && std::any_of(layer.effects.begin(), layer.effects.end(), [](const LayerEffect& e) { return !e.hidden && TextEffect(e.id) && e.id != "absent.fontweight" && e.id != "absent.textspacing"; });
+    if (!layer.text) return false;
+    if (layer.text->enablePerCharacter3D || !layer.text->textAnimators.empty()) return true;
+    return std::any_of(layer.effects.begin(), layer.effects.end(), [](const LayerEffect& e) { return !e.hidden && TextEffect(e.id) && e.id != "absent.fontweight" && e.id != "absent.textspacing"; });
 }
 SkPath TextGlyphPath(const Layer& layer, float t, int fps) {
     auto& text = *layer.text;
