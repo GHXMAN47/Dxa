@@ -114,11 +114,18 @@ private fun XmlNode.toTextAnimator(): TextAnimator {
     )
     return TextAnimator(
         rangeSelector = rangeSelector,
+        anchorPoint = rs?.get("anchorPoint")?.split(',')?.mapNotNull { it.trim().toFloatOrNull() }?.toFloatArray(),
+        position = rs?.get("position")?.split(',')?.mapNotNull { it.trim().toFloatOrNull() }?.toFloatArray(),
         scale = rs?.get("scale")?.split(',')?.mapNotNull { it.trim().toFloatOrNull() }?.toFloatArray(),
+        skew = rs?.get("skew")?.finiteFloat(),
+        skewAxis = rs?.get("skewAxis")?.finiteFloat(),
         rotation = rs?.get("rotation")?.split(',')?.mapNotNull { it.trim().toFloatOrNull() }?.toFloatArray(),
         opacity = rs?.get("opacity")?.finiteFloat(),
         fillColor = rs?.get("fillColor")?.let { runCatching { it.removePrefix("#").toLong(16).toInt() }.getOrNull() },
+        strokeColor = rs?.get("strokeColor")?.let { runCatching { it.removePrefix("#").toLong(16).toInt() }.getOrNull() },
+        strokeWidth = rs?.get("strokeWidth")?.finiteFloat(),
         trackingAmount = rs?.get("trackingAmount")?.finiteFloat(),
+        characterOffset = rs?.get("characterOffset")?.finiteFloat(),
         blurX = rs?.get("blurX")?.finiteFloat(),
         blurY = rs?.get("blurY")?.finiteFloat(),
     )
@@ -136,11 +143,18 @@ private fun TextAnimator.toXmlNode(): XmlNode =
             put("easeLow", startStr(rangeSelector.easeLow))
             put("randomizeOrder", if (rangeSelector.randomizeOrder) "true" else "false")
             put("randomSeed", rangeSelector.randomSeed.toString())
+            anchorPoint?.let { put("anchorPoint", it.joinToString(",")) }
+            position?.let { put("position", it.joinToString(",")) }
             scale?.let { put("scale", it.joinToString(",")) }
+            skew?.let { put("skew", startStr(it)) }
+            skewAxis?.let { put("skewAxis", startStr(it)) }
             rotation?.let { put("rotation", it.joinToString(",")) }
             opacity?.let { put("opacity", startStr(it)) }
             fillColor?.let { put("fillColor", "#%06X".format(it and 0xFFFFFF)) }
+            strokeColor?.let { put("strokeColor", "#%06X".format(it and 0xFFFFFF)) }
+            strokeWidth?.let { put("strokeWidth", startStr(it)) }
             trackingAmount?.let { put("trackingAmount", startStr(it)) }
+            characterOffset?.let { put("characterOffset", startStr(it)) }
             blurX?.let { put("blurX", startStr(it)) }
             blurY?.let { put("blurY", startStr(it)) }
         }),

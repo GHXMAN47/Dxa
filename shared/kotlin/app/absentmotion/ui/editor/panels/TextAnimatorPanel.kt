@@ -62,16 +62,16 @@ fun TextAnimatorPanel(state: EditorState, modifier: Modifier = Modifier) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Button(onClick = { state.textPresetBrowserOpen = true; browserOpen = true }) { Text("Presets") }
             Button(onClick = { menuOpen = true }) { Text("+ Animate") }
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = Am.Field) {
                 animatorProperties.forEach { prop ->
-                    DropdownMenuItem(text = { Text(prop) }, onClick = {
+                    DropdownMenuItem(text = { Text(prop, color = Am.OnDark) }, onClick = {
                         menuOpen = false
                         addAnimatorProperty(state, prop)
                     })
                 }
             }
             Spacer(Modifier.weight(1f))
-            Text("Per-char 3D", fontWeight = FontWeight.Medium)
+            Text("Per-char 3D", fontWeight = FontWeight.Medium, color = Am.OnDark)
             PanelSwitch(layer?.enablePerCharacter3D == true) { on ->
                 state.editSelected { it.withEnablePerCharacter3D(on) }
             }
@@ -252,7 +252,8 @@ private fun AdvancedRangeEditor(state: EditorState, index: Int, rs: RangeSelecto
 @Composable
 private fun LabeledSlider(label: String, value: Float, min: Float, max: Float, onChange: (Float) -> Unit) {
     Column {
-        Text("$label: ${"%.1f".format(value)}")
+        val suffix = if (label == "Start" || label == "End" || label == "Offset") "%" else ""
+        Text("$label: ${"%.1f".format(value)}$suffix", color = Am.OnDark)
         ThinSlider(value, onChange, Modifier.fillMaxWidth(), valueRange = min..max)
     }
 }
@@ -260,17 +261,22 @@ private fun LabeledSlider(label: String, value: Float, min: Float, max: Float, o
 @Composable
 private fun FloatEditor(state: EditorState, index: Int, label: String, value: Float, min: Float, max: Float, onChange: (Float) -> Unit) {
     Column {
-        Text("$label: ${"%.2f".format(value)}")
+        val display = if (label.contains("Blur")) "${"%.0f".format(value)}" else "${"%.2f".format(value)}"
+        Text("$label: $display", color = Am.OnDark)
         ThinSlider(value, onChange, Modifier.fillMaxWidth(), valueRange = min..max)
     }
 }
 
 @Composable
 private fun FloatArray3Editor(state: EditorState, index: Int, label: String, arr: FloatArray, onChange: (FloatArray) -> Unit) {
+    val suffixes = listOf("X", "Y", "Z")
     Column {
-        Text(label)
+        Text(label, color = Am.OnDark)
         for (i in 0..2) {
             val v = arr.getOrElse(i) { 0f }
+            val axis = suffixes.getOrElse(i) { (i + 1).toString() }
+            val display = if (label == "Scale") "${label} $axis: ${(v * 100f).toInt()}%" else "$label $axis: ${"%.2f".format(v)}"
+            Text(display, color = Am.OnDark)
             ThinSlider(v, { nv ->
                 val n = arr.copyOf()
                 if (i < n.size) n[i] = nv else {}
@@ -298,7 +304,10 @@ private fun TextPresetBrowserDialog(state: EditorState, onDismiss: () -> Unit) {
     val favs = remember { mutableSetOf<String>() }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Text Presets") },
+        containerColor = Am.Field,
+        titleContentColor = Am.OnDark,
+        textContentColor = Am.OnDark,
+        title = { Text("Text Presets", color = Am.OnDark) },
         text = {
             Column(Modifier.fillMaxWidth().height(400.dp).verticalScroll(rememberScrollState())) {
                 OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text("Search") }, modifier = Modifier.fillMaxWidth())
