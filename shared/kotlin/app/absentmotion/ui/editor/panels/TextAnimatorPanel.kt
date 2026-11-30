@@ -1,344 +1,706 @@
 package app.absentmotion.ui.editor.panels
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import app.absentmotion.editor.EditorState
+import app.absentmotion.editor.FullColor
+import app.absentmotion.editor.KeyTarget
 import app.absentmotion.model.Layer
-import app.absentmotion.model.RangeSelector
+import app.absentmotion.model.PropRef
 import app.absentmotion.model.TextAnimator
-import app.absentmotion.model.TextAnimatorBasedOn
-import app.absentmotion.model.TextAnimatorShape
 import app.absentmotion.model.TextPreset
 import app.absentmotion.model.TextPresetCategories
 import app.absentmotion.model.TextPresets
+import app.absentmotion.model.XmlNode
+import app.absentmotion.model.animatorRef
 import app.absentmotion.model.enablePerCharacter3D
+import app.absentmotion.model.formatColor
+import app.absentmotion.model.formatFloats
+import app.absentmotion.model.hasTextAnimatorValue
+import app.absentmotion.model.keyframes
+import app.absentmotion.model.parseColor
+import app.absentmotion.model.textAnimatorNode
+import app.absentmotion.model.textAnimatorValue
 import app.absentmotion.model.textAnimators
 import app.absentmotion.model.withEnablePerCharacter3D
+import app.absentmotion.model.withKeyframeToggled
+import app.absentmotion.model.withTextAnimatorNode
 import app.absentmotion.model.withTextAnimators
 import app.absentmotion.model.withTextPreset
+import app.absentmotion.model.withValue
 import app.absentmotion.ui.theme.Am
+import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
-private val animatorProperties = listOf(
-    "Anchor Point", "Position", "Scale", "Skew", "Skew Axis", "Rotation", "Opacity",
-    "Fill Color", "Stroke Color", "Stroke Width", "Tracking Amount", "Character Offset", "Blur",
+private val CardBg = Color(0xFF1D2128)
+private val CardInset = Color(0xFF272C35)
+private val CardText = Color(0xFFF5F7FB)
+private val CardDim = Color(0xFFB4BDCA)
+private val CardLine = Color(0xFF3A414C)
+private val KeyOff = Color(0xFF7B8594)
+private val Amber = Color(0xFFFFC24B)
+private val RemoveRed = Color(0xFFE27C7C)
+
+private data class AnimAxis(
+    val name: String,
+    val min: Float,
+    val max: Float,
+    val fallback: Float,
+    val percent: Boolean = false,
+)
+
+private data class AnimLeaf(
+    val key: String,
+    val label: String,
+    val default: String,
+    val axes: List<AnimAxis>,
+    val color: Int? = null,
+)
+
+private data class AnimProperty(val name: String, val leaves: List<AnimLeaf>)
+
+private fun axis(name: String, min: Float, max: Float, fallback: Float = 0f, percent: Boolean = false) =
+    AnimAxis(name, min, max, fallback, percent)
+
+private fun scalar(key: String, label: String, default: String, min: Float, max: Float, fallback: Float = 0f, percent: Boolean = false) =
+    AnimLeaf(key, label, default, listOf(axis("", min, max, fallback, percent)))
+
+private fun vector(key: String, label: String, default: String, x: AnimAxis, y: AnimAxis, z: AnimAxis) =
+    AnimLeaf(key, label, default, listOf(x, y, z))
+
+private val AnimatorProperties: List<AnimProperty> = listOf(
+    AnimProperty("Anchor Point", listOf(vector(
+        "anchorPoint", "Anchor Point", "0,0,0",
+        axis("X", -300f, 300f), axis("Y", -300f, 300f), axis("Z", -500f, 500f),
+    ))),
+    AnimProperty("Position", listOf(vector(
+        "position", "Position", "0,0,0",
+        axis("X", -500f, 500f), axis("Y", -500f, 500f), axis("Z", -800f, 800f),
+    ))),
+    AnimProperty("Scale", listOf(vector(
+        "scale", "Scale", "1,1,1",
+        axis("X", 0f, 4f, 1f, true), axis("Y", 0f, 4f, 1f, true), axis("Z", 0f, 4f, 1f, true),
+    ))),
+    AnimProperty("Skew", listOf(scalar("skew", "Skew", "0", -89f, 89f))),
+    AnimProperty("Skew Axis", listOf(scalar("skewAxis", "Skew Axis", "0", -180f, 180f))),
+    AnimProperty("Rotation", listOf(vector(
+        "rotation", "Rotation", "0,0,0",
+        axis("X", -1080f, 1080f), axis("Y", -1080f, 1080f), axis("Z", -1080f, 1080f),
+    ))),
+    AnimProperty("Opacity", listOf(scalar("opacity", "Opacity", "1", 0f, 1f, 1f, true))),
+    AnimProperty("Fill Color", listOf(AnimLeaf("fillColor", "Fill Color", "#ffffffff", emptyList(), 0xFFFFFFFF.toInt()))),
+    AnimProperty("Stroke Color", listOf(AnimLeaf("strokeColor", "Stroke Color", "#ff000000", emptyList(), 0xFF000000.toInt()))),
+    AnimProperty("Stroke Width", listOf(scalar("strokeWidth", "Stroke Width", "0", 0f, 40f))),
+    AnimProperty("Tracking Amount", listOf(scalar("trackingAmount", "Tracking Amount", "0", -100f, 100f))),
+    AnimProperty("Character Offset", listOf(scalar("characterOffset", "Character Offset", "0", -20f, 20f))),
+    AnimProperty("Blur", listOf(
+        scalar("blurX", "Blur X", "0", 0f, 100f),
+        scalar("blurY", "Blur Y", "0", 0f, 100f),
+    )),
 )
 
 @Composable
 fun TextAnimatorPanel(state: EditorState, modifier: Modifier = Modifier) {
-    val layer: Layer? = state.selected
-    val animators: List<TextAnimator> = layer?.textAnimators ?: emptyList()
-    var menuOpen by remember { mutableStateOf(false) }
-    var browserOpen by remember(state.textPresetBrowserOpen) { mutableStateOf(state.textPresetBrowserOpen) }
-    if (state.textPresetBrowserOpen && !browserOpen) browserOpen = true
-    if (browserOpen) state.textPresetBrowserOpen = true
-
-    Column(modifier.fillMaxSize().padding(8.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Button(onClick = { state.textPresetBrowserOpen = true; browserOpen = true }) { Text("Presets") }
-            Button(onClick = { menuOpen = true }) { Text("+ Animate") }
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = Am.Field) {
-                animatorProperties.forEach { prop ->
-                    DropdownMenuItem(text = { Text(prop, color = Am.OnDark) }, onClick = {
-                        menuOpen = false
-                        addAnimatorProperty(state, prop)
-                    })
-                }
-            }
+    val selected = state.selected
+    if (selected == null || selected.kind != "text") {
+        Box(modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
+            Text("Select a text layer", color = CardDim, fontSize = 12.sp)
+        }
+        return
+    }
+    val layer = selected
+    val animators = layer.textAnimators
+    var pickerOpen by remember(layer.id) { mutableStateOf(false) }
+    var presetsOpen by remember(layer.id) { mutableStateOf(state.textPresetBrowserOpen) }
+    var activeIndex by remember(layer.id) { mutableIntStateOf(0) }
+    if (activeIndex > animators.lastIndex && animators.isNotEmpty()) activeIndex = animators.lastIndex.coerceAtLeast(0)
+    var active by remember(layer.id) { mutableStateOf<KeyTarget?>(null) }
+    val fallback = defaultTarget(layer, index)
+    SideEffect {
+        state.keyTarget = active ?: fallback
+        state.textPresetBrowserOpen = presetsOpen
+    }
+    Column(modifier.fillMaxSize().padding(10.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            BarButton("Presets") { presetsOpen = true }
+            BarButton("+ Animate", accent = true) { pickerOpen = true }
             Spacer(Modifier.weight(1f))
-            Text("Per-char 3D", fontWeight = FontWeight.Medium, color = Am.OnDark)
-            PanelSwitch(layer?.enablePerCharacter3D == true) { on ->
-                state.editSelected { it.withEnablePerCharacter3D(on) }
-            }
+            Text("Per-char 3D", color = CardText, fontSize = 10.sp, maxLines = 1)
+            Spacer(Modifier.width(4.dp))
+            PanelSwitch(layer.enablePerCharacter3D) { on -> state.editSelected { it.withEnablePerCharacter3D(on) } }
         }
         Spacer(Modifier.height(8.dp))
         if (animators.isEmpty()) {
-            Text("Tap + Animate or Presets to animate text", color = Color.Gray, modifier = Modifier.padding(8.dp))
+            Box(
+                Modifier.fillMaxWidth().clipCard().background(CardBg).padding(horizontal = 14.dp, vertical = 18.dp),
+            ) {
+                Text("No animators yet. Tap + Animate to add a property and start keyframing.", color = CardDim, fontSize = 11.sp)
+            }
         }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            animators.forEachIndexed { index, animator ->
-                AnimatorCard(state, index, animator)
+            animators.forEachIndexed { i, _ ->
+                AnimatorCard(
+                    state, layer, i, i == index,
+                    onActivate = { activeIndex = i },
+                    active = active,
+                    onActive = { active = it },
+                )
+                Spacer(Modifier.height(8.dp))
+            }
+            if (animators.isNotEmpty()) {
+                Box(
+                    Modifier.fillMaxWidth().clipCard().border(1.dp, CardLine, RoundedCornerShape(10.dp))
+                        .clickable { pickerOpen = true }.padding(vertical = 9.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("+ Add another property", color = CardDim, fontSize = 10.sp)
+                }
+            }
+        }
+    }
+    if (pickerOpen) {
+        AnimateSheet(onDismiss = { pickerOpen = false }) { property ->
+            state.addProperty(activeIndex, property)
+            pickerOpen = false
+            active = null
+        }
+    }
+    if (presetsOpen) {
+        PresetSheet(onDismiss = { presetsOpen = false }) { preset ->
+            state.editSelected { it.withTextPreset(preset) }
+            presetsOpen = false
+            active = null
+        }
+    }
+}
+
+@Composable
+private fun AnimatorCard(
+    state: EditorState,
+    layer: Layer,
+    index: Int,
+    selected: Boolean,
+    onActivate: () -> Unit,
+    active: KeyTarget?,
+    onActive: (KeyTarget?) -> Unit,
+) {
+    var rangeOpen by remember(layer.id, index) { mutableStateOf(true) }
+    var advancedOpen by remember(layer.id, index) { mutableStateOf(false) }
+    val shape = RoundedCornerShape(12.dp)
+    Column(
+        Modifier.fillMaxWidth().clip(shape).background(CardBg)
+            .border(1.dp, if (selected) Am.Accent else CardLine, shape).padding(10.dp),
+    ) {
+        Row(Modifier.fillMaxWidth().clickable(onClick = onActivate), verticalAlignment = Alignment.CenterVertically) {
+            Text("Animator ${index + 1}", color = CardText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            if (selected) Text("EDITING", color = Am.Accent, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.height(8.dp))
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(CardInset).padding(8.dp)) {
+            Row(Modifier.fillMaxWidth().clickable { rangeOpen = !rangeOpen }, verticalAlignment = Alignment.CenterVertically) {
+                Text(if (rangeOpen) "▾" else "▸", color = CardDim, fontSize = 11.sp)
+                Spacer(Modifier.width(5.dp))
+                Text("Range Selector ${index + 1}", color = CardText, fontSize = 11.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+            }
+            if (rangeOpen) {
+                Spacer(Modifier.height(4.dp))
+                ScalarLeaf(state, layer, index, "rangeSelector/start", "Start", "0", 0f, 100f, active, onActive, suffix = "%")
+                ScalarLeaf(state, layer, index, "rangeSelector/end", "End", "100", 0f, 100f, active, onActive, suffix = "%")
+                ScalarLeaf(state, layer, index, "rangeSelector/offset", "Offset", "0", -100f, 100f, active, onActive, suffix = "%")
+                Row(Modifier.fillMaxWidth().clickable { advancedOpen = !advancedOpen }.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (advancedOpen) "▾" else "▸", color = CardDim, fontSize = 9.sp)
+                    Spacer(Modifier.width(4.dp))
+                    Text("Advanced", color = CardDim, fontSize = 9.sp, fontWeight = FontWeight.Medium)
+                }
+                if (advancedOpen) {
+                    AdvancedSection(state, layer, index)
+                }
+            }
+        }
+        AnimatorProperties.forEach { property ->
+            if (property.present(layer, index)) {
+                Spacer(Modifier.height(6.dp))
+                PropertyCard(state, layer, index, property, active, onActive) {
+                    state.removeProperty(index, property)
+                    onActive(null)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PropertyCard(
+    state: EditorState,
+    layer: Layer,
+    index: Int,
+    property: AnimProperty,
+    active: KeyTarget?,
+    onActive: (KeyTarget?) -> Unit,
+    onRemove: () -> Unit,
+) {
+    Column(Modifier.fillMaxWidth().clipCard().background(CardBg).border(1.dp, CardLine, RoundedCornerShape(10.dp)).padding(8.dp)) {
+        property.leaves.forEachIndexed { leafIndex, leaf ->
+            if (leafIndex > 0) Spacer(Modifier.height(6.dp))
+            if (leaf.color != null) {
+                ColorLeaf(state, layer, index, leaf, active, onActive, if (leafIndex == 0) onRemove else null)
+            } else if (leaf.axes.size == 1) {
+                val axis = leaf.axes[0]
+                ScalarLeaf(
+                    state, layer, index, leaf.key,
+                    if (property.leaves.size > 1) leaf.label else property.name,
+                    leaf.default, axis.min, axis.max, active, onActive,
+                    suffix = if (axis.percent) "%" else "",
+                    onRemove = if (leafIndex == 0) onRemove else null,
+                )
+            } else {
+                val ref = animatorRef(index, leaf.key)
+                val raw = layer.textAnimatorValue(index, leaf.key, leaf.default)
+                val values = parseValues(raw, leaf)
+                val shown = values.mapIndexed { i, value ->
+                    val scaled = if (leaf.axes[i].percent) value * 100f else value
+                    "${leaf.axes[i].name} ${numberText(scaled)}"
+                }.joinToString("  ")
+                LeafHead(state, layer, ref, property.name, shown, raw, onActive, if (leafIndex == 0) onRemove else null)
+                leaf.axes.forEachIndexed { i, axis ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(axis.name, color = CardDim, fontSize = 9.sp, modifier = Modifier.width(12.dp))
+                        ThinSlider(
+                            values[i].coerceIn(axis.min, axis.max), { changed ->
+                                val updated = values.copyOf()
+                                updated[i] = changed
+                                onActive(KeyTarget(ref, formatFloats(updated)))
+                                state.editSelected { it.withValue(ref, formatFloats(updated)) }
+                            },
+                            Modifier.weight(1f), valueRange = axis.min..axis.max,
+                            active = Amber, inactive = CardLine, thumb = Amber,
+                        )
+                        val scaled = if (axis.percent) values[i] * 100f else values[i]
+                        Text(
+                            numberText(scaled) + if (axis.percent) "%" else "",
+                            color = CardText, fontSize = 9.sp, fontFamily = FontFamily.Monospace,
+                            modifier = Modifier.width(46.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScalarLeaf(
+    state: EditorState,
+    layer: Layer,
+    index: Int,
+    key: String,
+    label: String,
+    default: String,
+    min: Float,
+    max: Float,
+    active: KeyTarget?,
+    onActive: (KeyTarget?) -> Unit,
+    suffix: String = "",
+    onRemove: (() -> Unit)? = null,
+) {
+    val ref = animatorRef(index, key)
+    val raw = layer.textAnimatorValue(index, key, default)
+    val value = raw.split(',').firstOrNull()?.trim()?.toFloatOrNull() ?: run {
+        default.split(',').firstOrNull()?.trim()?.toFloatOrNull() ?: 0f
+    }
+    val scaled = if (suffix == "%") value * 100f else value
+    LeafHead(state, layer, ref, label, numberText(scaled) + suffix, raw, onActive, onRemove)
+    ThinSlider(
+        value.coerceIn(min, max), { changed ->
+            val passed = if (suffix == "%") changed / 100f else changed
+            val text = formatFloats(floatArrayOf(passed))
+            onActive(KeyTarget(ref, text))
+            state.editSelected { it.withValue(ref, text) }
+        },
+        Modifier.fillMaxWidth(), valueRange = min..max, active = Amber, inactive = CardLine, thumb = Amber,
+    )
+}
+
+@Composable
+private fun LeafHead(
+    state: EditorState,
+    layer: Layer,
+    ref: PropRef,
+    label: String,
+    valueText: String,
+    fallback: String,
+    onActive: (KeyTarget?) -> Unit,
+    onRemove: (() -> Unit)?,
+) {
+    val keys = layer.element(ref)?.keyframes ?: emptyList()
+    val keyed = layer.onKeyframe(ref)
+    val previous = keys.lastOrNull { it.t < layer.t - 0.00001f }
+    val next = keys.firstOrNull { it.t > layer.t + 0.00001f }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, color = CardDim, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Text(valueText, color = CardText, fontSize = 10.sp, fontFamily = FontFamily.Monospace, maxLines = 1)
+        JumpButton("<", previous != null) { previous?.let { state.frame = state.scene.frameAt(layer.timeOf(it.t)) } }
+        JumpButton(">", next != null) { next?.let { state.frame = state.scene.frameAt(layer.timeOf(it.t)) } }
+        Box(
+            Modifier.size(24.dp).clip(CircleShape).clickable {
+                onActive(KeyTarget(ref, fallback))
+                state.editSelected { it.withKeyframeToggled(ref, fallback) }
+            },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("◆", color = if (keyed) Amber else KeyOff, fontSize = 11.sp)
+        }
+        if (onRemove != null) {
+            Box(
+                Modifier.size(22.dp).clip(CircleShape).clickable { onRemove() },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("×", color = RemoveRed, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun JumpButton(text: String, enabled: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier.size(21.dp).clip(CircleShape).clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, color = if (enabled) CardDim else CardLine, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun ColorLeaf(
+    state: EditorState,
+    layer: Layer,
+    index: Int,
+    leaf: AnimLeaf,
+    active: KeyTarget?,
+    onActive: (KeyTarget?) -> Unit,
+    onRemove: (() -> Unit)?,
+) {
+    val ref = animatorRef(index, leaf.key)
+    val raw = layer.textAnimatorValue(index, leaf.key, leaf.default)
+    val argb = argbOf(raw, leaf.color ?: 0xFFFFFFFF.toInt())
+    val text = formatColor(argb).uppercase(Locale.US)
+    LeafHead(state, layer, ref, leaf.label, text, formatColor(argb), onActive, onRemove)
+    Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        ColourSwatch(argb, 28.dp) {
+            onActive(KeyTarget(ref, formatColor(argb), "color"))
+            state.fullColor = FullColor(argb) { colour, _ ->
+                state.editSelected { it.withValue(ref, formatColor(colour)) }
+            }
+        }
+        Spacer(Modifier.width(8.dp))
+        Text("Tap to change", color = CardDim, fontSize = 9.sp)
+    }
+}
+
+@Composable
+private fun AdvancedSection(state: EditorState, layer: Layer, index: Int) {
+    val selector = layer.textAnimatorNode(index)?.child("rangeSelector")
+    val basedOn = selector?.get("basedOn") ?: "Characters"
+    val shape = selector?.get("shape") ?: "Square"
+    val easeHigh = selector?.get("easeHigh")?.toFloatOrNull() ?: 0f
+    val easeLow = selector?.get("easeLow")?.toFloatOrNull() ?: 0f
+    val randomize = selector?.get("randomizeOrder") == "true"
+    val seed = selector?.get("randomSeed")?.toFloatOrNull() ?: 0f
+    Column(Modifier.fillMaxWidth().padding(top = 6.dp, start = 12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Text("Based On", color = CardDim, fontSize = 9.sp, fontWeight = FontWeight.Medium)
+        ChoiceGrid(
+            listOf(
+                "Characters" to "Characters",
+                "CharactersExcludingSpaces" to "No spaces",
+                "Words" to "Words",
+                "Lines" to "Lines",
+            ),
+            basedOn,
+        ) { state.setRangeAttribute(index, "basedOn", it) }
+        Text("Shape", color = CardDim, fontSize = 9.sp, fontWeight = FontWeight.Medium)
+        ChoiceGrid(
+            listOf(
+                "Square" to "Square",
+                "RampUp" to "Ramp Up",
+                "RampDown" to "Ramp Down",
+                "Triangle" to "Triangle",
+                "Round" to "Round",
+                "Smooth" to "Smooth",
+            ),
+            shape,
+        ) { state.setRangeAttribute(index, "shape", it) }
+        AdvancedSlider("Ease High", easeHigh, -1f..1f) { state.setRangeAttribute(index, "easeHigh", formatFloats(floatArrayOf(it))) }
+        AdvancedSlider("Ease Low", easeLow, -1f..1f) { state.setRangeAttribute(index, "easeLow", formatFloats(floatArrayOf(it))) }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("Randomize Order", color = CardDim, fontSize = 10.sp, modifier = Modifier.weight(1f))
+            PanelSwitch(randomize) { state.setRangeAttribute(index, "randomizeOrder", if (it) "true" else "false") }
+        }
+        AdvancedSlider("Seed", seed, 0f..1000f) { state.setRangeAttribute(index, "randomSeed", it.roundToInt().toString()) }
+    }
+}
+
+@Composable
+private fun ChoiceGrid(options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        options.chunked(2).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                row.forEach { (value, label) ->
+                    val chosen = value == selected
+                    Box(
+                        Modifier.weight(1f).clip(RoundedCornerShape(7.dp)).background(if (chosen) Am.Accent else CardBg)
+                            .clickable { onSelect(value) }.padding(vertical = 5.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(label, color = if (chosen) Am.OnAccent else CardDim, fontSize = 9.sp, maxLines = 1)
+                    }
+                }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun AdvancedSlider(label: String, value: Float, range: ClosedFloatingPointRange<Float>, onChange: (Float) -> Unit) {
+    Column {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(label, color = CardDim, fontSize = 9.sp, modifier = Modifier.weight(1f))
+            Text(numberText(value), color = CardText, fontSize = 9.sp, fontFamily = FontFamily.Monospace)
+        }
+        ThinSlider(
+            value.coerceIn(range), onChange, Modifier.fillMaxWidth(), valueRange = range,
+            active = Amber, inactive = CardLine, thumb = Amber,
+        )
+    }
+}
+
+@Composable
+private fun BarButton(label: String, accent: Boolean = false, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(9.dp)
+    Box(
+        Modifier.clip(shape).background(if (accent) Am.Accent else CardBg)
+            .border(1.dp, if (accent) Am.Accent else CardLine, shape).clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+        Text(label, color = if (accent) Am.OnAccent else CardText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
+private fun AnimateSheet(onDismiss: () -> Unit, onPick: (AnimProperty) -> Unit) {
+    SheetDialog(onDismiss) {
+        SheetHandle()
+        Spacer(Modifier.height(10.dp))
+        Text("+ Animate", color = CardText, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text("Add a property to the selected animator", color = CardDim, fontSize = 10.sp)
+        Spacer(Modifier.height(10.dp))
+        Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState())) {
+            AnimatorProperties.chunked(2).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { property ->
+                        Box(
+                            Modifier.weight(1f).height(46.dp).clip(RoundedCornerShape(9.dp)).background(CardInset)
+                                .border(1.dp, CardLine, RoundedCornerShape(9.dp)).clickable { onPick(property) }
+                                .padding(horizontal = 8.dp),
+                            contentAlignment = Alignment.CenterStart,
+                        ) {
+                            Text(property.name, color = CardText, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                        }
+                    }
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                }
                 Spacer(Modifier.height(8.dp))
             }
         }
     }
-
-    if (state.textPresetBrowserOpen || browserOpen) {
-        TextPresetBrowserDialog(state) { browserOpen = false; state.textPresetBrowserOpen = false }
-    }
-}
-
-private fun addAnimatorProperty(state: EditorState, prop: String) {
-    state.editSelected { layer ->
-        val list = layer.textAnimators.toMutableList()
-        if (list.isEmpty()) list.add(TextAnimator())
-        val a = list[0]
-        val na = when (prop) {
-            "Anchor Point" -> a.copy(anchorPoint = floatArrayOf(0f, 0f, 0f))
-            "Position" -> a.copy(position = floatArrayOf(0f, 0f, 0f))
-            "Scale" -> a.copy(scale = floatArrayOf(1f, 1f, 1f))
-            "Skew" -> a.copy(skew = 0f)
-            "Skew Axis" -> a.copy(skewAxis = 0f)
-            "Rotation" -> a.copy(rotation = floatArrayOf(0f, 0f, 0f))
-            "Opacity" -> a.copy(opacity = 1f)
-            "Fill Color" -> a.copy(fillColor = 0xFFFFFF)
-            "Stroke Color" -> a.copy(strokeColor = 0x000000)
-            "Stroke Width" -> a.copy(strokeWidth = 1f)
-            "Tracking Amount" -> a.copy(trackingAmount = 0f)
-            "Character Offset" -> a.copy(characterOffset = 0f)
-            "Blur" -> a.copy(blurX = 0f, blurY = 0f)
-            else -> a
-        }
-        list[0] = na
-        layer.withTextAnimators(list)
-    }
 }
 
 @Composable
-private fun AnimatorCard(state: EditorState, index: Int, animator: TextAnimator) {
-    var advanced by remember(index) { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().padding(4.dp)) {
-        Text("Animator ${index + 1}", fontWeight = FontWeight.Bold)
-        Text("Range Selector ${index + 1}", fontWeight = FontWeight.SemiBold)
-        RangeSelectorEditor(state, index, animator.rangeSelector)
-        Text("Advanced", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp))
-        TextButton(onClick = { advanced = !advanced }) { Text(if (advanced) "Hide Advanced" else "Show Advanced") }
-        if (advanced) {
-            AdvancedRangeEditor(state, index, animator.rangeSelector)
-        }
-        // properties
-        animator.anchorPoint?.let { arr ->
-            FloatArray3Editor(state, index, "Anchor Point", arr) { n -> state.editSelected { l ->
-                val list = l.textAnimators.toMutableList(); if (index in list.indices) list[index] = list[index].copy(anchorPoint = n); l.withTextAnimators(list)
-            } }
-        }
-        animator.position?.let { arr ->
-            FloatArray3Editor(state, index, "Position", arr) { n -> state.editSelected { l ->
-                val list = l.textAnimators.toMutableList(); if (index in list.indices) list[index] = list[index].copy(position = n); l.withTextAnimators(list)
-            } }
-        }
-        animator.scale?.let { arr ->
-            FloatArray3Editor(state, index, "Scale", arr) { n -> state.editSelected { l ->
-                val list = l.textAnimators.toMutableList(); if (index in list.indices) list[index] = list[index].copy(scale = n); l.withTextAnimators(list)
-            } }
-        }
-        animator.skew?.let { v ->
-            FloatEditor(state, index, "Skew", v, -360f, 360f) { n -> state.editSelected { l ->
-                val list = l.textAnimators.toMutableList(); if (index in list.indices) list[index] = list[index].copy(skew = n); l.withTextAnimators(list)
-            } }
-        }
-        animator.skewAxis?.let { v ->
-            FloatEditor(state, index, "Skew Axis", v, -360f, 360f) { n -> state.editSelected { l ->
-                val list = l.textAnimators.toMutableList(); if (index in list.indices) list[index] = list[index].copy(skewAxis = n); l.withTextAnimators(list)
-            } }
-        }
-        animator.rotation?.let { arr ->
-            FloatArray3Editor(state, index, "Rotation", arr) { n -> state.editSelected { l ->
-                val list = l.textAnimators.toMutableList(); if (index in list.indices) list[index] = list[index].copy(rotation = n); l.withTextAnimators(list)
-            } }
-        }
-        animator.opacity?.let { v ->
-            FloatEditor(state, index, "Opacity", v, 0f, 1f) { n -> state.editSelected { l ->
-                val list = l.textAnimators.toMutableList(); if (index in list.indices) list[index] = list[index].copy(opacity = n); l.withTextAnimators(list)
-            } }
-        }
-        animator.fillColor?.let { c ->
-            ColorEditor(state, "Fill Color", c) { n -> state.editSelected { l ->
-                val list = l.textAnimators.toMutableList(); if (index in list.indices) list[index] = list[index].copy(fillColor = n); l.withTextAnimators(list)
-            } }
-        }
-        animator.strokeColor?.let { c ->
-            ColorEditor(state, "Stroke Color", c) { n -> state.editSelected { l ->
-                val list = l.textAnimators.toMutableList(); if (index in list.indices) list[index] = list[index].copy(strokeColor = n); l.withTextAnimators(list)
-            } }
-        }
-        animator.strokeWidth?.let { v ->
-            FloatEditor(state, index, "Stroke Width", v, 0f, 100f) { n -> state.editSelected { l ->
-                val list = l.textAnimators.toMutableList(); if (index in list.indices) list[index] = list[index].copy(strokeWidth = n); l.withTextAnimators(list)
-            } }
-        }
-        animator.trackingAmount?.let { v ->
-            FloatEditor(state, index, "Tracking", v, -100f, 100f) { n -> state.editSelected { l ->
-                val list = l.textAnimators.toMutableList(); if (index in list.indices) list[index] = list[index].copy(trackingAmount = n); l.withTextAnimators(list)
-            } }
-        }
-        animator.characterOffset?.let { v ->
-            FloatEditor(state, index, "Character Offset", v, -100f, 100f) { n -> state.editSelected { l ->
-                val list = l.textAnimators.toMutableList(); if (index in list.indices) list[index] = list[index].copy(characterOffset = n); l.withTextAnimators(list)
-            } }
-        }
-        animator.blurX?.let { v ->
-            FloatEditor(state, index, "Blur X", v, 0f, 200f) { n -> state.editSelected { l ->
-                val list = l.textAnimators.toMutableList(); if (index in list.indices) list[index] = list[index].copy(blurX = n); l.withTextAnimators(list)
-            } }
-        }
-        animator.blurY?.let { v ->
-            FloatEditor(state, index, "Blur Y", v, 0f, 200f) { n -> state.editSelected { l ->
-                val list = l.textAnimators.toMutableList(); if (index in list.indices) list[index] = list[index].copy(blurY = n); l.withTextAnimators(list)
-            } }
-        }
-    }
-}
-
-@Composable
-private fun RangeSelectorEditor(state: EditorState, index: Int, rs: RangeSelector) {
-    Column {
-        LabeledSlider("Start", rs.start, 0f, 100f) { v -> updateRS(state, index, rs.copy(start = v)) }
-        LabeledSlider("End", rs.end, 0f, 100f) { v -> updateRS(state, index, rs.copy(end = v)) }
-        LabeledSlider("Offset", rs.offset, -100f, 100f) { v -> updateRS(state, index, rs.copy(offset = v)) }
-    }
-}
-
-private fun updateRS(state: EditorState, index: Int, newRs: RangeSelector) {
-    state.editSelected { l ->
-        val list = l.textAnimators.toMutableList()
-        if (index in list.indices) list[index] = list[index].copy(rangeSelector = newRs)
-        l.withTextAnimators(list)
-    }
-}
-
-@Composable
-private fun AdvancedRangeEditor(state: EditorState, index: Int, rs: RangeSelector) {
-    Column {
-        Text("Based On: ${rs.basedOn}")
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            TextAnimatorBasedOn.values().forEach { b ->
-                TextButton(onClick = { updateRS(state, index, rs.copy(basedOn = b)) }) { Text(b.name.take(4)) }
-            }
-        }
-        Text("Shape: ${rs.shape}")
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            TextAnimatorShape.values().forEach { s ->
-                TextButton(onClick = { updateRS(state, index, rs.copy(shape = s)) }) { Text(s.name.take(4)) }
-            }
-        }
-        LabeledSlider("Ease High", rs.easeHigh, 0f, 1f) { v -> updateRS(state, index, rs.copy(easeHigh = v)) }
-        LabeledSlider("Ease Low", rs.easeLow, 0f, 1f) { v -> updateRS(state, index, rs.copy(easeLow = v)) }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Randomize Order")
-            Spacer(Modifier.width(8.dp))
-            PanelSwitch(rs.randomizeOrder) { v -> updateRS(state, index, rs.copy(randomizeOrder = v)) }
-        }
-        Text("Random Seed: ${rs.randomSeed}")
-        LabeledSlider("Seed", rs.randomSeed.toFloat(), 0f, 1000f) { v -> updateRS(state, index, rs.copy(randomSeed = v.toInt())) }
-    }
-}
-
-@Composable
-private fun LabeledSlider(label: String, value: Float, min: Float, max: Float, onChange: (Float) -> Unit) {
-    Column {
-        val suffix = if (label == "Start" || label == "End" || label == "Offset") "%" else ""
-        Text("$label: ${"%.1f".format(value)}$suffix", color = Am.OnDark)
-        ThinSlider(value, onChange, Modifier.fillMaxWidth(), valueRange = min..max)
-    }
-}
-
-@Composable
-private fun FloatEditor(state: EditorState, index: Int, label: String, value: Float, min: Float, max: Float, onChange: (Float) -> Unit) {
-    Column {
-        val display = if (label.contains("Blur")) "${"%.0f".format(value)}" else "${"%.2f".format(value)}"
-        Text("$label: $display", color = Am.OnDark)
-        ThinSlider(value, onChange, Modifier.fillMaxWidth(), valueRange = min..max)
-    }
-}
-
-@Composable
-private fun FloatArray3Editor(state: EditorState, index: Int, label: String, arr: FloatArray, onChange: (FloatArray) -> Unit) {
-    val suffixes = listOf("X", "Y", "Z")
-    Column {
-        Text(label, color = Am.OnDark)
-        for (i in 0..2) {
-            val v = arr.getOrElse(i) { 0f }
-            val axis = suffixes.getOrElse(i) { (i + 1).toString() }
-            val display = if (label == "Scale") "${label} $axis: ${(v * 100f).toInt()}%" else "$label $axis: ${"%.2f".format(v)}"
-            Text(display, color = Am.OnDark)
-            ThinSlider(v, { nv ->
-                val n = arr.copyOf()
-                if (i < n.size) n[i] = nv else {}
-                onChange(n)
-            }, Modifier.fillMaxWidth(), valueRange = 0f..8f)
-        }
-    }
-}
-
-@Composable
-private fun ColorEditor(state: EditorState, label: String, color: Int, onChange: (Int) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(label)
-        Spacer(Modifier.width(8.dp))
-        ColourSwatch(color, 24.dp) {
-            state.fullColor = app.absentmotion.editor.FullColor(color) { c, _ -> onChange(c) }
-        }
-    }
-}
-
-@Composable
-private fun TextPresetBrowserDialog(state: EditorState, onDismiss: () -> Unit) {
+private fun PresetSheet(onDismiss: () -> Unit, onPick: (TextPreset) -> Unit) {
     var query by remember { mutableStateOf("") }
-    var favoritesOnly by remember { mutableStateOf(false) }
-    val favs = remember { mutableSetOf<String>() }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = Am.Field,
-        titleContentColor = Am.OnDark,
-        textContentColor = Am.OnDark,
-        title = { Text("Text Presets", color = Am.OnDark) },
-        text = {
-            Column(Modifier.fillMaxWidth().height(400.dp).verticalScroll(rememberScrollState())) {
-                OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text("Search") }, modifier = Modifier.fillMaxWidth())
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Favorites")
-                    Spacer(Modifier.width(8.dp))
-                    PanelSwitch(favoritesOnly) { favoritesOnly = it }
-                }
-                val filtered = TextPresets.filter { p ->
-                    (query.isBlank() || p.name.contains(query, ignoreCase = true)) &&
-                        (!favoritesOnly || favs.contains(p.name))
-                }
-                val cats = TextPresetCategories
-                cats.forEach { cat ->
-                    val inCat = filtered.filter { it.category == cat }
-                    if (inCat.isNotEmpty()) {
-                        Text(cat, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
-                        inCat.forEach { preset ->
-                            TextButton(onClick = {
-                                state.editSelected { it.withTextPreset(preset) }
-                                if (preset.perCharacter3D) state.editSelected { it.withEnablePerCharacter3D(true) }
-                                favs.add(preset.name)
-                                onDismiss()
-                            }) {
-                                Text(preset.name)
-                            }
-                        }
-                    }
+    val matches = TextPresets.filter { query.isBlank() || it.name.contains(query, ignoreCase = true) }
+    SheetDialog(onDismiss) {
+        SheetHandle()
+        Spacer(Modifier.height(10.dp))
+        Text("Text Presets", color = CardText, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(8.dp))
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text("Search presets", color = CardDim, fontSize = 11.sp) },
+            singleLine = true,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = CardText,
+                unfocusedTextColor = CardText,
+                cursorColor = Amber,
+                focusedBorderColor = Amber,
+                unfocusedBorderColor = CardLine,
+                focusedContainerColor = CardInset,
+                unfocusedContainerColor = CardInset,
+            ),
+        )
+        Spacer(Modifier.height(8.dp))
+        Column(Modifier.heightIn(max = 430.dp).verticalScroll(rememberScrollState())) {
+            TextPresetCategories.forEach { category ->
+                val presets = matches.filter { it.category == category }
+                if (presets.isNotEmpty()) {
+                    Text(
+                        category.uppercase(Locale.US), color = Am.AccentLit, fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp,
+                        modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
+                    )
+                    presets.forEach { preset -> PresetRow(preset) { onPick(preset) } }
                 }
             }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
-    )
+            if (matches.isEmpty()) {
+                Text("No presets found", color = CardDim, fontSize = 11.sp, modifier = Modifier.padding(8.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun PresetRow(preset: TextPreset, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 2.dp).clip(RoundedCornerShape(8.dp)).background(CardInset)
+            .clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(preset.name, color = CardText, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        if (preset.perCharacter3D) {
+            Spacer(Modifier.width(6.dp))
+            Text("3D", color = Amber, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun SheetDialog(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(
+            Modifier.fillMaxSize().background(Color(0xB3000000)).clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onDismiss,
+            ),
+            contentAlignment = Alignment.BottomCenter,
+        ) {
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).background(CardBg)
+                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { }
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                content = content,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SheetHandle() {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Box(Modifier.width(34.dp).height(4.dp).clip(CircleShape).background(CardLine))
+    }
+}
+
+private fun Modifier.clipCard(): Modifier = clip(RoundedCornerShape(10.dp))
+
+private fun AnimProperty.present(layer: Layer, index: Int): Boolean =
+    leaves.any { layer.hasTextAnimatorValue(index, it.key) }
+
+private fun defaultTarget(layer: Layer, index: Int): KeyTarget {
+    for (property in AnimatorProperties) {
+        for (leaf in property.leaves) {
+            if (layer.hasTextAnimatorValue(index, leaf.key)) return KeyTarget(animatorRef(index, leaf.key), leaf.default)
+        }
+    }
+    return KeyTarget(animatorRef(index, "rangeSelector/start"), layer.textAnimatorValue(index, "rangeSelector/start", "0"))
+}
+
+private fun parseValues(raw: String, leaf: AnimLeaf): FloatArray {
+    val parts = raw.split(',').mapNotNull { it.trim().toFloatOrNull() }
+    return FloatArray(leaf.axes.size) { i -> parts.getOrNull(i) ?: leaf.axes[i].fallback }
+}
+
+private fun argbOf(raw: String, fallback: Int): Int {
+    parseColor(raw)?.let { return it }
+    val hex = raw.removePrefix("#")
+    val value = hex.toLongOrNull(16) ?: return fallback
+    return (if (hex.length <= 6) value or 0xFF000000L else value).toInt()
+}
+
+private fun numberText(value: Float): String {
+    if (!value.isFinite()) return "0"
+    val rounded = (value * 100f).roundToInt() / 100f
+    return if (abs(rounded - rounded.roundToInt()) < 0.001f) rounded.roundToInt().toString()
+    else String.format(Locale.US, "%.2f", rounded)
+}
+
+private fun EditorState.addProperty(index: Int, property: AnimProperty) {
+    editSelected { layer ->
+        val withAnimator = if (layer.textAnimators.isEmpty()) layer.withTextAnimators(listOf(TextAnimator())) else layer
+        val target = index.coerceIn(0, withAnimator.textAnimators.lastIndex)
+        val node = withAnimator.textAnimatorNode(target) ?: XmlNode("textAnimator")
+        val updated = node.copy(children = node.children.filterNot { child -> property.leaves.any { it.key == child.name } } + property.leaves.map { XmlNode(it.key, mapOf("value" to it.default)) })
+        withAnimator.withTextAnimatorNode(target) { updated }
+    }
+}
+
+private fun EditorState.removeProperty(index: Int, property: AnimProperty) {
+    editSelected { layer ->
+        layer.withTextAnimatorNode(index) { node ->
+            node.copy(children = node.children.filterNot { child -> property.leaves.any { it.key == child.name } })
+        }
+    }
+}
+
+private fun EditorState.setRangeAttribute(index: Int, key: String, value: String) {
+    editSelected { layer ->
+        layer.withTextAnimatorNode(index) { node ->
+            val selector = node.child("rangeSelector") ?: XmlNode("rangeSelector")
+            node.withChild("rangeSelector", selector.with(key, value))
+        }
+    }
 }

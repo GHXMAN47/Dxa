@@ -179,7 +179,7 @@
             android:process=":vulkanprobe" />
 
         <service
-            android:name=".export.ExportService"
+            android:name=".export.ExportForegroundService"
             android:exported="false"
             android:foregroundServiceType="dataSync|mediaProcessing" />
 

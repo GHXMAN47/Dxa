@@ -99,68 +99,122 @@ fun Layer.withTextAnimators(list: List<TextAnimator>): Layer =
 fun Layer.addTextAnimator(animator: TextAnimator): Layer =
     withTextAnimators(textAnimators + animator)
 
+/** A property reference inside the [index]th `<textAnimator>` child of this layer. */
+fun animatorRef(index: Int, path: String): PropRef =
+    PropRef(PropRef.Kind.Child, "textAnimator[$index]/$path")
+
+fun Layer.textAnimatorNode(index: Int): XmlNode? =
+    node.children.filter { it.name == "textAnimator" }.getOrNull(index)
+
+fun Layer.withTextAnimatorNode(index: Int, change: (XmlNode) -> XmlNode): Layer {
+    if (textAnimatorNode(index) == null) return this
+    var at = -1
+    return copy(node = node.copy(children = node.children.map { child ->
+        if (child.name != "textAnimator") child
+        else if (++at == index) change(child) else child
+    }))
+}
+
+/**
+ * The value of an animator leaf at the layer playhead. New scenes store every leaf as a child
+ * element so it can carry keyframes; older scenes kept range-selector values as attributes.
+ */
+fun Layer.textAnimatorValue(index: Int, path: String, fallback: String): String {
+    element(animatorRef(index, path))?.let { return it.valueAt(t) ?: fallback }
+    val parent = path.substringBeforeLast('/', "")
+    val attribute = path.substringAfterLast('/')
+    if (parent.isEmpty()) return fallback
+    return element(animatorRef(index, parent))?.get(attribute) ?: fallback
+}
+
+fun Layer.hasTextAnimatorValue(index: Int, path: String): Boolean = element(animatorRef(index, path)) != null
+
+private fun XmlNode.leafValue(name: String): String? =
+    child(name)?.let { node -> node.keyframes.firstOrNull()?.v ?: node["value"] } ?: this[name]
+
+private fun XmlNode.floats(name: String): FloatArray? =
+    leafValue(name)?.split(',')?.mapNotNull { it.trim().toFloatOrNull() }?.toFloatArray()?.takeIf { it.isNotEmpty() }
+
+private fun XmlNode.float(name: String): Float? = leafValue(name)?.finiteFloat()
+
+private fun XmlNode.color(name: String): Int? {
+    val hex = leafValue(name)?.removePrefix("#") ?: return null
+    val value = hex.toLongOrNull(16) ?: return null
+    return (if (hex.length <= 6) value or 0xFF000000L else value).toInt()
+}
+
 private fun XmlNode.toTextAnimator(): TextAnimator {
-    val rs = children.firstOrNull { it.name == "rangeSelector" }
+    val rs = children.firstOrNull { it.name == "rangeSelector" } ?: this
     val rangeSelector = RangeSelector(
-        start = rs?.get("start")?.finiteFloat() ?: 0f,
-        end = rs?.get("end")?.finiteFloat() ?: 100f,
-        offset = rs?.get("offset")?.finiteFloat() ?: 0f,
-        basedOn = rs?.get("basedOn")?.let { TextAnimatorBasedOn.valueOf(it) } ?: TextAnimatorBasedOn.Characters,
-        shape = rs?.get("shape")?.let { TextAnimatorShape.valueOf(it) } ?: TextAnimatorShape.Square,
-        easeHigh = rs?.get("easeHigh")?.finiteFloat() ?: 0f,
-        easeLow = rs?.get("easeLow")?.finiteFloat() ?: 0f,
-        randomizeOrder = rs?.get("randomizeOrder") == "true",
-        randomSeed = rs?.get("randomSeed")?.toIntOrNull() ?: 0,
+        start = rs.float("start") ?: 0f,
+        end = rs.float("end") ?: 100f,
+        offset = rs.float("offset") ?: 0f,
+        basedOn = rs.leafValue("basedOn")?.let { runCatching { TextAnimatorBasedOn.valueOf(it) }.getOrNull() }
+            ?: TextAnimatorBasedOn.Characters,
+        shape = rs.leafValue("shape")?.let { runCatching { TextAnimatorShape.valueOf(it) }.getOrNull() }
+            ?: TextAnimatorShape.Square,
+        easeHigh = rs.float("easeHigh") ?: 0f,
+        easeLow = rs.float("easeLow") ?: 0f,
+        randomizeOrder = rs.leafValue("randomizeOrder") == "true",
+        randomSeed = rs.leafValue("randomSeed")?.toIntOrNull() ?: 0,
     )
     return TextAnimator(
         rangeSelector = rangeSelector,
-        anchorPoint = rs?.get("anchorPoint")?.split(',')?.mapNotNull { it.trim().toFloatOrNull() }?.toFloatArray(),
-        position = rs?.get("position")?.split(',')?.mapNotNull { it.trim().toFloatOrNull() }?.toFloatArray(),
-        scale = rs?.get("scale")?.split(',')?.mapNotNull { it.trim().toFloatOrNull() }?.toFloatArray(),
-        skew = rs?.get("skew")?.finiteFloat(),
-        skewAxis = rs?.get("skewAxis")?.finiteFloat(),
-        rotation = rs?.get("rotation")?.split(',')?.mapNotNull { it.trim().toFloatOrNull() }?.toFloatArray(),
-        opacity = rs?.get("opacity")?.finiteFloat(),
-        fillColor = rs?.get("fillColor")?.let { runCatching { it.removePrefix("#").toLong(16).toInt() }.getOrNull() },
-        strokeColor = rs?.get("strokeColor")?.let { runCatching { it.removePrefix("#").toLong(16).toInt() }.getOrNull() },
-        strokeWidth = rs?.get("strokeWidth")?.finiteFloat(),
-        trackingAmount = rs?.get("trackingAmount")?.finiteFloat(),
-        characterOffset = rs?.get("characterOffset")?.finiteFloat(),
-        blurX = rs?.get("blurX")?.finiteFloat(),
-        blurY = rs?.get("blurY")?.finiteFloat(),
+        anchorPoint = floats("anchorPoint"),
+        position = floats("position"),
+        scale = floats("scale"),
+        skew = float("skew"),
+        skewAxis = float("skewAxis"),
+        rotation = floats("rotation"),
+        opacity = float("opacity"),
+        fillColor = color("fillColor"),
+        strokeColor = color("strokeColor"),
+        strokeWidth = float("strokeWidth"),
+        trackingAmount = float("trackingAmount"),
+        characterOffset = float("characterOffset"),
+        blurX = float("blurX"),
+        blurY = float("blurY"),
     )
 }
 
-private fun TextAnimator.toXmlNode(): XmlNode =
-    XmlNode("textAnimator", children = listOf(
-        XmlNode("rangeSelector", buildMap {
-            put("start", startStr(rangeSelector.start))
-            put("end", startStr(rangeSelector.end))
-            put("offset", startStr(rangeSelector.offset))
-            put("basedOn", rangeSelector.basedOn.name)
-            put("shape", rangeSelector.shape.name)
-            put("easeHigh", startStr(rangeSelector.easeHigh))
-            put("easeLow", startStr(rangeSelector.easeLow))
-            put("randomizeOrder", if (rangeSelector.randomizeOrder) "true" else "false")
-            put("randomSeed", rangeSelector.randomSeed.toString())
-            anchorPoint?.let { put("anchorPoint", it.joinToString(",")) }
-            position?.let { put("position", it.joinToString(",")) }
-            scale?.let { put("scale", it.joinToString(",")) }
-            skew?.let { put("skew", startStr(it)) }
-            skewAxis?.let { put("skewAxis", startStr(it)) }
-            rotation?.let { put("rotation", it.joinToString(",")) }
-            opacity?.let { put("opacity", startStr(it)) }
-            fillColor?.let { put("fillColor", "#%06X".format(it and 0xFFFFFF)) }
-            strokeColor?.let { put("strokeColor", "#%06X".format(it and 0xFFFFFF)) }
-            strokeWidth?.let { put("strokeWidth", startStr(it)) }
-            trackingAmount?.let { put("trackingAmount", startStr(it)) }
-            characterOffset?.let { put("characterOffset", startStr(it)) }
-            blurX?.let { put("blurX", startStr(it)) }
-            blurY?.let { put("blurY", startStr(it)) }
-        }),
-    ))
+private fun valueNode(name: String, value: String) = XmlNode(name, mapOf("value" to value))
 
-private fun startStr(v: Float): String = v.toString()
+private fun floatList(value: FloatArray): String =
+    value.joinToString(",") { String.format(java.util.Locale.US, "%.6f", it) }
+
+private fun TextAnimator.toXmlNode(): XmlNode {
+    val rangeSelector = XmlNode("rangeSelector", buildMap {
+        put("basedOn", rangeSelector.basedOn.name)
+        put("shape", rangeSelector.shape.name)
+        put("easeHigh", startStr(rangeSelector.easeHigh))
+        put("easeLow", startStr(rangeSelector.easeLow))
+        put("randomizeOrder", if (rangeSelector.randomizeOrder) "true" else "false")
+        put("randomSeed", rangeSelector.randomSeed.toString())
+    }, listOf(
+        valueNode("start", startStr(rangeSelector.start)),
+        valueNode("end", startStr(rangeSelector.end)),
+        valueNode("offset", startStr(rangeSelector.offset)),
+    ))
+    val properties = buildList {
+        anchorPoint?.let { add(valueNode("anchorPoint", floatList(it))) }
+        position?.let { add(valueNode("position", floatList(it))) }
+        scale?.let { add(valueNode("scale", floatList(it))) }
+        skew?.let { add(valueNode("skew", startStr(it))) }
+        skewAxis?.let { add(valueNode("skewAxis", startStr(it))) }
+        rotation?.let { add(valueNode("rotation", floatList(it))) }
+        opacity?.let { add(valueNode("opacity", startStr(it))) }
+        fillColor?.let { add(valueNode("fillColor", formatColor(it or 0xFF000000.toInt()))) }
+        strokeColor?.let { add(valueNode("strokeColor", formatColor(it or 0xFF000000.toInt()))) }
+        strokeWidth?.let { add(valueNode("strokeWidth", startStr(it))) }
+        trackingAmount?.let { add(valueNode("trackingAmount", startStr(it))) }
+        characterOffset?.let { add(valueNode("characterOffset", startStr(it))) }
+        blurX?.let { add(valueNode("blurX", startStr(it))) }
+        blurY?.let { add(valueNode("blurY", startStr(it))) }
+    }
+    return XmlNode("textAnimator", children = listOf(rangeSelector) + properties)
+}
+
+private fun startStr(v: Float): String = String.format(java.util.Locale.US, "%.6f", v)
 
 data class TextPreset(
     val category: String,

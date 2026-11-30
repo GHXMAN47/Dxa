@@ -20,14 +20,45 @@ import app.absentmotion.R
 import app.absentmotion.i18n.inAppLanguage
 
 object ExportRun {
-    @Volatile var progress = 0f
-    @Volatile var visible = true
-    @Volatile internal var title = R.string.export_running
-    @Volatile internal var running = false
+    @Volatile var progress: Float = 0f
+        set(value) {
+            field = value
+            updateState()
+        }
+    @Volatile var visible: Boolean = true
+        set(value) {
+            field = value
+            updateState()
+        }
+    @Volatile internal var title: Int = R.string.export_running
+        set(value) {
+            field = value
+            updateState()
+        }
+    @Volatile internal var running: Boolean = false
+        set(value) {
+            field = value
+            updateState()
+        }
     @Volatile internal var outcome: Boolean? = null
+        set(value) {
+            field = value
+            updateState()
+        }
     @Volatile private var stop: (() -> Unit)? = null
-    @Volatile private var stopped = false
-    @Volatile internal var serviceGone = false
+    @Volatile private var stopped: Boolean = false
+    @Volatile internal var serviceGone: Boolean = false
+
+    private val _state = kotlinx.coroutines.flow.MutableStateFlow(ExportState())
+    val state: kotlinx.coroutines.flow.StateFlow<ExportState> = _state.asStateFlow()
+    val stateFlow: kotlinx.coroutines.flow.StateFlow<ExportState> = state
+    private val _progressFlow = kotlinx.coroutines.flow.MutableStateFlow(0f)
+    val progressFlow: kotlinx.coroutines.flow.StateFlow<Float> = _progressFlow.asStateFlow()
+
+    private fun updateState() {
+        _state.value = ExportState(progress, title, running, outcome, visible)
+        _progressFlow.value = progress
+    }
 
     fun begin(context: Context, @StringRes title: Int, stop: () -> Unit) {
         this.title = title
@@ -38,7 +69,7 @@ object ExportRun {
         running = true
         serviceGone = false
         try {
-            ContextCompat.startForegroundService(context, Intent(context, ExportService::class.java))
+            ContextCompat.startForegroundService(context, Intent(context, ExportForegroundService::class.java))
         } catch (e: Exception) {
             android.util.Log.w("AMExport", "the export runs without its notification", e)
             if (Build.VERSION.SDK_INT >= 31 && e is android.app.ForegroundServiceStartNotAllowedException) {
@@ -52,7 +83,7 @@ object ExportRun {
         if (!running || !serviceGone) return
         serviceGone = false
         try {
-            ContextCompat.startForegroundService(context, Intent(context, ExportService::class.java))
+            ContextCompat.startForegroundService(context, Intent(context, ExportForegroundService::class.java))
         } catch (e: Exception) {
             android.util.Log.w("AMExport", "the export runs without its notification", e)
         }
@@ -70,6 +101,14 @@ object ExportRun {
         stop?.invoke()
     }
 }
+
+data class ExportState(
+    val progress: Float = 0f,
+    val title: Int = app.absentmotion.R.string.export_running,
+    val running: Boolean = false,
+    val outcome: Boolean? = null,
+    val visible: Boolean = true,
+)
 
 object ExportEngine {
     private var orphan: app.absentmotion.engine.EngineThread? = null
@@ -108,7 +147,7 @@ internal class NotifyAsk(
     }
 }
 
-class ExportService : Service() {
+class ExportForegroundService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private val tick = Runnable { update() }
     private var shown = -1
@@ -203,7 +242,7 @@ class ExportService : Service() {
         .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
         .setContentIntent(openApp())
         .addAction(0, getString(R.string.cancel),
-            PendingIntent.getService(this, 1, Intent(this, ExportService::class.java).setAction(ActionCancel), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+            PendingIntent.getService(this, 1, Intent(this, ExportForegroundService::class.java).setAction(ActionCancel), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
         .build()
 
     private fun openApp(): PendingIntent? = packageManager.getLaunchIntentForPackage(packageName)?.let {
@@ -243,3 +282,5 @@ class ExportService : Service() {
             if (Build.VERSION.SDK_INT >= 35) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING else ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
     }
 }
+
+typealias ExportService = ExportForegroundService
