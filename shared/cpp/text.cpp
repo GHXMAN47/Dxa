@@ -1253,7 +1253,7 @@ bool Projected(const SkM44& matrix, const SkRect& area, float distance, SkMatrix
         target[i] = {p.x * distance / depth, p.y * distance / depth};
         if (!target[i].isFinite()) return false;
     }
-    return out->setPolyToPoly(source, target, 4);
+    return out->setPolyToPoly({source, 4}, {target, 4});
 }
 
 void ApplyTextAnimators(const Layer& l, float t, const std::string& shown, const textanim::Segments& seg, std::vector<Glyph>* glyphs) {
