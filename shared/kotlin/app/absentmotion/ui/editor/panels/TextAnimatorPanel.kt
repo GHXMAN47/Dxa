@@ -67,7 +67,6 @@ import app.absentmotion.model.withKeyframeToggled
 import app.absentmotion.model.withTextAnimatorNode
 import app.absentmotion.model.withTextAnimators
 import app.absentmotion.model.withTextPreset
-import app.absentmotion.model.withValue
 import app.absentmotion.ui.theme.Am
 import java.util.Locale
 import kotlin.math.abs
@@ -156,7 +155,7 @@ fun TextAnimatorPanel(state: EditorState, modifier: Modifier = Modifier) {
     var activeIndex by remember(layer.id) { mutableIntStateOf(0) }
     if (activeIndex > animators.lastIndex && animators.isNotEmpty()) activeIndex = animators.lastIndex.coerceAtLeast(0)
     var active by remember(layer.id) { mutableStateOf<KeyTarget?>(null) }
-    val fallback = defaultTarget(layer, index)
+    val fallback = defaultTarget(layer, activeIndex)
     SideEffect {
         state.keyTarget = active ?: fallback
         state.textPresetBrowserOpen = presetsOpen
@@ -181,7 +180,7 @@ fun TextAnimatorPanel(state: EditorState, modifier: Modifier = Modifier) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             animators.forEachIndexed { i, _ ->
                 AnimatorCard(
-                    state, layer, i, i == index,
+                    state, layer, i, i == activeIndex,
                     onActivate = { activeIndex = i },
                     active = active,
                     onActive = { active = it },

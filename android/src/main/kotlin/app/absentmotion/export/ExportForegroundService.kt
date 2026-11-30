@@ -18,6 +18,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import app.absentmotion.R
 import app.absentmotion.i18n.inAppLanguage
+import kotlinx.coroutines.flow.asStateFlow
 
 object ExportRun {
     @Volatile var progress: Float = 0f
