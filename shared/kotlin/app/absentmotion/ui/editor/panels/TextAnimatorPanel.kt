@@ -167,14 +167,17 @@ fun TextAnimatorPanel(state: EditorState, modifier: Modifier = Modifier) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             BarButton("Presets") { presetsOpen = true }
             BarButton("+ Animate", accent = true) { pickerOpen = true }
-            Spacer(Modifier.weight(1f))
-            Text("Animator", color = CardText, fontSize = 10.sp, maxLines = 1)
-            Spacer(Modifier.width(4.dp))
-            PanelSwitch(layer.enabled) { on -> state.editSelected { it.withEnabled(on) } }
-            Spacer(Modifier.width(8.dp))
-            Text("Per-char 3D", color = CardText, fontSize = 10.sp, maxLines = 1)
-            Spacer(Modifier.width(4.dp))
-            PanelSwitch(layer.enablePerCharacter3D) { on -> state.editSelected { it.withEnablePerCharacter3D(on) } }
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Animator", color = CardText, fontSize = 10.sp, maxLines = 1)
+                PanelSwitch(layer.enabled) { on -> state.editSelected { it.withEnabled(on) } }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Per-char 3D", color = CardText, fontSize = 10.sp, maxLines = 1)
+                PanelSwitch(layer.enablePerCharacter3D) { on -> state.editSelected { it.withEnablePerCharacter3D(on) } }
+            }
         }
         Spacer(Modifier.height(8.dp))
         if (animators.isEmpty()) {
@@ -317,10 +320,11 @@ private fun PropertyCard(
                                 val updated = values.copyOf()
                                 updated[i] = changed
                                 onActive(KeyTarget(ref, formatFloats(updated)))
-                                state.editSelected { it.withValue(ref, formatFloats(updated)) }
+                                state.editSelected(ref) { it.withValue(ref, formatFloats(updated)) }
                             },
                             Modifier.weight(1f), valueRange = axis.min..axis.max,
                             active = Amber, inactive = CardLine, thumb = Amber,
+                            onValueChangeFinished = { state.endGesture() },
                         )
                         val scaled = if (axis.percent) values[i] * 100f else values[i]
                         Text(
@@ -363,9 +367,10 @@ private fun ScalarLeaf(
             val passed = if (suffix == "%" && percentUnits) changed / 100f else changed
             val text = formatFloats(floatArrayOf(passed))
             onActive(KeyTarget(ref, text))
-            state.editSelected { it.withValue(ref, text) }
+            state.editSelected(ref) { it.withValue(ref, text) }
         },
         Modifier.fillMaxWidth(), valueRange = min..max, active = Amber, inactive = CardLine, thumb = Amber,
+        onValueChangeFinished = { state.endGesture() },
     )
 }
 
@@ -422,8 +427,8 @@ private fun ColorLeaf(
     Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         ColourSwatch(argb, 28.dp) {
             onActive(KeyTarget(ref, formatColor(argb), "color"))
-            state.fullColor = FullColor(argb) { colour, _ ->
-                state.editSelected { it.withValue(ref, formatColor(colour)) }
+            state.fullColor = FullColor(argb) { colour, drag ->
+                state.editSelected(if (drag) ref else null) { it.withValue(ref, formatColor(colour)) }
             }
         }
         Spacer(Modifier.width(8.dp))
@@ -463,13 +468,13 @@ private fun AdvancedSection(state: EditorState, layer: Layer, index: Int) {
             ),
             shape,
         ) { state.setRangeAttribute(index, "shape", it) }
-        AdvancedSlider("Ease High", easeHigh, -1f..1f) { state.setRangeAttribute(index, "easeHigh", formatFloats(floatArrayOf(it))) }
-        AdvancedSlider("Ease Low", easeLow, -1f..1f) { state.setRangeAttribute(index, "easeLow", formatFloats(floatArrayOf(it))) }
+        AdvancedSlider("Ease High", easeHigh, -1f..1f, onValueChangeFinished = { state.endGesture() }) { state.setRangeAttribute(index, "easeHigh", formatFloats(floatArrayOf(it)), "text-animator-easeHigh") }
+        AdvancedSlider("Ease Low", easeLow, -1f..1f, onValueChangeFinished = { state.endGesture() }) { state.setRangeAttribute(index, "easeLow", formatFloats(floatArrayOf(it)), "text-animator-easeLow") }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("Randomize Order", color = CardDim, fontSize = 10.sp, modifier = Modifier.weight(1f))
             PanelSwitch(randomize) { state.setRangeAttribute(index, "randomizeOrder", if (it) "true" else "false") }
         }
-        AdvancedSlider("Seed", seed, 0f..1000f) { state.setRangeAttribute(index, "randomSeed", it.roundToInt().toString()) }
+        AdvancedSlider("Seed", seed, 0f..1000f, onValueChangeFinished = { state.endGesture() }) { state.setRangeAttribute(index, "randomSeed", it.roundToInt().toString(), "text-animator-seed") }
     }
 }
 
@@ -495,7 +500,7 @@ private fun ChoiceGrid(options: List<Pair<String, String>>, selected: String, on
 }
 
 @Composable
-private fun AdvancedSlider(label: String, value: Float, range: ClosedFloatingPointRange<Float>, onChange: (Float) -> Unit) {
+private fun AdvancedSlider(label: String, value: Float, range: ClosedFloatingPointRange<Float>, onValueChangeFinished: () -> Unit = {}, onChange: (Float) -> Unit) {
     Column {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(label, color = CardDim, fontSize = 9.sp, modifier = Modifier.weight(1f))
@@ -504,6 +509,7 @@ private fun AdvancedSlider(label: String, value: Float, range: ClosedFloatingPoi
         ThinSlider(
             value.coerceIn(range), onChange, Modifier.fillMaxWidth(), valueRange = range,
             active = Amber, inactive = CardLine, thumb = Amber,
+            onValueChangeFinished = onValueChangeFinished,
         )
     }
 }
@@ -648,7 +654,7 @@ private fun defaultTarget(layer: Layer, index: Int): KeyTarget {
             if (layer.hasTextAnimatorValue(index, leaf.key)) return KeyTarget(animatorRef(index, leaf.key), leaf.default)
         }
     }
-    return KeyTarget(animatorRef(index, "rangeSelector/start"), layer.textAnimatorValue(index, "rangeSelector/start", "0"))
+    return KeyTarget(animatorRef(index, "rangeSelector/offset"), layer.textAnimatorValue(index, "rangeSelector/offset", "0"))
 }
 
 private fun parseValues(raw: String, leaf: AnimLeaf): FloatArray {
@@ -688,8 +694,8 @@ private fun EditorState.removeProperty(index: Int, property: AnimProperty) {
     }
 }
 
-private fun EditorState.setRangeAttribute(index: Int, key: String, value: String) {
-    editSelected { layer ->
+private fun EditorState.setRangeAttribute(index: Int, key: String, value: String, editKey: Any? = null) {
+    editSelected(editKey) { layer ->
         layer.withTextAnimatorNode(index) { node ->
             val selector = node.child("rangeSelector") ?: XmlNode("rangeSelector")
             node.withChild("rangeSelector", selector.with(key, value))
