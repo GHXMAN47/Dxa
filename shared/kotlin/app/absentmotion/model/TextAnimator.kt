@@ -85,6 +85,11 @@ data class TextAnimator(
     }
 }
 
+val Layer.enabled: Boolean get() = node["enabled"] != "false"
+
+fun Layer.withEnabled(on: Boolean): Layer =
+    copy(node = node.with("enabled", if (on) "true" else "false"))
+
 val Layer.enablePerCharacter3D: Boolean get() = node["enablePerCharacter3D"] == "true"
 
 fun Layer.withEnablePerCharacter3D(on: Boolean): Layer =
@@ -230,7 +235,7 @@ val TextPresetCategories: List<String> = listOf(
 
 val TextPresets: List<TextPreset> = listOf(
     TextPreset("3D Text", "3D Random Spike Tumble In", TextAnimator(
-        rangeSelector = RangeSelector(start = 0f, end = 100f, offset = -100f, shape = TextAnimatorShape.RampUp, randomizeOrder = true),
+        rangeSelector = RangeSelector(start = 0f, end = 100f, offset = 0f, shape = TextAnimatorShape.RampUp, randomizeOrder = true),
         scale = floatArrayOf(1f, 8f, 1f),
         rotation = floatArrayOf(360f, 0f, 0f),
         opacity = 0f,

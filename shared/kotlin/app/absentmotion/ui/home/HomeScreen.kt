@@ -377,14 +377,6 @@ private fun TopBar(onMenu: () -> Unit, onSettings: () -> Unit, search: String?, 
         }
         AnimatedVisibility(
             !searching,
-            Modifier.align(Alignment.CenterStart).padding(start = 50.dp),
-            enter = fadeIn(fade),
-            exit = fadeOut(fade),
-        ) {
-            ChangelogButton(settings)
-        }
-        AnimatedVisibility(
-            !searching,
             Modifier.align(Alignment.Center),
             enter = fadeIn(fade),
             exit = fadeOut(fade),

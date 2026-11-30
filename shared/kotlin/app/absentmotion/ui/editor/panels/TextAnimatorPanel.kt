@@ -54,6 +54,8 @@ import app.absentmotion.model.TextPresets
 import app.absentmotion.model.XmlNode
 import app.absentmotion.model.animatorRef
 import app.absentmotion.model.enablePerCharacter3D
+import app.absentmotion.model.enabled
+import app.absentmotion.model.withEnabled
 import app.absentmotion.model.formatColor
 import app.absentmotion.model.formatFloats
 import app.absentmotion.model.hasTextAnimatorValue
@@ -63,6 +65,7 @@ import app.absentmotion.model.textAnimatorNode
 import app.absentmotion.model.textAnimatorValue
 import app.absentmotion.model.textAnimators
 import app.absentmotion.model.withEnablePerCharacter3D
+import app.absentmotion.model.withEnabled
 import app.absentmotion.model.withKeyframeToggled
 import app.absentmotion.model.withTextAnimatorNode
 import app.absentmotion.model.withTextAnimators
@@ -165,6 +168,10 @@ fun TextAnimatorPanel(state: EditorState, modifier: Modifier = Modifier) {
             BarButton("Presets") { presetsOpen = true }
             BarButton("+ Animate", accent = true) { pickerOpen = true }
             Spacer(Modifier.weight(1f))
+            Text("Animator", color = CardText, fontSize = 10.sp, maxLines = 1)
+            Spacer(Modifier.width(4.dp))
+            PanelSwitch(layer.enabled) { on -> state.editSelected { it.withEnabled(on) } }
+            Spacer(Modifier.width(8.dp))
             Text("Per-char 3D", color = CardText, fontSize = 10.sp, maxLines = 1)
             Spacer(Modifier.width(4.dp))
             PanelSwitch(layer.enablePerCharacter3D) { on -> state.editSelected { it.withEnablePerCharacter3D(on) } }
@@ -244,9 +251,9 @@ private fun AnimatorCard(
             }
             if (rangeOpen) {
                 Spacer(Modifier.height(4.dp))
-                ScalarLeaf(state, layer, index, "rangeSelector/start", "Start", "0", 0f, 100f, active, onActive, suffix = "%")
-                ScalarLeaf(state, layer, index, "rangeSelector/end", "End", "100", 0f, 100f, active, onActive, suffix = "%")
-                ScalarLeaf(state, layer, index, "rangeSelector/offset", "Offset", "0", -100f, 100f, active, onActive, suffix = "%")
+                ScalarLeaf(state, layer, index, "rangeSelector/start", "Start", "0", 0f, 100f, active, onActive, suffix = "%", percentUnits = false)
+                ScalarLeaf(state, layer, index, "rangeSelector/end", "End", "100", 0f, 100f, active, onActive, suffix = "%", percentUnits = false)
+                ScalarLeaf(state, layer, index, "rangeSelector/offset", "Offset", "0", -100f, 100f, active, onActive, suffix = "%", percentUnits = false)
                 Row(Modifier.fillMaxWidth().clickable { advancedOpen = !advancedOpen }.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(if (advancedOpen) "▾" else "▸", color = CardDim, fontSize = 9.sp)
                     Spacer(Modifier.width(4.dp))
@@ -341,6 +348,7 @@ private fun ScalarLeaf(
     active: KeyTarget?,
     onActive: (KeyTarget?) -> Unit,
     suffix: String = "",
+    percentUnits: Boolean = true,
     onRemove: (() -> Unit)? = null,
 ) {
     val ref = animatorRef(index, key)
@@ -348,11 +356,11 @@ private fun ScalarLeaf(
     val value = raw.split(',').firstOrNull()?.trim()?.toFloatOrNull() ?: run {
         default.split(',').firstOrNull()?.trim()?.toFloatOrNull() ?: 0f
     }
-    val scaled = if (suffix == "%") value * 100f else value
-    LeafHead(state, layer, ref, label, numberText(scaled) + suffix, raw, onActive, onRemove)
+    val display = if (suffix == "%" && percentUnits) value * 100f else value
+    LeafHead(state, layer, ref, label, numberText(display) + suffix, raw, onActive, onRemove)
     ThinSlider(
         value.coerceIn(min, max), { changed ->
-            val passed = if (suffix == "%") changed / 100f else changed
+            val passed = if (suffix == "%" && percentUnits) changed / 100f else changed
             val text = formatFloats(floatArrayOf(passed))
             onActive(KeyTarget(ref, text))
             state.editSelected { it.withValue(ref, text) }
@@ -372,24 +380,9 @@ private fun LeafHead(
     onActive: (KeyTarget?) -> Unit,
     onRemove: (() -> Unit)?,
 ) {
-    val keys = layer.element(ref)?.keyframes ?: emptyList()
-    val keyed = layer.onKeyframe(ref)
-    val previous = keys.lastOrNull { it.t < layer.t - 0.00001f }
-    val next = keys.firstOrNull { it.t > layer.t + 0.00001f }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().clickable { onActive(KeyTarget(ref, fallback)) }, verticalAlignment = Alignment.CenterVertically) {
         Text(label, color = CardDim, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         Text(valueText, color = CardText, fontSize = 10.sp, fontFamily = FontFamily.Monospace, maxLines = 1)
-        JumpButton("<", previous != null) { previous?.let { state.frame = state.scene.frameAt(layer.timeOf(it.t)) } }
-        JumpButton(">", next != null) { next?.let { state.frame = state.scene.frameAt(layer.timeOf(it.t)) } }
-        Box(
-            Modifier.size(24.dp).clip(CircleShape).clickable {
-                onActive(KeyTarget(ref, fallback))
-                state.editSelected { it.withKeyframeToggled(ref, fallback) }
-            },
-            contentAlignment = Alignment.Center,
-        ) {
-            Text("◆", color = if (keyed) Amber else KeyOff, fontSize = 11.sp)
-        }
         if (onRemove != null) {
             Box(
                 Modifier.size(22.dp).clip(CircleShape).clickable { onRemove() },

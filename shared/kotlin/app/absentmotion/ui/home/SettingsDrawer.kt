@@ -29,11 +29,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.selectable
@@ -104,8 +102,6 @@ import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.toArgb
 import app.absentmotion.ui.editor.panels.ThinSwitch
 import app.absentmotion.R
-import app.absentmotion.i18n.currentLanguage
-import app.absentmotion.ui.onboarding.LanguageDialog
 import androidx.compose.ui.res.stringResource
 
 internal val PanelColor get() = Am.HomePanel
@@ -119,10 +115,6 @@ private const val DESK = app.absentmotion.platform.PlatformFeatures.desktop
 
 @Composable
 fun SettingsDrawer(settings: AppSettings, drawer: androidx.compose.material3.DrawerState, onAdvanced: () -> Unit) {
-    var about by remember { mutableStateOf(false) }
-    var help by remember { mutableStateOf(false) }
-    var language by remember { mutableStateOf(false) }
-    var whatsNew by remember { mutableStateOf(false) }
     ModalDrawerSheet(
         drawer, Modifier.width(280.dp), drawerShape = RectangleShape, drawerContainerColor = Am.HomeDrawer,
         windowInsets = WindowInsets(0),
@@ -132,46 +124,22 @@ fun SettingsDrawer(settings: AppSettings, drawer: androidx.compose.material3.Dra
                 stringResource(R.string.settings), Modifier.fillMaxWidth().heightIn(min = 50.dp).wrapContentHeight(Alignment.CenterVertically).padding(start = 11.dp),
                 color = Am.HomeInk, fontSize = 18.sp, fontWeight = FontWeight.Bold,
             )
-            AppCard { whatsNew = true }
+            AppCard()
             Spacer(Modifier.height(CardGap))
             LinkRow(stringResource(R.string.settings_advanced_open), onClick = onAdvanced)
-            Spacer(Modifier.height(CardGap))
-            LinkRow(stringResource(R.string.settings_language), currentLanguage(LocalContext.current).nativeName) { language = true }
-            Spacer(Modifier.height(CardGap))
-            LinkRow(stringResource(R.string.settings_help)) { help = true }
-            Spacer(Modifier.height(CardGap))
-            LinkRow(stringResource(R.string.settings_about)) { about = true }
-            Spacer(Modifier.height(CardGap))
-            val links = LocalUriHandler.current
-            val found = rememberReportLinks()
-            Row(Modifier.padding(horizontal = 6.dp).fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Pill(stringResource(R.string.settings_report_issue), PanelColor, Am.HomeInk, Modifier.weight(1f).fillMaxHeight(), pad = 8.dp) { runCatching { links.openUri(found.form) } }
-                Pill(stringResource(R.string.settings_suggest_feature), PanelColor, Am.HomeInk, Modifier.weight(1f).fillMaxHeight
-                (), pad = 8.dp) { runCatching { links.openUri(found.feature) } }
-            }
         }
     }
-    if (language) LanguageDialog { language = false }
-    if (help) HelpScreen { help = false }
-    if (about) AboutScreen { about = false }
-    if (whatsNew) CurrentWhatsNew(settings) { whatsNew = false }
 }
 
 @Composable
-private fun AppCard(onWhatsNew: () -> Unit) {
-    val context = LocalContext.current
+private fun AppCard() {
     val version = app.absentmotion.platform.appVersion().trim()
-    val notes = remember { WhatsNewNotes.currentName(context) != null }
     Column(Modifier.padding(horizontal = 6.dp).fillMaxWidth().clip(PanelShape).background(PanelColor).padding(start = 12.dp, end = 10.dp, top = 10.dp, bottom = 12.dp)) {
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
             Column(Modifier.widthIn(max = 140.dp).padding(end = 8.dp)) {
                 Text("Dxa", color = Am.HomeInk, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 if (version.isNotEmpty()) Text(stringResource(R.string.about_version, version), color = Am.HomeMid, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-        }
-        Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (notes) Pill(stringResource(R.string.settings_whats_new), Am.Card, Am.HomeInk, onClick = onWhatsNew)
         }
     }
 }

@@ -68,6 +68,7 @@ struct TextLayout {
     float size = 54, width = 512, height = 0, letterSpacing = 0, lineSpacing = 1;
     int weight = 400, index = 0;
     bool italic = false, imported = false, axes = false, wrap = true, pixel = false, androidLayout = false;
+    bool enabled = true;
     sk_sp<FontCollection> fonts;
     std::vector<TextLine> lines;
     bool inked = false;
@@ -540,6 +541,7 @@ std::shared_ptr<TextLayout> ParseText(const XmlNode& n) {
         }
     }
     text->enablePerCharacter3D = attr(n, "enablePerCharacter3D") == "true";
+    text->enabled = attr(n, "enabled") != "false";
     for (const auto& child : n.children) {
         if (child->name != "textAnimator") continue;
         TextAnimatorData a;
@@ -1258,6 +1260,7 @@ bool Projected(const SkM44& matrix, const SkRect& area, float distance, SkMatrix
 
 void ApplyTextAnimators(const Layer& l, float t, const std::string& shown, const textanim::Segments& seg, std::vector<Glyph>* glyphs) {
     if (!l.text) return;
+    if (!l.text->enabled) return;
     for (Glyph& g : *glyphs) {
         if (g.character == 0) g.character = CodepointAt(shown, g.offset);
     }
@@ -1279,20 +1282,6 @@ void ApplyTextAnimators(const Layer& l, float t, const std::string& shown, const
             weight[u] = std::clamp(textanim::RangeWeight(a.shape, rank[u], count, (start + offset) / 100.0f,
                                                          (end + offset) / 100.0f), 0.0f, 1.0f);
         }
-        if (!a.tracking.empty()) {
-            const float amount = a.tracking.get(0, t, 0) * size / 100.0f;
-            int line = -1;
-            float shift = 0;
-            for (size_t i = 0; i < glyphs->size(); i++) {
-                Glyph& g = (*glyphs)[i];
-                if (g.line != line) { line = g.line; shift = 0; }
-                if (shift != 0) {
-                    g.at.fX += shift;
-                    g.bounds.offset(shift, 0);
-                }
-                if (unit[i] >= 0) shift += amount * weight[unit[i]];
-            }
-        }
         std::vector<SkRect> box(count, SkRect::MakeEmpty());
         std::vector<SkPoint> fallback(count, SkPoint{0, 0});
         for (size_t i = 0; i < glyphs->size(); i++) {
@@ -1307,10 +1296,7 @@ void ApplyTextAnimators(const Layer& l, float t, const std::string& shown, const
             const float w = weight[u];
             if (w <= 0.0001f) continue;
             const SkPoint center = box[u].isEmpty() ? fallback[u] : box[u].center();
-            const float anchorX = a.anchorPoint.get(0, t, 0) * w;
-            const float anchorY = a.anchorPoint.get(1, t, 0) * w;
             const float anchorZ = a.anchorPoint.get(2, t, 0) * w;
-            const SkPoint pivot = {center.fX + anchorX, center.fY + anchorY};
             const float x = a.position.get(0, t, 0) * w;
             const float y = a.position.get(1, t, 0) * w;
             const float z = a.position.get(2, t, 0) * w;
@@ -1322,8 +1308,12 @@ void ApplyTextAnimators(const Layer& l, float t, const std::string& shown, const
             const float rx = threeD ? a.rotation.get(0, t, 0) * w : 0;
             const float ry = threeD ? a.rotation.get(1, t, 0) * w : 0;
             const float rz = a.rotation.get(2, t, 0) * w;
-            const SkM44 matrix = SkM44::Translate(x, y, z) * TurnMatrix(rx, ry, rz) * SkewMatrix(skew, axis) *
-                                  SkM44::Scale(sx, sy, sz) * SkM44::Translate(-pivot.fX, -pivot.fY, -anchorZ);
+            const float trackingAmount = a.tracking.empty() ? 0.0f : a.tracking.get(0, t, 0);
+            const float trackingOffset = (float)(u - (count - 1) * 0.5f) * trackingAmount * w;
+            const SkM44 matrix = SkM44::Translate(center.fX + x + trackingOffset, center.fY + y, z) *
+                                  TurnMatrix(rx, ry, rz) * SkewMatrix(skew, axis) *
+                                  SkM44::Scale(sx, sy, sz) *
+                                  SkM44::Translate(-center.fX, -center.fY, -anchorZ);
             if (!threeD) {
                 matrices[u] = matrix.asM33();
                 continue;
@@ -1447,7 +1437,7 @@ bool TextEffect(const std::string& id) {
 }
 bool TextAnimated(const Layer& layer) {
     if (!layer.text) return false;
-    if (layer.text->enablePerCharacter3D || !layer.text->textAnimators.empty()) return true;
+    if (layer.text->enabled && (layer.text->enablePerCharacter3D || !layer.text->textAnimators.empty())) return true;
     return std::any_of(layer.effects.begin(), layer.effects.end(), [](const LayerEffect& e) { return !e.hidden && TextEffect(e.id) && e.id != "absent.fontweight" && e.id != "absent.textspacing"; });
 }
 SkPath TextGlyphPath(const Layer& layer, float t, int fps) {
