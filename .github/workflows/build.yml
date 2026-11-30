@@ -39,12 +39,14 @@ jobs:
       DEBIAN_FRONTEND: noninteractive
       ANDROID_HOME: /opt/android-sdk
       ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
+      CCACHE_BASEDIR: ${{ github.workspace }}
+      CCACHE_NOHASHDIR: "1"
     steps:
       - name: Install packages
         working-directory: /
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 build-essential clang lld ninja-build openjdk-21-jdk-headless
+          apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 build-essential clang lld ninja-build openjdk-21-jdk-headless ccache
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           submodules: recursive
@@ -62,6 +64,12 @@ jobs:
         run: |
           rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
           echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+      - name: Setup ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: foss-apk
+          max-size: 2G
+      - uses: gradle/actions/setup-gradle@v4
       - name: Build Skia
         run: tools/build_skia.sh
       - name: Build FFamp's Xvid library
