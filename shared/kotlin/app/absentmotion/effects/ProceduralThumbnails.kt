@@ -14,7 +14,7 @@ private val proceduralKeys = setOf("custom", "texturecells", "textureflux", "tex
 fun proceduralEffectThumbnail(path: String?): android.graphics.drawable.BitmapDrawable? {
     val key = path?.substringAfterLast('/')?.substringBeforeLast('.') ?: return null
     if (key !in proceduralKeys) return null
-    val cacheKey = path!!
+    val cacheKey = path
     proceduralThumbCache.get(cacheKey)?.let { return it }
     val pixels = IntArray(THUMB_SIZE * THUMB_SIZE)
     when (key) {
