@@ -620,7 +620,7 @@ private fun PresetRow(preset: TextPreset, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SheetDialog(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+internal fun SheetDialog(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(
             Modifier.fillMaxSize().background(Color(0xB3000000)).clickable(
@@ -641,7 +641,7 @@ private fun SheetDialog(onDismiss: () -> Unit, content: @Composable ColumnScope.
 }
 
 @Composable
-private fun SheetHandle() {
+internal fun SheetHandle() {
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Box(Modifier.width(34.dp).height(4.dp).clip(CircleShape).background(CardLine))
     }

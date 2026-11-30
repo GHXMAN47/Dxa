@@ -40,6 +40,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import app.absentmotion.fonts.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -50,6 +51,8 @@ import app.absentmotion.R
 import app.absentmotion.ui.HoldName
 import app.absentmotion.ui.home.swipeOpens
 import app.absentmotion.ui.home.DialogPill
+import app.absentmotion.ui.editor.panels.SheetDialog
+import app.absentmotion.ui.editor.panels.SheetHandle
 
 private val BrowserBg get() = Am.PanelInset
 private val DrawerBg get() = Am.Panel
@@ -327,7 +330,7 @@ internal fun DaFontSheet(library: FontLibrary, onClose: () -> Unit, onSelect: (S
         Text("DaFont", color = Am.OnDark, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
         OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), placeholder = { Text("Search DaFont", color = Am.Caption, fontSize = 11.sp) }, singleLine = true,
-            colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Am.OnDark, unfocusedTextColor = Am.OnDark, cursorColor = Amber, focusedBorderColor = Amber, unfocusedBorderColor = Am.Line, focusedContainerColor = Am.Field, unfocusedContainerColor = Am.Field))
+            colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Am.OnDark, unfocusedTextColor = Am.OnDark, cursorColor = Color(0xFFFFC107), focusedBorderColor = Color(0xFFFFC107), unfocusedBorderColor = Am.Line, focusedContainerColor = Am.Field, unfocusedContainerColor = Am.Field))
         Spacer(Modifier.height(8.dp))
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             categories.forEach { chip ->
