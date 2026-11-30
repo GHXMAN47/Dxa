@@ -1,0 +1,19 @@
+{
+ "id": "textureplasma",
+ "name": "Texture Plasma AE",
+ "category": "custom",
+ "since": "3.0.0",
+ "description": "Smooth glowing plasma and electric cloud waves.",
+ "params": [
+  { "id": "frequency", "label": "Frequency / Scale", "type": "float", "default": 4, "min": 0.1, "max": 40, "step": 0.01 },
+  { "id": "shift", "label": "Shift / Evolution", "type": "float", "default": 0, "min": 0, "max": 100, "step": 0.01 },
+  { "id": "octaves", "label": "Octaves / Detail", "type": "float", "default": 3, "min": 1, "max": 6, "step": 1 },
+  { "id": "brightness", "label": "Brightness", "type": "float", "default": 0.5, "min": 0, "max": 1, "step": 0.01 },
+  { "id": "contrast", "label": "Contrast", "type": "float", "default": 1, "min": 0.1, "max": 10, "step": 0.01 },
+  { "id": "color1", "label": "Color 1", "type": "color", "default": "#ff00d4ff" },
+  { "id": "color2", "label": "Color 2", "type": "color", "default": "#ff7b2ff7" },
+  { "id": "opacity", "label": "Opacity", "type": "float", "default": 1, "min": 0, "max": 1, "step": 0.01 },
+  { "id": "blendMode", "label": "Blend Mode", "type": "choice", "default": 0, "options": ["Normal", "Add", "Screen", "Multiply", "Overlay"] }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float frequency;\nuniform float shift;\nuniform float octaves;\nuniform float brightness;\nuniform float contrast;\nuniform float opacity;\nuniform float blendMode;\nlayout(color) uniform half4 color1;\nlayout(color) uniform half4 color2;\nhalf4 main(float2 coord){\n half4 src=image.eval(coord);\n if(src.a<=0.0) return src;\n float2 p=(coord-size*0.5)/max(size.y,1.0)*frequency;\n float t=shift*0.05;\n float v=sin(p.x+t)+sin(p.y-t)+sin(p.x+p.y+t)+sin(length(p)+t);\n for(int i=1;i<6;i++){ if(float(i)>=octaves) break; v+=sin(p.x*pow(2.0,float(i))+t*float(i))*0.5; }\n v=v/(2.0+octaves*0.5)*0.5+0.5;\n v=clamp((v-0.5)*contrast+brightness+0.5,0.0,1.0);\n float3 pat=mix(color1.rgb,color2.rgb,v);\n float a=opacity*src.a;\n float3 srcrgb=src.rgb/src.a;\n float3 outc;\n if(blendMode<0.5){ return half4(half3(pat)*half(a),half(a)); }\n else if(blendMode<1.5){ outc=srcrgb+pat*a; }\n else if(blendMode<2.5){ outc=1.0-(1.0-srcrgb)*(1.0-pat*a); }\n else if(blendMode<3.5){ outc=srcrgb*pat; }\n else { float3 r; for(int c=0;c<3;c++){ float s=srcrgb[c], p2=pat[c]*a; r[c]= s<0.5 ? 2*s*p2 : 1.0-2*(1-s)*(1-p2); } outc=r; }\n return half4(half3(outc)*half(src.a),half(src.a));\n}\n"
+}

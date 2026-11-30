@@ -2091,6 +2091,9 @@
     <string name="edit_panel_opacity_blend">Opacity</string>
     <string name="edit_panel_effects">Effects</string>
     <string name="edit_panel_text_animator">Text Animator</string>
+    <string name="edit_panel_3d_text">3D Text</string>
+    <string name="layer_tool_3d_text">3D Text</string>
+    <string name="three_d_text">3D Text</string>
     <string name="edit_panel_camera_options">Camera Options</string>
     <string name="edit_keep_copying">Copying “%1$s” into the project…</string>
     <string name="edit_keep_no_space">Not enough free storage to keep a copy of “%1$s” in the project. It still uses the original file.</string>

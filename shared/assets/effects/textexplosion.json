@@ -1,0 +1,22 @@
+{
+ "id": "textexplosion",
+ "name": "Text Explosion",
+ "category": "custom",
+ "since": "3.0.0",
+ "description": "Per-character burst physics for text layers, with tile-scatter fallback on other layers.",
+ "params": [
+  { "id": "preset", "label": "Preset", "type": "choice", "default": 0, "options": ["Classic Explosion", "Explosion + Random Flicker"] },
+  { "id": "progress", "label": "Progress", "type": "float", "default": 0, "min": 0, "max": 100, "step": 0.01, "percent": true },
+  { "id": "spread", "label": "Spread / Distance", "type": "float", "default": 100, "min": 0, "max": 500, "step": 1 },
+  { "id": "rotation", "label": "Rotation", "type": "float", "default": 50, "min": 0, "max": 100, "step": 1 },
+  { "id": "shrink", "label": "Shrink", "type": "float", "default": 100, "min": 0, "max": 100, "step": 1, "percent": true },
+  { "id": "fade", "label": "Fade", "type": "float", "default": 100, "min": 0, "max": 100, "step": 1, "percent": true },
+  { "id": "flickerAmount", "label": "Flicker Amount", "type": "float", "default": 0, "min": 0, "max": 100, "step": 1, "percent": true, "showWhen": null },
+  { "id": "seed", "label": "Seed", "type": "float", "default": 1, "min": 0, "max": 100, "step": 0.01 }
+ ],
+ "presets": [
+  { "name": "Classic Explosion", "params": { "preset": 0, "flickerAmount": 0 } },
+  { "name": "Explosion + Random Flicker", "params": { "preset": 1, "flickerAmount": 70 } }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float preset;\nuniform float progress;\nuniform float spread;\nuniform float rotation;\nuniform float shrink;\nuniform float fade;\nuniform float flickerAmount;\nuniform float seed;\nfloat hash21(float2 p){p=fract(p*float2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\nhalf4 main(float2 coord){\n half4 src=image.eval(coord);\n if(src.a<=0.0) return src;\n float t=clamp(progress/100.0,0.0,1.0);\n float burst=1.0-pow(1.0-t,4.0);\n float drift=0.78*burst+0.22*t;\n float tileSize=32.0;\n float2 tile=floor(coord/tileSize);\n float2 center=(tile+0.5)*tileSize;\n float r=hash21(tile+seed);\n float ang=(r*2.0-1.0)*mix(35.0,65.0,rotation/100.0)*3.14159/180.0*drift;\n float2 dir=float2(cos(r*6.283),sin(r*6.283));\n float2 off=dir*spread*drift;\n float sc=1.0-(shrink/100.0)*(1.0-0.55)*drift;\n float2 q=coord-off-center;\n float ca=cos(-ang), sa=sin(-ang);\n q=float2(q.x*ca-q.y*sa, q.x*sa+q.y*ca)/max(sc,0.01);\n q+=center;\n half4 s=image.eval(q);\n float alpha=s.a;\n float fadev=1.0-(fade/100.0)*drift;\n alpha*=max(fadev,0.0);\n if(preset>0.5){ float fl=hash21(tile+seed*3.7+floor(time*8.0)); if(fl < flickerAmount/100.0*0.5) alpha*=0.2; }\n if(q.x<0||q.y<0||q.x>size.x||q.y>size.y) alpha=0;\n return half4(half3(s.rgb)*half(alpha),half(alpha));\n}\n"
+}

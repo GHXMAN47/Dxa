@@ -238,5 +238,10 @@
  "textpath",
  "drawingprogress",
  "stroketaper",
- "strokecolor"
+ "strokecolor",
+ "texturecells",
+ "textureflux",
+ "textureloops",
+ "textureplasma",
+ "textexplosion"
 ]

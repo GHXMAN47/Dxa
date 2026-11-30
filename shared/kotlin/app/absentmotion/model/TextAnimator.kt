@@ -44,6 +44,8 @@ data class TextAnimator(
     val characterOffset: Float? = null,
     val blurX: Float? = null,
     val blurY: Float? = null,
+    val flickerAmount: Float? = null,
+    val flickerSpeed: Float? = null,
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -62,7 +64,9 @@ data class TextAnimator(
             trackingAmount == other.trackingAmount &&
             characterOffset == other.characterOffset &&
             blurX == other.blurX &&
-            blurY == other.blurY
+            blurY == other.blurY &&
+            flickerAmount == other.flickerAmount &&
+            flickerSpeed == other.flickerSpeed
     }
 
     override fun hashCode(): Int {
@@ -81,6 +85,8 @@ data class TextAnimator(
         result = 31 * result + (characterOffset?.hashCode() ?: 0)
         result = 31 * result + (blurX?.hashCode() ?: 0)
         result = 31 * result + (blurY?.hashCode() ?: 0)
+        result = 31 * result + (flickerAmount?.hashCode() ?: 0)
+        result = 31 * result + (flickerSpeed?.hashCode() ?: 0)
         return result
     }
 }
@@ -179,6 +185,8 @@ private fun XmlNode.toTextAnimator(): TextAnimator {
         characterOffset = float("characterOffset"),
         blurX = float("blurX"),
         blurY = float("blurY"),
+        flickerAmount = float("flickerAmount"),
+        flickerSpeed = float("flickerSpeed"),
     )
 }
 
@@ -215,6 +223,8 @@ private fun TextAnimator.toXmlNode(): XmlNode {
         characterOffset?.let { add(valueNode("characterOffset", startStr(it))) }
         blurX?.let { add(valueNode("blurX", startStr(it))) }
         blurY?.let { add(valueNode("blurY", startStr(it))) }
+        flickerAmount?.let { add(valueNode("flickerAmount", startStr(it))) }
+        flickerSpeed?.let { add(valueNode("flickerSpeed", startStr(it))) }
     }
     return XmlNode("textAnimator", children = listOf(rangeSelector) + properties)
 }
@@ -226,6 +236,7 @@ data class TextPreset(
     val name: String,
     val animator: TextAnimator,
     val perCharacter3D: Boolean = false,
+    val offsetKeyframes: List<Keyframe>? = null,
 )
 
 val TextPresetCategories: List<String> = listOf(
@@ -235,15 +246,17 @@ val TextPresetCategories: List<String> = listOf(
 
 val TextPresets: List<TextPreset> = listOf(
     TextPreset("3D Text", "3D Random Spike Tumble In", TextAnimator(
-        rangeSelector = RangeSelector(start = 0f, end = 100f, offset = 0f, shape = TextAnimatorShape.RampUp, randomizeOrder = true),
-        scale = floatArrayOf(1f, 8f, 1f),
-        rotation = floatArrayOf(360f, 0f, 0f),
+        rangeSelector = RangeSelector(start = 0f, end = 100f, offset = -100f, shape = TextAnimatorShape.RampUp, randomizeOrder = true),
+        scale = floatArrayOf(1f, 2.4f, 1f),
+        rotation = floatArrayOf(300f, 0f, 0f),
         opacity = 0f,
-        fillColor = 0xFFCC00,
-        trackingAmount = 5f,
-        blurX = 5f,
-        blurY = 200f,
-    ), perCharacter3D = true),
+        trackingAmount = 3f,
+        blurX = 2f,
+        blurY = 55f,
+    ), perCharacter3D = true, offsetKeyframes = listOf(
+        Keyframe(0f, "-100"),
+        Keyframe(0.85f, "100", "cubicBezier 0 0 0.58 1"),
+    )),
     TextPreset("3D Text", "3D Flip In", TextAnimator(
         rangeSelector = RangeSelector(start = 0f, end = 100f, offset = -100f, shape = TextAnimatorShape.RampUp),
         rotation = floatArrayOf(90f, 0f, 0f),
@@ -281,10 +294,38 @@ val TextPresets: List<TextPreset> = listOf(
         rangeSelector = RangeSelector(start = 0f, end = 100f, offset = 0f),
         blurX = 10f, blurY = 10f, opacity = 0.8f,
     )),
+    TextPreset("Animate In", "Pop-In Flicker", TextAnimator(
+        rangeSelector = RangeSelector(start = 0f, end = 100f, offset = 0f, randomizeOrder = false),
+        scale = floatArrayOf(0f, 0f, 1f),
+        opacity = 0f,
+        flickerAmount = 0.65f,
+        blurX = 0f,
+        blurY = 8f,
+    )),
+    TextPreset("Animate In", "Blur Rise In", TextAnimator(
+        rangeSelector = RangeSelector(start = 0f, end = 100f, offset = 0f, shape = TextAnimatorShape.RampUp, randomizeOrder = false),
+        position = floatArrayOf(0f, 45f, 0f),
+        opacity = 0f,
+        blurX = 18f,
+        blurY = 18f,
+    )),
 )
 
-fun Layer.withTextPreset(preset: TextPreset): Layer =
-    withEnablePerCharacter3D(preset.perCharacter3D).withTextAnimators(listOf(preset.animator))
+fun Layer.withTextPreset(preset: TextPreset): Layer {
+    val base = withEnablePerCharacter3D(preset.perCharacter3D).withTextAnimators(listOf(preset.animator))
+    val keys = preset.offsetKeyframes ?: return base
+    return base.withTextAnimatorNode(0) { node ->
+        node.copy(children = node.children.map { child ->
+            if (child.name != "rangeSelector") child
+            else child.copy(children = child.children.map { leaf ->
+                if (leaf.name == "offset") leaf.withKeyframes(keys) else leaf
+            }.let { leaves ->
+                if (leaves.any { it.name == "offset" }) leaves
+                else leaves + XmlNode("offset").withKeyframes(keys)
+            })
+        })
+    }
+}
 
 fun Layer.applyTextPreset(preset: TextPreset): Layer = withTextPreset(preset)
 

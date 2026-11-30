@@ -5,7 +5,7 @@ import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -182,7 +182,7 @@ internal fun Modifier.reorderGrip(reorder: Reorder, index: Int, count: Int, comm
     val size by rememberUpdatedState(count)
     val moved by rememberUpdatedState(commit)
     return pointerInput(reorder) {
-        detectDragGesturesAfterLongPress(
+        detectDragGestures(
             onDragStart = { reorder.pick(at, it.y, size) },
             onDragEnd = { reorder.drop(moved) },
             onDragCancel = { reorder.drop(moved, apply = false) },

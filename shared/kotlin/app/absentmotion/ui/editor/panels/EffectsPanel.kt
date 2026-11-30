@@ -376,7 +376,7 @@ private fun EffectListRow(state: EditorState, reorder: Reorder, index: Int, coun
                     HoldName(stringResource(R.string.effects_visibility))
                 }
             }
-            Box(Modifier.width(36.dp).fillMaxHeight().clickable { state.effectIndex = index }.reorderGrip(reorder, index, count, move), Alignment.Center) {
+            Box(Modifier.width(36.dp).fillMaxHeight().reorderGrip(reorder, index, count, move), Alignment.Center) {
                 Icon(EffectIcons.Grip, stringResource(R.string.effects_reorder), Modifier.size(20.dp), tint = Am.OnDark)
             }
         }

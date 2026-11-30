@@ -179,6 +179,24 @@ class FontLibrary(context: Context) {
     }
     class Imported(val fonts: List<FontName>, val failures: List<Pair<String, FontProblem>>)
     suspend fun import(uri: Uri): FontName = withContext(Dispatchers.IO) { store(displayName(uri), read(uri, MAX_FONT_BYTES)) }
+    suspend fun importZipBytes(raw: ByteArray, filename: String = "dafont.zip"): Imported = withContext(Dispatchers.IO) {
+        if (!isZip(raw)) return@withContext try { Imported(listOf(store(filename, raw)), emptyList()) } catch (e: FontImportError) { Imported(emptyList(), listOf(filename to e.problem)) }
+        val entries = try { zipFonts(raw) } catch (e: FontImportError) { return@withContext Imported(emptyList(), listOf(filename to e.problem)) }
+        if (entries.isEmpty()) return@withContext Imported(emptyList(), listOf(filename to FontProblem.NoFonts))
+        val fonts = mutableListOf<FontName>()
+        val failures = mutableListOf<Pair<String, FontProblem>>()
+        for ((name, bytes) in entries) try { fonts += store(name, bytes) } catch (e: FontImportError) { failures += name to e.problem }
+        Imported(fonts, failures)
+    }
+    suspend fun downloadDaFontZip(url: String): File? = withContext(Dispatchers.IO) {
+        runCatching {
+            val target = URL(url)
+            require(target.protocol == "https")
+            val temporary = File.createTempFile("dafont-", ".zip", cache)
+            target.openConnection().getInputStream().use { input -> temporary.outputStream().use { output -> input.copyTo(output) } }
+            temporary
+        }.getOrNull()
+    }
     suspend fun importAll(uri: Uri): Imported = withContext(Dispatchers.IO) {
         val filename = displayName(uri)
         val raw = try { read(uri, MAX_ZIP_BYTES) } catch (e: FontImportError) { return@withContext Imported(emptyList(), listOf(filename to e.problem)) }

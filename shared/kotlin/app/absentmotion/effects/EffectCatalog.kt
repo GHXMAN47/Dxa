@@ -95,7 +95,7 @@ data class EffectCatalog(
             if (android.os.Build.VERSION.SDK_INT >= 28) ImageDecoder.decodeDrawable(ImageDecoder.createSource(java.nio.ByteBuffer.wrap(bytes)))
             else android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.let { android.graphics.drawable.BitmapDrawable(null, it) }
         }.getOrNull()
-    }
+    } ?: proceduralEffectThumbnail(path)
 
     fun loadInto(load: (String) -> String): EffectCatalog {
         val status = definitions.associate { it.id to load(it.runtimeXml()).substringBefore('\n') }
@@ -112,7 +112,7 @@ data class EffectCatalog(
 
     companion object {
         val Categories = linkedMapOf("color" to "Color", "blur" to "Blur", "distort" to "Distort", "stylize" to "Stylize",
-            "noise" to "Noise", "procedural" to "Procedural", "repeat" to "Repeat", "key" to "Key", "opacity" to "Opacity", "move" to "Move", "beat" to "Beat", "3d" to "3D", "text" to "Text", "other" to "Other")
+            "noise" to "Noise", "procedural" to "Procedural", "repeat" to "Repeat", "key" to "Key", "opacity" to "Opacity", "move" to "Move", "beat" to "Beat", "3d" to "3D", "text" to "Text", "custom" to "Custom", "other" to "Other")
 
         fun read(context: Context): EffectCatalog {
             val tag = currentLanguage(context).tag

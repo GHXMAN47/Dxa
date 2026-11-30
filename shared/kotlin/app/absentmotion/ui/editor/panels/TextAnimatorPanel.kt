@@ -140,6 +140,10 @@ private val AnimatorProperties: List<AnimProperty> = listOf(
         scalar("blurX", "Blur X", "0", 0f, 100f),
         scalar("blurY", "Blur Y", "0", 0f, 100f),
     )),
+    AnimProperty("Flicker", listOf(
+        scalar("flickerAmount", "Flicker Amount", "0", 0f, 1f, 0f, true),
+        scalar("flickerSpeed", "Flicker Speed", "12", 0f, 60f),
+    )),
 )
 
 @Composable

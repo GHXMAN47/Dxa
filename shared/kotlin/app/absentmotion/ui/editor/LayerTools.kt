@@ -258,6 +258,7 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
             } else null,
             if (still?.canCrop == true) Tile(Crop) { state.openCrop() } else null,
             if (kind == "text") Tile(TextAnimatorTool) { state.panel = EditorPanel.TextAnimator } else null,
+            if (kind == "text") Tile(ThreeDTextTool) { state.panel = EditorPanel.ThreeDText } else null,
             if (app.absentmotion.platform.PlatformFeatures.ai && still?.mediaFill != null) Tile(AiTools) { openEffectBrowser(state, "ai") } else null,
             if (app.absentmotion.platform.PlatformFeatures.ai && video) Tile(CaptionTools) { state.playing = false; captions = true } else null,
             if (app.absentmotion.platform.PlatformFeatures.ai && video) Tile(ReverseTool, enabled = ai.running == null, active = still.reverseMark != null) { state.playing = false; ai.apply(AiAction.Reverse) } else null,
@@ -401,6 +402,7 @@ private val Presets = Tool(R.string.presets, PanelIcons.Star, 19.4f)
 private val Effects = Tool(R.string.layer_tool_effects, PanelIcons.Effects, 19.6f)
 private val Crop = Tool(R.string.layer_tool_crop, PanelIcons.Crop, 18.1f)
 private val TextAnimatorTool = Tool(R.string.edit_panel_text_animator, PanelIcons.Effects, 19.6f)
+private val ThreeDTextTool = Tool(R.string.layer_tool_3d_text, PanelIcons.TabTilt, 19.6f)
 private val CaptionTools = Tool(R.string.auto_captions, ChromeIcons.Captions, 19.4f)
 private val AiTools = Tool(R.string.ai, PanelIcons.Bot, 19.4f)
 private val MarkBeats = Tool(R.string.menu_mark_beats, AudioIcons.Note, 19.4f)
@@ -485,7 +487,7 @@ fun LayerPanel(state: EditorState, modifier: Modifier = Modifier) {
     val threeD = !desk && shown == ROTATE_TAB && (state.settings.rotate3d || layer.hasTilt()) && (selected.kind != "camera" || state.scene.depthOrder)
     val turn = if (move) turnFor(selected, catalog, shown, threeD) else null
     var menuOpen by remember { mutableStateOf(false) }
-    val named = panel != EditorPanel.EditShape && panel != EditorPanel.Camera && panel != EditorPanel.Model && panel != EditorPanel.Light && panel != EditorPanel.Pose && panel != EditorPanel.TextAnimator && !(move && shown == ROTATE_TAB && turn != null)
+    val named = panel != EditorPanel.EditShape && panel != EditorPanel.Camera && panel != EditorPanel.Model && panel != EditorPanel.Light && panel != EditorPanel.Pose && panel != EditorPanel.TextAnimator && panel != EditorPanel.ThreeDText && !(move && shown == ROTATE_TAB && turn != null)
     val known = if (!named) null else when {
         move -> if (selected.kind == "camera" && shown == SIZE_TAB) KeyTarget(app.absentmotion.model.CameraFov, "60.000000") else TransformTargets[shown]
         panel == EditorPanel.ColorFill && layer.fillType == "color" -> KeyTarget(PropRef.FillColor, formatColor(layer.fillColor))
@@ -551,6 +553,7 @@ fun LayerPanel(state: EditorState, modifier: Modifier = Modifier) {
             EditorPanel.Pose -> app.absentmotion.ui.editor.panels.PosePanel(state, layer, Modifier.fillMaxSize())
             EditorPanel.Tools, EditorPanel.EditText, EditorPanel.Effects, EditorPanel.Crop -> {}
             EditorPanel.TextAnimator -> app.absentmotion.ui.editor.panels.TextAnimatorPanel(state, Modifier.fillMaxSize())
+            EditorPanel.ThreeDText -> app.absentmotion.ui.editor.panels.ThreeDTextPanel(state, layer, Modifier.fillMaxSize())
         }
         Box(Modifier.width(2.px).fillMaxHeight().background(PanelDark))
         if (move) Box(Modifier.align(Alignment.CenterEnd).width(2.px).fillMaxHeight().background(PanelDark))

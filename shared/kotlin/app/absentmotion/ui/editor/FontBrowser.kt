@@ -77,6 +77,7 @@ internal fun FontBrowser(library: FontLibrary, onSelect: (String) -> Unit, onClo
     var source by remember { mutableStateOf(FontSource.All) }
     var google by remember { mutableStateOf(emptyList<GoogleFamily>()) }
     var downloading by remember { mutableStateOf<String?>(null) }
+    var dafontOpen by remember { mutableStateOf(false) }
     val searching = !search.isNullOrBlank()
     LaunchedEffect(searching) { if (searching && google.isEmpty()) google = (googleList ?: library::googleFonts)() }
     val device by produceState(emptyList<FontName>(), deviceList) { value = deviceList ?: withContext(Dispatchers.IO) { library.deviceFonts() } }
@@ -193,7 +194,7 @@ internal fun FontBrowser(library: FontLibrary, onSelect: (String) -> Unit, onClo
                     Text(stringResource(R.string.font_google_hint), Modifier.fillMaxWidth().padding(16.dp), color = Am.Caption, fontSize = 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
                 item(key = "dafont", span = { GridItemSpan(maxLineSpan) }) {
-                    Column(Modifier.fillMaxWidth().clickable { runCatching { links.openUri(daFontUrl(search)) } }.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                    Column(Modifier.fillMaxWidth().clickable { dafontOpen = true }.padding(horizontal = 16.dp, vertical = 12.dp)) {
                         Text(stringResource(R.string.dafont_find), color = Am.Gold, fontSize = 15.sp)
                         Text(stringResource(R.string.dafont_hint), Modifier.padding(top = 4.dp), color = Am.Caption, fontSize = 12.sp)
                     }
@@ -253,6 +254,7 @@ internal fun FontBrowser(library: FontLibrary, onSelect: (String) -> Unit, onClo
         confirmButton = { DialogPill(stringResource(R.string.delete_font)) { library.deleteImported(entry.name.xml); deleting = null; revision++ } },
         dismissButton = { DialogPill(stringResource(R.string.cancel), primary = false, editor = true) { deleting = null } }, containerColor = Am.Field, titleContentColor = Am.OnDark, textContentColor = Am.OnDark) }
     error?.let { failure -> AlertDialog(onDismissRequest = { error = null }, title = { Text(stringResource(failure.title)) }, text = { Text(stringResource(failure.body, failure.detail)) }, confirmButton = { DialogPill(stringResource(R.string.ok)) { error = null } }, containerColor = Am.Field, titleContentColor = Am.OnDark, textContentColor = Am.OnDark) }
+    if (dafontOpen) DaFontSheet(library, { dafontOpen = false }) { name -> onSelect(name); dafontOpen = false }
 }
 
 private val DrawerShape = RoundedCornerShape(8.dp)
@@ -298,6 +300,68 @@ internal fun FontIconButton(icon: androidx.compose.ui.graphics.vector.ImageVecto
     Box(modifier.size(42.dp).tutorialGuard().clickable(onClick = onClick), contentAlignment = Alignment.Center) {
         Icon(icon, label, Modifier.size(24.dp), tint = tint)
         HoldName(label)
+    }
+}
+
+@Composable
+internal fun DaFontSheet(library: FontLibrary, onClose: () -> Unit, onSelect: (String) -> Unit) {
+    var query by remember { mutableStateOf("") }
+    var category by remember { mutableStateOf("Top") }
+    var fonts by remember { mutableStateOf(emptyList<DaFont>()) }
+    var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val categories = listOf("Top", "Sans Serif", "Script", "Techno", "Gothic", "Display")
+    fun load() {
+        scope.launch {
+            loading = true; error = false
+            val result = DaFonts.fetch(query, category)
+            if (result.isEmpty()) error = true else fonts = result
+            loading = false
+        }
+    }
+    LaunchedEffect(Unit) { load() }
+    SheetDialog(onClose) {
+        SheetHandle()
+        Spacer(Modifier.height(10.dp))
+        Text("DaFont", color = Am.OnDark, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(8.dp))
+        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), placeholder = { Text("Search DaFont", color = Am.Caption, fontSize = 11.sp) }, singleLine = true,
+            colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Am.OnDark, unfocusedTextColor = Am.OnDark, cursorColor = Amber, focusedBorderColor = Amber, unfocusedBorderColor = Am.Line, focusedContainerColor = Am.Field, unfocusedContainerColor = Am.Field))
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            categories.forEach { chip ->
+                Box(Modifier.clip(RoundedCornerShape(16.dp)).background(if (chip == category) Am.Accent else Am.Field).clickable { category = chip; load() }.padding(horizontal = 12.dp, vertical = 6.dp)) {
+                    Text(chip, color = if (chip == category) Am.OnAccent else Am.OnDark, fontSize = 12.sp)
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        if (loading) Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Am.Gold) }
+        else if (error) Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("Failed to load", color = Am.Caption, fontSize = 12.sp)
+            Spacer(Modifier.height(6.dp))
+            Box(Modifier.clip(RoundedCornerShape(8.dp)).background(Am.Accent).clickable { load() }.padding(horizontal = 12.dp, vertical = 6.dp)) { Text("Retry", color = Am.OnAccent, fontSize = 12.sp) }
+        } else Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+            fonts.forEach { font ->
+                val imported = library.importedFonts().any { it.family.equals(font.name, ignoreCase = true) }
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(8.dp)).background(Am.Field).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(font.name, color = Am.OnDark, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                    Box(Modifier.clip(RoundedCornerShape(8.dp)).background(if (imported) Am.Field else Am.Accent).clickable(enabled = !imported) {
+                        scope.launch {
+                            val temp = library.downloadDaFontZip(font.downloadUrl)
+                            if (temp != null) {
+                                library.importZipBytes(temp.readBytes())
+                                temp.delete()
+                                onSelect(font.name)
+                            }
+                        }
+                    }.padding(horizontal = 10.dp, vertical = 6.dp)) {
+                        Text(if (imported) "Imported" else "Download", color = if (imported) Am.OnDark else Am.OnAccent, fontSize = 11.sp)
+                    }
+                }
+            }
+        }
     }
 }
 

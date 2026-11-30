@@ -1,0 +1,161 @@
+package app.absentmotion.effects
+
+import android.graphics.Bitmap
+import kotlin.math.*
+
+private const val THUMB_SIZE = 160
+
+private val proceduralThumbCache = object : android.util.LruCache<String, android.graphics.drawable.BitmapDrawable>(32) {
+    override fun sizeOf(key: String, value: android.graphics.drawable.BitmapDrawable): Int = 1
+}
+
+private val proceduralKeys = setOf("custom", "texturecells", "textureflux", "textureloops", "textureplasma", "textexplosion")
+
+fun proceduralEffectThumbnail(path: String?): android.graphics.drawable.BitmapDrawable? {
+    val key = path?.substringAfterLast('/')?.substringBeforeLast('.') ?: return null
+    if (key !in proceduralKeys) return null
+    val cacheKey = path!!
+    proceduralThumbCache.get(cacheKey)?.let { return it }
+    val pixels = IntArray(THUMB_SIZE * THUMB_SIZE)
+    when (key) {
+        "custom" -> renderCustom(pixels)
+        "texturecells" -> renderTextureCells(pixels)
+        "textureflux" -> renderTextureFlux(pixels)
+        "textureloops" -> renderTextureLoops(pixels)
+        "textureplasma" -> renderTexturePlasma(pixels)
+        "textexplosion" -> renderTextExplosion(pixels)
+    }
+    val bitmap = Bitmap.createBitmap(THUMB_SIZE, THUMB_SIZE, Bitmap.Config.ARGB_8888)
+    bitmap.setPixels(pixels, 0, THUMB_SIZE, 0, 0, THUMB_SIZE, THUMB_SIZE)
+    val drawable = android.graphics.drawable.BitmapDrawable(null, bitmap)
+    proceduralThumbCache.put(cacheKey, drawable)
+    return drawable
+}
+
+private fun idx(x: Int, y: Int) = y * THUMB_SIZE + x
+
+private fun put(pixels: IntArray, x: Int, y: Int, color: Int) {
+    if (x in 0 until THUMB_SIZE && y in 0 until THUMB_SIZE) pixels[idx(x, y)] = color
+}
+
+private fun mix(a: Int, b: Int, t: Float): Int {
+    val tf = t.coerceIn(0f, 1f)
+    val ar = (a shr 16) and 0xFF; val ag = (a shr 8) and 0xFF; val ab = a and 0xFF
+    val br = (b shr 16) and 0xFF; val bg = (b shr 8) and 0xFF; val bb = b and 0xFF
+    val r = (ar + (br - ar) * tf).toInt()
+    val g = (ag + (bg - ag) * tf).toInt()
+    val bl = (ab + (bb - ab) * tf).toInt()
+    return (0xFF shl 24) or (r shl 16) or (g shl 8) or bl
+}
+
+private fun renderCustom(pixels: IntArray) {
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val fx = x / (THUMB_SIZE - 1f); val fy = y / (THUMB_SIZE - 1f)
+        val grad = mix(0xFF0B0F1A.toInt(), 0xFF1A1F2E.toInt(), fy)
+        // subtle glowing geometric accent: diamond
+        val cx = 0.5f; val cy = 0.5f
+        val d = abs(fx - cx) + abs(fy - cy)
+        val glow = (1f - (d / 0.45f).coerceIn(0f, 1f)) * 0.35f
+        pixels[idx(x, y)] = if (glow > 0f) mix(grad, 0xFF6C8CFF.toInt(), glow) else grad
+    }
+}
+
+private fun renderTextureCells(pixels: IntArray) {
+    // fixed seeds
+    val seeds = arrayOf(
+        0.12f to 0.18f, 0.35f to 0.28f, 0.62f to 0.15f, 0.82f to 0.32f,
+        0.22f to 0.55f, 0.50f to 0.48f, 0.78f to 0.60f, 0.08f to 0.82f,
+        0.40f to 0.78f, 0.68f to 0.88f
+    )
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val fx = x / (THUMB_SIZE - 1f); val fy = y / (THUMB_SIZE - 1f)
+        var min1 = Float.MAX_VALUE; var min2 = Float.MAX_VALUE; var si = 0
+        for ((i, s) in seeds.withIndex()) {
+            val dx = fx - s.first; val dy = fy - s.second
+            val d = dx * dx + dy * dy
+            if (d < min1) { min2 = min1; min1 = d; si = i } else if (d < min2) min2 = d
+        }
+        val edge = (sqrt(min2) - sqrt(min1)).coerceIn(0f, 0.25f)
+        val cellGlow = (1f - (sqrt(min1) / 0.4f).coerceIn(0f, 1f)) * 0.4f
+        val base = mix(0xFF061229.toInt(), 0xFF0A2A4A.toInt(), (si % 5) / 4f)
+        val cyan = 0xFF00E5FF.toInt()
+        val glowStrength = (edge * 4f).coerceIn(0f, 1f) * 0.9f + cellGlow
+        pixels[idx(x, y)] = mix(base, cyan, glowStrength)
+    }
+}
+
+private fun renderTextureFlux(pixels: IntArray) {
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val fx = x / (THUMB_SIZE - 1f) * 6f; val fy = y / (THUMB_SIZE - 1f) * 6f
+        val v = sin(fx + sin(fy)) + cos(fy + cos(fx * 0.7f))
+        val t = ((v + 2f) / 4f).coerceIn(0f, 1f)
+        val purple = 0xFF7C4DFF.toInt(); val cyan = 0xFF00E5FF.toInt()
+        pixels[idx(x, y)] = mix(purple, cyan, t)
+    }
+}
+
+private fun renderTextureLoops(pixels: IntArray) {
+    val cx = (THUMB_SIZE - 1) / 2f; val cy = (THUMB_SIZE - 1) / 2f
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val dx = x - cx; val dy = y - cy
+        val dist = sqrt(dx * dx + dy * dy)
+        val wave = sin(dist * 0.35f)
+        val contour = (abs(wave) < 0.12f)
+        val base = mix(0xFF050816.toInt(), 0xFF0A1A2E.toInt(), (dist / 90f).coerceIn(0f, 1f))
+        pixels[idx(x, y)] = if (contour) 0xFF00FFC6.toInt() else base
+    }
+}
+
+private fun renderTexturePlasma(pixels: IntArray) {
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val fx = x / (THUMB_SIZE - 1f) * 8f; val fy = y / (THUMB_SIZE - 1f) * 8f
+        val v = sin(fx + fy) + sin(fx - fy) + sin(sqrt(fx * fx + fy * fy))
+        val t = ((v + 3f) / 6f).coerceIn(0f, 1f)
+        // magenta -> orange -> blue
+        val c1 = 0xFFFF2D95.toInt(); val c2 = 0xFFFF8A00.toInt(); val c3 = 0xFF2D7BFF.toInt()
+        val color = if (t < 0.5f) mix(c1, c2, t * 2f) else mix(c2, c3, (t - 0.5f) * 2f)
+        pixels[idx(x, y)] = color
+    }
+}
+
+private val glyphs = mapOf(
+    'A' to listOf("01110","10001","10001","11111","10001","10001","10001"),
+    'B' to listOf("11110","10001","10001","11110","10001","10001","11110"),
+    'C' to listOf("01111","10000","10000","10000","10000","10000","01111")
+)
+
+private fun renderTextExplosion(pixels: IntArray) {
+    for (i in pixels.indices) pixels[i] = 0xFF0A0A12.toInt()
+    val scale = 6
+    val positions = listOf('A' to (18 to 30), 'B' to (60 to 78), 'C' to (108 to 42))
+    // glow pass
+    for ((ch, pos) in positions) {
+        val (ox, oy) = pos
+        val g = glyphs[ch] ?: continue
+        for (gy in g.indices) for (gx in g[gy].indices) {
+            if (g[gy][gx] == '1') {
+                for (sy in 0 until scale) for (sx in 0 until scale) {
+                    val px = ox + gx * scale + sx
+                    val py = oy + gy * scale + sy
+                    put(pixels, px, py, 0xFFFFFFFF.toInt())
+                }
+            }
+        }
+    }
+    // halo
+    val bright = pixels.copyOf()
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        if (bright[idx(x, y)] == 0xFFFFFFFF.toInt()) continue
+        var minD = Float.MAX_VALUE
+        for (yy in 0 until THUMB_SIZE) for (xx in 0 until THUMB_SIZE) {
+            if (bright[idx(xx, yy)] == 0xFFFFFFFF.toInt()) {
+                val d = (x - xx) * (x - xx) + (y - yy) * (y - yy)
+                if (d < minD) minD = d.toFloat()
+            }
+        }
+        if (minD < 400f) {
+            val t = (1f - (sqrt(minD) / 20f).coerceIn(0f, 1f)) * 0.6f
+            pixels[idx(x, y)] = mix(pixels[idx(x, y)], 0xFF88CCFF.toInt(), t)
+        }
+    }
+}

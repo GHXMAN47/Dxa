@@ -62,6 +62,7 @@ struct TextAnimatorData {
     int randomSeed = 0;
     Anim anchorPoint, position, scale, skew, skewAxis, rotation, opacity;
     Anim fillColor, strokeColor, strokeWidth, tracking, characterOffset, blurX, blurY;
+    Anim flickerAmount, flickerSpeed;
 };
 struct TextLayout {
     std::string content, family, path, align, emoji, flags, locale;
@@ -73,6 +74,18 @@ struct TextLayout {
     std::vector<TextLine> lines;
     bool inked = false;
     bool enablePerCharacter3D = false;
+    bool enable3dText = false;
+    float extrusionDepth = 20.f;
+    std::string bevelStyle = "None";
+    float bevelDepth = 2.f;
+    float perspective = 60.f;
+    std::string materialPreset = "Matte";
+    float textureScale = 1.f;
+    bool textureTile = false;
+    float lightAngleX = 45.f, lightAngleY = 45.f;
+    float metallic = 50.f, specular = 50.f, ambient = 30.f;
+    bool envReflection = false;
+    float rotX = 0, rotY = 0, rotZ = 0, posZ = 0;
     std::vector<TextAnimatorData> textAnimators;
     SkRect ink = SkRect::MakeEmpty();
     std::map<std::string, std::unique_ptr<Paragraph>> shown;
@@ -541,6 +554,24 @@ std::shared_ptr<TextLayout> ParseText(const XmlNode& n) {
         }
     }
     text->enablePerCharacter3D = attr(n, "enablePerCharacter3D") == "true";
+    text->enable3dText = attr(n, "enable3dText") == "true";
+    text->extrusionDepth = number(n, "extrusionDepth", 20.f);
+    text->bevelStyle = attr(n, "bevelStyle", "None");
+    text->bevelDepth = number(n, "bevelDepth", 2.f);
+    text->perspective = number(n, "perspective", 60.f);
+    text->materialPreset = attr(n, "materialPreset", "Matte");
+    text->textureScale = number(n, "textureScale", 1.f);
+    text->textureTile = attr(n, "textureTile") == "true";
+    text->lightAngleX = number(n, "lightAngleX", 45.f);
+    text->lightAngleY = number(n, "lightAngleY", 45.f);
+    text->metallic = number(n, "metallic", 50.f);
+    text->specular = number(n, "specular", 50.f);
+    text->ambient = number(n, "ambient", 30.f);
+    text->envReflection = attr(n, "envReflection") == "true";
+    text->rotX = number(n, "rotX", 0.f);
+    text->rotY = number(n, "rotY", 0.f);
+    text->rotZ = number(n, "rotZ", 0.f);
+    text->posZ = number(n, "posZ", 0.f);
     text->enabled = attr(n, "enabled") != "false";
     for (const auto& child : n.children) {
         if (child->name != "textAnimator") continue;
@@ -610,6 +641,8 @@ std::shared_ptr<TextLayout> ParseText(const XmlNode& n) {
         a.characterOffset = own("characterOffset");
         a.blurX = own("blurX");
         a.blurY = own("blurY");
+        a.flickerAmount = own("flickerAmount");
+        a.flickerSpeed = own("flickerSpeed");
         text->textAnimators.push_back(a);
     }
     return text;
@@ -1251,9 +1284,11 @@ bool Projected(const SkM44& matrix, const SkRect& area, float distance, SkMatrix
     for (int i = 0; i < 4; i++) {
         const SkV4 p = matrix.map(source[i].fX, source[i].fY, 0, 1);
         const float depth = distance - p.z;
-        if (!(depth > 1e-3f)) return false;
+        if (!(depth > distance * 0.25f)) return false;
         target[i] = {p.x * distance / depth, p.y * distance / depth};
         if (!target[i].isFinite()) return false;
+        if (std::fabs(target[i].fX - source[i].fX) > distance * 4.0f ||
+            std::fabs(target[i].fY - source[i].fY) > distance * 4.0f) return false;
     }
     return out->setPolyToPoly({source, 4}, {target, 4});
 }
@@ -1261,11 +1296,12 @@ bool Projected(const SkM44& matrix, const SkRect& area, float distance, SkMatrix
 void ApplyTextAnimators(const Layer& l, float t, const std::string& shown, const textanim::Segments& seg, std::vector<Glyph>* glyphs) {
     if (!l.text) return;
     if (!l.text->enabled) return;
+    const float timeSeconds = t * std::max(0, l.endTime - l.startTime) / 1000.0f;
     for (Glyph& g : *glyphs) {
         if (g.character == 0) g.character = CodepointAt(shown, g.offset);
     }
     const float size = std::max(0.03f, l.text->size);
-    const float perspective = std::max(160.0f, size * 4.0f);
+    const float perspective = std::max(320.0f, size * 8.0f);
     for (const TextAnimatorData& a : l.text->textAnimators) {
         const int kind = a.basedOn == 3 ? 0 : a.basedOn;
         int count = 0;
@@ -1350,6 +1386,15 @@ void ApplyTextAnimators(const Layer& l, float t, const std::string& shown, const
             }
             if (!a.blurX.empty()) g.blurX = std::max(g.blurX, a.blurX.get(0, t, 0) * w);
             if (!a.blurY.empty()) g.blurY = std::max(g.blurY, a.blurY.get(0, t, 0) * w);
+            const float flickerAmount = a.flickerAmount.empty() ? 0.0f : a.flickerAmount.get(0, t, 0.0f);
+            if (flickerAmount > 0.0f && w > 0.0001f) {
+                const float flickerSpeed = a.flickerSpeed.empty() ? 12.0f : a.flickerSpeed.get(0, t, 12.0f);
+                const int tick = (int)std::floor((double)timeSeconds * (double)flickerSpeed);
+                uint64_t hash = (uint64_t)u * 73856093u ^ (uint64_t)tick * 19349663u;
+                hash = (hash >> 16) ^ hash;
+                const float rnd = (float)(hash & 0xFFFFu) / 65535.0f;
+                if (rnd < flickerAmount) g.alpha *= 0.15f;
+            }
             if (!a.characterOffset.empty() && g.part < 0 && g.character != 0) {
                 g.characterShift += (int)std::lround(a.characterOffset.get(0, t, 0) * w);
                 int32_t shifted = (int32_t)g.character + g.characterShift;
