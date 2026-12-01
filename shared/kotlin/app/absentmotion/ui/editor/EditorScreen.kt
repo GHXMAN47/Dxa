@@ -50,6 +50,8 @@ import app.absentmotion.editor.MultiSelect
 import app.absentmotion.editor.stepBack
 import app.absentmotion.editor.ungroupSelected
 import app.absentmotion.ui.editor.panels.FullColorPicker
+import app.absentmotion.ui.editor.effects.AiProgressDialog
+import app.absentmotion.ui.editor.effects.AiProgressRing
 import app.absentmotion.ui.theme.Am
 import app.absentmotion.ui.theme.Motion
 import androidx.compose.animation.core.tween
@@ -154,6 +156,7 @@ private fun EditorBody(state: EditorState, onExit: () -> Unit) {
         )
     }
     MissingMediaCheck(state)
+    AiProgressDialog(state.aiTools)
     if (deskLayout) {
         if (app.absentmotion.platform.PlatformFeatures.desktop) DeskWorkspace(state, onExit, addLibrary)
         else Column(Modifier.fillMaxSize().background(Am.TopBar).windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.safeDrawing)) {
@@ -229,6 +232,7 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
                     AnimateButton(state, Modifier.align(Alignment.BottomEnd))
                     if (state.settings.transitionInPreview) TransitionButton(state, Modifier.align(Alignment.BottomStart).padding(12.dp).tutorialTarget("transition"))
                     HistoryNotes(state, Modifier.align(Alignment.BottomCenter))
+                    AiProgressRing(state.aiTools, Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = if (state.settings.transitionInPreview) 56.dp else 8.dp))
                 }
                 Box(Modifier.fillMaxWidth().height(46.dp).enterFade(skip = shown).tutorialTarget("playbar")) {
                     PlayBar(state, Modifier.fillMaxSize().tutorialGuard(any = true))

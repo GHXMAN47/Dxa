@@ -19,8 +19,10 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.horizontalDrag
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -110,6 +112,7 @@ internal fun EffectSettings(state: EditorState, layer: Layer, instance: XmlNode,
     val enabled = definition.available
     val turn = effectTurn(definition, state.effectIndex)
     if (turn != null && enabled) TurnHook(state, turn)
+    ExplosionPresetChips(state, layer, instance, definition, enabled)
     if (definition.category != "move" && !(definition.native && definition.category == "repeat") && state.scene.hasChildren(layer)) {
         Row(Modifier.fillMaxWidth().height(38.dp).padding(horizontal = 8.dp).alpha(if (enabled) 1f else 0.35f), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.apply_to_children), Modifier.weight(1f), color = Am.OnDark, fontSize = 14.sp)
@@ -158,6 +161,27 @@ internal fun EffectSettings(state: EditorState, layer: Layer, instance: XmlNode,
         }
     }
     if (mix && deskLayout) MixPiecesRow(state, layer, enabled)
+}
+
+@Composable
+private fun ExplosionPresetChips(state: EditorState, layer: Layer, instance: XmlNode, definition: EffectDefinition, enabled: Boolean) {
+    if (definition.key != "textexplosion" || definition.presets.isEmpty()) return
+    val index = state.effectIndex
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        definition.presets.forEach { preset ->
+            Text(preset.name, Modifier.clip(RoundedCornerShape(50)).background(if (enabled) Am.Button else Am.Field)
+                .clickable(enabled = enabled) {
+                    if (state.selectedId != layer.id || state.effectIndex != index) return@clickable
+                    state.editSelected { current ->
+                        current.withEffect(index) { old ->
+                            if (old["id"] != instance["id"]) old
+                            else old.copy(children = definition.instance(preset, current.endTime - current.startTime).children)
+                        }
+                    }
+                }.padding(horizontal = 11.dp, vertical = 6.dp), color = Am.OnDark, fontSize = 12.sp, maxLines = 1)
+        }
+    }
 }
 
 @Composable

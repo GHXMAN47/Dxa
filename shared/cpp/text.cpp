@@ -730,7 +730,8 @@ const SkRect& InkBounds(TextLayout& text) {
 }
 namespace {
 const char* const kTextIds[] = {"absent.textprogress", "absent.texttransform", "absent.textrandomizer", "absent.countupdown",
-                                "absent.timecode", "absent.textpath", "absent.textshake", "absent.textblips", "absent.fontweight", "absent.textspacing"};
+                                "absent.timecode", "absent.textpath", "absent.textshake", "absent.textblips", "absent.fontweight", "absent.textspacing",
+                                "absent.textexplosion"};
 
 struct Piece {
     Paragraph* paragraph;
@@ -755,6 +756,8 @@ struct Glyph {
     int part = -1;
     uint32_t character = 0;
     int characterShift = 0;
+    SkVector trail = {0, 0};
+    int trailCopies = 0;
 };
 
 int Choice(const LayerEffect& e, const char* name, float t, int fallback, int last) {
@@ -954,6 +957,8 @@ void Type(const LayerEffect& e, float t, float seconds, const std::string& shown
     }
 }
 
+void Explode(const Layer& l, const LayerEffect& e, float t, float seconds, const textanim::Segments& seg, std::vector<Glyph>* glyphs);
+
 void Apply(const Layer& l, float t, float seconds, const std::string& shown, const textanim::Segments& seg, std::vector<Glyph>* glyphs) {
     const LayerEffect* blips = nullptr;
     for (const LayerEffect& e : l.effects) {
@@ -964,8 +969,12 @@ void Apply(const Layer& l, float t, float seconds, const std::string& shown, con
             Type(e, t, seconds, shown, seg, glyphs);
             continue;
         }
-        const bool progress = e.id == "absent.textprogress", shake = e.id == "absent.textshake";
-        if (e.hidden || (!progress && !shake && e.id != "absent.texttransform") || (progress && e.value("style", t, 0) >= 0.5f)) continue;
+        const bool progress = e.id == "absent.textprogress", shake = e.id == "absent.textshake", explode = e.id == "absent.textexplosion";
+        if (e.hidden || (!progress && !shake && !explode && e.id != "absent.texttransform") || (progress && e.value("style", t, 0) >= 0.5f)) continue;
+        if (explode) {
+            Explode(l, e, t, seconds, seg, glyphs);
+            continue;
+        }
         int count = 0, steps = 0;
         const bool alight = !progress && !shake && Choice(e, "version", t, 0, 1) == 1;
         const std::vector<int> unit = Units(*glyphs, seg, Choice(e, "unit", t, 0, 3), alight, &count);
@@ -1293,6 +1302,121 @@ bool Projected(const SkM44& matrix, const SkRect& area, float distance, SkMatrix
     return out->setPolyToPoly({source, 4}, {target, 4});
 }
 
+void Explode(const Layer& l, const LayerEffect& e, float t, float seconds, const textanim::Segments& seg, std::vector<Glyph>* glyphs) {
+    if (glyphs->empty()) return;
+    constexpr float kPi = 3.14159265f;
+    constexpr float kHold = 0.35f;
+    // Stored as 0..1 (the UI shows percent); old scenes used 0..100.
+    const float raw = e.value("progress", t, 0.0f);
+    const float progress = std::clamp(raw > 1.5f ? raw / 100.0f : raw, 0.0f, 1.0f);
+    const float burst = std::clamp((progress - kHold) / (1.0f - kHold), 0.0f, 1.0f);
+    const int mode = Choice(e, "mode", t, 0, 1);
+    int count = 0;
+    const std::vector<int> unit = Units(*glyphs, seg, mode == 1 ? 1 : 0, false, &count);
+    if (count <= 0) return;
+    const float drag = std::clamp(e.value("drag", t, 1.0f), 0.0f, 4.0f);
+    const float travel = 1.0f - std::pow(1.0f - burst, 1.0f + drag * 2.0f);
+    const float speed = std::max(0.0f, e.value("speed", t, 1.0f));
+    const float distance = e.value("distance", t, 240.0f);
+    const float originX = e.value("originX", t, 0.0f), originY = e.value("originY", t, 0.0f);
+    const float spread = std::clamp(e.value("spread", t, 360.0f), 0.0f, 360.0f) * kPi / 180.0f;
+    const float baseAngle = e.value("direction", t, 0.0f) * kPi / 180.0f;
+    const float depth = e.value("depth", t, 0.0f);
+    const float gravity = e.value("gravity", t, 0.0f);
+    const float spin = e.value("spin", t, 210.0f);
+    const float turbulence = std::max(0.0f, e.value("turbulence", t, 0.0f));
+    const float decay = e.value("scaleDecay", t, -0.5f);
+    const float fadeStart = std::clamp(e.value("fadeStart", t, 0.26f), 0.0f, 1.0f);
+    const bool flicker = e.value("flicker", t, 0.0f) >= 0.5f;
+    const float flickerStart = std::clamp(e.value("flickerStart", t, 0.25f), 0.0f, 1.0f);
+    const float flickerSpeed = std::max(0.0f, e.value("flickerSpeed", t, 22.0f));
+    const float flickerIntensity = std::clamp(e.value("flickerIntensity", t, 1.0f), 0.0f, 1.0f);
+    const float flickerRandomness = std::clamp(e.value("flickerRandomness", t, 0.85f), 0.0f, 1.0f);
+    const bool echo = e.value("echo", t, 0.0f) >= 0.5f;
+    const uint64_t seed = Seed(l, e, t);
+    const auto random = [](uint64_t key) { return (float)(textanim::Mix(key) & 0xFFFFFFu) / 16777215.0f; };
+    std::vector<SkRect> box(count, SkRect::MakeEmpty());
+    std::vector<SkPoint> fallback(count, SkPoint{0, 0});
+    for (size_t i = 0; i < glyphs->size(); i++) {
+        const int u = unit[i];
+        if (u < 0) continue;
+        box[u].join((*glyphs)[i].bounds);
+        fallback[u] = (*glyphs)[i].at;
+    }
+    const float perspective = std::max(320.0f, (l.text ? l.text->size : 54.0f) * 8.0f);
+    std::vector<SkMatrix> matrices(count, SkMatrix::I());
+    std::vector<float> opacities(count, 1.0f);
+    std::vector<SkVector> trails(count, SkVector{0, 0});
+    std::vector<int> trailCopies(count, 0);
+    for (int u = 0; u < count; u++) {
+        const SkPoint center = box[u].isEmpty() ? fallback[u] : box[u].center();
+        const uint64_t key = textanim::Mix(seed ^ textanim::Mix((uint64_t)u + 1));
+        const float dx = center.fX - originX, dy = center.fY - originY;
+        const float radial = std::fabs(dx) + std::fabs(dy) > 0.001f ? std::atan2(dy, dx)
+                                                                   : random(key ^ 0x5BD1u) * 2.0f * kPi;
+        const float angle = spread >= 359.5f ? radial + baseAngle + (random(key ^ 0x9E37u) - 0.5f) * 0.12f
+                                             : baseAngle + (random(key ^ 0x9E37u) - 0.5f) * spread;
+        const float variation = 0.65f + 0.7f * random(key ^ 0x51EDu);
+        const float reach = distance * speed * variation * travel;
+        SkVector move = {std::cos(angle) * reach, std::sin(angle) * reach};
+        move.fY += gravity * burst * burst;
+        if (turbulence > 0.0f) {
+            const float phase = random(key ^ 0x2545u) * 2.0f * kPi;
+            move.fX += turbulence * travel * std::sin(seconds * 3.1f + phase);
+            move.fY += turbulence * travel * std::cos(seconds * 2.7f + phase * 1.7f);
+        }
+        const float scale = std::clamp(1.0f + decay * travel, 0.02f, 4.0f);
+        const float zTurn = spin * travel * (random(key ^ 0xC2B2u) < 0.5f ? -1.0f : 1.0f);
+        const float fadeSpan = std::max(1.0f - fadeStart, 0.001f);
+        const float fade = fadeStart < 0.999f ? std::clamp((burst - fadeStart) / fadeSpan, 0.0f, 1.0f) : (burst >= 0.999f ? 1.0f : 0.0f);
+        float alpha = 1.0f - fade * fade * (3.0f - 2.0f * fade);
+        if (flicker && burst >= flickerStart && flickerSpeed > 0.0f) {
+            const int64_t tick = (int64_t)std::floor((double)seconds * (double)flickerSpeed);
+            const float chance = random(key ^ textanim::Mix((uint64_t)tick ^ 0xF1C4u));
+            if (chance < flickerRandomness) {
+                const float amount = flickerIntensity * (0.55f + 0.45f * random(key ^ 0xB529u));
+                alpha *= std::clamp(1.0f - amount, 0.0f, 1.0f);
+            }
+        }
+        opacities[u] = std::clamp(alpha, 0.0f, 1.0f);
+        if (echo) {
+            trails[u] = {move.fX * 0.10f, move.fY * 0.10f};
+            trailCopies[u] = 3;
+        }
+        SkMatrix flat = SkMatrix::Translate(-center.fX, -center.fY);
+        flat.postScale(scale, scale);
+        flat.postRotate(zTurn);
+        flat.postTranslate(center.fX + move.fX, center.fY + move.fY);
+        if (depth > 0.001f) {
+            const float tumble = std::min(depth, 2000.0f) * 0.18f;
+            const float rx = tumble * travel * (random(key ^ 0x68E3u) * 2.0f - 1.0f);
+            const float ry = tumble * 0.75f * travel * (random(key ^ 0x1B56u) * 2.0f - 1.0f);
+            const float z = depth * travel * (0.65f + 0.7f * random(key ^ 0x8F51u));
+            const SkM44 turn = SkM44::Translate(center.fX + move.fX, center.fY + move.fY, z) *
+                                TurnMatrix(rx, ry, zTurn) * SkM44::Scale(scale, scale, 1.0f) *
+                                SkM44::Translate(-center.fX, -center.fY, 0.0f);
+            SkRect area = box[u];
+            if (area.isEmpty() || area.width() <= 0.0f || area.height() <= 0.0f) {
+                area = SkRect::MakeXYWH(fallback[u].fX - 0.5f, fallback[u].fY - 0.5f, 1.0f, 1.0f);
+            }
+            if (!Projected(turn, area, perspective, &matrices[u])) matrices[u] = flat;
+        } else {
+            matrices[u] = flat;
+        }
+    }
+    for (size_t i = 0; i < glyphs->size(); i++) {
+        const int u = unit[i];
+        if (u < 0) continue;
+        Glyph& g = (*glyphs)[i];
+        g.matrix.postConcat(matrices[u]);
+        g.alpha *= opacities[u];
+        if (trailCopies[u] > 0) {
+            g.trail = trails[u];
+            g.trailCopies = trailCopies[u];
+        }
+    }
+}
+
 void ApplyTextAnimators(const Layer& l, float t, const std::string& shown, const textanim::Segments& seg, std::vector<Glyph>* glyphs) {
     if (!l.text) return;
     if (!l.text->enabled) return;
@@ -1387,7 +1511,7 @@ void ApplyTextAnimators(const Layer& l, float t, const std::string& shown, const
             if (!a.blurX.empty()) g.blurX = std::max(g.blurX, a.blurX.get(0, t, 0) * w);
             if (!a.blurY.empty()) g.blurY = std::max(g.blurY, a.blurY.get(0, t, 0) * w);
             const float flickerAmount = a.flickerAmount.empty() ? 0.0f : a.flickerAmount.get(0, t, 0.0f);
-            if (flickerAmount > 0.0f && w > 0.0001f) {
+            if (flickerAmount > 0.0f && w >= 0.999f) {
                 const float flickerSpeed = a.flickerSpeed.empty() ? 12.0f : a.flickerSpeed.get(0, t, 12.0f);
                 const int tick = (int)std::floor((double)timeSeconds * (double)flickerSpeed);
                 uint64_t hash = (uint64_t)u * 73856093u ^ (uint64_t)tick * 19349663u;
@@ -1452,9 +1576,10 @@ void DrawGlyphs(SkCanvas* canvas, const std::vector<Glyph>& glyphs, SkColor4f co
         paint.setAlphaf(std::min(g.alpha, 1.0f));
         const float blurX = std::max(g.blur, g.blurX), blurY = std::max(g.blur, g.blurY);
         if (blurX > 0.05f || blurY > 0.05f) paint.setImageFilter(SkImageFilters::Blur(blurX, blurY, nullptr));
-        auto draw = [&](const SkPaint& paint) {
+        auto draw = [&](const SkPaint& paint, SkVector shift) {
             canvas->save();
             canvas->concat(g.matrix);
+            canvas->translate(shift.fX, shift.fY);
             if (g.part >= 0) {
                 canvas->translate(g.at.fX, g.at.fY);
                 canvas->drawPath(g.piece, paint);
@@ -1463,6 +1588,13 @@ void DrawGlyphs(SkCanvas* canvas, const std::vector<Glyph>& glyphs, SkColor4f co
             }
             canvas->restore();
         };
+        if (g.trailCopies > 0 && (std::fabs(g.trail.fX) + std::fabs(g.trail.fY) > 0.01f)) {
+            for (int k = g.trailCopies; k >= 1; k--) {
+                SkPaint ghost(paint);
+                ghost.setAlphaf(std::min(g.alpha * 0.30f / (float)k, 1.0f));
+                draw(ghost, {-g.trail.fX * (float)k, -g.trail.fY * (float)k});
+            }
+        }
         if (!colored && part != TextPart::kColor && g.strokeWidth > 0.05f) {
             SkPaint stroke(paint);
             stroke.setStyle(SkPaint::kStroke_Style);
@@ -1470,9 +1602,9 @@ void DrawGlyphs(SkCanvas* canvas, const std::vector<Glyph>& glyphs, SkColor4f co
             stroke.setColorFilter(nullptr);
             stroke.setColor4f({g.stroke.fR, g.stroke.fG, g.stroke.fB, 1});
             stroke.setAlphaf(std::min(g.alpha * std::max(g.stroke.fA, 0.0f), 1.0f));
-            draw(stroke);
+            draw(stroke, {0, 0});
         }
-        draw(paint);
+        draw(paint, {0, 0});
     }
     if (opacity < 1) canvas->restore();
 }

@@ -3,20 +3,417 @@
  "name": "Text Explosion",
  "category": "custom",
  "since": "3.0.0",
- "description": "Per-character burst physics for text layers, with tile-scatter fallback on other layers.",
+ "native": true,
+ "description": "Bursts text apart as crisp individual glyphs. Each character holds at the origin, then drifts outward with its own deterministic direction, speed, spin, scale and fade. Per-word mode bursts whole words together, and non-text layers are left untouched.",
  "params": [
-  { "id": "preset", "label": "Preset", "type": "choice", "default": 0, "options": ["Classic Explosion", "Explosion + Random Flicker"] },
-  { "id": "progress", "label": "Progress", "type": "float", "default": 0, "min": 0, "max": 100, "step": 0.01, "percent": true },
-  { "id": "spread", "label": "Spread / Distance", "type": "float", "default": 100, "min": 0, "max": 500, "step": 1 },
-  { "id": "rotation", "label": "Rotation", "type": "float", "default": 50, "min": 0, "max": 100, "step": 1 },
-  { "id": "shrink", "label": "Shrink", "type": "float", "default": 100, "min": 0, "max": 100, "step": 1, "percent": true },
-  { "id": "fade", "label": "Fade", "type": "float", "default": 100, "min": 0, "max": 100, "step": 1, "percent": true },
-  { "id": "flickerAmount", "label": "Flicker Amount", "type": "float", "default": 0, "min": 0, "max": 100, "step": 1, "percent": true, "showWhen": null },
-  { "id": "seed", "label": "Seed", "type": "float", "default": 1, "min": 0, "max": 100, "step": 0.01 }
+  {
+   "id": "mode",
+   "label": "Explosion Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Per-Character",
+    "Per-Word"
+   ]
+  },
+  {
+   "id": "progress",
+   "label": "Explosion Progress",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "step": 0.01
+  },
+  {
+   "id": "distance",
+   "label": "Distance",
+   "type": "float",
+   "default": 240,
+   "min": 0,
+   "max": 4000,
+   "step": 1,
+   "pixels": true
+  },
+  {
+   "id": "originX",
+   "label": "Origin X",
+   "type": "float",
+   "default": 0,
+   "min": -4000,
+   "max": 4000,
+   "step": 1,
+   "pixels": true
+  },
+  {
+   "id": "originY",
+   "label": "Origin Y",
+   "type": "float",
+   "default": 0,
+   "min": -4000,
+   "max": 4000,
+   "step": 1,
+   "pixels": true
+  },
+  {
+   "id": "spread",
+   "label": "Spread Angle",
+   "type": "angle",
+   "default": 360,
+   "min": 0,
+   "max": 360,
+   "step": 0.5
+  },
+  {
+   "id": "direction",
+   "label": "Blast Direction",
+   "type": "angle",
+   "default": 0,
+   "min": -360,
+   "max": 360,
+   "step": 0.5
+  },
+  {
+   "id": "depth",
+   "label": "3D Depth / Z-Blast",
+   "type": "float",
+   "default": 0,
+   "min": -2000,
+   "max": 2000,
+   "step": 1,
+   "pixels": true
+  },
+  {
+   "id": "seed",
+   "label": "Random Seed",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1000,
+   "step": 1
+  },
+  {
+   "id": "drag",
+   "label": "Deceleration / Drag",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 4,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "gravity",
+   "label": "Gravity",
+   "type": "float",
+   "default": 0,
+   "min": -2000,
+   "max": 2000,
+   "step": 1,
+   "pixels": true
+  },
+  {
+   "id": "spin",
+   "label": "Spin / 3D Tumble",
+   "type": "angle",
+   "default": 210,
+   "min": -3600,
+   "max": 3600,
+   "step": 0.1
+  },
+  {
+   "id": "turbulence",
+   "label": "Turbulence / Drift",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 2000,
+   "step": 0.1,
+   "pixels": true
+  },
+  {
+   "id": "scaleDecay",
+   "label": "Scale Decay",
+   "type": "float",
+   "default": -0.5,
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "fadeStart",
+   "label": "Fade Out Start",
+   "type": "float",
+   "default": 0.26,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "flicker",
+   "label": "After-Blast Flicker",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "flickerStart",
+   "label": "Flicker Start Threshold",
+   "type": "float",
+   "default": 0.25,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "flickerSpeed",
+   "label": "Flicker Speed",
+   "type": "float",
+   "default": 22,
+   "min": 0,
+   "max": 120,
+   "step": 0.1,
+   "unit": "Hz"
+  },
+  {
+   "id": "flickerIntensity",
+   "label": "Flicker Intensity",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "flickerRandomness",
+   "label": "Flicker Randomness",
+   "type": "float",
+   "default": 0.85,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "echo",
+   "label": "Motion Blur / Echo Trail",
+   "type": "switch",
+   "default": false
+  }
  ],
  "presets": [
-  { "name": "Classic Explosion", "params": { "preset": 0, "flickerAmount": 0 } },
-  { "name": "Explosion + Random Flicker", "params": { "preset": 1, "flickerAmount": 70 } }
- ],
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float preset;\nuniform float progress;\nuniform float spread;\nuniform float rotation;\nuniform float shrink;\nuniform float fade;\nuniform float flickerAmount;\nuniform float seed;\nfloat hash21(float2 p){p=fract(p*float2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\nhalf4 main(float2 coord){\n half4 src=image.eval(coord);\n if(src.a<=0.0) return src;\n float t=clamp(progress/100.0,0.0,1.0);\n float burst=1.0-pow(1.0-t,4.0);\n float drift=0.78*burst+0.22*t;\n float tileSize=32.0;\n float2 tile=floor(coord/tileSize);\n float2 center=(tile+0.5)*tileSize;\n float r=hash21(tile+seed);\n float ang=(r*2.0-1.0)*mix(35.0,65.0,rotation/100.0)*3.14159/180.0*drift;\n float2 dir=float2(cos(r*6.283),sin(r*6.283));\n float2 off=dir*spread*drift;\n float sc=1.0-(shrink/100.0)*(1.0-0.55)*drift;\n float2 q=coord-off-center;\n float ca=cos(-ang), sa=sin(-ang);\n q=float2(q.x*ca-q.y*sa, q.x*sa+q.y*ca)/max(sc,0.01);\n q+=center;\n half4 s=image.eval(q);\n float alpha=s.a;\n float fadev=1.0-(fade/100.0)*drift;\n alpha*=max(fadev,0.0);\n if(preset>0.5){ float fl=hash21(tile+seed*3.7+floor(time*8.0)); if(fl < flickerAmount/100.0*0.5) alpha*=0.2; }\n if(q.x<0||q.y<0||q.x>size.x||q.y>size.y) alpha=0;\n return half4(half3(s.rgb)*half(alpha),half(alpha));\n}\n"
+  {
+   "name": "Clean Burst",
+   "params": {
+    "mode": 0,
+    "progress": [
+     [
+      0,
+      0
+     ],
+     [
+      1.2,
+      1
+     ]
+    ],
+    "speed": 1,
+    "distance": 240,
+    "originX": 0,
+    "originY": 0,
+    "spread": 360,
+    "direction": 0,
+    "depth": 0,
+    "seed": 1,
+    "drag": 1,
+    "gravity": 0,
+    "spin": 210,
+    "turbulence": 0,
+    "scaleDecay": -0.5,
+    "fadeStart": 0.26,
+    "flicker": false,
+    "echo": false
+   }
+  },
+  {
+   "name": "Flicker Burst",
+   "params": {
+    "mode": 0,
+    "progress": [
+     [
+      0,
+      0
+     ],
+     [
+      1.2,
+      1
+     ]
+    ],
+    "speed": 1,
+    "distance": 240,
+    "originX": 0,
+    "originY": 0,
+    "spread": 360,
+    "direction": 0,
+    "depth": 0,
+    "seed": 1,
+    "drag": 1,
+    "gravity": 0,
+    "spin": 210,
+    "turbulence": 0,
+    "scaleDecay": -0.5,
+    "fadeStart": 0.26,
+    "flicker": true,
+    "flickerStart": 0.25,
+    "flickerSpeed": 22,
+    "flickerIntensity": 1,
+    "flickerRandomness": 0.85,
+    "echo": false
+   }
+  },
+  {
+   "name": "Radial Blast",
+   "params": {
+    "mode": 0,
+    "progress": [
+     [
+      0,
+      0
+     ],
+     [
+      0.8,
+      1
+     ]
+    ],
+    "speed": 2.4,
+    "distance": 680,
+    "originX": 0,
+    "originY": 0,
+    "spread": 360,
+    "direction": 0,
+    "depth": 0,
+    "seed": 7,
+    "drag": 3,
+    "gravity": 0,
+    "spin": 160,
+    "turbulence": 40,
+    "scaleDecay": -0.35,
+    "fadeStart": 0.38,
+    "flicker": false,
+    "echo": false
+   }
+  },
+  {
+   "name": "3D Shatter",
+   "params": {
+    "mode": 0,
+    "progress": [
+     [
+      0,
+      0
+     ],
+     [
+      1.4,
+      1
+     ]
+    ],
+    "speed": 1.3,
+    "distance": 320,
+    "originX": 0,
+    "originY": 0,
+    "spread": 360,
+    "direction": 0,
+    "depth": 420,
+    "seed": 3,
+    "drag": 1.4,
+    "gravity": 120,
+    "spin": 280,
+    "turbulence": 20,
+    "scaleDecay": -0.55,
+    "fadeStart": 0.3,
+    "flicker": false,
+    "echo": false
+   }
+  },
+  {
+   "name": "Glitch Scatter",
+   "params": {
+    "mode": 0,
+    "progress": [
+     [
+      0,
+      0
+     ],
+     [
+      0.9,
+      1
+     ]
+    ],
+    "speed": 1.8,
+    "distance": 420,
+    "originX": 0,
+    "originY": 0,
+    "spread": 90,
+    "direction": 0,
+    "depth": 0,
+    "seed": 13,
+    "drag": 0.5,
+    "gravity": 0,
+    "spin": 90,
+    "turbulence": 380,
+    "scaleDecay": -0.2,
+    "fadeStart": 0.15,
+    "flicker": true,
+    "flickerStart": 0.05,
+    "flickerSpeed": 45,
+    "flickerIntensity": 1,
+    "flickerRandomness": 0.7,
+    "echo": true
+   }
+  },
+  {
+   "name": "Shockwave",
+   "params": {
+    "mode": 0,
+    "progress": [
+     [
+      0,
+      0
+     ],
+     [
+      0.9,
+      1
+     ]
+    ],
+    "speed": 2.8,
+    "distance": 760,
+    "originX": 0,
+    "originY": 0,
+    "spread": 360,
+    "direction": 0,
+    "depth": 0,
+    "seed": 5,
+    "drag": 3.8,
+    "gravity": 0,
+    "spin": 45,
+    "turbulence": 80,
+    "scaleDecay": -0.3,
+    "fadeStart": 0.42,
+    "flicker": false,
+    "echo": true
+   }
+  }
+ ]
 }

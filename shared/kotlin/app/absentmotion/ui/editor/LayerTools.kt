@@ -77,7 +77,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.rememberCoroutineScope
 import app.absentmotion.ai.AiAction
 import app.absentmotion.ai.reverseMark
-import app.absentmotion.ui.editor.effects.AiProgressDialog
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.sp
@@ -159,7 +158,7 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
     var marking by remember(state.selectedId) { mutableStateOf(false) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val ai = remember(state, context, scope) { app.absentmotion.ai.AiTools(context.applicationContext, state, scope) }
+    val ai = state.aiTools
     if (captions) CaptionsSheet(state, clipId = state.selectedId) { captions = false }
     if (properties) {
         ElementProperties(state, { properties = false }, modifier)
@@ -306,7 +305,6 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
             }
         }
     }
-    AiProgressDialog(ai)
 }
 
 private val ToolPageEdge = 28.dp

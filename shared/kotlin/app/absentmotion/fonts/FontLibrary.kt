@@ -21,6 +21,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
@@ -192,9 +193,26 @@ class FontLibrary(context: Context) {
         runCatching {
             val target = URL(url)
             require(target.protocol == "https")
+            val connection = (target.openConnection() as HttpURLConnection).apply {
+                instanceFollowRedirects = true
+                connectTimeout = 15_000
+                readTimeout = 15_000
+                useCaches = false
+                setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36")
+                setRequestProperty("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
+                setRequestProperty("Accept-Language", "en-US,en;q=0.9")
+                setRequestProperty("Referer", "https://www.dafont.com/")
+            }
             val temporary = File.createTempFile("dafont-", ".zip", cache)
-            target.openConnection().getInputStream().use { input -> temporary.outputStream().use { output -> input.copyTo(output) } }
-            temporary
+            try {
+                check(connection.responseCode in 200..299)
+                connection.inputStream.use { input -> temporary.outputStream().use { output -> input.copyTo(output) } }
+                check(temporary.length() > 0L)
+                temporary
+            } finally {
+                connection.disconnect()
+                if (!temporary.isFile || temporary.length() == 0L) temporary.delete()
+            }
         }.getOrNull()
     }
     suspend fun importAll(uri: Uri): Imported = withContext(Dispatchers.IO) {

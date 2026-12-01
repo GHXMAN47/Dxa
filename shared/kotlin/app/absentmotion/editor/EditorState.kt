@@ -3,6 +3,7 @@ package app.absentmotion.editor
 import android.view.Choreographer
 import androidx.annotation.StringRes
 import app.absentmotion.R
+import app.absentmotion.ai.AiTools
 import app.absentmotion.ai.withMattesFollowing
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -25,6 +26,10 @@ import app.absentmotion.model.nestedHostTime
 import app.absentmotion.model.nestedTime
 import app.absentmotion.model.withValueLinksFollowing
 import app.absentmotion.model.withOutlinesFollowing
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 
 enum class EditorPanel(@StringRes val title: Int) {
     Tools(0), Speed(R.string.edit_panel_time_remapping), MoveTransform(R.string.edit_panel_transform), ColorFill(R.string.edit_panel_fill_color),
@@ -89,6 +94,10 @@ class EditorState(
     val saver: ProjectSaver,
     val lookOnly: Boolean = false,
 ) {
+    private val aiScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    val aiTools: AiTools by lazy { AiTools(settings.appContext, this, aiScope) }
+    fun releaseAi() { aiTools.cancel(); aiScope.cancel() }
+
     private var root by mutableStateOf(initial.withMattesFollowing())
 
     var groupPath by mutableStateOf<List<Long>>(emptyList())

@@ -49,7 +49,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.absentmotion.ai.AiAction
-import app.absentmotion.ai.AiTools
 import app.absentmotion.ai.QUICK_SHARPEN
 import app.absentmotion.audio.AudioFx
 import app.absentmotion.audio.FxKind
@@ -135,6 +134,58 @@ internal fun blockedCategory(layer: app.absentmotion.model.Layer?): String? = if
 private val LocalAddedEffectImport = staticCompositionLocalOf<AddedEffectImport?> { null }
 private const val CreatorCategoryPrefix = "creator:"
 
+internal val AmzSubcategories = listOf(
+    "amz-blur" to "Blur",
+    "amz-color-light" to "Color & Light",
+    "amz-distort" to "Distort",
+    "amz-glow" to "Glow",
+    "amz-stylize" to "Stylize",
+    "amz-procedural" to "Procedural",
+    "amz-other" to "Other",
+)
+
+internal fun amzSubcategoryOf(effect: EffectDefinition): String {
+    val hay = buildString {
+        append(effect.key).append(' ')
+        append(effect.id).append(' ')
+        append(effect.name).append(' ')
+        append(effect.description).append(' ')
+        effect.aliases.forEach { append(it).append(' ') }
+        effect.alsoIn.forEach { append(it).append(' ') }
+    }.lowercase()
+    val mapped = effect.alsoIn.firstOrNull()
+    return when {
+        mapped == "blur" || listOf("blur", "bokeh", "defocus", "lens blur", "soft focus", "gaussian").any { it in hay } -> "amz-blur"
+        listOf("glow", "bloom", "shine", "flare", "neon", "light leak", "halo").any { it in hay } -> "amz-glow"
+        mapped == "distort" || listOf("distort", "warp", "displace", "ripple", "wave", "twirl", "bulge", "pinch", "mesh", "liquify", "bend").any { it in hay } -> "amz-distort"
+        mapped == "stylize" || listOf("stylize", "halftone", "posterize", "pixel", "mosaic", "edge", "sketch", "cartoon", "engrave", "emboss", "retro", "film").any { it in hay } -> "amz-stylize"
+        mapped == "procedural" || mapped == "noise" || listOf("procedural", "noise", "pattern", "fractal", "generator", "texture", "perlin", "voronoi").any { it in hay } -> "amz-procedural"
+        mapped == "color" || listOf("color", "light", "exposure", "brightness", "contrast", "saturation", "hue", "luma", "chroma", "grade", "tone", "shadow", "highlight", "gamma", "levels", "curves", "vignette").any { it in hay } -> "amz-color-light"
+        else -> "amz-other"
+    }
+}
+
+internal fun EffectDefinition.parameterSignature(): String = buildString {
+    params.forEach { p ->
+        append(p.id).append('|')
+        append(p.kind).append('|')
+        append(p.default).append('|')
+        append(p.min).append('|')
+        append(p.max).append('|')
+        append(p.step).append('|')
+        append(p.options.joinToString(",")).append(';')
+    }
+}
+
+internal fun dedupeStandardCategoryEffects(effects: List<EffectDefinition>): List<EffectDefinition> {
+    val seen = HashSet<String>()
+    return effects.filter { effect ->
+        if (effect.category == "amz" || effect.category == "ae" || effect.category == "custom" || effect.isAdded) return@filter true
+        val key = effect.name.trim().lowercase() + "\u0000" + effect.parameterSignature()
+        seen.add(key)
+    }
+}
+
 private val AnimatedTransforms = setOf("location", "rotation", "scale", "tilt", "skew")
 
 private fun Layer.effectTargetKind(): EffectTargetKind {
@@ -176,7 +227,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
     val catalog by state.engine.effects.collectAsState()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val ai = remember(state, context, scope) { AiTools(context.applicationContext, state, scope) }
+    val ai = state.aiTools
     val history = remember { context.getSharedPreferences("effects", 0) }
     var recent by remember { mutableStateOf(history.getString("recent", "")!!.split('|').filter { it.isNotEmpty() }) }
     var favourites by remember { mutableStateOf(history.getStringSet("favourites", emptySet())!!.toSet()) }
@@ -188,6 +239,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
     val audio = layer?.kind == "audio"
     val hasSound = audio || layer?.mediaFill?.video == true
     var category by remember { mutableStateOf<String?>(state.effectCategory ?: if (audio) "audio" else null) }
+    var amzSubcategory by remember { mutableStateOf<String?>(null) }
     var creator by remember { mutableStateOf<String?>(null) }
     var packCategory by remember { mutableStateOf<String?>(null) }
     var askPack by remember { mutableStateOf<app.absentmotion.library.CommunityItem?>(null) }
@@ -217,6 +269,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
     val categoryCreator = category?.takeIf { it.startsWith(CreatorCategoryPrefix) }?.removePrefix(CreatorCategoryPrefix)
     val creatorPage = categoryCreator ?: creator
     LaunchedEffect(creatorPage) { packCategory = null }
+    LaunchedEffect(category) { if (category != "amz") amzSubcategory = null }
     val folderCategories = creatorPage?.let { creators[it] }?.takeIf { it.size > FolderCategoryMin }?.groupBy { it.category ?: "other" }?.takeIf { it.size > 1 }
     LaunchedEffect(creators, creatorPage) {
         if (creatorPage != null && creatorPage !in creators) {
@@ -228,10 +281,11 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
         when {
             detail != null -> if (state.effectDetail != null) close() else detail = null
             searching -> { hideKeyboard(); searching = false; query = ""; grids.keys.removeAll { it.startsWith("search:") } }
+            amzSubcategory != null -> amzSubcategory = null
             packCategory != null -> packCategory = null
             creator != null -> creator = null
             fromAudio -> { fromAudio = false; category = "audio" }
-            category != null && !audio -> { category = null; grids.clear() }
+            category != null && !audio -> { category = null; amzSubcategory = null; grids.clear() }
             else -> close()
         }
     }
@@ -286,12 +340,14 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
     val addedName = stringResource(R.string.added_effect_category)
     val stepping = (category != null && !audio) || detail != null || searching || fromAudio
     val categoryNames = catalog.categories.toMap()
+    val amzSubcategoryNames = AmzSubcategories.toMap()
     val heading = detail?.let { categoryNames[it.category] ?: it.name } ?: when {
         creatorPage != null && packCategory != null -> categoryNames[packCategory] ?: creatorName(creators[creatorPage].orEmpty())
         creatorPage != null -> creatorName(creators[creatorPage].orEmpty())
         category == "audio" -> audioName
         category == "voice" -> voiceName
         category == AddedEffectCategory -> addedName
+        category == "amz" && amzSubcategory != null -> amzSubcategoryNames[amzSubcategory] ?: categoryNames["amz"] ?: "AMZ"
         else -> categoryNames[category] ?: stringResource(R.string.effectbrowser_title)
     }
     val creatorTiles = creators.entries.sortedBy { creatorName(it.value).lowercase() }
@@ -299,10 +355,10 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
         .map { (slug, effects) -> (CreatorCategoryPrefix + slug) to creatorName(effects) }
     val listed = catalog.categories.let { all -> if (hasSound) all.filter { it.first != "ai" } + ("audio" to audioName) + all.filter { it.first == "ai" } else all } +
         creatorCategories + (AddedEffectCategory to addedName)
-    val page = listOf(searching, category, creator)
+    val page = listOf(searching, category, amzSubcategory, creator)
     var shownDetail by remember { mutableStateOf<EffectDefinition?>(null) }
     if (detail != null) shownDetail = detail
-    fun pageAt() = if (audio || searching || detail != null || creator != null) -1 else listed.indexOfFirst { it.first == category }
+    fun pageAt() = if (audio || searching || detail != null || creator != null || amzSubcategory != null) -1 else listed.indexOfFirst { it.first == category }
     val at = pageAt()
     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     val tick = app.absentmotion.ui.editor.rememberHaptic(state)
@@ -460,16 +516,40 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
             val byName = if (audio || !searching) emptyList() else catalog.search(query)
             val byPreset = if (audio || !searching) emptyList() else catalog.definitions.filter { d -> d !in byName && query.isNotBlank() && d.presets.any { matchesSearch(query, it.name) } }
             val addedPage = !searching && category == AddedEffectCategory
+            val amzGrid = !searching && category == "amz" && amzSubcategory == null
             val results = when {
+                !searching && category == "amz" && amzSubcategory != null -> catalog.listed("amz").filter { amzSubcategoryOf(it) == amzSubcategory }.sortedBy { it.name.lowercase() }
                 !searching && creatorPage != null && folderCategories != null -> packCategory?.let { folderCategories[it] }.orEmpty()
                 !searching && creatorPage != null -> creators[creatorPage].orEmpty()
-                addedPage || audio -> emptyList()
+                addedPage || audio || amzGrid -> emptyList()
                 searching -> byName + byPreset
-                else -> catalog.listed(category).sortedWith(compareBy({ it.isAdded }, { it.name.lowercase() }))
+                else -> {
+                    val listed = catalog.listed(category)
+                    val isStandard = category != null && category in EffectCatalog.Categories && category != "custom"
+                    val shown = if (isStandard) dedupeStandardCategoryEffects(listed) else listed
+                    shown.sortedWith(compareBy({ it.isAdded }, { it.name.lowercase() }))
+                }
             }
             val actions = if (app.absentmotion.platform.PlatformFeatures.ai && (searching || category == "ai")) AiAction.entries.filter { it.offered && (!audio || it == AiAction.Noise) && matchesSearch(query, stringResource(it.title)) } else emptyList()
-            val resultGrid = grids.getOrPut(if (searching) "search:$query" else creatorPage?.let { CreatorCategoryPrefix + it } ?: category.orEmpty()) { androidx.compose.foundation.lazy.grid.LazyGridState() }
-            LazyVerticalGrid(if (deskLayout || twoPane) GridCells.Adaptive(120.dp) else GridCells.Fixed(3), Modifier.fillMaxSize().then(slide).deskScrollbar(resultGrid), resultGrid, contentPadding = PaddingValues(if (deskLayout) 16.dp else 10.dp)) {
+            val gridKey = when {
+                searching -> "search:$query"
+                amzSubcategory != null -> "amz:$amzSubcategory"
+                creatorPage != null -> CreatorCategoryPrefix + creatorPage
+                else -> category.orEmpty()
+            }
+            val resultGrid = grids.getOrPut(gridKey) { androidx.compose.foundation.lazy.grid.LazyGridState() }
+            val columns = when {
+                amzGrid -> GridCells.Fixed(2)
+                deskLayout || twoPane -> GridCells.Adaptive(120.dp)
+                else -> GridCells.Fixed(3)
+            }
+            LazyVerticalGrid(columns, Modifier.fillMaxSize().then(slide).deskScrollbar(resultGrid), resultGrid, contentPadding = PaddingValues(if (deskLayout) 16.dp else 10.dp)) {
+                if (amzGrid) {
+                    items(AmzSubcategories, key = { "amz-sub-${it.first}" }) { (key, name) ->
+                        val subEffects = catalog.listed("amz").filter { amzSubcategoryOf(it) == key }
+                        FolderCategoryTile(catalog, name, subEffects.size, subEffects.firstOrNull()?.thumbnail, 100f) { amzSubcategory = key }
+                    }
+                }
                 if (app.absentmotion.platform.PlatformFeatures.ai && hasSound && (category == "ai" || searching && matchesSearch(query, context.getString(R.string.auto_captions)))) {
                     item(key = "ai-captions") { AudioTile(stringResource(R.string.auto_captions), 5, true) { state.playing = false; captionClip = layer.id } }
                 }
@@ -580,7 +660,6 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
     AiNoiseDialog(ai)
     AiCutoutDialog(ai, state.scene)
     AiEnhanceDialog(ai, state.scene) { catalog.find(QUICK_SHARPEN)?.let(::pick) }
-    AiProgressDialog(ai)
     captionClip?.let { id -> CaptionsSheet(state, clipId = id) { captionClip = null; close() } }
 }
 

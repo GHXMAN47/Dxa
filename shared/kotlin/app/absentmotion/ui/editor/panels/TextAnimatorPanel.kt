@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -311,6 +312,9 @@ private fun PropertyCard(
                 val ref = animatorRef(index, leaf.key)
                 val raw = layer.textAnimatorValue(index, leaf.key, leaf.default)
                 val values = parseValues(raw, leaf)
+                val latestRaw by rememberUpdatedState(raw)
+                val latestValues by rememberUpdatedState(values)
+                val latestOnActive by rememberUpdatedState(onActive)
                 val shown = values.mapIndexed { i, value ->
                     val scaled = if (leaf.axes[i].percent) value * 100f else value
                     "${leaf.axes[i].name} ${numberText(scaled)}"
@@ -321,10 +325,13 @@ private fun PropertyCard(
                         Text(axis.name, color = CardDim, fontSize = 9.sp, modifier = Modifier.width(12.dp))
                         ThinSlider(
                             values[i].coerceIn(axis.min, axis.max), { changed ->
-                                val updated = values.copyOf()
+                                val updated = latestValues.copyOf()
                                 updated[i] = changed
-                                onActive(KeyTarget(ref, formatFloats(updated)))
-                                state.editSelected(ref) { it.withValue(ref, formatFloats(updated)) }
+                                val text = formatFloats(updated)
+                                if (text != latestRaw) {
+                                    latestOnActive(KeyTarget(ref, text))
+                                    state.editSelected(ref) { it.withValue(ref, text) }
+                                }
                             },
                             Modifier.weight(1f), valueRange = axis.min..axis.max,
                             active = Amber, inactive = CardLine, thumb = Amber,
@@ -364,14 +371,18 @@ private fun ScalarLeaf(
     val value = raw.split(',').firstOrNull()?.trim()?.toFloatOrNull() ?: run {
         default.split(',').firstOrNull()?.trim()?.toFloatOrNull() ?: 0f
     }
+    val latestRaw by rememberUpdatedState(raw)
+    val latestOnActive by rememberUpdatedState(onActive)
     val display = if (suffix == "%" && percentUnits) value * 100f else value
     LeafHead(state, layer, ref, label, numberText(display) + suffix, raw, onActive, onRemove)
     ThinSlider(
         value.coerceIn(min, max), { changed ->
             val passed = if (suffix == "%" && percentUnits) changed / 100f else changed
             val text = formatFloats(floatArrayOf(passed))
-            onActive(KeyTarget(ref, text))
-            state.editSelected(ref) { it.withValue(ref, text) }
+            if (text != latestRaw) {
+                latestOnActive(KeyTarget(ref, text))
+                state.editSelected(ref) { it.withValue(ref, text) }
+            }
         },
         Modifier.fillMaxWidth(), valueRange = min..max, active = Amber, inactive = CardLine, thumb = Amber,
         onValueChangeFinished = { state.endGesture() },
@@ -505,13 +516,19 @@ private fun ChoiceGrid(options: List<Pair<String, String>>, selected: String, on
 
 @Composable
 private fun AdvancedSlider(label: String, value: Float, range: ClosedFloatingPointRange<Float>, onValueChangeFinished: () -> Unit = {}, onChange: (Float) -> Unit) {
+    val latestValue by rememberUpdatedState(value)
+    val latestOnChange by rememberUpdatedState(onChange)
     Column {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(label, color = CardDim, fontSize = 9.sp, modifier = Modifier.weight(1f))
             Text(numberText(value), color = CardText, fontSize = 9.sp, fontFamily = FontFamily.Monospace)
         }
         ThinSlider(
-            value.coerceIn(range), onChange, Modifier.fillMaxWidth(), valueRange = range,
+            value.coerceIn(range),
+            { changed ->
+                if (changed != latestValue) latestOnChange(changed)
+            },
+            Modifier.fillMaxWidth(), valueRange = range,
             active = Amber, inactive = CardLine, thumb = Amber,
             onValueChangeFinished = onValueChangeFinished,
         )

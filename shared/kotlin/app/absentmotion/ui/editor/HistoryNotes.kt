@@ -53,14 +53,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import app.absentmotion.R
 import app.absentmotion.ai.AiKind
-import app.absentmotion.ai.AiTools
 import app.absentmotion.ai.SmoothKeeper
 import app.absentmotion.ai.withoutAiMark
 import app.absentmotion.editor.EditorState
 import app.absentmotion.editor.HistoryNote
 import app.absentmotion.editor.goTo
 import app.absentmotion.i18n.text
-import app.absentmotion.ui.editor.effects.AiProgressDialog
 import app.absentmotion.ui.theme.Am
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -83,9 +81,8 @@ internal fun HistoryNotes(state: EditorState, modifier: Modifier = Modifier) {
 @Composable
 private fun SmoothUpdates(state: EditorState) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val tools = remember(state, context, scope) { AiTools(context.applicationContext, state, scope) }
-    val keeper = remember(state, tools) { SmoothKeeper(context.applicationContext, state, tools) }
+    val tools = state.aiTools
+    val keeper = remember(state, tools, context) { SmoothKeeper(context.applicationContext, state, tools) }
     LaunchedEffect(keeper) { keeper.watch() }
     keeper.asking?.let { change ->
         AlertDialog(onDismissRequest = { keeper.asking = null },
@@ -102,7 +99,6 @@ private fun SmoothUpdates(state: EditorState) {
             },
             containerColor = Am.Field)
     }
-    AiProgressDialog(tools)
 }
 
 @Composable

@@ -46,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 import app.absentmotion.R
+import app.absentmotion.ui.editor.effects.AiProgressRing
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import app.absentmotion.editor.*
@@ -183,6 +184,7 @@ private fun DeskWorkspaceBody(state: EditorState, onExit: () -> Unit, library: A
                         (state.drawing as? PointMode)?.let { PointOverlay(state, it, Modifier.fillMaxSize()) }
                         Presence(state.previewPanelOpen) { PreviewModePanel(state, Modifier.align(Alignment.CenterEnd)) }
                         HistoryNotes(state, Modifier.align(Alignment.BottomCenter))
+                        AiProgressRing(state.aiTools, Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 8.dp))
                     }
                     DeskTransport(state, Modifier.fillMaxWidth().height(40.dp).tutorialTarget("playbar").tutorialGuard(any = true))
                 }

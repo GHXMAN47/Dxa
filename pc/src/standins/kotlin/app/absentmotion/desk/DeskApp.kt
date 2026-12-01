@@ -304,6 +304,7 @@ class DeskAppState {
             return false
         }
         closeAnyway = false
+        state.releaseAi()
         try {
             val xml = withContext(Dispatchers.Default) { scene.toXml() }
             state.saver.snapshot(xml)

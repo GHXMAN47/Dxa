@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.absentmotion.editor.EditorState
 import app.absentmotion.editor.MultiSelect
+import app.absentmotion.ui.editor.effects.AiProgressRing
 import app.absentmotion.ui.theme.Am
 import app.absentmotion.ui.theme.Presence
 import app.absentmotion.ui.theme.enterFade
@@ -94,6 +95,7 @@ internal fun WideEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
                     AnimateButton(state, Modifier.align(Alignment.BottomEnd))
                     if (state.settings.transitionInPreview) TransitionButton(state, Modifier.align(Alignment.BottomStart).padding(12.dp).tutorialTarget("transition"))
                     HistoryNotes(state, Modifier.align(Alignment.BottomCenter))
+                    AiProgressRing(state.aiTools, Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = if (state.settings.transitionInPreview) 56.dp else 8.dp))
                 }
                 if (side) SidePanels(state, addLibrary, textEdit, textUi, Modifier.align(Alignment.CenterEnd))
             }
@@ -139,6 +141,7 @@ private fun RailEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: A
                     AnimateButton(state, Modifier.align(Alignment.BottomEnd))
                     if (state.settings.transitionInPreview) TransitionButton(state, Modifier.align(Alignment.BottomStart).padding(12.dp).tutorialTarget("transition"))
                     HistoryNotes(state, Modifier.align(Alignment.BottomCenter))
+                    AiProgressRing(state.aiTools, Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = if (state.settings.transitionInPreview) 56.dp else 8.dp))
                 }
                 Box(Modifier.fillMaxWidth().height(46.dp).background(Am.TimelineBg)) {
                     PlayBar(state, Modifier.align(Alignment.Center).widthIn(max = 360.dp).fillMaxSize().tutorialTarget("playbar").tutorialGuard(any = true), transportOnly = true)

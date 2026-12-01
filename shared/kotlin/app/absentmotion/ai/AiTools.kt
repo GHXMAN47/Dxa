@@ -179,6 +179,7 @@ class AiTools(private val context: Context, private val state: EditorState, priv
         smoothSetup = null
         enhanceSetup = null
         state.playing = false
+        state.effectBrowserOpen = false
         running = action; last = action; progress = 0f; message = AppText.get(R.string.ai_preparing); retry = null
         job = scope.launch {
             var result: AiMedia? = null

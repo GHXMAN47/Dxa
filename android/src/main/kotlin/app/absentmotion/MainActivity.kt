@@ -844,6 +844,7 @@ class MainActivity : ComponentActivity() {
                 return@launch
             }
             closeAnyway = false
+            closing.releaseAi()
             val xml = withContext(Dispatchers.Default) { scene.toXml() }
             closing.saver.snapshot(xml)
             engine.audio?.release()

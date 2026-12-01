@@ -18,7 +18,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -100,6 +99,8 @@ import app.absentmotion.library.openableUri
 import app.absentmotion.media.decodePicture
 import app.absentmotion.platform.scaledFrame
 import app.absentmotion.ui.editor.panels.EdgeSlider
+import app.absentmotion.ui.editor.panels.SheetDialog
+import app.absentmotion.ui.editor.panels.SheetHandle
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -475,31 +476,60 @@ private fun EnhanceSwitch(label: String, on: Boolean, onChange: (Boolean) -> Uni
 @Composable
 internal fun AiProgressDialog(tools: AiTools) {
     RiskDialog(tools.risk, Am.OnDark, Am.Warning, Am.Field) { tools.risk = null; it?.proceed?.invoke() }
-    if (tools.message.isEmpty()) return
-    val action = tools.running
-    app.absentmotion.ui.theme.ThemeFade.Hold(action != null)
+    if (tools.running != null || tools.message.isEmpty()) return
     var reporting by remember { mutableStateOf(false) }
     if (reporting) app.absentmotion.ui.home.ReportDialog(tools.message) { reporting = false }
-    AlertDialog(onDismissRequest = { if (action == null) tools.dismiss() },
-        properties = androidx.compose.ui.window.DialogProperties(dismissOnClickOutside = action == null),
-        title = { Text((action ?: tools.last)?.let { stringResource(it.title) } ?: stringResource(R.string.ai), color = Am.OnDark) },
+    AlertDialog(onDismissRequest = tools::dismiss,
+        title = { Text(tools.last?.let { stringResource(it.title) } ?: stringResource(R.string.ai), color = Am.OnDark) },
         text = {
-            Column(if (action != null) Modifier.keepScreenOn() else Modifier) {
+            Column {
                 Text(tools.message, color = Am.OnDark, fontSize = 14.sp)
-                if (action == null && tools.retry != null) DialogPill(stringResource(R.string.report_button), Modifier.padding(top = 12.dp), primary = false, editor = true) { reporting = true }
-                if (action != null) {
-                    Spacer(Modifier.height(16.dp))
-                    LinearProgressIndicator(progress = { tools.progress }, Modifier.fillMaxWidth(), color = Am.Accent)
-                }
+                if (tools.retry != null) DialogPill(stringResource(R.string.report_button), Modifier.padding(top = 12.dp), primary = false, editor = true) { reporting = true }
             }
         },
         confirmButton = {
-            DialogPill(stringResource(if (action != null) R.string.cancel else if (tools.retry != null) R.string.aibrowser_retry else R.string.ok), primary = action == null, editor = true) {
-                if (action != null) tools.cancel() else tools.retry?.let(tools::apply) ?: tools.dismiss()
+            DialogPill(stringResource(if (tools.retry != null) R.string.aibrowser_retry else R.string.ok), primary = true, editor = true) {
+                tools.retry?.let(tools::apply) ?: tools.dismiss()
             }
         },
-        dismissButton = { if (action == null && tools.retry != null) DialogPill(stringResource(R.string.cancel), primary = false, editor = true, onClick = tools::dismiss) },
+        dismissButton = { if (tools.retry != null) DialogPill(stringResource(R.string.cancel), primary = false, editor = true, onClick = tools::dismiss) },
         containerColor = Am.Field)
+}
+
+@Composable
+internal fun AiProgressRing(tools: AiTools, modifier: Modifier = Modifier) {
+    var details by remember { mutableStateOf(false) }
+    val action = tools.running ?: return
+    Box(modifier.size(46.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.58f)).clickable { details = true }, contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize().padding(4.dp)) {
+            val stroke = 3.dp.toPx()
+            val inner = androidx.compose.ui.geometry.Size(size.width - stroke * 2, size.height - stroke * 2)
+            drawCircle(Am.OnDark.copy(alpha = 0.22f), radius = inner.width / 2, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke))
+            drawArc(Am.Accent, -90f, 360f * tools.progress.coerceIn(0f, 1f), false,
+                topLeft = Offset(stroke, stroke), size = inner, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = StrokeCap.Round))
+        }
+        Icon(app.absentmotion.ui.editor.PanelIcons.Bot, stringResource(action.title), Modifier.size(20.dp), tint = Am.OnDark)
+        HoldName(stringResource(action.title))
+    }
+    if (details) AiStatusSheet(tools, action) { details = false }
+}
+
+@Composable
+private fun AiStatusSheet(tools: AiTools, action: AiAction, onDismiss: () -> Unit) {
+    SheetDialog(onDismiss) {
+        SheetHandle()
+        Spacer(Modifier.height(12.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(app.absentmotion.ui.editor.PanelIcons.Bot, null, Modifier.size(22.dp), tint = Am.Accent)
+            Text(stringResource(action.title), Modifier.padding(start = 10.dp).weight(1f), color = Am.OnDark, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text("${(tools.progress * 100).roundToInt()}%", color = Am.Accent, fontSize = 14.sp)
+        }
+        Text(tools.message, Modifier.padding(top = 6.dp), color = Am.Caption, fontSize = 13.sp, maxLines = 2)
+        LinearProgressIndicator(progress = { tools.progress }, Modifier.fillMaxWidth().padding(top = 14.dp), color = Am.Accent)
+        Row(Modifier.fillMaxWidth().padding(top = 18.dp), horizontalArrangement = Arrangement.End) {
+            DialogPill(stringResource(R.string.cancel), primary = false, editor = true) { tools.cancel() }
+        }
+    }
 }
 
 @Composable
