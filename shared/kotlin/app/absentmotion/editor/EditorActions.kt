@@ -483,7 +483,7 @@ suspend fun EditorState.saveVideoClip(context: Context, source: Layer): SavedCli
         .toString()
     val uri = prepared.mediaFill?.uri
     val thumbBytes = if (uri != null) {
-        withContext(Dispatchers.IO) { captureVideoThumb(context, uri, prepared.inTime) }
+        withContext(Dispatchers.IO) { captureVideoThumb(context, uri, (prepared.mediaFill?.inTime ?: 0)) }
     } else null
     val name = prepared.label.ifBlank { "Video Clip" }
     return withContext(Dispatchers.IO) { SavedClipsStore(context).save(payload, name, thumbBytes) }

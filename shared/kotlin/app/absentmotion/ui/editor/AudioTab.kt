@@ -159,7 +159,9 @@ internal fun AudioTab(state: EditorState, modifier: Modifier, library: AddLibrar
                 val file = withContext(Dispatchers.IO) { BuiltInSfxLibrary.file(context, sfx) }
                 val uri = Uri.fromFile(file)
                 val declared = withContext(Dispatchers.IO) { audioDeclaration(context, uri, "audio/wav") }
-                val kept = declared?.let { withContext(Dispatchers.IO) { keepCopy(context, it, always = true) } }
+                val kept = declared?.let { withContext(Dispatchers.IO) { keepCopy(context, media, always = alwaysCopy).takeIf { !alwaysCopy || store.inMediaFolder(it.uri) }
+
+internal suspend fun EditorState.pickBlipSound(context: Context, uri: Uri, it, effect: Int, always = true) } }
                 if (kept == null || kept.duration <= 0) {
                     Toast.makeText(context, context.getString(R.string.library_err_unsupported_type), Toast.LENGTH_LONG).show()
                 } else {
