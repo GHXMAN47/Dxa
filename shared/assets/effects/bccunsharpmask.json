@@ -1,0 +1,15 @@
+{
+ "id": "bccunsharpmask",
+ "name": "BCC Unsharp Mask",
+ "category": "custom",
+ "description": "BCC Unsharp Mask.",
+ "params": [
+  { "id": "gain", "label": "Gain", "type": "float", "default": 0.0, "min": 0, "max": 10, "step": 0.01 },
+  { "id": "radius", "label": "Radius", "type": "float", "default": 1.0, "min": 0, "max": 100, "step": 0.1 },
+  { "id": "threshold", "label": "Threshold", "type": "float", "default": 0.0, "min": 0, "max": 1, "step": 0.01 },
+  { "id": "blur", "label": "Blur", "type": "choice", "default": 0, "options": ["Box", "Gaussian"] },
+  { "id": "blend", "label": "Blend", "type": "choice", "default": 0, "options": ["Normal", "Screen", "Add"] },
+  { "id": "mix", "label": "Mix", "type": "float", "default": 1.0, "min": 0, "max": 1, "step": 0.01 }
+ ],
+ "sksl": "uniform shader image;\nhalf4 main(float2 coord) { return image.eval(coord); }"
+}

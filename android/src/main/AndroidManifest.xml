@@ -184,6 +184,11 @@
             android:foregroundServiceType="dataSync|mediaProcessing" />
 
         <service
+            android:name="app.absentmotion.ai.AiForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync|mediaProcessing" />
+
+        <service
             android:name=".ui.home.UpdateService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />

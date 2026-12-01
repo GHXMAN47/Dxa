@@ -301,6 +301,7 @@ fun HomeScreen(
                 Spacer(Modifier.height(BarHeight + navInset))
             }
             BottomBar(onNew = newProject, page, { page = it; if (it >= 2) search = null; if (it != 2) customizingTools = false }, Modifier.align(Alignment.BottomCenter), navInset, wide, settings.vibration)
+            BackgroundJobsOverlay(Modifier.align(Alignment.BottomCenter).padding(bottom = BarHeight + navInset + 8.dp, start = 16.dp, end = 16.dp))
             deletingMany?.let { targets ->
                 val elements = targets.all { it.isElement }
                 val users by produceState(emptyList<String>(), targets) { value = withContext(Dispatchers.IO) { targets.filter { it.isElement }.flatMap { store.linkedBy(it.id) }.distinct() } }
@@ -774,6 +775,7 @@ private fun ProjectCard(
             .combinedClickable(onLongClick = onChoose, onClick = if (selecting) onChoose else onOpen),
     ) {
         Thumbnail(info, version, thumbs, Modifier.padding(8.dp))
+        BackgroundJobBadge(info.id, Modifier.align(Alignment.TopStart).padding(8.dp))
         Column(Modifier.padding(start = 104.dp, top = 16.dp, end = 52.dp, bottom = 12.dp)) {
             Text(
                 info.title, color = Am.Navy, fontSize = 17.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold,

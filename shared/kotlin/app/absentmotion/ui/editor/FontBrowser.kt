@@ -196,12 +196,7 @@ internal fun FontBrowser(library: FontLibrary, onSelect: (String) -> Unit, onClo
                 if (source == FontSource.Google && !searching) item(key = "google-hint", span = { GridItemSpan(maxLineSpan) }) {
                     Text(stringResource(R.string.font_google_hint), Modifier.fillMaxWidth().padding(16.dp), color = Am.Caption, fontSize = 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
-                item(key = "dafont", span = { GridItemSpan(maxLineSpan) }) {
-                    Column(Modifier.fillMaxWidth().clickable { dafontOpen = true }.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                        Text(stringResource(R.string.dafont_find), color = Am.Gold, fontSize = 15.sp)
-                        Text(stringResource(R.string.dafont_hint), Modifier.padding(top = 4.dp), color = Am.Caption, fontSize = 12.sp)
-                    }
-                }
+
             }
         }
         Presence(drawer) { Box(Modifier.fillMaxSize().swipeOpens(drawer, !rtl, anywhere = true) { drawer = false }) {
@@ -245,8 +240,7 @@ internal fun FontBrowser(library: FontLibrary, onSelect: (String) -> Unit, onClo
                 HorizontalDivider(Modifier.padding(vertical = 16.dp), color = BrowserLine)
                 Row(Modifier.fillMaxWidth().height(44.dp).clip(DrawerShape).background(Am.Button).clickable { dafontOpen = true }, horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     Icon(TextIcons.Cloud, null, Modifier.size(20.dp), tint = Am.OnDark)
-                    Text("DaFont", Modifier.padding(start = 10.dp), color = Am.OnDark, fontSize = 14.sp, maxLines = 1)
-                }
+                    Text("Download From Dafont", Modifier.padding(start = 10.dp), color = Am.OnDark, fontSize = 14.sp, maxLines = 1)                }
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth().height(44.dp).clip(DrawerShape).background(Am.Button).clickable { importer.launch(arrayOf("*/*")) }, horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     Icon(TextIcons.Import, null, Modifier.size(20.dp), tint = Am.OnDark)
@@ -321,8 +315,7 @@ internal fun DaFontSheet(library: FontLibrary, onClose: () -> Unit, onSelect: (S
     var error by remember { mutableStateOf(false) }
     var downloadError by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val categories = listOf("Top", "Sans Serif", "Script", "Techno", "Gothic", "Display")
-    fun load() {
+    val categories = listOf("Top", "New", "Handwritten", "Calligraphy", "Brush", "Sci-Fi", "Retro", "Gothic", "Techno")    fun load() {
         scope.launch {
             loading = true; error = false
             val result = DaFonts.fetch(query, category)
@@ -334,8 +327,8 @@ internal fun DaFontSheet(library: FontLibrary, onClose: () -> Unit, onSelect: (S
     SheetDialog(onClose) {
         SheetHandle()
         Spacer(Modifier.height(10.dp))
-        Text("DaFont", color = Am.OnDark, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(8.dp))
+        Text("Dafont Fonts", color = Am.OnDark, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text("Powered By Dafont.com", color = Am.Caption, fontSize = 11.sp)        Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(query, { query = it }, Modifier.weight(1f), placeholder = { Text("Search DaFont", color = Am.Caption, fontSize = 11.sp) }, singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Am.OnDark, unfocusedTextColor = Am.OnDark, cursorColor = Color(0xFFFFC107), focusedBorderColor = Color(0xFFFFC107), unfocusedBorderColor = Am.Line, focusedContainerColor = Am.Field, unfocusedContainerColor = Am.Field))

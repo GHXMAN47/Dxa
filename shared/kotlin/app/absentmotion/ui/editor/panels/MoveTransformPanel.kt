@@ -23,7 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.RoundedCornerShapeimport androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -94,6 +94,14 @@ internal fun MoveTransformPanel(state: EditorState, layer: Layer, tab: Int, turn
             3 -> TiltTab(state, layer, turn)
             4 -> SkewTab(state, layer)
             else -> PivotTab(state, layer, onFlip)
+        }
+        if (layer.kind == "video" || layer.kind == "shape") {
+            val active = layer.node["threeD"] == "true"
+            Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(36.dp).background(if (active) Am.Accent else Am.Field, RoundedCornerShape(18.dp)).clickable {
+                state.editSelected { it.copy(node = it.node.with("threeD", if (active) null else "true")) }
+            }, contentAlignment = Alignment.Center) {
+                Text("3D", color = if (active) Color.Black else Am.OnDark, fontSize = 10.sp)
+            }
         }
     }
 }

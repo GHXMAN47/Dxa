@@ -41,6 +41,8 @@ import app.absentmotion.editor.EditorState
 import app.absentmotion.fonts.FontLibrary
 import app.absentmotion.fonts.FontName
 import app.absentmotion.model.*
+import app.absentmotion.ui.editor.CaseMode
+import app.absentmotion.ui.editor.convertCase
 import app.absentmotion.ui.editor.panels.ColorPicker
 import app.absentmotion.ui.editor.panels.ColourSwatch
 import app.absentmotion.ui.editor.panels.ThinSlider
@@ -101,6 +103,7 @@ internal fun TextEditor(state: EditorState, ui: TextEditUi = remember { TextEdit
     val scope = rememberCoroutineScope()
     val keyboard = LocalSoftwareKeyboardController.current
     var popup by remember { mutableStateOf("") }
+    var caseModeIndex by remember { mutableIntStateOf(0) }
     var leaving by remember { mutableStateOf(false) }
     LaunchedEffect(ui.browser) { if (!ui.browser) popup = "" }
     DisposableEffect(ui) {
@@ -177,6 +180,15 @@ internal fun TextEditor(state: EditorState, ui: TextEditUi = remember { TextEdit
                     Box(Modifier.padding(1.5.dp).width(38.dp).fillMaxHeight().background(TextControl).tutorialGuard().buttonLabel(stringResource(R.string.color)).clickable { popup = if (popup == "color") "" else "color" }, contentAlignment = Alignment.Center) {
                         ColourSwatch(layer.fillColor, 24.dp)
                         HoldName(stringResource(R.string.color))
+                    }
+                    Box(Modifier.padding(1.5.dp).width(52.dp).fillMaxHeight().background(TextControl).tutorialGuard().clickable {
+                        val modes = CaseMode.entries
+                        val next = modes[caseModeIndex % modes.size]
+                        state.editSelected("text-content") { it.withContent(convertCase(it.content, next)) }
+                        caseModeIndex++
+                    }, contentAlignment = Alignment.Center) {
+                        Text("Aa", color = Am.OnDark, fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                        HoldName("Convert Case")
                     }
                     FontIconButton(TextIcons.Tick, stringResource(R.string.done), Modifier.tutorialTarget("text_done"), tint = Am.Accent,
                         onClick = { if (popup.isNotEmpty()) popup = "" else finish() })

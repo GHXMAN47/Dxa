@@ -77,6 +77,9 @@ internal data class AiMedia(val file: File, val declaration: MediaDeclaration)
 internal typealias AiProgress = suspend (Float, String) -> Unit
 
 class AiTools(private val context: Context, private val state: EditorState, private val scope: CoroutineScope) {
+    /** Project this toolset belongs to; jobs are keyed by (projectId, layerId, taskType). */
+    val projectId: String get() = state.projectId
+
     var running by mutableStateOf<AiAction?>(null)
         private set
     var last by mutableStateOf<AiAction?>(null)
@@ -101,6 +104,7 @@ class AiTools(private val context: Context, private val state: EditorState, priv
     internal var subject by mutableStateOf<List<Tap>>(emptyList())
     internal var edge by mutableStateOf(MatteEdge())
     private var job: Job? = null
+    private var jobKey: BackgroundAiManager.JobKey? = null
     private val unlock = Unlock()
     var risk by mutableStateOf<RiskAsk?>(null)
 
@@ -121,7 +125,11 @@ class AiTools(private val context: Context, private val state: EditorState, priv
     private suspend fun <T> holdingPreview(action: AiAction, block: suspend () -> T): T =
         if (action == AiAction.Noise || action == AiAction.Background) block() else holdingVideo(state.engine::holdVideo, state.engine::releaseVideo, block)
 
-    fun cancel() { job?.cancel(); message = AppText.get(R.string.ai_cancelling) }
+    fun cancel() {
+        jobKey?.let { BackgroundAiManager.cancel(it) }
+        job?.cancel()
+        message = AppText.get(R.string.ai_cancelling)
+    }
     fun dismiss() { message = ""; retry = null }
 
     fun apply(action: AiAction, confirmed: Boolean = false, target: Long? = null, struggles: Boolean = false) {
@@ -181,20 +189,33 @@ class AiTools(private val context: Context, private val state: EditorState, priv
         state.playing = false
         state.effectBrowserOpen = false
         running = action; last = action; progress = 0f; message = AppText.get(R.string.ai_preparing); retry = null
-        job = scope.launch {
+        val taskType = when (action) {
+            AiAction.Background -> BackgroundAiManager.TASK_BACKGROUND_REMOVE
+            AiAction.Video -> BackgroundAiManager.TASK_VIDEO_BACKGROUND_REMOVE
+            AiAction.Noise -> BackgroundAiManager.TASK_REDUCE_NOISE
+            AiAction.Enhance -> BackgroundAiManager.TASK_AI_ENHANCE
+            AiAction.Smooth -> BackgroundAiManager.TASK_TWIXTOR
+            AiAction.Reverse -> "Reverse"
+        }
+        val key = BackgroundAiManager.JobKey(state.projectId, layer.id, taskType)
+        val taskName = AppText.get(action.title)
+        jobKey = key
+        BackgroundAiManager.begin(context, key, taskName)
+        job = scope.launch(Dispatchers.Main.immediate) {
             var result: AiMedia? = null
             var committed = false
             var fallback: Int? = null
             try { CrashLogs.during("running AI ${action.name.lowercase()}") { Tier.unlocking(risks.mapNotNull { it.key as? Feature }) { holdingPreview(action) {
                 val report: AiProgress = { fraction, text ->
                     withContext(Dispatchers.Main) { progress = fraction.coerceIn(0f, 1f); message = text }
+                    BackgroundAiManager.progress(key, fraction.coerceIn(0f, 1f))
                 }
                 if (action == AiAction.Enhance) {
                     val options = enhance.forPlatform(layer.mediaFill?.video == false, app.absentmotion.platform.PlatformFeatures.desktop)
                     val media = checkNotNull(state.scene.media(layer.mediaFill!!.uri)) { AppText.get(R.string.ai_video_missing) }
                     for (model in options.models) if (!model.installed(context)) {
                         report(0f, AppText.get(R.string.ai_downloading_model))
-                        model.download(context) { fraction -> progress = fraction.coerceIn(0f, 1f) }
+                        model.download(context) { fraction -> progress = fraction.coerceIn(0f, 1f); BackgroundAiManager.progress(key, fraction.coerceIn(0f, 1f)) }
                     }
                     val image = !layer.mediaFill!!.video
                     val output = withContext(Dispatchers.IO) {
@@ -232,7 +253,7 @@ class AiTools(private val context: Context, private val state: EditorState, priv
                     val chosen = smoothing
                     if (chosen.method == FrameInterpolation.Ai && !AiSmooth.installed(context, chosen.level)) {
                         report(0f, AppText.get(R.string.ai_downloading_model))
-                        AiSmooth.download(context, chosen.level) { fraction -> progress = fraction.coerceIn(0f, 1f) }
+                        AiSmooth.download(context, chosen.level) { fraction -> progress = fraction.coerceIn(0f, 1f); BackgroundAiManager.progress(key, fraction.coerceIn(0f, 1f)) }
                     }
                     val fps = state.scene.fps
                     val facts = smoothPlan(base, media, fps, chosen)?.let { smoothFacts(base, it, fps) }.orEmpty()
@@ -265,7 +286,7 @@ class AiTools(private val context: Context, private val state: EditorState, priv
                                 bestOrStandard(quality,
                                     install = {
                                         if (!AiModel.Cutout.installed(context)) report(0f, AppText.get(R.string.ai_downloading_model))
-                                        BestCutout.install(context) { fraction -> progress = fraction.coerceIn(0f, 1f) }
+                                        BestCutout.install(context) { fraction -> progress = fraction.coerceIn(0f, 1f); BackgroundAiManager.progress(key, fraction.coerceIn(0f, 1f)) }
                                     },
                                     best = { BestCutout.run(context, source, original, limit, cutout, report) },
                                     standard = { BackgroundRemoval.run(context, source, original, limit, cutout, report) },
@@ -275,7 +296,7 @@ class AiTools(private val context: Context, private val state: EditorState, priv
                                 val model = try {
                                     if (!AiModel.Noise.installed(context)) {
                                         report(0f, AppText.get(R.string.ai_downloading_model))
-                                        AiModel.Noise.download(context) { fraction -> progress = fraction.coerceIn(0f, 1f) }
+                                        AiModel.Noise.download(context) { fraction -> progress = fraction.coerceIn(0f, 1f); BackgroundAiManager.progress(key, fraction.coerceIn(0f, 1f)) }
                                     }
                                     AiModel.Noise.verify(context)
                                     AiModel.Noise.file(context, NOISE_MODEL)
@@ -326,8 +347,17 @@ class AiTools(private val context: Context, private val state: EditorState, priv
             } finally {
                 if (!committed) result?.file?.delete()
                 running = null
+                BackgroundAiManager.end(key, false)
+                BackgroundAiManager.unregister(key)
+                if (jobKey == key) jobKey = null
+                // Requirement #2: refresh open canvas, or patch & save the closed target project's XML on disk.
+                if (committed) {
+                    val open = BackgroundAiManager.isProjectOpen(state.projectId) && state.activeEditor
+                    if (!open) state.saver.flush()
+                }
             }
         }
+        job?.let { BackgroundAiManager.register(key, it) }
     }
 }
 

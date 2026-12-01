@@ -1,0 +1,17 @@
+{
+ "id": "lookshazeflare",
+ "name": "Looks: Haze/Flare",
+ "category": "custom",
+ "description": "Looks Haze Flare.",
+ "params": [
+  { "id": "spillage", "label": "Spillage", "type": "float", "default": 0.0, "min": 0, "max": 100, "step": 0.1 },
+  { "id": "softness", "label": "Softness", "type": "float", "default": 50.0, "min": 0, "max": 100, "step": 0.1 },
+  { "id": "reach", "label": "Reach", "type": "float", "default": 50.0, "min": 0, "max": 100, "step": 0.1 },
+  { "id": "exposure", "label": "Exposure", "type": "float", "default": 0.0, "min": -10, "max": 10, "step": 0.01 },
+  { "id": "reflectionExposure", "label": "Reflection Exposure", "type": "float", "default": 0.0, "min": -10, "max": 10, "step": 0.01 },
+  { "id": "reflection", "label": "Reflection", "type": "switch", "default": false },
+  { "id": "matteBox", "label": "Matte Box", "type": "float", "default": 50.0, "min": 0, "max": 100, "step": 0.1 },
+  { "id": "tint", "label": "Tint", "type": "color", "default": "#ffffffff" }
+ ],
+ "sksl": "uniform shader image;\nhalf4 main(float2 coord) { return image.eval(coord); }"
+}

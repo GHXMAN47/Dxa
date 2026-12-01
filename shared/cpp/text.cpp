@@ -1511,13 +1511,14 @@ void ApplyTextAnimators(const Layer& l, float t, const std::string& shown, const
             if (!a.blurX.empty()) g.blurX = std::max(g.blurX, a.blurX.get(0, t, 0) * w);
             if (!a.blurY.empty()) g.blurY = std::max(g.blurY, a.blurY.get(0, t, 0) * w);
             const float flickerAmount = a.flickerAmount.empty() ? 0.0f : a.flickerAmount.get(0, t, 0.0f);
-            if (flickerAmount > 0.0f && w >= 0.999f) {
+            const float revealAlpha = w;
+            if (flickerAmount > 0.0f && revealAlpha > 0.05f) {
                 const float flickerSpeed = a.flickerSpeed.empty() ? 12.0f : a.flickerSpeed.get(0, t, 12.0f);
                 const int tick = (int)std::floor((double)timeSeconds * (double)flickerSpeed);
-                uint64_t hash = (uint64_t)u * 73856093u ^ (uint64_t)tick * 19349663u;
+                uint64_t hash = (uint64_t)u * 73856093u ^ (uint64_t)tick * 19349663u ^ (uint64_t)a.randomSeed;
                 hash = (hash >> 16) ^ hash;
                 const float rnd = (float)(hash & 0xFFFFu) / 65535.0f;
-                if (rnd < flickerAmount) g.alpha *= 0.15f;
+                if (rnd < (flickerAmount > 1.0f ? flickerAmount / 100.0f : flickerAmount)) g.alpha *= 0.12f;
             }
             if (!a.characterOffset.empty() && g.part < 0 && g.character != 0) {
                 g.characterShift += (int)std::lround(a.characterOffset.get(0, t, 0) * w);

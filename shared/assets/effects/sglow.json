@@ -1,0 +1,19 @@
+{
+ "id": "sglow",
+ "name": "S_Glow",
+ "category": "custom",
+ "description": "S Glow.",
+ "params": [
+  { "id": "brightness", "label": "Brightness", "type": "float", "default": 1.0, "min": 0, "max": 10, "step": 0.01 },
+  { "id": "color", "label": "Color", "type": "color", "default": "#ffffffff" },
+  { "id": "threshold", "label": "Threshold", "type": "float", "default": 0.5, "min": 0, "max": 1, "step": 0.01 },
+  { "id": "combine", "label": "Combine", "type": "choice", "default": 0, "options": ["Screen", "Add"] },
+  { "id": "edge", "label": "Edge", "type": "choice", "default": 0, "options": ["Reflect", "Clamp"] },
+  { "id": "glowWidth", "label": "Glow Width", "type": "float", "default": 1.0, "min": 0, "max": 100, "step": 0.1 },
+  { "id": "widthR", "label": "Width R", "type": "float", "default": 1.0, "min": 0, "max": 10, "step": 0.01 },
+  { "id": "widthG", "label": "Width G", "type": "float", "default": 1.0, "min": 0, "max": 10, "step": 0.01 },
+  { "id": "widthB", "label": "Width B", "type": "float", "default": 1.0, "min": 0, "max": 10, "step": 0.01 },
+  { "id": "subpixel", "label": "Subpixel", "type": "switch", "default": false }
+ ],
+ "sksl": "uniform shader image;\nhalf4 main(float2 coord) { return image.eval(coord); }"
+}

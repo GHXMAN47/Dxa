@@ -298,8 +298,8 @@ val TextPresets: List<TextPreset> = listOf(
         rangeSelector = RangeSelector(start = 0f, end = 100f, offset = -100f, shape = TextAnimatorShape.RampUp, randomizeOrder = false),
         scale = floatArrayOf(0f, 0f, 1f),
         opacity = 0f,
-        flickerAmount = 0.65f,
-        flickerSpeed = 12f,
+        flickerAmount = 65f,
+        flickerSpeed = 14f,
     )),
     TextPreset("Animate In", "Blur Rise In", TextAnimator(
         rangeSelector = RangeSelector(start = 0f, end = 100f, offset = 0f, shape = TextAnimatorShape.RampUp, randomizeOrder = false),

@@ -48,6 +48,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -500,12 +501,15 @@ internal fun AiProgressDialog(tools: AiTools) {
 internal fun AiProgressRing(tools: AiTools, modifier: Modifier = Modifier) {
     var details by remember { mutableStateOf(false) }
     val action = tools.running ?: return
+    val background by app.absentmotion.ai.BackgroundAiManager.states.collectAsState()
+    val live = background.values.filter { it.running && it.key.projectId == tools.projectId }.maxByOrNull { it.progress }
+    val shownProgress = (live?.progress ?: tools.progress).coerceIn(0f, 1f)
     Box(modifier.size(46.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.58f)).clickable { details = true }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize().padding(4.dp)) {
             val stroke = 3.dp.toPx()
             val inner = androidx.compose.ui.geometry.Size(size.width - stroke * 2, size.height - stroke * 2)
             drawCircle(Am.OnDark.copy(alpha = 0.22f), radius = inner.width / 2, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke))
-            drawArc(Am.Accent, -90f, 360f * tools.progress.coerceIn(0f, 1f), false,
+            drawArc(Am.Accent, -90f, 360f * shownProgress, false,
                 topLeft = Offset(stroke, stroke), size = inner, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = StrokeCap.Round))
         }
         Icon(app.absentmotion.ui.editor.PanelIcons.Bot, stringResource(action.title), Modifier.size(20.dp), tint = Am.OnDark)

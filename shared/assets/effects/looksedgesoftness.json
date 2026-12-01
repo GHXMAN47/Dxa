@@ -1,0 +1,14 @@
+{
+ "id": "looksedgesoftness",
+ "name": "Looks: Edge Softness",
+ "category": "custom",
+ "description": "Looks Edge Softness.",
+ "params": [
+  { "id": "blurSize", "label": "Blur Size", "type": "float", "default": 0.0, "min": 0, "max": 100, "step": 0.01 },
+  { "id": "quality", "label": "Quality", "type": "float", "default": 3, "min": 1, "max": 10, "step": 1 },
+  { "id": "radius", "label": "Radius", "type": "float", "default": 1.0, "min": 0, "max": 100, "step": 0.01 },
+  { "id": "spread", "label": "Spread", "type": "float", "default": 0.5, "min": 0, "max": 10, "step": 0.01 },
+  { "id": "aspect", "label": "Aspect", "type": "float", "default": 1.0, "min": 0, "max": 10, "step": 0.01 }
+ ],
+ "sksl": "uniform shader image;\nhalf4 main(float2 coord) { return image.eval(coord); }"
+}

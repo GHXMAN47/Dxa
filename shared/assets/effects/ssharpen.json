@@ -1,0 +1,21 @@
+{
+ "id": "ssharpen",
+ "name": "S_Sharpen",
+ "category": "custom",
+ "description": "S Sharpen.",
+ "params": [
+  { "id": "sharpenAmp", "label": "Sharpen Amp", "type": "float", "default": 1.0, "min": 0, "max": 10, "step": 0.01 },
+  { "id": "edgeThreshold", "label": "Edge Threshold", "type": "float", "default": 0.1, "min": 0, "max": 1, "step": 0.01 },
+  { "id": "smallDetailSize", "label": "Small Detail Size", "type": "float", "default": 1.0, "min": 0, "max": 100, "step": 0.01 },
+  { "id": "luma", "label": "Luma", "type": "float", "default": 1.0, "min": 0, "max": 10, "step": 0.01 },
+  { "id": "chroma", "label": "Chroma", "type": "float", "default": 1.0, "min": 0, "max": 10, "step": 0.01 },
+  { "id": "weightR", "label": "R", "type": "float", "default": 1.0, "min": 0, "max": 10, "step": 0.01 },
+  { "id": "weightG", "label": "G", "type": "float", "default": 1.0, "min": 0, "max": 10, "step": 0.01 },
+  { "id": "weightB", "label": "B", "type": "float", "default": 1.0, "min": 0, "max": 10, "step": 0.01 },
+  { "id": "scaleTiny", "label": "Detail Scales: Tiny", "type": "float", "default": 1.0, "min": 0, "max": 10, "step": 0.01 },
+  { "id": "scaleSmall", "label": "Detail Scales: Small", "type": "float", "default": 1.0, "min": 0, "max": 10, "step": 0.01 },
+  { "id": "scaleMedium", "label": "Detail Scales: Medium", "type": "float", "default": 1.0, "min": 0, "max": 10, "step": 0.01 },
+  { "id": "scaleLarge", "label": "Detail Scales: Large", "type": "float", "default": 1.0, "min": 0, "max": 10, "step": 0.01 }
+ ],
+ "sksl": "uniform shader image;\nhalf4 main(float2 coord) { return image.eval(coord); }"
+}

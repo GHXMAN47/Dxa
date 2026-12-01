@@ -197,7 +197,8 @@ internal class SmoothKeeper(private val context: Context, private val state: Edi
         var committed = false
         try {
             try { state.engine.awaitVideoFrames(scene, state.timeMs) } catch (e: java.io.IOException) { android.util.Log.i("AMSmooth", "preview frame not ready: ${e.message}") }
-            withContext(Dispatchers.IO) { made = ClipSmooth.run(context, state.engine, base, media, scene.fps, smoothing) { _, _ -> } }
+            // Twixtor caching runs app-scoped; it must not be cancelled on project exit.
+            withContext(Dispatchers.IO + NonCancellable) { made = ClipSmooth.run(context, state.engine, base, media, scene.fps, smoothing) { _, _ -> } }
             val output = made ?: return
             if (state.scene.node !== scene.node) return
             state.amend(scene.update(change.id) { it.withSmoothed(output.declaration.uri, source, smoothing.option, media, base, smoothFacts(base, plan, scene.fps)) }

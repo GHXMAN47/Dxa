@@ -16,11 +16,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -29,12 +34,19 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.TextRange
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.draw.clip
@@ -71,6 +83,7 @@ import app.absentmotion.model.withKeyframeToggled
 import app.absentmotion.model.withTextAnimatorNode
 import app.absentmotion.model.withTextAnimators
 import app.absentmotion.model.withTextPreset
+import app.absentmotion.ui.home.DialogPill
 import app.absentmotion.ui.theme.Am
 import java.util.Locale
 import kotlin.math.abs
@@ -142,7 +155,7 @@ private val AnimatorProperties: List<AnimProperty> = listOf(
         scalar("blurY", "Blur Y", "0", 0f, 100f),
     )),
     AnimProperty("Flicker", listOf(
-        scalar("flickerAmount", "Flicker Amount", "0", 0f, 1f, 0f, true),
+        scalar("flickerAmount", "Flicker Amount", "0", 0f, 100f),
         scalar("flickerSpeed", "Flicker Speed", "12", 0f, 60f),
     )),
 )
@@ -338,11 +351,41 @@ private fun PropertyCard(
                             onValueChangeFinished = { state.endGesture() },
                         )
                         val scaled = if (axis.percent) values[i] * 100f else values[i]
-                        Text(
-                            numberText(scaled) + if (axis.percent) "%" else "",
-                            color = CardText, fontSize = 9.sp, fontFamily = FontFamily.Monospace,
-                            modifier = Modifier.width(46.dp),
-                        )
+                        val suffix = if (axis.percent) "%" else ""
+                        val numberOpenState = remember(i) { mutableStateOf(false) }
+                        Box(
+                            Modifier.width(46.dp).sizeIn(minHeight = 24.dp)
+                                .clip(RoundedCornerShape(6.dp)).background(CardInset)
+                                .clickable { numberOpenState.value = true }
+                                .padding(horizontal = 4.dp, vertical = 3.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(numberText(scaled) + suffix, color = CardText, fontSize = 9.sp, fontFamily = FontFamily.Monospace, maxLines = 1)
+                        }
+                        if (numberOpenState.value) {
+                            val isPercent = axis.percent
+                            val dMin = if (isPercent) axis.min * 100f else axis.min
+                            val dMax = if (isPercent) axis.max * 100f else axis.max
+                            NumericInputDialog(
+                                initial = scaled,
+                                suffix = suffix,
+                                min = dMin,
+                                max = dMax,
+                                onDismiss = { numberOpenState.value = false },
+                                onConfirm = { entered ->
+                                    val clamped = entered.coerceIn(dMin, dMax)
+                                    val rawVal = if (isPercent) clamped / 100f else clamped
+                                    val updated = latestValues.copyOf()
+                                    updated[i] = rawVal
+                                    val text = formatFloats(updated)
+                                    if (text != latestRaw) {
+                                        latestOnActive(KeyTarget(ref, text))
+                                        state.editSelected { it.withValue(ref, text) }
+                                    }
+                                    numberOpenState.value = false
+                                },
+                            )
+                        }
                     }
                 }
             }
@@ -373,11 +416,13 @@ private fun ScalarLeaf(
     }
     val latestRaw by rememberUpdatedState(raw)
     val latestOnActive by rememberUpdatedState(onActive)
-    val display = if (suffix == "%" && percentUnits) value * 100f else value
-    LeafHead(state, layer, ref, label, numberText(display) + suffix, raw, onActive, onRemove)
+    val percent = suffix == "%" && percentUnits
+    val display = if (percent) value * 100f else value
+    var numberOpen by remember(ref) { mutableStateOf(false) }
+    LeafHead(state, layer, ref, label, numberText(display) + suffix, raw, onActive, onRemove, onValueClick = { numberOpen = true })
     ThinSlider(
         value.coerceIn(min, max), { changed ->
-            val passed = if (suffix == "%" && percentUnits) changed / 100f else changed
+            val passed = if (percent) changed / 100f else changed
             val text = formatFloats(floatArrayOf(passed))
             if (text != latestRaw) {
                 latestOnActive(KeyTarget(ref, text))
@@ -387,6 +432,27 @@ private fun ScalarLeaf(
         Modifier.fillMaxWidth(), valueRange = min..max, active = Amber, inactive = CardLine, thumb = Amber,
         onValueChangeFinished = { state.endGesture() },
     )
+    if (numberOpen) {
+        val dMin = if (percent) min * 100f else min
+        val dMax = if (percent) max * 100f else max
+        NumericInputDialog(
+            initial = display,
+            suffix = suffix,
+            min = dMin,
+            max = dMax,
+            onDismiss = { numberOpen = false },
+            onConfirm = { entered ->
+                val clamped = entered.coerceIn(dMin, dMax)
+                val passed = if (percent) clamped / 100f else clamped
+                val text = formatFloats(floatArrayOf(passed))
+                if (text != raw) {
+                    onActive(KeyTarget(ref, text))
+                    state.editSelected { it.withValue(ref, text) }
+                }
+                numberOpen = false
+            },
+        )
+    }
 }
 
 @Composable
@@ -399,10 +465,23 @@ private fun LeafHead(
     fallback: String,
     onActive: (KeyTarget?) -> Unit,
     onRemove: (() -> Unit)?,
+    onValueClick: (() -> Unit)? = null,
 ) {
     Row(Modifier.fillMaxWidth().clickable { onActive(KeyTarget(ref, fallback)) }, verticalAlignment = Alignment.CenterVertically) {
         Text(label, color = CardDim, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        Text(valueText, color = CardText, fontSize = 10.sp, fontFamily = FontFamily.Monospace, maxLines = 1)
+        if (onValueClick != null) {
+            Box(
+                Modifier.sizeIn(minWidth = 32.dp, minHeight = 24.dp)
+                    .clip(RoundedCornerShape(6.dp)).background(CardInset)
+                    .clickable { onValueClick() }
+                    .padding(horizontal = 6.dp, vertical = 3.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(valueText, color = CardText, fontSize = 10.sp, fontFamily = FontFamily.Monospace, maxLines = 1)
+            }
+        } else {
+            Text(valueText, color = CardText, fontSize = 10.sp, fontFamily = FontFamily.Monospace, maxLines = 1)
+        }
         if (onRemove != null) {
             Box(
                 Modifier.size(22.dp).clip(CircleShape).clickable { onRemove() },
@@ -518,10 +597,19 @@ private fun ChoiceGrid(options: List<Pair<String, String>>, selected: String, on
 private fun AdvancedSlider(label: String, value: Float, range: ClosedFloatingPointRange<Float>, onValueChangeFinished: () -> Unit = {}, onChange: (Float) -> Unit) {
     val latestValue by rememberUpdatedState(value)
     val latestOnChange by rememberUpdatedState(onChange)
+    var numberOpen by remember(value) { mutableStateOf(false) }
     Column {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(label, color = CardDim, fontSize = 9.sp, modifier = Modifier.weight(1f))
-            Text(numberText(value), color = CardText, fontSize = 9.sp, fontFamily = FontFamily.Monospace)
+            Box(
+                Modifier.sizeIn(minWidth = 28.dp, minHeight = 20.dp)
+                    .clip(RoundedCornerShape(6.dp)).background(CardInset)
+                    .clickable { numberOpen = true }
+                    .padding(horizontal = 6.dp, vertical = 2.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(numberText(value), color = CardText, fontSize = 9.sp, fontFamily = FontFamily.Monospace, maxLines = 1)
+            }
         }
         ThinSlider(
             value.coerceIn(range),
@@ -531,6 +619,23 @@ private fun AdvancedSlider(label: String, value: Float, range: ClosedFloatingPoi
             Modifier.fillMaxWidth(), valueRange = range,
             active = Amber, inactive = CardLine, thumb = Amber,
             onValueChangeFinished = onValueChangeFinished,
+        )
+    }
+    if (numberOpen) {
+        NumericInputDialog(
+            initial = value,
+            suffix = "",
+            min = range.start,
+            max = range.endInclusive,
+            onDismiss = { numberOpen = false },
+            onConfirm = { entered ->
+                val clamped = entered.coerceIn(range)
+                if (clamped != value) {
+                    latestOnChange(clamped)
+                    onValueChangeFinished()
+                }
+                numberOpen = false
+            },
         )
     }
 }
@@ -662,6 +767,58 @@ internal fun SheetHandle() {
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Box(Modifier.width(34.dp).height(4.dp).clip(CircleShape).background(CardLine))
     }
+}
+
+@Composable
+private fun NumericInputDialog(
+    initial: Float,
+    suffix: String,
+    min: Float,
+    max: Float,
+    onDismiss: () -> Unit,
+    onConfirm: (Float) -> Unit,
+) {
+    val initialText = initial.toString().trimEnd('0').trimEnd('.')
+    var text by remember { mutableStateOf(TextFieldValue(initialText, TextRange(0, initialText.length))) }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    val ink = Am.OnDark
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Enter value ($min – $max)$suffix", color = ink, fontSize = 12.sp) },
+        text = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BasicTextField(
+                    value = text,
+                    onValueChange = { nv ->
+                        val filtered = nv.text.filter { it.isDigit() || it == '-' || it == '.' }
+                        text = nv.copy(text = filtered)
+                    },
+                    modifier = Modifier.weight(1f).focusRequester(focus).clip(RoundedCornerShape(6.dp)).background(Am.Panel).padding(12.dp),
+                    textStyle = TextStyle(color = ink, fontSize = 16.sp, fontFamily = FontFamily.Monospace).withUiFont(),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = {
+                        val v = text.text.toFloatOrNull()
+                        if (v != null) onConfirm(v)
+                    }),
+                    cursorBrush = SolidColor(Am.Accent),
+                )
+                if (suffix.isNotEmpty()) {
+                    Spacer(Modifier.width(6.dp))
+                    Text(suffix, color = ink, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                }
+            }
+        },
+        confirmButton = {
+            DialogPill("OK", editor = true) {
+                val v = text.text.toFloatOrNull()
+                if (v != null) onConfirm(v) else onDismiss()
+            }
+        },
+        dismissButton = { DialogPill("Cancel", primary = false, editor = true, onClick = onDismiss) },
+        containerColor = Am.Field,
+    )
 }
 
 private fun Modifier.clipCard(): Modifier = clip(RoundedCornerShape(10.dp))

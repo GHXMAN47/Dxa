@@ -1,0 +1,10 @@
+{
+ "id": "magicbulletlooks",
+ "name": "Magic Bullet Looks",
+ "category": "custom",
+ "description": "Magic Bullet Looks effect.",
+ "params": [
+  { "id": "strength", "label": "Strength", "type": "float", "default": 100, "min": 0, "max": 100, "step": 1, "percent": true }
+ ],
+ "sksl": "uniform shader image;\nhalf4 main(float2 coord) { return image.eval(coord); }"
+}

@@ -742,7 +742,14 @@ class MainActivity : ComponentActivity() {
         addedEffects.confirmMissing(scene, id)
         cameFromEditor = true
         val saver = ProjectSaver(id, store, recovery, failed = { runOnUiThread { Toast.makeText(this, getString(R.string.home_save_project_failed), Toast.LENGTH_LONG).show() } })
-        return EditorState(id, scene, store, engine, settings, saver).also { editor = it; installFonts(it) }
+        return EditorState(id, scene, store, engine, settings, saver).also {
+            editor = it
+            it.activeEditor = true
+            app.absentmotion.ai.BackgroundAiManager.projectOpened(id)
+            app.absentmotion.ai.BackgroundAiManager.projectStore = store
+            app.absentmotion.ai.BackgroundAiManager.applicationContext = applicationContext
+            installFonts(it)
+        }
     }
 
     private fun collectMedia(id: String) {
@@ -831,6 +838,7 @@ class MainActivity : ComponentActivity() {
         if (closingEditor) return
         closingEditor = true
         closing.playing = false
+        closing.activeEditor = false
         app.absentmotion.editor.PreviewCache.remove()
         closing.commitTyping()
         closing.endGesture()
@@ -844,7 +852,9 @@ class MainActivity : ComponentActivity() {
                 return@launch
             }
             closeAnyway = false
+            closing.activeEditor = false
             closing.releaseAi()
+            app.absentmotion.ai.BackgroundAiManager.projectClosed(closing.projectId)
             val xml = withContext(Dispatchers.Default) { scene.toXml() }
             closing.saver.snapshot(xml)
             engine.audio?.release()

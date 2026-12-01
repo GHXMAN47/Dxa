@@ -51,6 +51,7 @@ import app.absentmotion.platform.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -90,6 +91,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -196,6 +199,7 @@ import app.absentmotion.export.randomNameAllowed
 import app.absentmotion.export.ExportResult
 import app.absentmotion.export.ExportSettings
 import app.absentmotion.export.Exporter
+import app.absentmotion.export.safeName
 import app.absentmotion.export.FrameInterpolation
 import app.absentmotion.export.MotionBlur
 import app.absentmotion.export.SmoothLevel
@@ -827,7 +831,7 @@ internal fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, appSet
             val shown = lastPhase
             val background = animatedColor(if (shown is Phase.Done) Am.DoneBg else Scrim)
             Box(Modifier.fillMaxSize().presenceScrim(background).pointerInput(Unit) {}, contentAlignment = Alignment.Center) {
-                if (shown is Phase.Running) RunningPanel(shown, heat.level, note) { shown.job.cancel() }
+                if (shown is Phase.Running) RunningPanel(shown, heat.level, note, settings.getValue(ExportKind.Video), settings.getValue(ExportKind.Audio), scene) { shown.job.cancel() }
                 else if (shown is Phase.Done) DoneScreen(shown.kind, shown.result, { phase = Phase.Idle }, staged = shown.staged != null, saving = saving, saved = shown.saved, onSave = { saveStaged(shown) }) { share(context, shown) }
             }
         }
@@ -1446,31 +1450,145 @@ private fun Chip(label: String, selected: Boolean, enabled: Boolean = true, onCl
 }
 
 @Composable
-private fun BoxScope.RunningPanel(p: Phase.Running, heat: ThermalLevel, note: UiText?, onCancel: () -> Unit) {
+private fun BoxScope.RunningPanel(p: Phase.Running, heat: ThermalLevel, note: UiText?, videoSettings: ExportSettings, audioSettings: ExportSettings, scene: Scene, onCancel: () -> Unit) {
+    val cardBg = Color(0xFF1C1E22)
+    val trackBg = Color(0xFF2C2F36)
+    val green = Color(0xFF00E676)
+    val tileBg = Color(0xFF25282E)
+    val previewBg = Color(0xFF0A0B0D)
+    val cancelBg = Color(0xFF32363E)
+    val warningColor = Color(0xFFFFC107)
+
     val percent = (p.progress * 100).toInt().coerceIn(0, 100)
-    val left by produceState<Int?>(null, p) { while (true) { value = p.clock.secondsLeft(); delay(250) } }
-    Column(Modifier.align(Alignment.Center).presence(), horizontalAlignment = Alignment.CenterHorizontally) {
-        RunningTitle(p, Am.OnScrim, 18.sp)
-        Spacer(Modifier.height(15.dp))
-        Box(Modifier.width(220.dp).height(7.dp).clip(RoundedCornerShape(5.dp)).background(Am.OnScrim.copy(alpha = 0.2f))) {
-            Box(Modifier.fillMaxWidth(p.progress.coerceIn(0f, 1f)).fillMaxHeight().background(Am.OnScrimAccent))
+    val totalFrames = frameCount(scene, if (p.kind == ExportKind.Audio) scene.fps else videoSettings.fps).coerceAtLeast(1)
+    val currentFrame = (p.progress * totalFrames).toInt().coerceIn(0, totalFrames)
+
+    val elapsedMs by produceState(0L, p) {
+        val start = System.currentTimeMillis()
+        while (true) { value = System.currentTimeMillis() - start; delay(500) }
+    }
+    val elapsedSeconds = (elapsedMs / 1000.0).coerceAtLeast(0.001)
+    val speedFps = currentFrame / elapsedSeconds
+    val remainingFrames = (totalFrames - currentFrame).coerceAtLeast(0)
+    val remainingSeconds = if (speedFps > 0) (remainingFrames / speedFps).toInt() else null
+
+    val timecodeMs = (p.progress * scene.totalTime).toLong().coerceIn(0L, scene.totalTime.toLong())
+    val timecode = "%02d : %02d : %02d".format(Locale.ROOT, timecodeMs / 3600000, (timecodeMs / 60000) % 60, (timecodeMs / 1000) % 60)
+
+    val (w, h) = exportSize(scene, videoSettings.shortSide, true)
+    val bitrateKbps = videoBitrate(w, h, videoSettings) / 1000
+    val ext = when (p.kind) {
+        ExportKind.Gif -> "gif"
+        ExportKind.Audio -> audioSettings.audioFormat.ext
+        ExportKind.Sequence, ExportKind.Frame, ExportKind.FrameAs -> videoSettings.image.ext
+        else -> videoSettings.fixedFormat().container.ext
+    }
+    val fileName = "${safeName(scene.title)}.$ext"
+
+    var tab by remember { mutableStateOf(if (p.kind == ExportKind.Audio) 1 else 0) }
+
+    val cardShape = RoundedCornerShape(24.dp)
+    Box(Modifier.align(Alignment.Center).widthIn(max = 420.dp).fillMaxWidth().clip(cardShape).background(cardBg).padding(20.dp)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                stringResource(p.title),
+                color = Color.White,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(fileName, color = Color(0xFF8A8F98), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(16.dp))
+
+            Box(Modifier.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(16.dp)).background(previewBg), contentAlignment = Alignment.Center) {
+                Text("Frame $currentFrame", color = Color(0xFF8A8F98), fontSize = 13.sp)
+            }
+
+            Spacer(Modifier.height(16.dp))
+            Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(trackBg)) {
+                Box(Modifier.fillMaxWidth(p.progress.coerceIn(0f, 1f)).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(green))
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth()) {
+                Text("Frame $currentFrame / $totalFrames", Modifier.weight(1f), color = Color(0xFF8A8F98), fontSize = 12.sp)
+                Text("$percent%", Modifier.weight(1f), color = green, fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Text(timecode, Modifier.weight(1f), color = Color(0xFF8A8F98), fontSize = 12.sp, textAlign = TextAlign.End)
+            }
+
+            Spacer(Modifier.height(16.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                StatTile("Elapsed", "%02d:%02d".format(Locale.ROOT, elapsedMs / 60000, (elapsedMs / 1000) % 60), tileBg, Color.White, false, Modifier.weight(1f))
+                StatTile("Speed", String.format(Locale.ROOT, "%.1f fps", speedFps), tileBg, green, true, Modifier.weight(1f))
+                StatTile("Remaining", remainingSeconds?.let { "~%02d:%02d".format(Locale.ROOT, it / 60, it % 60) } ?: "--:--", tileBg, Color.White, false, Modifier.weight(1f))
+            }
+
+            Spacer(Modifier.height(16.dp))
+            Row(Modifier.clip(RoundedCornerShape(20.dp)).background(tileBg).padding(4.dp)) {
+                SegPill("Video", tab == 0, green) { tab = 0 }
+                SegPill("Audio", tab == 1, green) { tab = 1 }
+            }
+            Spacer(Modifier.height(10.dp))
+            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(tileBg).padding(14.dp)) {
+                if (tab == 0) {
+                    KeyValue("Resolution", "${w} x ${h}")
+                    KeyValue("Frame Rate", "${videoSettings.fps} fps")
+                    KeyValue("Bitrate", "$bitrateKbps kbps")
+                    KeyValue("Codec", videoSettings.codec.label)
+                    KeyValue("Duration", "%d:%02d".format(Locale.ROOT, scene.totalTime / 60000, (scene.totalTime / 1000) % 60))
+                } else {
+                    KeyValue("Codec", audioSettings.audio.codec.label)
+                    KeyValue("Bitrate", "${audioSettings.audio.bitrateKbps} kbps")
+                    KeyValue("Sample Rate", "${audioSettings.audio.sampleRate / 1000} kHz")
+                    KeyValue("Channels", if (audioSettings.audio.channels == 1) "Mono" else "Stereo")
+                }
+            }
+
+            Spacer(Modifier.height(16.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                Icon(Icons.Filled.Warning, null, tint = warningColor, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Please do not leave Dxa or lock your screen while export is in progress.", color = Color(0xFF8A8F98), fontSize = 12.sp, textAlign = TextAlign.Center)
+            }
+            Spacer(Modifier.height(16.dp))
+            Box(Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(14.dp)).background(cancelBg).clickable(onClick = onCancel), contentAlignment = Alignment.Center) {
+                Text("Cancel", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            }
         }
-        Spacer(Modifier.height(5.dp))
-        Row(Modifier.width(220.dp)) {
-            Text("$percent%", Modifier.weight(1f), color = Am.OnScrim, fontSize = 13.sp)
-            Text(left?.let { "%d:%02d".format(Locale.ROOT, it / 60, it % 60) } ?: "", color = Am.OnScrim, fontSize = 13.sp)
-        }
-        Box(Modifier.width(300.dp).height(96.dp).padding(top = 16.dp), contentAlignment = Alignment.TopCenter) {
-            exportHeatText(heat)?.let { Text(it.text(), color = Am.OnScrimAccent, fontSize = 21.sp, lineHeight = 27.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 3) }
-                ?: note?.let { Text(it.text(), color = Am.OnScrim, fontSize = 15.sp, lineHeight = 20.sp, textAlign = TextAlign.Center, maxLines = 4) }
-        }
-        AccentPill(stringResource(R.string.cancel), primary = false, onClick = onCancel)
     }
     Text(
         stringResource(if (p.kind in BackgroundKinds) R.string.export_running_leave else R.string.keep_absentmotion_open_and_your_screen),
         Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 30.dp, vertical = 30.dp),
         color = Am.OnScrim, fontSize = 12.sp, textAlign = TextAlign.Center,
     )
+}
+
+@Composable
+private fun StatTile(label: String, value: String, bg: Color, valueColor: Color, highlighted: Boolean, modifier: Modifier = Modifier) {
+    val styled = if (highlighted) modifier.border(1.5.dp, Color(0xFF00E676), RoundedCornerShape(14.dp)).background(Color(0xFF00E676).copy(alpha = 0.08f), RoundedCornerShape(14.dp))
+    else modifier.background(bg, RoundedCornerShape(14.dp))
+    Box(styled.height(64.dp).clip(RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(label, color = Color(0xFF8A8F98), fontSize = 11.sp)
+            Spacer(Modifier.height(2.dp))
+            Text(value, color = valueColor, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun SegPill(label: String, selected: Boolean, accent: Color, onClick: () -> Unit) {
+    Box(Modifier.clip(RoundedCornerShape(16.dp)).background(if (selected) accent else Color.Transparent).clickable(onClick = onClick).padding(horizontal = 24.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+        Text(label, color = if (selected) Color.Black else Color(0xFF8A8F98), fontSize = 13.sp, fontWeight = FontWeight.Medium)
+    }
+}
+
+@Composable
+private fun KeyValue(label: String, value: String) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+        Text(label, color = Color(0xFF8A8F98), fontSize = 12.sp, modifier = Modifier.weight(1f))
+        Text(value, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+    }
 }
 
 @Composable

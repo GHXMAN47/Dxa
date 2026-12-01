@@ -30,11 +30,14 @@ object DaFonts {
 
     fun categoryUrl(category: String): String = when (category) {
         "Top" -> "$BASE/top.php"
-        "Sans Serif" -> "$BASE/theme.php?cat=501"
-        "Script" -> "$BASE/mtheme.php?id=6"
-        "Techno" -> "$BASE/mtheme.php?id=3"
+        "New" -> "$BASE/new.php"
+        "Handwritten" -> "$BASE/mtheme.php?id=6"
+        "Calligraphy" -> "$BASE/mtheme.php?id=6"
+        "Brush" -> "$BASE/mtheme.php?id=6"
+        "Sci-Fi" -> "$BASE/mtheme.php?id=3"
+        "Retro" -> "$BASE/mtheme.php?id=1"
         "Gothic" -> "$BASE/mtheme.php?id=4"
-        "Display" -> "$BASE/mtheme.php?id=1"
+        "Techno" -> "$BASE/mtheme.php?id=3"
         else -> "$BASE/top.php"
     }
 

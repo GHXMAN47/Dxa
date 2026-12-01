@@ -1,0 +1,12 @@
+{
+ "id": "huesaturationae",
+ "name": "Hue/Saturation (AE)",
+ "category": "custom",
+ "description": "Hue Saturation AE.",
+ "params": [
+  { "id": "masterHue", "label": "Master Hue", "type": "float", "default": 0.0, "min": -180, "max": 180, "step": 0.01 },
+  { "id": "masterSaturation", "label": "Master Saturation", "type": "float", "default": 0.0, "min": -100, "max": 100, "step": 0.01 },
+  { "id": "masterLightness", "label": "Master Lightness", "type": "float", "default": 0.0, "min": -100, "max": 100, "step": 0.01 }
+ ],
+ "sksl": "uniform shader image;\nhalf4 main(float2 coord) { return image.eval(coord); }"
+}

@@ -9,7 +9,7 @@ private val proceduralThumbCache = object : android.util.LruCache<String, androi
     override fun sizeOf(key: String, value: android.graphics.drawable.BitmapDrawable): Int = 1
 }
 
-private val proceduralKeys = setOf("custom", "texturecells", "textureflux", "textureloops", "textureplasma", "textexplosion")
+private val proceduralKeys = setOf("custom", "texturecells", "textureflux", "textureloops", "textureplasma", "textexplosion", "magicbulletlooks", "lookscolorista", "lookshuesaturation", "lookschromaticaberration", "lookshazeflare", "looksedgesoftness", "huesaturationae", "ssharpen", "bccunsharpmask", "sglow")
 
 fun proceduralEffectThumbnail(path: String?): android.graphics.drawable.BitmapDrawable? {
     val key = path?.substringAfterLast('/')?.substringBeforeLast('.') ?: return null
@@ -24,6 +24,16 @@ fun proceduralEffectThumbnail(path: String?): android.graphics.drawable.BitmapDr
         "textureloops" -> renderTextureLoops(pixels)
         "textureplasma" -> renderTexturePlasma(pixels)
         "textexplosion" -> renderTextExplosion(pixels)
+        "magicbulletlooks" -> renderMagicBulletLooks(pixels)
+        "lookscolorista" -> renderLooksColorista(pixels)
+        "lookshuesaturation" -> renderLooksHueSaturation(pixels)
+        "lookschromaticaberration" -> renderLooksChromaticAberration(pixels)
+        "lookshazeflare" -> renderLooksHazeFlare(pixels)
+        "looksedgesoftness" -> renderLooksEdgeSoftness(pixels)
+        "huesaturationae" -> renderHueSaturationAe(pixels)
+        "ssharpen" -> renderSSharpen(pixels)
+        "bccunsharpmask" -> renderBccUnsharpMask(pixels)
+        "sglow" -> renderSGlow(pixels)
     }
     val bitmap = Bitmap.createBitmap(THUMB_SIZE, THUMB_SIZE, Bitmap.Config.ARGB_8888)
     bitmap.setPixels(pixels, 0, THUMB_SIZE, 0, 0, THUMB_SIZE, THUMB_SIZE)
@@ -157,5 +167,98 @@ private fun renderTextExplosion(pixels: IntArray) {
             val t = (1f - (sqrt(minD) / 20f).coerceIn(0f, 1f)) * 0.6f
             pixels[idx(x, y)] = mix(pixels[idx(x, y)], 0xFF88CCFF.toInt(), t)
         }
+    }
+}
+private fun renderMagicBulletLooks(pixels: IntArray) {
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val fx = x / (THUMB_SIZE - 1f); val fy = y / (THUMB_SIZE - 1f)
+        val grad = mix(0xFF1A1208.toInt(), 0xFF3A2A12.toInt(), fy)
+        pixels[idx(x, y)] = grad
+    }
+}
+
+private fun renderLooksColorista(pixels: IntArray) {
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val fx = x / (THUMB_SIZE - 1f); val fy = y / (THUMB_SIZE - 1f)
+        pixels[idx(x, y)] = mix(0xFF12081A.toInt(), 0xFF2A123A.toInt(), (fx + fy) * 0.5f)
+    }
+}
+
+private fun renderLooksHueSaturation(pixels: IntArray) {
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val fx = x / (THUMB_SIZE - 1f); val fy = y / (THUMB_SIZE - 1f)
+        val hue = (fx * 6f).toInt() % 6
+        pixels[idx(x, y)] = when (hue) {
+            0 -> 0xFFFF4444.toInt()
+            1 -> 0xFFAAAA44.toInt()
+            2 -> 0xFF44FF44.toInt()
+            3 -> 0xFF44AAAA.toInt()
+            4 -> 0xFF4444FF.toInt()
+            else -> 0xFFAA44AA.toInt()
+        }
+    }
+}
+
+private fun renderLooksChromaticAberration(pixels: IntArray) {
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val fx = x / (THUMB_SIZE - 1f); val fy = y / (THUMB_SIZE - 1f)
+        val r = (fx * 255).toInt().coerceIn(0, 255)
+        val g = (fy * 255).toInt().coerceIn(0, 255)
+        val b = ((1f - fx) * 255).toInt().coerceIn(0, 255)
+        pixels[idx(x, y)] = (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+    }
+}
+
+private fun renderLooksHazeFlare(pixels: IntArray) {
+    val cx = (THUMB_SIZE - 1) / 2f; val cy = (THUMB_SIZE - 1) / 2f
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val dx = x - cx; val dy = y - cy
+        val dist = kotlin.math.sqrt(dx * dx + dy * dy)
+        val glow = (1f - (dist / 90f).coerceIn(0f, 1f)) * 0.8f
+        pixels[idx(x, y)] = mix(0xFF0A0A12.toInt(), 0xFFFFCEB2.toInt(), glow)
+    }
+}
+
+private fun renderLooksEdgeSoftness(pixels: IntArray) {
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val fx = x / (THUMB_SIZE - 1f); val fy = y / (THUMB_SIZE - 1f)
+        val v = kotlin.math.sin(fx * 12f) * kotlin.math.cos(fy * 12f)
+        val t = ((v + 1f) * 0.5f).coerceIn(0f, 1f)
+        pixels[idx(x, y)] = mix(0xFF0B0F1A.toInt(), 0xFF6C8CFF.toInt(), t * 0.6f)
+    }
+}
+
+private fun renderHueSaturationAe(pixels: IntArray) {
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val fx = x / (THUMB_SIZE - 1f); val fy = y / (THUMB_SIZE - 1f)
+        val t = (fx * 0.6f + fy * 0.4f).coerceIn(0f, 1f)
+        pixels[idx(x, y)] = mix(0xFF102030.toInt(), 0xFF306090.toInt(), t)
+    }
+}
+
+private fun renderSSharpen(pixels: IntArray) {
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val fx = x / (THUMB_SIZE - 1f); val fy = y / (THUMB_SIZE - 1f)
+        val edge = if ((x + y) % 7 == 0) 1f else 0f
+        pixels[idx(x, y)] = mix(0xFF0A0A0A.toInt(), 0xFFFFFFFF.toInt(), edge)
+    }
+}
+
+private fun renderBccUnsharpMask(pixels: IntArray) {
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val fx = x / (THUMB_SIZE - 1f); val fy = y / (THUMB_SIZE - 1f)
+        val r = kotlin.math.sqrt((fx - 0.5f) * (fx - 0.5f) + (fy - 0.5f) * (fy - 0.5f))
+        val t = (1f - (r / 0.7f).coerceIn(0f, 1f))
+        pixels[idx(x, y)] = mix(0xFF050505.toInt(), 0xFF808080.toInt(), t)
+    }
+}
+
+private fun renderSGlow(pixels: IntArray) {
+    val cx = (THUMB_SIZE - 1) / 2f; val cy = (THUMB_SIZE - 1) / 2f
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val dx = x - cx; val dy = y - cy
+        val dist = kotlin.math.sqrt(dx * dx + dy * dy)
+        val glow = (1f - (dist / 70f).coerceIn(0f, 1f)) * 0.9f
+        pixels[idx(x, y)] = mix(0xFF0A0A12.toInt(), 0xFFFFCEB2.toInt(), glow)
     }
 }

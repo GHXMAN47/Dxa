@@ -26,10 +26,7 @@ import app.absentmotion.model.nestedHostTime
 import app.absentmotion.model.nestedTime
 import app.absentmotion.model.withValueLinksFollowing
 import app.absentmotion.model.withOutlinesFollowing
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import app.absentmotion.ai.BackgroundAiManager
 
 enum class EditorPanel(@StringRes val title: Int) {
     Tools(0), Speed(R.string.edit_panel_time_remapping), MoveTransform(R.string.edit_panel_transform), ColorFill(R.string.edit_panel_fill_color),
@@ -94,9 +91,17 @@ class EditorState(
     val saver: ProjectSaver,
     val lookOnly: Boolean = false,
 ) {
-    private val aiScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    val aiTools: AiTools by lazy { AiTools(settings.appContext, this, aiScope) }
-    fun releaseAi() { aiTools.cancel(); aiScope.cancel() }
+    /**
+     * AI / Twixtor jobs run on the application-level [BackgroundAiManager] scope.
+     * Exiting a project, returning Home, opening another project, or minimizing
+     * MUST NEVER cancel a running job. [releaseAi] is intentionally a no-op.
+     */
+    val aiTools: AiTools by lazy { AiTools(settings.appContext, this, BackgroundAiManager.scope) }
+
+    /** Whether this editor is currently the open project; drives live-canvas refresh vs disk-only save. */
+    var activeEditor: Boolean = true
+
+    fun releaseAi() { /* app-scoped AI jobs are never cancelled on project exit */ }
 
     private var root by mutableStateOf(initial.withMattesFollowing())
 
@@ -391,6 +396,7 @@ class EditorState(
 
     private fun show(next: Scene, xml: Lazy<String>) {
         if (lookOnly) return
+        if (!activeEditor) return // project closed: persist to disk only, don't touch the shared canvas
         val path = groupPath
         val shown = if (path.isEmpty()) next else next.focused(path) ?: next
         val change = previewChange
@@ -581,6 +587,7 @@ class EditorState(
         val xml = lazy { next.toXml() }
         show(next, xml)
         saver.commit(xml)
+        if (!activeEditor) saver.flush() // patch & save the (closed) target project's XML on disk
     }
 
     private fun frameAfterLeaving(oldRoot: Scene, oldPath: List<Long>, previous: Scene, now: Scene, frame: Int): Int {

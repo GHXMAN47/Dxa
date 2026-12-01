@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Slider
@@ -36,7 +37,87 @@ import app.absentmotion.ui.theme.Am
 internal fun ThreeDTextPanel(state: EditorState, layer: Layer, modifier: Modifier = Modifier) {
     var section by remember { mutableStateOf(0) }
     val sections = listOf("Geometry", "Material & Textures", "Lighting & Reflection", "3D Transform")
+    var category by remember { mutableStateOf("All") }
+    val categories = listOf("All", "Outros", "Intros", "Materials")
+    val presets = listOf(
+        Triple("AE Chrome Outro", "Outros", {
+            state.editSelected { l -> l.copy(node = l.node
+                .with("enable3dText", "true")
+                .with("materialPreset", "Chrome")
+                .with("bevelStyle", "Round")
+                .with("bevelDepth", "10")
+                .with("extrusionDepth", "42")
+                .with("perspective", "45")
+                .with("rotY", "-18")
+                .with("rotX", "8")
+                .with("posZ", "0")
+                .with("lightAngleX", "-60")) }
+        }),
+        Triple("Royal Gold Outro", "Outros", {
+            state.editSelected { l -> l.copy(node = l.node
+                .with("enable3dText", "true")
+                .with("materialPreset", "Gold")
+                .with("bevelStyle", "Sharp")
+                .with("bevelDepth", "8")
+                .with("extrusionDepth", "38")
+                .with("lightAngleX", "45")) }
+        }),
+        Triple("Cyber Glass Neon Outro", "Outros", {
+            state.editSelected { l -> l.copy(node = l.node
+                .with("enable3dText", "true")
+                .with("materialPreset", "Glossy / Glass")
+                .with("bevelStyle", "Round")) }
+        }),
+        Triple("Dark Carbon Spin Outro", "Outros", {
+            state.editSelected { l -> l.copy(node = l.node
+                .with("enable3dText", "true")
+                .with("materialPreset", "Carbon")
+                .with("extrusionDepth", "45")) }
+        }),
+        Triple("3D Z-Sink Fade Outro", "Outros", {
+            state.editSelected { l -> l.copy(node = l.node
+                .with("enable3dText", "true")
+                .with("posZ", "0")
+                .with("rotX", "0")) }
+        }),
+        Triple("3D Title Slam", "Intros", {
+            state.editSelected { l -> l.copy(node = l.node
+                .with("enable3dText", "true")
+                .with("materialPreset", "Brushed Metal")
+                .with("posZ", "320")) }
+        }),
+        Triple("Clean White 3D Extrude", "Materials", {
+            state.editSelected { l -> l.copy(node = l.node
+                .with("enable3dText", "true")
+                .with("materialPreset", "Matte")
+                .with("bevelStyle", "Round")) }
+        }),
+        Triple("Liquid Chrome", "Materials", {
+            state.editSelected { l -> l.copy(node = l.node
+                .with("enable3dText", "true")
+                .with("materialPreset", "Chrome")
+                .with("bevelStyle", "Convex")
+                .with("envReflection", "true")) }
+        }),
+    )
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)) {
+        Text("Presets", color = Am.Accent, fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, modifier = Modifier.padding(bottom = 6.dp))
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), Arrangement.spacedBy(6.dp)) {
+            categories.forEach { c ->
+                Box(Modifier.height(28.dp).background(if (category == c) Am.Accent else Am.Field, RoundedCornerShape(14.dp)).clickable { category = c }.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+                    Text(c, color = if (category == c) Color.Black else Am.OnDark, fontSize = 11.sp)
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), Arrangement.spacedBy(6.dp)) {
+            presets.filter { category == "All" || it.second == category }.forEach { (name, _, apply) ->
+                Box(Modifier.width(110.dp).height(44.dp).background(Am.Field, RoundedCornerShape(8.dp)).clickable { apply() }.padding(6.dp), contentAlignment = Alignment.Center) {
+                    Text(name, color = Am.OnDark, fontSize = 10.sp, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp)) {
             sections.forEachIndexed { i, title ->
                 Box(
@@ -100,8 +181,7 @@ private fun GeometrySection(state: EditorState, layer: Layer) {
     ToggleRow(state, layer, "enable3dText", "Enable 3D Text")
     SliderRow(state, layer, "extrusionDepth", "Extrusion Depth", 0f, 150f, 20f)
     Text("Bevel Style", color = Am.OnDark, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
-    val styles = listOf("None", "Sharp", "Round", "Concave")
-    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp)) {
+    val styles = listOf("None", "Sharp", "Round", "Concave", "Convex")    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp)) {
         styles.forEach { s ->
             val active = layer.str("bevelStyle", "None") == s
             Box(
