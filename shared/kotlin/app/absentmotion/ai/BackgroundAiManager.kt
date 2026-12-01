@@ -2,7 +2,6 @@ package app.absentmotion.ai
 
 import android.content.Context
 import android.content.Intent
-import androidx.core.content.ContextCompat
 import app.absentmotion.library.ProjectStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -167,7 +166,7 @@ object BackgroundAiManager {
 
     fun startService(context: Context) {
         try {
-            ContextCompat.startForegroundService(context, Intent().setClassName(context.packageName, SERVICE_CLASS))
+            context.startForegroundService(Intent().setClassName(context.packageName, SERVICE_CLASS))
         } catch (e: Exception) {
             android.util.Log.w("BackgroundAiManager", "AI foreground service unavailable", e)
         }

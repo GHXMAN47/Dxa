@@ -1,7 +1,6 @@
 package app.absentmotion.ui.editor.panels
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -181,7 +180,8 @@ private fun GeometrySection(state: EditorState, layer: Layer) {
     ToggleRow(state, layer, "enable3dText", "Enable 3D Text")
     SliderRow(state, layer, "extrusionDepth", "Extrusion Depth", 0f, 150f, 20f)
     Text("Bevel Style", color = Am.OnDark, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
-    val styles = listOf("None", "Sharp", "Round", "Concave", "Convex")    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp)) {
+    val styles = listOf("None", "Sharp", "Round", "Concave", "Convex")
+    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp)) {
         styles.forEach { s ->
             val active = layer.str("bevelStyle", "None") == s
             Box(

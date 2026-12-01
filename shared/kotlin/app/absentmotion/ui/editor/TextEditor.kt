@@ -41,8 +41,6 @@ import app.absentmotion.editor.EditorState
 import app.absentmotion.fonts.FontLibrary
 import app.absentmotion.fonts.FontName
 import app.absentmotion.model.*
-import app.absentmotion.ui.editor.CaseMode
-import app.absentmotion.ui.editor.convertCase
 import app.absentmotion.ui.editor.panels.ColorPicker
 import app.absentmotion.ui.editor.panels.ColourSwatch
 import app.absentmotion.ui.editor.panels.ThinSlider

@@ -91,8 +91,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -275,7 +273,6 @@ import app.absentmotion.effects.addedEffectUses
 import app.absentmotion.ui.home.SwitchRow
 import app.absentmotion.ui.HoldName
 import app.absentmotion.ui.home.DialogPill
-import app.absentmotion.ui.home.AccentPill
 
 private val Navy get() = Am.Navy
 private val NoteGrey get() = Am.HomeDim
@@ -831,7 +828,7 @@ internal fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, appSet
             val shown = lastPhase
             val background = animatedColor(if (shown is Phase.Done) Am.DoneBg else Scrim)
             Box(Modifier.fillMaxSize().presenceScrim(background).pointerInput(Unit) {}, contentAlignment = Alignment.Center) {
-                if (shown is Phase.Running) RunningPanel(shown, heat.level, note, settings.getValue(ExportKind.Video), settings.getValue(ExportKind.Audio), scene) { shown.job.cancel() }
+                if (shown is Phase.Running) RunningPanel(shown, settings.getValue(ExportKind.Video), settings.getValue(ExportKind.Audio), scene) { shown.job.cancel() }
                 else if (shown is Phase.Done) DoneScreen(shown.kind, shown.result, { phase = Phase.Idle }, staged = shown.staged != null, saving = saving, saved = shown.saved, onSave = { saveStaged(shown) }) { share(context, shown) }
             }
         }
@@ -1450,7 +1447,7 @@ private fun Chip(label: String, selected: Boolean, enabled: Boolean = true, onCl
 }
 
 @Composable
-private fun BoxScope.RunningPanel(p: Phase.Running, heat: ThermalLevel, note: UiText?, videoSettings: ExportSettings, audioSettings: ExportSettings, scene: Scene, onCancel: () -> Unit) {
+private fun BoxScope.RunningPanel(p: Phase.Running, videoSettings: ExportSettings, audioSettings: ExportSettings, scene: Scene, onCancel: () -> Unit) {
     val cardBg = Color(0xFF1C1E22)
     val trackBg = Color(0xFF2C2F36)
     val green = Color(0xFF00E676)
@@ -1546,7 +1543,7 @@ private fun BoxScope.RunningPanel(p: Phase.Running, heat: ThermalLevel, note: Ui
 
             Spacer(Modifier.height(16.dp))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                Icon(Icons.Filled.Warning, null, tint = warningColor, modifier = Modifier.size(18.dp))
+                Icon(ExportIcons.Warning, null, tint = warningColor, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
                 Text("Please do not leave Dxa or lock your screen while export is in progress.", color = Color(0xFF8A8F98), fontSize = 12.sp, textAlign = TextAlign.Center)
             }

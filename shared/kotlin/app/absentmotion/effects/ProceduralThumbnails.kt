@@ -171,7 +171,7 @@ private fun renderTextExplosion(pixels: IntArray) {
 }
 private fun renderMagicBulletLooks(pixels: IntArray) {
     for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
-        val fx = x / (THUMB_SIZE - 1f); val fy = y / (THUMB_SIZE - 1f)
+        val fy = y / (THUMB_SIZE - 1f)
         val grad = mix(0xFF1A1208.toInt(), 0xFF3A2A12.toInt(), fy)
         pixels[idx(x, y)] = grad
     }
@@ -186,7 +186,7 @@ private fun renderLooksColorista(pixels: IntArray) {
 
 private fun renderLooksHueSaturation(pixels: IntArray) {
     for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
-        val fx = x / (THUMB_SIZE - 1f); val fy = y / (THUMB_SIZE - 1f)
+        val fx = x / (THUMB_SIZE - 1f)
         val hue = (fx * 6f).toInt() % 6
         pixels[idx(x, y)] = when (hue) {
             0 -> 0xFFFF4444.toInt()
@@ -238,7 +238,6 @@ private fun renderHueSaturationAe(pixels: IntArray) {
 
 private fun renderSSharpen(pixels: IntArray) {
     for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
-        val fx = x / (THUMB_SIZE - 1f); val fy = y / (THUMB_SIZE - 1f)
         val edge = if ((x + y) % 7 == 0) 1f else 0f
         pixels[idx(x, y)] = mix(0xFF0A0A0A.toInt(), 0xFFFFFFFF.toInt(), edge)
     }

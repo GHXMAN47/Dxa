@@ -3,14 +3,10 @@ package app.absentmotion.audio
 import android.content.Context
 import java.io.File
 import java.io.FileOutputStream
-import java.io.RandomAccessFile
 import kotlin.math.PI
-import kotlin.math.abs
 import kotlin.math.exp
-import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
-import kotlin.math.sqrt
 
 enum class SfxCategory(val title: String) {
     Transitions("Transitions & Whooshes"),

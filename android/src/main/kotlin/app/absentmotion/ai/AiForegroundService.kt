@@ -14,7 +14,6 @@ import android.os.PowerManager
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.app.ServiceCompat
 import app.absentmotion.R
 import app.absentmotion.i18n.inAppLanguage
 import kotlinx.coroutines.flow.StateFlow
@@ -97,7 +96,7 @@ class AiForegroundService : Service() {
     private fun finish() {
         unlock()
         handler.removeCallbacks(tick)
-        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        stopForeground(Service.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
 

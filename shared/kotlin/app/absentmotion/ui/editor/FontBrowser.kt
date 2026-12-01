@@ -35,7 +35,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import android.provider.OpenableColumns
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -315,7 +314,8 @@ internal fun DaFontSheet(library: FontLibrary, onClose: () -> Unit, onSelect: (S
     var error by remember { mutableStateOf(false) }
     var downloadError by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val categories = listOf("Top", "New", "Handwritten", "Calligraphy", "Brush", "Sci-Fi", "Retro", "Gothic", "Techno")    fun load() {
+    val categories = listOf("Top", "New", "Handwritten", "Calligraphy", "Brush", "Sci-Fi", "Retro", "Gothic", "Techno")
+    fun load() {
         scope.launch {
             loading = true; error = false
             val result = DaFonts.fetch(query, category)
@@ -328,7 +328,8 @@ internal fun DaFontSheet(library: FontLibrary, onClose: () -> Unit, onSelect: (S
         SheetHandle()
         Spacer(Modifier.height(10.dp))
         Text("Dafont Fonts", color = Am.OnDark, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        Text("Powered By Dafont.com", color = Am.Caption, fontSize = 11.sp)        Spacer(Modifier.height(8.dp))
+        Text("Powered By Dafont.com", color = Am.Caption, fontSize = 11.sp)
+        Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(query, { query = it }, Modifier.weight(1f), placeholder = { Text("Search DaFont", color = Am.Caption, fontSize = 11.sp) }, singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Am.OnDark, unfocusedTextColor = Am.OnDark, cursorColor = Color(0xFFFFC107), focusedBorderColor = Color(0xFFFFC107), unfocusedBorderColor = Am.Line, focusedContainerColor = Am.Field, unfocusedContainerColor = Am.Field))

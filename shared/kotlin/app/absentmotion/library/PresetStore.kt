@@ -154,7 +154,7 @@ class PresetStore(private val dir: File) {
     fun adopt(projects: ProjectStore, projectId: String, localize: (Scene, File) -> Scene): String? {
         val scene = projects.load(projectId)?.takeIf { it.layers.isNotEmpty() } ?: return null
         val id = UUID.randomUUID().toString()
-        val stored = try { localize(scene, mediaDir(id)) } catch (e: IOException) { null }
+        val stored = try { localize(scene, mediaDir(id)) } catch (_: IOException) { null }
         val left = projects.mediaDir(projectId).toURI().toString().trimEnd('/') + "/"
         if (stored == null || stored.node.storedMediaUris().any { it.startsWith(left) }) {
             mediaDir(id).deleteRecursively()

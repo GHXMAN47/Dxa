@@ -41,11 +41,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.TextRange
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -68,23 +70,21 @@ import app.absentmotion.model.XmlNode
 import app.absentmotion.model.animatorRef
 import app.absentmotion.model.enablePerCharacter3D
 import app.absentmotion.model.enabled
-import app.absentmotion.model.withEnabled
 import app.absentmotion.model.formatColor
 import app.absentmotion.model.formatFloats
 import app.absentmotion.model.hasTextAnimatorValue
-import app.absentmotion.model.keyframes
 import app.absentmotion.model.parseColor
 import app.absentmotion.model.textAnimatorNode
 import app.absentmotion.model.textAnimatorValue
 import app.absentmotion.model.textAnimators
 import app.absentmotion.model.withEnablePerCharacter3D
 import app.absentmotion.model.withEnabled
-import app.absentmotion.model.withKeyframeToggled
 import app.absentmotion.model.withTextAnimatorNode
 import app.absentmotion.model.withTextAnimators
 import app.absentmotion.model.withTextPreset
 import app.absentmotion.ui.home.DialogPill
 import app.absentmotion.ui.theme.Am
+import app.absentmotion.ui.theme.withUiFont
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -94,7 +94,6 @@ private val CardInset = Color(0xFF272C35)
 private val CardText = Color(0xFFF5F7FB)
 private val CardDim = Color(0xFFB4BDCA)
 private val CardLine = Color(0xFF3A414C)
-private val KeyOff = Color(0xFF7B8594)
 private val Amber = Color(0xFFFFC24B)
 private val RemoveRed = Color(0xFFE27C7C)
 
@@ -490,16 +489,6 @@ private fun LeafHead(
                 Text("×", color = RemoveRed, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
         }
-    }
-}
-
-@Composable
-private fun JumpButton(text: String, enabled: Boolean, onClick: () -> Unit) {
-    Box(
-        Modifier.size(21.dp).clip(CircleShape).clickable(enabled = enabled, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text, color = if (enabled) CardDim else CardLine, fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
 }
 

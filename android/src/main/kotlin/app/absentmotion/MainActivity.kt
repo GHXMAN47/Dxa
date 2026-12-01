@@ -78,7 +78,6 @@ import app.absentmotion.library.TemplateStore
 import app.absentmotion.model.Layer
 import app.absentmotion.model.XmlNode
 import app.absentmotion.model.formatFloats
-import app.absentmotion.model.fontNames
 import app.absentmotion.fonts.FontName
 import kotlinx.coroutines.job
 import app.absentmotion.ui.home.EmbedRequest
@@ -111,7 +110,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.absentmotion.ui.home.UnsupportedPhone
 import app.absentmotion.ui.home.UpdateAskDialog
-import app.absentmotion.ui.home.UpdateDialog
 import app.absentmotion.ui.home.UpdateService
 import app.absentmotion.ui.home.Updater
 import app.absentmotion.ui.home.Updates

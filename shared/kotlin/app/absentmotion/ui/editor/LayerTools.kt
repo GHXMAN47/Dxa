@@ -4,7 +4,6 @@ import app.absentmotion.ui.theme.pressShape
 import app.absentmotion.ui.adaptive.deskLayout
 import app.absentmotion.ui.tutorial.tutorialTarget
 import app.absentmotion.ui.tutorial.tutorialGuard
-import app.absentmotion.model.finiteFloat
 import app.absentmotion.platform.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.runtime.SideEffect
@@ -18,7 +17,6 @@ import app.absentmotion.editor.KeyTarget
 import app.absentmotion.editor.toggleKeyframe
 import app.absentmotion.audio.gain
 import app.absentmotion.model.PropRef
-import app.absentmotion.model.contours
 import app.absentmotion.model.ShapeCatalog
 import app.absentmotion.model.isShapeTemplate
 import app.absentmotion.ui.editor.panels.SpeedPanel
@@ -392,7 +390,6 @@ private val CameraOptions = Tool(R.string.layer_tool_camera_options, PanelIcons.
 private val CameraMoves = Tool(R.string.camera_moves, PanelIcons.Animate, 19.4f)
 private val ModelOptions = Tool(R.string.layer_tool_model_options, PanelIcons.TabTilt, 19.4f)
 private val LightOptions = Tool(R.string.light_options, PanelIcons.Brightness, 19.4f)
-private val ThreeDLayer = Tool(R.string.three_d_layer, PanelIcons.TabTilt, 19.4f)
 private val Presets = Tool(R.string.presets, PanelIcons.Star, 19.4f)
 private val Effects = Tool(R.string.layer_tool_effects, PanelIcons.Effects, 19.6f)
 private val Crop = Tool(R.string.layer_tool_crop, PanelIcons.Crop, 18.1f)

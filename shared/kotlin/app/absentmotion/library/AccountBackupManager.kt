@@ -3,11 +3,11 @@ package app.absentmotion.library
 import app.absentmotion.platform.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.DocumentsContract
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.security.MessageDigest
-import java.util.UUID
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -54,9 +54,10 @@ class AccountBackupManager(private val context: Context) {
             val projectFile = File(root, "projects/$projectId.xml")
             if (!projectFile.exists()) return false
             val outName = "$projectId.dxabak"
-            val tree = androidx.documentfile.provider.DocumentFile.fromTreeUri(context, treeUri) ?: return false
-            val doc = tree.createFile("application/octet-stream", outName) ?: return false
-            context.contentResolver.openOutputStream(doc.uri)?.use { out ->
+            val treeDocumentId = DocumentsContract.getTreeDocumentId(treeUri)
+            val treeDocumentUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, treeDocumentId)
+            val docUri = DocumentsContract.createDocument(context.contentResolver, treeDocumentUri, "application/octet-stream", outName) ?: return false
+            context.contentResolver.openOutputStream(docUri)?.use { out ->
                 java.util.zip.ZipOutputStream(out).use { zip ->
                     zip.putNextEntry(java.util.zip.ZipEntry("$projectId.xml"))
                     FileInputStream(projectFile).copyTo(zip)
@@ -80,12 +81,32 @@ class AccountBackupManager(private val context: Context) {
     }
 
     fun restoreAll(treeUri: Uri): Int {
-        val tree = androidx.documentfile.provider.DocumentFile.fromTreeUri(context, treeUri) ?: return 0
+        val resolver = context.contentResolver
+        val treeDocumentId = runCatching { DocumentsContract.getTreeDocumentId(treeUri) }.getOrNull() ?: return 0
+        val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, treeDocumentId)
+        val backups = mutableListOf<Uri>()
+        runCatching {
+            resolver.query(
+                childrenUri,
+                arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME),
+                null,
+                null,
+                null,
+            )?.use { cursor ->
+                val idColumn = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
+                val nameColumn = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+                while (cursor.moveToNext()) {
+                    val name = cursor.getString(nameColumn).orEmpty()
+                    if (!name.endsWith(".dxabak")) continue
+                    val documentId = cursor.getString(idColumn) ?: continue
+                    backups.add(DocumentsContract.buildDocumentUriUsingTree(treeUri, documentId))
+                }
+            }
+        }
         var restored = 0
-        for (doc in tree.listFiles()) {
-            if (!doc.name.orEmpty().endsWith(".dxabak")) continue
+        for (uri in backups) {
             runCatching {
-                context.contentResolver.openInputStream(doc.uri)?.use { input ->
+                resolver.openInputStream(uri)?.use { input ->
                     java.util.zip.ZipInputStream(input).use { zip ->
                         var e = zip.nextEntry
                         while (e != null) {
