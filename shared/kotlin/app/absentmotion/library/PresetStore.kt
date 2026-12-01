@@ -306,5 +306,5 @@ val BuiltInPresets: List<SavedPreset> = listOf(
     </effect>
   </shape>
 </scene>
-""").trimIndent())
+""".trimIndent()))
 )
