@@ -16,6 +16,27 @@ enum class TextAnimatorShape {
     Smooth,
 }
 
+enum class SelectorCombineMode {
+    Intersect,
+    Add,
+    Subtract,
+    Min,
+    Max,
+}
+
+enum class CharacterRangeMode {
+    FullUnicode,
+    PreserveCaseAndDigits,
+}
+
+enum class CharacterAlignment {
+    Center,
+    Left,
+    Right,
+    Bottom,
+    Top,
+}
+
 data class RangeSelector(
     val start: Float = 0f,
     val end: Float = 100f,
@@ -25,6 +46,19 @@ data class RangeSelector(
     val easeHigh: Float = 0f,
     val easeLow: Float = 0f,
     val randomizeOrder: Boolean = false,
+    val randomSeed: Int = 0,
+    val mode: SelectorCombineMode = SelectorCombineMode.Intersect,
+)
+
+data class WigglySelector(
+    val mode: SelectorCombineMode = SelectorCombineMode.Intersect,
+    val maxAmount: Float = 100f,
+    val minAmount: Float = -100f,
+    val wigglesPerSecond: Float = 2f,
+    val correlation: Float = 50f,
+    val temporalPhase: Float = 0f,
+    val spatialPhase: Float = 0f,
+    val lockDimensions: Boolean = false,
     val randomSeed: Int = 0,
 )
 
@@ -46,7 +80,14 @@ data class TextAnimator(
     val blurY: Float? = null,
     val flickerAmount: Float? = null,
     val flickerSpeed: Float? = null,
+    val characterValue: Float? = null,
+    val characterRange: CharacterRangeMode? = null,
+    val characterAlignment: CharacterAlignment? = null,
+    val extraRangeSelectors: List<RangeSelector> = emptyList(),
+    val wigglySelectors: List<WigglySelector> = emptyList(),
 ) {
+    val allRangeSelectors: List<RangeSelector> get() = listOf(rangeSelector) + extraRangeSelectors
+
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other !is TextAnimator) return false
@@ -66,7 +107,12 @@ data class TextAnimator(
             blurX == other.blurX &&
             blurY == other.blurY &&
             flickerAmount == other.flickerAmount &&
-            flickerSpeed == other.flickerSpeed
+            flickerSpeed == other.flickerSpeed &&
+            characterValue == other.characterValue &&
+            characterRange == other.characterRange &&
+            characterAlignment == other.characterAlignment &&
+            extraRangeSelectors == other.extraRangeSelectors &&
+            wigglySelectors == other.wigglySelectors
     }
 
     override fun hashCode(): Int {
@@ -87,6 +133,11 @@ data class TextAnimator(
         result = 31 * result + (blurY?.hashCode() ?: 0)
         result = 31 * result + (flickerAmount?.hashCode() ?: 0)
         result = 31 * result + (flickerSpeed?.hashCode() ?: 0)
+        result = 31 * result + (characterValue?.hashCode() ?: 0)
+        result = 31 * result + (characterRange?.hashCode() ?: 0)
+        result = 31 * result + (characterAlignment?.hashCode() ?: 0)
+        result = 31 * result + extraRangeSelectors.hashCode()
+        result = 31 * result + wigglySelectors.hashCode()
         return result
     }
 }
@@ -154,23 +205,41 @@ private fun XmlNode.color(name: String): Int? {
     return (if (hex.length <= 6) value or 0xFF000000L else value).toInt()
 }
 
+private fun XmlNode.toRangeSelector(): RangeSelector = RangeSelector(
+    start = float("start") ?: 0f,
+    end = float("end") ?: 100f,
+    offset = float("offset") ?: 0f,
+    basedOn = leafValue("basedOn")?.let { runCatching { TextAnimatorBasedOn.valueOf(it) }.getOrNull() }
+        ?: TextAnimatorBasedOn.Characters,
+    shape = leafValue("shape")?.let { runCatching { TextAnimatorShape.valueOf(it) }.getOrNull() }
+        ?: TextAnimatorShape.Square,
+    easeHigh = float("easeHigh") ?: 0f,
+    easeLow = float("easeLow") ?: 0f,
+    randomizeOrder = leafValue("randomizeOrder") == "true",
+    randomSeed = leafValue("randomSeed")?.toIntOrNull() ?: 0,
+    mode = leafValue("mode")?.let { runCatching { SelectorCombineMode.valueOf(it) }.getOrNull() }
+        ?: SelectorCombineMode.Intersect,
+)
+
+private fun XmlNode.toWigglySelector(): WigglySelector = WigglySelector(
+    mode = leafValue("mode")?.let { runCatching { SelectorCombineMode.valueOf(it) }.getOrNull() }
+        ?: SelectorCombineMode.Intersect,
+    maxAmount = float("maxAmount") ?: 100f,
+    minAmount = float("minAmount") ?: -100f,
+    wigglesPerSecond = float("wigglesPerSecond") ?: 2f,
+    correlation = float("correlation") ?: 50f,
+    temporalPhase = float("temporalPhase") ?: 0f,
+    spatialPhase = float("spatialPhase") ?: 0f,
+    lockDimensions = leafValue("lockDimensions") == "true",
+    randomSeed = leafValue("randomSeed")?.toIntOrNull() ?: 0,
+)
+
 private fun XmlNode.toTextAnimator(): TextAnimator {
-    val rs = children.firstOrNull { it.name == "rangeSelector" } ?: this
-    val rangeSelector = RangeSelector(
-        start = rs.float("start") ?: 0f,
-        end = rs.float("end") ?: 100f,
-        offset = rs.float("offset") ?: 0f,
-        basedOn = rs.leafValue("basedOn")?.let { runCatching { TextAnimatorBasedOn.valueOf(it) }.getOrNull() }
-            ?: TextAnimatorBasedOn.Characters,
-        shape = rs.leafValue("shape")?.let { runCatching { TextAnimatorShape.valueOf(it) }.getOrNull() }
-            ?: TextAnimatorShape.Square,
-        easeHigh = rs.float("easeHigh") ?: 0f,
-        easeLow = rs.float("easeLow") ?: 0f,
-        randomizeOrder = rs.leafValue("randomizeOrder") == "true",
-        randomSeed = rs.leafValue("randomSeed")?.toIntOrNull() ?: 0,
-    )
+    val rsNodes = children.filter { it.name == "rangeSelector" }
+    val allRanges = if (rsNodes.isNotEmpty()) rsNodes.map { it.toRangeSelector() } else listOf(this.toRangeSelector())
+    val wigglyNodes = children.filter { it.name == "wigglySelector" }.map { it.toWigglySelector() }
     return TextAnimator(
-        rangeSelector = rangeSelector,
+        rangeSelector = allRanges.first(),
         anchorPoint = floats("anchorPoint"),
         position = floats("position"),
         scale = floats("scale"),
@@ -187,6 +256,11 @@ private fun XmlNode.toTextAnimator(): TextAnimator {
         blurY = float("blurY"),
         flickerAmount = float("flickerAmount"),
         flickerSpeed = float("flickerSpeed"),
+        characterValue = float("characterValue"),
+        characterRange = leafValue("characterRange")?.let { runCatching { CharacterRangeMode.valueOf(it) }.getOrNull() },
+        characterAlignment = leafValue("characterAlignment")?.let { runCatching { CharacterAlignment.valueOf(it) }.getOrNull() },
+        extraRangeSelectors = allRanges.drop(1),
+        wigglySelectors = wigglyNodes,
     )
 }
 
@@ -195,19 +269,43 @@ private fun valueNode(name: String, value: String) = XmlNode(name, mapOf("value"
 private fun floatList(value: FloatArray): String =
     value.joinToString(",") { String.format(java.util.Locale.US, "%.6f", it) }
 
+private fun RangeSelector.toXmlNode(): XmlNode = XmlNode(
+    "rangeSelector",
+    buildMap {
+        put("basedOn", basedOn.name)
+        put("shape", shape.name)
+        put("easeHigh", startStr(easeHigh))
+        put("easeLow", startStr(easeLow))
+        put("randomizeOrder", if (randomizeOrder) "true" else "false")
+        put("randomSeed", randomSeed.toString())
+        put("mode", mode.name)
+    },
+    listOf(
+        valueNode("start", startStr(start)),
+        valueNode("end", startStr(end)),
+        valueNode("offset", startStr(offset)),
+    ),
+)
+
+private fun WigglySelector.toXmlNode(): XmlNode = XmlNode(
+    "wigglySelector",
+    buildMap {
+        put("mode", mode.name)
+        put("lockDimensions", if (lockDimensions) "true" else "false")
+        put("randomSeed", randomSeed.toString())
+    },
+    listOf(
+        valueNode("maxAmount", startStr(maxAmount)),
+        valueNode("minAmount", startStr(minAmount)),
+        valueNode("wigglesPerSecond", startStr(wigglesPerSecond)),
+        valueNode("correlation", startStr(correlation)),
+        valueNode("temporalPhase", startStr(temporalPhase)),
+        valueNode("spatialPhase", startStr(spatialPhase)),
+    ),
+)
+
 private fun TextAnimator.toXmlNode(): XmlNode {
-    val rangeSelector = XmlNode("rangeSelector", buildMap {
-        put("basedOn", rangeSelector.basedOn.name)
-        put("shape", rangeSelector.shape.name)
-        put("easeHigh", startStr(rangeSelector.easeHigh))
-        put("easeLow", startStr(rangeSelector.easeLow))
-        put("randomizeOrder", if (rangeSelector.randomizeOrder) "true" else "false")
-        put("randomSeed", rangeSelector.randomSeed.toString())
-    }, listOf(
-        valueNode("start", startStr(rangeSelector.start)),
-        valueNode("end", startStr(rangeSelector.end)),
-        valueNode("offset", startStr(rangeSelector.offset)),
-    ))
+    val selectors = allRangeSelectors.map { it.toXmlNode() } + wigglySelectors.map { it.toXmlNode() }
     val properties = buildList {
         anchorPoint?.let { add(valueNode("anchorPoint", floatList(it))) }
         position?.let { add(valueNode("position", floatList(it))) }
@@ -221,12 +319,15 @@ private fun TextAnimator.toXmlNode(): XmlNode {
         strokeWidth?.let { add(valueNode("strokeWidth", startStr(it))) }
         trackingAmount?.let { add(valueNode("trackingAmount", startStr(it))) }
         characterOffset?.let { add(valueNode("characterOffset", startStr(it))) }
+        characterValue?.let { add(valueNode("characterValue", startStr(it))) }
+        characterRange?.let { add(valueNode("characterRange", it.name)) }
+        characterAlignment?.let { add(valueNode("characterAlignment", it.name)) }
         blurX?.let { add(valueNode("blurX", startStr(it))) }
         blurY?.let { add(valueNode("blurY", startStr(it))) }
         flickerAmount?.let { add(valueNode("flickerAmount", startStr(it))) }
         flickerSpeed?.let { add(valueNode("flickerSpeed", startStr(it))) }
     }
-    return XmlNode("textAnimator", children = listOf(rangeSelector) + properties)
+    return XmlNode("textAnimator", children = selectors + properties)
 }
 
 private fun startStr(v: Float): String = String.format(java.util.Locale.US, "%.6f", v)
@@ -237,6 +338,7 @@ data class TextPreset(
     val animator: TextAnimator,
     val perCharacter3D: Boolean = false,
     val offsetKeyframes: List<Keyframe>? = null,
+    val startKeyframesSeconds: List<Keyframe>? = null,
 )
 
 val TextPresetCategories: List<String> = listOf(
@@ -294,13 +396,23 @@ val TextPresets: List<TextPreset> = listOf(
         rangeSelector = RangeSelector(start = 0f, end = 100f, offset = 0f),
         blurX = 10f, blurY = 10f, opacity = 0.8f,
     )),
-    TextPreset("Animate In", "Pop-In Flicker", TextAnimator(
-        rangeSelector = RangeSelector(start = 0f, end = 100f, offset = -100f, shape = TextAnimatorShape.RampUp, randomizeOrder = false),
-        scale = floatArrayOf(0f, 0f, 1f),
-        opacity = 0f,
-        flickerAmount = 65f,
-        flickerSpeed = 14f,
-    )),
+    TextPreset(
+        "Animate In",
+        "Pop-In Flicker",
+        TextAnimator(
+            rangeSelector = RangeSelector(start = 0f, end = 100f, offset = 0f, shape = TextAnimatorShape.Square, randomizeOrder = false),
+            scale = floatArrayOf(0.15f, 0.15f, 1f),
+            opacity = 0f,
+            flickerAmount = 70f,
+            flickerSpeed = 16f,
+            blurX = 0f,
+            blurY = 0f,
+        ),
+        startKeyframesSeconds = listOf(
+            Keyframe(0f, "0"),
+            Keyframe(0.38f, "100", "cubicBezier 0 0 0.58 1"),
+        ),
+    ),
     TextPreset("Animate In", "Blur Rise In", TextAnimator(
         rangeSelector = RangeSelector(start = 0f, end = 100f, offset = 0f, shape = TextAnimatorShape.RampUp, randomizeOrder = false),
         position = floatArrayOf(0f, 45f, 0f),
@@ -312,16 +424,26 @@ val TextPresets: List<TextPreset> = listOf(
 
 fun Layer.withTextPreset(preset: TextPreset): Layer {
     val base = withEnablePerCharacter3D(preset.perCharacter3D).withTextAnimators(listOf(preset.animator))
-    val keys = preset.offsetKeyframes ?: return base
+    val offsetKeys = preset.offsetKeyframes
+    val startSecKeys = preset.startKeyframesSeconds
+    if (offsetKeys == null && startSecKeys == null) return base
+    val durationSec = ((endTime - startTime).coerceAtLeast(1)) / 1000f
+    val startKeys = startSecKeys?.map { it.copy(t = (it.t / durationSec).coerceIn(0f, 1f)) }
     return base.withTextAnimatorNode(0) { node ->
         node.copy(children = node.children.map { child ->
             if (child.name != "rangeSelector") child
-            else child.copy(children = child.children.map { leaf ->
-                if (leaf.name == "offset") leaf.withKeyframes(keys) else leaf
-            }.let { leaves ->
-                if (leaves.any { it.name == "offset" }) leaves
-                else leaves + XmlNode("offset").withKeyframes(keys)
-            })
+            else {
+                var leaves = child.children
+                if (offsetKeys != null) {
+                    leaves = leaves.map { if (it.name == "offset") it.withKeyframes(offsetKeys) else it }
+                    if (leaves.none { it.name == "offset" }) leaves = leaves + XmlNode("offset").withKeyframes(offsetKeys)
+                }
+                if (startKeys != null) {
+                    leaves = leaves.map { if (it.name == "start") it.withKeyframes(startKeys) else it }
+                    if (leaves.none { it.name == "start" }) leaves = leaves + XmlNode("start").withKeyframes(startKeys)
+                }
+                child.copy(children = leaves)
+            }
         })
     }
 }

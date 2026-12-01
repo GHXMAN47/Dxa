@@ -51,6 +51,7 @@ import app.absentmotion.model.outlineShape
 import app.absentmotion.audio.soundUri
 import app.absentmotion.editor.canClip
 import app.absentmotion.editor.markBeatsNote
+import app.absentmotion.editor.saveVideoClip
 import app.absentmotion.editor.toggleClippingMask
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -190,6 +191,7 @@ internal fun LayerMenu(state: EditorState, onDismiss: () -> Unit) {
     val position = remember { RightEdge { it.bottom } }
     var mediaInfo by remember { mutableStateOf(false) }
     var marking by remember { mutableStateOf(false) }
+    var savingClip by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val media = state.selected?.mediaFill
     val video = media?.takeIf { it.video }
@@ -228,6 +230,16 @@ internal fun LayerMenu(state: EditorState, onDismiss: () -> Unit) {
             }
         }
         if (video != null) {
+            val clipLayer = state.selected
+            if (clipLayer != null && !MultiSelect.active) MenuRow("Save to My Clips", enabled = !savingClip, busy = savingClip) {
+                savingClip = true
+                scope.launch {
+                    val saved = state.saveVideoClip(context, clipLayer)
+                    Toast.makeText(context, if (saved != null) "Saved to My Clips" else "Could not save clip", Toast.LENGTH_SHORT).show()
+                    savingClip = false
+                    onDismiss()
+                }
+            }
             MenuRow(stringResource(R.string.menu_extract_audio)) {
                 state.extractAudio()
                 onDismiss()

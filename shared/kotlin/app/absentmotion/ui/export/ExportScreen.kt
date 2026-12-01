@@ -76,7 +76,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -292,6 +291,8 @@ private sealed interface Phase {
     data object Idle : Phase
     class Running(val kind: ExportKind, val job: Job, val clock: ExportClock, @StringRes val title: Int = runningTitle(kind), @StringRes val reserve: Int? = null) : Phase {
         var progress by mutableFloatStateOf(0f)
+        val startedNs: Long = System.nanoTime()
+        val progressFlow = kotlinx.coroutines.flow.MutableStateFlow(0f)
     }
     class Done(val kind: ExportKind, val result: ExportResult, val staged: app.absentmotion.export.StagedExport? = null, val saved: Boolean = false) : Phase
 }
@@ -598,7 +599,7 @@ internal fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, appSet
         note = null
         val background = chosen in BackgroundKinds
         Log.i("AMExport", "start ${chosen.name.lowercase()} estimated ${timeMs ?: -1} ms, drawing ${drawMs ?: -1.0} ms per frame")
-        val report: (Float) -> Unit = { done -> (phase as? Phase.Running)?.let { it.clock.add(done); it.progress = done }; ExportRun.progress = done }
+        val report: (Float) -> Unit = { done -> (phase as? Phase.Running)?.let { it.clock.add(done); it.progress = done; it.progressFlow.value = done }; ExportRun.progress = done }
         val job = app.absentmotion.platform.exportScope(scope).launch {
             var outcome: Boolean? = null
             try {
@@ -828,7 +829,7 @@ internal fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, appSet
             val shown = lastPhase
             val background = animatedColor(if (shown is Phase.Done) Am.DoneBg else Scrim)
             Box(Modifier.fillMaxSize().presenceScrim(background).pointerInput(Unit) {}, contentAlignment = Alignment.Center) {
-                if (shown is Phase.Running) RunningPanel(shown, settings.getValue(ExportKind.Video), settings.getValue(ExportKind.Audio), scene) { shown.job.cancel() }
+                if (shown is Phase.Running) RunningPanel(shown, settings.getValue(ExportKind.Video), settings.getValue(ExportKind.Audio), scene, settings.getValue(shown.kind)) { shown.job.cancel() }
                 else if (shown is Phase.Done) DoneScreen(shown.kind, shown.result, { phase = Phase.Idle }, staged = shown.staged != null, saving = saving, saved = shown.saved, onSave = { saveStaged(shown) }) { share(context, shown) }
             }
         }
@@ -1447,7 +1448,7 @@ private fun Chip(label: String, selected: Boolean, enabled: Boolean = true, onCl
 }
 
 @Composable
-private fun BoxScope.RunningPanel(p: Phase.Running, videoSettings: ExportSettings, audioSettings: ExportSettings, scene: Scene, onCancel: () -> Unit) {
+private fun BoxScope.RunningPanel(p: Phase.Running, videoSettings: ExportSettings, audioSettings: ExportSettings, scene: Scene, activeSettings: ExportSettings = videoSettings, onCancel: () -> Unit) {
     val cardBg = Color(0xFF1C1E22)
     val trackBg = Color(0xFF2C2F36)
     val green = Color(0xFF00E676)
@@ -1456,28 +1457,48 @@ private fun BoxScope.RunningPanel(p: Phase.Running, videoSettings: ExportSetting
     val cancelBg = Color(0xFF32363E)
     val warningColor = Color(0xFFFFC107)
 
-    val percent = (p.progress * 100).toInt().coerceIn(0, 100)
-    val totalFrames = frameCount(scene, if (p.kind == ExportKind.Audio) scene.fps else videoSettings.fps).coerceAtLeast(1)
-    val currentFrame = (p.progress * totalFrames).toInt().coerceIn(0, totalFrames)
+    val liveProgress by p.progressFlow.collectAsState()
+    val progress = maxOf(p.progress, liveProgress).coerceIn(0f, 1f)
+    val liveFrame by app.absentmotion.export.ExportLivePreview.frame.collectAsState()
+
+    val effectiveVideo = if (p.kind == ExportKind.Audio) videoSettings else activeSettings
+    val activeFps = (if (p.kind == ExportKind.Audio) scene.fps else effectiveVideo.fps).coerceAtLeast(1)
+    val percent = (progress * 100).toInt().coerceIn(0, 100)
+    val totalFrames = frameCount(scene, activeFps).coerceAtLeast(1)
+    val currentFrame = (progress * totalFrames).toInt().coerceIn(0, totalFrames)
 
     val elapsedMs by produceState(0L, p) {
-        val start = System.currentTimeMillis()
-        while (true) { value = System.currentTimeMillis() - start; delay(500) }
+        while (true) {
+            value = ((System.nanoTime() - p.startedNs) / 1_000_000L).coerceAtLeast(0L)
+            delay(200)
+        }
+    }
+    val clockSeconds by produceState<Int?>(null, p) {
+        while (true) {
+            value = p.clock.secondsLeft()
+            delay(200)
+        }
     }
     val elapsedSeconds = (elapsedMs / 1000.0).coerceAtLeast(0.001)
-    val speedFps = currentFrame / elapsedSeconds
+    val speedFps = if (elapsedMs > 0L) currentFrame / elapsedSeconds else 0.0
     val remainingFrames = (totalFrames - currentFrame).coerceAtLeast(0)
-    val remainingSeconds = if (speedFps > 0) (remainingFrames / speedFps).toInt() else null
+    val remainingSeconds = clockSeconds ?: if (speedFps > 0.05) kotlin.math.ceil(remainingFrames / speedFps).toInt() else null
 
-    val timecodeMs = (p.progress * scene.totalTime).toLong().coerceIn(0L, scene.totalTime.toLong())
-    val timecode = "%02d : %02d : %02d".format(Locale.ROOT, timecodeMs / 3600000, (timecodeMs / 60000) % 60, (timecodeMs / 1000) % 60)
+    val timecodeMs = (progress * scene.totalTime).toLong().coerceIn(0L, scene.totalTime.toLong().coerceAtLeast(0L))
+    val totalSec = timecodeMs / 1000L
+    val timecode = if (totalSec >= 3600L) {
+        "%02d : %02d : %02d".format(Locale.ROOT, totalSec / 3600L, (totalSec / 60L) % 60L, totalSec % 60L)
+    } else {
+        val frameInSec = ((timecodeMs % 1000L) * activeFps / 1000L).toInt().coerceIn(0, activeFps - 1)
+        "%02d : %02d : %02d".format(Locale.ROOT, totalSec / 60L, totalSec % 60L, frameInSec)
+    }
 
-    val (w, h) = exportSize(scene, videoSettings.shortSide, true)
-    val bitrateKbps = videoBitrate(w, h, videoSettings) / 1000
+    val (w, h) = exportSize(scene, effectiveVideo.shortSide, true)
+    val bitrateKbps = videoBitrate(w, h, effectiveVideo) / 1000
     val ext = when (p.kind) {
         ExportKind.Gif -> "gif"
         ExportKind.Audio -> audioSettings.audioFormat.ext
-        ExportKind.Sequence, ExportKind.Frame, ExportKind.FrameAs -> videoSettings.image.ext
+        ExportKind.Sequence, ExportKind.Frame, ExportKind.FrameAs -> effectiveVideo.image.ext
         else -> videoSettings.fixedFormat().container.ext
     }
     val fileName = "${safeName(scene.title)}.$ext"
@@ -1499,12 +1520,17 @@ private fun BoxScope.RunningPanel(p: Phase.Running, videoSettings: ExportSetting
             Spacer(Modifier.height(16.dp))
 
             Box(Modifier.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(16.dp)).background(previewBg), contentAlignment = Alignment.Center) {
-                Text("Frame $currentFrame", color = Color(0xFF8A8F98), fontSize = 13.sp)
+                val frameBitmap = liveFrame
+                if (frameBitmap != null) {
+                    Image(frameBitmap, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+                } else {
+                    Text("Frame $currentFrame", color = Color(0xFF8A8F98), fontSize = 13.sp)
+                }
             }
 
             Spacer(Modifier.height(16.dp))
             Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(trackBg)) {
-                Box(Modifier.fillMaxWidth(p.progress.coerceIn(0f, 1f)).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(green))
+                Box(Modifier.fillMaxWidth(progress).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(green))
             }
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth()) {
@@ -1526,12 +1552,12 @@ private fun BoxScope.RunningPanel(p: Phase.Running, videoSettings: ExportSetting
                 SegPill("Audio", tab == 1, green) { tab = 1 }
             }
             Spacer(Modifier.height(10.dp))
-            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(tileBg).padding(14.dp)) {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(tileBg).padding(14.dp)) {
                 if (tab == 0) {
                     KeyValue("Resolution", "${w} x ${h}")
-                    KeyValue("Frame Rate", "${videoSettings.fps} fps")
+                    KeyValue("Frame Rate", "${effectiveVideo.fps} fps")
                     KeyValue("Bitrate", "$bitrateKbps kbps")
-                    KeyValue("Codec", videoSettings.codec.label)
+                    KeyValue("Codec", effectiveVideo.codec.label)
                     KeyValue("Duration", "%d:%02d".format(Locale.ROOT, scene.totalTime / 60000, (scene.totalTime / 1000) % 60))
                 } else {
                     KeyValue("Codec", audioSettings.audio.codec.label)
@@ -1553,11 +1579,6 @@ private fun BoxScope.RunningPanel(p: Phase.Running, videoSettings: ExportSetting
             }
         }
     }
-    Text(
-        stringResource(if (p.kind in BackgroundKinds) R.string.export_running_leave else R.string.keep_absentmotion_open_and_your_screen),
-        Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 30.dp, vertical = 30.dp),
-        color = Am.OnScrim, fontSize = 12.sp, textAlign = TextAlign.Center,
-    )
 }
 
 @Composable

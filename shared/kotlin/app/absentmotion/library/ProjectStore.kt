@@ -148,6 +148,22 @@ class ProjectStore(private val root: File) {
     @Synchronized
     fun save(id: String, xml: String) = writeAtomically(sceneFile(id), xml)
 
+    @Synchronized
+    fun patch(id: String, transform: (Scene) -> Scene?): Boolean {
+        val pid = app.absentmotion.ai.BackgroundAiManager.normalizeProjectId(id)
+        if (!safeSegment(pid)) return false
+        val scene = load(pid) ?: return false
+        val next = transform(scene) ?: return false
+        if (next.node === scene.node) return true
+        return try {
+            save(pid, next)
+            true
+        } catch (e: Exception) {
+            android.util.Log.w("ProjectStore", "cannot patch project $pid", e)
+            false
+        }
+    }
+
     fun text(id: String): String? = runCatching { sceneFile(id).readText() }.getOrNull()
 
     fun exists(id: String): Boolean = runCatching { sceneFile(id).exists() }.getOrDefault(false)

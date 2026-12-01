@@ -54,15 +54,32 @@ struct TextLine {
     long start = -1;
     std::unique_ptr<Paragraph> paragraph;
 };
+struct RangeSelectorData {
+    Anim start, end, offset;
+    int basedOn = 0, shape = 0, combineMode = 0;
+    float easeHigh = 0, easeLow = 0;
+    bool randomizeOrder = false;
+    int randomSeed = 0;
+};
+struct WigglySelectorData {
+    int combineMode = 0;
+    Anim maxAmount, minAmount, wigglesPerSecond, correlation, temporalPhase, spatialPhase;
+    bool lockDimensions = false;
+    int randomSeed = 0;
+};
 struct TextAnimatorData {
     Anim start, end, offset;
     int basedOn = 0, shape = 0;
     float easeHigh = 0, easeLow = 0;
     bool randomizeOrder = false;
     int randomSeed = 0;
+    std::vector<RangeSelectorData> rangeSelectors;
+    std::vector<WigglySelectorData> wigglySelectors;
     Anim anchorPoint, position, scale, skew, skewAxis, rotation, opacity;
     Anim fillColor, strokeColor, strokeWidth, tracking, characterOffset, blurX, blurY;
-    Anim flickerAmount, flickerSpeed;
+    Anim flickerAmount, flickerSpeed, characterValue;
+    int characterRange = 0;
+    int characterAlignment = 0;
 };
 struct TextLayout {
     std::string content, family, path, align, emoji, flags, locale;
@@ -85,6 +102,7 @@ struct TextLayout {
     float lightAngleX = 45.f, lightAngleY = 45.f;
     float metallic = 50.f, specular = 50.f, ambient = 30.f;
     bool envReflection = false;
+    std::string frontColorHex, bevelColorHex, sideColorHex;
     float rotX = 0, rotY = 0, rotZ = 0, posZ = 0;
     std::vector<TextAnimatorData> textAnimators;
     SkRect ink = SkRect::MakeEmpty();
@@ -554,61 +572,121 @@ std::shared_ptr<TextLayout> ParseText(const XmlNode& n) {
         }
     }
     text->enablePerCharacter3D = attr(n, "enablePerCharacter3D") == "true";
-    text->enable3dText = attr(n, "enable3dText") == "true";
-    text->extrusionDepth = number(n, "extrusionDepth", 20.f);
+    text->enable3dText = attr(n, "3dEnabled") == "true" || attr(n, "enable3dText") == "true";
+    text->extrusionDepth = number(n, "extrudeDepth", number(n, "extrusionDepth", 20.f));
     text->bevelStyle = attr(n, "bevelStyle", "None");
     text->bevelDepth = number(n, "bevelDepth", 2.f);
-    text->perspective = number(n, "perspective", 60.f);
-    text->materialPreset = attr(n, "materialPreset", "Matte");
+    text->perspective = number(n, "fov", number(n, "perspective", 60.f));
+    {
+        const std::string mat = attr(n, "materialType");
+        text->materialPreset = mat.empty() ? attr(n, "materialPreset", "Matte") : mat;
+    }
     text->textureScale = number(n, "textureScale", 1.f);
     text->textureTile = attr(n, "textureTile") == "true";
-    text->lightAngleX = number(n, "lightAngleX", 45.f);
-    text->lightAngleY = number(n, "lightAngleY", 45.f);
+    text->lightAngleX = number(n, "lightX", number(n, "lightAngleX", 45.f));
+    text->lightAngleY = number(n, "lightY", number(n, "lightAngleY", 45.f));
     text->metallic = number(n, "metallic", 50.f);
     text->specular = number(n, "specular", 50.f);
     text->ambient = number(n, "ambient", 30.f);
     text->envReflection = attr(n, "envReflection") == "true";
+    text->frontColorHex = attr(n, "frontColor");
+    text->bevelColorHex = attr(n, "bevelColor");
+    text->sideColorHex = attr(n, "sideColor");
     text->rotX = number(n, "rotX", 0.f);
     text->rotY = number(n, "rotY", 0.f);
     text->rotZ = number(n, "rotZ", 0.f);
     text->posZ = number(n, "posZ", 0.f);
     text->enabled = attr(n, "enabled") != "false";
+    auto parseCombineMode = [](const std::string& m) {
+        if (m == "Add") return 1;
+        if (m == "Subtract") return 2;
+        if (m == "Min") return 3;
+        if (m == "Max") return 4;
+        return 0;
+    };
+    auto fromAttribute = [](const char* value) {
+        Anim anim;
+        if (!value) return anim;
+        XmlNode node;
+        node.attrs.emplace_back("value", value);
+        return ParseAnimNode(&node);
+    };
     for (const auto& child : n.children) {
         if (child->name != "textAnimator") continue;
         TextAnimatorData a;
-        const XmlNode* rs = child->child("rangeSelector");
-        const std::string bo = rs ? attr(*rs, "basedOn", "Characters") : "Characters";
-        if (bo == "Words") a.basedOn = 1;
-        else if (bo == "Lines") a.basedOn = 2;
-        else if (bo == "CharactersExcludingSpaces") a.basedOn = 3;
-        else a.basedOn = 0;
-        const std::string sh = rs ? attr(*rs, "shape", "Square") : "Square";
-        if (sh == "RampUp") a.shape = 1;
-        else if (sh == "RampDown") a.shape = 2;
-        else if (sh == "Triangle") a.shape = 3;
-        else if (sh == "Round") a.shape = 4;
-        else if (sh == "Smooth") a.shape = 5;
-        else a.shape = 0;
-        if (rs) {
-            a.easeHigh = number(*rs, "easeHigh", 0);
-            a.easeLow = number(*rs, "easeLow", 0);
-            a.randomizeOrder = attr(*rs, "randomizeOrder") == "true";
-            a.randomSeed = (int)number(*rs, "randomSeed", 0);
+        auto parseRangeNode = [&](const XmlNode* node) {
+            RangeSelectorData r;
+            const std::string bo = node ? attr(*node, "basedOn", "Characters") : "Characters";
+            if (bo == "Words") r.basedOn = 1;
+            else if (bo == "Lines") r.basedOn = 2;
+            else if (bo == "CharactersExcludingSpaces") r.basedOn = 3;
+            else r.basedOn = 0;
+            const std::string sh = node ? attr(*node, "shape", "Square") : "Square";
+            if (sh == "RampUp") r.shape = 1;
+            else if (sh == "RampDown") r.shape = 2;
+            else if (sh == "Triangle") r.shape = 3;
+            else if (sh == "Round") r.shape = 4;
+            else if (sh == "Smooth") r.shape = 5;
+            else r.shape = 0;
+            if (node) {
+                r.combineMode = parseCombineMode(attr(*node, "mode", "Intersect"));
+                r.easeHigh = number(*node, "easeHigh", 0);
+                r.easeLow = number(*node, "easeLow", 0);
+                r.randomizeOrder = attr(*node, "randomizeOrder") == "true";
+                r.randomSeed = (int)number(*node, "randomSeed", 0);
+            }
+            auto rangeLeaf = [&](const char* key) {
+                if (const XmlNode* sub = node ? node->child(key) : nullptr) return ParseAnimNode(sub);
+                return node ? fromAttribute(node->attr(key)) : Anim{};
+            };
+            r.start = rangeLeaf("start");
+            r.end = rangeLeaf("end");
+            r.offset = rangeLeaf("offset");
+            return r;
+        };
+        for (const auto& sub : child->children) {
+            if (sub->name == "rangeSelector") {
+                a.rangeSelectors.push_back(parseRangeNode(sub.get()));
+            } else if (sub->name == "wigglySelector") {
+                WigglySelectorData w;
+                w.combineMode = parseCombineMode(attr(*sub, "mode", "Intersect"));
+                w.lockDimensions = attr(*sub, "lockDimensions") == "true";
+                w.randomSeed = (int)number(*sub, "randomSeed", 0);
+                auto wigglyLeaf = [&](const char* key) {
+                    if (const XmlNode* leaf = sub->child(key)) return ParseAnimNode(leaf);
+                    return fromAttribute(sub->attr(key));
+                };
+                w.maxAmount = wigglyLeaf("maxAmount");
+                w.minAmount = wigglyLeaf("minAmount");
+                w.wigglesPerSecond = wigglyLeaf("wigglesPerSecond");
+                w.correlation = wigglyLeaf("correlation");
+                w.temporalPhase = wigglyLeaf("temporalPhase");
+                w.spatialPhase = wigglyLeaf("spatialPhase");
+                a.wigglySelectors.push_back(std::move(w));
+            }
         }
-        auto fromAttribute = [](const char* value) {
-            Anim anim;
-            if (!value) return anim;
-            XmlNode node;
-            node.attrs.emplace_back("value", value);
-            return ParseAnimNode(&node);
-        };
-        auto range = [&](const char* key) {
-            if (const XmlNode* node = rs ? rs->child(key) : nullptr) return ParseAnimNode(node);
-            return rs ? fromAttribute(rs->attr(key)) : Anim{};
-        };
+        if (a.rangeSelectors.empty()) a.rangeSelectors.push_back(parseRangeNode(child.get()));
+        const RangeSelectorData& primary = a.rangeSelectors.front();
+        a.start = primary.start;
+        a.end = primary.end;
+        a.offset = primary.offset;
+        a.basedOn = primary.basedOn;
+        a.shape = primary.shape;
+        a.easeHigh = primary.easeHigh;
+        a.easeLow = primary.easeLow;
+        a.randomizeOrder = primary.randomizeOrder;
+        a.randomSeed = primary.randomSeed;
+        const XmlNode* rs = child->child("rangeSelector");
         auto own = [&](const char* key) {
             if (const XmlNode* node = child->child(key)) return ParseAnimNode(node);
             return rs ? fromAttribute(rs->attr(key)) : Anim{};
+        };
+        auto ownStr = [&](const char* key) -> std::string {
+            if (const XmlNode* node = child->child(key)) {
+                if (const char* v = node->attr("value")) return v;
+            }
+            if (const char* v = child->attr(key)) return v;
+            return "";
         };
         auto color = [&](const char* key) {
             if (const XmlNode* node = child->child(key)) return ParseAnimNode(node);
@@ -624,9 +702,6 @@ std::shared_ptr<TextLayout> ParseText(const XmlNode& n) {
             }
             return fromAttribute(text.c_str());
         };
-        a.start = range("start");
-        a.end = range("end");
-        a.offset = range("offset");
         a.anchorPoint = own("anchorPoint");
         a.position = own("position");
         a.scale = own("scale");
@@ -643,7 +718,15 @@ std::shared_ptr<TextLayout> ParseText(const XmlNode& n) {
         a.blurY = own("blurY");
         a.flickerAmount = own("flickerAmount");
         a.flickerSpeed = own("flickerSpeed");
-        text->textAnimators.push_back(a);
+        a.characterValue = own("characterValue");
+        a.characterRange = ownStr("characterRange") == "PreserveCaseAndDigits" ? 1 : 0;
+        const std::string alignStr = ownStr("characterAlignment");
+        if (alignStr == "Left") a.characterAlignment = 1;
+        else if (alignStr == "Right") a.characterAlignment = 2;
+        else if (alignStr == "Bottom") a.characterAlignment = 3;
+        else if (alignStr == "Top") a.characterAlignment = 4;
+        else a.characterAlignment = 0;
+        text->textAnimators.push_back(std::move(a));
     }
     return text;
 }
@@ -1417,6 +1500,61 @@ void Explode(const Layer& l, const LayerEffect& e, float t, float seconds, const
     }
 }
 
+namespace {
+float EaseRangeWeight(float w, float easeHigh, float easeLow) {
+    if (w <= 0.0f || w >= 1.0f) return std::clamp(w, 0.0f, 1.0f);
+    if (std::fabs(easeHigh) < 0.01f && std::fabs(easeLow) < 0.01f) return w;
+    const float hi = std::clamp(easeHigh / 100.0f, -0.95f, 0.95f);
+    const float lo = std::clamp(easeLow / 100.0f, -0.95f, 0.95f);
+    const float pIn = lo >= 0.0f ? 1.0f + lo * 1.6f : 1.0f / (1.0f - lo * 0.8f);
+    const float pOut = hi >= 0.0f ? 1.0f + hi * 1.6f : 1.0f / (1.0f - hi * 0.8f);
+    const float a = std::pow(w, pIn);
+    const float b = 1.0f - std::pow(1.0f - w, pOut);
+    return std::clamp(a * (1.0f - w) + b * w, 0.0f, 1.0f);
+}
+
+float CombineWeight(float base, float incoming, int mode) {
+    switch (mode) {
+        case 1: return std::clamp(base + incoming, -2.0f, 2.0f);
+        case 2: return std::clamp(base - incoming, -2.0f, 2.0f);
+        case 3: return std::min(base, incoming);
+        case 4: return std::max(base, incoming);
+        default: return base * incoming;
+    }
+}
+
+float SmoothValueNoise(uint64_t seed, double x) {
+    const int64_t i = (int64_t)std::floor(x);
+    const float f = (float)(x - (double)i);
+    const float u = f * f * (3.0f - 2.0f * f);
+    auto sample = [seed](int64_t k) {
+        return ((float)(textanim::Mix(seed ^ (uint64_t)k) & 0xFFFFu) / 32767.5f) - 1.0f;
+    };
+    const float a = sample(i);
+    const float b = sample(i + 1);
+    return a + (b - a) * u;
+}
+
+uint32_t ShiftCharacterPreservingCase(uint32_t ch, int delta, bool preserveCase) {
+    if (!preserveCase) {
+        if (ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r') return ch;
+        int32_t shifted = (int32_t)ch + delta;
+        if (shifted < 33) shifted = 33 + ((shifted - 33) % 94 + 94) % 94;
+        if (shifted > 0x10FFFF) shifted = 0x10FFFF;
+        return (uint32_t)shifted;
+    }
+    auto wrapRange = [delta](uint32_t c, uint32_t base, int span) -> uint32_t {
+        int off = ((int)(c - base) + delta) % span;
+        if (off < 0) off += span;
+        return base + (uint32_t)off;
+    };
+    if (ch >= 'A' && ch <= 'Z') return wrapRange(ch, 'A', 26);
+    if (ch >= 'a' && ch <= 'z') return wrapRange(ch, 'a', 26);
+    if (ch >= '0' && ch <= '9') return wrapRange(ch, '0', 10);
+    return ch;
+}
+}
+
 void ApplyTextAnimators(const Layer& l, float t, const std::string& shown, const textanim::Segments& seg, std::vector<Glyph>* glyphs) {
     if (!l.text) return;
     if (!l.text->enabled) return;
@@ -1427,20 +1565,86 @@ void ApplyTextAnimators(const Layer& l, float t, const std::string& shown, const
     const float size = std::max(0.03f, l.text->size);
     const float perspective = std::max(320.0f, size * 8.0f);
     for (const TextAnimatorData& a : l.text->textAnimators) {
-        const int kind = a.basedOn == 3 ? 0 : a.basedOn;
+        const std::vector<RangeSelectorData>& ranges = a.rangeSelectors;
+        const int primaryBasedOn = ranges.empty() ? a.basedOn : ranges.front().basedOn;
+        const int kind = primaryBasedOn == 3 ? 0 : primaryBasedOn;
         int count = 0;
-        std::vector<int> unit = Units(*glyphs, seg, kind, true, &count, a.basedOn != 3);
+        std::vector<int> unit = Units(*glyphs, seg, kind, true, &count, primaryBasedOn != 3);
         if (count <= 0) continue;
-        int steps = 0;
-        const uint64_t seed = textanim::Mix((uint64_t)l.id ^ (uint64_t)a.randomSeed);
-        const std::vector<int> rank = textanim::Ranks(count, a.randomizeOrder ? textanim::kRandom : textanim::kFromStart, seed, &steps);
-        const float start = a.start.get(0, t, 0);
-        const float end = a.end.get(0, t, 100);
-        const float offset = a.offset.get(0, t, 0) + (a.offset.keys.empty() ? t * 100.0f : 0.0f);
-        std::vector<float> weight(count, 0.0f);
-        for (int u = 0; u < count; u++) {
-            weight[u] = std::clamp(textanim::RangeWeight(a.shape, rank[u], count, (start + offset) / 100.0f,
-                                                         (end + offset) / 100.0f), 0.0f, 1.0f);
+        std::vector<float> weightX(count, 1.0f);
+        std::vector<float> weightY(count, 1.0f);
+        const bool canAutoAdvanceOffset = ranges.size() <= 1 && a.wigglySelectors.empty();
+        for (size_t rIdx = 0; rIdx < ranges.size(); rIdx++) {
+            const RangeSelectorData& rs = ranges[rIdx];
+            const int rsKind = rs.basedOn == 3 ? 0 : rs.basedOn;
+            int rsCount = count;
+            std::vector<int> rsUnitStorage;
+            const std::vector<int>* rsUnit = &unit;
+            if (rs.basedOn != primaryBasedOn) {
+                rsUnitStorage = Units(*glyphs, seg, rsKind, true, &rsCount, rs.basedOn != 3);
+                rsUnit = &rsUnitStorage;
+            }
+            if (rsCount <= 0) continue;
+            int steps = 0;
+            const uint64_t seed = textanim::Mix((uint64_t)l.id ^ (uint64_t)rs.randomSeed ^ ((uint64_t)rIdx * 0x9E3779B9u));
+            const std::vector<int> rank = textanim::Ranks(rsCount, rs.randomizeOrder ? textanim::kRandom : textanim::kFromStart, seed, &steps);
+            const float start = rs.start.get(0, t, 0);
+            const float end = rs.end.get(0, t, 100);
+            const float baseOffset = rs.offset.get(0, t, 0);
+            const bool legacySweep = canAutoAdvanceOffset && rIdx == 0 && rs.start.keys.empty() && rs.end.keys.empty() &&
+                                     rs.offset.keys.empty() && baseOffset < -1.0f;
+            const float offset = baseOffset + (legacySweep ? t * 100.0f : 0.0f);
+            std::vector<float> rsWeight(rsCount, 0.0f);
+            for (int u = 0; u < rsCount; u++) {
+                float rw = std::clamp(textanim::RangeWeight(rs.shape, rank[u], rsCount, (start + offset) / 100.0f,
+                                                            (end + offset) / 100.0f), 0.0f, 1.0f);
+                rsWeight[u] = EaseRangeWeight(rw, rs.easeHigh, rs.easeLow);
+            }
+            if (rs.basedOn == primaryBasedOn && rsCount == count) {
+                for (int u = 0; u < count; u++) {
+                    weightX[u] = rIdx == 0 ? rsWeight[u] : CombineWeight(weightX[u], rsWeight[u], rs.combineMode);
+                    weightY[u] = weightX[u];
+                }
+            } else {
+                std::vector<float> mapped(count, 0.0f);
+                std::vector<int> hits(count, 0);
+                for (size_t gi = 0; gi < glyphs->size(); gi++) {
+                    const int pu = unit[gi], ru = (*rsUnit)[gi];
+                    if (pu >= 0 && ru >= 0) {
+                        mapped[pu] += rsWeight[ru];
+                        hits[pu]++;
+                    }
+                }
+                for (int u = 0; u < count; u++) {
+                    const float rw = hits[u] > 0 ? mapped[u] / (float)hits[u] : 0.0f;
+                    weightX[u] = rIdx == 0 ? rw : CombineWeight(weightX[u], rw, rs.combineMode);
+                    weightY[u] = weightX[u];
+                }
+            }
+        }
+        for (size_t wIdx = 0; wIdx < a.wigglySelectors.size(); wIdx++) {
+            const WigglySelectorData& ws = a.wigglySelectors[wIdx];
+            const float maxAmt = ws.maxAmount.get(0, t, 100.0f) / 100.0f;
+            const float minAmt = ws.minAmount.get(0, t, -100.0f) / 100.0f;
+            const float freq = std::max(0.0f, ws.wigglesPerSecond.get(0, t, 2.0f));
+            const float corr = std::clamp(ws.correlation.get(0, t, 50.0f) / 100.0f, 0.0f, 1.0f);
+            const double tPhase = (double)ws.temporalPhase.get(0, t, 0.0f) / 360.0 + (double)timeSeconds * (double)freq;
+            const double sPhase = (double)ws.spatialPhase.get(0, t, 0.0f) / 360.0;
+            const uint64_t seedX = textanim::Mix((uint64_t)l.id ^ (uint64_t)ws.randomSeed ^ ((uint64_t)(wIdx + 1) * 0x517CC1B7u));
+            const uint64_t seedY = ws.lockDimensions ? seedX : textanim::Mix(seedX ^ 0xA24BAED4963EE407ull);
+            const float sharedX = SmoothValueNoise(seedX, tPhase);
+            const float sharedY = ws.lockDimensions ? sharedX : SmoothValueNoise(seedY, tPhase);
+            for (int u = 0; u < count; u++) {
+                const double pos = tPhase + sPhase + (double)u * 0.43;
+                const float indX = SmoothValueNoise(seedX ^ ((uint64_t)(u + 1) * 73856093u), pos);
+                const float indY = ws.lockDimensions ? indX : SmoothValueNoise(seedY ^ ((uint64_t)(u + 1) * 19349663u), pos);
+                const float nx = sharedX * corr + indX * (1.0f - corr);
+                const float ny = sharedY * corr + indY * (1.0f - corr);
+                const float wx = minAmt + (maxAmt - minAmt) * std::clamp(0.5f * (nx + 1.0f), 0.0f, 1.0f);
+                const float wy = minAmt + (maxAmt - minAmt) * std::clamp(0.5f * (ny + 1.0f), 0.0f, 1.0f);
+                weightX[u] = CombineWeight(weightX[u], wx, ws.combineMode);
+                weightY[u] = CombineWeight(weightY[u], wy, ws.combineMode);
+            }
         }
         std::vector<SkRect> box(count, SkRect::MakeEmpty());
         std::vector<SkPoint> fallback(count, SkPoint{0, 0});
@@ -1453,27 +1657,42 @@ void ApplyTextAnimators(const Layer& l, float t, const std::string& shown, const
         std::vector<SkMatrix> matrices(count, SkMatrix::I());
         std::vector<bool> visible(count, true);
         for (int u = 0; u < count; u++) {
-            const float w = weight[u];
-            if (w <= 0.0001f) continue;
-            const SkPoint center = box[u].isEmpty() ? fallback[u] : box[u].center();
+            const float wx = weightX[u];
+            const float wy = weightY[u];
+            const float w = 0.5f * (wx + wy);
+            if (std::fabs(wx) <= 0.0001f && std::fabs(wy) <= 0.0001f) continue;
+            SkPoint center = box[u].isEmpty() ? fallback[u] : box[u].center();
+            if (!box[u].isEmpty()) {
+                switch (a.characterAlignment) {
+                    case 1: center = {box[u].left(), box[u].centerY()}; break;
+                    case 2: center = {box[u].right(), box[u].centerY()}; break;
+                    case 3: center = {box[u].centerX(), box[u].bottom()}; break;
+                    case 4: center = {box[u].centerX(), box[u].top()}; break;
+                    default: break;
+                }
+            }
+            const float anchorX = a.anchorPoint.get(0, t, 0) * wx;
+            const float anchorY = a.anchorPoint.get(1, t, 0) * wy;
             const float anchorZ = a.anchorPoint.get(2, t, 0) * w;
-            const float x = a.position.get(0, t, 0) * w;
-            const float y = a.position.get(1, t, 0) * w;
+            const float px = center.fX + anchorX;
+            const float py = center.fY + anchorY;
+            const float x = a.position.get(0, t, 0) * wx;
+            const float y = a.position.get(1, t, 0) * wy;
             const float z = a.position.get(2, t, 0) * w;
-            const float sx = a.scale.empty() ? 1 : 1 + (a.scale.get(0, t, 1) - 1) * w;
-            const float sy = a.scale.empty() ? 1 : 1 + (a.scale.get(1, t, 1) - 1) * w;
+            const float sx = a.scale.empty() ? 1 : 1 + (a.scale.get(0, t, 1) - 1) * wx;
+            const float sy = a.scale.empty() ? 1 : 1 + (a.scale.get(1, t, 1) - 1) * wy;
             const float sz = a.scale.empty() ? 1 : 1 + (a.scale.get(2, t, 1) - 1) * w;
             const float skew = a.skew.get(0, t, 0) * w;
             const float axis = a.skewAxis.get(0, t, 0);
-            const float rx = threeD ? a.rotation.get(0, t, 0) * w : 0;
-            const float ry = threeD ? a.rotation.get(1, t, 0) * w : 0;
+            const float rx = threeD ? a.rotation.get(0, t, 0) * wx : 0;
+            const float ry = threeD ? a.rotation.get(1, t, 0) * wy : 0;
             const float rz = a.rotation.get(2, t, 0) * w;
             const float trackingAmount = a.tracking.empty() ? 0.0f : a.tracking.get(0, t, 0);
-            const float trackingOffset = (float)(u - (count - 1) * 0.5f) * trackingAmount * w;
-            const SkM44 matrix = SkM44::Translate(center.fX + x + trackingOffset, center.fY + y, z) *
+            const float trackingOffset = (float)(u - (count - 1) * 0.5f) * trackingAmount * wx;
+            const SkM44 matrix = SkM44::Translate(px + x + trackingOffset, py + y, z) *
                                   TurnMatrix(rx, ry, rz) * SkewMatrix(skew, axis) *
                                   SkM44::Scale(sx, sy, sz) *
-                                  SkM44::Translate(-center.fX, -center.fY, -anchorZ);
+                                  SkM44::Translate(-px, -py, -anchorZ);
             if (!threeD) {
                 matrices[u] = matrix.asM33();
                 continue;
@@ -1493,38 +1712,47 @@ void ApplyTextAnimators(const Layer& l, float t, const std::string& shown, const
                 continue;
             }
             g.matrix.postConcat(matrices[u]);
-            const float w = weight[u];
-            if (!a.opacity.empty()) g.alpha *= 1 + (a.opacity.get(0, t, 1) - 1) * w;
-            if (!a.fillColor.empty()) {
+            const float w = 0.5f * (weightX[u] + weightY[u]);
+            const float wClamped = std::clamp(w, 0.0f, 1.0f);
+            if (!a.opacity.empty()) g.alpha *= std::max(0.0f, 1.0f + (a.opacity.get(0, t, 1) - 1.0f) * wClamped);
+            if (!a.fillColor.empty() && wClamped > 0.001f) {
                 const SkColor4f color = AnimColor(a.fillColor, t, {0, 0, 0, 0});
-                const SkColor4f tint = {color.fR, color.fG, color.fB, std::clamp(color.fA * w, 0.0f, 1.0f)};
+                const SkColor4f tint = {color.fR, color.fG, color.fB, std::clamp(color.fA * wClamped, 0.0f, 1.0f)};
                 g.tint = Blend(g.tint.fA > 0 ? g.tint : SkColor4f{0, 0, 0, 0}, tint);
             }
             if (!a.strokeColor.empty() || !a.strokeWidth.empty()) {
                 const SkColor4f color = AnimColor(a.strokeColor, t, {0, 0, 0, 1});
                 if (!(g.stroke.fA > 0)) g.stroke = {color.fR, color.fG, color.fB, 0};
-                g.stroke.fA = std::max(g.stroke.fA, std::clamp(color.fA * w, 0.0f, 1.0f));
+                g.stroke.fA = std::max(g.stroke.fA, std::clamp(color.fA * wClamped, 0.0f, 1.0f));
             }
             if (!a.strokeWidth.empty()) {
-                g.strokeWidth = std::max(g.strokeWidth, a.strokeWidth.get(0, t, 0) * w);
+                g.strokeWidth = std::max(g.strokeWidth, a.strokeWidth.get(0, t, 0) * wClamped);
             }
-            if (!a.blurX.empty()) g.blurX = std::max(g.blurX, a.blurX.get(0, t, 0) * w);
-            if (!a.blurY.empty()) g.blurY = std::max(g.blurY, a.blurY.get(0, t, 0) * w);
+            if (!a.blurX.empty()) g.blurX = std::max(g.blurX, std::max(0.0f, a.blurX.get(0, t, 0) * wClamped));
+            if (!a.blurY.empty()) g.blurY = std::max(g.blurY, std::max(0.0f, a.blurY.get(0, t, 0) * wClamped));
+            // Evaluate Pop-In Flicker independently of Range Selector weight once revealed.
             const float flickerAmount = a.flickerAmount.empty() ? 0.0f : a.flickerAmount.get(0, t, 0.0f);
-            const float revealAlpha = w;
-            if (flickerAmount > 0.0f && revealAlpha > 0.05f) {
-                const float flickerSpeed = a.flickerSpeed.empty() ? 12.0f : a.flickerSpeed.get(0, t, 12.0f);
-                const int tick = (int)std::floor((double)timeSeconds * (double)flickerSpeed);
-                uint64_t hash = (uint64_t)u * 73856093u ^ (uint64_t)tick * 19349663u ^ (uint64_t)a.randomSeed;
-                hash = (hash >> 16) ^ hash;
+            const float revealAlpha = g.alpha;
+            if (flickerAmount > 0.0f && revealAlpha > 0.1f) {
+                const float flickerSpeed = std::max(0.1f, a.flickerSpeed.empty() ? 16.0f : a.flickerSpeed.get(0, t, 16.0f));
+                const int64_t tick = (int64_t)std::floor((double)timeSeconds * (double)flickerSpeed);
+                const uint64_t hash = textanim::Mix((uint64_t)u * 73856093u ^ (uint64_t)tick * 19349663u ^ (uint64_t)a.randomSeed ^ (uint64_t)l.id);
                 const float rnd = (float)(hash & 0xFFFFu) / 65535.0f;
-                if (rnd < (flickerAmount > 1.0f ? flickerAmount / 100.0f : flickerAmount)) g.alpha *= 0.12f;
+                const float prob = flickerAmount > 1.0f ? flickerAmount / 100.0f : flickerAmount;
+                if (rnd < std::clamp(prob, 0.0f, 1.0f)) g.alpha *= 0.08f;
             }
-            if (!a.characterOffset.empty() && g.part < 0 && g.character != 0) {
-                g.characterShift += (int)std::lround(a.characterOffset.get(0, t, 0) * w);
-                int32_t shifted = (int32_t)g.character + g.characterShift;
-                if (shifted <= 0) shifted = ' ';
-                if (shifted <= 0x10FFFF) g.id = g.font.unicharToGlyph((SkUnichar)shifted);
+            if ((!a.characterOffset.empty() || !a.characterValue.empty()) && g.part < 0 && g.character != 0) {
+                const int offShift = a.characterOffset.empty() ? 0 : (int)std::lround(a.characterOffset.get(0, t, 0) * w);
+                const int valShift = a.characterValue.empty() ? 0 : (int)std::lround(a.characterValue.get(0, t, 0) * w);
+                const int totalShift = offShift + valShift;
+                if (totalShift != 0) {
+                    const uint32_t nextChar = !a.characterValue.empty()
+                        ? ShiftCharacterPreservingCase(g.character, totalShift, a.characterRange == 1)
+                        : ShiftCharacterPreservingCase(g.character, totalShift, false);
+                    g.characterShift += totalShift;
+                    g.character = nextChar;
+                    g.id = g.font.unicharToGlyph((SkUnichar)nextChar);
+                }
             }
         }
     }
@@ -1613,6 +1841,266 @@ void DrawGlyphs(SkCanvas* canvas, const std::vector<Glyph>& glyphs, SkColor4f co
 bool TextEffect(const std::string& id) {
     return std::any_of(std::begin(kTextIds), std::end(kTextIds), [&](const char* k) { return id == k; });
 }
+namespace {
+bool Read3DBool(const Layer& layer, const char* primary, const char* fallback, float t, bool def) {
+    if (const Property* p = layer.prop(primary)) {
+        if (!p->text.empty()) return p->text == "true" || p->text == "1";
+        return p->anim.get(0, t, def ? 1.0f : 0.0f) >= 0.5f;
+    }
+    if (fallback) {
+        if (const Property* p = layer.prop(fallback)) {
+            if (!p->text.empty()) return p->text == "true" || p->text == "1";
+            return p->anim.get(0, t, def ? 1.0f : 0.0f) >= 0.5f;
+        }
+    }
+    return def;
+}
+
+float Read3DFloat(const Layer& layer, const char* primary, const char* fallback, float t, float def) {
+    if (layer.prop(primary)) return layer.value(primary, 0, t, def);
+    if (fallback && layer.prop(fallback)) return layer.value(fallback, 0, t, def);
+    return def;
+}
+
+std::string Read3DStr(const Layer& layer, const char* primary, const char* fallback, const std::string& def) {
+    if (const Property* p = layer.prop(primary); p && !p->text.empty()) return p->text;
+    if (fallback) {
+        if (const Property* p = layer.prop(fallback); p && !p->text.empty()) return p->text;
+    }
+    return def;
+}
+
+bool ParseHexColor(const std::string& hex, SkColor4f* out) {
+    if (hex.empty() || hex[0] != '#') return false;
+    uint32_t argb = (uint32_t)std::strtoul(hex.c_str() + 1, nullptr, 16);
+    if (hex.size() <= 7) argb |= 0xFF000000u;
+    *out = SkColor4f::FromColor(argb);
+    return true;
+}
+
+bool Read3DColorOpt(const Layer& layer, const char* name, const std::string& attrHex, float t, SkColor4f* out) {
+    if (const Property* p = layer.prop(name)) {
+        if (!p->anim.empty()) {
+            *out = AnimColor(p->anim, t, *out);
+            return true;
+        }
+        if (ParseHexColor(p->text, out)) return true;
+    }
+    return ParseHexColor(attrHex, out);
+}
+
+SkColor4f ShadeColor(SkColor4f c, float gain, float specAdd, float alphaScale) {
+    return {
+        std::clamp(c.fR * gain + specAdd, 0.0f, 1.0f),
+        std::clamp(c.fG * gain + specAdd, 0.0f, 1.0f),
+        std::clamp(c.fB * gain + specAdd, 0.0f, 1.0f),
+        std::clamp(c.fA * alphaScale, 0.0f, 1.0f),
+    };
+}
+
+float BevelScaleAt(float u, const std::string& style) {
+    // u goes from 0 (body edge) to 1 (front bevel face)
+    if (style == "None" || style.empty()) return 0.0f;
+    if (style == "Round" || style == "Convex") return std::sqrt(std::max(0.0f, 1.0f - u * u));
+    if (style == "Concave") return (1.0f - u) * (1.0f - u);
+    // "Sharp" or Linear
+    return 1.0f - u;
+}
+
+bool Project3DSlice(const SkM44& matrix, const SkRect& area, float distance, SkMatrix* out) {
+    SkRect safe = area;
+    if (!safe.isFinite() || safe.isEmpty()) safe = SkRect::MakeXYWH(-32.0f, -32.0f, 64.0f, 64.0f);
+    if (safe.width() < 4.0f) safe.outset(4.0f, 0.0f);
+    if (safe.height() < 4.0f) safe.outset(0.0f, 4.0f);
+    const SkPoint source[4] = {
+        {safe.left(), safe.top()},
+        {safe.right(), safe.top()},
+        {safe.right(), safe.bottom()},
+        {safe.left(), safe.bottom()},
+    };
+    SkPoint target[4];
+    for (int i = 0; i < 4; i++) {
+        const SkV4 p = matrix.map(source[i].fX, source[i].fY, 0.0f, 1.0f);
+        const float depth = distance - p.z;
+        if (!(depth > distance * 0.12f)) return false;
+        const float inv = distance / depth;
+        target[i] = {p.x * inv, p.y * inv};
+        if (!target[i].isFinite()) return false;
+    }
+    return out->setPolyToPoly({source, 4}, {target, 4});
+}
+
+void DrawText3D(SkCanvas* canvas, const Layer& layer, const TextLayout& text, float t, const SkPaint& paint, int fps) {
+    struct PathItem {
+        SkPath path;
+        SkColor4f tint = {0, 0, 0, 0};
+        float alpha = 1.0f;
+    };
+    std::vector<PathItem> items;
+    SkRect area = SkRect::MakeEmpty();
+    if (TextAnimated(layer)) {
+        for (const Glyph& g : Animate(layer, t, fps)) {
+            if (!(g.alpha > 0.002f) || Colored(g.font)) continue;
+            std::optional<SkPath> gp = g.part >= 0 ? std::optional<SkPath>(g.piece) : g.font.getPath(g.id);
+            if (!gp || gp->isEmpty()) continue;
+            SkMatrix m = SkMatrix::Translate(g.at.fX, g.at.fY);
+            m.postConcat(g.matrix);
+            SkPath xform = gp->makeTransform(m);
+            area.join(xform.getBounds());
+            items.push_back({std::move(xform), g.tint, g.alpha});
+        }
+    } else {
+        EachGlyph(text, [&](const SkFont& font, SkGlyphID glyph, float x, float y) {
+            if (Colored(font)) return;
+            if (auto gp = font.getPath(glyph)) {
+                if (gp->isEmpty()) return;
+                SkPath xform = gp->makeTransform(SkMatrix::Translate(x, y));
+                area.join(xform.getBounds());
+                items.push_back({std::move(xform), {0, 0, 0, 0}, 1.0f});
+            }
+        });
+    }
+    if (items.empty() || !area.isFinite()) return;
+
+    const float extrudeDepth = std::clamp(Read3DFloat(layer, "extrudeDepth", "extrusionDepth", t, text.extrusionDepth), 0.0f, 300.0f);
+    const std::string bevelStyle = Read3DStr(layer, "bevelStyle", nullptr, text.bevelStyle);
+    const float bevelDepth = bevelStyle == "None" ? 0.0f : std::clamp(Read3DFloat(layer, "bevelDepth", nullptr, t, text.bevelDepth), 0.0f, 40.0f);
+    const float fov = std::clamp(Read3DFloat(layer, "fov", "perspective", t, text.perspective), 15.0f, 120.0f);
+    const std::string material = Read3DStr(layer, "materialType", "materialPreset", text.materialPreset);
+    const float metallic = std::clamp(Read3DFloat(layer, "metallic", nullptr, t, text.metallic) / 100.0f, 0.0f, 1.0f);
+    const float specular = std::clamp(Read3DFloat(layer, "specular", nullptr, t, text.specular) / 100.0f, 0.0f, 1.0f);
+    const float ambient = std::clamp(Read3DFloat(layer, "ambient", nullptr, t, text.ambient) / 100.0f, 0.0f, 1.0f);
+    const float lightX = Read3DFloat(layer, "lightX", "lightAngleX", t, text.lightAngleX);
+    const float lightY = Read3DFloat(layer, "lightY", "lightAngleY", t, text.lightAngleY);
+    const float rotX = Read3DFloat(layer, "rotX", nullptr, t, text.rotX);
+    const float rotY = Read3DFloat(layer, "rotY", nullptr, t, text.rotY);
+    const float rotZ = Read3DFloat(layer, "rotZ", nullptr, t, text.rotZ);
+    const float posZ = Read3DFloat(layer, "posZ", nullptr, t, text.posZ);
+    const bool envReflection = Read3DBool(layer, "envReflection", nullptr, t, text.envReflection);
+
+    const SkColor4f basePaint = paint.getColor4f();
+    SkColor4f frontColor = basePaint;
+    SkColor4f bevelColor = ShadeColor(basePaint, 1.15f, 0.18f, 1.0f);
+    SkColor4f sideColor = ShadeColor(basePaint, 0.50f, 0.0f, 1.0f);
+
+    if (material == "Chrome" || material == "Liquid Chrome") {
+        frontColor = {0.90f, 0.93f, 0.97f, basePaint.fA};
+        bevelColor = {1.00f, 1.00f, 1.00f, basePaint.fA};
+        sideColor = {0.42f, 0.46f, 0.54f, basePaint.fA};
+    } else if (material == "Gold") {
+        frontColor = {0.96f, 0.78f, 0.28f, basePaint.fA};
+        bevelColor = {1.00f, 0.91f, 0.58f, basePaint.fA};
+        sideColor = {0.56f, 0.38f, 0.08f, basePaint.fA};
+    } else if (material == "Brushed Metal") {
+        frontColor = {0.75f, 0.78f, 0.82f, basePaint.fA};
+        bevelColor = {0.90f, 0.92f, 0.95f, basePaint.fA};
+        sideColor = {0.34f, 0.37f, 0.42f, basePaint.fA};
+    } else if (material == "Glass" || material == "Glossy / Glass") {
+        frontColor = {0.82f, 0.94f, 1.00f, basePaint.fA * 0.78f};
+        bevelColor = {0.96f, 1.00f, 1.00f, basePaint.fA * 0.94f};
+        sideColor = {0.34f, 0.64f, 0.84f, basePaint.fA * 0.65f};
+    } else if (material == "Carbon") {
+        frontColor = {0.16f, 0.18f, 0.21f, basePaint.fA};
+        bevelColor = {0.42f, 0.45f, 0.52f, basePaint.fA};
+        sideColor = {0.07f, 0.08f, 0.10f, basePaint.fA};
+    } else if (material == "Neon") {
+        frontColor = {std::min(1.0f, basePaint.fR + 0.18f), std::min(1.0f, basePaint.fG + 0.22f), std::min(1.0f, basePaint.fB + 0.28f), basePaint.fA};
+        bevelColor = {1.0f, 1.0f, 1.0f, basePaint.fA};
+        sideColor = {basePaint.fR * 0.55f, basePaint.fG * 0.60f, std::min(1.0f, basePaint.fB * 0.75f + 0.15f), basePaint.fA};
+    }
+    Read3DColorOpt(layer, "frontColor", text.frontColorHex, t, &frontColor);
+    Read3DColorOpt(layer, "bevelColor", text.bevelColorHex, t, &bevelColor);
+    Read3DColorOpt(layer, "sideColor", text.sideColorHex, t, &sideColor);
+
+    constexpr float kDeg2Rad = 3.14159265f / 180.0f;
+    const float lx = std::sin(lightX * kDeg2Rad);
+    const float ly = std::sin(lightY * kDeg2Rad);
+    const float lz = std::max(0.25f, std::cos(lightX * kDeg2Rad) * std::cos(lightY * kDeg2Rad));
+    const float lLen = std::sqrt(lx * lx + ly * ly + lz * lz);
+    const SkV3 lightDir = {lx / lLen, ly / lLen, lz / lLen};
+    SkV3 halfVec = {lightDir.x, lightDir.y, lightDir.z + 1.0f};
+    const float hLen = halfVec.length();
+    if (hLen > 1e-5f) halfVec = halfVec * (1.0f / hLen);
+
+    const SkM44 turn = TurnMatrix(rotX, rotY, rotZ);
+    const SkV4 rotatedForward = turn.map(0.0f, 0.0f, 1.0f, 0.0f);
+    const bool frontFacing = rotatedForward.z >= -0.02f;
+    const SkV3 faceNormal = {rotatedForward.x * (frontFacing ? 1.0f : -1.0f),
+                             rotatedForward.y * (frontFacing ? 1.0f : -1.0f),
+                             rotatedForward.z * (frontFacing ? 1.0f : -1.0f)};
+    const float frontDiff = std::max(0.0f, faceNormal.x * lightDir.x + faceNormal.y * lightDir.y + faceNormal.z * lightDir.z);
+    const float frontNH = std::max(0.0f, faceNormal.x * halfVec.x + faceNormal.y * halfVec.y + faceNormal.z * halfVec.z);
+    const float specPow = 8.0f + metallic * 56.0f;
+    const float envBoost = (envReflection || material == "Chrome" || material == "Liquid Chrome" || material == "Gold")
+        ? 0.22f * std::fabs(std::sin(faceNormal.x * 3.4f + faceNormal.y * 2.1f))
+        : 0.0f;
+    const float frontSpec = specular * std::pow(frontNH, specPow) * (0.35f + 0.65f * metallic) + envBoost;
+    const float frontGain = (ambient + (1.0f - ambient) * frontDiff) * (1.0f + 0.25f * metallic);
+
+    const SkPoint center = area.center();
+    const float tanHalfFov = std::max(0.18f, std::tan(fov * 0.5f * kDeg2Rad));
+    const float focal = std::max(220.0f, std::max(text.size * 7.5f, std::max(area.width(), area.height()) * 0.65f) / tanHalfFov);
+
+    const int sliceCount = extrudeDepth > 0.5f ? std::clamp((int)std::ceil(extrudeDepth / 1.6f), 8, 42) : 1;
+    const float zBack = -extrudeDepth * 0.5f;
+    const float zFront = extrudeDepth * 0.5f;
+    const int bevelSlices = (bevelDepth > 0.1f && bevelStyle != "None" && sliceCount > 2)
+        ? std::min(sliceCount - 1, std::max(2, sliceCount / 4))
+        : 0;
+
+    auto drawSliceAt = [&](float z, const SkColor4f& sliceCol, float strokeExpand) {
+        const SkM44 sliceM44 = SkM44::Translate(center.fX, center.fY, posZ) * turn * SkM44::Translate(-center.fX, -center.fY, z);
+        SkMatrix proj;
+        if (!Project3DSlice(sliceM44, area, focal, &proj)) return;
+        canvas->save();
+        canvas->concat(proj);
+        SkPaint sp;
+        sp.setAntiAlias(true);
+        for (const PathItem& item : items) {
+            SkColor4f col = sliceCol;
+            if (item.tint.fA > 0.0f) {
+                col.fR = col.fR * (1.0f - item.tint.fA) + item.tint.fR * item.tint.fA;
+                col.fG = col.fG * (1.0f - item.tint.fA) + item.tint.fG * item.tint.fA;
+                col.fB = col.fB * (1.0f - item.tint.fA) + item.tint.fB * item.tint.fA;
+            }
+            col.fA *= item.alpha;
+            if (col.fA <= 0.002f) continue;
+            sp.setColor4f(col);
+            sp.setStyle(SkPaint::kFill_Style);
+            canvas->drawPath(item.path, sp);
+            if (strokeExpand > 0.05f) {
+                sp.setStyle(SkPaint::kStroke_Style);
+                sp.setStrokeWidth(strokeExpand);
+                sp.setStrokeJoin(SkPaint::kRound_Join);
+                canvas->drawPath(item.path, sp);
+            }
+        }
+        canvas->restore();
+    };
+
+    const float sideRimDot = std::max(0.0f, lightDir.z * 0.65f + (rotatedForward.x * lightDir.x + rotatedForward.y * lightDir.y) * 0.35f);
+    for (int step = 0; step < sliceCount; step++) {
+        const int idx = frontFacing ? step : (sliceCount - 1 - step);
+        const float u = sliceCount > 1 ? (float)idx / (float)(sliceCount - 1) : 1.0f;
+        const float z = zBack + (zFront - zBack) * u;
+        if (idx == sliceCount - 1) {
+            const SkColor4f litFront = ShadeColor(frontColor, frontGain, frontSpec, 1.0f);
+            drawSliceAt(z, litFront, bevelDepth > 0.1f && bevelStyle != "None" ? bevelDepth * 0.25f : 0.0f);
+        } else if (bevelSlices > 0 && idx >= sliceCount - 1 - bevelSlices) {
+            const float bu = (float)(sliceCount - 1 - idx) / (float)bevelSlices;
+            const float expand = bevelDepth * BevelScaleAt(bu, bevelStyle);
+            const float bevelGain = ambient + (1.0f - ambient) * std::clamp(0.45f + 0.55f * sideRimDot + (1.0f - bu) * 0.25f, 0.0f, 1.15f);
+            const float bevelSpec = frontSpec * (0.55f + 0.45f * (1.0f - bu));
+            drawSliceAt(z, ShadeColor(bevelColor, bevelGain, bevelSpec, 1.0f), expand);
+        } else {
+            const float depthShade = 0.58f + 0.42f * u;
+            const float sideGain = (ambient * 0.85f + (1.0f - ambient) * std::clamp(0.35f + 0.65f * sideRimDot, 0.0f, 1.0f)) * depthShade;
+            const float sideSpec = specular * metallic * 0.22f * u;
+            drawSliceAt(z, ShadeColor(sideColor, sideGain, sideSpec, 1.0f), bevelDepth > 0.1f ? bevelDepth * 0.85f : 0.6f);
+        }
+    }
+}
+}
 bool TextAnimated(const Layer& layer) {
     if (!layer.text) return false;
     if (layer.text->enabled && (layer.text->enablePerCharacter3D || !layer.text->textAnimators.empty())) return true;
@@ -1668,6 +2156,10 @@ sk_sp<SkColorFilter> AlightEdges() {
 void DrawText(SkCanvas* canvas, const Layer& layer, float t, const SkPaint& paint, int fps, TextPart part) {
     auto& text = *layer.text;
     layout(text);
+    if (Read3DBool(layer, "3dEnabled", "enable3dText", t, text.enable3dText)) {
+        if (part != TextPart::kColor) DrawText3D(canvas, layer, text, t, paint, fps);
+        return;
+    }
     if (const LayerEffect* e = layer.effect("absent.drawingprogress"); e && e->value("style", t, 0) >= 0.5f &&
         (e->value("start", t, 0) > 0 || e->value("end", t, 1) < 1)) {
         if (part == TextPart::kColor) return;
@@ -1740,6 +2232,11 @@ sk_sp<SkTypeface> MonoFace(int32_t character) {
 SkRect TextInkBounds(const Layer& layer) {
     auto& text = *layer.text;
     layout(text);
-    return InkBounds(text);
+    SkRect bounds = InkBounds(text);
+    if (text.enable3dText || layer.prop("3dEnabled") || layer.prop("enable3dText")) {
+        const float pad = std::max(text.size * 2.0f, text.extrusionDepth + text.bevelDepth) + 64.0f;
+        bounds.outset(pad, pad);
+    }
+    return bounds;
 }
 }

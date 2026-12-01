@@ -202,7 +202,9 @@ private const val SelectedRowShade = 0.16f
 private val ReadoutTop = PillTop + PillHeight / 2 - 24.dp
 
 private val BookmarkColor get() = Am.Bookmark
+private val BeatMarkerColor = Color(0xFF10B981)
 private const val BOOKMARK_ALPHA = 0.58f
+private const val BEAT_MARKER_ALPHA = 0.92f
 private val BookmarkLineWidth = 0.7.dp
 private val BookmarkFlagTop = 2.1.dp
 private val BookmarkFlagBottom = 5.dp
@@ -1996,12 +1998,17 @@ private fun DrawScope.drawTimeline(view: TimelineView, measurer: TextMeasurer, s
         }
     }
     val marks = state.scene.bookmarks
+    val beats = state.scene.beatMarkers
     val onBookmark = marks.any { state.scene.frameAt(it) == state.frame }
     if (desktop) {
-        clipRect(left = view.headerWidth) { for (ms in marks) drawBookmark(time.x(ms.toFloat()), outline) }
+        clipRect(left = view.headerWidth) {
+            for (ms in marks) drawBookmark(time.x(ms.toFloat()), outline)
+            for (ms in beats) drawBookmark(time.x(ms.toFloat()), outline, BeatMarkerColor, BEAT_MARKER_ALPHA)
+        }
         if (time.originX in view.headerWidth..size.width) drawPlayhead(time.originX, TimelineMath.timecode(state.playheadFrame, fps), measurer, styles, outline, onBookmark, view.headerWidth + PillInset.toPx())
     } else {
         for (ms in marks) drawBookmark(time.x(ms.toFloat()), outline)
+        for (ms in beats) drawBookmark(time.x(ms.toFloat()), outline, BeatMarkerColor, BEAT_MARKER_ALPHA)
         drawPlayhead(time.originX, TimelineMath.timecode(state.playheadFrame, fps), measurer, styles, outline, onBookmark)
     }
 }
@@ -2101,9 +2108,9 @@ private fun DrawScope.drawProxyProgress(left: Float, right: Float, top: Float, d
     drawRect(Am.Accent, Offset(from, y), Size((to - from) * done.coerceIn(0f, 1f), height))
 }
 
-private fun DrawScope.drawBookmark(x: Float, outline: Path) {
+private fun DrawScope.drawBookmark(x: Float, outline: Path, tint: Color = BookmarkColor, alpha: Float = BOOKMARK_ALPHA) {
     if (x < -10.dp.toPx() || x > size.width + 10.dp.toPx()) return
-    val colour = BookmarkColor.copy(alpha = BOOKMARK_ALPHA)
+    val colour = tint.copy(alpha = alpha)
     val half = BookmarkLineWidth.toPx() / 2
     drawRect(colour, Offset(x - half, 0f), Size(2 * half, RulerHeight.toPx()))
     outline.rewind()

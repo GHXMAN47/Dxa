@@ -553,6 +553,9 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                 if (app.absentmotion.platform.PlatformFeatures.ai && hasSound && (category == "ai" || searching && matchesSearch(query, context.getString(R.string.auto_captions)))) {
                     item(key = "ai-captions") { AudioTile(stringResource(R.string.auto_captions), 5, true) { state.playing = false; captionClip = layer.id } }
                 }
+                if (app.absentmotion.platform.PlatformFeatures.ai && (category == "ai" || searching && matchesSearch(query, "AI Auto Beat-Sync", "Beat Sync"))) {
+                    item(key = "ai-beat-sync") { AiBeatSyncTile(layer, ai) }
+                }
                 if (!searching && folderCategories != null && packCategory == null) {
                     val names = catalog.categories.toMap()
                     items(folderCategories.entries.sortedBy { (key, _) -> catalog.categories.indexOfFirst { it.first == key }.let { if (it < 0) Int.MAX_VALUE else it } }.toList(), key = { "folder-${it.key}" }) { (key, effects) ->
@@ -660,6 +663,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
     AiNoiseDialog(ai)
     AiCutoutDialog(ai, state.scene)
     AiEnhanceDialog(ai, state.scene) { catalog.find(QUICK_SHARPEN)?.let(::pick) }
+    AiBeatSyncDialog(ai, state.scene)
     captionClip?.let { id -> CaptionsSheet(state, clipId = id) { captionClip = null; close() } }
 }
 

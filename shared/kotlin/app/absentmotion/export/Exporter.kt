@@ -1,6 +1,7 @@
 package app.absentmotion.export
 
 import kotlin.math.roundToInt
+import androidx.compose.ui.graphics.ImageBitmap
 import app.absentmotion.R
 import app.absentmotion.effects.AddedEffectBundleLimit
 import app.absentmotion.effects.AddedEffectStore
@@ -29,6 +30,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
@@ -60,11 +62,68 @@ internal fun CommunityDetails.problem(scene: Scene, access: MediaAccess, addedBy
     else -> null
 }
 
+internal object ExportLivePreview {
+    private const val MIN_INTERVAL_NS = 250_000_000L
+    private const val MAX_SIDE = 360
+
+    val frame = MutableStateFlow<ImageBitmap?>(null)
+    @Volatile private var lastPublishedNs = 0L
+
+    fun reset() {
+        lastPublishedNs = 0L
+        frame.value = null
+    }
+
+    fun wantsFrame(force: Boolean = false): Boolean =
+        force || System.nanoTime() - lastPublishedNs >= MIN_INTERVAL_NS
+
+    fun previewDimensions(width: Int, height: Int): Pair<Int, Int> {
+        val w = width.coerceAtLeast(1)
+        val h = height.coerceAtLeast(1)
+        val longest = maxOf(w, h)
+        if (longest <= MAX_SIDE) return w to h
+        val scale = MAX_SIDE.toFloat() / longest
+        return (w * scale).roundToInt().coerceAtLeast(2) to (h * scale).roundToInt().coerceAtLeast(2)
+    }
+
+    fun publish(rgba: ByteArray, width: Int, height: Int, force: Boolean = false) {
+        if (width <= 0 || height <= 0 || rgba.size < width * height * 4) return
+        val now = System.nanoTime()
+        if (!force && now - lastPublishedNs < MIN_INTERVAL_NS) return
+        val (outW, outH) = previewDimensions(width, height)
+        val scaled = if (outW == width && outH == height) {
+            rgba.copyOf(outW * outH * 4)
+        } else {
+            ByteArray(outW * outH * 4).also { dst ->
+                for (y in 0 until outH) {
+                    val srcY = (y.toLong() * height / outH).toInt().coerceIn(0, height - 1)
+                    val dstRow = y * outW * 4
+                    val srcRow = srcY * width * 4
+                    for (x in 0 until outW) {
+                        val srcX = (x.toLong() * width / outW).toInt().coerceIn(0, width - 1)
+                        val s = srcRow + srcX * 4
+                        val d = dstRow + x * 4
+                        dst[d] = rgba[s]
+                        dst[d + 1] = rgba[s + 1]
+                        dst[d + 2] = rgba[s + 2]
+                        dst[d + 3] = rgba[s + 3]
+                    }
+                }
+            }
+        }
+        runCatching { app.absentmotion.platform.rawFrameImage(scaled, outW, outH) }.getOrNull()?.let {
+            lastPublishedNs = now
+            frame.value = it
+        }
+    }
+}
+
 class Exporter(context: Context, private val engine: EngineThread, private val store: ExportStore, private val access: MediaAccess = MediaAccess.forApp(context), private val bundles: ExportStore? = null, private val stage: ExportStore? = null, private val videos: ExportStore? = null, private val sounds: ExportStore? = null) {
     private val context = context.applicationContext
 
     suspend fun export(kind: ExportKind, scene: Scene, s: ExportSettings, frame: Int, name: String, note: (UiText) -> Unit = {}, community: CommunityDetails? = null, includeAddedEffects: Boolean = true, progress: (Float) -> Unit): ExportResult {
         val saved = ArrayList<Uri>()
+        ExportLivePreview.reset()
         try {
             return CrashLogs.during("exporting ${kind.name.lowercase()}") { withContext(Dispatchers.Default) {
                 val xml = scene.toXml()
@@ -114,6 +173,7 @@ class Exporter(context: Context, private val engine: EngineThread, private val s
                         imageProblem(shape.image, android.os.Build.VERSION.SDK_INT)?.let { throw ExportError(it) }
                         checkPicture(scene.width, scene.height)
                         val pixels = engine.exportSession(xml) { still(scene.frameStart(frame), scene.width, scene.height) } ?: throw ExportError(txt(R.string.export_error_draw_still))
+                        ExportLivePreview.publish(pixels, scene.width, scene.height, force = true)
                         save(saved, null, "$name.${shape.image.ext}", shape.image.mime, stage ?: store) { encode(pixels, scene.width, scene.height, shape, null, it) }
                         ExportResult(saved, shape.image.mime, store.location("Pictures/$AppFolder")).verified(kind, scene, shape, false)
                     }
@@ -139,6 +199,8 @@ class Exporter(context: Context, private val engine: EngineThread, private val s
             val full = storageFull(t)
             withContext(NonCancellable + Dispatchers.IO) { synchronized(saved) { saved.toList() }.forEach { runCatching { (chosenStore(kind) ?: store).delete(it) } } }
             throw if (full) StorageFullException() else plainCodecError(t)
+        } finally {
+            ExportLivePreview.reset()
         }
     }
 
@@ -247,6 +309,7 @@ class Exporter(context: Context, private val engine: EngineThread, private val s
                     for (k in 0 until frames) {
                         currentCoroutineContext().ensureActive()
                         val pixels = still(frameTimeMs(scene, s.fps, k), width, height) ?: throw ExportError(txt(R.string.export_error_draw_frame, k.toString()))
+                        ExportLivePreview.publish(pixels, width, height, force = k == 0)
                         val delay = writer.delay((k + 1) * 1000L / s.fps)
                         coding += async(Dispatchers.Default) {
                             val coder = coders.poll() ?: GifFrameCoder(width, height)
@@ -283,6 +346,7 @@ class Exporter(context: Context, private val engine: EngineThread, private val s
                     for (k in 0 until frames) {
                         currentCoroutineContext().ensureActive()
                         val pixels = still(frameTimeMs(scene, s.fps, k), width, height) ?: throw ExportError(txt(R.string.export_error_draw_frame, k.toString()))
+                        ExportLivePreview.publish(pixels, width, height, force = k == 0)
                         saving += async(Dispatchers.IO) {
                             val bitmap = if (app.absentmotion.platform.PlatformFeatures.desktop) null else bitmaps.poll() ?: app.absentmotion.platform.makeBitmap(width, height)
                             try {

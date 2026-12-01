@@ -471,7 +471,7 @@ bool SeeLayers(const std::vector<Layer>& layers, int width, int height, bool top
             const Seen s = Look(now, p);
             d = s.depth;
             drop = !s.visible;
-            copy.projected = Solid(l, p) || (camera && now.tilt != SkM44() && Spatial(l, p, timeMs));
+            copy.projected = Solid(l, p) || (l.force3d && p.z != 0) || (camera && now.tilt != SkM44() && Spatial(l, p, timeMs));
             if (camera) AddCameraEffects(*camera, timeMs, d, smears ? Look(before, EffectivePlacement(layers, l, beforeMs)).location : s.location, s.location, &copy);
         }
         copy.sight.depth = d;
@@ -555,7 +555,7 @@ Layer Sighted(const std::vector<Layer>& layers, const Layer& l, int width, int h
     copy.parent = 0;
     copy.placed = true;
     copy.sight = {&layers, &l, camera, width, height, depthOrder};
-    copy.projected = Solid(l, p) || (camera && now.tilt != SkM44() && Spatial(l, p, timeMs));
+    copy.projected = Solid(l, p) || (l.force3d && p.z != 0) || (camera && now.tilt != SkM44() && Spatial(l, p, timeMs));
     return copy;
 }
 

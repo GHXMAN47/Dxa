@@ -214,6 +214,12 @@ private suspend fun encode(
                     val drawing = System.nanoTime()
                     draw(k, (BASE_US + i * 1_000_000L / s.fps) * 1000)
                     spent[0] += System.nanoTime() - drawing
+                    if (sample == null && ExportLivePreview.wantsFrame(force = i == 0)) {
+                        val (pw, ph) = ExportLivePreview.previewDimensions(width, height)
+                        runCatching { previewStill(frameTimeMs(scene, s.fps, k), pw, ph, false) }.getOrNull()?.let { rgba ->
+                            ExportLivePreview.publish(rgba, pw, ph, force = i == 0)
+                        }
+                    }
                     if (sample == null && (k == 0 || k == frames / 2)) look(k)
                     progress((i + 1f) / count * 0.98f)
                     if (i % 30 == 0) ensureStorage()

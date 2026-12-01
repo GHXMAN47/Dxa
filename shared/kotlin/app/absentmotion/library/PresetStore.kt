@@ -188,10 +188,10 @@ val BuiltInPresets: List<SavedPreset> = listOf(
 <scene title="Pro Sharp Glow CC" width="1080" height="1920" exportWidth="1080" exportHeight="1920" bgcolor="#ff000000" totalTime="2000" fps="30" type="preset" ffver="107">
   <placeholder asset="presets/placeholders/hills.webp" />
   <shape id="1" label="" startTime="0" endTime="2000" fillType="color" s=".rect">
-    <effect id="magicbulletlooks" hidden="false">
+    <effect id="absent.magicbulletlooks" hidden="false">
       <property name="strength" type="float" value="21" />
     </effect>
-    <effect id="lookscolorista" hidden="false">
+    <effect id="absent.lookscolorista" hidden="false">
       <property name="strength" type="float" value="100" />
       <property name="exposure" type="float" value="0" />
       <property name="saturation" type="float" value="100" />
@@ -200,19 +200,19 @@ val BuiltInPresets: List<SavedPreset> = listOf(
       <property name="contrast" type="float" value="0" />
       <property name="hue" type="float" value="0" />
     </effect>
-    <effect id="lookshuesaturation" hidden="false">
+    <effect id="absent.lookshuesaturation" hidden="false">
       <property name="hue" type="float" value="-7.23" />
       <property name="saturation" type="float" value="100" />
       <property name="lumaWeightR" type="float" value="0.72" />
       <property name="lumaWeightG" type="float" value="0.27" />
       <property name="lumaWeightB" type="float" value="0.02" />
     </effect>
-    <effect id="lookschromaticaberration" hidden="false">
+    <effect id="absent.lookschromaticaberration" hidden="false">
       <property name="redCyan" type="float" value="-0.02" />
       <property name="greenMagenta" type="float" value="-0.11" />
       <property name="blueYellow" type="float" value="-0.07" />
     </effect>
-    <effect id="lookshazeflare" hidden="false">
+    <effect id="absent.lookshazeflare" hidden="false">
       <property name="spillage" type="float" value="42.9" />
       <property name="softness" type="float" value="72.2" />
       <property name="reach" type="float" value="47.4" />
@@ -222,19 +222,19 @@ val BuiltInPresets: List<SavedPreset> = listOf(
       <property name="matteBox" type="float" value="50" />
       <property name="tint" type="color" value="#ffffceb2" />
     </effect>
-    <effect id="looksedgesoftness" hidden="false">
+    <effect id="absent.looksedgesoftness" hidden="false">
       <property name="blurSize" type="float" value="3" />
       <property name="quality" type="float" value="3" />
       <property name="radius" type="float" value="1.03" />
       <property name="spread" type="float" value="0.25" />
       <property name="aspect" type="float" value="1" />
     </effect>
-    <effect id="huesaturationae" hidden="false">
+    <effect id="absent.huesaturationae" hidden="false">
       <property name="masterHue" type="float" value="0" />
       <property name="masterSaturation" type="float" value="0" />
       <property name="masterLightness" type="float" value="0" />
     </effect>
-    <effect id="ssharpen" hidden="false">
+    <effect id="absent.ssharpen" hidden="false">
       <property name="sharpenAmp" type="float" value="0.7" />
       <property name="edgeThreshold" type="float" value="0.09" />
       <property name="smallDetailSize" type="float" value="6" />
@@ -248,7 +248,7 @@ val BuiltInPresets: List<SavedPreset> = listOf(
       <property name="scaleMedium" type="float" value="1.63" />
       <property name="scaleLarge" type="float" value="1.67" />
     </effect>
-    <effect id="bccunsharpmask" hidden="false">
+    <effect id="absent.bccunsharpmask" hidden="false">
       <property name="gain" type="float" value="0.15" />
       <property name="radius" type="float" value="12.4" />
       <property name="threshold" type="float" value="0" />
@@ -256,7 +256,7 @@ val BuiltInPresets: List<SavedPreset> = listOf(
       <property name="blend" type="float" value="0" />
       <property name="mix" type="float" value="1" />
     </effect>
-    <effect id="ssharpen" hidden="false">
+    <effect id="absent.ssharpen" hidden="false">
       <property name="sharpenAmp" type="float" value="0.3" />
       <property name="edgeThreshold" type="float" value="0.1" />
       <property name="smallDetailSize" type="float" value="1.5" />
@@ -270,7 +270,7 @@ val BuiltInPresets: List<SavedPreset> = listOf(
       <property name="scaleMedium" type="float" value="1" />
       <property name="scaleLarge" type="float" value="2" />
     </effect>
-    <effect id="bccunsharpmask" hidden="false">
+    <effect id="absent.bccunsharpmask" hidden="false">
       <property name="gain" type="float" value="0.12" />
       <property name="radius" type="float" value="34" />
       <property name="threshold" type="float" value="0" />
@@ -278,7 +278,7 @@ val BuiltInPresets: List<SavedPreset> = listOf(
       <property name="blend" type="float" value="0" />
       <property name="mix" type="float" value="1" />
     </effect>
-    <effect id="sglow" hidden="false">
+    <effect id="absent.sglow" hidden="false">
       <property name="brightness" type="float" value="0.93" />
       <property name="color" type="color" value="#ffffceb2" />
       <property name="threshold" type="float" value="0.49" />
@@ -290,7 +290,7 @@ val BuiltInPresets: List<SavedPreset> = listOf(
       <property name="widthB" type="float" value="1.4" />
       <property name="subpixel" type="bool" value="true" />
     </effect>
-    <effect id="ssharpen" hidden="false">
+    <effect id="absent.ssharpen" hidden="false">
       <property name="sharpenAmp" type="float" value="0.7" />
       <property name="edgeThreshold" type="float" value="0.09" />
       <property name="smallDetailSize" type="float" value="6" />

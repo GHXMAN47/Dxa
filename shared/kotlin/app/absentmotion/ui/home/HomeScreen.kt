@@ -1,14 +1,8 @@
 package app.absentmotion.ui.home
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Size
@@ -89,7 +83,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -150,7 +143,6 @@ import app.absentmotion.ui.editor.LocalWide
 import app.absentmotion.ui.editor.NoMatches
 import app.absentmotion.ui.editor.SearchField
 import app.absentmotion.ui.editor.TextIcons
-import app.absentmotion.ui.editor.matchesSearch
 import app.absentmotion.ui.theme.Am
 import app.absentmotion.ui.theme.Motion
 import app.absentmotion.ui.theme.Presence
@@ -222,21 +214,58 @@ fun HomeScreen(
     var initialElement by remember { mutableStateOf(false) }
     val newProject = { initialElement = newProjectIsAsset(page, tab); opening++; creating = true }
     var duplicating by remember { mutableStateOf(false) }
-    var search by remember { mutableStateOf<String?>(null) }
-    val query = app.absentmotion.ui.editor.debounced(search.orEmpty())
     val drawer = rememberDrawerState(DrawerValue.Closed)
     var settingsOpen by remember { mutableStateOf(false) }
+    var feedbackOpen by remember { mutableStateOf(false) }
+    var accountOpen by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val accountManager = remember(context) { app.absentmotion.library.AccountBackupManager(context) }
+    var accountUser by remember { mutableStateOf(accountManager.current()) }
+    LaunchedEffect(accountOpen) { if (!accountOpen) accountUser = accountManager.current() }
+    var pendingBackupProject by remember { mutableStateOf<ProjectInfo?>(null) }
+    val pickBackupFolder = app.absentmotion.platform.rememberFolderPicker(
+        accountManager.persistedTreeUri()?.toString(),
+        "Choose Backup Folder",
+    ) { picked ->
+        val target = pendingBackupProject
+        pendingBackupProject = null
+        val uri = runCatching { android.net.Uri.parse(picked) }.getOrNull() ?: return@rememberFolderPicker
+        runCatching { accountManager.persistTreeUri(uri) }
+        if (target != null) {
+            scope.launch {
+                val ok = withContext(Dispatchers.IO) { accountManager.backupProject(target.id, uri) }
+                val msg = if (ok) "Backed up \"${target.title}\"" else "Could not back up \"${target.title}\""
+                app.absentmotion.platform.Toast.makeText(context, msg, app.absentmotion.platform.Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+    fun backupProject(info: ProjectInfo) {
+        if (accountManager.current() == null) {
+            app.absentmotion.platform.Toast.makeText(context, "Sign in to back up projects", app.absentmotion.platform.Toast.LENGTH_SHORT).show()
+            accountOpen = true
+            return
+        }
+        val tree = accountManager.persistedTreeUri()
+        if (tree == null) {
+            pendingBackupProject = info
+            pickBackupFolder()
+            return
+        }
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) { accountManager.backupProject(info.id, tree) }
+            val msg = if (ok) "Backed up \"${info.title}\"" else "Could not back up \"${info.title}\""
+            app.absentmotion.platform.Toast.makeText(context, msg, app.absentmotion.platform.Toast.LENGTH_SHORT).show()
+        }
+    }
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val wide = LocalWide.current || LocalTablet.current
 
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     val replayed = remember { booleanArrayOf(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { if (replayed[0]) replayed[0] = false else version++ }
-    app.absentmotion.platform.BackHandler(search != null) { search = null }
     LaunchedEffect(version, changes) { projects = withContext(Dispatchers.IO) { store.list(includeDamaged = true) }; loaded = true }
-    val shown = remember(projects, tab, query) { projects.filter { it.isElement == (tab == 1) && matchesSearch(query, it.title) } }
+    val shown = remember(projects, tab) { projects.filter { it.isElement == (tab == 1) } }
     LaunchedEffect(shown) { if (chosen.isNotEmpty()) chosen = chosen.filterTo(LinkedHashSet()) { id -> shown.any { it.id == id } } }
     app.absentmotion.platform.BackHandler(chosen.isNotEmpty()) { chosen = emptySet() }
     fun duplicate(ids: List<String>) {
@@ -281,18 +310,27 @@ fun HomeScreen(
                     onDuplicate = { val ids = picked.map { it.id }; chosen = emptySet(); duplicate(ids) },
                     onSend = { picked.singleOrNull()?.let { chosen = emptySet(); DeviceSend.scan(context, it) } },
                     onDelete = { deletingMany = picked },
-                ) else TopBar(onMenu = { scope.launch { drawer.open() } }, onSettings = { settingsOpen = true }, search, page, { search = it }, settings, onCustomizeTools = { customizingTools = true })
+                ) else TopBar(
+                    onMenu = { scope.launch { drawer.open() } },
+                    onFeedback = { feedbackOpen = true },
+                    onSettings = { settingsOpen = true },
+                    onAccount = { accountOpen = true },
+                    accountBadge = if (accountUser != null) accountManager.badge() else null,
+                    page = page,
+                    onCustomizeTools = { customizingTools = true },
+                )
                 val fill = Modifier.weight(1f)
                 if (page == 3) CommunityTab(fill, engine) { onImportFile(Uri.fromFile(it)) }
                 else if (page == 2) ToolsTab(fill, store, settings, customizingTools, { customizingTools = it }, onImportLink = { onImportLink?.invoke() }) { id -> version++; onOpen(id) }
-                else if (page == 1) TemplatesTab(version + changes, onTemplate, onTemplateProject, fill, query, engine) else ProjectsPane(
-                    Modifier.weight(1f), shown, loaded, tab, { tab = it }, settings, version + changes, onOpen, onExport, query,
+                else if (page == 1) TemplatesTab(version + changes, onTemplate, onTemplateProject, fill, "", engine) else ProjectsPane(
+                    Modifier.weight(1f), shown, loaded, tab, { tab = it }, settings, version + changes, onOpen, onExport, "",
                     onUpload = { picker.launch(arrayOf("text/xml", "application/xml", "application/zip", "application/octet-stream")) },
                     onImportLink = onImportLink,
                     onDuplicate = { id -> duplicate(listOf(id)) },
                     onDelete = { id -> delete(setOf(id)) },
                     onHistory = onHistory,
                     onCollect = onCollect,
+                    onBackup = ::backupProject,
                     wide = wide,
                     usedBy = store::linkedBy,
                     chosen = chosen,
@@ -300,7 +338,7 @@ fun HomeScreen(
                 )
                 Spacer(Modifier.height(BarHeight + navInset))
             }
-            BottomBar(onNew = newProject, page, { page = it; if (it >= 2) search = null; if (it != 2) customizingTools = false }, Modifier.align(Alignment.BottomCenter), navInset, wide, settings.vibration)
+            BottomBar(onNew = newProject, page, { page = it; if (it != 2) customizingTools = false }, Modifier.align(Alignment.BottomCenter), navInset, wide, settings.vibration)
             BackgroundJobsOverlay(Modifier.align(Alignment.BottomCenter).padding(bottom = BarHeight + navInset + 8.dp, start = 16.dp, end = 16.dp))
             deletingMany?.let { targets ->
                 val elements = targets.all { it.isElement }
@@ -330,6 +368,11 @@ fun HomeScreen(
                 }
             })
             Presence(settingsOpen) { SettingsPage(settings, onRestored = { version++ }) { settingsOpen = false } }
+            if (feedbackOpen) FeedbackDialog { feedbackOpen = false }
+            if (accountOpen) AccountScreen(projects, onRestored = { version++ }) {
+                accountUser = accountManager.current()
+                accountOpen = false
+            }
         }
     }
 }
@@ -359,54 +402,44 @@ private val lastScroll = intArrayOf(0, 0)
 private const val SearchAnimMs = 200
 
 @Composable
-private fun TopBar(onMenu: () -> Unit, onSettings: () -> Unit, search: String?, page: Int, onSearch: (String?) -> Unit, settings: AppSettings, onCustomizeTools: () -> Unit) {
-    val searching = search != null
-    var shownText by remember { mutableStateOf(search.orEmpty()) }
-    if (search != null) shownText = search
-    val focus = LocalFocusManager.current
-    var wasSearching by remember { mutableStateOf(searching) }
-    LaunchedEffect(searching) {
-        if (wasSearching && !searching) focus.clearFocus()
-        wasSearching = searching
-    }
-    val fade = remember { tween<Float>(SearchAnimMs, easing = FastOutSlowInEasing) }
-    val size = remember { tween<IntSize>(SearchAnimMs, easing = FastOutSlowInEasing) }
+private fun TopBar(
+    onMenu: () -> Unit,
+    onFeedback: () -> Unit,
+    onSettings: () -> Unit,
+    onAccount: () -> Unit,
+    accountBadge: String?,
+    page: Int,
+    onCustomizeTools: () -> Unit,
+) {
     Box(Modifier.fillMaxWidth().height(57.dp)) {
-        Box(Modifier.align(Alignment.CenterStart).size(50.dp).clickable(onClick = onMenu), contentAlignment = Alignment.Center) {
-            Icon(HomeIcons.Menu, stringResource(R.string.settings), Modifier.size(24.dp), tint = Am.Navy)
-            HoldName(stringResource(R.string.settings))
+        Row(Modifier.align(Alignment.CenterStart), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(50.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onMenu), contentAlignment = Alignment.Center) {
+                Icon(HomeIcons.Menu, stringResource(R.string.settings), Modifier.size(24.dp), tint = Am.Navy)
+                HoldName(stringResource(R.string.settings))
+            }
+            Box(Modifier.size(46.dp, 50.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onFeedback), contentAlignment = Alignment.Center) {
+                Icon(HomeIcons.Feedback, "Feedback", Modifier.size(22.dp), tint = Am.Navy)
+                HoldName("Feedback")
+            }
         }
-        AnimatedVisibility(
-            !searching,
-            Modifier.align(Alignment.Center),
-            enter = fadeIn(fade),
-            exit = fadeOut(fade),
-        ) {
-            Text("Dxa", color = Am.Navy, fontSize = 22.sp, fontWeight = FontWeight.Medium)
-        }
-        AnimatedVisibility(
-            !searching,
-            Modifier.align(Alignment.CenterEnd).padding(end = 50.dp),
-            enter = fadeIn(fade),
-            exit = fadeOut(fade),
-        ) {
-            Box(Modifier.size(50.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onSettings), contentAlignment = Alignment.Center) {
+        Text("Dxa", Modifier.align(Alignment.Center), color = Am.Navy, fontSize = 22.sp, fontWeight = FontWeight.Medium)
+        Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically) {
+            if (page == 2) ToolsCustomizeButton(onCustomizeTools, Modifier)
+            Box(Modifier.size(46.dp, 50.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onSettings), contentAlignment = Alignment.Center) {
                 Icon(app.absentmotion.ui.editor.ChromeIcons.Gear, stringResource(R.string.settings_advanced_open), Modifier.size(24.dp), tint = Am.Navy)
                 HoldName(stringResource(R.string.settings_advanced_open))
             }
-        }
-        Box(Modifier.matchParentSize().padding(horizontal = 56.dp), contentAlignment = Alignment.CenterEnd) {
-            AnimatedVisibility(
-                searching,
-                enter = expandHorizontally(size, expandFrom = Alignment.End) + fadeIn(fade),
-                exit = shrinkHorizontally(size, shrinkTowards = Alignment.End) + fadeOut(fade),
-            ) {
-                val ready = transition.currentState == EnterExitState.Visible && transition.targetState == EnterExitState.Visible
-                HomeSearchField(shownText, page == 1, { if (searching) onSearch(it) }, Modifier.fillMaxWidth(), autoFocus = ready)
+            Box(Modifier.size(50.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onAccount), contentAlignment = Alignment.Center) {
+                if (accountBadge != null) {
+                    Box(Modifier.size(28.dp).clip(CircleShape).background(Am.Navy), contentAlignment = Alignment.Center) {
+                        Text(accountBadge, color = Am.OnNavy, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                } else {
+                    Icon(HomeIcons.Account, "Account", Modifier.size(24.dp), tint = Am.Navy)
+                }
+                HoldName("Account")
             }
         }
-        if (page < 2) SearchButton(search, onSearch, Modifier.align(Alignment.CenterEnd))
-        else if (page == 2) ToolsCustomizeButton(onCustomizeTools, Modifier.align(Alignment.CenterEnd))
     }
 }
 
@@ -476,6 +509,7 @@ private fun ProjectsPane(
     onDelete: (String) -> Unit,
     onHistory: (ProjectInfo) -> Unit,
     onCollect: (String) -> Unit,
+    onBackup: (ProjectInfo) -> Unit = {},
     wide: Boolean = false,
     usedBy: (String) -> List<String> = { emptyList() },
     chosen: Set<String> = emptySet(),
@@ -518,6 +552,7 @@ private fun ProjectsPane(
             onHistory = { menu = null; onHistory(info) },
             onCollect = { menu = null; onCollect(info.id) },
             onSend = { menu = null; DeviceSend.scan(context, info) },
+            onBackup = { menu = null; onBackup(info) },
             vibrate = settings.vibration,
             selecting = chosen.isNotEmpty(),
             selected = info.id in chosen,
@@ -760,6 +795,7 @@ private fun ProjectCard(
     onHistory: () -> Unit,
     onCollect: () -> Unit,
     onSend: () -> Unit,
+    onBackup: () -> Unit = {},
     vibrate: Boolean,
     selecting: Boolean = false,
     selected: Boolean = false,
@@ -812,6 +848,7 @@ private fun ProjectCard(
                 }
                 MenuRow(stringResource(R.string.version_history), ChromeIcons.Undo, onHistory, pick)
                 if (!info.damaged) MenuRow(stringResource(R.string.send_to_device), HomeIcons.Devices, onSend, pick)
+                if (!info.damaged) MenuRow("Backup to Account", HomeIcons.AccountBackup, onBackup, pick)
                 MenuRow(stringResource(if (info.isElement) R.string.home_delete_asset else R.string.delete), HomeIcons.Delete, onDelete, pick)
             }
         }

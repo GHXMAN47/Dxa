@@ -9,8 +9,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.drag
+import androidx.compose.foundation.gestures.horizontalDrag
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -52,13 +56,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import app.absentmotion.editor.EditorState
+import app.absentmotion.editor.KeyTarget
 import app.absentmotion.editor.KeypadField
 import app.absentmotion.editor.KeypadRequest
+import app.absentmotion.editor.toggleKeyframe
 import app.absentmotion.engine.SnapGuide
 import app.absentmotion.editor.chain
 import app.absentmotion.editor.place
@@ -68,8 +77,10 @@ import app.absentmotion.editor.PIVOT_LIMIT
 import app.absentmotion.editor.map
 import app.absentmotion.model.Pt
 import app.absentmotion.model.Layer
+import app.absentmotion.model.PropRef
 import app.absentmotion.model.Scene
 import app.absentmotion.ui.editor.PanelIcons
+import app.absentmotion.ui.editor.deskVerticalScroll
 import app.absentmotion.ui.editor.rememberHaptic
 import app.absentmotion.ui.theme.Am
 import kotlin.math.abs
@@ -83,27 +94,256 @@ import app.absentmotion.ui.HoldName
 
 @Composable
 internal fun MoveTransformPanel(state: EditorState, layer: Layer, tab: Int, turn: Turn?, modifier: Modifier = Modifier, onFlip: (() -> Unit)? = null) {
+    val supports3d = layer.kind == "video" || layer.kind == "shape"
+    val threeD = supports3d && layer.node["threeD"] == "true"
     Box(modifier) {
-        when (tab) {
-            0 -> PositionTab(state, layer, onFlip)
-            1 -> when {
-                turn == null -> RotationTab(state, layer)
-                deskLayout || state.settings.rotateFree -> TurnTab(state, layer, turn)
-                else -> AxesTab(state, layer, turn)
-            }
-            2 -> if (layer.kind == "camera") CameraSizeTab(state, layer) else SizeTab(state, layer)
-            3 -> TiltTab(state, layer, turn)
-            4 -> SkewTab(state, layer)
-            else -> PivotTab(state, layer, onFlip)
-        }
-        if (layer.kind == "video" || layer.kind == "shape") {
-            val active = layer.node["threeD"] == "true"
-            Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(36.dp).background(if (active) Am.Accent else Am.Field, RoundedCornerShape(18.dp)).clickable {
-                state.editSelected { it.copy(node = it.node.with("threeD", if (active) null else "true")) }
-            }, contentAlignment = Alignment.Center) {
-                Text("3D", color = if (active) Color.Black else Am.OnDark, fontSize = 10.sp)
+        if (threeD) {
+            ThreeDTransformPanel(state, layer, Modifier.fillMaxSize())
+        } else {
+            when (tab) {
+                0 -> PositionTab(state, layer, onFlip)
+                1 -> when {
+                    turn == null -> RotationTab(state, layer)
+                    deskLayout || state.settings.rotateFree -> TurnTab(state, layer, turn)
+                    else -> AxesTab(state, layer, turn)
+                }
+                2 -> if (layer.kind == "camera") CameraSizeTab(state, layer) else SizeTab(state, layer)
+                3 -> TiltTab(state, layer, turn)
+                4 -> SkewTab(state, layer)
+                else -> PivotTab(state, layer, onFlip)
             }
         }
+        if (supports3d) {
+            Row(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(6.dp)
+                    .height(28.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(if (threeD) Am.Accent else Am.Field)
+                    .clickable { state.editSelected { it.copy(node = it.node.with("threeD", if (threeD) null else "true")) } }
+                    .padding(horizontal = 9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                PanelIcon(PanelIcons.TabTilt, if (threeD) Color.Black else Am.OnDark, size = 14.dp)
+                Text("3D", color = if (threeD) Color.Black else Am.OnDark, fontSize = 11.sp, maxLines = 1, softWrap = false)
+            }
+        }
+    }
+}
+
+private data class Axis3DSpec(
+    val id: String,
+    val label: String,
+    val unit: String,
+    val sliderMin: Float,
+    val sliderMax: Float,
+    val keypadMin: Float,
+    val keypadMax: Float,
+    val keyTarget: KeyTarget,
+    val read: (Layer) -> Float,
+    val write: (Layer, Float) -> Layer,
+)
+
+private val Axes3D = listOf(
+    Axis3DSpec(
+        id = "rotX",
+        label = "Rotation X",
+        unit = "\u00B0",
+        sliderMin = -180f,
+        sliderMax = 180f,
+        keypadMin = -3600f,
+        keypadMax = 3600f,
+        keyTarget = KeyTarget(PropRef.Tilt, "0.000000,0.000000"),
+        read = { it.tilt[0] },
+        write = { l, v -> l.withTilt(v, l.tilt[1]) },
+    ),
+    Axis3DSpec(
+        id = "rotY",
+        label = "Rotation Y",
+        unit = "\u00B0",
+        sliderMin = -180f,
+        sliderMax = 180f,
+        keypadMin = -3600f,
+        keypadMax = 3600f,
+        keyTarget = KeyTarget(PropRef.Tilt, "0.000000,0.000000"),
+        read = { it.tilt[1] },
+        write = { l, v -> l.withTilt(l.tilt[0], v) },
+    ),
+    Axis3DSpec(
+        id = "rotZ",
+        label = "Rotation Z",
+        unit = "\u00B0",
+        sliderMin = -180f,
+        sliderMax = 180f,
+        keypadMin = -3600f,
+        keypadMax = 3600f,
+        keyTarget = KeyTarget(PropRef.Rotation, "0.000000"),
+        read = { it.rotation },
+        write = { l, v -> l.withRotation(v) },
+    ),
+    Axis3DSpec(
+        id = "posZ",
+        label = "Position Z",
+        unit = "",
+        sliderMin = -500f,
+        sliderMax = 500f,
+        keypadMin = -10000f,
+        keypadMax = 10000f,
+        keyTarget = KeyTarget(PropRef.Location, "0.000000,0.000000,0.000000"),
+        read = { it.location[2] },
+        write = { l, v -> l.location.let { loc -> l.withTransform("location", loc[0], loc[1], v) } },
+    ),
+)
+
+@Composable
+private fun ThreeDTransformPanel(state: EditorState, layer: Layer, modifier: Modifier = Modifier) {
+    var activeAxis by remember(layer.id) { mutableIntStateOf(0) }
+    val currentTarget = Axes3D[activeAxis.coerceIn(Axes3D.indices)].keyTarget
+    SideEffect { state.keyTarget = currentTarget }
+    Column(modifier) {
+        Row(
+            Modifier.fillMaxWidth().height(36.dp).padding(start = 10.dp, end = 64.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("3D Transform", color = Am.OnDarkDim, fontSize = 11.5.sp, maxLines = 1, softWrap = false)
+        }
+        Column(
+            Modifier.weight(1f).fillMaxWidth().deskVerticalScroll().padding(start = 6.dp, end = 6.dp, bottom = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Axes3D.forEachIndexed { i, spec ->
+                val active = activeAxis == i
+                val value = spec.read(layer)
+                val keyed = layer.element(spec.keyTarget.ref)?.children?.any { it.name == "kf" } == true
+                val onKey = layer.onKeyframe(spec.keyTarget.ref)
+                fun select() {
+                    activeAxis = i
+                    state.keyTarget = spec.keyTarget
+                }
+                Row(
+                    Modifier.fillMaxWidth().height(38.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    PropertyLabel(
+                        spec.label,
+                        active,
+                        true,
+                        Modifier.width(70.dp).height(34.dp).keyframeMark(keyed),
+                    ) { select() }
+                    Transform3DSlider(
+                        value = value,
+                        min = spec.sliderMin,
+                        max = spec.sliderMax,
+                        active = active,
+                        onStart = { select() },
+                        onValue = { next ->
+                            select()
+                            state.editSelected(key = "3d-${spec.id}") { spec.write(it, next) }
+                        },
+                        onEnd = { state.endGesture() },
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                    Box(
+                        Modifier
+                            .width(56.dp)
+                            .height(34.dp)
+                            .clip(PanelShape)
+                            .background(if (active) PanelDark else Am.Field)
+                            .clickable {
+                                select()
+                                state.keypad = KeypadRequest(
+                                    listOf(KeypadField(spec.label, value, spec.unit, spec.keypadMin, spec.keypadMax)),
+                                    0,
+                                ) { typed ->
+                                    state.editSelected { spec.write(it, typed[0].coerceIn(spec.keypadMin, spec.keypadMax)) }
+                                }
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            formatFixed(value, 1) + spec.unit,
+                            color = if (active) Am.Accent else Am.OnDark,
+                            fontSize = 11.5.sp,
+                            maxLines = 1,
+                            softWrap = false,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                    Box(
+                        Modifier
+                            .size(26.dp)
+                            .clickable {
+                                select()
+                                state.toggleKeyframe()
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        PanelIcon(
+                            if (onKey) PanelIcons.KeyframeRemove else PanelIcons.Keyframe,
+                            if (onKey) Am.Accent else Am.OnDarkDim,
+                            size = 15.dp,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Transform3DSlider(
+    value: Float,
+    min: Float,
+    max: Float,
+    active: Boolean,
+    onStart: () -> Unit,
+    onValue: (Float) -> Unit,
+    onEnd: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val current by rememberUpdatedState(value)
+    val start by rememberUpdatedState(onStart)
+    val change by rememberUpdatedState(onValue)
+    val end by rememberUpdatedState(onEnd)
+    val inset = 10.dp
+    Canvas(
+        modifier
+            .semantics {
+                progressBarRangeInfo = ProgressBarRangeInfo(value.coerceIn(min, max), min..max)
+                setProgress { v -> start(); change(v.coerceIn(min, max)); end(); true }
+            }
+            .pointerInput(min, max) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    val from = current.coerceIn(min, max)
+                    val drag = awaitHorizontalTouchSlopOrCancellation(down.id) { c, _ -> c.consume() } ?: return@awaitEachGesture
+                    val track = (size.width - 2 * inset.toPx()).coerceAtLeast(1f)
+                    fun at(x: Float) = (from + (x - down.position.x) / track * (max - min)).coerceIn(min, max)
+                    start()
+                    change(at(drag.position.x))
+                    horizontalDrag(drag.id) { c -> c.consume(); change(at(c.position.x)) }
+                    end()
+                }
+            }
+            .pointerInput(min, max) {
+                detectTapGestures(
+                    onTap = { start() },
+                    onDoubleTap = { start(); change(0f.coerceIn(min, max)); end() },
+                )
+            },
+    ) {
+        val left = inset.toPx()
+        val width = (size.width - 2 * left).coerceAtLeast(1f)
+        fun xOf(v: Float) = left + (v.coerceIn(min, max) - min) / (max - min) * width
+        val y = size.height / 2f
+        val xZero = xOf(0f)
+        val xThumb = xOf(value)
+        drawLine(Am.Well, Offset(left, y), Offset(left + width, y), 3.dp.toPx(), StrokeCap.Round)
+        drawLine(if (active) Am.Accent else Am.Accent.copy(alpha = 0.55f), Offset(xZero, y), Offset(xThumb, y), 3.5.dp.toPx(), StrokeCap.Round)
+        drawLine(Am.OnDarkDim, Offset(xZero, y - 5.dp.toPx()), Offset(xZero, y + 5.dp.toPx()), 1.dp.toPx())
+        drawCircle(if (active) Am.Accent else Am.OnDark, 7.dp.toPx(), Offset(xThumb, y))
     }
 }
 

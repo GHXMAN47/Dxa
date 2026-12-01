@@ -71,8 +71,10 @@ import androidx.compose.ui.unit.sp
 import app.absentmotion.editor.EditorState
 import app.absentmotion.editor.addShape
 import app.absentmotion.editor.addText
+import app.absentmotion.editor.insertSavedClip
 import app.absentmotion.editor.startFreehand
 import app.absentmotion.editor.startVectorDrawing
+import app.absentmotion.ui.home.SavedClipsGrid
 import app.absentmotion.model.ShapeCatalog
 import app.absentmotion.ui.theme.Am
 import app.absentmotion.ui.theme.Motion
@@ -108,12 +110,16 @@ fun AddButton(state: EditorState, modifier: Modifier = Modifier) {
     }
 }
 
-private class Tab(@StringRes val label: Int, val icon: ImageVector)
+private class Tab(@StringRes val label: Int = 0, val icon: ImageVector, val title: String = "")
+
+@Composable
+private fun Tab.displayTitle(): String = if (title.isNotEmpty()) title else stringResource(label)
 
 private val Tabs = listOf(
     Tab(R.string.add_tab_shape, ChromeIcons.ShapeTab), Tab(R.string.add_tab_media, ChromeIcons.MediaTab), Tab(R.string.add_tab_audio, ChromeIcons.AudioTab),
     Tab(R.string.add_tab_object_asset, ChromeIcons.ObjectTab), Tab(R.string.add_tab_template, ChromeIcons.TemplateTab),
     Tab(R.string.add_tab_tools, app.absentmotion.ui.home.HomeIcons.ToolsTab),
+    Tab(icon = ChromeIcons.MediaTab, title = "Saved Clips"),
 )
 
 @Composable
@@ -124,7 +130,7 @@ internal fun AddPopup(state: EditorState, modifier: Modifier = Modifier, library
         side({
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxWidth().height(42.dp).background(PopupBar), Alignment.Center) {
-                    Text(stringResource(Tabs[selectedTab].label), color = Am.OnDark, fontSize = 15.sp, maxLines = 1)
+                    Text(Tabs[selectedTab].displayTitle(), color = Am.OnDark, fontSize = 15.sp, maxLines = 1)
                 }
                 androidx.compose.runtime.CompositionLocalProvider(LocalSideLibrary provides true) {
                     Swap(selectedTab, Modifier.weight(1f).fillMaxWidth(), rise = 0.dp) { TabPage(selectedTab, state, library) }
@@ -178,7 +184,15 @@ internal val LocalSideLibrary = androidx.compose.runtime.compositionLocalOf { fa
 
 @Composable
 private fun TabPage(tab: Int, state: EditorState, library: AddLibrary) {
-    when (tab) { 0 -> ShapePages(state, Modifier.fillMaxSize()); 1 -> MediaTab(state, Modifier.fillMaxSize(), library); 3 -> ObjectPage(state, Modifier.fillMaxSize()); 4 -> TemplatePage(state, Modifier.fillMaxSize()); 5 -> ToolsPage(state, Modifier.fillMaxSize()); else -> AudioTab(state, Modifier.fillMaxSize(), library) }
+    when (tab) {
+        0 -> ShapePages(state, Modifier.fillMaxSize())
+        1 -> MediaTab(state, Modifier.fillMaxSize(), library)
+        3 -> ObjectPage(state, Modifier.fillMaxSize())
+        4 -> TemplatePage(state, Modifier.fillMaxSize())
+        5 -> ToolsPage(state, Modifier.fillMaxSize())
+        6 -> SavedClipsGrid(onInsert = { state.insertSavedClip(it) })
+        else -> AudioTab(state, Modifier.fillMaxSize(), library)
+    }
 }
 
 @Composable
@@ -192,7 +206,7 @@ private fun TabButton(tab: Tab, active: Boolean, enabled: Boolean, modifier: Mod
         Icon(tab.icon, null, Modifier.size(24.dp), tint = tint)
         Spacer(Modifier.height(5.dp))
         Text(
-            stringResource(tab.label), Modifier.fillMaxWidth().padding(horizontal = 2.dp), color = tint,
+            tab.displayTitle(), Modifier.fillMaxWidth().padding(horizontal = 2.dp), color = tint,
             fontSize = 9.sp, lineHeight = 10.5.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2,
         )
     }

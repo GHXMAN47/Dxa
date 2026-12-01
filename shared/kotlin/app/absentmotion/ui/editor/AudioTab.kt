@@ -15,10 +15,12 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,6 +34,7 @@ import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -61,7 +64,10 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import app.absentmotion.audio.BuiltInSfxLibrary
 import app.absentmotion.audio.DeviceAudio
+import app.absentmotion.audio.Sfx
+import app.absentmotion.audio.SfxCategory
 import app.absentmotion.audio.SoundGroup
 import app.absentmotion.audio.SoundShelf
 import app.absentmotion.audio.SoundSort
@@ -71,7 +77,9 @@ import app.absentmotion.audio.shelves
 import app.absentmotion.audio.sortedSounds
 import app.absentmotion.editor.EditorState
 import app.absentmotion.editor.addAudio
+import app.absentmotion.model.MediaDeclaration
 import app.absentmotion.platform.BackHandler
+import app.absentmotion.platform.Toast
 import app.absentmotion.ui.export.ExportIcons
 import app.absentmotion.ui.theme.Am
 import app.absentmotion.ui.theme.Presence
@@ -101,6 +109,10 @@ internal fun AudioTab(state: EditorState, modifier: Modifier, library: AddLibrar
     val scope = LocalEditorScope.current
     var speaking by remember { mutableStateOf(false) }
     var browsing by remember { mutableStateOf(false) }
+    var sfxMode by remember { mutableStateOf(false) }
+    var sfxFullOpen by remember { mutableStateOf(false) }
+    var selectedSfxCategory by remember { mutableStateOf<SfxCategory?>(null) }
+    var busySfxId by remember { mutableStateOf<String?>(null) }
     var search by remember { mutableStateOf("") }
     var view by remember { mutableStateOf(state.settings.soundView) }
     val query = debounced(search)
@@ -130,6 +142,35 @@ internal fun AudioTab(state: EditorState, modifier: Modifier, library: AddLibrar
         scope.launch { state.addSounds(context, uris) }
     }
     fun fromFiles() = MediaPicks.openSounds()
+    val preview = remember { SoundPreview(context) }
+    DisposableEffect(Unit) { onDispose { preview.stop() } }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { preview.stop() }
+    fun toggleSfxPreview(sfx: Sfx) {
+        scope.launch {
+            val file = withContext(Dispatchers.IO) { BuiltInSfxLibrary.file(context, sfx) }
+            preview.toggle(Uri.fromFile(file).toString())
+        }
+    }
+    fun addSfx(sfx: Sfx) {
+        if (busySfxId != null || state.addingMedia) return
+        busySfxId = sfx.name
+        scope.launch {
+            try {
+                val file = withContext(Dispatchers.IO) { BuiltInSfxLibrary.file(context, sfx) }
+                val uri = Uri.fromFile(file)
+                val declared = withContext(Dispatchers.IO) { audioDeclaration(context, uri, "audio/wav") }
+                val kept = declared?.let { withContext(Dispatchers.IO) { keepCopy(context, it, always = true) } }
+                if (kept == null || kept.duration <= 0) {
+                    Toast.makeText(context, context.getString(R.string.library_err_unsupported_type), Toast.LENGTH_LONG).show()
+                } else {
+                    state.addAudio(MediaDeclaration(kept.node.with("title", sfx.displayName)))
+                    sfxFullOpen = false
+                }
+            } finally {
+                busySfxId = null
+            }
+        }
+    }
     androidx.compose.runtime.LaunchedEffect(Unit) {
         library.audioRevision++
         if (!allowed && !prefs.getBoolean("askedAudio", false)) {
@@ -137,54 +178,103 @@ internal fun AudioTab(state: EditorState, modifier: Modifier, library: AddLibrar
             permission.launch(AudioPermission)
         }
     }
-    val preview = remember { SoundPreview(context) }
-    DisposableEffect(Unit) { onDispose { preview.stop() } }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { preview.stop() }
 
     val tall = LocalSideLibrary.current
     val cell = if (tall) Modifier.fillMaxWidth().height(84.dp) else Modifier.width(80.dp).fillMaxHeight()
     Column(modifier) {
-        SearchField(search, { search = it }, Modifier.padding(start = 6.dp, end = 6.dp, top = 6.dp).fillMaxWidth().height(32.dp), hint = stringResource(R.string.audiotab_search_hint))
-        val cells: androidx.compose.foundation.lazy.grid.LazyGridScope.() -> Unit = {
-            item(key = "viewAll") { ActionTile(cell, stringResource(R.string.view_all), { MediaGridIcon(Modifier.size(20.dp)) }) { browsing = true } }
-            item(key = "files") { ActionTile(cell, stringResource(R.string.sounds_from_files), { Icon(TextIcons.Import, null, Modifier.size(20.dp), tint = Am.OnDark) }, ::fromFiles) }
-            if (app.absentmotion.platform.PlatformFeatures.linkFolders) item(key = "folder") { ActionTile(cell, app.absentmotion.platform.linkFolderLabel(), { Icon(app.absentmotion.ui.home.HomeIcons.Folder, null, Modifier.size(20.dp), tint = Am.OnDark) }) { app.absentmotion.platform.linkMediaFolder() } }
-            item(key = "speech") { ActionTile(cell, stringResource(R.string.text_to_speech), { Icon(ChromeIcons.Captions, null, Modifier.size(20.dp), tint = Am.OnDark) }) { speaking = true } }
-            if (!allowed) item(key = "access", span = { GridItemSpan(maxLineSpan) }) {
-                AccessNotice((if (tall) Modifier.fillMaxWidth().height(120.dp) else Modifier.width(168.dp).fillMaxHeight()).padding(6.dp), blocked, ::ask)
-            }
-            if (shown.isEmpty() && query.isNotBlank()) item(key = "none", span = { GridItemSpan(maxLineSpan) }) {
-                NoMatches(query, R.string.search_no_sounds, if (tall) Modifier.fillMaxWidth().height(84.dp) else Modifier.width(200.dp).fillMaxHeight())
-            }
-            items(shown, key = { it.uri }) { file ->
-                val (top, bottom) = TilePalettes[file.title.hashCode().mod(TilePalettes.size)]
-                val playing = preview.uri == file.uri
-                Box(cell, Alignment.Center) {
-                    Box(
-                        Modifier.size(75.dp).clip(RoundedCornerShape(2.dp))
-                            .background(Brush.verticalGradient(listOf(Color(top), Color(bottom))))
-                            .then(if (playing) Modifier.border(2.dp, Am.Accent, RoundedCornerShape(2.dp)) else Modifier)
-                            .clickable { preview.toggle(file.uri) },
-                    ) {
-                        WaveformArt(file.title.hashCode(), Modifier.align(Alignment.Center).fillMaxWidth().height(30.dp))
-                        Text(file.title, Modifier.padding(start = 3.dp, top = 0.5.dp).fillMaxWidth(), color = Color.White, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
-                        Text(duration(file.durationMs), Modifier.padding(start = 3.dp, top = 15.dp).fillMaxWidth(), color = Color.White, fontSize = 9.sp, maxLines = 1)
+        Row(
+            Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AudioSourceChip(
+                label = stringResource(R.string.sounds_tab_songs),
+                selected = !sfxMode,
+                prominent = false,
+                onClick = { sfxMode = false },
+            )
+            AudioSourceChip(
+                label = "SFX",
+                selected = sfxMode,
+                prominent = true,
+                icon = ChromeIcons.AudioTab,
+                onClick = { sfxMode = true },
+            )
+            SearchField(
+                search,
+                { search = it },
+                Modifier.weight(1f).height(32.dp),
+                hint = if (sfxMode) "Search SFX…" else stringResource(R.string.audiotab_search_hint),
+            )
+        }
+        if (sfxMode) {
+            SfxTabBody(
+                query = query,
+                selectedCategory = selectedSfxCategory,
+                onSelectCategory = { selectedSfxCategory = it },
+                previewUri = preview.uri,
+                busySfxId = busySfxId,
+                busy = state.addingMedia,
+                onPreview = ::toggleSfxPreview,
+                onAdd = ::addSfx,
+                onExpand = { sfxFullOpen = true },
+                modifier = Modifier.fillMaxWidth().weight(1f),
+            )
+        } else {
+            val cells: androidx.compose.foundation.lazy.grid.LazyGridScope.() -> Unit = {
+                item(key = "sfxTile") {
+                    ActionTile(cell, "SFX Packs", { Icon(ChromeIcons.AudioTab, null, Modifier.size(20.dp), tint = Am.Accent) }) { sfxMode = true }
+                }
+                item(key = "viewAll") { ActionTile(cell, stringResource(R.string.view_all), { MediaGridIcon(Modifier.size(20.dp)) }) { browsing = true } }
+                item(key = "files") { ActionTile(cell, stringResource(R.string.sounds_from_files), { Icon(TextIcons.Import, null, Modifier.size(20.dp), tint = Am.OnDark) }, ::fromFiles) }
+                if (app.absentmotion.platform.PlatformFeatures.linkFolders) item(key = "folder") { ActionTile(cell, app.absentmotion.platform.linkFolderLabel(), { Icon(app.absentmotion.ui.home.HomeIcons.Folder, null, Modifier.size(20.dp), tint = Am.OnDark) }) { app.absentmotion.platform.linkMediaFolder() } }
+                item(key = "speech") { ActionTile(cell, stringResource(R.string.text_to_speech), { Icon(ChromeIcons.Captions, null, Modifier.size(20.dp), tint = Am.OnDark) }) { speaking = true } }
+                if (!allowed) item(key = "access", span = { GridItemSpan(maxLineSpan) }) {
+                    AccessNotice((if (tall) Modifier.fillMaxWidth().height(120.dp) else Modifier.width(168.dp).fillMaxHeight()).padding(6.dp), blocked, ::ask)
+                }
+                if (shown.isEmpty() && query.isNotBlank()) item(key = "none", span = { GridItemSpan(maxLineSpan) }) {
+                    NoMatches(query, R.string.search_no_sounds, if (tall) Modifier.fillMaxWidth().height(84.dp) else Modifier.width(200.dp).fillMaxHeight())
+                }
+                items(shown, key = { it.uri }) { file ->
+                    val (top, bottom) = TilePalettes[file.title.hashCode().mod(TilePalettes.size)]
+                    val playing = preview.uri == file.uri
+                    Box(cell, Alignment.Center) {
                         Box(
-                            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(26.dp).background(Color(0x32000000))
-                                .clickable(enabled = !state.addingMedia) { add(listOf(Uri.parse(file.uri))) },
-                            Alignment.Center,
+                            Modifier.size(75.dp).clip(RoundedCornerShape(2.dp))
+                                .background(Brush.verticalGradient(listOf(Color(top), Color(bottom))))
+                                .then(if (playing) Modifier.border(2.dp, Am.Accent, RoundedCornerShape(2.dp)) else Modifier)
+                                .clickable { preview.toggle(file.uri) },
                         ) {
-                            Icon(ChromeIcons.Plus, stringResource(R.string.audiotab_add), Modifier.size(16.dp), tint = Color.White)
-                            HoldName(stringResource(R.string.audiotab_add))
+                            WaveformArt(file.title.hashCode(), Modifier.align(Alignment.Center).fillMaxWidth().height(30.dp))
+                            Text(file.title, Modifier.padding(start = 3.dp, top = 0.5.dp).fillMaxWidth(), color = Color.White, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+                            Text(duration(file.durationMs), Modifier.padding(start = 3.dp, top = 15.dp).fillMaxWidth(), color = Color.White, fontSize = 9.sp, maxLines = 1)
+                            Box(
+                                Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(26.dp).background(Color(0x32000000))
+                                    .clickable(enabled = !state.addingMedia) { add(listOf(Uri.parse(file.uri))) },
+                                Alignment.Center,
+                            ) {
+                                Icon(ChromeIcons.Plus, stringResource(R.string.audiotab_add), Modifier.size(16.dp), tint = Color.White)
+                                HoldName(stringResource(R.string.audiotab_add))
+                            }
                         }
                     }
                 }
             }
+            if (tall) androidx.compose.foundation.lazy.grid.LazyVerticalGrid(androidx.compose.foundation.lazy.grid.GridCells.Adaptive(80.dp), Modifier.fillMaxWidth().weight(1f).clipToBounds(), content = cells)
+            else LazyHorizontalGrid(AtLeastTwo(84.dp), Modifier.fillMaxWidth().weight(1f).clipToBounds(), content = cells)
         }
-        if (tall) androidx.compose.foundation.lazy.grid.LazyVerticalGrid(androidx.compose.foundation.lazy.grid.GridCells.Adaptive(80.dp), Modifier.fillMaxWidth().weight(1f).clipToBounds(), content = cells)
-        else LazyHorizontalGrid(AtLeastTwo(84.dp), Modifier.fillMaxWidth().weight(1f).clipToBounds(), content = cells)
     }
     if (speaking) VoiceSheet(state) { speaking = false }
+    if (sfxFullOpen) SfxLibraryDialog(
+        selectedCategory = selectedSfxCategory,
+        onSelectCategory = { selectedSfxCategory = it },
+        previewUri = preview.uri,
+        busySfxId = busySfxId,
+        busy = state.addingMedia,
+        onPreview = ::toggleSfxPreview,
+        onAdd = ::addSfx,
+        onClose = { preview.stop(); sfxFullOpen = false },
+    )
     if (browsing) SoundLibrary(
         library.audio, view, allowed, blocked, preview, state.addingMedia,
         onView = { view = it; state.settings.soundView = it }, onAsk = ::ask, onFiles = ::fromFiles,
@@ -403,5 +493,270 @@ internal class SoundPreview(private val context: Context) {
         player?.release()
         player = null
         uri = null
+    }
+}
+
+@Composable
+private fun AudioSourceChip(
+    label: String,
+    selected: Boolean,
+    prominent: Boolean,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    onClick: () -> Unit,
+) {
+    val shape = RoundedCornerShape(16.dp)
+    val bg = when {
+        selected && prominent -> Am.Accent
+        selected -> Am.Field
+        prominent -> Am.Accent.copy(alpha = 0.18f)
+        else -> Am.Well
+    }
+    val borderColor = when {
+        selected && prominent -> Am.Accent
+        prominent -> Am.Accent.copy(alpha = 0.7f)
+        selected -> Am.OnDarkDim
+        else -> Color.Transparent
+    }
+    val ink = when {
+        selected && prominent -> Am.OnAccent
+        prominent -> Am.Accent
+        selected -> Am.OnDark
+        else -> Am.OnDarkDim
+    }
+    Row(
+        Modifier
+            .height(32.dp)
+            .clip(shape)
+            .background(bg)
+            .border(1.dp, borderColor, shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        if (icon != null) {
+            Icon(icon, null, Modifier.size(14.dp), tint = ink)
+        }
+        Text(label, color = ink, fontSize = 12.sp, fontWeight = if (prominent || selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+    }
+}
+
+@Composable
+private fun rememberSfxSections(selectedCategory: SfxCategory?, query: String): List<Pair<SfxCategory, List<Sfx>>> =
+    remember(selectedCategory, query) {
+        val categories = if (selectedCategory == null) SfxCategory.entries else listOf(selectedCategory)
+        categories.mapNotNull { cat ->
+            val items = BuiltInSfxLibrary.byCategory(cat).filter { matchesSearch(query, it.displayName, cat.title) }
+            if (items.isEmpty()) null else cat to items
+        }
+    }
+
+@Composable
+private fun SfxCategoryStrip(
+    selectedCategory: SfxCategory?,
+    onSelectCategory: (SfxCategory?) -> Unit,
+    modifier: Modifier = Modifier,
+    onExpand: (() -> Unit)? = null,
+) {
+    Row(
+        modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SfxCategoryChip("All Categories", selectedCategory == null) { onSelectCategory(null) }
+        SfxCategory.entries.forEach { category ->
+            SfxCategoryChip(category.title, selectedCategory == category) {
+                onSelectCategory(if (selectedCategory == category) null else category)
+            }
+        }
+        if (onExpand != null) SfxCategoryChip("Full Screen", false, onExpand)
+    }
+}
+
+@Composable
+private fun SfxList(
+    sections: List<Pair<SfxCategory, List<Sfx>>>,
+    query: String,
+    keyPrefix: String,
+    previewUri: String?,
+    busySfxId: String?,
+    busy: Boolean,
+    onPreview: (Sfx) -> Unit,
+    onAdd: (Sfx) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (sections.isEmpty()) {
+        NoMatches(query, R.string.search_no_sounds, modifier)
+        return
+    }
+    LazyColumn(modifier.clipToBounds()) {
+        sections.forEach { (category, list) ->
+            item(key = "${keyPrefix}_hdr_${category.name}") {
+                Row(
+                    Modifier.fillMaxWidth().background(Am.Panel).padding(horizontal = 10.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        category.title,
+                        color = Am.Accent,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text("${list.size}", color = Am.OnDarkDim, fontSize = 11.sp)
+                }
+            }
+            items(list, key = { "${keyPrefix}_${it.name}" }) { sfx ->
+                SfxRow(
+                    sfx = sfx,
+                    playing = previewUri?.endsWith("/${sfx.name.lowercase()}.wav") == true,
+                    adding = busySfxId == sfx.name,
+                    enabled = !busy && busySfxId == null,
+                    onPreview = { onPreview(sfx) },
+                    onAdd = { onAdd(sfx) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SfxTabBody(
+    query: String,
+    selectedCategory: SfxCategory?,
+    onSelectCategory: (SfxCategory?) -> Unit,
+    previewUri: String?,
+    busySfxId: String?,
+    busy: Boolean,
+    onPreview: (Sfx) -> Unit,
+    onAdd: (Sfx) -> Unit,
+    onExpand: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val sections = rememberSfxSections(selectedCategory, query)
+    Column(modifier) {
+        SfxCategoryStrip(selectedCategory, onSelectCategory, Modifier.padding(horizontal = 6.dp, vertical = 5.dp), onExpand)
+        SfxList(sections, query, "sfx", previewUri, busySfxId, busy, onPreview, onAdd, Modifier.fillMaxWidth().weight(1f))
+    }
+}
+
+@Composable
+private fun SfxCategoryChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    Box(
+        Modifier
+            .height(26.dp)
+            .clip(shape)
+            .background(if (selected) Am.Accent else Am.Well)
+            .border(1.dp, if (selected) Am.Accent else Am.Line, shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            label,
+            color = if (selected) Am.OnAccent else Am.OnDark,
+            fontSize = 11.sp,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun SfxRow(
+    sfx: Sfx,
+    playing: Boolean,
+    adding: Boolean,
+    enabled: Boolean,
+    onPreview: () -> Unit,
+    onAdd: () -> Unit,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(44.dp)
+            .clickable(onClick = onPreview)
+            .padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier
+                .size(30.dp)
+                .clip(RoundedCornerShape(15.dp))
+                .background(if (playing) Am.Accent else Am.Well),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                if (playing) ChromeIcons.Pause else ChromeIcons.Play,
+                null,
+                Modifier.size(14.dp),
+                tint = if (playing) Am.OnAccent else Am.OnDark,
+            )
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                sfx.displayName,
+                color = if (playing) Am.Accent else Am.OnDark,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                sfx.category.title,
+                color = Am.OnDarkDim,
+                fontSize = 11.sp,
+                maxLines = 1,
+            )
+        }
+        Box(
+            Modifier
+                .height(28.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(if (adding) Am.Accent.copy(alpha = 0.35f) else Am.Well)
+                .clickable(enabled = enabled, onClick = onAdd)
+                .padding(horizontal = 10.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Icon(ChromeIcons.Plus, stringResource(R.string.audiotab_add), Modifier.size(14.dp), tint = Am.OnDark)
+                Text(if (adding) "..." else "Add", color = Am.OnDark, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SfxLibraryDialog(
+    selectedCategory: SfxCategory?,
+    onSelectCategory: (SfxCategory?) -> Unit,
+    previewUri: String?,
+    busySfxId: String?,
+    busy: Boolean,
+    onPreview: (Sfx) -> Unit,
+    onAdd: (Sfx) -> Unit,
+    onClose: () -> Unit,
+) {
+    var search by remember { mutableStateOf("") }
+    val query = debounced(search)
+    val sections = rememberSfxSections(selectedCategory, query)
+    Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
+        BackHandler(onBack = onClose)
+        Column(Modifier.fillMaxSize().background(Am.Panel).systemBarsPadding()) {
+            Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(52.dp).clickable(onClick = onClose), Alignment.Center) {
+                    Icon(ExportIcons.Back, stringResource(R.string.action_close), Modifier.size(24.dp), tint = Am.OnDark)
+                    HoldName(stringResource(R.string.action_close))
+                }
+                Text("SFX Library", Modifier.weight(1f), color = Am.OnDark, fontSize = 18.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+            }
+            SearchField(search, { search = it }, Modifier.padding(horizontal = 10.dp).fillMaxWidth().height(38.dp), hint = "Search SFX…")
+            SfxCategoryStrip(selectedCategory, onSelectCategory, Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
+            SfxList(sections, query, "dlg", previewUri, busySfxId, busy, onPreview, onAdd, Modifier.fillMaxWidth().weight(1f))
+        }
     }
 }

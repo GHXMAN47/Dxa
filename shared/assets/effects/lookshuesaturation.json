@@ -5,10 +5,10 @@
  "description": "Looks Hue Saturation.",
  "params": [
   { "id": "hue", "label": "Hue", "type": "float", "default": 0.0, "min": -180, "max": 180, "step": 0.01, "unit": "°" },
-  { "id": "saturation", "label": "Saturation", "type": "float", "default": 100, "min": 0, "max": 200, "step": 1, "percent": true },
+  { "id": "saturation", "label": "Saturation", "type": "float", "default": 100, "min": 0, "max": 200, "step": 1, "unit": "%" },
   { "id": "lumaWeightR", "label": "Luma Weights R", "type": "float", "default": 0.30, "min": 0, "max": 1, "step": 0.01 },
   { "id": "lumaWeightG", "label": "Luma Weights G", "type": "float", "default": 0.59, "min": 0, "max": 1, "step": 0.01 },
   { "id": "lumaWeightB", "label": "Luma Weights B", "type": "float", "default": 0.11, "min": 0, "max": 1, "step": 0.01 }
  ],
- "sksl": "uniform shader image;\nhalf4 main(float2 coord) { return image.eval(coord); }"
+ "sksl": "uniform shader image;\nuniform float hue;\nuniform float saturation;\nuniform float lumaWeightR;\nuniform float lumaWeightG;\nuniform float lumaWeightB;\nhalf4 main(float2 coord) {\n    half4 c = image.eval(coord);\n    if (c.a <= 0.001) return half4(0.0);\n    float a = float(c.a);\n    float3 rgb = clamp(float3(c.rgb) / a, 0.0, 1.0);\n    float angle = hue * 0.0174532925;\n    float cosA = cos(angle); float sinA = sin(angle);\n    float3 axis = float3(0.57735027);\n    rgb = rgb * cosA + cross(axis, rgb) * sinA + axis * dot(axis, rgb) * (1.0 - cosA);\n    float3 w = max(float3(lumaWeightR, lumaWeightG, lumaWeightB), 0.0);\n    float sum = w.x + w.y + w.z;\n    w = sum > 0.001 ? w / sum : float3(0.2126, 0.7152, 0.0722);\n    float luma = dot(rgb, w);\n    rgb = mix(float3(luma), rgb, clamp(saturation / 100.0, 0.0, 2.0));\n    return half4(clamp(rgb, 0.0, 1.0) * a, half(a));\n}"
 }

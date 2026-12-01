@@ -72,6 +72,9 @@ internal object HomeIcons {
     val Download = icon("Download", stroke = "M12 15L12 3M21 15L21 19A2 2 0 0 1 19 21L5 21A2 2 0 0 1 3 19L3 15M7 10L12 15L17 10", width = 1.8f)
     val TemplatesTab = icon("TemplatesTab", stroke ="M4 3L20 3A1 1 0 0 1 21 4L21 9A1 1 0 0 1 20 10L4 10A1 1 0 0 1 3 9L3 4A1 1 0 0 1 4 3ZM4 14L11 14A1 1 0 0 1 12 15L12 20A1 1 0 0 1 11 21L4 21" +
             "A1 1 0 0 1 3 20L3 15A1 1 0 0 1 4 14ZM17 14L20 14A1 1 0 0 1 21 15L21 20A1 1 0 0 1 20 21L17 21A1 1 0 0 1 16 20L16 15A1 1 0 0 1 17 14Z", width = 1.8f)
+    val Feedback = icon("Feedback", stroke = "M4 5L20 5A2 2 0 0 1 22 7L22 16A2 2 0 0 1 20 18L9 18L4 22L4 18A2 2 0 0 1 2 16L2 7A2 2 0 0 1 4 5ZM7.5 10L16.5 10M7.5 13.5L13.5 13.5", width = 1.7f)
+    val Account = icon("Account", stroke = "M8.5 8.5A3.5 3.5 0 1 0 15.5 8.5A3.5 3.5 0 1 0 8.5 8.5ZM5.5 19.2A6.5 6.5 0 0 1 18.5 19.2M2.5 12A9.5 9.5 0 1 0 21.5 12A9.5 9.5 0 1 0 2.5 12Z", width = 1.7f)
+    val AccountBackup = icon("AccountBackup", stroke = "M6.5 19L17.5 19A4.5 4.5 0 0 0 18.4 10.1A6 6 0 0 0 7.1 8.6A4.5 4.5 0 0 0 6.5 19ZM12 11L12 16M9.5 13.5L12 11L14.5 13.5", width = 1.7f)
 }
 
 private const val WRENCH = "M14.7 6.3A1 1 0 0 0 14.7 7.7L16.3 9.3A1 1 0 0 0 17.7 9.3L20.806 6.195C21.126 5.873 21.669 5.975 21.789 6.413A6 6 0 0 1 13.53 13.47L5.62 21.38" +

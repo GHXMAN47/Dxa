@@ -60,12 +60,16 @@ import androidx.compose.ui.window.DialogProperties
 import app.absentmotion.editor.EditorState
 import app.absentmotion.editor.FullColor
 import app.absentmotion.editor.KeyTarget
+import app.absentmotion.model.CharacterAlignment
+import app.absentmotion.model.CharacterRangeMode
 import app.absentmotion.model.Layer
 import app.absentmotion.model.PropRef
+import app.absentmotion.model.SelectorCombineMode
 import app.absentmotion.model.TextAnimator
 import app.absentmotion.model.TextPreset
 import app.absentmotion.model.TextPresetCategories
 import app.absentmotion.model.TextPresets
+import app.absentmotion.model.WigglySelector
 import app.absentmotion.model.XmlNode
 import app.absentmotion.model.animatorRef
 import app.absentmotion.model.enablePerCharacter3D
@@ -111,6 +115,7 @@ private data class AnimLeaf(
     val default: String,
     val axes: List<AnimAxis>,
     val color: Int? = null,
+    val choices: List<Pair<String, String>> = emptyList(),
 )
 
 private data class AnimProperty(val name: String, val leaves: List<AnimLeaf>)
@@ -120,6 +125,9 @@ private fun axis(name: String, min: Float, max: Float, fallback: Float = 0f, per
 
 private fun scalar(key: String, label: String, default: String, min: Float, max: Float, fallback: Float = 0f, percent: Boolean = false) =
     AnimLeaf(key, label, default, listOf(axis("", min, max, fallback, percent)))
+
+private fun choiceLeaf(key: String, label: String, default: String, choices: List<Pair<String, String>>) =
+    AnimLeaf(key, label, default, emptyList(), choices = choices)
 
 private fun vector(key: String, label: String, default: String, x: AnimAxis, y: AnimAxis, z: AnimAxis) =
     AnimLeaf(key, label, default, listOf(x, y, z))
@@ -149,6 +157,22 @@ private val AnimatorProperties: List<AnimProperty> = listOf(
     AnimProperty("Stroke Width", listOf(scalar("strokeWidth", "Stroke Width", "0", 0f, 40f))),
     AnimProperty("Tracking Amount", listOf(scalar("trackingAmount", "Tracking Amount", "0", -100f, 100f))),
     AnimProperty("Character Offset", listOf(scalar("characterOffset", "Character Offset", "0", -20f, 20f))),
+    AnimProperty("Character Value", listOf(scalar("characterValue", "Character Value", "0", 0f, 255f))),
+    AnimProperty("Character Range", listOf(choiceLeaf(
+        "characterRange",
+        "Character Range",
+        CharacterRangeMode.FullUnicode.name,
+        listOf(
+            CharacterRangeMode.FullUnicode.name to "Full Unicode",
+            CharacterRangeMode.PreserveCaseAndDigits.name to "Preserve Case",
+        ),
+    ))),
+    AnimProperty("Character Alignment", listOf(choiceLeaf(
+        "characterAlignment",
+        "Character Alignment",
+        CharacterAlignment.Center.name,
+        CharacterAlignment.entries.map { it.name to it.name },
+    ))),
     AnimProperty("Blur", listOf(
         scalar("blurX", "Blur X", "0", 0f, 100f),
         scalar("blurY", "Blur Y", "0", 0f, 100f),
@@ -158,6 +182,13 @@ private val AnimatorProperties: List<AnimProperty> = listOf(
         scalar("flickerSpeed", "Flicker Speed", "12", 0f, 60f),
     )),
 )
+
+private sealed interface AnimateSheetAction {
+    data class PropertyItem(val property: AnimProperty) : AnimateSheetAction
+    data object TogglePerChar3D : AnimateSheetAction
+    data object AddRangeSelector : AnimateSheetAction
+    data object AddWigglySelector : AnimateSheetAction
+}
 
 @Composable
 fun TextAnimatorPanel(state: EditorState, modifier: Modifier = Modifier) {
@@ -226,10 +257,27 @@ fun TextAnimatorPanel(state: EditorState, modifier: Modifier = Modifier) {
         }
     }
     if (pickerOpen) {
-        AnimateSheet(onDismiss = { pickerOpen = false }) { property ->
-            state.addProperty(activeIndex, property)
-            pickerOpen = false
-            active = null
+        AnimateSheet(perChar3D = layer.enablePerCharacter3D, onDismiss = { pickerOpen = false }) { action ->
+            when (action) {
+                is AnimateSheetAction.PropertyItem -> {
+                    state.addProperty(activeIndex, action.property)
+                    pickerOpen = false
+                    active = null
+                }
+                AnimateSheetAction.TogglePerChar3D -> {
+                    state.editSelected { it.withEnablePerCharacter3D(!it.enablePerCharacter3D) }
+                }
+                AnimateSheetAction.AddRangeSelector -> {
+                    state.addRangeSelector(activeIndex)
+                    pickerOpen = false
+                    active = null
+                }
+                AnimateSheetAction.AddWigglySelector -> {
+                    state.addWigglySelector(activeIndex)
+                    pickerOpen = false
+                    active = null
+                }
+            }
         }
     }
     if (presetsOpen) {
@@ -251,8 +299,10 @@ private fun AnimatorCard(
     active: KeyTarget?,
     onActive: (KeyTarget?) -> Unit,
 ) {
-    var rangeOpen by remember(layer.id, index) { mutableStateOf(true) }
-    var advancedOpen by remember(layer.id, index) { mutableStateOf(false) }
+    val animatorNode = layer.textAnimatorNode(index)
+    val rangeNodes = animatorNode?.children?.filter { it.name == "rangeSelector" }.orEmpty()
+    val rangeCount = rangeNodes.size.coerceAtLeast(1)
+    val wigglyNodes = animatorNode?.children?.filter { it.name == "wigglySelector" }.orEmpty()
     val shape = RoundedCornerShape(12.dp)
     Column(
         Modifier.fillMaxWidth().clip(shape).background(CardBg)
@@ -262,26 +312,49 @@ private fun AnimatorCard(
             Text("Animator ${index + 1}", color = CardText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             if (selected) Text("EDITING", color = Am.Accent, fontSize = 8.sp, fontWeight = FontWeight.Bold)
         }
-        Spacer(Modifier.height(8.dp))
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(CardInset).padding(8.dp)) {
-            Row(Modifier.fillMaxWidth().clickable { rangeOpen = !rangeOpen }, verticalAlignment = Alignment.CenterVertically) {
-                Text(if (rangeOpen) "▾" else "▸", color = CardDim, fontSize = 11.sp)
-                Spacer(Modifier.width(5.dp))
-                Text("Range Selector ${index + 1}", color = CardText, fontSize = 11.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+        for (selIdx in 0 until rangeCount) {
+            Spacer(Modifier.height(8.dp))
+            var rangeOpen by remember(layer.id, index, selIdx) { mutableStateOf(selIdx == 0) }
+            var advancedOpen by remember(layer.id, index, selIdx) { mutableStateOf(false) }
+            val rsPrefix = if (rangeNodes.isEmpty()) "rangeSelector" else "rangeSelector[$selIdx]"
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(CardInset).padding(8.dp)) {
+                Row(Modifier.fillMaxWidth().clickable { rangeOpen = !rangeOpen }, verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (rangeOpen) "▾" else "▸", color = CardDim, fontSize = 11.sp)
+                    Spacer(Modifier.width(5.dp))
+                    Text("Range Selector ${selIdx + 1}", color = CardText, fontSize = 11.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                    if (rangeCount > 1) {
+                        Box(
+                            Modifier.size(22.dp).clip(CircleShape).clickable {
+                                state.removeRangeSelector(index, selIdx)
+                                onActive(null)
+                            },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text("×", color = RemoveRed, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+                if (rangeOpen) {
+                    Spacer(Modifier.height(4.dp))
+                    ScalarLeaf(state, layer, index, "$rsPrefix/start", "Start", "0", 0f, 100f, active, onActive, suffix = "%", percentUnits = false)
+                    ScalarLeaf(state, layer, index, "$rsPrefix/end", "End", "100", 0f, 100f, active, onActive, suffix = "%", percentUnits = false)
+                    ScalarLeaf(state, layer, index, "$rsPrefix/offset", "Offset", "0", -100f, 100f, active, onActive, suffix = "%", percentUnits = false)
+                    Row(Modifier.fillMaxWidth().clickable { advancedOpen = !advancedOpen }.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (advancedOpen) "▾" else "▸", color = CardDim, fontSize = 9.sp)
+                        Spacer(Modifier.width(4.dp))
+                        Text("Advanced", color = CardDim, fontSize = 9.sp, fontWeight = FontWeight.Medium)
+                    }
+                    if (advancedOpen) {
+                        AdvancedSection(state, layer, index, selIdx, rangeCount > 1)
+                    }
+                }
             }
-            if (rangeOpen) {
-                Spacer(Modifier.height(4.dp))
-                ScalarLeaf(state, layer, index, "rangeSelector/start", "Start", "0", 0f, 100f, active, onActive, suffix = "%", percentUnits = false)
-                ScalarLeaf(state, layer, index, "rangeSelector/end", "End", "100", 0f, 100f, active, onActive, suffix = "%", percentUnits = false)
-                ScalarLeaf(state, layer, index, "rangeSelector/offset", "Offset", "0", -100f, 100f, active, onActive, suffix = "%", percentUnits = false)
-                Row(Modifier.fillMaxWidth().clickable { advancedOpen = !advancedOpen }.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (advancedOpen) "▾" else "▸", color = CardDim, fontSize = 9.sp)
-                    Spacer(Modifier.width(4.dp))
-                    Text("Advanced", color = CardDim, fontSize = 9.sp, fontWeight = FontWeight.Medium)
-                }
-                if (advancedOpen) {
-                    AdvancedSection(state, layer, index)
-                }
+        }
+        wigglyNodes.forEachIndexed { wIdx, wNode ->
+            Spacer(Modifier.height(8.dp))
+            WigglySelectorCard(state, layer, index, wIdx, wNode, active, onActive) {
+                state.removeWigglySelector(index, wIdx)
+                onActive(null)
             }
         }
         AnimatorProperties.forEach { property ->
@@ -311,6 +384,8 @@ private fun PropertyCard(
             if (leafIndex > 0) Spacer(Modifier.height(6.dp))
             if (leaf.color != null) {
                 ColorLeaf(state, layer, index, leaf, active, onActive, if (leafIndex == 0) onRemove else null)
+            } else if (leaf.choices.isNotEmpty()) {
+                ChoiceLeaf(state, layer, index, leaf, onActive, if (leafIndex == 0) onRemove else null)
             } else if (leaf.axes.size == 1) {
                 val axis = leaf.axes[0]
                 ScalarLeaf(
@@ -520,15 +595,43 @@ private fun ColorLeaf(
 }
 
 @Composable
-private fun AdvancedSection(state: EditorState, layer: Layer, index: Int) {
-    val selector = layer.textAnimatorNode(index)?.child("rangeSelector")
+private fun ChoiceLeaf(
+    state: EditorState,
+    layer: Layer,
+    index: Int,
+    leaf: AnimLeaf,
+    onActive: (KeyTarget?) -> Unit,
+    onRemove: (() -> Unit)?,
+) {
+    val ref = animatorRef(index, leaf.key)
+    val raw = layer.textAnimatorValue(index, leaf.key, leaf.default)
+    val label = leaf.choices.firstOrNull { it.first == raw }?.second ?: raw
+    LeafHead(state, layer, ref, leaf.label, label, leaf.default, onActive, onRemove)
+    Spacer(Modifier.height(4.dp))
+    ChoiceGrid(leaf.choices, raw) { chosen ->
+        onActive(KeyTarget(ref, chosen))
+        state.editSelected { it.withValue(ref, chosen) }
+    }
+}
+
+@Composable
+private fun AdvancedSection(state: EditorState, layer: Layer, index: Int, selectorIndex: Int, showMode: Boolean) {
+    val selector = layer.textAnimatorNode(index)?.children?.filter { it.name == "rangeSelector" }?.getOrNull(selectorIndex)
     val basedOn = selector?.get("basedOn") ?: "Characters"
     val shape = selector?.get("shape") ?: "Square"
+    val mode = selector?.get("mode") ?: SelectorCombineMode.Intersect.name
     val easeHigh = selector?.get("easeHigh")?.toFloatOrNull() ?: 0f
     val easeLow = selector?.get("easeLow")?.toFloatOrNull() ?: 0f
     val randomize = selector?.get("randomizeOrder") == "true"
     val seed = selector?.get("randomSeed")?.toFloatOrNull() ?: 0f
     Column(Modifier.fillMaxWidth().padding(top = 6.dp, start = 12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        if (showMode) {
+            Text("Mode", color = CardDim, fontSize = 9.sp, fontWeight = FontWeight.Medium)
+            ChoiceGrid(
+                SelectorCombineMode.entries.map { it.name to it.name },
+                mode,
+            ) { state.setRangeAttribute(index, selectorIndex, "mode", it) }
+        }
         Text("Based On", color = CardDim, fontSize = 9.sp, fontWeight = FontWeight.Medium)
         ChoiceGrid(
             listOf(
@@ -538,7 +641,7 @@ private fun AdvancedSection(state: EditorState, layer: Layer, index: Int) {
                 "Lines" to "Lines",
             ),
             basedOn,
-        ) { state.setRangeAttribute(index, "basedOn", it) }
+        ) { state.setRangeAttribute(index, selectorIndex, "basedOn", it) }
         Text("Shape", color = CardDim, fontSize = 9.sp, fontWeight = FontWeight.Medium)
         ChoiceGrid(
             listOf(
@@ -550,14 +653,67 @@ private fun AdvancedSection(state: EditorState, layer: Layer, index: Int) {
                 "Smooth" to "Smooth",
             ),
             shape,
-        ) { state.setRangeAttribute(index, "shape", it) }
-        AdvancedSlider("Ease High", easeHigh, -1f..1f, onValueChangeFinished = { state.endGesture() }) { state.setRangeAttribute(index, "easeHigh", formatFloats(floatArrayOf(it)), "text-animator-easeHigh") }
-        AdvancedSlider("Ease Low", easeLow, -1f..1f, onValueChangeFinished = { state.endGesture() }) { state.setRangeAttribute(index, "easeLow", formatFloats(floatArrayOf(it)), "text-animator-easeLow") }
+        ) { state.setRangeAttribute(index, selectorIndex, "shape", it) }
+        AdvancedSlider("Ease High", easeHigh, -1f..1f, onValueChangeFinished = { state.endGesture() }) { state.setRangeAttribute(index, selectorIndex, "easeHigh", formatFloats(floatArrayOf(it)), "text-animator-easeHigh-$selectorIndex") }
+        AdvancedSlider("Ease Low", easeLow, -1f..1f, onValueChangeFinished = { state.endGesture() }) { state.setRangeAttribute(index, selectorIndex, "easeLow", formatFloats(floatArrayOf(it)), "text-animator-easeLow-$selectorIndex") }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("Randomize Order", color = CardDim, fontSize = 10.sp, modifier = Modifier.weight(1f))
-            PanelSwitch(randomize) { state.setRangeAttribute(index, "randomizeOrder", if (it) "true" else "false") }
+            PanelSwitch(randomize) { state.setRangeAttribute(index, selectorIndex, "randomizeOrder", if (it) "true" else "false") }
         }
-        AdvancedSlider("Seed", seed, 0f..1000f, onValueChangeFinished = { state.endGesture() }) { state.setRangeAttribute(index, "randomSeed", it.roundToInt().toString(), "text-animator-seed") }
+        AdvancedSlider("Seed", seed, 0f..1000f, onValueChangeFinished = { state.endGesture() }) { state.setRangeAttribute(index, selectorIndex, "randomSeed", it.roundToInt().toString(), "text-animator-seed-$selectorIndex") }
+    }
+}
+
+@Composable
+private fun WigglySelectorCard(
+    state: EditorState,
+    layer: Layer,
+    animIndex: Int,
+    wigglyIndex: Int,
+    node: XmlNode,
+    active: KeyTarget?,
+    onActive: (KeyTarget?) -> Unit,
+    onRemove: () -> Unit,
+) {
+    var open by remember(layer.id, animIndex, wigglyIndex) { mutableStateOf(true) }
+    val prefix = "wigglySelector[$wigglyIndex]"
+    val mode = node["mode"] ?: SelectorCombineMode.Intersect.name
+    val lockDim = node["lockDimensions"] == "true"
+    val seed = node["randomSeed"]?.toFloatOrNull() ?: 0f
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(CardInset).padding(8.dp)) {
+        Row(Modifier.fillMaxWidth().clickable { open = !open }, verticalAlignment = Alignment.CenterVertically) {
+            Text(if (open) "▾" else "▸", color = CardDim, fontSize = 11.sp)
+            Spacer(Modifier.width(5.dp))
+            Text("Wiggly Selector ${wigglyIndex + 1}", color = CardText, fontSize = 11.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+            Box(
+                Modifier.size(22.dp).clip(CircleShape).clickable { onRemove() },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("×", color = RemoveRed, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        if (open) {
+            Spacer(Modifier.height(6.dp))
+            Text("Wiggle Mode", color = CardDim, fontSize = 9.sp, fontWeight = FontWeight.Medium)
+            Spacer(Modifier.height(4.dp))
+            ChoiceGrid(SelectorCombineMode.entries.map { it.name to it.name }, mode) {
+                state.setWigglyAttribute(animIndex, wigglyIndex, "mode", it)
+            }
+            Spacer(Modifier.height(4.dp))
+            ScalarLeaf(state, layer, animIndex, "$prefix/maxAmount", "Max Amount", "100", -200f, 200f, active, onActive, suffix = "%", percentUnits = false)
+            ScalarLeaf(state, layer, animIndex, "$prefix/minAmount", "Min Amount", "-100", -200f, 200f, active, onActive, suffix = "%", percentUnits = false)
+            ScalarLeaf(state, layer, animIndex, "$prefix/wigglesPerSecond", "Wiggles/Second", "2", 0f, 30f, active, onActive)
+            ScalarLeaf(state, layer, animIndex, "$prefix/correlation", "Correlation", "50", 0f, 100f, active, onActive, suffix = "%", percentUnits = false)
+            ScalarLeaf(state, layer, animIndex, "$prefix/temporalPhase", "Temporal Phase", "0", -3600f, 3600f, active, onActive, suffix = "°", percentUnits = false)
+            ScalarLeaf(state, layer, animIndex, "$prefix/spatialPhase", "Spatial Phase", "0", -3600f, 3600f, active, onActive, suffix = "°", percentUnits = false)
+            Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Lock Dimensions", color = CardDim, fontSize = 10.sp, modifier = Modifier.weight(1f))
+                PanelSwitch(lockDim) { state.setWigglyAttribute(animIndex, wigglyIndex, "lockDimensions", if (it) "true" else "false") }
+            }
+            AdvancedSlider("Random Seed", seed, 0f..10000f, onValueChangeFinished = { state.endGesture() }) {
+                state.setWigglyAttribute(animIndex, wigglyIndex, "randomSeed", it.roundToInt().toString(), "wiggly-seed-$animIndex-$wigglyIndex")
+            }
+        }
     }
 }
 
@@ -642,24 +798,36 @@ private fun BarButton(label: String, accent: Boolean = false, onClick: () -> Uni
 }
 
 @Composable
-private fun AnimateSheet(onDismiss: () -> Unit, onPick: (AnimProperty) -> Unit) {
+private fun AnimateSheet(perChar3D: Boolean, onDismiss: () -> Unit, onPick: (AnimateSheetAction) -> Unit) {
+    val entries: List<Triple<String, String?, () -> Unit>> = buildList {
+        add(Triple("Range Selector", "+ Selector") { onPick(AnimateSheetAction.AddRangeSelector) })
+        add(Triple("Wiggly Selector", "+ Wiggle") { onPick(AnimateSheetAction.AddWigglySelector) })
+        add(Triple("Enable Per-character 3D", if (perChar3D) "ON" else "OFF") { onPick(AnimateSheetAction.TogglePerChar3D) })
+        AnimatorProperties.forEach { prop ->
+            add(Triple(prop.name, null) { onPick(AnimateSheetAction.PropertyItem(prop)) })
+        }
+    }
     SheetDialog(onDismiss) {
         SheetHandle()
         Spacer(Modifier.height(10.dp))
         Text("+ Animate", color = CardText, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        Text("Add a property to the selected animator", color = CardDim, fontSize = 10.sp)
+        Text("Add a selector, toggle 3D, or add a property", color = CardDim, fontSize = 10.sp)
         Spacer(Modifier.height(10.dp))
         Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState())) {
-            AnimatorProperties.chunked(2).forEach { row ->
+            entries.chunked(2).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { property ->
-                        Box(
+                    row.forEach { (title, badge, action) ->
+                        Row(
                             Modifier.weight(1f).height(46.dp).clip(RoundedCornerShape(9.dp)).background(CardInset)
-                                .border(1.dp, CardLine, RoundedCornerShape(9.dp)).clickable { onPick(property) }
+                                .border(1.dp, if (badge == "ON") Am.Accent else CardLine, RoundedCornerShape(9.dp))
+                                .clickable(onClick = action)
                                 .padding(horizontal = 8.dp),
-                            contentAlignment = Alignment.CenterStart,
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(property.name, color = CardText, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                            Text(title, color = CardText, fontSize = 10.5.sp, fontWeight = FontWeight.Medium, maxLines = 2, modifier = Modifier.weight(1f))
+                            if (badge != null) {
+                                Text(badge, color = if (badge == "ON") Am.Accent else CardDim, fontSize = 8.5.sp, fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
                     if (row.size == 1) Spacer(Modifier.weight(1f))
@@ -861,11 +1029,101 @@ private fun EditorState.removeProperty(index: Int, property: AnimProperty) {
     }
 }
 
-private fun EditorState.setRangeAttribute(index: Int, key: String, value: String, editKey: Any? = null) {
+private fun EditorState.addRangeSelector(index: Int) {
+    editSelected { layer ->
+        val withAnimator = if (layer.textAnimators.isEmpty()) layer.withTextAnimators(listOf(TextAnimator())) else layer
+        val target = index.coerceIn(0, withAnimator.textAnimators.lastIndex)
+        withAnimator.withTextAnimatorNode(target) { node ->
+            val fresh = XmlNode(
+                "rangeSelector",
+                mapOf(
+                    "basedOn" to "Characters",
+                    "shape" to "Square",
+                    "easeHigh" to "0.000000",
+                    "easeLow" to "0.000000",
+                    "randomizeOrder" to "false",
+                    "randomSeed" to "0",
+                    "mode" to SelectorCombineMode.Intersect.name,
+                ),
+                listOf(
+                    XmlNode("start", mapOf("value" to "0.000000")),
+                    XmlNode("end", mapOf("value" to "100.000000")),
+                    XmlNode("offset", mapOf("value" to "0.000000")),
+                ),
+            )
+            node.copy(children = node.children + fresh)
+        }
+    }
+}
+
+private fun EditorState.removeRangeSelector(index: Int, selectorIndex: Int) {
+    editSelected { layer ->
+        layer.withTextAnimatorNode(index) { node ->
+            var seen = -1
+            node.copy(children = node.children.filterNot { it.name == "rangeSelector" && ++seen == selectorIndex })
+        }
+    }
+}
+
+private fun EditorState.addWigglySelector(index: Int) {
+    editSelected { layer ->
+        val withAnimator = if (layer.textAnimators.isEmpty()) layer.withTextAnimators(listOf(TextAnimator())) else layer
+        val target = index.coerceIn(0, withAnimator.textAnimators.lastIndex)
+        val fresh = WigglySelector()
+        val wNode = XmlNode(
+            "wigglySelector",
+            mapOf(
+                "mode" to fresh.mode.name,
+                "lockDimensions" to if (fresh.lockDimensions) "true" else "false",
+                "randomSeed" to fresh.randomSeed.toString(),
+            ),
+            listOf(
+                XmlNode("maxAmount", mapOf("value" to formatFloats(floatArrayOf(fresh.maxAmount)))),
+                XmlNode("minAmount", mapOf("value" to formatFloats(floatArrayOf(fresh.minAmount)))),
+                XmlNode("wigglesPerSecond", mapOf("value" to formatFloats(floatArrayOf(fresh.wigglesPerSecond)))),
+                XmlNode("correlation", mapOf("value" to formatFloats(floatArrayOf(fresh.correlation)))),
+                XmlNode("temporalPhase", mapOf("value" to formatFloats(floatArrayOf(fresh.temporalPhase)))),
+                XmlNode("spatialPhase", mapOf("value" to formatFloats(floatArrayOf(fresh.spatialPhase)))),
+            ),
+        )
+        withAnimator.withTextAnimatorNode(target) { node ->
+            node.copy(children = node.children + wNode)
+        }
+    }
+}
+
+private fun EditorState.removeWigglySelector(index: Int, wigglyIndex: Int) {
+    editSelected { layer ->
+        layer.withTextAnimatorNode(index) { node ->
+            var seen = -1
+            node.copy(children = node.children.filterNot { it.name == "wigglySelector" && ++seen == wigglyIndex })
+        }
+    }
+}
+
+private fun EditorState.setRangeAttribute(index: Int, selectorIndex: Int, key: String, value: String, editKey: Any? = null) {
     editSelected(editKey) { layer ->
         layer.withTextAnimatorNode(index) { node ->
-            val selector = node.child("rangeSelector") ?: XmlNode("rangeSelector")
-            node.withChild("rangeSelector", selector.with(key, value))
+            var seen = -1
+            val updated = node.children.map { child ->
+                if (child.name == "rangeSelector" && ++seen == selectorIndex) child.with(key, value) else child
+            }
+            if (seen < 0 && selectorIndex == 0) {
+                node.withChild("rangeSelector", XmlNode("rangeSelector").with(key, value))
+            } else {
+                node.copy(children = updated)
+            }
+        }
+    }
+}
+
+private fun EditorState.setWigglyAttribute(index: Int, wigglyIndex: Int, key: String, value: String, editKey: Any? = null) {
+    editSelected(editKey) { layer ->
+        layer.withTextAnimatorNode(index) { node ->
+            var seen = -1
+            node.copy(children = node.children.map { child ->
+                if (child.name == "wigglySelector" && ++seen == wigglyIndex) child.with(key, value) else child
+            })
         }
     }
 }

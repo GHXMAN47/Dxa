@@ -21,7 +21,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.absentmotion.library.SavedClip
@@ -30,19 +34,49 @@ import android.graphics.BitmapFactory
 import app.absentmotion.ui.theme.Am
 
 @Composable
-fun SavedClipsGrid(onInsert: (SavedClip) -> Unit) {
+fun SavedClipsGrid(onInsert: (SavedClip) -> Unit, revision: Int = 0) {
     val context = LocalContext.current
     val store = remember { SavedClipsStore(context) }
-    val clips = remember { store.list() }
-    LazyVerticalGrid(columns = GridCells.Fixed(3), modifier = Modifier.fillMaxSize().background(Color(0xFF101018)), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        items(clips) { clip ->
-            Column(Modifier.clickable { onInsert(clip) }) {
+    val clips = remember(revision) { store.list() }
+    if (clips.isEmpty()) {
+        Box(Modifier.fillMaxSize().background(Am.Panel).padding(16.dp), contentAlignment = Alignment.Center) {
+            Text(
+                "No saved clips yet.\nSelect a video layer, open its menu, and tap \"Save to My Clips\".",
+                color = Am.OnDarkDim,
+                fontSize = 12.sp,
+            )
+        }
+        return
+    }
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(3),
+        modifier = Modifier.fillMaxSize().background(Am.Panel),
+        contentPadding = PaddingValues(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(clips, key = { it.id }) { clip ->
+            Column(
+                Modifier
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(Am.Well)
+                    .clickable { onInsert(clip) },
+            ) {
                 Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black), contentAlignment = Alignment.Center) {
-                    val bmp = clip.thumbnailPath?.let { BitmapFactory.decodeFile(it) }
+                    val bmp = remember(clip.thumbnailPath) {
+                        clip.thumbnailPath?.let { path -> runCatching { BitmapFactory.decodeFile(path) }.getOrNull() }
+                    }
                     if (bmp != null) Image(bmp.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                    else Text("Clip", color = Color.White, fontSize = 10.sp)
+                    else Text("Clip", color = Am.OnDarkDim, fontSize = 10.sp)
                 }
-                Text(clip.name, color = Am.OnDark, fontSize = 11.sp, modifier = Modifier.padding(4.dp))
+                Text(
+                    clip.name,
+                    color = Am.OnDark,
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+                )
             }
         }
     }

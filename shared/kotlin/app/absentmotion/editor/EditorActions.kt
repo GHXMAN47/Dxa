@@ -1,7 +1,15 @@
 package app.absentmotion.editor
 
 import app.absentmotion.model.finiteFloat
+import app.absentmotion.library.SavedClip
+import app.absentmotion.library.SavedClipsStore
 import app.absentmotion.library.keptUris
+import app.absentmotion.platform.Context
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -170,7 +178,7 @@ internal fun Scene.withSplits(ids: List<Long>, frame: Int, sampleMs: Int): Scene
 
 internal fun Scene.navigationStops(layer: Layer?, scope: KeyScope? = null): List<Int> {
     val times = if (layer == null) listOf(0, totalTime) else listOf(layer.startTime, layer.endTime) + layer.keyframeTimes(scope).filter { it in layer.startTime..layer.endTime }
-    return (times + bookmarks).map { frameAt(it).coerceIn(0, maxOf(lastFrame, 0)) }.distinct().sorted()
+    return (times + bookmarks + beatMarkers).map { frameAt(it).coerceIn(0, maxOf(lastFrame, 0)) }.distinct().sorted()
 }
 
 private fun EditorState.stops(): List<Int> = scene.navigationStops(selected, keyScope)
@@ -463,4 +471,70 @@ internal fun compatibleCurve(ref: PropRef, easing: Easing?): Easing? {
     if (ref != SpeedRef) return easing
     if (easing.type !in setOf("linear", "cubicBezier")) return null
     return easing.copy(p = easing.p.map { it.coerceIn(0f, 1f) })
+}
+
+suspend fun EditorState.saveVideoClip(context: Context, source: Layer): SavedClip? {
+    val prepared = scene.layersToCopy(setOf(source.id)).firstOrNull() ?: return null
+    val wanted = prepared.node.mediaUris().toSet()
+    val mediaXmls = scene.media.filter { it.uri in wanted }.map { it.node.toXml() }
+    val payload = JSONObject()
+        .put("layer", prepared.node.toXml())
+        .put("media", JSONArray(mediaXmls))
+        .toString()
+    val uri = prepared.mediaFill?.uri
+    val thumbBytes = if (uri != null) {
+        withContext(Dispatchers.IO) { captureVideoThumb(context, uri, prepared.inTime) }
+    } else null
+    val name = prepared.label.ifBlank { "Video Clip" }
+    return withContext(Dispatchers.IO) { SavedClipsStore(context).save(payload, name, thumbBytes) }
+}
+
+private fun captureVideoThumb(context: Context, uri: String, inTimeMs: Int): ByteArray? {
+    val retriever = android.media.MediaMetadataRetriever()
+    return try {
+        retriever.setDataSource(context, android.net.Uri.parse(app.absentmotion.library.openableUri(uri)))
+        val bmp = retriever.getFrameAtTime(inTimeMs.coerceAtLeast(0).toLong() * 1000L, android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+            ?: retriever.getFrameAtTime(0L, android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+            ?: return null
+        try {
+            val out = ByteArrayOutputStream()
+            bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 85, out)
+            out.toByteArray()
+        } finally {
+            bmp.recycle()
+        }
+    } catch (_: Exception) {
+        null
+    } finally {
+        runCatching { retriever.release() }
+    }
+}
+
+fun EditorState.insertSavedClip(clip: SavedClip) {
+    val parsed = runCatching {
+        val raw = clip.layerJson.trimStart()
+        if (raw.startsWith("{")) {
+            val json = JSONObject(raw)
+            val layerNode = XmlNode.parse(json.getString("layer"))
+            val mediaArray = json.optJSONArray("media")
+            val mediaList = if (mediaArray != null) {
+                (0 until mediaArray.length()).mapNotNull { i ->
+                    runCatching { MediaDeclaration(XmlNode.parse(mediaArray.getString(i))) }.getOrNull()
+                }
+            } else emptyList()
+            Layer(layerNode) to mediaList
+        } else {
+            Layer(XmlNode.parse(raw)) to emptyList()
+        }
+    }.getOrNull() ?: return
+    val (sourceLayer, savedMedia) = parsed
+    val placed = copyLayers(listOf(sourceLayer), scene.frameStart(frame), move = scene::movedClip).firstOrNull() ?: return
+    val wanted = placed.node.mediaUris().toSet()
+    edit { s ->
+        savedMedia.filter { it.uri in wanted }.fold(s) { acc, m -> acc.withMedia(m) }.add(placed)
+    }
+    MultiSelect.clear()
+    selectedId = placed.id
+    panel = EditorPanel.Tools
+    addOpen = false
 }

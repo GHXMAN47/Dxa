@@ -98,10 +98,64 @@ class EditorState(
      */
     val aiTools: AiTools by lazy { AiTools(settings.appContext, this, BackgroundAiManager.scope) }
 
+    val canonicalProjectId: String get() = BackgroundAiManager.normalizeProjectId(projectId)
+
     /** Whether this editor is currently the open project; drives live-canvas refresh vs disk-only save. */
     var activeEditor: Boolean = true
 
     fun releaseAi() { /* app-scoped AI jobs are never cancelled on project exit */ }
+
+    fun applyPendingAiJobs() {
+        val pending = BackgroundAiManager.unappliedCompletedJobs(canonicalProjectId)
+        if (pending.isEmpty()) return
+        var updated = root
+        val processed = ArrayList<BackgroundAiManager.CompletedJob>(pending.size)
+        for (job in pending) {
+            if (job.outputPath.isNotEmpty() && !java.io.File(job.outputPath).isFile) {
+                processed += job
+                continue
+            }
+            val next = BackgroundAiManager.applyCompletedJobToScene(updated, job)
+            if (next != null) updated = next.withMattesFollowing(updated)
+            processed += job
+        }
+        if (updated.node !== root.node) {
+            root = updated
+            groupPath = updated.openablePath(groupPath)
+            val xml = lazy { updated.toXml() }
+            saver.commit(xml)
+            saver.flush()
+            if (activeEditor) show(updated, xml)
+        }
+        BackgroundAiManager.markCompletedApplied(settings.appContext, processed)
+    }
+
+    fun applyCompletedAiJob(job: BackgroundAiManager.CompletedJob): Boolean {
+        if (!activeEditor) return false
+        val current = root
+        val next = BackgroundAiManager.applyCompletedJobToScene(current, job) ?: return false
+        val updated = next.withMattesFollowing(current)
+        if (updated.node !== current.node) {
+            if (job.taskType == BackgroundAiManager.TASK_TWIXTOR_CACHE) history.amend(updated)
+            else history.edit(null, updated)
+            if (job.taskType == BackgroundAiManager.TASK_VIDEO_BACKGROUND_REMOVE && job.groupId != 0L && selectedId == job.layerId && updated.layer(job.groupId) != null) {
+                selectedId = job.groupId
+            }
+            if (job.taskType == BackgroundAiManager.TASK_AI_ENHANCE && job.attribute == "fillImage" && job.originalUri != null) {
+                val originalMedia = job.originalMediaXml?.let { runCatching { app.absentmotion.model.MediaDeclaration(app.absentmotion.model.XmlNode.parse(it)) }.getOrNull() }
+                val outMedia = runCatching { app.absentmotion.model.MediaDeclaration(app.absentmotion.model.XmlNode.parse(job.mediaXml)) }.getOrNull()
+                if (outMedia != null) {
+                    enhanceCompare = app.absentmotion.ui.editor.effects.CompareImages(
+                        job.originalUri,
+                        job.outputUri,
+                        originalMedia?.orientation ?: 0,
+                        outMedia.orientation,
+                    )
+                }
+            }
+        }
+        return true
+    }
 
     private var root by mutableStateOf(initial.withMattesFollowing())
 
@@ -418,7 +472,10 @@ class EditorState(
     var overshoot by mutableStateOf(false)
 
     init {
-        if (!lookOnly) engine.setScene(scene)
+        if (!lookOnly) {
+            applyPendingAiJobs()
+            engine.setScene(scene)
+        }
     }
 
     fun edit(key: Any? = null, pivot: Long? = null, change: (Scene) -> Scene) {

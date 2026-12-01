@@ -59,7 +59,8 @@ fun BackgroundJobsOverlay(modifier: Modifier = Modifier) {
 @Composable
 fun BackgroundJobBadge(projectId: String, modifier: Modifier = Modifier) {
     val states by BackgroundAiManager.states.collectAsState()
-    val job = states.values.filter { it.running && it.key.projectId == projectId }.maxByOrNull { it.progress } ?: return
+    val canonicalId = BackgroundAiManager.normalizeProjectId(projectId)
+    val job = states.values.filter { it.running && BackgroundAiManager.normalizeProjectId(it.key.projectId) == canonicalId }.maxByOrNull { it.progress } ?: return
     val percent = (job.progress * 100).toInt().coerceIn(0, 100)
     val name = job.taskName.ifEmpty { job.key.taskType }
     Box(

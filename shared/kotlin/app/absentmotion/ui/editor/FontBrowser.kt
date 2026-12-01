@@ -50,8 +50,18 @@ import app.absentmotion.R
 import app.absentmotion.ui.HoldName
 import app.absentmotion.ui.home.swipeOpens
 import app.absentmotion.ui.home.DialogPill
-import app.absentmotion.ui.editor.panels.SheetDialog
-import app.absentmotion.ui.editor.panels.SheetHandle
+import app.absentmotion.platform.BitmapFactory
+import app.absentmotion.platform.asImageBitmap
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 
 private val BrowserBg get() = Am.PanelInset
 private val DrawerBg get() = Am.Panel
@@ -304,88 +314,360 @@ internal fun FontIconButton(icon: androidx.compose.ui.graphics.vector.ImageVecto
     }
 }
 
+private enum class DaFontStage { Downloading, Extracting, Done }
+
+private val DaFontScreenBg = Color(0xFF101116)
+private val DaFontCardBg = Color(0xFF1B1D24)
+private val DaFontFieldBg = Color(0xFF1D1F27)
+private val DaFontBorder = Color(0xFF2B2E38)
+private val DaFontEmerald = Color(0xFF10B981)
+
 @Composable
 internal fun DaFontSheet(library: FontLibrary, onClose: () -> Unit, onSelect: (String) -> Unit, onImported: () -> Unit = {}) {
+    val keyboard = LocalSoftwareKeyboardController.current
     var query by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("Top") }
     var fonts by remember { mutableStateOf(emptyList<DaFont>()) }
     var loading by remember { mutableStateOf(false) }
-    var downloading by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf(false) }
-    var downloadError by remember { mutableStateOf(false) }
+    var downloadError by remember { mutableStateOf<String?>(null) }
+    val stages = remember { mutableStateMapOf<String, DaFontStage>() }
+    val importedMap = remember { mutableStateMapOf<String, String>() }
+    val downloads by library.revision.collectAsState()
     val scope = rememberCoroutineScope()
-    val categories = listOf("Top", "New", "Handwritten", "Calligraphy", "Brush", "Sci-Fi", "Retro", "Gothic", "Techno")
+    val categories = remember { listOf("Top", "New", "Handwritten", "Calligraphy", "Brush", "Gothic") }
+
     fun load() {
         scope.launch {
-            loading = true; error = false
+            loading = true
+            error = false
             val result = DaFonts.fetch(query, category)
             if (result.isEmpty()) error = true else fonts = result
             loading = false
         }
     }
+
     LaunchedEffect(Unit) { load() }
-    SheetDialog(onClose) {
-        SheetHandle()
-        Spacer(Modifier.height(10.dp))
-        Text("Dafont Fonts", color = Am.OnDark, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        Text("Powered By Dafont.com", color = Am.Caption, fontSize = 11.sp)
-        Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(query, { query = it }, Modifier.weight(1f), placeholder = { Text("Search DaFont", color = Am.Caption, fontSize = 11.sp) }, singleLine = true,
-                colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Am.OnDark, unfocusedTextColor = Am.OnDark, cursorColor = Color(0xFFFFC107), focusedBorderColor = Color(0xFFFFC107), unfocusedBorderColor = Am.Line, focusedContainerColor = Am.Field, unfocusedContainerColor = Am.Field))
-            Spacer(Modifier.width(8.dp))
-            Box(Modifier.clip(RoundedCornerShape(8.dp)).background(Am.Accent).clickable { load() }.padding(horizontal = 12.dp, vertical = 10.dp)) {
-                Text(stringResource(R.string.font_search), color = Am.OnAccent, fontSize = 12.sp)
+
+    val importedList = remember(downloads, stages.size) { library.importedFonts() }
+
+    Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
+        BackHandler(onBack = onClose)
+        Column(Modifier.fillMaxSize().background(DaFontScreenBg).systemBarsPadding()) {
+            // Header: top-left close button + centered bold title & muted subtitle
+            Row(
+                Modifier.fillMaxWidth().height(58.dp).padding(horizontal = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClose),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(app.absentmotion.ui.home.HomeIcons.Close, stringResource(R.string.action_close), Modifier.size(22.dp), tint = Color.White)
+                }
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        "Dafont Fonts",
+                        color = Color.White,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                    )
+                    Text(
+                        "Powered By Dafont.com",
+                        color = Am.Caption,
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                    )
+                }
+                Spacer(Modifier.size(48.dp))
             }
-        }
-        Spacer(Modifier.height(8.dp))
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            categories.forEach { chip ->
-                Box(Modifier.clip(RoundedCornerShape(16.dp)).background(if (chip == category) Am.Accent else Am.Field).clickable { category = chip; load() }.padding(horizontal = 12.dp, vertical = 6.dp)) {
-                    Text(chip, color = if (chip == category) Am.OnAccent else Am.OnDark, fontSize = 12.sp)
+
+            // Rounded dark Search Dafont input + emerald-green submit button
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 4.dp)
+                    .height(48.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(DaFontFieldBg)
+                    .border(1.dp, DaFontBorder, RoundedCornerShape(12.dp))
+                    .padding(start = 14.dp, end = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                BasicTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    cursorBrush = SolidColor(DaFontEmerald),
+                    textStyle = TextStyle(color = Color.White, fontSize = 14.sp).withUiFont(),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { keyboard?.hide(); load() }),
+                    decorationBox = { inner ->
+                        if (query.isEmpty()) Text("Search Dafont", color = Am.Caption, fontSize = 14.sp)
+                        inner()
+                    },
+                )
+                if (query.isNotEmpty()) {
+                    Box(
+                        Modifier.size(32.dp).clickable { query = "" },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(app.absentmotion.ui.home.HomeIcons.ClearCircle, null, Modifier.size(16.dp), tint = Am.Caption)
+                    }
+                }
+                Spacer(Modifier.width(4.dp))
+                Box(
+                    Modifier
+                        .size(36.dp)
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(DaFontEmerald)
+                        .clickable { keyboard?.hide(); load() },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("→", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+
+            // Horizontal scrollable category pills
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                categories.forEach { chip ->
+                    val selected = chip == category && query.isBlank()
+                    Box(
+                        Modifier
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(if (selected) DaFontEmerald else DaFontFieldBg)
+                            .border(1.dp, if (selected) DaFontEmerald else DaFontBorder, RoundedCornerShape(18.dp))
+                            .clickable {
+                                category = chip
+                                query = ""
+                                load()
+                            }
+                            .padding(horizontal = 14.dp, vertical = 7.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            chip,
+                            color = if (selected) Color.White else Am.OnDarkDim,
+                            fontSize = 13.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+
+            downloadError?.let { err ->
+                Text(
+                    err,
+                    color = Am.Warning,
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+            }
+
+            when {
+                loading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = DaFontEmerald)
+                }
+                error -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("Could not reach Dafont.com", color = Am.Caption, fontSize = 14.sp)
+                        Spacer(Modifier.height(10.dp))
+                        Box(
+                            Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(DaFontEmerald)
+                                .clickable { load() }
+                                .padding(horizontal = 18.dp, vertical = 9.dp),
+                        ) {
+                            Text("Retry", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
+                else -> LazyVerticalGrid(
+                    columns = GridCells.Adaptive(300.dp),
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 2.dp, bottom = 18.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    items(fonts, key = { it.downloadUrl }) { font ->
+                        val matchedImported = importedMap[font.downloadUrl]?.let { xml -> FontName.parse(xml) }
+                            ?: importedList.firstOrNull {
+                                it.label.equals(font.name, ignoreCase = true) ||
+                                    it.label.startsWith(font.name + "-", ignoreCase = true) ||
+                                    it.label.startsWith(font.name + " ", ignoreCase = true)
+                            }
+                        val stage = stages[font.downloadUrl] ?: if (matchedImported != null) DaFontStage.Done else null
+                        DaFontCard(
+                            font = font,
+                            library = library,
+                            importedXml = matchedImported?.xml,
+                            stage = stage,
+                            onCardClick = {
+                                if (matchedImported != null) onSelect(matchedImported.xml)
+                            },
+                            onDownload = {
+                                if (stage == DaFontStage.Downloading || stage == DaFontStage.Extracting) return@DaFontCard
+                                if (matchedImported != null) {
+                                    onSelect(matchedImported.xml)
+                                    return@DaFontCard
+                                }
+                                scope.launch {
+                                    stages[font.downloadUrl] = DaFontStage.Downloading
+                                    downloadError = null
+                                    try {
+                                        val temp = library.downloadDaFontZip(font.downloadUrl)
+                                        if (temp == null) {
+                                            downloadError = "Download failed for ${font.name}"
+                                            stages.remove(font.downloadUrl)
+                                            return@launch
+                                        }
+                                        stages[font.downloadUrl] = DaFontStage.Extracting
+                                        val result = try {
+                                            val bytes = withContext(Dispatchers.IO) { temp.readBytes() }
+                                            library.importZipBytes(bytes, "${font.name}.zip")
+                                        } finally {
+                                            temp.delete()
+                                        }
+                                        val importedFont = result.fonts.firstOrNull()
+                                            ?: result.failures.firstOrNull { it.second == FontProblem.AlreadyImported }
+                                                ?.let { (filename, _) -> FontName("imported", filename) }
+                                        if (importedFont != null) {
+                                            importedMap[font.downloadUrl] = importedFont.xml
+                                            stages[font.downloadUrl] = DaFontStage.Done
+                                            onImported()
+                                        } else {
+                                            downloadError = "Could not extract font from ${font.name}"
+                                            stages.remove(font.downloadUrl)
+                                        }
+                                    } catch (e: kotlinx.coroutines.CancellationException) {
+                                        stages.remove(font.downloadUrl)
+                                        throw e
+                                    } catch (_: Exception) {
+                                        downloadError = "Could not install ${font.name}"
+                                        stages.remove(font.downloadUrl)
+                                    }
+                                }
+                            },
+                        )
+                    }
                 }
             }
         }
-        Spacer(Modifier.height(8.dp))
-        if (loading) Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Am.Gold) }
-        else if (error) Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Failed to load", color = Am.Caption, fontSize = 12.sp)
-            Spacer(Modifier.height(6.dp))
-            Box(Modifier.clip(RoundedCornerShape(8.dp)).background(Am.Accent).clickable { load() }.padding(horizontal = 12.dp, vertical = 6.dp)) { Text("Retry", color = Am.OnAccent, fontSize = 12.sp) }
-        } else Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
-            if (downloadError) Text("Failed to load", Modifier.padding(bottom = 6.dp), color = Am.Caption, fontSize = 12.sp)
-            fonts.forEach { font ->
-                val imported = library.importedFonts().any { it.label.equals(font.name, ignoreCase = true) || it.label.startsWith(font.name + "-", ignoreCase = true) }
-                val busy = downloading == font.name
-                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(8.dp)).background(Am.Field).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(font.name, color = Am.OnDark, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                    Box(Modifier.clip(RoundedCornerShape(8.dp)).background(if (imported) Am.Field else Am.Accent).clickable(enabled = !imported && downloading == null) {
-                        scope.launch {
-                            downloading = font.name
-                            downloadError = false
-                            try {
-                                val temp = library.downloadDaFontZip(font.downloadUrl)
-                                val result = temp?.let { file ->
-                                    try { library.importZipBytes(withContext(Dispatchers.IO) { file.readBytes() }) } finally { file.delete() }
-                                }
-                                val importedFont = result?.fonts?.firstOrNull()
-                                    ?: result?.failures?.firstOrNull { it.second == FontProblem.AlreadyImported }?.let { (filename, _) -> FontName("imported", filename) }
-                                if (importedFont != null) {
-                                    onImported()
-                                    onSelect(importedFont.xml)
-                                } else downloadError = true
-                            } catch (e: kotlinx.coroutines.CancellationException) {
-                                throw e
-                            } catch (_: Exception) {
-                                downloadError = true
-                            } finally {
-                                downloading = null
-                            }
-                        }
-                    }.padding(horizontal = 10.dp, vertical = 6.dp)) {
-                        if (busy) CircularProgressIndicator(Modifier.size(12.dp), color = Am.OnAccent, strokeWidth = 1.5.dp)
-                        else Text(if (imported) "Imported" else "Download", color = if (imported) Am.OnDark else Am.OnAccent, fontSize = 11.sp)
-                    }
+    }
+}
+
+@Composable
+private fun DaFontCard(
+    font: DaFont,
+    library: FontLibrary,
+    importedXml: String?,
+    stage: DaFontStage?,
+    onCardClick: () -> Unit,
+    onDownload: () -> Unit,
+) {
+    val previewBitmap by produceState<ImageBitmap?>(null, font.previewUrl) {
+        value = if (font.previewUrl.isNullOrBlank()) null else {
+            val bytes = DaFonts.fetchPreviewBytes(font.previewUrl)
+            if (bytes != null) {
+                withContext(Dispatchers.IO) {
+                    runCatching { BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap() }.getOrNull()
+                }
+            } else null
+        }
+    }
+    val fallbackFamily = importedXml?.let { rememberFontFamily(library, it, download = false) }
+    val busy = stage == DaFontStage.Downloading || stage == DaFontStage.Extracting
+    val done = stage == DaFontStage.Done
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(DaFontCardBg)
+            .border(1.dp, DaFontBorder, RoundedCornerShape(12.dp))
+            .clickable(enabled = importedXml != null, onClick = onCardClick),
+    ) {
+        // White rounded preview banner (#FFFFFF, ~72dp height)
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(72.dp)
+                .padding(start = 8.dp, end = 8.dp, top = 8.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(Color.White)
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            val bmp = previewBitmap
+            if (bmp != null) {
+                Image(
+                    bitmap = bmp,
+                    contentDescription = font.name,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Fit,
+                )
+            } else {
+                Text(
+                    font.name,
+                    color = Color(0xFF15161B),
+                    fontSize = 24.sp,
+                    fontFamily = fallbackFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    font.name,
+                    color = Color.White,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                val sub = when (stage) {
+                    DaFontStage.Downloading -> "Downloading…"
+                    DaFontStage.Extracting -> "Extracting…"
+                    DaFontStage.Done -> "${font.license} • Tap to apply"
+                    null -> font.license
+                }
+                Text(
+                    sub,
+                    color = if (done) DaFontEmerald else Am.Caption,
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            Box(
+                Modifier
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(if (done) DaFontEmerald.copy(alpha = 0.22f) else DaFontEmerald)
+                    .then(if (done) Modifier.border(1.dp, DaFontEmerald, RoundedCornerShape(10.dp)) else Modifier)
+                    .clickable(enabled = !busy, onClick = onDownload),
+                contentAlignment = Alignment.Center,
+            ) {
+                when {
+                    busy -> CircularProgressIndicator(Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
+                    done -> Icon(PanelIcons.Check, "Downloaded", Modifier.size(20.dp), tint = DaFontEmerald)
+                    else -> Icon(app.absentmotion.ui.home.HomeIcons.ArrowDown, "Download", Modifier.size(20.dp), tint = Color.White)
                 }
             }
         }

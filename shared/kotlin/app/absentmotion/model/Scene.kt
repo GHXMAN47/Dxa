@@ -53,9 +53,24 @@ value class Scene(val node: XmlNode) {
         return Scene(node.copy(children = kept.take(index) + all + kept.drop(index)))
     }
 
+    val beatMarkers: List<Int> get() = node.children.filter { it.name == "beatMarker" }.mapNotNull { it["t"]?.toIntOrNull() }.sorted()
+
+    fun withBeatMarkers(times: List<Int>): Scene {
+        val have = beatMarkers.toHashSet()
+        val added = times.distinct().filter { it !in have }.sorted().map { XmlNode("beatMarker", mapOf("t" to "$it")) }
+        if (added.isEmpty()) return this
+        val kept = node.children.filter { it.name != "beatMarker" }
+        val all = (node.children.filter { it.name == "beatMarker" } + added).sortedBy { it["t"]?.toIntOrNull() ?: 0 }
+        val index = kept.indexOfFirst { it.name in LAYER_TAGS }.let { if (it < 0) kept.size else it }
+        return Scene(node.copy(children = kept.take(index) + all + kept.drop(index)))
+    }
+
+    fun withoutBeatMarkers(): Scene =
+        if (beatMarkers.isEmpty()) this else Scene(node.copy(children = node.children.filterNot { it.name == "beatMarker" }))
+
     fun withMedia(media: MediaDeclaration): Scene {
         if (this.media(media.uri) != null) return this
-        val index = node.children.indexOfFirst { it.name == "bookmark" || it.name in LAYER_TAGS }.let { if (it < 0) node.children.size else it }
+        val index = node.children.indexOfFirst { it.name == "bookmark" || it.name == "beatMarker" || it.name in LAYER_TAGS }.let { if (it < 0) node.children.size else it }
         return Scene(node.copy(children = node.children.toMutableList().also { it.add(index, media.node) }))
     }
 

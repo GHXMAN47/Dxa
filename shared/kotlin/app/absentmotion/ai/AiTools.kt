@@ -77,8 +77,8 @@ internal data class AiMedia(val file: File, val declaration: MediaDeclaration)
 internal typealias AiProgress = suspend (Float, String) -> Unit
 
 class AiTools(private val context: Context, private val state: EditorState, private val scope: CoroutineScope) {
-    /** Project this toolset belongs to; jobs are keyed by (projectId, layerId, taskType). */
-    val projectId: String get() = state.projectId
+    /** Project this toolset belongs to; jobs are keyed by canonical (projectId, layerId, taskType). */
+    val projectId: String get() = BackgroundAiManager.normalizeProjectId(state.projectId)
 
     var running by mutableStateOf<AiAction?>(null)
         private set
@@ -101,6 +101,12 @@ class AiTools(private val context: Context, private val state: EditorState, priv
     var enhance by mutableStateOf(EnhanceOptions())
     var cutoutSetup by mutableStateOf<Layer?>(null)
     var cutoutQuality by mutableStateOf(CutoutQuality.Standard)
+    var beatSyncSetup by mutableStateOf<Layer?>(null)
+    var beatSensitivity by mutableIntStateOf(60)
+    var beatDetecting by mutableStateOf(false)
+        private set
+    var beatStatus by mutableStateOf("")
+        private set
     internal var subject by mutableStateOf<List<Tap>>(emptyList())
     internal var edge by mutableStateOf(MatteEdge())
     private var job: Job? = null
@@ -132,8 +138,42 @@ class AiTools(private val context: Context, private val state: EditorState, priv
     }
     fun dismiss() { message = ""; retry = null }
 
+    fun openBeatSync(layer: Layer?) {
+        if (layer == null || (layer.kind != "audio" && layer.mediaFill?.video != true)) return
+        beatStatus = ""
+        beatSyncSetup = layer
+    }
+
+    fun detectBeats(layer: Layer) {
+        if (beatDetecting) return
+        val sensitivity = beatSensitivity
+        beatDetecting = true
+        beatStatus = "Detecting 40Hz–160Hz beats…"
+        scope.launch {
+            try {
+                val markers = detectBeatMarkersForLayer(context, state.scene, layer, sensitivity)
+                state.playing = false
+                state.edit { it.withoutBeatMarkers().withBeatMarkers(markers) }
+                beatStatus = if (markers.isEmpty()) "No beats detected" else "Placed ${markers.size} beat markers"
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                beatStatus = e.message ?: "Beat detection failed"
+            } finally {
+                beatDetecting = false
+            }
+        }
+    }
+
+    fun clearBeatMarkers() {
+        if (beatDetecting) return
+        state.playing = false
+        state.edit { it.withoutBeatMarkers() }
+        beatStatus = "Cleared beat markers"
+    }
+
     fun apply(action: AiAction, confirmed: Boolean = false, target: Long? = null, struggles: Boolean = false) {
-        if (running != null) return
+        if (running != null || BackgroundAiManager.anyRunning(projectId)) return
         val layer = (target ?: state.selectedId)?.let(state.scene::layer)
         action.unavailable(layer)?.let { message = AppText.get(it); return }
         layer ?: return
@@ -195,9 +235,9 @@ class AiTools(private val context: Context, private val state: EditorState, priv
             AiAction.Noise -> BackgroundAiManager.TASK_REDUCE_NOISE
             AiAction.Enhance -> BackgroundAiManager.TASK_AI_ENHANCE
             AiAction.Smooth -> BackgroundAiManager.TASK_TWIXTOR
-            AiAction.Reverse -> "Reverse"
+            AiAction.Reverse -> BackgroundAiManager.TASK_REVERSE
         }
-        val key = BackgroundAiManager.JobKey(state.projectId, layer.id, taskType)
+        val key = BackgroundAiManager.JobKey(projectId, layer.id, taskType)
         val taskName = AppText.get(action.title)
         jobKey = key
         BackgroundAiManager.begin(context, key, taskName)
@@ -208,52 +248,79 @@ class AiTools(private val context: Context, private val state: EditorState, priv
             try { CrashLogs.during("running AI ${action.name.lowercase()}") { Tier.unlocking(risks.mapNotNull { it.key as? Feature }) { holdingPreview(action) {
                 val report: AiProgress = { fraction, text ->
                     withContext(Dispatchers.Main) { progress = fraction.coerceIn(0f, 1f); message = text }
-                    BackgroundAiManager.progress(key, fraction.coerceIn(0f, 1f))
+                    BackgroundAiManager.progress(key, fraction.coerceIn(0f, 1f), text)
                 }
-                if (action == AiAction.Enhance) {
+                fun ensureTargetStillValid() {
+                    if (BackgroundAiManager.isProjectOpen(projectId) && state.activeEditor) {
+                        check(state.scene.layer(layer.id) != null) { AppText.get(R.string.ai_layer_changed) }
+                    }
+                }
+                val completedJob: BackgroundAiManager.CompletedJob = if (action == AiAction.Enhance) {
                     val options = enhance.forPlatform(layer.mediaFill?.video == false, app.absentmotion.platform.PlatformFeatures.desktop)
                     val media = checkNotNull(state.scene.media(layer.mediaFill!!.uri)) { AppText.get(R.string.ai_video_missing) }
+                    val downloadingText = AppText.get(R.string.ai_downloading_model)
                     for (model in options.models) if (!model.installed(context)) {
-                        report(0f, AppText.get(R.string.ai_downloading_model))
-                        model.download(context) { fraction -> progress = fraction.coerceIn(0f, 1f); BackgroundAiManager.progress(key, fraction.coerceIn(0f, 1f)) }
+                        report(0f, downloadingText)
+                        model.download(context) { fraction ->
+                            progress = fraction.coerceIn(0f, 1f)
+                            BackgroundAiManager.progress(key, fraction.coerceIn(0f, 1f), downloadingText)
+                        }
                     }
                     val image = !layer.mediaFill!!.video
                     val output = withContext(Dispatchers.IO) {
                         (if (image) AiEnhance.image(context, layer.mediaFill!!.uri, media, options, report) else AiEnhance.run(context, layer, media, options, report)).also { result = it }
                     }
                     ensureActive()
-                    check(state.scene.layer(layer.id) == layer) { AppText.get(R.string.ai_layer_changed) }
-                    state.edit { scene ->
-                        scene.update(layer.id) {
-                            val attribute = if (image) "fillImage" else "fillVideo"
-                            it.copy(node = it.node.with(attribute, output.declaration.uri))
-                                .withAiMark(AiKind.Enhance, it.node[attribute], output.declaration.uri, options.xml, media, extra = if (image) mapOf("attribute" to attribute) else emptyMap())
-                        }.withMedia(output.declaration)
-                    }
-                    if (image) {
-                        val prior = layer.aiMarks.firstOrNull { it.kind == AiKind.Enhance }
-                        state.enhanceCompare = app.absentmotion.ui.editor.effects.CompareImages(prior?.original ?: media.uri, output.declaration.uri,
-                            prior?.media?.orientation ?: media.orientation, output.declaration.orientation)
-                    }
+                    ensureTargetStillValid()
+                    val attribute = if (image) "fillImage" else "fillVideo"
+                    val extra = if (image) mapOf("attribute" to attribute) else emptyMap()
+                    BackgroundAiManager.CompletedJob(
+                        projectId = projectId,
+                        layerId = layer.id,
+                        taskType = BackgroundAiManager.TASK_AI_ENHANCE,
+                        outputPath = output.file.absolutePath,
+                        outputUri = output.declaration.uri,
+                        mediaXml = output.declaration.node.toXml(),
+                        originalUri = layer.node[attribute],
+                        originalMediaXml = media.node.toXml(),
+                        option = options.xml,
+                        attribute = attribute,
+                        extraJson = BackgroundAiManager.encodeStringMap(extra),
+                    )
                 } else if (action == AiAction.Video) {
                     val media = checkNotNull(state.scene.media(layer.mediaFill!!.uri)) { AppText.get(R.string.ai_video_missing) }
                     val keep = subject
                     val matte = withContext(Dispatchers.IO) { VideoBackground.run(context, layer, media, videoSide, keep, report).also { result = it.media } }
                     ensureActive()
-                    check(state.scene.layer(layer.id) == layer) { AppText.get(R.string.ai_layer_changed) }
+                    ensureTargetStillValid()
                     val groupId = Layer.newId()
-                    val next = checkNotNull(state.scene.withVideoMatte(layer, matte.media.declaration, matte.frameWidth, matte.frameHeight, Layer.newId(), groupId)) { AppText.get(R.string.ai_cannot_mask) }
-                    state.edit { next.update(groupId) { it.withAiMark(AiKind.Video, null, null) } }
-                    state.selectedId = groupId
+                    var matteId = Layer.newId()
+                    if (matteId == groupId) matteId = Layer.newId()
+                    BackgroundAiManager.CompletedJob(
+                        projectId = projectId,
+                        layerId = layer.id,
+                        taskType = BackgroundAiManager.TASK_VIDEO_BACKGROUND_REMOVE,
+                        outputPath = matte.media.file.absolutePath,
+                        outputUri = matte.media.declaration.uri,
+                        mediaXml = matte.media.declaration.node.toXml(),
+                        frameWidth = matte.frameWidth,
+                        frameHeight = matte.frameHeight,
+                        matteId = matteId,
+                        groupId = groupId,
+                    )
                 } else if (action == AiAction.Smooth) {
                     val previous = layer.aiMarks.firstOrNull { it.kind == AiKind.Smooth }
                     val base = layer.smoothSource(previous)
                     val source = base.mediaFill!!.uri
                     val media = checkNotNull(previous?.media ?: state.scene.media(source)) { AppText.get(R.string.ai_video_missing) }
                     val chosen = smoothing
+                    val downloadingText = AppText.get(R.string.ai_downloading_model)
                     if (chosen.method == FrameInterpolation.Ai && !AiSmooth.installed(context, chosen.level)) {
-                        report(0f, AppText.get(R.string.ai_downloading_model))
-                        AiSmooth.download(context, chosen.level) { fraction -> progress = fraction.coerceIn(0f, 1f); BackgroundAiManager.progress(key, fraction.coerceIn(0f, 1f)) }
+                        report(0f, downloadingText)
+                        AiSmooth.download(context, chosen.level) { fraction ->
+                            progress = fraction.coerceIn(0f, 1f)
+                            BackgroundAiManager.progress(key, fraction.coerceIn(0f, 1f), downloadingText)
+                        }
                     }
                     val fps = state.scene.fps
                     val facts = smoothPlan(base, media, fps, chosen)?.let { smoothFacts(base, it, fps) }.orEmpty()
@@ -261,32 +328,54 @@ class AiTools(private val context: Context, private val state: EditorState, priv
                         ClipSmooth.run(context, state.engine, base, media, fps, chosen, report).also { result = it }
                     }
                     ensureActive()
-                    check(state.scene.layer(layer.id) == layer) { AppText.get(R.string.ai_layer_changed) }
-                    state.edit { scene ->
-                        scene.update(layer.id) { it.withSmoothed(output.declaration.uri, source, chosen.option, media, base, facts) }.withMedia(output.declaration)
-                    }
+                    ensureTargetStillValid()
+                    BackgroundAiManager.CompletedJob(
+                        projectId = projectId,
+                        layerId = layer.id,
+                        taskType = BackgroundAiManager.TASK_TWIXTOR,
+                        outputPath = output.file.absolutePath,
+                        outputUri = output.declaration.uri,
+                        mediaXml = output.declaration.node.toXml(),
+                        originalUri = source,
+                        originalMediaXml = media.node.toXml(),
+                        option = chosen.option,
+                        attribute = "fillVideo",
+                        shift = base.processFromMs,
+                        factsJson = BackgroundAiManager.encodeStringMap(facts),
+                    )
                 } else if (action == AiAction.Reverse) {
                     val media = checkNotNull(state.scene.media(layer.mediaFill!!.uri)) { AppText.get(R.string.ai_video_missing) }
                     val output = withContext(Dispatchers.IO) { ClipReverse.run(context, layer, media, report).also { result = it.media } }
                     ensureActive()
-                    check(state.scene.layer(layer.id) == layer) { AppText.get(R.string.ai_layer_changed) }
-                    state.edit { scene ->
-                        scene.update(layer.id) { it.reversedTo(output.media.declaration.uri, output.mirrorUs, media) }.withMedia(output.media.declaration)
-                    }
+                    ensureTargetStillValid()
+                    BackgroundAiManager.CompletedJob(
+                        projectId = projectId,
+                        layerId = layer.id,
+                        taskType = BackgroundAiManager.TASK_REVERSE,
+                        outputPath = output.media.file.absolutePath,
+                        outputUri = output.media.declaration.uri,
+                        mediaXml = output.media.declaration.node.toXml(),
+                        originalMediaXml = media.node.toXml(),
+                        mirrorUs = output.mirrorUs,
+                    )
                 } else {
                     val mark = layer.backgroundMark?.takeIf { action == AiAction.Background }
                     val source = if (action == AiAction.Noise) layer.node["src"]!! else mark?.original ?: layer.node["fillImage"]!!
                     val original = state.scene.media(source) ?: mark?.media
                     val cutout = Cutout(subject, edge)
                     var note: Int? = null
+                    val downloadingText = AppText.get(R.string.ai_downloading_model)
                     withContext(Dispatchers.IO) {
                         result = when (action) {
                             AiAction.Background -> {
                                 val limit = state.engine.maxPictureSize()
                                 bestOrStandard(quality,
                                     install = {
-                                        if (!AiModel.Cutout.installed(context)) report(0f, AppText.get(R.string.ai_downloading_model))
-                                        BestCutout.install(context) { fraction -> progress = fraction.coerceIn(0f, 1f); BackgroundAiManager.progress(key, fraction.coerceIn(0f, 1f)) }
+                                        if (!AiModel.Cutout.installed(context)) report(0f, downloadingText)
+                                        BestCutout.install(context) { fraction ->
+                                            progress = fraction.coerceIn(0f, 1f)
+                                            BackgroundAiManager.progress(key, fraction.coerceIn(0f, 1f), downloadingText)
+                                        }
                                     },
                                     best = { BestCutout.run(context, source, original, limit, cutout, report) },
                                     standard = { BackgroundRemoval.run(context, source, original, limit, cutout, report) },
@@ -295,8 +384,11 @@ class AiTools(private val context: Context, private val state: EditorState, priv
                             else -> {
                                 val model = try {
                                     if (!AiModel.Noise.installed(context)) {
-                                        report(0f, AppText.get(R.string.ai_downloading_model))
-                                        AiModel.Noise.download(context) { fraction -> progress = fraction.coerceIn(0f, 1f); BackgroundAiManager.progress(key, fraction.coerceIn(0f, 1f)) }
+                                        report(0f, downloadingText)
+                                        AiModel.Noise.download(context) { fraction ->
+                                            progress = fraction.coerceIn(0f, 1f)
+                                            BackgroundAiManager.progress(key, fraction.coerceIn(0f, 1f), downloadingText)
+                                        }
                                     }
                                     AiModel.Noise.verify(context)
                                     AiModel.Noise.file(context, NOISE_MODEL)
@@ -311,22 +403,29 @@ class AiTools(private val context: Context, private val state: EditorState, priv
                         }
                     }
                     ensureActive()
-                    check(state.scene.layer(layer.id) == layer) { AppText.get(R.string.ai_layer_changed) }
+                    ensureTargetStillValid()
                     val output = result!!
                     val kind = if (action == AiAction.Noise) AiKind.Noise else AiKind.Background
-                    val used = noiseSource
-                    state.edit { scene ->
-                        scene.update(layer.id) { current ->
-                            val base = if (kind == AiKind.Background && mark == null) current.withoutAiMark(kind) else current
-                            base.copy(node = base.node.with(kind.attribute!!, output.declaration.uri))
-                                .withAiMark(kind, base.node[kind.attribute], output.declaration.uri, if (kind == AiKind.Noise) used.xml else cutout.option, original)
-                        }.withMedia(output.declaration)
-                    }
+                    val attr = kind.attribute!!
+                    val usedOption = if (kind == AiKind.Noise) noiseSource.xml else cutout.option
                     fallback = note
+                    BackgroundAiManager.CompletedJob(
+                        projectId = projectId,
+                        layerId = layer.id,
+                        taskType = taskType,
+                        outputPath = output.file.absolutePath,
+                        outputUri = output.declaration.uri,
+                        mediaXml = output.declaration.node.toXml(),
+                        originalUri = source,
+                        originalMediaXml = original?.node?.toXml(),
+                        option = usedOption,
+                        attribute = attr,
+                    )
                 }
                 committed = true
+                BackgroundAiManager.completeJob(context, completedJob)
                 message = fallback?.let { AppText.get(it) } ?: ""
-                if (fallback == null && action != AiAction.Reverse && state.panel != EditorPanel.Speed) {
+                if (BackgroundAiManager.isProjectOpen(projectId) && state.activeEditor && fallback == null && action != AiAction.Reverse && state.panel != EditorPanel.Speed) {
                     state.panel = EditorPanel.Tools
                     state.effectBrowserOpen = false
                 }
@@ -350,11 +449,6 @@ class AiTools(private val context: Context, private val state: EditorState, priv
                 BackgroundAiManager.end(key, false)
                 BackgroundAiManager.unregister(key)
                 if (jobKey == key) jobKey = null
-                // Requirement #2: refresh open canvas, or patch & save the closed target project's XML on disk.
-                if (committed) {
-                    val open = BackgroundAiManager.isProjectOpen(state.projectId) && state.activeEditor
-                    if (!open) state.saver.flush()
-                }
             }
         }
         job?.let { BackgroundAiManager.register(key, it) }

@@ -142,8 +142,14 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.ui.res.stringResource
 import app.absentmotion.R
+import app.absentmotion.editor.addTextLines
 import app.absentmotion.editor.markBeatsNote
 import app.absentmotion.ui.HoldName
+import app.absentmotion.ui.export.ExportIcons
+import app.absentmotion.ui.home.LyricsToolSheet
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 
 @Composable
 fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean = false) {
@@ -154,10 +160,12 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
     var captions by remember(state.selectedId) { mutableStateOf(false) }
     var controls by remember(state.selectedId) { mutableStateOf(false) }
     var marking by remember(state.selectedId) { mutableStateOf(false) }
+    var lyricsOpen by remember(state.selectedId) { mutableStateOf(false) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val ai = state.aiTools
     if (captions) CaptionsSheet(state, clipId = state.selectedId) { captions = false }
+    if (lyricsOpen) LyricsToolDialog(state) { lyricsOpen = false }
     if (properties) {
         ElementProperties(state, { properties = false }, modifier)
         return
@@ -232,7 +240,11 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
                 }
                 listOf(
                     listOfNotNull(Tile(ColorFill) { state.panel = EditorPanel.ColorFill }, Tile(BorderShadow) { state.panel = EditorPanel.BorderShadow }, blending,
-                        if (still?.picksFrames == true) Tile(FramePick) { state.panel = EditorPanel.Frame } else null),
+                        when {
+                            still?.picksFrames == true -> Tile(FramePick) { state.panel = EditorPanel.Frame }
+                            kind == "text" -> Tile(LyricsTool) { state.playing = false; lyricsOpen = true }
+                            else -> null
+                        }),
                     listOfNotNull(transform, edit, presets, effects),
                 )
             }
@@ -256,6 +268,7 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
             if (app.absentmotion.platform.PlatformFeatures.ai && still?.mediaFill != null) Tile(AiTools) { openEffectBrowser(state, "ai") } else null,
             if (app.absentmotion.platform.PlatformFeatures.ai && video) Tile(CaptionTools) { state.playing = false; captions = true } else null,
             if (app.absentmotion.platform.PlatformFeatures.ai && video) Tile(ReverseTool, enabled = ai.running == null, active = still.reverseMark != null) { state.playing = false; ai.apply(AiAction.Reverse) } else null,
+            if (kind != "text") Tile(LyricsTool) { state.playing = false; lyricsOpen = true } else null,
             if (video) Tile(ScreenshotTool, enabled = !shooting) {
                 state.playing = false
                 fun shoot() {
@@ -373,7 +386,43 @@ private val ToolShape = RoundedCornerShape(4.dp)
 private val Square = androidx.compose.foundation.shape.CornerSize(0.dp)
 private val ToolLabel get() = Am.OnDarkDim
 
-private class Tool(@StringRes val label: Int, val icon: ImageVector, val iconY: Float)
+private class Tool(@StringRes val label: Int = 0, val icon: ImageVector, val iconY: Float, val title: String = "")
+
+@Composable
+private fun Tool.displayTitle(): String = if (title.isNotEmpty()) title else stringResource(label)
+
+@Composable
+private fun LyricsToolDialog(state: EditorState, onClose: () -> Unit) {
+    val context = LocalContext.current
+    Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
+        BackHandler(onBack = onClose)
+        Column(Modifier.fillMaxSize().background(Am.Panel).systemBarsPadding()) {
+            Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(52.dp).clickable(onClick = onClose), Alignment.Center) {
+                    androidx.compose.material3.Icon(ExportIcons.Back, stringResource(R.string.action_close), Modifier.size(24.dp), tint = Am.OnDark)
+                    HoldName(stringResource(R.string.action_close))
+                }
+                Text("Lyrics Tool", Modifier.weight(1f), color = Am.OnDark, fontSize = 18.sp, maxLines = 1)
+            }
+            LyricsToolSheet(
+                onAddLines = { lines ->
+                    val added = state.addTextLines(lines)
+                    if (added > 0) {
+                        Toast.makeText(context, "Added $added text lines", Toast.LENGTH_SHORT).show()
+                        onClose()
+                    } else {
+                        Toast.makeText(context, "Enter lyrics lines first", Toast.LENGTH_SHORT).show()
+                    }
+                },
+                onCopy = { text ->
+                    val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
+                    clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("Lyrics", text))
+                    Toast.makeText(context, "Copied lyrics", Toast.LENGTH_SHORT).show()
+                },
+            )
+        }
+    }
+}
 
 private class Tile(val tool: Tool, val enabled: Boolean = true, val active: Boolean = false, val onLongClick: (() -> Unit)? = null, val menu: (@Composable () -> Unit)? = null, val onClick: () -> Unit)
 
@@ -406,6 +455,7 @@ private val ReverseTool = Tool(R.string.speed_reverse, PanelIcons.Reverse, 19.4f
 private val ScreenshotTool = Tool(R.string.layer_tool_screenshot, PanelIcons.Screenshot, 19.4f)
 private val TexturesTool = Tool(R.string.model_textures, PanelIcons.Textures, 19.4f)
 private val PoseTool = Tool(R.string.model_pose, PanelIcons.Bone, 19.4f)
+private val LyricsTool = Tool(icon = TextIcons.Edit, iconY = 16f, title = "Lyrics")
 
 @Composable
 private fun SmallTool(icon: ImageVector, description: String, modifier: Modifier, shape: RoundedCornerShape, enabled: Boolean = true, iconSize: Dp = 24.dp, onClick: () -> Unit = {}) {
@@ -444,7 +494,7 @@ private fun ToolButton(tool: Tool, modifier: Modifier, enabled: Boolean = true, 
         menu?.invoke()
         PanelIcon(tool.icon, if (active) Am.Accent else Am.OnDark, Modifier.align(Alignment.TopCenter).offset(y = (tool.iconY - 12f).dp))
         Text(
-            stringResource(tool.label), Modifier.align(Alignment.TopCenter).offset(y = 32.dp).fillMaxWidth().height(if (deskLayout) 30.dp else 24.dp).padding(horizontal = 4.dp)
+            tool.displayTitle(), Modifier.align(Alignment.TopCenter).offset(y = 32.dp).fillMaxWidth().height(if (deskLayout) 30.dp else 24.dp).padding(horizontal = 4.dp)
                 .wrapContentHeight(Alignment.CenterVertically),
             color = ToolLabel, fontSize = if (deskLayout) 12.sp else androidx.compose.ui.unit.TextUnit.Unspecified,
             lineHeight = if (deskLayout) 14.sp else 11.5.sp, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -479,7 +529,8 @@ fun LayerPanel(state: EditorState, modifier: Modifier = Modifier) {
     val threeD = !desk && shown == ROTATE_TAB && (state.settings.rotate3d || layer.hasTilt()) && (selected.kind != "camera" || state.scene.depthOrder)
     val turn = if (move) turnFor(selected, catalog, shown, threeD) else null
     var menuOpen by remember { mutableStateOf(false) }
-    val named = panel != EditorPanel.EditShape && panel != EditorPanel.Camera && panel != EditorPanel.Model && panel != EditorPanel.Light && panel != EditorPanel.Pose && panel != EditorPanel.TextAnimator && panel != EditorPanel.ThreeDText && !(move && shown == ROTATE_TAB && turn != null)
+    val threeDPanel = move && (selected.kind == "video" || selected.kind == "shape") && layer.node["threeD"] == "true"
+    val named = panel != EditorPanel.EditShape && panel != EditorPanel.Camera && panel != EditorPanel.Model && panel != EditorPanel.Light && panel != EditorPanel.Pose && panel != EditorPanel.TextAnimator && panel != EditorPanel.ThreeDText && !(move && shown == ROTATE_TAB && turn != null) && !threeDPanel
     val known = if (!named) null else when {
         move -> if (selected.kind == "camera" && shown == SIZE_TAB) KeyTarget(app.absentmotion.model.CameraFov, "60.000000") else TransformTargets[shown]
         panel == EditorPanel.ColorFill && layer.fillType == "color" -> KeyTarget(PropRef.FillColor, formatColor(layer.fillColor))

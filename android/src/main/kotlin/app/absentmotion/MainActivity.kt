@@ -223,6 +223,8 @@ class MainActivity : ComponentActivity() {
         getSystemService(android.hardware.input.InputManager::class.java)?.registerInputDeviceListener(devices, null)
         followScreenSize(resources.configuration)
         store = ProjectStore(this)
+        app.absentmotion.ai.BackgroundAiManager.projectStore = store
+        app.absentmotion.ai.BackgroundAiManager.applicationContext = applicationContext
         settings = AppSettings(this)
         if (BuildConfig.DEBUG) app.absentmotion.platform.DeskDetect.forced = intent.getBooleanExtra("desklayout", false)
         app.absentmotion.platform.DeskDetect.refresh(this)
@@ -740,13 +742,14 @@ class MainActivity : ComponentActivity() {
         addedEffects.confirmMissing(scene, id)
         cameFromEditor = true
         val saver = ProjectSaver(id, store, recovery, failed = { runOnUiThread { Toast.makeText(this, getString(R.string.home_save_project_failed), Toast.LENGTH_LONG).show() } })
-        return EditorState(id, scene, store, engine, settings, saver).also {
-            editor = it
-            it.activeEditor = true
-            app.absentmotion.ai.BackgroundAiManager.projectOpened(id)
+        return EditorState(id, scene, store, engine, settings, saver).also { state ->
+            editor = state
+            state.activeEditor = true
             app.absentmotion.ai.BackgroundAiManager.projectStore = store
             app.absentmotion.ai.BackgroundAiManager.applicationContext = applicationContext
-            installFonts(it)
+            app.absentmotion.ai.BackgroundAiManager.projectOpened(id) { job -> state.applyCompletedAiJob(job) }
+            state.applyPendingAiJobs()
+            installFonts(state)
         }
     }
 
@@ -852,9 +855,12 @@ class MainActivity : ComponentActivity() {
             closeAnyway = false
             closing.activeEditor = false
             closing.releaseAi()
-            app.absentmotion.ai.BackgroundAiManager.projectClosed(closing.projectId)
             val xml = withContext(Dispatchers.Default) { scene.toXml() }
             closing.saver.snapshot(xml)
+            app.absentmotion.ai.BackgroundAiManager.projectClosed(closing.projectId)
+            if (withContext(Dispatchers.IO) { app.absentmotion.ai.BackgroundAiManager.flushPendingToClosedProject(closing.projectId) }) {
+                projectsChanged++
+            }
             engine.audio?.release()
             MultiSelect.clear()
             if (editor === closing) { editor = null; engine.still = null }

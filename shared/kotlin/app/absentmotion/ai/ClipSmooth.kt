@@ -193,17 +193,35 @@ internal class SmoothKeeper(private val context: Context, private val state: Edi
         val smoothing = mark.smoothing()
         val plan = smoothPlan(base, media, scene.fps, smoothing) ?: return
         state.hint(R.string.smooth_updating)
+        val canonicalId = BackgroundAiManager.normalizeProjectId(state.projectId)
+        val key = BackgroundAiManager.JobKey(canonicalId, change.id, BackgroundAiManager.TASK_TWIXTOR_CACHE)
+        BackgroundAiManager.begin(context, key, AppText.get(R.string.smooth_clip))
         var made: AiMedia? = null
         var committed = false
         try {
             try { state.engine.awaitVideoFrames(scene, state.timeMs) } catch (e: java.io.IOException) { android.util.Log.i("AMSmooth", "preview frame not ready: ${e.message}") }
-            // Twixtor caching runs app-scoped; it must not be cancelled on project exit.
-            withContext(Dispatchers.IO + NonCancellable) { made = ClipSmooth.run(context, state.engine, base, media, scene.fps, smoothing) { _, _ -> } }
-            val output = made ?: return
-            if (state.scene.node !== scene.node) return
-            state.amend(scene.update(change.id) { it.withSmoothed(output.declaration.uri, source, smoothing.option, media, base, smoothFacts(base, plan, scene.fps)) }
-                .withMedia(output.declaration))
-            committed = true
+            // Twixtor caching runs app-scoped; it must persist and auto-apply even on project exit.
+            withContext(Dispatchers.IO + NonCancellable) {
+                val output = ClipSmooth.run(context, state.engine, base, media, scene.fps, smoothing) { fraction, text ->
+                    BackgroundAiManager.progress(key, fraction, text)
+                }.also { made = it }
+                committed = true
+                val completedJob = BackgroundAiManager.CompletedJob(
+                    projectId = canonicalId,
+                    layerId = change.id,
+                    taskType = BackgroundAiManager.TASK_TWIXTOR_CACHE,
+                    outputPath = output.file.absolutePath,
+                    outputUri = output.declaration.uri,
+                    mediaXml = output.declaration.node.toXml(),
+                    originalUri = source,
+                    originalMediaXml = media.node.toXml(),
+                    option = smoothing.option,
+                    attribute = "fillVideo",
+                    shift = base.processFromMs,
+                    factsJson = BackgroundAiManager.encodeStringMap(smoothFacts(base, plan, scene.fps)),
+                )
+                BackgroundAiManager.completeJob(context, completedJob)
+            }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -211,6 +229,7 @@ internal class SmoothKeeper(private val context: Context, private val state: Edi
         } catch (_: OutOfMemoryError) {
             failed += change.node
         } finally {
+            BackgroundAiManager.end(key, false)
             if (!committed) made?.file?.delete()
         }
     }

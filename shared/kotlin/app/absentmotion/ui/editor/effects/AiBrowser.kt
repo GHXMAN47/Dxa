@@ -14,6 +14,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -177,6 +179,116 @@ internal fun AiTile(action: AiAction, layer: Layer?, tools: AiTools) {
         Text(reason?.text() ?: "", Modifier.fillMaxWidth().height(16.dp), color = Am.OnDark.copy(alpha = 0.7f), fontSize = 8.sp,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1)
     }
+}
+
+private val BeatEmerald = Color(0xFF10B981)
+
+@Composable
+internal fun AiBeatSyncTile(layer: Layer?, tools: AiTools) {
+    val enabled = layer?.kind == "audio" || layer?.mediaFill?.video == true
+    val press = remember { MutableInteractionSource() }
+    Column(Modifier.width(100.dp).padding(5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            Modifier
+                .pressScale(press, TilePress)
+                .alpha(if (enabled) 1f else 0.35f)
+                .clickable(press, LocalIndication.current, enabled = enabled && tools.running == null) {
+                    tools.openBeatSync(layer)
+                },
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(Modifier.size(93.dp).clip(RoundedCornerShape(5.dp))) {
+                AiBackdrop(Modifier.fillMaxSize())
+                Canvas(Modifier.fillMaxSize()) {
+                    val heights = floatArrayOf(0.18f, 0.34f, 0.24f, 0.42f, 0.28f, 0.36f, 0.20f)
+                    val cx = size.width / 2f
+                    val cy = size.height / 2f
+                    val step = size.width * 0.085f
+                    heights.forEachIndexed { idx, frac ->
+                        val x = cx + (idx - (heights.size - 1) / 2f) * step
+                        val h = size.height * frac * 0.5f
+                        drawLine(BeatEmerald, Offset(x, cy - h), Offset(x, cy + h), size.width * 0.032f, StrokeCap.Round)
+                    }
+                }
+            }
+            Text(
+                "AI Auto Beat-Sync",
+                Modifier.fillMaxWidth().height(26.dp).padding(top = 4.dp),
+                color = Am.OnDark,
+                fontSize = 8.sp,
+                lineHeight = 9.sp,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                maxLines = 2,
+            )
+        }
+        Text(
+            if (enabled) "" else stringResource(R.string.ai_no_sound_to_caption),
+            Modifier.fillMaxWidth().height(16.dp),
+            color = Am.OnDark.copy(alpha = 0.7f),
+            fontSize = 8.sp,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+internal fun AiBeatSyncDialog(tools: AiTools, scene: Scene) {
+    val target = tools.beatSyncSetup ?: return
+    val markerCount = scene.beatMarkers.size
+    AlertDialog(
+        onDismissRequest = { if (!tools.beatDetecting) tools.beatSyncSetup = null },
+        title = { Text("AI Auto Beat-Sync", color = Am.OnDark) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    "Analyzes 40Hz–160Hz low-frequency bass onsets (~230ms cooldown) and places emerald-green beat markers on the timeline.",
+                    color = Am.Caption,
+                    fontSize = 13.sp,
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("Sensitivity", color = Am.OnDark, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    Text("${tools.beatSensitivity}%", color = BeatEmerald, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                }
+                Slider(
+                    value = tools.beatSensitivity.toFloat(),
+                    onValueChange = { tools.beatSensitivity = it.roundToInt().coerceIn(0, 100) },
+                    valueRange = 0f..100f,
+                    enabled = !tools.beatDetecting,
+                    colors = SliderDefaults.colors(thumbColor = BeatEmerald, activeTrackColor = BeatEmerald, inactiveTrackColor = Am.Well),
+                )
+                Text(
+                    "$markerCount beat markers on timeline",
+                    color = if (markerCount > 0) BeatEmerald else Am.OnDarkDim,
+                    fontSize = 12.sp,
+                )
+                if (tools.beatDetecting) {
+                    LinearProgressIndicator(Modifier.fillMaxWidth(), color = BeatEmerald, trackColor = Am.Well)
+                }
+                if (tools.beatStatus.isNotEmpty()) {
+                    Text(tools.beatStatus, color = Am.OnDark, fontSize = 12.sp)
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.weight(1f)) {
+                        DialogPill("Detect Beats", enabled = !tools.beatDetecting) {
+                            tools.detectBeats(target)
+                        }
+                    }
+                    Box(Modifier.weight(1f)) {
+                        DialogPill("Clear Markers", primary = false, editor = true, enabled = !tools.beatDetecting && markerCount > 0) {
+                            tools.clearBeatMarkers()
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            DialogPill(stringResource(R.string.action_close), primary = false, editor = true, enabled = !tools.beatDetecting) {
+                tools.beatSyncSetup = null
+            }
+        },
+        containerColor = Am.Field,
+    )
 }
 
 private const val PICK_SIDE = 640
@@ -500,10 +612,17 @@ internal fun AiProgressDialog(tools: AiTools) {
 @Composable
 internal fun AiProgressRing(tools: AiTools, modifier: Modifier = Modifier) {
     var details by remember { mutableStateOf(false) }
-    val action = tools.running ?: return
     val background by app.absentmotion.ai.BackgroundAiManager.states.collectAsState()
-    val live = background.values.filter { it.running && it.key.projectId == tools.projectId }.maxByOrNull { it.progress }
+    val canonicalProjectId = app.absentmotion.ai.BackgroundAiManager.normalizeProjectId(tools.projectId)
+    val liveJobs = background.values.filter {
+        it.running && app.absentmotion.ai.BackgroundAiManager.normalizeProjectId(it.key.projectId) == canonicalProjectId
+    }
+    val live = liveJobs.maxByOrNull { it.progress }
+    val action = tools.running
+    if (live == null && action == null) return
     val shownProgress = (live?.progress ?: tools.progress).coerceIn(0f, 1f)
+    val shownTitle = live?.taskName?.ifEmpty { null } ?: action?.let { stringResource(it.title) } ?: stringResource(R.string.ai)
+    val shownMessage = live?.message?.ifEmpty { null } ?: tools.message
     Box(modifier.size(46.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.58f)).clickable { details = true }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize().padding(4.dp)) {
             val stroke = 3.dp.toPx()
@@ -512,26 +631,44 @@ internal fun AiProgressRing(tools: AiTools, modifier: Modifier = Modifier) {
             drawArc(Am.Accent, -90f, 360f * shownProgress, false,
                 topLeft = Offset(stroke, stroke), size = inner, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = StrokeCap.Round))
         }
-        Icon(app.absentmotion.ui.editor.PanelIcons.Bot, stringResource(action.title), Modifier.size(20.dp), tint = Am.OnDark)
-        HoldName(stringResource(action.title))
+        Icon(app.absentmotion.ui.editor.PanelIcons.Bot, shownTitle, Modifier.size(20.dp), tint = Am.OnDark)
+        HoldName(shownTitle)
     }
-    if (details) AiStatusSheet(tools, action) { details = false }
+    if (details) AiStatusSheet(
+        title = shownTitle,
+        progress = shownProgress,
+        message = shownMessage,
+        onCancel = {
+            if (live != null) app.absentmotion.ai.BackgroundAiManager.cancel(live.key)
+            tools.cancel()
+        },
+        onDismiss = { details = false },
+    )
 }
 
 @Composable
-private fun AiStatusSheet(tools: AiTools, action: AiAction, onDismiss: () -> Unit) {
+private fun AiStatusSheet(
+    title: String,
+    progress: Float,
+    message: String,
+    onCancel: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     SheetDialog(onDismiss) {
         SheetHandle()
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(app.absentmotion.ui.editor.PanelIcons.Bot, null, Modifier.size(22.dp), tint = Am.Accent)
-            Text(stringResource(action.title), Modifier.padding(start = 10.dp).weight(1f), color = Am.OnDark, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            Text("${(tools.progress * 100).roundToInt()}%", color = Am.Accent, fontSize = 14.sp)
+            Text(title, Modifier.padding(start = 10.dp).weight(1f), color = Am.OnDark, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text("${(progress * 100).roundToInt()}%", color = Am.Accent, fontSize = 14.sp)
         }
-        Text(tools.message, Modifier.padding(top = 6.dp), color = Am.Caption, fontSize = 13.sp, maxLines = 2)
-        LinearProgressIndicator(progress = { tools.progress }, Modifier.fillMaxWidth().padding(top = 14.dp), color = Am.Accent)
+        Text(message, Modifier.padding(top = 6.dp), color = Am.Caption, fontSize = 13.sp, maxLines = 2)
+        LinearProgressIndicator(progress = { progress }, Modifier.fillMaxWidth().padding(top = 14.dp), color = Am.Accent)
         Row(Modifier.fillMaxWidth().padding(top = 18.dp), horizontalArrangement = Arrangement.End) {
-            DialogPill(stringResource(R.string.cancel), primary = false, editor = true) { tools.cancel() }
+            DialogPill(stringResource(R.string.cancel), primary = false, editor = true) {
+                onCancel()
+                onDismiss()
+            }
         }
     }
 }
