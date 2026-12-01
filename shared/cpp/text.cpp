@@ -762,10 +762,10 @@ float LineX(const TextLayout& text, const TextLine& line, Paragraph& p) {
 float Baseline(const TextLayout& text, Paragraph& p) {
     return text.pixel ? std::floor(p.getAlphabeticBaseline() + 0.5f) : p.getAlphabeticBaseline();
 }
-template <typename F> void EachParagraph(TextLayout& text, F&& at) {
-    for (auto& line : text.lines) at(*line.paragraph, LineX(text, line, *line.paragraph), line.baseline - text.height / 2 - Baseline(text, *line.paragraph));
+template <typename F> void EachParagraph(const TextLayout& text, F&& at) {
+    for (const auto& line : text.lines) at(*line.paragraph, LineX(text, line, *line.paragraph), line.baseline - text.height / 2 - Baseline(text, *line.paragraph));
 }
-template <typename F> void EachGlyph(TextLayout& text, F&& at) {
+template <typename F> void EachGlyph(const TextLayout& text, F&& at) {
     EachParagraph(text, [&](Paragraph& paragraph, float x, float y) {
         paragraph.visit([&](int, const Paragraph::VisitorInfo* info) {
             if (!info) return;
@@ -1179,7 +1179,7 @@ void OnPath(const Layer& l, float t, std::vector<Glyph>* glyphs) {
         std::vector<float> xs(kSamples), ys(kSamples);
         for (int i = 0; i < kSamples; i++) {
             SkPoint p = {0, 0};
-            parts[0]->getPosTan(length * i / kSamples, &p, nullptr);
+            if (!parts[0]->getPosTan(length * i / kSamples, &p, nullptr)) continue;
             xs[i] = p.fX;
             ys[i] = p.fY;
         }
