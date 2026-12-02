@@ -1,29 +1,156 @@
 {
-  "id": "yyramp",
-  "name": "YY_Ramp+",
-  "category": "custom",
-  "description": "Linear, Radial, Angular, Reflected, and Diamond gradient ramp with midpoint, scatter, and blend modes.",
-  "params": [
-    { "id": "startPoint", "label": "Start Point", "type": "point", "default": [0.5, 0.0] },
-    { "id": "startColor", "label": "Start Color", "type": "color", "default": "#FF000000" },
-    { "id": "startAlpha", "label": "Start Alpha", "type": "float", "default": 100.0, "min": 0.0, "max": 100.0 },
-    { "id": "endPoint", "label": "End Point", "type": "point", "default": [0.5, 1.0] },
-    { "id": "endColor", "label": "End Color", "type": "color", "default": "#FFFFFFFF" },
-    { "id": "endAlpha", "label": "End Alpha", "type": "float", "default": 100.0, "min": 0.0, "max": 100.0 },
-    { "id": "midpoint", "label": "Midpoint", "type": "float", "default": 50.0, "min": 5.0, "max": 95.0 },
-    { "id": "masterAlpha", "label": "Master Alpha", "type": "float", "default": 100.0, "min": 0.0, "max": 100.0 },
-    { "id": "invertPoints", "label": "Invert Points", "type": "switch", "default": 0 },
-    { "id": "rampScatter", "label": "Ramp Scatter", "type": "float", "default": 0.0, "min": 0.0, "max": 512.0 },
-    { "id": "rampShape", "label": "Ramp Shape", "type": "choice", "default": 0, "options": ["Linear", "Radial", "Angular", "Reflected", "Diamond"] },
-    { "id": "interpolation", "label": "Interpolation", "type": "choice", "default": 0, "options": ["Linear", "Smooth"] },
-    {
-      "id": "blendMode",
-      "label": "Blend Mode",
-      "type": "choice",
-      "default": 1,
-      "options": ["None", "Normal", "Multiply", "Linear Dodge (Add)", "Screen", "Overlay", "Darken", "Color Burn", "Linear Burn", "Darker Color", "Lighten", "Color Dodge", "Lighter Color", "Soft Light", "Hard Light", "Linear Light", "Vivid Light", "Pin Light", "Hard Mix", "Difference", "Exclusion", "Subtract", "Divide", "Hue", "Saturation", "Color", "Luminosity", "Behind", "Stencil Alpha"]
-    },
-    { "id": "clipRgb", "label": "Clip RGB", "type": "switch", "default": 1 }
-  ],
-  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float2 startPoint;\nlayout(color) uniform half4 startColor;\nuniform float startAlpha;\nuniform float2 endPoint;\nlayout(color) uniform half4 endColor;\nuniform float endAlpha;\nuniform float midpoint;\nuniform float masterAlpha;\nuniform float invertPoints;\nuniform float rampScatter;\nuniform float rampShape;\nuniform float interpolation;\nuniform float blendMode;\nuniform float clipRgb;\n\nfloat dodge(float b, float s) { return b <= 0.0 ? 0.0 : (s >= 1.0 ? 1.0 : min(1.0, b / (1.0 - s))); }\nfloat burn(float b, float s)  { return b >= 1.0 ? 1.0 : (s <= 0.0 ? 0.0 : 1.0 - min(1.0, (1.0 - b) / s)); }\n\nfloat softLightC(float b, float s) {\n    if (s <= 0.5) return b - (1.0 - 2.0 * s) * b * (1.0 - b);\n    float d = b <= 0.25 ? ((16.0 * b - 12.0) * b + 4.0) * b : sqrt(b);\n    return b + (2.0 * s - 1.0) * (d - b);\n}\n\nfloat blendChan(int m, float b, float s) {\n    if (m == 2) return b * s;\n    if (m == 4) return 1.0 - (1.0 - b) * (1.0 - s);\n    if (m == 5) return b <= 0.5 ? 2.0 * b * s : 1.0 - 2.0 * (1.0 - b) * (1.0 - s);\n    if (m == 6) return min(b, s);\n    if (m == 7) return burn(b, s);\n    if (m == 8) return max(b + s - 1.0, 0.0);\n    if (m == 10) return max(b, s);\n    if (m == 11) return dodge(b, s);\n    if (m == 13) return softLightC(b, s);\n    if (m == 14) return s <= 0.5 ? 2.0 * b * s : 1.0 - 2.0 * (1.0 - b) * (1.0 - s);\n    if (m == 15) return clamp(b + 2.0 * s - 1.0, 0.0, 1.0);\n    if (m == 16) return s <= 0.5 ? burn(b, 2.0 * s) : dodge(b, 2.0 * s - 1.0);\n    if (m == 17) return s <= 0.5 ? min(b, 2.0 * s) : max(b, 2.0 * s - 1.0);\n    if (m == 18) return (b + s >= 1.0) ? 1.0 : 0.0;\n    if (m == 19) return abs(b - s);\n    if (m == 20) return b + s - 2.0 * b * s;\n    if (m == 21) return clamp(b - s, 0.0, 1.0);\n    if (m == 22) return s > 0.0 ? min(b / s, 1.0) : (b > 0.0 ? 1.0 : 0.0);\n    return s;\n}\n\nfloat3 clipCol(float3 c) {\n    float3 luma = float3(0.299, 0.587, 0.114);\n    float l = dot(c, luma);\n    float n = min(c.r, min(c.g, c.b));\n    float x = max(c.r, max(c.g, c.b));\n    if (n < 0.0) c = l + (c - l) * l / max(l - n, 1e-6);\n    if (x > 1.0) c = l + (c - l) * (1.0 - l) / max(x - l, 1e-6);\n    return c;\n}\n\nfloat3 withLuma(float3 c, float l) {\n    return clipCol(c + (l - dot(c, float3(0.299, 0.587, 0.114))));\n}\n\nfloat satOf(float3 c) {\n    return max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));\n}\n\nfloat3 withSat(float3 c, float s) {\n    float n = min(c.r, min(c.g, c.b));\n    float x = max(c.r, max(c.g, c.b));\n    return x > n ? (c - n) * s / (x - n) : float3(0.0);\n}\n\nfloat3 compBlend(int m, float3 b, float3 s) {\n    float3 luma = float3(0.299, 0.587, 0.114);\n    if (m == 23) return withLuma(withSat(s, satOf(b)), dot(b, luma));\n    if (m == 24) return withLuma(withSat(b, satOf(s)), dot(b, luma));\n    if (m == 25) return withLuma(s, dot(b, luma));\n    if (m == 26) return withLuma(b, dot(s, luma));\n    if (m == 12) return dot(s, luma) > dot(b, luma) ? s : b;\n    return dot(s, luma) < dot(b, luma) ? s : b;\n}\n\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    float ab = float(src.a);\n    float3 cb = clamp(float3(src.rgb) / max(ab, 1e-5), 0.0, 1.0);\n\n    float2 ini = startPoint * size;\n    float2 fim = endPoint * size;\n    float4 c0 = float4(float3(startColor.rgb), clamp(masterAlpha * startAlpha / 10000.0, 0.0, 1.0));\n    float4 c1 = float4(float3(endColor.rgb), clamp(masterAlpha * endAlpha / 10000.0, 0.0, 1.0));\n    if (invertPoints > 0.5) {\n        float4 tmp = c0;\n        c0 = c1;\n        c1 = tmp;\n    }\n\n    float2 v = fim - ini;\n    float l2 = dot(v, v);\n    float4 g = c1;\n    if (l2 > 1e-5) {\n        float2 d = coord - ini;\n        int shape = int(rampShape + 0.5);\n        float t = dot(d, v) / l2;\n        if (shape == 1) t = sqrt(dot(d, d) / l2);\n        else if (shape == 2) t = (d.x == 0.0 && d.y == 0.0) ? 1.0 : mod((atan(d.y, d.x) - atan(v.y, v.x)) / 6.28318530718 + 1.0, 1.0);\n        else if (shape == 3) t = abs(dot(d, v)) / l2;\n        else if (shape == 4) t = (abs(v.y * d.x - v.x * d.y) + abs(dot(d, v))) / l2;\n\n        float m = clamp(midpoint * 0.01, 0.05, 0.95);\n        t = m < t ? 1.0 - ((1.0 - t) * 0.5) / (1.0 - m) : (t * 0.5) / m;\n        if (rampScatter > 0.0) {\n            float n = fract(sin(dot(coord + float2(rampScatter * 0.13), float2(12.9898, 78.233))) * 43758.5453) - 0.5;\n            t += n * (rampScatter * 0.25 / sqrt(l2));\n        }\n        t = clamp(t, 0.0, 1.0);\n        if (int(interpolation + 0.5) == 1) t = (1.0 - cos(t * 3.14159265359)) * 0.5;\n        g = mix(c0, c1, t);\n    }\n\n    float3 cs = g.rgb;\n    float as_ = g.a;\n    int bm = int(blendMode + 0.5);\n    float3 outRgb = cs;\n    float outA = as_;\n    if (bm != 0) {\n        if (bm == 28) {\n            outRgb = cb;\n            outA = ab * as_;\n        } else {\n            float3 pb = cb * ab;\n            float3 ps = cs * as_;\n            float uni = ab + as_ - ab * as_;\n            outA = uni;\n            float3 premul;\n            if (bm == 1) premul = ps + (1.0 - as_) * pb;\n            else if (bm == 27) premul = pb + (1.0 - ab) * ps;\n            else if (bm == 3) premul = min(pb + ps, float3(uni));\n            else if (bm == 9 || bm == 12 || (bm >= 23 && bm <= 26)) {\n                float3 bl = uni > 0.0 ? (pb + (1.0 - ab) * ps) / uni : float3(0.0);\n                premul = uni * mix(bl, clamp(compBlend(bm, bl, cs), 0.0, 1.0), as_);\n            } else {\n                float3 f = float3(blendChan(bm, cb.r, cs.r), blendChan(bm, cb.g, cs.g), blendChan(bm, cb.b, cs.b));\n                premul = (1.0 - as_) * pb + (1.0 - ab) * ps + ab * as_ * clamp(f, 0.0, 1.0);\n            }\n            outRgb = outA > 1e-5 ? clamp(premul / outA, 0.0, 1.0) : float3(0.0);\n        }\n    }\n    if (clipRgb > 0.5) outA *= ab;\n    return half4(half3(outRgb * outA), half(outA));\n}\n"
+ "id": "yyramp",
+ "name": "YY_Ramp+",
+ "category": "custom",
+ "description": "Linear, Radial, Angular, Reflected, and Diamond gradient ramp with midpoint, scatter, and blend modes.",
+ "params": [
+  {
+   "id": "startPoint",
+   "label": "Start Point",
+   "type": "point",
+   "default": [
+    0.5,
+    0.0
+   ]
+  },
+  {
+   "id": "startColor",
+   "label": "Start Color",
+   "type": "color",
+   "default": "#FF000000"
+  },
+  {
+   "id": "startAlpha",
+   "label": "Start Alpha",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "endPoint",
+   "label": "End Point",
+   "type": "point",
+   "default": [
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "id": "endColor",
+   "label": "End Color",
+   "type": "color",
+   "default": "#FFFFFFFF"
+  },
+  {
+   "id": "endAlpha",
+   "label": "End Alpha",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "midpoint",
+   "label": "Midpoint",
+   "type": "float",
+   "default": 50.0,
+   "min": 5.0,
+   "max": 95.0,
+   "step": 0.2
+  },
+  {
+   "id": "masterAlpha",
+   "label": "Master Alpha",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "invertPoints",
+   "label": "Invert Points",
+   "type": "switch",
+   "default": 0
+  },
+  {
+   "id": "rampScatter",
+   "label": "Ramp Scatter",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 512.0,
+   "step": 0.5
+  },
+  {
+   "id": "rampShape",
+   "label": "Ramp Shape",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Linear",
+    "Radial",
+    "Angular",
+    "Reflected",
+    "Diamond"
+   ]
+  },
+  {
+   "id": "interpolation",
+   "label": "Interpolation",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Linear",
+    "Smooth"
+   ]
+  },
+  {
+   "id": "blendMode",
+   "label": "Blend Mode",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "None",
+    "Normal",
+    "Multiply",
+    "Linear Dodge (Add)",
+    "Screen",
+    "Overlay",
+    "Darken",
+    "Color Burn",
+    "Linear Burn",
+    "Darker Color",
+    "Lighten",
+    "Color Dodge",
+    "Lighter Color",
+    "Soft Light",
+    "Hard Light",
+    "Linear Light",
+    "Vivid Light",
+    "Pin Light",
+    "Hard Mix",
+    "Difference",
+    "Exclusion",
+    "Subtract",
+    "Divide",
+    "Hue",
+    "Saturation",
+    "Color",
+    "Luminosity",
+    "Behind",
+    "Stencil Alpha"
+   ]
+  },
+  {
+   "id": "clipRgb",
+   "label": "Clip RGB",
+   "type": "switch",
+   "default": 1
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float2 startPoint;\nlayout(color) uniform half4 startColor;\nuniform float startAlpha;\nuniform float2 endPoint;\nlayout(color) uniform half4 endColor;\nuniform float endAlpha;\nuniform float midpoint;\nuniform float masterAlpha;\nuniform float invertPoints;\nuniform float rampScatter;\nuniform float rampShape;\nuniform float interpolation;\nuniform float blendMode;\nuniform float clipRgb;\n\nfloat dodge(float b, float s) { return b <= 0.0 ? 0.0 : (s >= 1.0 ? 1.0 : min(1.0, b / (1.0 - s))); }\nfloat burn(float b, float s)  { return b >= 1.0 ? 1.0 : (s <= 0.0 ? 0.0 : 1.0 - min(1.0, (1.0 - b) / s)); }\n\nfloat softLightC(float b, float s) {\n    if (s <= 0.5) return b - (1.0 - 2.0 * s) * b * (1.0 - b);\n    float d = b <= 0.25 ? ((16.0 * b - 12.0) * b + 4.0) * b : sqrt(b);\n    return b + (2.0 * s - 1.0) * (d - b);\n}\n\nfloat blendChan(int m, float b, float s) {\n    if (m == 2) return b * s;\n    if (m == 4) return 1.0 - (1.0 - b) * (1.0 - s);\n    if (m == 5) return b <= 0.5 ? 2.0 * b * s : 1.0 - 2.0 * (1.0 - b) * (1.0 - s);\n    if (m == 6) return min(b, s);\n    if (m == 7) return burn(b, s);\n    if (m == 8) return max(b + s - 1.0, 0.0);\n    if (m == 10) return max(b, s);\n    if (m == 11) return dodge(b, s);\n    if (m == 13) return softLightC(b, s);\n    if (m == 14) return s <= 0.5 ? 2.0 * b * s : 1.0 - 2.0 * (1.0 - b) * (1.0 - s);\n    if (m == 15) return clamp(b + 2.0 * s - 1.0, 0.0, 1.0);\n    if (m == 16) return s <= 0.5 ? burn(b, 2.0 * s) : dodge(b, 2.0 * s - 1.0);\n    if (m == 17) return s <= 0.5 ? min(b, 2.0 * s) : max(b, 2.0 * s - 1.0);\n    if (m == 18) return (b + s >= 1.0) ? 1.0 : 0.0;\n    if (m == 19) return abs(b - s);\n    if (m == 20) return b + s - 2.0 * b * s;\n    if (m == 21) return clamp(b - s, 0.0, 1.0);\n    if (m == 22) return s > 0.0 ? min(b / s, 1.0) : (b > 0.0 ? 1.0 : 0.0);\n    return s;\n}\n\nfloat3 clipCol(float3 c) {\n    float3 luma = float3(0.299, 0.587, 0.114);\n    float l = dot(c, luma);\n    float n = min(c.r, min(c.g, c.b));\n    float x = max(c.r, max(c.g, c.b));\n    if (n < 0.0) c = l + (c - l) * l / max(l - n, 1e-6);\n    if (x > 1.0) c = l + (c - l) * (1.0 - l) / max(x - l, 1e-6);\n    return c;\n}\n\nfloat3 withLuma(float3 c, float l) {\n    return clipCol(c + (l - dot(c, float3(0.299, 0.587, 0.114))));\n}\n\nfloat satOf(float3 c) {\n    return max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));\n}\n\nfloat3 withSat(float3 c, float s) {\n    float n = min(c.r, min(c.g, c.b));\n    float x = max(c.r, max(c.g, c.b));\n    return x > n ? (c - n) * s / (x - n) : float3(0.0);\n}\n\nfloat3 compBlend(int m, float3 b, float3 s) {\n    float3 luma = float3(0.299, 0.587, 0.114);\n    if (m == 23) return withLuma(withSat(s, satOf(b)), dot(b, luma));\n    if (m == 24) return withLuma(withSat(b, satOf(s)), dot(b, luma));\n    if (m == 25) return withLuma(s, dot(b, luma));\n    if (m == 26) return withLuma(b, dot(s, luma));\n    if (m == 12) return dot(s, luma) > dot(b, luma) ? s : b;\n    return dot(s, luma) < dot(b, luma) ? s : b;\n}\n\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    float ab = float(src.a);\n    float3 cb = clamp(float3(src.rgb) / max(ab, 1e-5), 0.0, 1.0);\n\n    float2 ini = startPoint * size;\n    float2 fim = endPoint * size;\n    float4 c0 = float4(float3(startColor.rgb), clamp(masterAlpha * startAlpha / 10000.0, 0.0, 1.0));\n    float4 c1 = float4(float3(endColor.rgb), clamp(masterAlpha * endAlpha / 10000.0, 0.0, 1.0));\n    if (invertPoints > 0.5) {\n        float4 tmp = c0;\n        c0 = c1;\n        c1 = tmp;\n    }\n\n    float2 v = fim - ini;\n    float l2 = dot(v, v);\n    float4 g = c1;\n    if (l2 > 1e-5) {\n        float2 d = coord - ini;\n        int shape = int(rampShape + 0.5);\n        float t = dot(d, v) / l2;\n        if (shape == 1) t = sqrt(dot(d, d) / l2);\n        else if (shape == 2) t = (d.x == 0.0 && d.y == 0.0) ? 1.0 : mod((atan(d.y, d.x) - atan(v.y, v.x)) / 6.28318530718 + 1.0, 1.0);\n        else if (shape == 3) t = abs(dot(d, v)) / l2;\n        else if (shape == 4) t = (abs(v.y * d.x - v.x * d.y) + abs(dot(d, v))) / l2;\n\n        float m = clamp(midpoint * 0.01, 0.05, 0.95);\n        t = m < t ? 1.0 - ((1.0 - t) * 0.5) / (1.0 - m) : (t * 0.5) / m;\n        if (rampScatter > 0.0) {\n            float n = fract(sin(dot(coord + float2(rampScatter * 0.13), float2(12.9898, 78.233))) * 43758.5453) - 0.5;\n            t += n * (rampScatter * 0.25 / sqrt(l2));\n        }\n        t = clamp(t, 0.0, 1.0);\n        if (int(interpolation + 0.5) == 1) t = (1.0 - cos(t * 3.14159265359)) * 0.5;\n        g = mix(c0, c1, t);\n    }\n\n    float3 cs = g.rgb;\n    float as_ = g.a;\n    int bm = int(blendMode + 0.5);\n    float3 outRgb = cs;\n    float outA = as_;\n    if (bm != 0) {\n        if (bm == 28) {\n            outRgb = cb;\n            outA = ab * as_;\n        } else {\n            float3 pb = cb * ab;\n            float3 ps = cs * as_;\n            float uni = ab + as_ - ab * as_;\n            outA = uni;\n            float3 premul;\n            if (bm == 1) premul = ps + (1.0 - as_) * pb;\n            else if (bm == 27) premul = pb + (1.0 - ab) * ps;\n            else if (bm == 3) premul = min(pb + ps, float3(uni));\n            else if (bm == 9 || bm == 12 || (bm >= 23 && bm <= 26)) {\n                float3 bl = uni > 0.0 ? (pb + (1.0 - ab) * ps) / uni : float3(0.0);\n                premul = uni * mix(bl, clamp(compBlend(bm, bl, cs), 0.0, 1.0), as_);\n            } else {\n                float3 f = float3(blendChan(bm, cb.r, cs.r), blendChan(bm, cb.g, cs.g), blendChan(bm, cb.b, cs.b));\n                premul = (1.0 - as_) * pb + (1.0 - ab) * ps + ab * as_ * clamp(f, 0.0, 1.0);\n            }\n            outRgb = outA > 1e-5 ? clamp(premul / outA, 0.0, 1.0) : float3(0.0);\n        }\n    }\n    if (clipRgb > 0.5) outA *= ab;\n    return half4(half3(outRgb * outA), half(outA));\n}\n"
 }

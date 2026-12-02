@@ -1,58 +1,88 @@
 {
-  "id": "aedisplacementmap",
-  "name": "Displacement Map (AE)",
-  "category": "custom",
-  "description": "Displaces pixels horizontally and vertically using color channels from the layer.",
-  "params": [
-    {
-      "id": "useForHorizontal",
-      "label": "Use For Horizontal",
-      "type": "choice",
-      "default": 0,
-      "options": ["Red", "Green", "Blue", "Alpha", "Luminance", "Hue", "Saturation", "Lightness", "Full", "Half", "Off"]
-    },
-    {
-      "id": "maxHorizontal",
-      "label": "Max Horizontal Displacement",
-      "type": "float",
-      "default": 5.0,
-      "min": -500.0,
-      "max": 500.0
-    },
-    {
-      "id": "useForVertical",
-      "label": "Use For Vertical",
-      "type": "choice",
-      "default": 1,
-      "options": ["Red", "Green", "Blue", "Alpha", "Luminance", "Hue", "Saturation", "Lightness", "Full", "Half", "Off"]
-    },
-    {
-      "id": "maxVertical",
-      "label": "Max Vertical Displacement",
-      "type": "float",
-      "default": 5.0,
-      "min": -500.0,
-      "max": 500.0
-    },
-    {
-      "id": "mapBehavior",
-      "label": "Displacement Map Behavior",
-      "type": "choice",
-      "default": 0,
-      "options": ["Center Map", "Stretch Map to Fit", "Tile Map"]
-    },
-    {
-      "id": "wrapPixels",
-      "label": "Wrap Pixels Around",
-      "type": "switch",
-      "default": 0
-    },
-    {
-      "id": "expandOutput",
-      "label": "Expand Output",
-      "type": "switch",
-      "default": 0
-    }
-  ],
-  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float useForHorizontal;\nuniform float maxHorizontal;\nuniform float useForVertical;\nuniform float maxVertical;\nuniform float mapBehavior;\nuniform float wrapPixels;\nuniform float expandOutput;\n\nfloat readChannel(float4 c, float ch) {\n    int k = int(ch + 0.5);\n    if (k == 0) return c.r;\n    if (k == 1) return c.g;\n    if (k == 2) return c.b;\n    if (k == 3) return c.a;\n    if (k == 4) return dot(c.rgb, float3(0.299, 0.587, 0.114));\n    if (k >= 8) {\n        if (k == 8) return 1.0;\n        return 0.5;\n    }\n    float mx = max(c.r, max(c.g, c.b));\n    float mn = min(c.r, min(c.g, c.b));\n    float d = mx - mn;\n    float l = 0.5 * (mx + mn);\n    if (k == 7) return l;\n    if (k == 6) {\n        if (d <= 1e-6) return 0.0;\n        return d / (l <= 0.5 ? max(mx + mn, 1e-6) : max(2.0 - mx - mn, 1e-6));\n    }\n    if (d <= 1e-6) return 0.0;\n    float h = mx == c.r ? mod((c.g - c.b) / d, 6.0) : (mx == c.g ? (c.b - c.r) / d + 2.0 : (c.r - c.g) / d + 4.0);\n    return h / 6.0;\n}\n\nhalf4 main(float2 coord) {\n    if (useForHorizontal >= 7.5 && useForVertical >= 7.5) {\n        return image.eval(coord);\n    }\n    float2 mapCoord = coord;\n    if (int(mapBehavior + 0.5) == 2) {\n        mapCoord = mod(coord, max(size, float2(1.0)));\n    }\n    mapCoord = clamp(mapCoord, float2(0.5), max(size - float2(0.5), float2(0.5)));\n    half4 pm = image.eval(mapCoord);\n    float4 m = float4(pm);\n    if (m.a > 1e-5) m.rgb /= m.a;\n    float chH = readChannel(m, useForHorizontal);\n    float chV = readChannel(m, useForVertical);\n    float dx = (chH - 0.5) * 2.0 * maxHorizontal;\n    float dy = (chV - 0.5) * 2.0 * maxVertical;\n    float2 srcCoord = coord + float2(dx, dy);\n    if (wrapPixels > 0.5) {\n        srcCoord = mod(srcCoord, max(size, float2(1.0)));\n        return image.eval(srcCoord);\n    }\n    if (srcCoord.x < 0.0 || srcCoord.y < 0.0 || srcCoord.x >= size.x || srcCoord.y >= size.y) {\n        return half4(0.0);\n    }\n    return image.eval(srcCoord);\n}\n"
+ "id": "aedisplacementmap",
+ "name": "Displacement Map (AE)",
+ "category": "custom",
+ "description": "Displaces pixels horizontally and vertically using color channels from the layer.",
+ "params": [
+  {
+   "id": "useForHorizontal",
+   "label": "Use For Horizontal",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Red",
+    "Green",
+    "Blue",
+    "Alpha",
+    "Luminance",
+    "Hue",
+    "Saturation",
+    "Lightness",
+    "Full",
+    "Half",
+    "Off"
+   ]
+  },
+  {
+   "id": "maxHorizontal",
+   "label": "Max Horizontal Displacement",
+   "type": "float",
+   "default": 5.0,
+   "min": -500.0,
+   "max": 500.0,
+   "step": 1.0
+  },
+  {
+   "id": "useForVertical",
+   "label": "Use For Vertical",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Red",
+    "Green",
+    "Blue",
+    "Alpha",
+    "Luminance",
+    "Hue",
+    "Saturation",
+    "Lightness",
+    "Full",
+    "Half",
+    "Off"
+   ]
+  },
+  {
+   "id": "maxVertical",
+   "label": "Max Vertical Displacement",
+   "type": "float",
+   "default": 5.0,
+   "min": -500.0,
+   "max": 500.0,
+   "step": 1.0
+  },
+  {
+   "id": "mapBehavior",
+   "label": "Displacement Map Behavior",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Center Map",
+    "Stretch Map to Fit",
+    "Tile Map"
+   ]
+  },
+  {
+   "id": "wrapPixels",
+   "label": "Wrap Pixels Around",
+   "type": "switch",
+   "default": 0
+  },
+  {
+   "id": "expandOutput",
+   "label": "Expand Output",
+   "type": "switch",
+   "default": 0
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float useForHorizontal;\nuniform float maxHorizontal;\nuniform float useForVertical;\nuniform float maxVertical;\nuniform float mapBehavior;\nuniform float wrapPixels;\nuniform float expandOutput;\n\nfloat readChannel(float4 c, float ch) {\n    int k = int(ch + 0.5);\n    if (k == 0) return c.r;\n    if (k == 1) return c.g;\n    if (k == 2) return c.b;\n    if (k == 3) return c.a;\n    if (k == 4) return dot(c.rgb, float3(0.299, 0.587, 0.114));\n    if (k >= 8) {\n        if (k == 8) return 1.0;\n        return 0.5;\n    }\n    float mx = max(c.r, max(c.g, c.b));\n    float mn = min(c.r, min(c.g, c.b));\n    float d = mx - mn;\n    float l = 0.5 * (mx + mn);\n    if (k == 7) return l;\n    if (k == 6) {\n        if (d <= 1e-6) return 0.0;\n        return d / (l <= 0.5 ? max(mx + mn, 1e-6) : max(2.0 - mx - mn, 1e-6));\n    }\n    if (d <= 1e-6) return 0.0;\n    float h = mx == c.r ? mod((c.g - c.b) / d, 6.0) : (mx == c.g ? (c.b - c.r) / d + 2.0 : (c.r - c.g) / d + 4.0);\n    return h / 6.0;\n}\n\nhalf4 main(float2 coord) {\n    if (useForHorizontal >= 7.5 && useForVertical >= 7.5) {\n        return image.eval(coord);\n    }\n    float2 mapCoord = coord;\n    if (int(mapBehavior + 0.5) == 2) {\n        mapCoord = mod(coord, max(size, float2(1.0)));\n    }\n    mapCoord = clamp(mapCoord, float2(0.5), max(size - float2(0.5), float2(0.5)));\n    half4 pm = image.eval(mapCoord);\n    float4 m = float4(pm);\n    if (m.a > 1e-5) m.rgb /= m.a;\n    float chH = readChannel(m, useForHorizontal);\n    float chV = readChannel(m, useForVertical);\n    float dx = (chH - 0.5) * 2.0 * maxHorizontal;\n    float dy = (chV - 0.5) * 2.0 * maxVertical;\n    float2 srcCoord = coord + float2(dx, dy);\n    if (wrapPixels > 0.5) {\n        srcCoord = mod(srcCoord, max(size, float2(1.0)));\n        return image.eval(srcCoord);\n    }\n    if (srcCoord.x < 0.0 || srcCoord.y < 0.0 || srcCoord.x >= size.x || srcCoord.y >= size.y) {\n        return half4(0.0);\n    }\n    return image.eval(srcCoord);\n}\n"
 }

@@ -1,34 +1,223 @@
 {
-  "id": "huesaturationae",
-  "name": "Hue/Saturation (AE)",
-  "category": "custom",
-  "description": "After Effects Hue/Saturation with master controls, 6 per-color ranges, and Colorize.",
-  "params": [
-    { "id": "masterHue", "label": "Master Hue", "type": "angle", "default": 0.0, "min": -360.0, "max": 360.0 },
-    { "id": "masterSaturation", "label": "Master Saturation", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0 },
-    { "id": "masterLightness", "label": "Master Lightness", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0 },
-    { "id": "colorize", "label": "Colorize", "type": "switch", "default": 0 },
-    { "id": "colorizeHue", "label": "Colorize Hue", "type": "angle", "default": 0.0, "min": 0.0, "max": 360.0 },
-    { "id": "colorizeSaturation", "label": "Colorize Saturation", "type": "float", "default": 25.0, "min": 0.0, "max": 100.0 },
-    { "id": "colorizeLightness", "label": "Colorize Lightness", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0 },
-    { "id": "redsHue", "label": "Red Hue", "type": "angle", "default": 0.0, "min": -360.0, "max": 360.0 },
-    { "id": "redsSaturation", "label": "Red Saturation", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0 },
-    { "id": "redsLightness", "label": "Red Lightness", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0 },
-    { "id": "yellowsHue", "label": "Yellow Hue", "type": "angle", "default": 0.0, "min": -360.0, "max": 360.0 },
-    { "id": "yellowsSaturation", "label": "Yellow Saturation", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0 },
-    { "id": "yellowsLightness", "label": "Yellow Lightness", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0 },
-    { "id": "greensHue", "label": "Green Hue", "type": "angle", "default": 0.0, "min": -360.0, "max": 360.0 },
-    { "id": "greensSaturation", "label": "Green Saturation", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0 },
-    { "id": "greensLightness", "label": "Green Lightness", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0 },
-    { "id": "cyansHue", "label": "Cyan Hue", "type": "angle", "default": 0.0, "min": -360.0, "max": 360.0 },
-    { "id": "cyansSaturation", "label": "Cyan Saturation", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0 },
-    { "id": "cyansLightness", "label": "Cyan Lightness", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0 },
-    { "id": "bluesHue", "label": "Blue Hue", "type": "angle", "default": 0.0, "min": -360.0, "max": 360.0 },
-    { "id": "bluesSaturation", "label": "Blue Saturation", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0 },
-    { "id": "bluesLightness", "label": "Blue Lightness", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0 },
-    { "id": "magentasHue", "label": "Magenta Hue", "type": "angle", "default": 0.0, "min": -360.0, "max": 360.0 },
-    { "id": "magentasSaturation", "label": "Magenta Saturation", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0 },
-    { "id": "magentasLightness", "label": "Magenta Lightness", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0 }
-  ],
-  "sksl": "uniform shader image;\nuniform float masterHue;\nuniform float masterSaturation;\nuniform float masterLightness;\nuniform float colorize;\nuniform float colorizeHue;\nuniform float colorizeSaturation;\nuniform float colorizeLightness;\nuniform float redsHue;\nuniform float redsSaturation;\nuniform float redsLightness;\nuniform float yellowsHue;\nuniform float yellowsSaturation;\nuniform float yellowsLightness;\nuniform float greensHue;\nuniform float greensSaturation;\nuniform float greensLightness;\nuniform float cyansHue;\nuniform float cyansSaturation;\nuniform float cyansLightness;\nuniform float bluesHue;\nuniform float bluesSaturation;\nuniform float bluesLightness;\nuniform float magentasHue;\nuniform float magentasSaturation;\nuniform float magentasLightness;\n\nfloat satFactor(float v) {\n    float x = clamp(v, -100.0, 100.0);\n    if (x < 0.0) return clamp(1.0 + x / 100.0, 0.0, 1.0);\n    return 256.0 / max(256.0 - 2.55 * x, 1.0);\n}\n\nfloat3 toHsl(float3 c) {\n    float mx = max(c.r, max(c.g, c.b));\n    float mn = min(c.r, min(c.g, c.b));\n    float d = mx - mn;\n    float l = 0.5 * (mx + mn);\n    if (d <= 0.0) return float3(0.0, 0.0, l);\n    float s = d / (l <= 0.5 ? max(mx + mn, 1e-6) : max(2.0 - mx - mn, 1e-6));\n    float h = mx == c.r ? mod((c.g - c.b) / d, 6.0) : (mx == c.g ? (c.b - c.r) / d + 2.0 : (c.r - c.g) / d + 4.0);\n    return float3(h / 6.0, s, l);\n}\n\nfloat hslChan(float p, float q, float t) {\n    float u = fract(t);\n    if (u < 1.0 / 6.0) return p + (q - p) * 6.0 * u;\n    if (u < 0.5) return q;\n    if (u < 2.0 / 3.0) return p + (q - p) * (2.0 / 3.0 - u) * 6.0;\n    return p;\n}\n\nfloat3 fromHsl(float3 hsl) {\n    float q = hsl.z <= 0.5 ? hsl.z * (1.0 + hsl.y) : hsl.z + hsl.y - hsl.z * hsl.y;\n    float p = 2.0 * hsl.z - q;\n    return float3(hslChan(p, q, hsl.x + 1.0 / 3.0), hslChan(p, q, hsl.x), hslChan(p, q, hsl.x - 1.0 / 3.0));\n}\n\nfloat3 adjustLightness(float3 c, float v) {\n    return v >= 0.0 ? c + (1.0 - c) * v : c * (1.0 + v);\n}\n\nfloat rangeWeight(float hg, float4 rng) {\n    float a = rng.x;\n    float x = mod(hg - a, 360.0);\n    float b = mod(rng.y - a, 360.0);\n    float c = mod(rng.z - a, 360.0);\n    float d = mod(rng.w - a, 360.0);\n    if (x >= d) return 0.0;\n    if (x < b) return clamp(x / max(b, 1e-5), 0.0, 1.0);\n    if (x > c) return clamp((d - x) / max(d - c, 1e-5), 0.0, 1.0);\n    return 1.0;\n}\n\nvoid addBand(float hg, float4 rng, float3 hsl, inout float3 sum) {\n    if (abs(hsl.x) + abs(hsl.y) + abs(hsl.z) < 1e-5) return;\n    float w = rangeWeight(hg, rng);\n    sum += w * float3(hsl.x / 360.0, hsl.z / 100.0, satFactor(hsl.y) - 1.0);\n}\n\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    float a = float(src.a);\n    float3 c = float3(src.rgb) / max(a, 1e-5);\n    if (colorize > 0.5) {\n        float l = toHsl(adjustLightness(c, colorizeLightness / 100.0)).z;\n        float3 outRgb = fromHsl(float3(colorizeHue / 360.0, clamp(colorizeSaturation / 100.0, 0.0, 1.0), l));\n        return half4(half3(clamp(outRgb, 0.0, 1.0) * a), half(a));\n    }\n    float3 hsl0 = toHsl(c);\n    if (hsl0.y > 0.0) {\n        float hg = hsl0.x * 360.0;\n        float3 sum = float3(0.0);\n        addBand(hg, float4(315.0, 345.0, 15.0, 45.0), float3(redsHue, redsSaturation, redsLightness), sum);\n        addBand(hg, float4(15.0, 45.0, 75.0, 105.0), float3(yellowsHue, yellowsSaturation, yellowsLightness), sum);\n        addBand(hg, float4(75.0, 105.0, 135.0, 165.0), float3(greensHue, greensSaturation, greensLightness), sum);\n        addBand(hg, float4(135.0, 165.0, 195.0, 225.0), float3(cyansHue, cyansSaturation, cyansLightness), sum);\n        addBand(hg, float4(195.0, 225.0, 255.0, 285.0), float3(bluesHue, bluesSaturation, bluesLightness), sum);\n        addBand(hg, float4(255.0, 285.0, 315.0, 345.0), float3(magentasHue, magentasSaturation, magentasLightness), sum);\n        if (abs(sum.x) + abs(sum.y) + abs(sum.z) > 1e-5) {\n            float mx = max(c.r, max(c.g, c.b));\n            float mn = min(c.r, min(c.g, c.b));\n            c = sum.y >= 0.0 ? c + (mx - c) * sum.y : c - (c - mn) * (-sum.y);\n            float3 h = toHsl(c);\n            c = fromHsl(float3(h.x + sum.x, clamp(h.y * max(1.0 + sum.z, 0.0), 0.0, 1.0), h.z));\n        }\n    }\n    float3 h2 = toHsl(adjustLightness(c, masterLightness / 100.0));\n    float3 outRgb = clamp(fromHsl(float3(h2.x + masterHue / 360.0, clamp(h2.y * satFactor(masterSaturation), 0.0, 1.0), h2.z)), 0.0, 1.0);\n    return half4(half3(outRgb * a), half(a));\n}\n"
+ "id": "huesaturationae",
+ "name": "Hue/Saturation (AE)",
+ "category": "custom",
+ "description": "After Effects Hue/Saturation with master controls, 6 per-color ranges, and Colorize.",
+ "params": [
+  {
+   "id": "masterHue",
+   "label": "Master Hue",
+   "type": "angle",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0
+  },
+  {
+   "id": "masterSaturation",
+   "label": "Master Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "masterLightness",
+   "label": "Master Lightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "colorize",
+   "label": "Colorize",
+   "type": "switch",
+   "default": 0
+  },
+  {
+   "id": "colorizeHue",
+   "label": "Colorize Hue",
+   "type": "angle",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 360.0
+  },
+  {
+   "id": "colorizeSaturation",
+   "label": "Colorize Saturation",
+   "type": "float",
+   "default": 25.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "colorizeLightness",
+   "label": "Colorize Lightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "redsHue",
+   "label": "Red Hue",
+   "type": "angle",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0
+  },
+  {
+   "id": "redsSaturation",
+   "label": "Red Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "redsLightness",
+   "label": "Red Lightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "yellowsHue",
+   "label": "Yellow Hue",
+   "type": "angle",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0
+  },
+  {
+   "id": "yellowsSaturation",
+   "label": "Yellow Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "yellowsLightness",
+   "label": "Yellow Lightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "greensHue",
+   "label": "Green Hue",
+   "type": "angle",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0
+  },
+  {
+   "id": "greensSaturation",
+   "label": "Green Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "greensLightness",
+   "label": "Green Lightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "cyansHue",
+   "label": "Cyan Hue",
+   "type": "angle",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0
+  },
+  {
+   "id": "cyansSaturation",
+   "label": "Cyan Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "cyansLightness",
+   "label": "Cyan Lightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "bluesHue",
+   "label": "Blue Hue",
+   "type": "angle",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0
+  },
+  {
+   "id": "bluesSaturation",
+   "label": "Blue Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "bluesLightness",
+   "label": "Blue Lightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "magentasHue",
+   "label": "Magenta Hue",
+   "type": "angle",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0
+  },
+  {
+   "id": "magentasSaturation",
+   "label": "Magenta Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "magentasLightness",
+   "label": "Magenta Lightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float masterHue;\nuniform float masterSaturation;\nuniform float masterLightness;\nuniform float colorize;\nuniform float colorizeHue;\nuniform float colorizeSaturation;\nuniform float colorizeLightness;\nuniform float redsHue;\nuniform float redsSaturation;\nuniform float redsLightness;\nuniform float yellowsHue;\nuniform float yellowsSaturation;\nuniform float yellowsLightness;\nuniform float greensHue;\nuniform float greensSaturation;\nuniform float greensLightness;\nuniform float cyansHue;\nuniform float cyansSaturation;\nuniform float cyansLightness;\nuniform float bluesHue;\nuniform float bluesSaturation;\nuniform float bluesLightness;\nuniform float magentasHue;\nuniform float magentasSaturation;\nuniform float magentasLightness;\n\nfloat satFactor(float v) {\n    float x = clamp(v, -100.0, 100.0);\n    if (x < 0.0) return clamp(1.0 + x / 100.0, 0.0, 1.0);\n    return 256.0 / max(256.0 - 2.55 * x, 1.0);\n}\n\nfloat3 toHsl(float3 c) {\n    float mx = max(c.r, max(c.g, c.b));\n    float mn = min(c.r, min(c.g, c.b));\n    float d = mx - mn;\n    float l = 0.5 * (mx + mn);\n    if (d <= 0.0) return float3(0.0, 0.0, l);\n    float s = d / (l <= 0.5 ? max(mx + mn, 1e-6) : max(2.0 - mx - mn, 1e-6));\n    float h = mx == c.r ? mod((c.g - c.b) / d, 6.0) : (mx == c.g ? (c.b - c.r) / d + 2.0 : (c.r - c.g) / d + 4.0);\n    return float3(h / 6.0, s, l);\n}\n\nfloat hslChan(float p, float q, float t) {\n    float u = fract(t);\n    if (u < 1.0 / 6.0) return p + (q - p) * 6.0 * u;\n    if (u < 0.5) return q;\n    if (u < 2.0 / 3.0) return p + (q - p) * (2.0 / 3.0 - u) * 6.0;\n    return p;\n}\n\nfloat3 fromHsl(float3 hsl) {\n    float q = hsl.z <= 0.5 ? hsl.z * (1.0 + hsl.y) : hsl.z + hsl.y - hsl.z * hsl.y;\n    float p = 2.0 * hsl.z - q;\n    return float3(hslChan(p, q, hsl.x + 1.0 / 3.0), hslChan(p, q, hsl.x), hslChan(p, q, hsl.x - 1.0 / 3.0));\n}\n\nfloat3 adjustLightness(float3 c, float v) {\n    return v >= 0.0 ? c + (1.0 - c) * v : c * (1.0 + v);\n}\n\nfloat rangeWeight(float hg, float4 rng) {\n    float a = rng.x;\n    float x = mod(hg - a, 360.0);\n    float b = mod(rng.y - a, 360.0);\n    float c = mod(rng.z - a, 360.0);\n    float d = mod(rng.w - a, 360.0);\n    if (x >= d) return 0.0;\n    if (x < b) return clamp(x / max(b, 1e-5), 0.0, 1.0);\n    if (x > c) return clamp((d - x) / max(d - c, 1e-5), 0.0, 1.0);\n    return 1.0;\n}\n\nvoid addBand(float hg, float4 rng, float3 hsl, inout float3 sum) {\n    if (abs(hsl.x) + abs(hsl.y) + abs(hsl.z) < 1e-5) return;\n    float w = rangeWeight(hg, rng);\n    sum += w * float3(hsl.x / 360.0, hsl.z / 100.0, satFactor(hsl.y) - 1.0);\n}\n\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    float a = float(src.a);\n    float3 c = float3(src.rgb) / max(a, 1e-5);\n    if (colorize > 0.5) {\n        float l = toHsl(adjustLightness(c, colorizeLightness / 100.0)).z;\n        float3 outRgb = fromHsl(float3(colorizeHue / 360.0, clamp(colorizeSaturation / 100.0, 0.0, 1.0), l));\n        return half4(half3(clamp(outRgb, 0.0, 1.0) * a), half(a));\n    }\n    float3 hsl0 = toHsl(c);\n    if (hsl0.y > 0.0) {\n        float hg = hsl0.x * 360.0;\n        float3 sum = float3(0.0);\n        addBand(hg, float4(315.0, 345.0, 15.0, 45.0), float3(redsHue, redsSaturation, redsLightness), sum);\n        addBand(hg, float4(15.0, 45.0, 75.0, 105.0), float3(yellowsHue, yellowsSaturation, yellowsLightness), sum);\n        addBand(hg, float4(75.0, 105.0, 135.0, 165.0), float3(greensHue, greensSaturation, greensLightness), sum);\n        addBand(hg, float4(135.0, 165.0, 195.0, 225.0), float3(cyansHue, cyansSaturation, cyansLightness), sum);\n        addBand(hg, float4(195.0, 225.0, 255.0, 285.0), float3(bluesHue, bluesSaturation, bluesLightness), sum);\n        addBand(hg, float4(255.0, 285.0, 315.0, 345.0), float3(magentasHue, magentasSaturation, magentasLightness), sum);\n        if (abs(sum.x) + abs(sum.y) + abs(sum.z) > 1e-5) {\n            float mx = max(c.r, max(c.g, c.b));\n            float mn = min(c.r, min(c.g, c.b));\n            c = sum.y >= 0.0 ? c + (mx - c) * sum.y : c - (c - mn) * (-sum.y);\n            float3 h = toHsl(c);\n            c = fromHsl(float3(h.x + sum.x, clamp(h.y * max(1.0 + sum.z, 0.0), 0.0, 1.0), h.z));\n        }\n    }\n    float3 h2 = toHsl(adjustLightness(c, masterLightness / 100.0));\n    float3 outRgb = clamp(fromHsl(float3(h2.x + masterHue / 360.0, clamp(h2.y * satFactor(masterSaturation), 0.0, 1.0), h2.z)), 0.0, 1.0);\n    return half4(half3(outRgb * a), half(a));\n}\n"
 }

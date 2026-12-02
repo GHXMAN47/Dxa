@@ -4,7 +4,7 @@
   "category": "custom",
   "description": "Adds or removes lens distortion based on field of view (FOV) and view center.",
   "params": [
-    { "id": "fov", "label": "Field Of View (FOV)", "type": "float", "default": 0.0, "min": 0.0, "max": 179.0 },
+    { "id": "fov", "label": "Field Of View (FOV)", "type": "float", "default": 0.0, "min": 0.0, "max": 179.0, "step": 0.5, "slider": true },
     { "id": "reverse", "label": "Reverse Lens Distortion", "type": "switch", "default": 0 },
     { "id": "fovOrientation", "label": "FOV Orientation", "type": "choice", "default": 0, "options": ["Horizontal", "Vertical", "Diagonal"] },
     { "id": "viewCenter", "label": "View Center", "type": "point", "default": [0.5, 0.5] }

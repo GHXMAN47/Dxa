@@ -1,14 +1,57 @@
 {
-  "id": "aeradialblur",
-  "name": "Radial Blur (AE)",
-  "category": "custom",
-  "description": "Spin or Zoom radial blur around a configurable center point.",
-  "params": [
-    { "id": "amount", "label": "Amount", "type": "float", "default": 10.0, "min": 0.0, "max": 500.0 },
-    { "id": "center", "label": "Center", "type": "point", "default": [0.5, 0.5] },
-    { "id": "tipo", "label": "Type", "type": "choice", "default": 0, "options": ["Spin", "Zoom"] },
-    { "id": "qualidade", "label": "Antialiasing (Best Quality)", "type": "choice", "default": 0, "options": ["Low", "High"] },
-    { "id": "seed", "label": "Random Seed", "type": "float", "default": 0.0, "min": 0.0, "max": 10000.0 }
-  ],
-  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float amount;\nuniform float2 center;\nuniform float tipo;\nuniform float qualidade;\nuniform float seed;\n\nhalf4 main(float2 coord) {\n    if (amount <= 0.05) {\n        return image.eval(coord);\n    }\n    float2 c = center * size;\n    float2 d = coord - c;\n    int n = int(qualidade + 0.5) == 1 ? 48 : 16;\n    float jitter = fract(sin(dot(coord + float2(seed * 0.13, seed * 0.37), float2(12.9898, 78.233))) * 43758.5453) - 0.5;\n    int isZoom = int(tipo + 0.5);\n    half4 acc = half4(0.0);\n    float fn = float(n);\n    for (int k = 0; k < 48; k++) {\n        if (k >= n) break;\n        float u = (float(k) + 0.5 + jitter * 0.65) / fn - 0.5;\n        float2 p;\n        if (isZoom == 0) {\n            float ang = u * (amount * 0.017453292519943295);\n            float cs = cos(ang);\n            float sn = sin(ang);\n            p = c + float2(d.x * cs - d.y * sn, d.x * sn + d.y * cs);\n        } else {\n            float sc = 1.0 + u * (amount / 200.0);\n            p = c + d * sc;\n        }\n        p = clamp(p, float2(0.5), max(size - float2(0.5), float2(0.5)));\n        acc += image.eval(p);\n    }\n    return acc / half(fn);\n}\n"
+ "id": "aeradialblur",
+ "name": "Radial Blur (AE)",
+ "category": "custom",
+ "description": "Spin or Zoom radial blur around a configurable center point.",
+ "params": [
+  {
+   "id": "amount",
+   "label": "Amount",
+   "type": "float",
+   "default": 10.0,
+   "min": 0.0,
+   "max": 500.0,
+   "step": 0.5
+  },
+  {
+   "id": "center",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "id": "tipo",
+   "label": "Type",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Spin",
+    "Zoom"
+   ]
+  },
+  {
+   "id": "qualidade",
+   "label": "Antialiasing (Best Quality)",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Low",
+    "High"
+   ]
+  },
+  {
+   "id": "seed",
+   "label": "Random Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10000.0,
+   "step": 1.0,
+   "drag": 5.0
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float amount;\nuniform float2 center;\nuniform float tipo;\nuniform float qualidade;\nuniform float seed;\n\nhalf4 main(float2 coord) {\n    if (amount <= 0.05) {\n        return image.eval(coord);\n    }\n    float2 c = center * size;\n    float2 d = coord - c;\n    int n = int(qualidade + 0.5) == 1 ? 48 : 16;\n    float jitter = fract(sin(dot(coord + float2(seed * 0.13, seed * 0.37), float2(12.9898, 78.233))) * 43758.5453) - 0.5;\n    int isZoom = int(tipo + 0.5);\n    half4 acc = half4(0.0);\n    float fn = float(n);\n    for (int k = 0; k < 48; k++) {\n        if (k >= n) break;\n        float u = (float(k) + 0.5 + jitter * 0.65) / fn - 0.5;\n        float2 p;\n        if (isZoom == 0) {\n            float ang = u * (amount * 0.017453292519943295);\n            float cs = cos(ang);\n            float sn = sin(ang);\n            p = c + float2(d.x * cs - d.y * sn, d.x * sn + d.y * cs);\n        } else {\n            float sc = 1.0 + u * (amount / 200.0);\n            p = c + d * sc;\n        }\n        p = clamp(p, float2(0.5), max(size - float2(0.5), float2(0.5)));\n        acc += image.eval(p);\n    }\n    return acc / half(fn);\n}\n"
 }

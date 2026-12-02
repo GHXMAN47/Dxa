@@ -1,11 +1,27 @@
 {
-  "id": "aevibrance",
-  "name": "Vibrance (AE)",
-  "category": "custom",
-  "description": "Smart skin-protecting Vibrance and linear-light ProPhoto Saturation.",
-  "params": [
-    { "id": "vibrance", "label": "Vibrance", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0 },
-    { "id": "saturation", "label": "Saturation", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0 }
-  ],
-  "sksl": "uniform shader image;\nuniform float vibrance;\nuniform float saturation;\n\nfloat3 toLinear(float3 c) {\n    float3 lo = c / 12.92;\n    float3 hi = pow(max((c + 0.055) / 1.055, float3(0.0)), float3(2.4));\n    return float3(\n        c.r <= 0.04045 ? lo.r : hi.r,\n        c.g <= 0.04045 ? lo.g : hi.g,\n        c.b <= 0.04045 ? lo.b : hi.b\n    );\n}\n\nfloat3 toSrgb(float3 l) {\n    float3 lo = l * 12.92;\n    float3 hi = 1.055 * pow(max(l, float3(0.0)), float3(1.0 / 2.4)) - 0.055;\n    return float3(\n        l.r <= 0.0031308 ? lo.r : hi.r,\n        l.g <= 0.0031308 ? lo.g : hi.g,\n        l.b <= 0.0031308 ? lo.b : hi.b\n    );\n}\n\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    float a = float(src.a);\n    float3 c = clamp(float3(src.rgb) / max(a, 1e-5), 0.0, 1.0);\n\n    float v = clamp(vibrance, -100.0, 100.0) / 100.0;\n    if (abs(v) > 1e-4) {\n        float mx = max(c.r, max(c.g, c.b));\n        float mn = min(c.r, min(c.g, c.b));\n        float sat = mx - mn;\n        float avg = (c.r + c.g + c.b) / 3.0;\n        float skinProtect = 1.0 - 0.55 * smoothstep(0.0, 0.35, max(c.r - c.g, 0.0)) * smoothstep(0.0, 0.35, max(c.g - c.b, 0.0));\n        float amt = v * (1.0 - sat) * (v > 0.0 ? skinProtect : 1.0) * 1.45;\n        c = clamp(mix(float3(avg), c, 1.0 + amt), 0.0, 1.0);\n    }\n\n    float s = clamp(saturation, -100.0, 100.0) / 100.0;\n    if (abs(s) > 1e-4) {\n        float3 lin = toLinear(c);\n        float y = dot(lin, float3(0.2880, 0.7119, 0.0001));\n        c = clamp(toSrgb(clamp(y + (lin - y) * (1.0 + s), 0.0, 1.0)), 0.0, 1.0);\n    }\n\n    return half4(half3(c * a), half(a));\n}\n"
+ "id": "aevibrance",
+ "name": "Vibrance (AE)",
+ "category": "custom",
+ "description": "Smart skin-protecting Vibrance and linear-light ProPhoto Saturation.",
+ "params": [
+  {
+   "id": "vibrance",
+   "label": "Vibrance",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "saturation",
+   "label": "Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float vibrance;\nuniform float saturation;\n\nfloat3 toLinear(float3 c) {\n    float3 lo = c / 12.92;\n    float3 hi = pow(max((c + 0.055) / 1.055, float3(0.0)), float3(2.4));\n    return float3(\n        c.r <= 0.04045 ? lo.r : hi.r,\n        c.g <= 0.04045 ? lo.g : hi.g,\n        c.b <= 0.04045 ? lo.b : hi.b\n    );\n}\n\nfloat3 toSrgb(float3 l) {\n    float3 lo = l * 12.92;\n    float3 hi = 1.055 * pow(max(l, float3(0.0)), float3(1.0 / 2.4)) - 0.055;\n    return float3(\n        l.r <= 0.0031308 ? lo.r : hi.r,\n        l.g <= 0.0031308 ? lo.g : hi.g,\n        l.b <= 0.0031308 ? lo.b : hi.b\n    );\n}\n\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    float a = float(src.a);\n    float3 c = clamp(float3(src.rgb) / max(a, 1e-5), 0.0, 1.0);\n\n    float v = clamp(vibrance, -100.0, 100.0) / 100.0;\n    if (abs(v) > 1e-4) {\n        float mx = max(c.r, max(c.g, c.b));\n        float mn = min(c.r, min(c.g, c.b));\n        float sat = mx - mn;\n        float avg = (c.r + c.g + c.b) / 3.0;\n        float skinProtect = 1.0 - 0.55 * smoothstep(0.0, 0.35, max(c.r - c.g, 0.0)) * smoothstep(0.0, 0.35, max(c.g - c.b, 0.0));\n        float amt = v * (1.0 - sat) * (v > 0.0 ? skinProtect : 1.0) * 1.45;\n        c = clamp(mix(float3(avg), c, 1.0 + amt), 0.0, 1.0);\n    }\n\n    float s = clamp(saturation, -100.0, 100.0) / 100.0;\n    if (abs(s) > 1e-4) {\n        float3 lin = toLinear(c);\n        float y = dot(lin, float3(0.2880, 0.7119, 0.0001));\n        c = clamp(toSrgb(clamp(y + (lin - y) * (1.0 + s), 0.0, 1.0)), 0.0, 1.0);\n    }\n\n    return half4(half3(c * a), half(a));\n}\n"
 }

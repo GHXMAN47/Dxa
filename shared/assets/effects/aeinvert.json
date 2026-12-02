@@ -1,38 +1,39 @@
 {
-  "id": "aeinvert",
-  "name": "Invert (AE)",
-  "category": "custom",
-  "description": "Inverts RGB, individual channels, HLS, YIQ, or Alpha with Blend With Original.",
-  "params": [
-    {
-      "id": "channel",
-      "label": "Channel",
-      "type": "choice",
-      "default": 0,
-      "options": [
-        "RGB",
-        "Red",
-        "Green",
-        "Blue",
-        "HLS",
-        "Hue",
-        "Lightness",
-        "Saturation",
-        "YIQ",
-        "Luminance",
-        "In Phase Chrominance",
-        "Quadrature Chrominance",
-        "Alpha"
-      ]
-    },
-    {
-      "id": "blendWithOriginal",
-      "label": "Blend With Original",
-      "type": "float",
-      "default": 0.0,
-      "min": 0.0,
-      "max": 100.0
-    }
-  ],
-  "sksl": "uniform shader image;\nuniform float channel;\nuniform float blendWithOriginal;\n\nfloat hueFromRgb(float3 c, float mx, float d) {\n    if (d < 1e-6) return 0.0;\n    float h = mx == c.r ? mod((c.g - c.b) / d, 6.0) : (mx == c.g ? (c.b - c.r) / d + 2.0 : (c.r - c.g) / d + 4.0);\n    return h / 6.0;\n}\n\nfloat hlsChan(float p, float q, float t) {\n    float u = fract(t);\n    if (u < 1.0 / 6.0) return p + (q - p) * 6.0 * u;\n    if (u < 0.5) return q;\n    if (u < 2.0 / 3.0) return p + (q - p) * (2.0 / 3.0 - u) * 6.0;\n    return p;\n}\n\nfloat3 fromHlc(float h, float l, float d) {\n    float q = l + 0.5 * d;\n    float p = l - 0.5 * d;\n    return float3(hlsChan(p, q, h + 1.0 / 3.0), hlsChan(p, q, h), hlsChan(p, q, h - 1.0 / 3.0));\n}\n\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    float4 c = float4(src);\n    if (c.a > 1e-5) c.rgb /= c.a;\n    float4 o = c;\n    int k = int(channel + 0.5);\n    if (k == 0 || k == 8) {\n        o.rgb = 1.0 - c.rgb;\n    } else if (k == 1) {\n        o.r = 1.0 - c.r;\n    } else if (k == 2) {\n        o.g = 1.0 - c.g;\n    } else if (k == 3) {\n        o.b = 1.0 - c.b;\n    } else if (k >= 4 && k <= 7) {\n        float mx = max(c.r, max(c.g, c.b));\n        float mn = min(c.r, min(c.g, c.b));\n        float d = mx - mn;\n        float l = 0.5 * (mx + mn);\n        float h = hueFromRgb(c.rgb, mx, d);\n        if (k == 4 || k == 5) h = fract(0.5 - h);\n        if (k == 4 || k == 6) l = 1.0 - l;\n        float cap = 1.0 - abs(2.0 * l - 1.0);\n        d = min((k == 4 || k == 7) ? 1.0 - d : d, cap);\n        o.rgb = fromHlc(h, l, d);\n    } else if (k == 9) {\n        o.rgb = c.rgb + (1.0 - 2.0 * dot(c.rgb, float3(0.299, 0.587, 0.114)));\n    } else if (k == 10) {\n        o.rgb = float3(\n            dot(c.rgb, float3(-0.13937, 0.52492, 0.61442)),\n            dot(c.rgb, float3(0.32419, 0.85063, -0.17484)),\n            dot(c.rgb, float3(1.31888, -0.60762, 0.28872))\n        );\n    } else if (k == 11) {\n        o.rgb = float3(\n            dot(c.rgb, float3(0.73735, 0.64906, -0.38643)),\n            dot(c.rgb, float3(0.27379, 0.32335, 0.40283)),\n            dot(c.rgb, float3(-0.72089, 1.78160, -0.06072))\n        );\n    } else {\n        o.a = 1.0 - c.a;\n    }\n    o = clamp(o, 0.0, 1.0);\n    float4 res = mix(o, c, clamp(blendWithOriginal / 100.0, 0.0, 1.0));\n    return half4(half3(res.rgb * res.a), half(res.a));\n}\n"
+ "id": "aeinvert",
+ "name": "Invert (AE)",
+ "category": "custom",
+ "description": "Inverts RGB, individual channels, HLS, YIQ, or Alpha with Blend With Original.",
+ "params": [
+  {
+   "id": "channel",
+   "label": "Channel",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "RGB",
+    "Red",
+    "Green",
+    "Blue",
+    "HLS",
+    "Hue",
+    "Lightness",
+    "Saturation",
+    "YIQ",
+    "Luminance",
+    "In Phase Chrominance",
+    "Quadrature Chrominance",
+    "Alpha"
+   ]
+  },
+  {
+   "id": "blendWithOriginal",
+   "label": "Blend With Original",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.5
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float channel;\nuniform float blendWithOriginal;\n\nfloat hueFromRgb(float3 c, float mx, float d) {\n    if (d < 1e-6) return 0.0;\n    float h = mx == c.r ? mod((c.g - c.b) / d, 6.0) : (mx == c.g ? (c.b - c.r) / d + 2.0 : (c.r - c.g) / d + 4.0);\n    return h / 6.0;\n}\n\nfloat hlsChan(float p, float q, float t) {\n    float u = fract(t);\n    if (u < 1.0 / 6.0) return p + (q - p) * 6.0 * u;\n    if (u < 0.5) return q;\n    if (u < 2.0 / 3.0) return p + (q - p) * (2.0 / 3.0 - u) * 6.0;\n    return p;\n}\n\nfloat3 fromHlc(float h, float l, float d) {\n    float q = l + 0.5 * d;\n    float p = l - 0.5 * d;\n    return float3(hlsChan(p, q, h + 1.0 / 3.0), hlsChan(p, q, h), hlsChan(p, q, h - 1.0 / 3.0));\n}\n\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    float4 c = float4(src);\n    if (c.a > 1e-5) c.rgb /= c.a;\n    float4 o = c;\n    int k = int(channel + 0.5);\n    if (k == 0 || k == 8) {\n        o.rgb = 1.0 - c.rgb;\n    } else if (k == 1) {\n        o.r = 1.0 - c.r;\n    } else if (k == 2) {\n        o.g = 1.0 - c.g;\n    } else if (k == 3) {\n        o.b = 1.0 - c.b;\n    } else if (k >= 4 && k <= 7) {\n        float mx = max(c.r, max(c.g, c.b));\n        float mn = min(c.r, min(c.g, c.b));\n        float d = mx - mn;\n        float l = 0.5 * (mx + mn);\n        float h = hueFromRgb(c.rgb, mx, d);\n        if (k == 4 || k == 5) h = fract(0.5 - h);\n        if (k == 4 || k == 6) l = 1.0 - l;\n        float cap = 1.0 - abs(2.0 * l - 1.0);\n        d = min((k == 4 || k == 7) ? 1.0 - d : d, cap);\n        o.rgb = fromHlc(h, l, d);\n    } else if (k == 9) {\n        o.rgb = c.rgb + (1.0 - 2.0 * dot(c.rgb, float3(0.299, 0.587, 0.114)));\n    } else if (k == 10) {\n        o.rgb = float3(\n            dot(c.rgb, float3(-0.13937, 0.52492, 0.61442)),\n            dot(c.rgb, float3(0.32419, 0.85063, -0.17484)),\n            dot(c.rgb, float3(1.31888, -0.60762, 0.28872))\n        );\n    } else if (k == 11) {\n        o.rgb = float3(\n            dot(c.rgb, float3(0.73735, 0.64906, -0.38643)),\n            dot(c.rgb, float3(0.27379, 0.32335, 0.40283)),\n            dot(c.rgb, float3(-0.72089, 1.78160, -0.06072))\n        );\n    } else {\n        o.a = 1.0 - c.a;\n    }\n    o = clamp(o, 0.0, 1.0);\n    float4 res = mix(o, c, clamp(blendWithOriginal / 100.0, 0.0, 1.0));\n    return half4(half3(res.rgb * res.a), half(res.a));\n}\n"
 }

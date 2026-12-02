@@ -1,35 +1,99 @@
 {
-  "id": "aewavewarp",
-  "name": "Wave Warp (AE)",
-  "category": "custom",
-  "description": "Applies Sine, Square, Triangle, Sawtooth, Circle, or Noise wave distortion with edge pinning.",
-  "params": [
-    {
-      "id": "waveType",
-      "label": "Wave Type",
-      "type": "choice",
-      "default": 0,
-      "options": ["Sine", "Square", "Triangle", "Sawtooth", "Circle", "Semicircle", "Uncircle", "Noise", "Smooth Noise"]
-    },
-    { "id": "waveHeight", "label": "Wave Height", "type": "float", "default": 10.0, "min": -32000.0, "max": 32000.0 },
-    { "id": "waveWidth", "label": "Wave Width", "type": "float", "default": 40.0, "min": 1.0, "max": 32000.0 },
-    { "id": "direction", "label": "Direction", "type": "angle", "default": 90.0, "min": -32000.0, "max": 32000.0 },
-    { "id": "waveSpeed", "label": "Wave Speed", "type": "float", "default": 1.0, "min": -100.0, "max": 100.0 },
-    {
-      "id": "pinning",
-      "label": "Pinning",
-      "type": "choice",
-      "default": 0,
-      "options": ["None", "All Edges", "Center", "Left Edge", "Top Edge", "Right Edge", "Bottom Edge", "Horizontal Edges", "Vertical Edges"]
-    },
-    { "id": "phase", "label": "Phase", "type": "angle", "default": 0.0, "min": -32000.0, "max": 32000.0 },
-    {
-      "id": "antialiasing",
-      "label": "Antialiasing (Best Quality)",
-      "type": "choice",
-      "default": 0,
-      "options": ["Low", "Medium", "High"]
-    }
-  ],
-  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float waveType;\nuniform float waveHeight;\nuniform float waveWidth;\nuniform float direction;\nuniform float waveSpeed;\nuniform float pinning;\nuniform float phase;\nuniform float antialiasing;\n\nfloat hash1(float n) {\n    return fract(sin(n * 127.1 + 311.7) * 43758.5453123) * 2.0 - 1.0;\n}\n\nfloat evalWave(int wt, float u) {\n    float f = fract(u);\n    if (wt == 0) return sin(f * 6.28318530718);\n    if (wt == 1) return f < 0.5 ? 1.0 : -1.0;\n    if (wt == 2) return 1.0 - 4.0 * abs(f - 0.5);\n    if (wt == 3) return f * 2.0 - 1.0;\n    if (wt == 4) {\n        float x = f * 2.0 - 1.0;\n        return sqrt(max(1.0 - x * x, 0.0)) * (f < 0.5 ? 1.0 : -1.0);\n    }\n    if (wt == 5) {\n        float x = f * 2.0 - 1.0;\n        return sqrt(max(1.0 - x * x, 0.0));\n    }\n    if (wt == 6) {\n        float x = f * 2.0 - 1.0;\n        return 1.0 - sqrt(max(1.0 - x * x, 0.0));\n    }\n    if (wt == 7) return hash1(floor(u * 16.0));\n    float g = u * 8.0;\n    float i = floor(g);\n    float t = smoothstep(0.0, 1.0, g - i);\n    return mix(hash1(i), hash1(i + 1.0), t);\n}\n\nfloat pinWeight(int pin, float2 p) {\n    if (pin == 0) return 1.0;\n    float2 q = max(size * 0.25, float2(1.0));\n    if (pin == 2) {\n        float d2 = dot(p - size * 0.5, p - size * 0.5);\n        float q2 = q.x * q.x;\n        return clamp(d2 / max(q2, 1.0), 0.0, 1.0);\n    }\n    float fx = 1.0;\n    float fy = 1.0;\n    if (pin == 1 || pin == 3 || pin == 8) fx = min(fx, clamp(p.x / q.x, 0.0, 1.0));\n    if (pin == 1 || pin == 5 || pin == 8) fx = min(fx, clamp((size.x - p.x) / q.x, 0.0, 1.0));\n    if (pin == 1 || pin == 4 || pin == 7) fy = min(fy, clamp(p.y / q.y, 0.0, 1.0));\n    if (pin == 1 || pin == 6 || pin == 7) fy = min(fy, clamp((size.y - p.y) / q.y, 0.0, 1.0));\n    return fx * fy;\n}\n\nhalf4 main(float2 coord) {\n    if (abs(waveHeight) < 0.001) return image.eval(coord);\n    float rad = (direction - 90.0) * 0.017453292519943295;\n    float2 waveDir = float2(cos(rad), sin(rad));\n    float2 dispDir = float2(sin(rad), -cos(rad));\n    float wPeriod = max(waveWidth * 2.0, 2.0);\n    float ph = phase / 360.0 - waveSpeed * time;\n    int wt = int(waveType + 0.5);\n    int pin = int(pinning + 0.5);\n    int aa = clamp(int(antialiasing + 0.5) + 2, 2, 4);\n    float faa = float(aa);\n    half4 acc = half4(0.0);\n    for (int j = 0; j < 4; j++) {\n        if (j >= aa) break;\n        for (int i = 0; i < 4; i++) {\n            if (i >= aa) break;\n            float2 p = coord + (float2(float(i), float(j)) + 0.5) / faa - 0.5;\n            float u = dot(p, waveDir) / wPeriod + ph;\n            float w = evalWave(wt, u) * pinWeight(pin, p);\n            float2 src = p - dispDir * (waveHeight * w);\n            if (src.x >= 0.0 && src.y >= 0.0 && src.x < size.x && src.y < size.y) {\n                acc += image.eval(src);\n            }\n        }\n    }\n    return acc / half(faa * faa);\n}\n"
+ "id": "aewavewarp",
+ "name": "Wave Warp (AE)",
+ "category": "custom",
+ "description": "Applies Sine, Square, Triangle, Sawtooth, Circle, or Noise wave distortion with edge pinning.",
+ "params": [
+  {
+   "id": "waveType",
+   "label": "Wave Type",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Sine",
+    "Square",
+    "Triangle",
+    "Sawtooth",
+    "Circle",
+    "Semicircle",
+    "Uncircle",
+    "Noise",
+    "Smooth Noise"
+   ]
+  },
+  {
+   "id": "waveHeight",
+   "label": "Wave Height",
+   "type": "float",
+   "default": 10.0,
+   "min": -32000.0,
+   "max": 32000.0,
+   "step": 1.0,
+   "drag": 5.0
+  },
+  {
+   "id": "waveWidth",
+   "label": "Wave Width",
+   "type": "float",
+   "default": 40.0,
+   "min": 1.0,
+   "max": 32000.0,
+   "step": 1.0,
+   "drag": 5.0
+  },
+  {
+   "id": "direction",
+   "label": "Direction",
+   "type": "angle",
+   "default": 90.0,
+   "min": -32000.0,
+   "max": 32000.0
+  },
+  {
+   "id": "waveSpeed",
+   "label": "Wave Speed",
+   "type": "float",
+   "default": 1.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "pinning",
+   "label": "Pinning",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "None",
+    "All Edges",
+    "Center",
+    "Left Edge",
+    "Top Edge",
+    "Right Edge",
+    "Bottom Edge",
+    "Horizontal Edges",
+    "Vertical Edges"
+   ]
+  },
+  {
+   "id": "phase",
+   "label": "Phase",
+   "type": "angle",
+   "default": 0.0,
+   "min": -32000.0,
+   "max": 32000.0
+  },
+  {
+   "id": "antialiasing",
+   "label": "Antialiasing (Best Quality)",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Low",
+    "Medium",
+    "High"
+   ]
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float waveType;\nuniform float waveHeight;\nuniform float waveWidth;\nuniform float direction;\nuniform float waveSpeed;\nuniform float pinning;\nuniform float phase;\nuniform float antialiasing;\n\nfloat hash1(float n) {\n    return fract(sin(n * 127.1 + 311.7) * 43758.5453123) * 2.0 - 1.0;\n}\n\nfloat evalWave(int wt, float u) {\n    float f = fract(u);\n    if (wt == 0) return sin(f * 6.28318530718);\n    if (wt == 1) return f < 0.5 ? 1.0 : -1.0;\n    if (wt == 2) return 1.0 - 4.0 * abs(f - 0.5);\n    if (wt == 3) return f * 2.0 - 1.0;\n    if (wt == 4) {\n        float x = f * 2.0 - 1.0;\n        return sqrt(max(1.0 - x * x, 0.0)) * (f < 0.5 ? 1.0 : -1.0);\n    }\n    if (wt == 5) {\n        float x = f * 2.0 - 1.0;\n        return sqrt(max(1.0 - x * x, 0.0));\n    }\n    if (wt == 6) {\n        float x = f * 2.0 - 1.0;\n        return 1.0 - sqrt(max(1.0 - x * x, 0.0));\n    }\n    if (wt == 7) return hash1(floor(u * 16.0));\n    float g = u * 8.0;\n    float i = floor(g);\n    float t = smoothstep(0.0, 1.0, g - i);\n    return mix(hash1(i), hash1(i + 1.0), t);\n}\n\nfloat pinWeight(int pin, float2 p) {\n    if (pin == 0) return 1.0;\n    float2 q = max(size * 0.25, float2(1.0));\n    if (pin == 2) {\n        float d2 = dot(p - size * 0.5, p - size * 0.5);\n        float q2 = q.x * q.x;\n        return clamp(d2 / max(q2, 1.0), 0.0, 1.0);\n    }\n    float fx = 1.0;\n    float fy = 1.0;\n    if (pin == 1 || pin == 3 || pin == 8) fx = min(fx, clamp(p.x / q.x, 0.0, 1.0));\n    if (pin == 1 || pin == 5 || pin == 8) fx = min(fx, clamp((size.x - p.x) / q.x, 0.0, 1.0));\n    if (pin == 1 || pin == 4 || pin == 7) fy = min(fy, clamp(p.y / q.y, 0.0, 1.0));\n    if (pin == 1 || pin == 6 || pin == 7) fy = min(fy, clamp((size.y - p.y) / q.y, 0.0, 1.0));\n    return fx * fy;\n}\n\nhalf4 main(float2 coord) {\n    if (abs(waveHeight) < 0.001) return image.eval(coord);\n    float rad = (direction - 90.0) * 0.017453292519943295;\n    float2 waveDir = float2(cos(rad), sin(rad));\n    float2 dispDir = float2(sin(rad), -cos(rad));\n    float wPeriod = max(waveWidth * 2.0, 2.0);\n    float ph = phase / 360.0 - waveSpeed * time;\n    int wt = int(waveType + 0.5);\n    int pin = int(pinning + 0.5);\n    int aa = int(clamp(floor(antialiasing + 0.5) + 2.0, 2.0, 4.0));\n    float faa = float(aa);\n    half4 acc = half4(0.0);\n    for (int j = 0; j < 4; j++) {\n        if (j >= aa) break;\n        for (int i = 0; i < 4; i++) {\n            if (i >= aa) break;\n            float2 p = coord + (float2(float(i), float(j)) + 0.5) / faa - 0.5;\n            float u = dot(p, waveDir) / wPeriod + ph;\n            float w = evalWave(wt, u) * pinWeight(pin, p);\n            float2 src = p - dispDir * (waveHeight * w);\n            if (src.x >= 0.0 && src.y >= 0.0 && src.x < size.x && src.y < size.y) {\n                acc += image.eval(src);\n            }\n        }\n    }\n    return acc / half(faa * faa);\n}\n"
 }

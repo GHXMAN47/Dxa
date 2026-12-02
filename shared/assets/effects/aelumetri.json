@@ -1,23 +1,128 @@
 {
-  "id": "aelumetri",
-  "name": "Lumetri Color",
-  "category": "custom",
-  "description": "Color grading with white balance, exposure, contrast, tonal curves, vibrance, and look intensity.",
-  "params": [
-    { "id": "temperature", "label": "Temperature", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0 },
-    { "id": "tint", "label": "Tint", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0 },
-    { "id": "exposure", "label": "Exposure", "type": "float", "default": 0.0, "min": -4.0, "max": 4.0 },
-    { "id": "contrast", "label": "Contrast", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0 },
-    { "id": "highlights", "label": "Highlights", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0 },
-    { "id": "shadows", "label": "Shadows", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0 },
-    { "id": "whites", "label": "Whites", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0 },
-    { "id": "blacks", "label": "Blacks", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0 },
-    { "id": "fadedFilm", "label": "Faded Film", "type": "float", "default": 0.0, "min": 0.0, "max": 100.0 },
-    { "id": "vibrance", "label": "Vibrance", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0 },
-    { "id": "saturation", "label": "Saturation", "type": "float", "default": 100.0, "min": 0.0, "max": 200.0 },
-    { "id": "shadowTint", "label": "Shadow Tint", "type": "color", "default": "#FF808080" },
-    { "id": "highlightTint", "label": "Highlight Tint", "type": "color", "default": "#FF808080" },
-    { "id": "intensidade", "label": "Intensity", "type": "float", "default": 100.0, "min": 0.0, "max": 200.0 }
-  ],
-  "sksl": "uniform shader image;\nuniform float temperature;\nuniform float tint;\nuniform float exposure;\nuniform float contrast;\nuniform float highlights;\nuniform float shadows;\nuniform float whites;\nuniform float blacks;\nuniform float fadedFilm;\nuniform float vibrance;\nuniform float saturation;\nlayout(color) uniform half4 shadowTint;\nlayout(color) uniform half4 highlightTint;\nuniform float intensidade;\n\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    float a = float(src.a);\n    float3 orig = clamp(float3(src.rgb) / max(a, 1e-5), 0.0, 1.0);\n    float3 c = orig;\n\n    float temp = temperature / 100.0;\n    float tnt = tint / 100.0;\n    c.r *= 1.0 + temp * 0.28 + tnt * 0.12;\n    c.g *= 1.0 - tnt * 0.24;\n    c.b *= 1.0 - temp * 0.28 + tnt * 0.12;\n\n    c *= exp2(exposure);\n\n    float ctr = contrast / 100.0;\n    float slope = ctr >= 0.0 ? 1.0 + ctr * 1.35 : 1.0 / (1.0 - ctr * 0.85);\n    c = (c - 0.5) * slope + 0.5;\n\n    float lum = clamp(dot(c, float3(0.2126, 0.7152, 0.0722)), 0.0, 1.0);\n    float shW = pow(1.0 - lum, 2.0);\n    float hiW = pow(lum, 2.0);\n    float blkW = pow(1.0 - lum, 4.0);\n    float whtW = pow(lum, 4.0);\n    c += (shadows / 100.0) * 0.35 * shW;\n    c += (highlights / 100.0) * 0.35 * hiW;\n    c += (blacks / 100.0) * 0.25 * blkW;\n    c += (whites / 100.0) * 0.25 * whtW;\n\n    float fade = clamp(fadedFilm / 100.0, 0.0, 1.0);\n    c = mix(c, c * (1.0 - 0.18 * fade) + 0.12 * fade, fade);\n\n    float3 shTintCol = (float3(shadowTint.rgb) - 0.5) * 0.35;\n    float3 hiTintCol = (float3(highlightTint.rgb) - 0.5) * 0.35;\n    c += shTintCol * shW + hiTintCol * hiW;\n\n    float luma = dot(c, float3(0.2126, 0.7152, 0.0722));\n    float mx = max(c.r, max(c.g, c.b));\n    float mn = min(c.r, min(c.g, c.b));\n    float satNow = mx - mn;\n    float vib = (vibrance / 100.0) * (1.0 - satNow);\n    c = mix(float3(luma), c, clamp(1.0 + vib, 0.0, 2.0));\n    c = mix(float3(luma), c, clamp(saturation / 100.0, 0.0, 2.0));\n\n    float3 graded = clamp(mix(orig, c, clamp(intensidade, 0.0, 200.0) / 100.0), 0.0, 1.0);\n    return half4(half3(graded * a), half(a));\n}\n"
+ "id": "aelumetri",
+ "name": "Lumetri Color",
+ "category": "custom",
+ "description": "Color grading with white balance, exposure, contrast, tonal curves, vibrance, and look intensity.",
+ "params": [
+  {
+   "id": "temperature",
+   "label": "Temperature",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "tint",
+   "label": "Tint",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "exposure",
+   "label": "Exposure",
+   "type": "float",
+   "default": 0.0,
+   "min": -4.0,
+   "max": 4.0
+  },
+  {
+   "id": "contrast",
+   "label": "Contrast",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "highlights",
+   "label": "Highlights",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "shadows",
+   "label": "Shadows",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "whites",
+   "label": "Whites",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "blacks",
+   "label": "Blacks",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "fadedFilm",
+   "label": "Faded Film",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "vibrance",
+   "label": "Vibrance",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "saturation",
+   "label": "Saturation",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.5
+  },
+  {
+   "id": "shadowTint",
+   "label": "Shadow Tint",
+   "type": "color",
+   "default": "#FF808080"
+  },
+  {
+   "id": "highlightTint",
+   "label": "Highlight Tint",
+   "type": "color",
+   "default": "#FF808080"
+  },
+  {
+   "id": "intensidade",
+   "label": "Intensity",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.5
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float temperature;\nuniform float tint;\nuniform float exposure;\nuniform float contrast;\nuniform float highlights;\nuniform float shadows;\nuniform float whites;\nuniform float blacks;\nuniform float fadedFilm;\nuniform float vibrance;\nuniform float saturation;\nlayout(color) uniform half4 shadowTint;\nlayout(color) uniform half4 highlightTint;\nuniform float intensidade;\n\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    float a = float(src.a);\n    float3 orig = clamp(float3(src.rgb) / max(a, 1e-5), 0.0, 1.0);\n    float3 c = orig;\n\n    float temp = temperature / 100.0;\n    float tnt = tint / 100.0;\n    c.r *= 1.0 + temp * 0.28 + tnt * 0.12;\n    c.g *= 1.0 - tnt * 0.24;\n    c.b *= 1.0 - temp * 0.28 + tnt * 0.12;\n\n    c *= exp2(exposure);\n\n    float ctr = contrast / 100.0;\n    float slope = ctr >= 0.0 ? 1.0 + ctr * 1.35 : 1.0 / (1.0 - ctr * 0.85);\n    c = (c - 0.5) * slope + 0.5;\n\n    float lum = clamp(dot(c, float3(0.2126, 0.7152, 0.0722)), 0.0, 1.0);\n    float shW = pow(1.0 - lum, 2.0);\n    float hiW = pow(lum, 2.0);\n    float blkW = pow(1.0 - lum, 4.0);\n    float whtW = pow(lum, 4.0);\n    c += (shadows / 100.0) * 0.35 * shW;\n    c += (highlights / 100.0) * 0.35 * hiW;\n    c += (blacks / 100.0) * 0.25 * blkW;\n    c += (whites / 100.0) * 0.25 * whtW;\n\n    float fade = clamp(fadedFilm / 100.0, 0.0, 1.0);\n    c = mix(c, c * (1.0 - 0.18 * fade) + 0.12 * fade, fade);\n\n    float3 shTintCol = (float3(shadowTint.rgb) - 0.5) * 0.35;\n    float3 hiTintCol = (float3(highlightTint.rgb) - 0.5) * 0.35;\n    c += shTintCol * shW + hiTintCol * hiW;\n\n    float luma = dot(c, float3(0.2126, 0.7152, 0.0722));\n    float mx = max(c.r, max(c.g, c.b));\n    float mn = min(c.r, min(c.g, c.b));\n    float satNow = mx - mn;\n    float vib = (vibrance / 100.0) * (1.0 - satNow);\n    c = mix(float3(luma), c, clamp(1.0 + vib, 0.0, 2.0));\n    c = mix(float3(luma), c, clamp(saturation / 100.0, 0.0, 2.0));\n\n    float3 graded = clamp(mix(orig, c, clamp(intensidade, 0.0, 200.0) / 100.0), 0.0, 1.0);\n    return half4(half3(graded * a), half(a));\n}\n"
 }

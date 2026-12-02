@@ -1,18 +1,88 @@
 {
-  "id": "aeopticalflares",
-  "name": "Optical Flares",
-  "category": "custom",
-  "description": "Procedural lens flare with glow, anamorphic streak, starburst, multi-iris ghosts, and ring.",
-  "params": [
-    { "id": "positionXY", "label": "Position XY", "type": "point", "default": [0.35, 0.35] },
-    { "id": "centerPosition", "label": "Center Position", "type": "point", "default": [0.5, 0.5] },
-    { "id": "brightness", "label": "Brightness", "type": "float", "default": 100.0, "min": 0.0, "max": 1000.0 },
-    { "id": "scale", "label": "Scale", "type": "float", "default": 100.0, "min": 0.0, "max": 1000.0 },
-    { "id": "rotationOffset", "label": "Rotation Offset", "type": "angle", "default": 0.0, "min": -3600.0, "max": 3600.0 },
-    { "id": "color", "label": "Color", "type": "color", "default": "#FFFFFFFF" },
-    { "id": "colorMode", "label": "Color Mode", "type": "choice", "default": 0, "options": ["Tint", "Multiply"] },
-    { "id": "animationEvolution", "label": "Animation Evolution", "type": "angle", "default": 0.0, "min": -36000.0, "max": 36000.0 },
-    { "id": "renderMode", "label": "Render Mode", "type": "choice", "default": 0, "options": ["On Black", "On Transparent", "Over Original"] }
-  ],
-  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float2 positionXY;\nuniform float2 centerPosition;\nuniform float brightness;\nuniform float scale;\nuniform float rotationOffset;\nlayout(color) uniform half4 color;\nuniform float colorMode;\nuniform float animationEvolution;\nuniform float renderMode;\n\nhalf4 main(float2 coord) {\n    float minDim = max(min(size.x, size.y), 1.0);\n    float sc = max(scale / 100.0, 0.001);\n    float br = max(brightness / 100.0, 0.0);\n    float2 uv = (coord - positionXY * size) / (minDim * sc);\n    float2 ctr = (centerPosition * size - positionXY * size) / (minDim * sc);\n    float2 axis = ctr;\n    float rot = rotationOffset * 0.017453292519943295;\n    float evo = animationEvolution * 0.017453292519943295;\n    float cs = cos(rot);\n    float sn = sin(rot);\n    float2 ruv = float2(uv.x * cs - uv.y * sn, uv.x * sn + uv.y * cs);\n\n    float d = length(uv);\n    float glow = exp(-d * 6.5) * 1.15 + 0.035 / (d * d + 0.004);\n    float streak = exp(-abs(ruv.y) * 48.0) * exp(-abs(ruv.x) * 2.4) * 0.95;\n\n    float ang = atan(uv.y, uv.x) + rot + evo * 0.25;\n    float rays = pow(max(0.0, cos(ang * 6.0)), 14.0) * 0.55 + pow(max(0.0, cos(ang * 12.0 + 1.1)), 22.0) * 0.35;\n    float starburst = rays * exp(-d * 4.5);\n\n    float ring = exp(-pow((d - 0.38) * 18.0, 2.0)) * 0.32;\n    float3 flareCol = float3(1.0, 0.96, 0.9) * glow + float3(0.55, 0.78, 1.0) * streak + float3(1.0, 0.88, 0.7) * starburst + float3(0.85, 0.55, 1.0) * ring;\n\n    for (int i = 1; i <= 5; i++) {\n        float fi = float(i);\n        float t = fi * 0.42;\n        float2 gPos = axis * t;\n        float gd = length(uv - gPos);\n        float rad = 0.04 + 0.025 * mod(fi * 1.7, 2.3);\n        float disc = smoothstep(rad, rad * 0.35, gd) * 0.24 / (0.6 + fi * 0.25);\n        float3 gTint = float3(0.5 + 0.5 * sin(fi * 1.3), 0.5 + 0.5 * sin(fi * 2.1 + 1.0), 0.5 + 0.5 * cos(fi * 1.7));\n        flareCol += gTint * disc;\n    }\n\n    flareCol *= br;\n    float3 cCol = float3(color.rgb);\n    if (int(colorMode + 0.5) == 0) {\n        float l = dot(flareCol, float3(0.299, 0.587, 0.114));\n        flareCol = mix(flareCol, flareCol * cCol * 1.35 + cCol * l * 0.35, 0.75);\n    } else {\n        flareCol *= cCol;\n    }\n\n    int rm = int(renderMode + 0.5);\n    if (rm == 0) {\n        return half4(half3(clamp(flareCol, 0.0, 1.0)), 1.0);\n    }\n    if (rm == 1) {\n        float a = clamp(max(flareCol.r, max(flareCol.g, flareCol.b)), 0.0, 1.0);\n        return half4(half3(clamp(flareCol, 0.0, 1.0)), half(a));\n    }\n    half4 src = image.eval(coord);\n    float3 srcRgb = float3(src.rgb);\n    float3 blended = 1.0 - (1.0 - clamp(srcRgb, 0.0, 1.0)) * (1.0 - clamp(flareCol, 0.0, 1.0));\n    return half4(half3(clamp(blended, 0.0, 1.0)), src.a);\n}\n"
+ "id": "aeopticalflares",
+ "name": "Optical Flares",
+ "category": "custom",
+ "description": "Procedural lens flare with glow, anamorphic streak, starburst, multi-iris ghosts, and ring.",
+ "params": [
+  {
+   "id": "positionXY",
+   "label": "Position XY",
+   "type": "point",
+   "default": [
+    0.35,
+    0.35
+   ]
+  },
+  {
+   "id": "centerPosition",
+   "label": "Center Position",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "id": "brightness",
+   "label": "Brightness",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "rotationOffset",
+   "label": "Rotation Offset",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#FFFFFFFF"
+  },
+  {
+   "id": "colorMode",
+   "label": "Color Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Tint",
+    "Multiply"
+   ]
+  },
+  {
+   "id": "animationEvolution",
+   "label": "Animation Evolution",
+   "type": "angle",
+   "default": 0.0,
+   "min": -36000.0,
+   "max": 36000.0
+  },
+  {
+   "id": "renderMode",
+   "label": "Render Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "On Black",
+    "On Transparent",
+    "Over Original"
+   ]
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float2 positionXY;\nuniform float2 centerPosition;\nuniform float brightness;\nuniform float scale;\nuniform float rotationOffset;\nlayout(color) uniform half4 color;\nuniform float colorMode;\nuniform float animationEvolution;\nuniform float renderMode;\n\nhalf4 main(float2 coord) {\n    float minDim = max(min(size.x, size.y), 1.0);\n    float sc = max(scale / 100.0, 0.001);\n    float br = max(brightness / 100.0, 0.0);\n    float2 uv = (coord - positionXY * size) / (minDim * sc);\n    float2 ctr = (centerPosition * size - positionXY * size) / (minDim * sc);\n    float2 axis = ctr;\n    float rot = rotationOffset * 0.017453292519943295;\n    float evo = animationEvolution * 0.017453292519943295;\n    float cs = cos(rot);\n    float sn = sin(rot);\n    float2 ruv = float2(uv.x * cs - uv.y * sn, uv.x * sn + uv.y * cs);\n\n    float d = length(uv);\n    float glow = exp(-d * 6.5) * 1.15 + 0.035 / (d * d + 0.004);\n    float streak = exp(-abs(ruv.y) * 48.0) * exp(-abs(ruv.x) * 2.4) * 0.95;\n\n    float ang = atan(uv.y, uv.x) + rot + evo * 0.25;\n    float rays = pow(max(0.0, cos(ang * 6.0)), 14.0) * 0.55 + pow(max(0.0, cos(ang * 12.0 + 1.1)), 22.0) * 0.35;\n    float starburst = rays * exp(-d * 4.5);\n\n    float ring = exp(-pow((d - 0.38) * 18.0, 2.0)) * 0.32;\n    float3 flareCol = float3(1.0, 0.96, 0.9) * glow + float3(0.55, 0.78, 1.0) * streak + float3(1.0, 0.88, 0.7) * starburst + float3(0.85, 0.55, 1.0) * ring;\n\n    for (int i = 1; i <= 5; i++) {\n        float fi = float(i);\n        float t = fi * 0.42;\n        float2 gPos = axis * t;\n        float gd = length(uv - gPos);\n        float rad = 0.04 + 0.025 * mod(fi * 1.7, 2.3);\n        float disc = smoothstep(rad, rad * 0.35, gd) * 0.24 / (0.6 + fi * 0.25);\n        float3 gTint = float3(0.5 + 0.5 * sin(fi * 1.3), 0.5 + 0.5 * sin(fi * 2.1 + 1.0), 0.5 + 0.5 * cos(fi * 1.7));\n        flareCol += gTint * disc;\n    }\n\n    flareCol *= br;\n    float3 cCol = float3(color.rgb);\n    if (int(colorMode + 0.5) == 0) {\n        float l = dot(flareCol, float3(0.299, 0.587, 0.114));\n        flareCol = mix(flareCol, flareCol * cCol * 1.35 + cCol * l * 0.35, 0.75);\n    } else {\n        flareCol *= cCol;\n    }\n\n    int rm = int(renderMode + 0.5);\n    if (rm == 0) {\n        return half4(half3(clamp(flareCol, 0.0, 1.0)), 1.0);\n    }\n    if (rm == 1) {\n        float a = clamp(max(flareCol.r, max(flareCol.g, flareCol.b)), 0.0, 1.0);\n        return half4(half3(clamp(flareCol, 0.0, 1.0)), half(a));\n    }\n    half4 src = image.eval(coord);\n    float3 srcRgb = float3(src.rgb);\n    float3 blended = 1.0 - (1.0 - clamp(srcRgb, 0.0, 1.0)) * (1.0 - clamp(flareCol, 0.0, 1.0));\n    return half4(half3(clamp(blended, 0.0, 1.0)), src.a);\n}\n"
 }
