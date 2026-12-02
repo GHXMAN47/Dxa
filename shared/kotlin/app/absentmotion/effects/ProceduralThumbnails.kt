@@ -13,6 +13,13 @@ private val proceduralKeys = setOf(
     "custom", "textexplosion", "huesaturationae",
     "ae4colorgradient", "aebevelalpha", "aefill", "aeinvert", "aelevels", "aeopticscompensation", "aetint", "aetritone",
     "bccbrightnesscontrast", "bcccolorcorrection", "bcccrossglitch", "bccfilmgrain", "bcchalftone", "bccprism", "bcctritone",
+    "aeanglecontrol", "aeapplycolorlut", "aeaudiospectrum", "aeaudiowaveform", "aecheckboxcontrol", "aecolorcontrol",
+    "aedirectionalblur", "aedisplacementmap", "aedropshadow", "aeelement", "aelinearwipe", "aelumetri", "aemeshwarp",
+    "aeopticalflares", "aepointcontrol", "aeradialblur", "aeslidercontrol", "aetwirl", "aevibrance", "aewarp", "aewavewarp",
+    "yyramp", "bcc3dimageshatter", "bccdirectionalblur", "bccdisplacementmap", "bccdropshadow", "bcclensblur",
+    "bcclightwrap", "bccmagicsharp", "bccraysring", "bccraystextured", "bccrippledissolve", "bccripple", "bccrain",
+    "bleed", "blobtrackerv2", "pedg", "deepglowpro", "colorista", "edgesoftness", "hazeflare", "mblookshuesaturation",
+    "sdropshadow", "sglow", "sshake", "ssharpen", "stextureflux", "stextureplasma", "unichromab", "unsharpmaskae",
 )
 
 fun proceduralEffectThumbnail(path: String?): android.graphics.drawable.BitmapDrawable? {
@@ -24,6 +31,19 @@ fun proceduralEffectThumbnail(path: String?): android.graphics.drawable.BitmapDr
     when (key) {
         "textexplosion" -> renderTextExplosion(pixels)
         "huesaturationae" -> renderHueSaturationAe(pixels)
+        "stextureflux" -> renderTextureFlux(pixels)
+        "stextureplasma" -> renderTexturePlasma(pixels)
+        "colorista" -> renderLooksColorista(pixels)
+        "mblookshuesaturation" -> renderLooksHueSaturation(pixels)
+        "unichromab" -> renderLooksChromaticAberration(pixels)
+        "hazeflare" -> renderLooksHazeFlare(pixels)
+        "edgesoftness" -> renderLooksEdgeSoftness(pixels)
+        "ssharpen" -> renderSSharpen(pixels)
+        "unsharpmaskae" -> renderBccUnsharpMask(pixels)
+        "sglow" -> renderSGlow(pixels)
+        "aelumetri" -> renderMagicBulletLooks(pixels)
+        "bccraysring", "bccraystextured" -> renderTextureLoops(pixels)
+        "bccripple", "bccrippledissolve" -> renderTextureCells(pixels)
         else -> renderCustom(pixels)
     }
     val bitmap = Bitmap.createBitmap(THUMB_SIZE, THUMB_SIZE, Bitmap.Config.ARGB_8888)
