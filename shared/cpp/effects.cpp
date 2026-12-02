@@ -2394,7 +2394,7 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
                         sc->restore();
                         if (sk_sp<SkImage> rendered = surf->makeImageSnapshot()) {
                             SkPaint outPaint;
-                            outPaint.setBlendMode(paint.getBlendMode());
+                            outPaint.setBlendMode(paint.asBlendMode().value_or(SkBlendMode::kSrcOver));
                             canvas->save();
                             canvas->concat(invDev);
                             canvas->drawImageRect(rendered, SkRect::Make(devRect), SkSamplingOptions(SkFilterMode::kLinear), &outPaint);
