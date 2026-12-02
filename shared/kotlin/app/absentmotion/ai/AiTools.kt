@@ -418,7 +418,7 @@ class AiTools(private val context: Context, private val state: EditorState, priv
                         mediaXml = output.declaration.node.toXml(),
                         originalUri = source ?: "",
                         originalMediaXml = original?.node?.toXml(),
-                        option = usedOption,
+                        option = (usedOption ?: ""),
                         attribute = attr,
                     )
                 }
