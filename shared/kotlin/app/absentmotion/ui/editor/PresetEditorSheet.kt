@@ -45,6 +45,8 @@ import androidx.compose.ui.window.DialogProperties
 import app.absentmotion.effects.EffectCatalog
 import app.absentmotion.effects.EffectParam
 import app.absentmotion.library.SavedPreset
+import app.absentmotion.library.exportPresetJson
+import app.absentmotion.library.exportTextPresetJson
 import app.absentmotion.model.Keyframe
 import app.absentmotion.model.Scene
 import app.absentmotion.model.TextAnimatorShape
@@ -52,11 +54,15 @@ import app.absentmotion.model.TextPreset
 import app.absentmotion.model.XmlNode
 import app.absentmotion.model.effectProperty
 import app.absentmotion.model.effects
+import app.absentmotion.model.floats
 import app.absentmotion.model.formatFloats
+import app.absentmotion.model.isKeyframed
+import app.absentmotion.model.keyframes
 import app.absentmotion.model.removeEffect
 import app.absentmotion.model.valueAt
 import app.absentmotion.model.withEffect
 import app.absentmotion.model.withEffectProperty
+import app.absentmotion.model.withKeyframes
 import app.absentmotion.ui.editor.panels.ThinSlider
 import app.absentmotion.ui.theme.Am
 import app.absentmotion.ui.theme.withUiFont
@@ -117,6 +123,7 @@ internal fun TextPresetEditorSheet(
     var tracking by remember(preset.id) { mutableFloatStateOf(anim.trackingAmount ?: 0f) }
     var blurX by remember(preset.id) { mutableFloatStateOf(anim.blurX ?: 0f) }
     var blurY by remember(preset.id) { mutableFloatStateOf(anim.blurY ?: 0f) }
+    var shareJson by remember { mutableStateOf<String?>(null) }
 
     fun buildEdited(): TextPreset {
         val nextOffsetKeys = if (kotlin.math.abs(offsetEnd - offsetStart) > 0.01f) {
@@ -155,6 +162,10 @@ internal fun TextPresetEditorSheet(
     EditorModalSheet(
         title = "Edit Text Preset",
         onDismiss = onDismiss,
+        onShare = {
+            val edited = buildEdited()
+            shareJson = exportTextPresetJson(edited)
+        },
         footer = {
             EditorActionRow(
                 showReset = preset.isBuiltIn && hasOverride,
@@ -206,6 +217,10 @@ internal fun TextPresetEditorSheet(
         EditorSliderRow("Blur X", blurX, 0f..100f, "", decimals = 1) { blurX = it }
         EditorSliderRow("Blur Y", blurY, 0f..100f, "", decimals = 1) { blurY = it }
     }
+
+    shareJson?.let { json ->
+        SharePresetDialog(name.ifBlank { preset.name }, json) { shareJson = null }
+    }
 }
 
 @Composable
@@ -222,6 +237,62 @@ internal fun CcPresetEditorSheet(
     var title by remember(preset.id) { mutableStateOf(preset.title) }
     var editedScene by remember(preset.id) { mutableStateOf(preset.scene) }
     var expandedIndex by remember(preset.id) { mutableStateOf<Int?>(0) }
+    var shareJson by remember { mutableStateOf<String?>(null) }
+    var motionIntensity by remember(preset.id) { mutableFloatStateOf(100f) }
+    var zoomIntensity by remember(preset.id) { mutableFloatStateOf(100f) }
+    var durationScale by remember(preset.id) { mutableFloatStateOf(100f) }
+
+    val baseLayer = preset.scene.layers.firstOrNull()
+    val hasMotionKeys = baseLayer?.node?.child("transform")?.let { tr ->
+        tr.child("location")?.isKeyframed == true || tr.child("rotation")?.isKeyframed == true
+    } == true
+    val hasScaleKeys = baseLayer?.node?.child("transform")?.child("scale")?.isKeyframed == true
+
+    fun applyTransformFactors(nextMotion: Float, nextZoom: Float, nextDuration: Float) {
+        val srcTransform = baseLayer?.node?.child("transform") ?: return
+        val cur = editedScene.layers.firstOrNull() ?: return
+        var nextTransform = cur.node.child("transform") ?: XmlNode("transform")
+        val timeFactor = (nextDuration / 100f).coerceIn(0.25f, 2.5f)
+        val mFactor = nextMotion / 100f
+        val zFactor = nextZoom / 100f
+
+        srcTransform.child("location")?.takeIf { it.isKeyframed }?.let { loc ->
+            val keys = loc.keyframes
+            val base = floats(keys.last().v, floatArrayOf(0f, 0f, 0f))
+            val scaled = keys.map { k ->
+                val v = floats(k.v, floatArrayOf(0f, 0f, 0f))
+                val nv = floatArrayOf(
+                    base[0] + (v[0] - base[0]) * mFactor,
+                    base[1] + (v[1] - base[1]) * mFactor,
+                    base[2] + (v[2] - base[2]) * mFactor,
+                )
+                k.copy(t = (k.t * timeFactor).coerceIn(0f, 1f), v = formatFloats(nv))
+            }
+            nextTransform = nextTransform.withChild("location", loc.withKeyframes(scaled))
+        }
+        srcTransform.child("rotation")?.takeIf { it.isKeyframed }?.let { rot ->
+            val keys = rot.keyframes
+            val base = floats(keys.last().v, floatArrayOf(0f))[0]
+            val scaled = keys.map { k ->
+                val v = floats(k.v, floatArrayOf(0f))[0]
+                k.copy(t = (k.t * timeFactor).coerceIn(0f, 1f), v = formatFloats(floatArrayOf(base + (v - base) * mFactor)))
+            }
+            nextTransform = nextTransform.withChild("rotation", rot.withKeyframes(scaled))
+        }
+        srcTransform.child("scale")?.takeIf { it.isKeyframed }?.let { sc ->
+            val keys = sc.keyframes
+            val scaled = keys.map { k ->
+                val v = floats(k.v, floatArrayOf(1f, 1f))
+                val nv = floatArrayOf(
+                    (1f + (v[0] - 1f) * zFactor).coerceAtLeast(0.05f),
+                    (1f + (v[1] - 1f) * zFactor).coerceAtLeast(0.05f),
+                )
+                k.copy(t = (k.t * timeFactor).coerceIn(0f, 1f), v = formatFloats(nv))
+            }
+            nextTransform = nextTransform.withChild("scale", sc.withKeyframes(scaled))
+        }
+        editedScene = editedScene.update(cur.id) { l -> l.copy(node = l.node.withChild("transform", nextTransform)) }
+    }
 
     val layer = editedScene.layers.firstOrNull()
     val effects = layer?.effects.orEmpty()
@@ -234,6 +305,10 @@ internal fun CcPresetEditorSheet(
     EditorModalSheet(
         title = "Edit Preset",
         onDismiss = onDismiss,
+        onShare = {
+            val nextTitle = title.ifBlank { preset.title }
+            shareJson = exportPresetJson(SavedPreset(preset.id, editedScene.withTitle(nextTitle)))
+        },
         footer = {
             EditorActionRow(
                 showReset = isBuiltIn && hasOverride,
@@ -248,6 +323,27 @@ internal fun CcPresetEditorSheet(
     ) {
         PresetNameField(title) { title = it }
         Spacer(Modifier.height(10.dp))
+
+        if (hasMotionKeys || hasScaleKeys) {
+            SectionHeader("TRANSFORM ANIMATION")
+            if (hasMotionKeys) {
+                EditorSliderRow("Shake / Motion Intensity", motionIntensity, 0f..250f, "%") {
+                    motionIntensity = it
+                    applyTransformFactors(it, zoomIntensity, durationScale)
+                }
+            }
+            if (hasScaleKeys) {
+                EditorSliderRow("Zoom Punch", zoomIntensity, 0f..200f, "%") {
+                    zoomIntensity = it
+                    applyTransformFactors(motionIntensity, it, durationScale)
+                }
+            }
+            EditorSliderRow("Duration Scale", durationScale, 25f..200f, "%") {
+                durationScale = it
+                applyTransformFactors(motionIntensity, zoomIntensity, it)
+            }
+            Spacer(Modifier.height(8.dp))
+        }
 
         SectionHeader("EFFECTS (${effects.size})")
         if (effects.isEmpty()) {
@@ -321,6 +417,10 @@ internal fun CcPresetEditorSheet(
                 }
             }
         }
+    }
+
+    shareJson?.let { json ->
+        SharePresetDialog(title.ifBlank { preset.title }, json) { shareJson = null }
     }
 }
 
@@ -409,12 +509,17 @@ private fun EffectParamsEditor(
             }
         }
     }
+
+    shareJson?.let { json ->
+        SharePresetDialog(title.ifBlank { preset.title }, json) { shareJson = null }
+    }
 }
 
 @Composable
 private fun EditorModalSheet(
     title: String,
     onDismiss: () -> Unit,
+    onShare: (() -> Unit)? = null,
     footer: @Composable () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -449,6 +554,20 @@ private fun EditorModalSheet(
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(title, color = TextMain, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    if (onShare != null) {
+                        Box(
+                            Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(InsetBg)
+                                .border(1.dp, LineColor, RoundedCornerShape(8.dp))
+                                .clickable(onClick = onShare)
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text("Share", color = Am.AccentLit, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                        Spacer(Modifier.width(8.dp))
+                    }
                     Box(
                         Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onDismiss),
                         contentAlignment = Alignment.Center,
@@ -468,6 +587,10 @@ private fun EditorModalSheet(
                 footer()
             }
         }
+    }
+
+    shareJson?.let { json ->
+        SharePresetDialog(title.ifBlank { preset.title }, json) { shareJson = null }
     }
 }
 

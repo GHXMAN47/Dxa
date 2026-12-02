@@ -69,6 +69,7 @@ import app.absentmotion.model.PropRef
 import app.absentmotion.model.SelectorCombineMode
 import app.absentmotion.model.TextAnimator
 import app.absentmotion.library.TextPresetStore
+import app.absentmotion.library.exportTextPresetJson
 import app.absentmotion.model.TextPreset
 import app.absentmotion.model.TextPresetCategories
 import app.absentmotion.model.WigglySelector
@@ -90,9 +91,11 @@ import app.absentmotion.model.withTextAnimators
 import app.absentmotion.model.withTextPreset
 import app.absentmotion.platform.LocalContext
 import app.absentmotion.ui.editor.DropOrRise
+import app.absentmotion.ui.editor.ImportPresetDialog
 import app.absentmotion.ui.editor.MenuPopup
 import app.absentmotion.ui.editor.MenuRow
 import app.absentmotion.ui.editor.PanelIcons
+import app.absentmotion.ui.editor.SharePresetDialog
 import app.absentmotion.ui.editor.TextPresetEditorSheet
 import app.absentmotion.ui.home.DialogPill
 import app.absentmotion.ui.theme.Am
@@ -853,12 +856,23 @@ private fun PresetSheet(onDismiss: () -> Unit, onPick: (TextPreset) -> Unit) {
     val allPresets = remember(rev) { TextPresetStore.list(context) }
     var query by remember { mutableStateOf("") }
     var editing by remember { mutableStateOf<TextPreset?>(null) }
+    var sharing by remember { mutableStateOf<TextPreset?>(null) }
+    var importing by remember { mutableStateOf(false) }
     var menuFor by remember { mutableStateOf<String?>(null) }
     val matches = allPresets.filter { query.isBlank() || it.name.contains(query, ignoreCase = true) }
     SheetDialog(onDismiss) {
         SheetHandle()
         Spacer(Modifier.height(10.dp))
-        Text("Text Presets", color = CardText, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("Text Presets", color = CardText, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Box(
+                Modifier.clip(RoundedCornerShape(8.dp)).background(CardInset).border(1.dp, CardLine, RoundedCornerShape(8.dp))
+                    .clickable { importing = true }.padding(horizontal = 10.dp, vertical = 6.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("Import Preset", color = Am.AccentLit, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
         Spacer(Modifier.height(8.dp))
         OutlinedTextField(
             value = query,
@@ -895,6 +909,7 @@ private fun PresetSheet(onDismiss: () -> Unit, onPick: (TextPreset) -> Unit) {
                             onMenuDismiss = { menuFor = null },
                             onClick = { onPick(preset) },
                             onEdit = { editing = preset },
+                            onShare = { sharing = preset },
                             onDuplicate = {
                                 TextPresetStore.saveAsNew(context, preset, "${preset.name} Copy")
                                 rev++
@@ -927,6 +942,7 @@ private fun PresetSheet(onDismiss: () -> Unit, onPick: (TextPreset) -> Unit) {
                         onMenuDismiss = { menuFor = null },
                         onClick = { onPick(preset) },
                         onEdit = { editing = preset },
+                        onShare = { sharing = preset },
                         onDuplicate = {
                             TextPresetStore.saveAsNew(context, preset, "${preset.name} Copy")
                             rev++
@@ -969,6 +985,18 @@ private fun PresetSheet(onDismiss: () -> Unit, onPick: (TextPreset) -> Unit) {
             },
         )
     }
+    sharing?.let { target ->
+        SharePresetDialog(target.name, exportTextPresetJson(target)) { sharing = null }
+    }
+    if (importing) {
+        ImportPresetDialog(
+            onDismiss = { importing = false },
+            onImported = {
+                importing = false
+                rev++
+            },
+        )
+    }
 }
 
 @Composable
@@ -980,6 +1008,7 @@ private fun PresetRow(
     onMenuDismiss: () -> Unit,
     onClick: () -> Unit,
     onEdit: () -> Unit,
+    onShare: () -> Unit,
     onDuplicate: () -> Unit,
     onReset: () -> Unit,
     onDelete: () -> Unit,
@@ -1009,6 +1038,7 @@ private fun PresetRow(
             Presence(menuOpen) {
                 MenuPopup(DropOrRise, onMenuDismiss) {
                     MenuRow("Edit") { onMenuDismiss(); onEdit() }
+                    MenuRow("Share / Export") { onMenuDismiss(); onShare() }
                     MenuRow("Duplicate") { onMenuDismiss(); onDuplicate() }
                     if (hasOverride) {
                         MenuRow("Reset to Default") { onMenuDismiss(); onReset() }

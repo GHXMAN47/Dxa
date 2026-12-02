@@ -6,9 +6,12 @@ import app.absentmotion.platform.Toast
 import app.absentmotion.platform.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,6 +29,7 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -74,8 +78,10 @@ import app.absentmotion.editor.applyPreset
 import app.absentmotion.editor.applyPresetToLayers
 import app.absentmotion.editor.MultiSelect
 import app.absentmotion.engine.PreviewView
+import app.absentmotion.library.ImportedPreset
 import app.absentmotion.library.PresetStore
 import app.absentmotion.library.SavedPreset
+import app.absentmotion.library.exportPresetJson
 import app.absentmotion.model.Scene
 import app.absentmotion.ui.theme.Am
 import app.absentmotion.ui.theme.Presence
@@ -105,7 +111,10 @@ fun PresetScreen(state: EditorState) {
     val catalog by produceState<EffectCatalog?>(null) { value = withContext(Dispatchers.IO) { EffectCatalog.read(context) } }
     val presets = loaded.orEmpty()
     var chosen by remember { mutableStateOf<String?>(null) }
+    var selectedCategory by remember { mutableStateOf("All") }
     var editing by remember { mutableStateOf<SavedPreset?>(null) }
+    var sharing by remember { mutableStateOf<SavedPreset?>(null) }
+    var importing by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<SavedPreset?>(null) }
     var deleting by remember { mutableStateOf<SavedPreset?>(null) }
     var menuFor by remember { mutableStateOf<String?>(null) }
@@ -169,6 +178,11 @@ fun PresetScreen(state: EditorState) {
         if (desk) Row(Modifier.fillMaxWidth().height(52.dp).padding(start = 16.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.try_a_preset), Modifier.weight(1f), color = Am.OnDark, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1)
             Box(
+                Modifier.padding(end = 6.dp).height(32.dp).clip(RoundedCornerShape(8.dp)).background(Am.Field)
+                    .pointerHoverIcon(PointerIcon.Hand).clickable { importing = true }.padding(horizontal = 12.dp),
+                Alignment.Center,
+            ) { Text("Import", color = Am.AccentLit, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
+            Box(
                 Modifier.padding(end = 6.dp).height(32.dp).clip(RoundedCornerShape(8.dp)).background(if (current == null) Am.Field else Am.Accent)
                     .then(if (current == null) Modifier else Modifier.pointerHoverIcon(PointerIcon.Hand).clickable(onClick = applyChosen)).padding(horizontal = 16.dp),
                 Alignment.Center,
@@ -183,6 +197,11 @@ fun PresetScreen(state: EditorState) {
             }
             Text(stringResource(R.string.try_a_preset), Modifier.weight(1f).padding(horizontal = 4.dp), color = Am.OnDark, fontWeight = FontWeight.Bold, maxLines = 1,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(12.sp, 22.sp))
+            Box(
+                Modifier.height(34.dp).clip(RoundedCornerShape(8.dp)).background(Am.Field).clickable { importing = true }.padding(horizontal = 10.dp),
+                Alignment.Center,
+            ) { Text("Import", color = Am.AccentLit, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
+            Spacer(Modifier.width(4.dp))
             Box(
                 Modifier.height(48.dp).widthIn(min = 52.dp).padding(horizontal = 4.dp).alpha(if (current == null) DimAlpha else 1f)
                     .then(if (current == null) Modifier else Modifier.clickable(onClick = applyChosen)),
@@ -211,9 +230,41 @@ fun PresetScreen(state: EditorState) {
         Spacer(Modifier.height(16.dp))
         }
         val listContent: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
+        val categories = remember(presets) {
+            val baseTabs = mutableListOf("All", "Color & CC", "Shake & Zoom")
+            val extras = presets.map { it.category }.distinct().filter { it !in baseTabs }
+            baseTabs + extras
+        }
+        val shownPresets = remember(presets, selectedCategory) {
+            if (selectedCategory == "All") presets else presets.filter { it.category == selectedCategory }
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 10.dp).horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            categories.forEach { cat ->
+                val active = selectedCategory == cat
+                Box(
+                    Modifier.clip(RoundedCornerShape(8.dp))
+                        .background(if (active) Am.Accent else Am.Button)
+                        .border(1.dp, if (active) Am.Accent else Am.Line, RoundedCornerShape(8.dp))
+                        .clickable { selectedCategory = cat }
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        cat,
+                        color = if (active) Am.OnAccent else Am.OnDark,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
         val presetList = rememberLazyListState()
         LazyColumn(Modifier.padding(horizontal = 16.dp).fillMaxWidth().then(if (wide) Modifier.fillMaxSize() else if (desk) Modifier.heightIn(min = 120.dp, max = 204.dp).deskScrollbar(presetList) else Modifier.weight(1f)), presetList) {
-            if (loaded?.isEmpty() == true) item {
+            if (loaded != null && shownPresets.isEmpty()) item {
                 Column(Modifier.fillMaxWidth().padding(top = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(stringResource(R.string.no_presets_saved_yet), color = Am.OnDark, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     Text(
@@ -222,7 +273,7 @@ fun PresetScreen(state: EditorState) {
                     )
                 }
             }
-            items(presets, key = { it.id }) { preset ->
+            items(shownPresets, key = { it.id }) { preset ->
                 Row(
                     Modifier.padding(bottom = 12.dp).fillMaxWidth().height(48.dp).clip(RowShape)
                         .background(if (preset.id == chosen) Am.Field else Am.Button)
@@ -244,6 +295,7 @@ fun PresetScreen(state: EditorState) {
                             val hasOverride = isBuiltIn && store.hasOverride(preset.id)
                             MenuPopup(DropOrRise, { menuFor = null }) {
                                 MenuRow("Edit") { menuFor = null; editing = preset }
+                                MenuRow("Share / Export") { menuFor = null; sharing = preset }
                                 MenuRow("Duplicate") {
                                     menuFor = null
                                     scope.launch {
@@ -308,6 +360,22 @@ fun PresetScreen(state: EditorState) {
                 scope.launch {
                     withContext(Dispatchers.IO) { store.resetBuiltIn(preset.id) }
                     rev++
+                }
+            },
+        )
+    }
+
+    sharing?.let { preset ->
+        SharePresetDialog(preset.title, exportPresetJson(preset)) { sharing = null }
+    }
+    if (importing) {
+        ImportPresetDialog(
+            onDismiss = { importing = false },
+            onImported = { imported ->
+                importing = false
+                rev++
+                if (imported is ImportedPreset.Layer) {
+                    chosen = imported.id
                 }
             },
         )

@@ -69,6 +69,7 @@ import app.absentmotion.editor.PastedStyle
 import app.absentmotion.editor.copiedLayerForStyle
 import app.absentmotion.editor.pasteStyleOnChosen
 import app.absentmotion.editor.removeAudioOfChosen
+import app.absentmotion.editor.addAdjustmentLayer
 import app.absentmotion.editor.addCamera
 import app.absentmotion.editor.addLight
 import app.absentmotion.editor.addEmptyGroup
@@ -189,7 +190,26 @@ internal fun ObjectPage(state: EditorState, modifier: Modifier) {
 @Composable
 private fun ObjectTiles(state: EditorState, reading: Boolean, pick: () -> Unit, importSvg: () -> Unit, importModel: () -> Unit) = BoxWithConstraints {
     val tile = Modifier.size(minOf(70.dp, (maxWidth - 44.dp) / 4), 80.dp)
-    Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val adjPress = remember { MutableInteractionSource() }
+        Row(
+            Modifier.fillMaxWidth().pressScale(adjPress, TilePress).clip(RoundedCornerShape(8.dp)).background(Am.Button)
+                .clickable(adjPress, LocalIndication.current) { state.addAdjustmentLayer() }
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier.size(34.dp).clip(RoundedCornerShape(8.dp)).background(Am.Accent.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(PanelIcons.Effects, null, Modifier.size(20.dp), tint = Am.Accent)
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text("Adjustment Layer", color = Am.OnDark, fontSize = deskSp(13f), fontWeight = FontWeight.SemiBold, maxLines = 1)
+                Text("Applies CC, glow & shake to all layers below", color = Am.OnDarkDim, fontSize = deskSp(10f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ObjectTile(stringResource(R.string.camera), PanelIcons.Camera, tile) { state.addCamera() }
             ObjectTile(stringResource(R.string.light_layer), PanelIcons.Brightness, tile) { state.addLight() }

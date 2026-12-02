@@ -112,7 +112,7 @@ object TextPresetStore {
         writeRoot(context, root)
     }
 
-    private fun toJson(p: TextPreset): JSONObject {
+    internal fun toJson(p: TextPreset): JSONObject {
         val a = p.animator
         val rs = a.rangeSelector
         return JSONObject().apply {
@@ -145,7 +145,7 @@ object TextPresetStore {
         }
     }
 
-    private fun fromJson(obj: JSONObject, base: TextPreset?): TextPreset? = runCatching {
+    internal fun fromJson(obj: JSONObject, base: TextPreset?): TextPreset? = runCatching {
         val id = obj.optString("id").takeIf { it.isNotBlank() } ?: base?.id ?: return null
         val category = obj.optString("category").takeIf { it.isNotBlank() } ?: base?.category ?: "Animate In"
         val name = obj.optString("name").takeIf { it.isNotBlank() } ?: base?.name ?: "Custom Preset"

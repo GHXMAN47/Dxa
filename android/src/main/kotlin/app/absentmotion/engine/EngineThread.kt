@@ -84,6 +84,26 @@ class EngineThread(private val background: Int, context: Context? = null, privat
         private set
     @Volatile private var requestedView: PreviewView? = null
     @Volatile private var playing = false
+    @Volatile private var scrubbing = false
+    private var lastInteractiveInputMs = 0L
+    private val settleScrubRender = Runnable {
+        if (scrubbing) {
+            scrubbing = false
+            requestRender()
+        }
+    }
+
+    private fun markInteractiveInput() {
+        if (playing) return
+        val now = android.os.SystemClock.uptimeMillis()
+        val rapid = now - lastInteractiveInputMs in 1L..160L
+        lastInteractiveInputMs = now
+        if (rapid) {
+            scrubbing = true
+            handler.removeCallbacks(settleScrubRender)
+            handler.postDelayed(settleScrubRender, 180L)
+        }
+    }
     private val effectCatalog = MutableStateFlow(EffectCatalog(message = AppText.get(R.string.engine_loading_effects)))
     val effects = effectCatalog.asStateFlow()
 
@@ -432,6 +452,7 @@ class EngineThread(private val background: Int, context: Context? = null, privat
     @Volatile private var sent: Pair<Lazy<String>, Scene>? = null
 
     fun setScene(next: Scene, xml: Lazy<String> = lazy { next.toXml() }) {
+        if (sent != null) markInteractiveInput()
         sent = xml to next
         pendingScene.set(xml)
         fonts?.let { library ->
@@ -493,8 +514,14 @@ class EngineThread(private val background: Int, context: Context? = null, privat
     fun releaseVideo(): Job? = videos?.release()
 
     fun setPlaying(value: Boolean) {
+        val wasPlaying = playing
         playing = value
+        if (!value) {
+            scrubbing = false
+            handler.removeCallbacks(settleScrubRender)
+        }
         mediaScene?.let { videos?.update(it, requestedView?.timeMs ?: 0, value) }
+        if (wasPlaying && !value) requestRender()
     }
 
     internal suspend fun setVideoPicture(uri: String, buffer: HardwareBuffer, layerId: Long,
@@ -553,6 +580,7 @@ class EngineThread(private val background: Int, context: Context? = null, privat
     }
 
     fun setView(view: PreviewView): Long {
+        if (requestedView != null) markInteractiveInput()
         requestedView = view
         synchronized(shown) { shown.lastOrNull()?.view = view }
         mediaScene?.let { videos?.update(it, view.timeMs, playing) }
@@ -653,6 +681,7 @@ class EngineThread(private val background: Int, context: Context? = null, privat
                     if (watchedFrames >= 0) { gpuCheck?.trying(native.openGl); closeWatchLater() }
                 }
                 val started = System.nanoTime()
+                native.setInteractivePreview(playing || scrubbing)
                 if (target != 0L && native.renderScene(target, v.timeMs.toDouble(), v.scale, v.dx, v.dy, background, v.selectedId, v.handles, v) != 0) {
                     Log.e("AMEngine", "preview rendering failed")
                 } else {
@@ -900,6 +929,7 @@ class EngineThread(private val background: Int, context: Context? = null, privat
     @Synchronized fun close() {
         if (closed) return
         closed = true
+        handler.removeCallbacks(settleScrubRender)
         audio?.close()
         mediaJob?.cancel()
         mediaScope.launch {

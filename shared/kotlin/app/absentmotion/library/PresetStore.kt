@@ -21,6 +21,11 @@ import java.util.UUID
 
 data class SavedPreset(val id: String, val scene: Scene) {
     val title: String get() = scene.title
+    val category: String get() = scene.node["category"]?.takeIf { it.isNotBlank() } ?: when {
+        id == "builtin.pro-sharp-glow-cc" -> "Color & CC"
+        id.startsWith("builtin.shake-") -> "Shake & Zoom"
+        else -> "Custom"
+    }
     val layer: Layer? get() = scene.layers.firstOrNull()
     val ownLook: Boolean get() = layer?.let { it.kind != "audio" && it.node.storedMediaUris().isEmpty() } == true
     val pictureIndex: Int get() = Math.floorMod(id.hashCode(), PresetPictures.size)
@@ -379,6 +384,135 @@ val BuiltInPresets: List<SavedPreset> = listOf(
       <property name="sharpenRed" type="float" value="1.18" />
       <property name="sharpenGreen" type="float" value="1.15" />
       <property name="sharpenBlue" type="float" value="1.21" />
+    </effect>
+  </shape>
+</scene>
+""".trimIndent())),
+    SavedPreset("builtin.shake-beat-shake", Scene.parse("""
+<scene title="Beat Shake" category="Shake &amp; Zoom" width="1080" height="1920" exportWidth="1080" exportHeight="1920" bgcolor="#ff000000" totalTime="2000" fps="30" type="preset" ffver="107">
+  <placeholder asset="presets/placeholders/city.webp" />
+  <shape id="1" label="" startTime="0" endTime="2000" fillType="color" s=".rect">
+    <transform>
+      <location>
+        <kf t="0.000000" v="540,960,0" />
+        <kf t="0.025000" v="568,940,0" e="cubicBezier 0.16 1 0.3 1" />
+        <kf t="0.060000" v="516,982,0" e="cubicBezier 0.33 0 0.67 1" />
+        <kf t="0.100000" v="556,948,0" e="cubicBezier 0.33 0 0.67 1" />
+        <kf t="0.145000" v="530,970,0" e="cubicBezier 0.33 0 0.67 1" />
+        <kf t="0.185000" v="545,956,0" e="cubicBezier 0.33 0 0.67 1" />
+        <kf t="0.225000" v="540,960,0" e="cubicBezier 0 0 0.58 1" />
+      </location>
+      <rotation>
+        <kf t="0.000000" v="0" />
+        <kf t="0.025000" v="-3.5" e="cubicBezier 0.16 1 0.3 1" />
+        <kf t="0.065000" v="2.8" e="cubicBezier 0.33 0 0.67 1" />
+        <kf t="0.115000" v="-1.6" e="cubicBezier 0.33 0 0.67 1" />
+        <kf t="0.170000" v="0.7" e="cubicBezier 0.33 0 0.67 1" />
+        <kf t="0.225000" v="0" e="cubicBezier 0 0 0.58 1" />
+      </rotation>
+    </transform>
+    <effect id="absent.motionblur" hidden="false">
+      <property name="tune" type="float" value="0.9" />
+      <property name="position" type="bool" value="true" />
+      <property name="scale" type="bool" value="true" />
+      <property name="rotation" type="bool" value="true" />
+    </effect>
+  </shape>
+</scene>
+""".trimIndent())),
+    SavedPreset("builtin.shake-pull-back-zoom", Scene.parse("""
+<scene title="Pull-Back Zoom" category="Shake &amp; Zoom" width="1080" height="1920" exportWidth="1080" exportHeight="1920" bgcolor="#ff000000" totalTime="2000" fps="30" type="preset" ffver="107">
+  <placeholder asset="presets/placeholders/ocean.webp" />
+  <shape id="1" label="" startTime="0" endTime="2000" fillType="color" s=".rect">
+    <transform>
+      <scale>
+        <kf t="0.000000" v="1.38,1.38" />
+        <kf t="0.035000" v="1.32,1.32" e="cubicBezier 0.12 0 0.39 0" />
+        <kf t="0.275000" v="1,1" e="cubicBezier 0.16 1 0.3 1" />
+      </scale>
+    </transform>
+    <effect id="absent.motionblur" hidden="false">
+      <property name="tune" type="float" value="1.15" />
+      <property name="position" type="bool" value="true" />
+      <property name="scale" type="bool" value="true" />
+      <property name="rotation" type="bool" value="true" />
+    </effect>
+  </shape>
+</scene>
+""".trimIndent())),
+    SavedPreset("builtin.shake-hard-impact", Scene.parse("""
+<scene title="Hard Impact" category="Shake &amp; Zoom" width="1080" height="1920" exportWidth="1080" exportHeight="1920" bgcolor="#ff000000" totalTime="2000" fps="30" type="preset" ffver="107">
+  <placeholder asset="presets/placeholders/shapes.webp" />
+  <shape id="1" label="" startTime="0" endTime="2000" fillType="color" s=".rect">
+    <transform>
+      <location>
+        <kf t="0.000000" v="540,960,0" />
+        <kf t="0.020000" v="558,944,0" e="cubicBezier 0.16 1 0.3 1" />
+        <kf t="0.050000" v="524,974,0" e="cubicBezier 0.33 0 0.67 1" />
+        <kf t="0.085000" v="550,952,0" e="cubicBezier 0.33 0 0.67 1" />
+        <kf t="0.125000" v="534,965,0" e="cubicBezier 0.33 0 0.67 1" />
+        <kf t="0.175000" v="540,960,0" e="cubicBezier 0 0 0.58 1" />
+      </location>
+      <scale>
+        <kf t="0.000000" v="1.2,1.2" />
+        <kf t="0.175000" v="1,1" e="cubicBezier 0.16 1 0.3 1" />
+      </scale>
+    </transform>
+    <effect id="absent.motionblur" hidden="false">
+      <property name="tune" type="float" value="0.85" />
+      <property name="position" type="bool" value="true" />
+      <property name="scale" type="bool" value="true" />
+      <property name="rotation" type="bool" value="true" />
+    </effect>
+    <effect id="absent.exposure" hidden="false">
+      <property name="stops" type="float">
+        <kf t="0.000000" v="1.2" />
+        <kf t="0.110000" v="0" e="cubicBezier 0.16 1 0.3 1" />
+      </property>
+      <property name="offset" type="float" value="0" />
+      <property name="gamma" type="float" value="1" />
+      <property name="soft" type="bool" value="false" />
+    </effect>
+  </shape>
+</scene>
+""".trimIndent())),
+    SavedPreset("builtin.shake-flash-twitch", Scene.parse("""
+<scene title="Flash Twitch" category="Shake &amp; Zoom" width="1080" height="1920" exportWidth="1080" exportHeight="1920" bgcolor="#ff000000" totalTime="2000" fps="30" type="preset" ffver="107">
+  <placeholder asset="presets/placeholders/hills.webp" />
+  <shape id="1" label="" startTime="0" endTime="2000" fillType="color" s=".rect">
+    <transform>
+      <location>
+        <kf t="0.000000" v="540,960,0" />
+        <kf t="0.015000" v="570,936,0" e="cubicBezier 0.25 0.1 0.25 1" />
+        <kf t="0.035000" v="512,982,0" e="cubicBezier 0.25 0.1 0.25 1" />
+        <kf t="0.055000" v="564,942,0" e="cubicBezier 0.25 0.1 0.25 1" />
+        <kf t="0.080000" v="522,972,0" e="cubicBezier 0.25 0.1 0.25 1" />
+        <kf t="0.110000" v="549,953,0" e="cubicBezier 0.33 0 0.67 1" />
+        <kf t="0.150000" v="540,960,0" e="cubicBezier 0 0 0.58 1" />
+      </location>
+      <rotation>
+        <kf t="0.000000" v="0" />
+        <kf t="0.020000" v="-4.2" e="cubicBezier 0.25 0.1 0.25 1" />
+        <kf t="0.050000" v="3.8" e="cubicBezier 0.25 0.1 0.25 1" />
+        <kf t="0.085000" v="-2.2" e="cubicBezier 0.25 0.1 0.25 1" />
+        <kf t="0.120000" v="0.9" e="cubicBezier 0.33 0 0.67 1" />
+        <kf t="0.150000" v="0" e="cubicBezier 0 0 0.58 1" />
+      </rotation>
+    </transform>
+    <effect id="absent.motionblur" hidden="false">
+      <property name="tune" type="float" value="1" />
+      <property name="position" type="bool" value="true" />
+      <property name="scale" type="bool" value="true" />
+      <property name="rotation" type="bool" value="true" />
+    </effect>
+    <effect id="absent.exposure" hidden="false">
+      <property name="stops" type="float">
+        <kf t="0.000000" v="1.8" />
+        <kf t="0.125000" v="0" e="cubicBezier 0.16 1 0.3 1" />
+      </property>
+      <property name="offset" type="float" value="0" />
+      <property name="gamma" type="float" value="1" />
+      <property name="soft" type="bool" value="false" />
     </effect>
   </shape>
 </scene>

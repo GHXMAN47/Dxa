@@ -7,6 +7,8 @@ import app.absentmotion.library.SavedPreset
 import app.absentmotion.model.Layer
 import app.absentmotion.model.MotionSlot
 import app.absentmotion.model.effects
+import app.absentmotion.model.floats
+import app.absentmotion.model.formatFloats
 import app.absentmotion.model.motion
 import app.absentmotion.model.Scene
 import app.absentmotion.model.VideoTiming
@@ -69,8 +71,14 @@ fun applyPreset(target: Layer, preset: Layer, presetId: String? = null): Layer {
             .with("blending", p["blending"]).withTransformPart("opacity", p.child("transform")?.child("opacity"))
     }
     if (retimed.kind != "audio") {
-        for (name in MOVING) p.child("transform")?.child(name)?.takeIf { it.isKeyframed }?.let { n = n.withTransformPart(name, it) }
+        for (name in MOVING) p.child("transform")?.child(name)?.takeIf { it.isKeyframed }?.let { part ->
+            n = n.withTransformPart(name, rebasedTransformPart(name, part, retimed, p))
+        }
+        val backdrop = retimed.effects.firstOrNull { it["id"] == "absent.backdrop" }
         n = n.replaced(setOf("effect"), p)
+        if (backdrop != null && n.children.none { it.name == "effect" && it["id"] == "absent.backdrop" }) {
+            n = n.prependEffect(backdrop)
+        }
     }
     if (retimed.kind == "text" && preset.kind == "text") for (a in listOf("size", "align", "font")) n = n.with(a, p[a])
     if ((retimed.kind == "audio" || retimed.mediaFill?.video == true) && (preset.kind == "audio" || preset.mediaFill?.video == true)) n = n.replaced(setOf("gain", AUDIO_FX_TAG), p)
@@ -86,6 +94,55 @@ private fun XmlNode.replaced(names: Set<String>, from: XmlNode): XmlNode {
     val at = children.indexOfFirst { it.name in names }.takeIf { it >= 0 } ?: children.size
     val kept = children.filter { it.name !in names }
     return copy(children = kept.take(at) + from.children.filter { it.name in names } + kept.drop(at))
+}
+
+private fun XmlNode.prependEffect(effect: XmlNode): XmlNode {
+    val at = children.indexOfFirst { it.name == "effect" }.takeIf { it >= 0 } ?: children.size
+    return copy(children = children.take(at) + effect.copy() + children.drop(at))
+}
+
+private fun rebasedTransformPart(name: String, part: XmlNode, target: Layer, presetNode: XmlNode): XmlNode {
+    val keys = part.keyframes
+    if (keys.isEmpty()) return part
+    return when (name) {
+        "location" -> {
+            val base = floats(keys.last().v, floatArrayOf(0f, 0f, 0f))
+            val cur = target.location
+            val dx = cur[0] - base[0]
+            val dy = cur[1] - base[1]
+            val dz = cur[2] - base[2]
+            if (dx == 0f && dy == 0f && dz == 0f) part
+            else part.withKeyframes(keys.map { k ->
+                val v = floats(k.v, floatArrayOf(0f, 0f, 0f))
+                k.copy(v = formatFloats(floatArrayOf(v[0] + dx, v[1] + dy, v[2] + dz)))
+            })
+        }
+        "scale" -> {
+            if (target.node.child("transform")?.child("scale")?.isKeyframed == true) part
+            else {
+                val cur = target.scale
+                if (cur[0] == 1f && cur[1] == 1f) part
+                else part.withKeyframes(keys.map { k ->
+                    val v = floats(k.v, floatArrayOf(1f, 1f))
+                    k.copy(v = formatFloats(floatArrayOf(v[0] * cur[0], v[1] * cur[1])))
+                })
+            }
+        }
+        "rotation" -> {
+            if (target.node.child("transform")?.child("rotation")?.isKeyframed == true) part
+            else {
+                val baseRaw = floats(presetNode.child("transform")?.child("rotation")?.keyframes?.lastOrNull()?.v, floatArrayOf(0f))[0]
+                val curRaw = target.transform("rotation", 0f)[0]
+                val delta = curRaw - baseRaw
+                if (delta == 0f) part
+                else part.withKeyframes(keys.map { k ->
+                    val v = floats(k.v, floatArrayOf(0f))[0]
+                    k.copy(v = formatFloats(floatArrayOf(v + delta)))
+                })
+            }
+        }
+        else -> part
+    }
 }
 
 private fun XmlNode.withTransformPart(name: String, part: XmlNode?): XmlNode {

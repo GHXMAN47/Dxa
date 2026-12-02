@@ -19,7 +19,7 @@ private val proceduralKeys = setOf(
     "yyramp", "bcc3dimageshatter", "bccdirectionalblur", "bccdisplacementmap", "bccdropshadow", "bcclensblur",
     "bcclightwrap", "bccmagicsharp", "bccraysring", "bccraystextured", "bccrippledissolve", "bccripple", "bccrain",
     "bleed", "blobtrackerv2", "pedg", "deepglowpro", "colorista", "mblookscolorista", "edgesoftness", "mblooksedgesoftness", "hazeflare", "mblookshazeflare", "mblookshuesaturation",
-    "sdropshadow", "sglow", "sshake", "ssharpen", "stextureflux", "stextureplasma", "unichromab", "unsharpmaskae",
+    "sdropshadow", "sglow", "sshake", "ssharpen", "stextureflux", "stextureplasma", "unichromab", "unsharpmaskae", "saberae1",
 )
 
 fun proceduralEffectThumbnail(path: String?): android.graphics.drawable.BitmapDrawable? {
@@ -41,6 +41,7 @@ fun proceduralEffectThumbnail(path: String?): android.graphics.drawable.BitmapDr
         "ssharpen" -> renderSSharpen(pixels)
         "unsharpmaskae" -> renderBccUnsharpMask(pixels)
         "sglow" -> renderSGlow(pixels)
+        "saberae1" -> renderSaberAe1(pixels)
         "aelumetri" -> renderMagicBulletLooks(pixels)
         "bccraysring", "bccraystextured" -> renderTextureLoops(pixels)
         "bccripple", "bccrippledissolve" -> renderTextureCells(pixels)
@@ -270,5 +271,22 @@ private fun renderSGlow(pixels: IntArray) {
         val dist = kotlin.math.sqrt(dx * dx + dy * dy)
         val glow = (1f - (dist / 70f).coerceIn(0f, 1f)) * 0.9f
         pixels[idx(x, y)] = mix(0xFF0A0A12.toInt(), 0xFFFFCEB2.toInt(), glow)
+    }
+}
+
+private fun renderSaberAe1(pixels: IntArray) {
+    val cx = (THUMB_SIZE - 1) / 2f
+    val cy = (THUMB_SIZE - 1) / 2f
+    val ringRadius = THUMB_SIZE * 0.28f
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val dx = x - cx
+        val dy = y - cy
+        val dist = sqrt(dx * dx + dy * dy)
+        val ringDist = abs(dist - ringRadius)
+        val halo = exp(-ringDist / 16f) * 0.95f
+        val core = exp(-ringDist / 2.6f)
+        val bg = 0xFF070B14.toInt()
+        val withHalo = mix(bg, 0xFF00D8FF.toInt(), halo)
+        pixels[idx(x, y)] = mix(withHalo, 0xFFFFFFFF.toInt(), core)
     }
 }

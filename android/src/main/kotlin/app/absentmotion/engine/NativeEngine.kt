@@ -69,6 +69,8 @@ class NativeEngine(internal val backend: Backend) : AutoCloseable {
 
     fun setAccurateBlur(on: Boolean) = nativeSetAccurateBlur(handle, on)
 
+    fun setInteractivePreview(active: Boolean) = nativeSetInteractivePreview(handle, active)
+
     fun renderFrame(target: Long, timeMs: Double, background: Int, presentTimeNs: Long): Int =
         nativeRenderFrame(handle, target, timeMs, background, presentTimeNs)
 
@@ -167,6 +169,7 @@ class NativeEngine(internal val backend: Backend) : AutoCloseable {
         ): Int
         @JvmStatic private external fun nativeSetCameraView(engine: Long, on: Boolean)
         @JvmStatic private external fun nativeSetAccurateBlur(engine: Long, on: Boolean)
+        @JvmStatic private external fun nativeSetInteractivePreview(engine: Long, active: Boolean)
         @JvmStatic private external fun nativeRenderFrame(
             engine: Long, target: Long, timeMs: Double, background: Int, presentTimeNs: Long,
         ): Int
