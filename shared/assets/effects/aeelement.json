@@ -1,512 +1,79 @@
 {
- "id": "aeelement",
- "name": "Element 3D",
- "category": "custom",
- "description": "Real 3D text from Element: extrusion with bevel, material and lighting, seen by the composition camera.",
- "params": [
-  {
-   "id": "extrude",
-   "label": "Depth",
-   "type": "float",
-   "default": 1,
-   "min": 0,
-   "max": 100,
-   "step": 0.1
-  },
-  {
-   "id": "bevelSize",
-   "label": "Size",
-   "type": "float",
-   "default": 0.5,
-   "min": 0,
-   "max": 100,
-   "step": 0.05
-  },
-  {
-   "id": "bevelDepth",
-   "label": "Profundidade do bisel",
-   "type": "float",
-   "default": 1,
-   "min": -100,
-   "max": 100,
-   "step": 0.05
-  },
-  {
-   "id": "bevelCurve",
-   "label": "Curva",
-   "type": "float",
-   "default": 1,
-   "min": -1,
-   "max": 1,
-   "step": 0.01
-  },
-  {
-   "id": "bevelSegments",
-   "label": "Segmentos",
-   "type": "float",
-   "default": 3,
-   "min": 0,
-   "max": 32,
-   "step": 1
-  },
-  {
-   "id": "diffuseColor",
-   "label": "Color",
-   "type": "color",
-   "default": "#ffffff"
-  },
-  {
-   "id": "specular",
-   "label": "Especular",
-   "type": "float",
-   "default": 1,
-   "min": 0,
-   "max": 10,
-   "step": 0.05
-  },
-  {
-   "id": "shininess",
-   "label": "Brilho especular",
-   "type": "float",
-   "default": 0.5,
-   "min": 0,
-   "max": 10,
-   "step": 0.05
-  },
-  {
-   "id": "lighting",
-   "label": "Iluminação",
-   "type": "choice",
-   "default": 1,
-   "options": [
-    "Nenhuma",
-    "Single Light",
-    "Clean Blue",
-    "Warm",
-    "Spot",
-    "Spot Blue",
-    "Sun",
-    "Sun Set",
-    "Basic",
-    "Dramatic",
-    "Cinema",
-    "Stylized",
-    "360",
-    "Product",
-    "Aqua",
-    "Underwater",
-    "Natural",
-    "Dark",
-    "Red",
-    "100 Ambient",
-    "SSS"
-   ]
-  },
-  {
-   "id": "lightBrightness",
-   "label": "Brilho da luz",
-   "type": "float",
-   "default": 100,
-   "min": 0,
-   "max": 1000,
-   "step": 1
-  },
-  {
-   "id": "compLights",
-   "label": "Usar as luzes da composição",
-   "type": "switch",
-   "default": true
-  },
-  {
-   "id": "gamma",
-   "label": "Gama",
-   "type": "float",
-   "default": 2.2,
-   "min": 1,
-   "max": 4,
-   "step": 0.05
-  },
-  {
-   "id": "moEnable",
-   "label": "Multi-Object",
-   "type": "switch",
-   "default": true
-  },
-  {
-   "id": "moSize",
-   "label": "Tamanho do objeto",
-   "type": "float",
-   "default": 1,
-   "min": 0,
-   "max": 100,
-   "step": 0.01
-  },
-  {
-   "id": "moSizeRandom",
-   "label": "Tamanho aleatório",
-   "type": "float",
-   "default": 0,
-   "min": 0,
-   "max": 100,
-   "step": 1
-  },
-  {
-   "id": "moRotX",
-   "label": "Rotação X",
-   "type": "angle",
-   "default": 0,
-   "min": -3600,
-   "max": 3600,
-   "step": 1
-  },
-  {
-   "id": "moRotY",
-   "label": "Rotação Y",
-   "type": "angle",
-   "default": 0,
-   "min": -3600,
-   "max": 3600,
-   "step": 1
-  },
-  {
-   "id": "moRotZ",
-   "label": "Rotação Z",
-   "type": "angle",
-   "default": 0,
-   "min": -3600,
-   "max": 3600,
-   "step": 1
-  },
-  {
-   "id": "moRotOrder",
-   "label": "Ordem da rotação",
-   "type": "choice",
-   "default": 0,
-   "options": [
-    "XYZ",
-    "XZY",
-    "YXZ",
-    "YZX",
-    "ZXY",
-    "ZYX"
-   ]
-  },
-  {
-   "id": "moRotRandom",
-   "label": "Rotação aleatória",
-   "type": "angle",
-   "default": 0,
-   "min": 0,
-   "max": 3600,
-   "step": 1
-  },
-  {
-   "id": "moDisplace",
-   "label": "Afastar do centro",
-   "type": "float",
-   "default": 0,
-   "min": -100,
-   "max": 100,
-   "step": 0.01
-  },
-  {
-   "id": "moDisplaceRandom",
-   "label": "Afastamento aleatório",
-   "type": "float",
-   "default": 0,
-   "min": 0,
-   "max": 100,
-   "step": 1
-  },
-  {
-   "id": "moScatter",
-   "label": "Espalhar",
-   "type": "float",
-   "default": 0,
-   "min": 0,
-   "max": 1000,
-   "step": 1
-  },
-  {
-   "id": "moNoise",
-   "label": "Ruído na posição",
-   "type": "float",
-   "default": 0,
-   "min": -1000,
-   "max": 1000,
-   "step": 1
-  },
-  {
-   "id": "moNoiseEvolution",
-   "label": "Evolução do ruído",
-   "type": "angle",
-   "default": 0,
-   "min": -3600,
-   "max": 3600,
-   "step": 1
-  },
-  {
-   "id": "moNoiseScale",
-   "label": "Escala do ruído",
-   "type": "float",
-   "default": 1,
-   "min": 0,
-   "max": 100,
-   "step": 0.01
-  },
-  {
-   "id": "deform",
-   "label": "Deformar",
-   "type": "switch",
-   "default": true
-  },
-  {
-   "id": "twist",
-   "label": "Torcer",
-   "type": "switch",
-   "default": true
-  },
-  {
-   "id": "twistX",
-   "label": "Torção X",
-   "type": "angle",
-   "default": 0,
-   "min": -3600,
-   "max": 3600,
-   "step": 1
-  },
-  {
-   "id": "twistY",
-   "label": "Torção Y",
-   "type": "angle",
-   "default": 0,
-   "min": -3600,
-   "max": 3600,
-   "step": 1
-  },
-  {
-   "id": "twistZ",
-   "label": "Torção Z",
-   "type": "angle",
-   "default": 0,
-   "min": -3600,
-   "max": 3600,
-   "step": 1
-  },
-  {
-   "id": "bend",
-   "label": "Curvar",
-   "type": "switch",
-   "default": false
-  },
-  {
-   "id": "bendAxis",
-   "label": "Eixo da curva",
-   "type": "choice",
-   "default": 0,
-   "options": [
-    "X",
-    "Y",
-    "Z"
-   ]
-  },
-  {
-   "id": "bendAngle",
-   "label": "Ângulo da curva",
-   "type": "angle",
-   "default": 0,
-   "min": -3600,
-   "max": 3600,
-   "step": 1
-  },
-  {
-   "id": "bendDirection",
-   "label": "Direção da curva",
-   "type": "angle",
-   "default": 0,
-   "min": -3600,
-   "max": 3600,
-   "step": 1
-  },
-  {
-   "id": "bendCenter",
-   "label": "Curvar pelo centro",
-   "type": "switch",
-   "default": false
-  },
-  {
-   "id": "taper",
-   "label": "Afunilar",
-   "type": "switch",
-   "default": false
-  },
-  {
-   "id": "taperAmount",
-   "label": "Afunilamento",
-   "type": "float",
-   "default": 0,
-   "min": -1,
-   "max": 10,
-   "step": 0.01
-  },
-  {
-   "id": "taperCurve",
-   "label": "Curva do afunilamento",
-   "type": "float",
-   "default": 0,
-   "min": -4,
-   "max": 4,
-   "step": 0.01
-  },
-  {
-   "id": "taperSymmetrical",
-   "label": "Afunilar simétrico",
-   "type": "switch",
-   "default": false
-  },
-  {
-   "id": "noise",
-   "label": "Ruído",
-   "type": "switch",
-   "default": false
-  },
-  {
-   "id": "noiseMethod",
-   "label": "Tipo de ruído",
-   "type": "choice",
-   "default": 0,
-   "options": [
-    "Noise",
-    "Distortion",
-    "3D Distortion"
-   ]
-  },
-  {
-   "id": "noiseIntensity",
-   "label": "Intensidade do ruído",
-   "type": "float",
-   "default": 0,
-   "min": -1000,
-   "max": 1000,
-   "step": 1
-  },
-  {
-   "id": "noiseScale",
-   "label": "Escala do ruído da malha",
-   "type": "float",
-   "default": 100,
-   "min": 0,
-   "max": 1000,
-   "step": 1
-  },
-  {
-   "id": "noiseEvolution",
-   "label": "Evolução do ruído da malha",
-   "type": "angle",
-   "default": 0,
-   "min": -3600,
-   "max": 3600,
-   "step": 1
-  },
-  {
-   "id": "aeEnable",
-   "label": "Animar entre grupos",
-   "type": "switch",
-   "default": false
-  },
-  {
-   "id": "aeStartGroup",
-   "label": "Grupo inicial",
-   "type": "choice",
-   "default": 0,
-   "options": [
-    "1",
-    "2",
-    "3",
-    "4",
-    "5"
-   ]
-  },
-  {
-   "id": "aeFinishGroup",
-   "label": "Grupo final",
-   "type": "choice",
-   "default": 0,
-   "options": [
-    "1",
-    "2",
-    "3",
-    "4",
-    "5"
-   ]
-  },
-  {
-   "id": "aeAnimation",
-   "label": "Animation",
-   "type": "float",
-   "default": 0,
-   "min": 0,
-   "max": 100,
-   "step": 0.1
-  },
-  {
-   "id": "aeType",
-   "label": "Ordem das letras",
-   "type": "choice",
-   "default": 1,
-   "options": [
-    "Uniform",
-    "Directional",
-    "Radial",
-    "Random",
-    "Shape Order"
-   ]
-  },
-  {
-   "id": "aeSmoothness",
-   "label": "Suavidade entre letras",
-   "type": "float",
-   "default": 50,
-   "min": 0,
-   "max": 100,
-   "step": 1
-  },
-  {
-   "id": "aeRandomness",
-   "label": "Aleatoriedade",
-   "type": "float",
-   "default": 0,
-   "min": 0,
-   "max": 100,
-   "step": 1
-  },
-  {
-   "id": "aeEase",
-   "label": "Suavização",
-   "type": "choice",
-   "default": 1,
-   "options": [
-    "Off",
-    "Ease",
-    "Ease-In",
-    "Ease-Out"
-   ]
-  },
-  {
-   "id": "aeDisconnect",
-   "label": "Cada letra no seu tempo",
-   "type": "switch",
-   "default": true
-  },
-  {
-   "id": "aeSeed",
-   "label": "Seed",
-   "type": "float",
-   "default": 5000,
-   "min": 0,
-   "max": 100000,
-   "step": 1
-  }
- ],
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float extrude;\nuniform float bevelSize;\nuniform float bevelDepth;\nuniform float bevelCurve;\nuniform float bevelSegments;\nlayout(color) uniform half4 diffuseColor;\nuniform float specular;\nuniform float shininess;\nuniform float lighting;\nuniform float lightBrightness;\nuniform float compLights;\nuniform float gamma;\nuniform float moEnable;\nuniform float moSize;\nuniform float moSizeRandom;\nuniform float moRotX;\nuniform float moRotY;\nuniform float moRotZ;\nuniform float moRotOrder;\nuniform float moRotRandom;\nuniform float moDisplace;\nuniform float moDisplaceRandom;\nuniform float moScatter;\nuniform float moNoise;\nuniform float moNoiseEvolution;\nuniform float moNoiseScale;\nuniform float deform;\nuniform float twist;\nuniform float twistX;\nuniform float twistY;\nuniform float twistZ;\nuniform float bend;\nuniform float bendAxis;\nuniform float bendAngle;\nuniform float bendDirection;\nuniform float bendCenter;\nuniform float taper;\nuniform float taperAmount;\nuniform float taperCurve;\nuniform float taperSymmetrical;\nuniform float noise;\nuniform float noiseMethod;\nuniform float noiseIntensity;\nuniform float noiseScale;\nuniform float noiseEvolution;\nuniform float aeEnable;\nuniform float aeStartGroup;\nuniform float aeFinishGroup;\nuniform float aeAnimation;\nuniform float aeType;\nuniform float aeSmoothness;\nuniform float aeRandomness;\nuniform float aeEase;\nuniform float aeDisconnect;\nuniform float aeSeed;\nfloat4 amzMain(float2 coord){\n    float2 amzCoord = coord;\n    float4 amzOut = float4(0.0);\n    float4 amzOut1 = float4(0.0);\n    amzOut=image.eval(clamp((((amzCoord/size))*size),float2(0.0),size-float2(1.0)));\n\n    return amzOut;\n}\nhalf4 main(float2 coord) {\n    return half4(clamp(amzMain(coord), 0.0, 1.0));\n}\n"
+  "id": "aeelement",
+  "name": "Element 3D (AE)",
+  "category": "custom",
+  "description": "3D extrusion, bevel, rotation, and lighting for layers and text.",
+  "params": [
+    {
+      "id": "extrudeDepth",
+      "label": "Extrude Depth",
+      "type": "float",
+      "default": 18.0,
+      "min": 0.0,
+      "max": 200.0
+    },
+    {
+      "id": "bevelSize",
+      "label": "Bevel Size",
+      "type": "float",
+      "default": 2.5,
+      "min": 0.0,
+      "max": 30.0
+    },
+    {
+      "id": "rotX",
+      "label": "Rotation X",
+      "type": "angle",
+      "default": 0.0,
+      "min": -360.0,
+      "max": 360.0
+    },
+    {
+      "id": "rotY",
+      "label": "Rotation Y",
+      "type": "angle",
+      "default": 0.0,
+      "min": -360.0,
+      "max": 360.0
+    },
+    {
+      "id": "rotZ",
+      "label": "Rotation Z",
+      "type": "angle",
+      "default": 0.0,
+      "min": -360.0,
+      "max": 360.0
+    },
+    {
+      "id": "materialColor",
+      "label": "Side Material",
+      "type": "color",
+      "default": "#FFD8DCE6"
+    },
+    {
+      "id": "ambientLight",
+      "label": "Ambient Light",
+      "type": "float",
+      "default": 0.35,
+      "min": 0.0,
+      "max": 1.0
+    },
+    {
+      "id": "specular",
+      "label": "Specular",
+      "type": "float",
+      "default": 0.65,
+      "min": 0.0,
+      "max": 1.0
+    },
+    {
+      "id": "lightAngle",
+      "label": "Light Angle",
+      "type": "angle",
+      "default": 45.0,
+      "min": -360.0,
+      "max": 360.0
+    }
+  ],
+  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float extrudeDepth;\nuniform float bevelSize;\nuniform float rotX;\nuniform float rotY;\nuniform float rotZ;\nlayout(color) uniform half4 materialColor;\nuniform float ambientLight;\nuniform float specular;\nuniform float lightAngle;\n\nfloat2 rotate2D(float2 p, float a) {\n    float c = cos(a);\n    float s = sin(a);\n    return float2(p.x * c - p.y * s, p.x * s + p.y * c);\n}\n\nhalf4 sampleSafe(float2 p) {\n    if (p.x < 0.0 || p.y < 0.0 || p.x >= size.x || p.y >= size.y) {\n        return half4(0.0);\n    }\n    return image.eval(p);\n}\n\nhalf4 main(float2 coord) {\n    float2 center = size * 0.5;\n    float rx = rotX * 0.017453292519943295;\n    float ry = rotY * 0.017453292519943295;\n    float rz = rotZ * 0.017453292519943295;\n    float la = lightAngle * 0.017453292519943295;\n    float3 lightDir = normalize(float3(cos(la), -sin(la), 0.75));\n    float2 dir = float2(sin(ry), -sin(rx));\n    float depth = extrudeDepth;\n\n    float2 rel = coord - center;\n    float2 rotRel = rotate2D(rel, -rz);\n    float sx = max(abs(cos(ry)), 0.15);\n    float sy = max(abs(cos(rx)), 0.15);\n    float2 baseCoord = float2(rotRel.x / sx, rotRel.y / sy) + center;\n\n    half4 front = sampleSafe(baseCoord);\n    half4 result = half4(0.0);\n    float3 sideCol = float3(materialColor.rgb);\n    const int STEPS = 24;\n    for (int i = 24; i >= 1; i--) {\n        float t = float(i) / 24.0;\n        float2 off = dir * (depth * t);\n        float2 p = baseCoord - off;\n        half4 s = sampleSafe(p);\n        if (s.a > 0.05) {\n            float aL = float(sampleSafe(p - float2(1.5, 0.0)).a);\n            float aR = float(sampleSafe(p + float2(1.5, 0.0)).a);\n            float aU = float(sampleSafe(p - float2(0.0, 1.5)).a);\n            float aD = float(sampleSafe(p + float2(0.0, 1.5)).a);\n            float3 nrm = normalize(float3(aL - aR, aU - aD, 0.35 + t * 0.2));\n            float diff = max(dot(nrm, lightDir), 0.0);\n            float3 halfVec = normalize(lightDir + float3(0.0, 0.0, 1.0));\n            float spec = pow(max(dot(nrm, halfVec), 0.0), 24.0) * specular;\n            float shade = ambientLight + (1.0 - ambientLight) * diff;\n            float depthFade = 1.0 - 0.35 * t;\n            float3 lit = sideCol * shade * depthFade + float3(spec);\n            float a = float(s.a);\n            half4 slice = half4(half3(clamp(lit, 0.0, 1.0) * a), half(a));\n            result = slice + result * (1.0 - slice.a);\n        }\n    }\n    if (front.a > 0.01 && bevelSize > 0.05) {\n        float b = clamp(bevelSize, 0.5, 12.0);\n        float aL = float(sampleSafe(baseCoord - float2(b, 0.0)).a);\n        float aR = float(sampleSafe(baseCoord + float2(b, 0.0)).a);\n        float aU = float(sampleSafe(baseCoord - float2(0.0, b)).a);\n        float aD = float(sampleSafe(baseCoord + float2(0.0, b)).a);\n        float edge = clamp(1.0 - min(min(aL, aR), min(aU, aD)), 0.0, 1.0);\n        float3 nrm = normalize(float3(aL - aR, aU - aD, 1.0));\n        float diff = max(dot(nrm, lightDir), 0.0);\n        float3 halfVec = normalize(lightDir + float3(0.0, 0.0, 1.0));\n        float spec = pow(max(dot(nrm, halfVec), 0.0), 28.0) * specular * edge;\n        float3 fg = float3(front.rgb) / max(float(front.a), 1e-5);\n        fg = fg * mix(1.0, ambientLight + (1.0 - ambientLight) * diff, edge * 0.7) + float3(spec);\n        front = half4(half3(clamp(fg, 0.0, 1.0)) * front.a, front.a);\n    }\n    return front + result * (1.0 - front.a);\n}\n"
 }

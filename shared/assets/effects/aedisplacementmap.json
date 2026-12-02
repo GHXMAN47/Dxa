@@ -1,88 +1,58 @@
 {
- "id": "aedisplacementmap",
- "name": "Displacement Map (AE)",
- "category": "custom",
- "description": "After Effects' Displacement Map: another layer (or the layer itself) pushes each pixel horizontally and vertically, matching AE.",
- "params": [
-  {
-   "id": "useForHorizontal",
-   "label": "Use For Horizontal Displacement",
-   "type": "choice",
-   "default": 0,
-   "options": [
-    "Red",
-    "Green",
-    "Blue",
-    "Alpha",
-    "Luminance",
-    "Hue",
-    "Lightness",
-    "Saturation",
-    "Full",
-    "Half",
-    "Off"
-   ]
-  },
-  {
-   "id": "maxHorizontal",
-   "label": "Max Horizontal Displacement",
-   "type": "float",
-   "default": 5,
-   "min": -32000,
-   "max": 32000,
-   "step": 0.1
-  },
-  {
-   "id": "useForVertical",
-   "label": "Use For Vertical Displacement",
-   "type": "choice",
-   "default": 1,
-   "options": [
-    "Red",
-    "Green",
-    "Blue",
-    "Alpha",
-    "Luminance",
-    "Hue",
-    "Lightness",
-    "Saturation",
-    "Full",
-    "Half",
-    "Off"
-   ]
-  },
-  {
-   "id": "maxVertical",
-   "label": "Max Vertical Displacement",
-   "type": "float",
-   "default": 5,
-   "min": -32000,
-   "max": 32000,
-   "step": 0.1
-  },
-  {
-   "id": "mapBehavior",
-   "label": "Displacement Map Behavior",
-   "type": "choice",
-   "default": 0,
-   "options": [
-    "Center Map",
-    "Stretch Map to Fit",
-    "Tile Map"
-   ]
-  },
-  {
-   "id": "wrapPixels",
-   "label": "Wrap Pixels Around",
-   "type": "switch",
-   "default": false
-  },
-  {
-   "id": "expandOutput",
-   "label": "Expand Output",
-   "type": "switch",
-   "default": true
-  }
- ],
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float useForHorizontal;\nuniform float maxHorizontal;\nuniform float useForVertical;\nuniform float maxVertical;\nuniform float mapBehavior;\nuniform float wrapPixels;\nuniform float expandOutput;\nfloat um;\nfloat fixa(float x){\n    return x*um;\n}\nfloat3 fixa3(float3 x){\n    return x*um;\n}\nfloat4 fixa4(float4 x){\n    return x*um;\n}\nfloat mul(float a,float b){\n    return (a*b)*um;\n}\nfloat3 mul3(float a,float3 b){\n    return (a*b)*um;\n}\nfloat4 mul4(float4 a,float b){\n    return (a*b)*um;\n}\nfloat2 produtoExato(float a,float b){\n    float p=mul(a,b);\n    float t=mul(4097.0,a);\n    float ah=t-fixa(t-a);\n    float al=a-ah;\n    t=mul(4097.0,b);\n    float bh=t-fixa(t-b);\n    float bl=b-bh;\n    float e=fixa(fixa(fixa(mul(ah,bh)-p)+mul(ah,bl))+mul(al,bh))+mul(al,bl);\n    return float2(p,e);\n}\nfloat restoDaDivisao(float a,float b,float q){\n    float2 p=produtoExato(q,b);\n    return fixa(a-p.x)-p.y;\n}\nfloat divisao(float a,float b){\n    if(a==0.0)return 0.0;\n    float s=a<0.0?-1.0:1.0;\n    a=abs(a);\n    float q=a/b;\n    float e=restoDaDivisao(a,b,q);\n    for(int i=0; i<4; i++){\n        float q2=q+e/b;\n        float e2=restoDaDivisao(a,b,q2);\n        if(abs(e2)<abs(e)){\n            q=q2;\n            e=e2;\n        }\n        else break;\n    }\n    return s*q;\n}\nint fixo(float v){\n    float m=abs(v);\n    float i=floor(m);\n    float f=m-i;\n    float l=floor(f*10000.0+0.5);\n    int r;\n    if(abs(f*10000.0-l)<0.002&&i<32768.0){\n        int li=int(l);\n        r=int(i)*65536+(2*li*4096+625)/1250;\n    }\n    else {\n        r=int(floor(m*65536.0+0.5));\n    }\n    return v<0.0?-r:r;\n}\nint W,H;\nint2 inicio;\nbool dePe;\nbool mapaProprio;\nint4 janela;\nint4 daCamada(int x,int y){\n    if(x<0||y<0||x>=W||y>=H)return int4(0);\n    int2 b=inicio+int2(x,dePe?H-1-y:y);\n    return int4(image.eval(clamp(float2(b)+float2(0.5),float2(0.0),size-float2(1.0)))*255.0+0.5);\n}\nint4 doMapa(int x,int y){\n    if(x<janela.x||y<janela.y||x>=janela.z||y>=janela.w)return int4(0);\n    if(mapaProprio)return daCamada(x,y);\n    int2 tm=int2(size);\n    if(x<0||y<0||x>=tm.x||y>=tm.y)return int4(0);\n    return int4(image.eval(clamp(float2(int2(x,dePe?tm.y-1-y:y))+float2(0.5),float2(0.0),size-float2(1.0)))*255.0+0.5);\n}\nint4 pixel(bool doMapa_,int x,int y){\n    return doMapa_?doMapa(x,y):daCamada(x,y);\n}\nint indice(int X){\n    return X>>16;\n}\nint4 amostraDoAe(bool doMapa_,int X,int Y){\n    int ix=indice(X),iy=indice(Y);\n    int fx=X&0xFFFF,fy=Y&0xFFFF;\n    int4 p0=pixel(doMapa_,ix,iy);\n    if(fx==0&&fy==0)return p0;\n    int4 p1=pixel(doMapa_,ix+1,iy);\n    int4 p2=pixel(doMapa_,ix,iy+1);\n    int4 p3=pixel(doMapa_,ix+1,iy+1);\n    if(p0==p1&&p1==p2&&p2==p3)return p0;\n    float wx=float(fx)*(1.0/65536.0);\n    float wy=float(fy)*(1.0/65536.0);\n    float w3=mul(wy,wx);\n    float w1=fixa(wx-w3);\n    float w2=fixa(wy-w3);\n    float w0=fixa(fixa(fixa(1.0-w1)-w2)-w3);\n    if(p0.a==p1.a&&p2.a==p3.a&&p0.a==p2.a){\n        if(p0.a==0)return int4(0);\n        float4 t=fixa4(mul4(float4(p3),w3)+mul4(float4(p2),w2));\n        float4 u=fixa4(mul4(float4(p1),w1)+mul4(float4(p0),w0));\n        int4 r=int4(floor(fixa4(t+u)+0.5));\n        r.a=p0.a;\n        return clamp(r,0,255);\n    }\n    float a0=mul(float(p0.a),w0),a1=mul(float(p1.a),w1),a2=mul(float(p2.a),w2),a3=mul(float(p3.a),w3);\n    float S=fixa(fixa(a3+a2)+fixa(a1+a0));\n    if(S<0.5)return int4(0);\n    float rcp=divisao(1.0,S);\n    float3 n=fixa3(fixa3(mul3(a3,float3(p3.rgb))+mul3(a2,float3(p2.rgb)))+fixa3(mul3(a1,float3(p1.rgb))+mul3(a0,float3(p0.rgb))));\n    int3 c=int3(floor(mul3(rcp,n)+0.5));\n    return clamp(int4(c,int(floor(S+0.5))),0,255);\n}\nint volta(int v,int n){\n    if(v<0)v+=n*((n-1-v)/n);\n    return v-n*(v/n);\n}\nint4 amostraComVolta(int X,int Y){\n    int ix=volta(indice(X),W),iy=volta(indice(Y),H);\n    int ix1=ix+1==W?0:ix+1;\n    int iy1=iy+1==H?0:iy+1;\n    int4 p0=daCamada(ix,iy);\n    int fx=int(X&0xFFFF),fy=int(Y&0xFFFF);\n    if(fx==0&&fy==0)return p0;\n    int4 p1=daCamada(ix1,iy),p2=daCamada(ix,iy1),p3=daCamada(ix1,iy1);\n    if(p0==p1&&p1==p2&&p2==p3)return p0;\n    int w3=(fx*fy)>>16;\n    int w1=((65536-fy)*fx)>>16;\n    int w2=((65536-fx)*fy)>>16;\n    int w0=65536-w2-w1-w3;\n    int a0=int(p0.a)*w0,a1=int(p1.a)*w1,a2=int(p2.a)*w2,a3=int(p3.a)*w3;\n    int S=a0+a1+a2+a3;\n    int alfa=int((S+0x8000)>>16);\n    if(alfa==0)return int4(0);\n    float3 n=float3(p0.rgb)*float(a0)+float3(p1.rgb)*float(a1)+float3(p2.rgb)*float(a2)+float3(p3.rgb)*float(a3);\n    int3 c=int3(floor((n+float(S)*0.5)/float(S)));\n    return int4(c,alfa);\n}\nint div255(int v){\n    int t=v+128;\n    return ((t>>8)+t)>>8;\n}\nint4 para128(int4 p){\n    if(p.a==255)return p;\n    int4 q=p;\n    for(int i=0; i<3; i++){\n        int c=p[i];\n        q[i]=c>=128?128+div255((c-128)*p.a):c+div255((255-p.a)*(128-c));\n    }\n    return q;\n}\nfloat matiz(int3 c){\n    float k=1.0/255.0;\n    float R=mul(float(c.r),k),G=mul(float(c.g),k),B=mul(float(c.b),k);\n    float mx,mn;\n    if(G>R){\n        mn=R;\n        mx=G;\n    }\n    else {\n        mx=R;\n        mn=G;\n    }\n    if(B>mx)mx=B;\n    else mn=min(B,mn);\n    if(mx==mn)return -1.0;\n    float d=fixa(mx-mn);\n    float h;\n    if(R==mx)h=divisao(fixa(G-B),d);\n    else if(G==mx)h=fixa(divisao(fixa(B-R),d)+2.0);\n    else h=fixa(divisao(fixa(R-G),d)+4.0);\n    h=mul(h,60.0);\n    if(h<0.0)h=fixa(h+360.0);\n    return divisao(mul(h,255.0),360.0);\n}\nint arredonda(float x){\n    int i=int(x);\n    if(x-float(i)>=0.5)i++;\n    return i;\n}\nint valorDoCanal(int4 q,int canal,bool horizontal){\n    int mx=max(max(q.r,q.g),q.b),mn=min(min(q.r,q.g),q.b);\n    if(canal==0)return q.r;\n    if(canal==1)return q.g;\n    if(canal==2)return q.b;\n    if(canal==3)return q.a;\n    if(canal==4)return (30*q.r+59*q.g+11*q.b)/100;\n    if(canal==5){\n        float h=matiz(q.rgb);\n        return h<0.0?0:arredonda(h);\n    }\n    if(canal==6)return (mx+mn)/2;\n    if(canal==7){\n        int s=mx+mn;\n        return ((mx-mn)*(s<=255?s:510-s))/255;\n    }\n    if(canal==8)return 255;\n    if(canal==9)return horizontal?127:128;\n    return 0;\n}\nint corte128(int f){\n    return f<0?(f+127)>>7:f>>7;\n}\nint mulDiv16(int a,int b){\n    bool neg=(a<0)!=(b<0);\n    int x=int(abs(a)),y=int(abs(b));\n    int xl=x&0xFFFF,xh=x>>16,yl=y&0xFFFF,yh=y>>16;\n    int r=(xh*yh)*65536+xl*yh+xh*yl+((xl*yl)>>16);\n    return neg?-int(r):int(r);\n}\nint piso(int n,int d){\n    return n>=0?n/d:-((-n+d-1)/d);\n}\nint teto(int n,int d){\n    return -piso(-n,d);\n}\nfloat4 amzMain(float2 coord){\n    float2 amzCoord = coord;\n    float4 amzOut = float4(0.0);\n    float4 amzOut1 = float4(0.0);\n    um=float(min(1,1));\n    int2 buf=int2(size+0.5);\n    int2 aqui=int2(floor((amzCoord/size)*size));\n    int2 tam=clamp(int2(floor(float2(1.0)*float2(buf)+0.5)),int2(1),buf);\n    inicio=(buf-tam)/2;\n    W=tam.x;\n    H=tam.y;\n    dePe=0==1;\n    int2 local=aqui-inicio;\n    int x=local.x,y=dePe?H-1-local.y:local.y;\n    float ds=1.0>0.0?1.0:1.0;\n    int fh=fixo(maxHorizontal),fv=fixo(maxVertical);\n    if(abs(ds-1.0)>1.0e-6){\n        fh=int(float(fh)*ds);\n        fv=int(float(fv)*ds);\n    }\n    int eh=expandOutput?abs(fh)>>16:0;\n    int ev=expandOutput?abs(fv)>>16:0;\n    bool naCamada=x>=0&&y>=0&&x<W&&y<H;\n    if(x<-eh||y<-ev||x>=W+eh||y>=H+ev){\n        amzOut=image.eval(clamp(float2(aqui)+float2(0.5),float2(0.0),size-float2(1.0)));\n        return amzOut;\n    }\n    if(useForHorizontal>=8&&useForVertical>=8){\n        amzOut=naCamada?image.eval(clamp(float2(aqui)+float2(0.5),float2(0.0),size-float2(1.0))):float4(0.0);\n        return amzOut;\n    }\n    mapaProprio=int2(size).x<=1;\n    int mapW=W,mapH=H;\n    if(!mapaProprio){\n        int2 tm=int2(size);\n        mapW=tm.x;\n        mapH=tm.y;\n    }\n    int X16=x*65536,Y16=y*65536;\n    int mx,my;\n    if(mapBehavior==2){\n        mx=volta(X16,mapW*65536);\n        my=volta(Y16,mapH*65536);\n        janela=int4(-eh,-ev,W+eh,H+ev);\n    }\n    else if(mapBehavior==0){\n        mx=X16-(W-mapW)*32768;\n        my=Y16-(H-mapH)*32768;\n        int ox=int(float(2*(mapW/2)-W)*0.5),oy=int(float(2*(mapH/2)-H)*0.5);\n        janela=int4(ox-eh,oy-ev,ox+W+eh,oy+H+ev);\n    }\n    else {\n        int sx16=(mapW*131072+W)/(2*W);\n        int sy16=(mapH*131072+H)/(2*H);\n        mx=mulDiv16(X16,sx16);\n        my=mulDiv16(Y16,sy16);\n        janela=int4(piso((-2*eh-W)*mapW,2*W)+mapW/2,piso((-2*ev-H)*mapH,2*H)+mapH/2,teto((2*(W+eh)-W)*mapW,2*W)+mapW/2,teto((2*(H+ev)-H)*mapH,2*H)+mapH/2);\n    }\n    int4 q=para128(amostraDoAe(true,mx,my));\n    int dh=(valorDoCanal(q,int(useForHorizontal),true)-128)*corte128(fh);\n    int dv=(valorDoCanal(q,int(useForVertical),false)-128)*corte128(fv);\n    int4 c=wrapPixels?amostraComVolta(X16+dh,Y16+dv):amostraDoAe(false,X16+dh,Y16+dv);\n    amzOut=float4(c)/255.0;\n\n    return amzOut;\n}\nhalf4 main(float2 coord) {\n    return half4(clamp(amzMain(coord), 0.0, 1.0));\n}\n"
+  "id": "aedisplacementmap",
+  "name": "Displacement Map (AE)",
+  "category": "custom",
+  "description": "Displaces pixels horizontally and vertically using color channels from the layer.",
+  "params": [
+    {
+      "id": "useForHorizontal",
+      "label": "Use For Horizontal",
+      "type": "choice",
+      "default": 0,
+      "options": ["Red", "Green", "Blue", "Alpha", "Luminance", "Hue", "Saturation", "Lightness", "Full", "Half", "Off"]
+    },
+    {
+      "id": "maxHorizontal",
+      "label": "Max Horizontal Displacement",
+      "type": "float",
+      "default": 5.0,
+      "min": -500.0,
+      "max": 500.0
+    },
+    {
+      "id": "useForVertical",
+      "label": "Use For Vertical",
+      "type": "choice",
+      "default": 1,
+      "options": ["Red", "Green", "Blue", "Alpha", "Luminance", "Hue", "Saturation", "Lightness", "Full", "Half", "Off"]
+    },
+    {
+      "id": "maxVertical",
+      "label": "Max Vertical Displacement",
+      "type": "float",
+      "default": 5.0,
+      "min": -500.0,
+      "max": 500.0
+    },
+    {
+      "id": "mapBehavior",
+      "label": "Displacement Map Behavior",
+      "type": "choice",
+      "default": 0,
+      "options": ["Center Map", "Stretch Map to Fit", "Tile Map"]
+    },
+    {
+      "id": "wrapPixels",
+      "label": "Wrap Pixels Around",
+      "type": "switch",
+      "default": 0
+    },
+    {
+      "id": "expandOutput",
+      "label": "Expand Output",
+      "type": "switch",
+      "default": 0
+    }
+  ],
+  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float useForHorizontal;\nuniform float maxHorizontal;\nuniform float useForVertical;\nuniform float maxVertical;\nuniform float mapBehavior;\nuniform float wrapPixels;\nuniform float expandOutput;\n\nfloat readChannel(float4 c, float ch) {\n    int k = int(ch + 0.5);\n    if (k == 0) return c.r;\n    if (k == 1) return c.g;\n    if (k == 2) return c.b;\n    if (k == 3) return c.a;\n    if (k == 4) return dot(c.rgb, float3(0.299, 0.587, 0.114));\n    if (k >= 8) {\n        if (k == 8) return 1.0;\n        return 0.5;\n    }\n    float mx = max(c.r, max(c.g, c.b));\n    float mn = min(c.r, min(c.g, c.b));\n    float d = mx - mn;\n    float l = 0.5 * (mx + mn);\n    if (k == 7) return l;\n    if (k == 6) {\n        if (d <= 1e-6) return 0.0;\n        return d / (l <= 0.5 ? max(mx + mn, 1e-6) : max(2.0 - mx - mn, 1e-6));\n    }\n    if (d <= 1e-6) return 0.0;\n    float h = mx == c.r ? mod((c.g - c.b) / d, 6.0) : (mx == c.g ? (c.b - c.r) / d + 2.0 : (c.r - c.g) / d + 4.0);\n    return h / 6.0;\n}\n\nhalf4 main(float2 coord) {\n    if (useForHorizontal >= 7.5 && useForVertical >= 7.5) {\n        return image.eval(coord);\n    }\n    float2 mapCoord = coord;\n    if (int(mapBehavior + 0.5) == 2) {\n        mapCoord = mod(coord, max(size, float2(1.0)));\n    }\n    mapCoord = clamp(mapCoord, float2(0.5), max(size - float2(0.5), float2(0.5)));\n    half4 pm = image.eval(mapCoord);\n    float4 m = float4(pm);\n    if (m.a > 1e-5) m.rgb /= m.a;\n    float chH = readChannel(m, useForHorizontal);\n    float chV = readChannel(m, useForVertical);\n    float dx = (chH - 0.5) * 2.0 * maxHorizontal;\n    float dy = (chV - 0.5) * 2.0 * maxVertical;\n    float2 srcCoord = coord + float2(dx, dy);\n    if (wrapPixels > 0.5) {\n        srcCoord = mod(srcCoord, max(size, float2(1.0)));\n        return image.eval(srcCoord);\n    }\n    if (srcCoord.x < 0.0 || srcCoord.y < 0.0 || srcCoord.x >= size.x || srcCoord.y >= size.y) {\n        return half4(0.0);\n    }\n    return image.eval(srcCoord);\n}\n"
 }

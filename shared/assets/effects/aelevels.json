@@ -1,67 +1,56 @@
 {
- "id": "aelevels",
- "name": "Levels (AE)",
- "category": "custom",
- "description": "O Levels do After Effects: preto e branco de entrada, gama e preto e branco de saída, com os valores de lá.",
- "params": [
-  {
-   "id": "channel",
-   "label": "Channel",
-   "type": "choice",
-   "default": 0,
-   "options": [
-    "RGB",
-    "Red",
-    "Green",
-    "Blue",
-    "Alpha"
-   ]
-  },
-  {
-   "id": "inputBlack",
-   "label": "Input Black",
-   "type": "float",
-   "default": 0.0,
-   "min": -1.0,
-   "max": 2.0,
-   "step": 0.001
-  },
-  {
-   "id": "inputWhite",
-   "label": "Input White",
-   "type": "float",
-   "default": 1.0,
-   "min": -1.0,
-   "max": 2.0,
-   "step": 0.001
-  },
-  {
-   "id": "gamma",
-   "label": "Gamma",
-   "type": "float",
-   "default": 1.0,
-   "min": 0.0,
-   "max": 5.0,
-   "step": 0.001
-  },
-  {
-   "id": "outputBlack",
-   "label": "Output Black",
-   "type": "float",
-   "default": 0.0,
-   "min": -1.0,
-   "max": 2.0,
-   "step": 0.001
-  },
-  {
-   "id": "outputWhite",
-   "label": "Output White",
-   "type": "float",
-   "default": 1.0,
-   "min": -1.0,
-   "max": 2.0,
-   "step": 0.001
-  }
- ],
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float channel;\nuniform float inputBlack;\nuniform float inputWhite;\nuniform float gamma;\nuniform float outputBlack;\nuniform float outputWhite;\nfloat4 amzUnpremul(half4 c) {\n    float a = float(c.a);\n    return a > 1e-6 ? float4(float3(c.rgb) / a, a) : float4(0.0);\n}\nhalf4 amzPremul(float4 c) {\n    float a = c.a;\n    return half4(c.rgb * a, a);\n}\n\nfloat nivel(float x) {\n    float faixa = inputWhite - inputBlack;\n    float t = faixa != 0.0 ? clamp((x - inputBlack) / faixa, 0.0, 1.0) : (x >= inputBlack ? 1.0 : 0.0);\n    t = gamma > 0.0 ? pow(t, 1.0 / gamma) : (t >= 1.0 ? 1.0 : 0.0);\n    return clamp(outputBlack + (outputWhite - outputBlack) * t, 0.0, 1.0);\n}\n\n\nhalf4 main(float2 coord) {\n\n    int2 T = int2(size);\n    float4 c = amzUnpremul(image.eval(clamp(float2(int2(min(floor((coord / size) * float2(T)), float2(T) - 1.0))) + float2(0.5), float2(0.5), size - float2(0.5))));\n    if (channel == 0.0) c.rgb = float3(nivel(c.r), nivel(c.g), nivel(c.b));\n    else if (channel == 1.0) c.r = nivel(c.r);\n    else if (channel == 2.0) c.g = nivel(c.g);\n    else if (channel == 3.0) c.b = nivel(c.b);\n    else c.a = nivel(c.a);\n    return amzPremul(c);\n\n}\n"
+  "id": "aelevels",
+  "name": "Levels (AE)",
+  "category": "custom",
+  "description": "Input black/white, gamma, and output black/white levels per channel.",
+  "params": [
+    {
+      "id": "channel",
+      "label": "Channel",
+      "type": "choice",
+      "default": 0,
+      "options": ["RGB", "Red", "Green", "Blue", "Alpha"]
+    },
+    {
+      "id": "inputBlack",
+      "label": "Input Black",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 2.0
+    },
+    {
+      "id": "inputWhite",
+      "label": "Input White",
+      "type": "float",
+      "default": 1.0,
+      "min": -1.0,
+      "max": 2.0
+    },
+    {
+      "id": "gamma",
+      "label": "Gamma",
+      "type": "float",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 5.0
+    },
+    {
+      "id": "outputBlack",
+      "label": "Output Black",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 2.0
+    },
+    {
+      "id": "outputWhite",
+      "label": "Output White",
+      "type": "float",
+      "default": 1.0,
+      "min": -1.0,
+      "max": 2.0
+    }
+  ],
+  "sksl": "uniform shader image;\nuniform float channel;\nuniform float inputBlack;\nuniform float inputWhite;\nuniform float gamma;\nuniform float outputBlack;\nuniform float outputWhite;\n\nfloat evalLevel(float x) {\n    float span = inputWhite - inputBlack;\n    float t = abs(span) > 1e-6 ? clamp((x - inputBlack) / span, 0.0, 1.0) : (x >= inputBlack ? 1.0 : 0.0);\n    t = gamma > 0.0 ? pow(t, 1.0 / gamma) : (t >= 1.0 ? 1.0 : 0.0);\n    return clamp(outputBlack + (outputWhite - outputBlack) * t, 0.0, 1.0);\n}\n\nhalf4 main(float2 coord) {\n    half4 src = image.eval(coord);\n    float4 c = float4(src);\n    if (c.a > 1e-5) c.rgb /= c.a;\n    int k = int(channel + 0.5);\n    if (k == 0) {\n        c.rgb = float3(evalLevel(c.r), evalLevel(c.g), evalLevel(c.b));\n    } else if (k == 1) {\n        c.r = evalLevel(c.r);\n    } else if (k == 2) {\n        c.g = evalLevel(c.g);\n    } else if (k == 3) {\n        c.b = evalLevel(c.b);\n    } else {\n        c.a = evalLevel(c.a);\n    }\n    return half4(half3(c.rgb * c.a), half(c.a));\n}\n"
 }

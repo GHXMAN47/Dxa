@@ -16,6 +16,34 @@ RESERVED = {"image", "size", "time", "screen", "layer", "fromLayer", "toLayer", 
             "beat", "beatTime", "beatIndex", "glyphCount", "glyphColumns", "glyphCell", "visible", "pixel", "sourceInset"}
 
 
+def check_uniforms(shaders, params, ids, standard, here):
+    uniforms = {}
+    for shader in shaders:
+        for kind, name in UNIFORM.findall(shader):
+            uniforms[name] = kind
+    for p in params:
+        pid, kind = p.get("id"), p.get("type")
+        if kind == "text":
+            continue
+        if pid not in uniforms:
+            here(f"{pid}: parameter with no uniform in the shader (it does nothing)")
+        elif kind in UNIFORM_TYPES and uniforms[pid] not in UNIFORM_TYPES[kind]:
+            here(f"{pid}: {kind} parameter but the uniform is {uniforms[pid]}")
+    for name, kind in uniforms.items():
+        if kind != "shader" and name not in ids and name not in standard:
+            here(f"uniform {name} has no parameter and is not a standard input (always 0)")
+
+
+def effect_shaders(effect):
+    sksl = effect.get("sksl")
+    if sksl:
+        return [sksl]
+    stages = effect.get("stages")
+    if isinstance(stages, list):
+        return [s.get("sksl", "") for s in stages if isinstance(s, dict) and s.get("sksl")]
+    return []
+
+
 def lint(path, problems, standard):
     effect = json.loads(path.read_text())
     key = path.stem
@@ -74,24 +102,27 @@ def lint(path, problems, standard):
         if legacy is not None and legacy == default:
             here(f"{pid}: legacyDefault equals the default", "warning")
     sksl = effect.get("sksl")
+    stages = effect.get("stages")
     if effect.get("native"):
-        if sksl:
+        if sksl or stages:
             here("native effect that also has a shader", "warning")
-    elif not sksl:
+    elif not sksl and stages is None:
         here("no shader and not native")
+    elif sksl:
+        check_uniforms([sksl], params, ids, standard, here)
     else:
-        uniforms = {name: kind for kind, name in UNIFORM.findall(sksl)}
-        for p in params:
-            pid, kind = p.get("id"), p.get("type")
-            if kind == "text":
-                continue
-            if pid not in uniforms:
-                here(f"{pid}: parameter with no uniform in the shader (it does nothing)")
-            elif kind in UNIFORM_TYPES and uniforms[pid] not in UNIFORM_TYPES[kind]:
-                here(f"{pid}: {kind} parameter but the uniform is {uniforms[pid]}")
-        for name, kind in uniforms.items():
-            if kind != "shader" and name not in ids and name not in standard:
-                here(f"uniform {name} has no parameter and is not a standard input (always 0)")
+        if not isinstance(stages, list) or not stages:
+            here("no shader and not native")
+        else:
+            stage_shaders = []
+            for idx, stage in enumerate(stages):
+                st_sksl = stage.get("sksl") if isinstance(stage, dict) else None
+                if not isinstance(st_sksl, str) or not st_sksl.strip():
+                    here(f"stage {idx}: no sksl")
+                else:
+                    stage_shaders.append(st_sksl)
+            if stage_shaders:
+                check_uniforms(stage_shaders, params, ids, standard, here)
     for preset in effect.get("presets", []):
         for pid, value in preset.get("params", {}).items():
             if pid not in ids:
@@ -104,8 +135,9 @@ def main():
     for path in files:
         effect = json.loads(path.read_text())
         if not effect.get("native"):
-            for kind, name in UNIFORM.findall(effect.get("sksl", "")):
-                counts[name] += 1
+            for shader in effect_shaders(effect):
+                for kind, name in UNIFORM.findall(shader):
+                    counts[name] += 1
     standard = RESERVED | {name for name, n in counts.items() if n >= 20}
     problems = []
     for path in files:

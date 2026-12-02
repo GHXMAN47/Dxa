@@ -4,434 +4,50 @@
  "category": "custom",
  "description": "Boris Continuum's 3D Image Shatter: the layer breaks into pieces that fly, spin and fall, as in After Effects.",
  "params": [
-  {
-   "id": "scatter",
-   "label": "Scatter (initial)",
-   "type": "float",
-   "default": 0,
-   "min": -30000,
-   "max": 30000,
-   "step": 0.1
-  },
-  {
-   "id": "automate",
-   "label": "Automate",
-   "type": "choice",
-   "default": 2,
-   "options": [
-    "Manual",
-    "Fast Forward",
-    "Forward",
-    "Slow Forward",
-    "Fast Reverse",
-    "Reverse",
-    "Slow Reverse"
-   ]
-  },
-  {
-   "id": "particleX",
-   "label": "Particle X",
-   "type": "choice",
-   "default": 0,
-   "options": [
-    "1",
-    "10",
-    "100",
-    "1000",
-    "10000"
-   ]
-  },
-  {
-   "id": "shatter",
-   "label": "Shatter",
-   "type": "choice",
-   "default": 4,
-   "options": [
-    "Rectangles",
-    "Triangles",
-    "Shredded",
-    "Random Cut",
-    "Spiral Cut"
-   ]
-  },
-  {
-   "id": "shatterExtra",
-   "label": "Shatter Extra",
-   "type": "float",
-   "default": 4,
-   "min": 0,
-   "max": 100,
-   "step": 1
-  },
-  {
-   "id": "explosion",
-   "label": "Explosion",
-   "type": "choice",
-   "default": 1,
-   "options": [
-    "Burst",
-    "Soft Burst",
-    "Constant",
-    "Soft Acceleration",
-    "Acceleration"
-   ]
-  },
-  {
-   "id": "speed",
-   "label": "Movement Speed",
-   "type": "float",
-   "default": 800,
-   "min": -30000,
-   "max": 30000,
-   "step": 1
-  },
-  {
-   "id": "light",
-   "label": "Light",
-   "type": "float",
-   "default": 30,
-   "min": 0,
-   "max": 100,
-   "step": 1
-  },
-  {
-   "id": "lightAngle",
-   "label": "Light Angle",
-   "type": "angle",
-   "default": 45,
-   "min": -3600,
-   "max": 3600,
-   "step": 1
-  },
-  {
-   "id": "lightColor",
-   "label": "Light Color",
-   "type": "color",
-   "default": "#ffffffff"
-  },
-  {
-   "id": "velocity",
-   "label": "Velocity",
-   "type": "choice",
-   "default": 3,
-   "options": [
-    "Random",
-    "Straight",
-    "Centripetal",
-    "Centrifugal",
-    "Spiral CW",
-    "Spiral CCW",
-    "No Movement"
-   ]
-  },
-  {
-   "id": "speedZ",
-   "label": "Speed Z Factor",
-   "type": "float",
-   "default": 15,
-   "min": 0,
-   "max": 500,
-   "step": 1
-  },
-  {
-   "id": "variance",
-   "label": "Variance",
-   "type": "float",
-   "default": 5,
-   "min": 0,
-   "max": 1000,
-   "step": 1
-  },
-  {
-   "id": "adjustment",
-   "label": "Adjustment",
-   "type": "float",
-   "default": 0,
-   "min": -75,
-   "max": 75,
-   "step": 0.5
-  },
-  {
-   "id": "velocityAngle",
-   "label": "Velocity Angle",
-   "type": "angle",
-   "default": 90,
-   "min": -3600,
-   "max": 3600,
-   "step": 1
-  },
-  {
-   "id": "centerOfVelocity",
-   "label": "Center of Velocity",
-   "type": "point",
-   "default": [
-    0.6,
-    0.4
-   ],
-   "min": -1,
-   "max": 2
-  },
-  {
-   "id": "radius",
-   "label": "Radius",
-   "type": "float",
-   "default": 100,
-   "min": 0,
-   "max": 2000,
-   "step": 1
-  },
-  {
-   "id": "rotateMode",
-   "label": "Rotate Mode",
-   "type": "choice",
-   "default": 2,
-   "options": [
-    "Forward",
-    "Backward",
-    "Both"
-   ]
-  },
-  {
-   "id": "rotX",
-   "label": "X Rotate Speed",
-   "type": "float",
-   "default": 60,
-   "min": 0,
-   "max": 500,
-   "step": 1
-  },
-  {
-   "id": "rotY",
-   "label": "Y Rotate Speed",
-   "type": "float",
-   "default": 30,
-   "min": 0,
-   "max": 500,
-   "step": 1
-  },
-  {
-   "id": "rotZ",
-   "label": "Z Rotate Speed",
-   "type": "float",
-   "default": 30,
-   "min": 0,
-   "max": 500,
-   "step": 1
-  },
-  {
-   "id": "rotateVariance",
-   "label": "Rotate Variance",
-   "type": "float",
-   "default": 50,
-   "min": 0,
-   "max": 200,
-   "step": 1
-  },
-  {
-   "id": "chaosWind",
-   "label": "Chaos Wind",
-   "type": "float",
-   "default": 0,
-   "min": 0,
-   "max": 100,
-   "step": 0.5
-  },
-  {
-   "id": "wipe",
-   "label": "Wipe",
-   "type": "choice",
-   "default": 0,
-   "options": [
-    "Off",
-    "On",
-    "Pass Through",
-    "Random Wipe"
-   ]
-  },
-  {
-   "id": "invertGradient",
-   "label": "Invert Gradient",
-   "type": "switch",
-   "default": false
-  },
-  {
-   "id": "wipeAngle",
-   "label": "Wipe Angle",
-   "type": "angle",
-   "default": 90,
-   "min": -3600,
-   "max": 3600,
-   "step": 1
-  },
-  {
-   "id": "wipeSpeed",
-   "label": "Wipe Speed",
-   "type": "float",
-   "default": 1000,
-   "min": 0,
-   "max": 3200,
-   "step": 1
-  },
-  {
-   "id": "gravity",
-   "label": "Gravity",
-   "type": "float",
-   "default": 400,
-   "min": -10000,
-   "max": 10000,
-   "step": 1
-  },
-  {
-   "id": "gravityType",
-   "label": "Gravity Type",
-   "type": "choice",
-   "default": 1,
-   "options": [
-    "Random",
-    "Straight",
-    "Centripetal",
-    "Centrifugal"
-   ]
-  },
-  {
-   "id": "gravityAngle",
-   "label": "Gravity Angle",
-   "type": "angle",
-   "default": 180,
-   "min": -3600,
-   "max": 3600,
-   "step": 1
-  },
-  {
-   "id": "centerOfGravity",
-   "label": "Center of Gravity",
-   "type": "point",
-   "default": [
-    0.5,
-    0.5
-   ],
-   "min": -1,
-   "max": 2
-  },
-  {
-   "id": "velocity3d",
-   "label": "3D Velocity",
-   "type": "choice",
-   "default": 2,
-   "options": [
-    "Forward",
-    "Backward",
-    "Both"
-   ]
-  },
-  {
-   "id": "grid",
-   "label": "Grid Spacing",
-   "type": "float",
-   "default": 75,
-   "min": 1,
-   "max": 300,
-   "step": 0.1
-  },
-  {
-   "id": "density",
-   "label": "Density",
-   "type": "float",
-   "default": 100,
-   "min": 0,
-   "max": 300,
-   "step": 1
-  },
-  {
-   "id": "positionVariance",
-   "label": "Position Variance",
-   "type": "float",
-   "default": 0,
-   "min": 0,
-   "max": 1000,
-   "step": 1
-  },
-  {
-   "id": "size_",
-   "label": "Size",
-   "type": "float",
-   "default": 100,
-   "min": 0,
-   "max": 1000,
-   "step": 1
-  },
-  {
-   "id": "sizeVariance",
-   "label": "Size Variance",
-   "type": "float",
-   "default": 0,
-   "min": -99.9,
-   "max": 500,
-   "step": 1
-  },
-  {
-   "id": "xyRatio",
-   "label": "XY Ratio",
-   "type": "float",
-   "default": 5,
-   "min": -99.9,
-   "max": 100,
-   "step": 0.5
-  },
-  {
-   "id": "opacity",
-   "label": "Opacity",
-   "type": "float",
-   "default": 100,
-   "min": 0,
-   "max": 100,
-   "step": 1
-  },
-  {
-   "id": "opacityVariance",
-   "label": "Opacity Variance",
-   "type": "float",
-   "default": 0,
-   "min": 0,
-   "max": 100,
-   "step": 1
-  },
-  {
-   "id": "seed",
-   "label": "Random Seed",
-   "type": "float",
-   "default": 0,
-   "min": -32000,
-   "max": 32000,
-   "step": 1
-  },
-  {
-   "id": "frameSize",
-   "label": "Frame Size",
-   "type": "float",
-   "default": 100,
-   "min": 0,
-   "max": 600,
-   "step": 1
-  },
-  {
-   "id": "suppression",
-   "label": "Parameter Suppression",
-   "type": "float",
-   "default": 0,
-   "min": 0,
-   "max": 100,
-   "step": 1
-  },
-  {
-   "id": "mixWithOriginal",
-   "label": "Mix With Original",
-   "type": "float",
-   "default": 0,
-   "min": 0,
-   "max": 100,
-   "step": 1
-  }
+  { "id": "scatter", "label": "Scatter (initial)", "type": "float", "default": 0.0, "min": -30000.0, "max": 30000.0, "step": 0.1 },
+  { "id": "automate", "label": "Automate", "type": "choice", "default": 2, "options": ["Manual", "Fast Forward", "Forward", "Slow Forward", "Fast Reverse", "Reverse", "Slow Reverse"] },
+  { "id": "particleX", "label": "Particle X", "type": "choice", "default": 0, "options": ["1", "10", "100", "1000", "10000"] },
+  { "id": "shatter", "label": "Shatter", "type": "choice", "default": 4, "options": ["Rectangles", "Triangles", "Shredded", "Random Cut", "Spiral Cut"] },
+  { "id": "shatterExtra", "label": "Shatter Extra", "type": "float", "default": 4.0, "min": 0.0, "max": 100.0, "step": 1.0 },
+  { "id": "explosion", "label": "Explosion", "type": "choice", "default": 1, "options": ["Burst", "Soft Burst", "Constant", "Soft Acceleration", "Acceleration"] },
+  { "id": "speed", "label": "Movement Speed", "type": "float", "default": 800.0, "min": -30000.0, "max": 30000.0, "step": 1.0 },
+  { "id": "light", "label": "Light", "type": "float", "default": 30.0, "min": 0.0, "max": 100.0, "step": 1.0 },
+  { "id": "lightAngle", "label": "Light Angle", "type": "angle", "default": 45.0, "min": -3600.0, "max": 3600.0, "step": 1.0 },
+  { "id": "lightColor", "label": "Light Color", "type": "color", "default": "#ffffffff" },
+  { "id": "velocity", "label": "Velocity", "type": "choice", "default": 3, "options": ["Random", "Straight", "Centripetal", "Centrifugal", "Spiral CW", "Spiral CCW", "No Movement"], "section": "Move" },
+  { "id": "speedZ", "label": "Speed Z Factor", "type": "float", "default": 15.0, "min": 0.0, "max": 500.0, "step": 1.0, "section": "Move" },
+  { "id": "variance", "label": "Variance", "type": "float", "default": 5.0, "min": 0.0, "max": 1000.0, "step": 1.0, "section": "Move" },
+  { "id": "adjustment", "label": "Adjustment", "type": "float", "default": 0.0, "min": -75.0, "max": 75.0, "step": 0.5, "section": "Move" },
+  { "id": "velocityAngle", "label": "Velocity Angle", "type": "angle", "default": 90.0, "min": -3600.0, "max": 3600.0, "step": 1.0, "section": "Move" },
+  { "id": "centerOfVelocity", "label": "Center of Velocity", "type": "point", "default": [0.6, 0.4], "section": "Move" },
+  { "id": "radius", "label": "Radius", "type": "float", "default": 100.0, "min": 0.0, "max": 2000.0, "step": 1.0, "section": "Move" },
+  { "id": "rotateMode", "label": "Rotate Mode", "type": "choice", "default": 2, "options": ["Forward", "Backward", "Both"], "section": "Rotate" },
+  { "id": "rotX", "label": "X Rotate Speed", "type": "float", "default": 60.0, "min": 0.0, "max": 500.0, "step": 1.0, "section": "Rotate" },
+  { "id": "rotY", "label": "Y Rotate Speed", "type": "float", "default": 30.0, "min": 0.0, "max": 500.0, "step": 1.0, "section": "Rotate" },
+  { "id": "rotZ", "label": "Z Rotate Speed", "type": "float", "default": 30.0, "min": 0.0, "max": 500.0, "step": 1.0, "section": "Rotate" },
+  { "id": "rotateVariance", "label": "Rotate Variance", "type": "float", "default": 50.0, "min": 0.0, "max": 200.0, "step": 1.0, "section": "Rotate" },
+  { "id": "chaosWind", "label": "Chaos Wind", "type": "float", "default": 0.0, "min": 0.0, "max": 100.0, "step": 0.5, "section": "Rotate" },
+  { "id": "wipe", "label": "Wipe", "type": "choice", "default": 0, "options": ["Off", "On", "Pass Through", "Random Wipe"], "section": "Scatter Wipe" },
+  { "id": "invertGradient", "label": "Invert Gradient", "type": "switch", "default": false, "section": "Scatter Wipe" },
+  { "id": "wipeAngle", "label": "Wipe Angle", "type": "angle", "default": 90.0, "min": -3600.0, "max": 3600.0, "step": 1.0, "section": "Scatter Wipe" },
+  { "id": "wipeSpeed", "label": "Wipe Speed", "type": "float", "default": 1000.0, "min": 0.0, "max": 3200.0, "step": 1.0, "section": "Scatter Wipe" },
+  { "id": "gravity", "label": "Gravity", "type": "float", "default": 400.0, "min": -10000.0, "max": 10000.0, "step": 1.0, "section": "Gravity" },
+  { "id": "gravityType", "label": "Gravity Type", "type": "choice", "default": 1, "options": ["Random", "Straight", "Centripetal", "Centrifugal"], "section": "Gravity" },
+  { "id": "gravityAngle", "label": "Gravity Angle", "type": "angle", "default": 180.0, "min": -3600.0, "max": 3600.0, "step": 1.0, "section": "Gravity" },
+  { "id": "centerOfGravity", "label": "Center of Gravity", "type": "point", "default": [0.5, 0.5], "section": "Gravity" },
+  { "id": "velocity3d", "label": "3D Velocity", "type": "choice", "default": 2, "options": ["Forward", "Backward", "Both"], "section": "Options" },
+  { "id": "grid", "label": "Grid Spacing", "type": "float", "default": 75.0, "min": 1.0, "max": 300.0, "step": 0.1, "section": "Options" },
+  { "id": "density", "label": "Density", "type": "float", "default": 100.0, "min": 0.0, "max": 300.0, "step": 1.0, "section": "Options" },
+  { "id": "positionVariance", "label": "Position Variance", "type": "float", "default": 0.0, "min": 0.0, "max": 1000.0, "step": 1.0, "section": "Options" },
+  { "id": "particleSize", "label": "Size", "type": "float", "default": 100.0, "min": 0.0, "max": 1000.0, "step": 1.0, "section": "Options" },
+  { "id": "sizeVariance", "label": "Size Variance", "type": "float", "default": 0.0, "min": -99.9, "max": 500.0, "step": 1.0, "section": "Options" },
+  { "id": "xyRatio", "label": "XY Ratio", "type": "float", "default": 5.0, "min": -99.9, "max": 100.0, "step": 0.5, "section": "Options" },
+  { "id": "opacity", "label": "Opacity", "type": "float", "default": 100.0, "min": 0.0, "max": 100.0, "step": 1.0, "section": "Options" },
+  { "id": "opacityVariance", "label": "Opacity Variance", "type": "float", "default": 0.0, "min": 0.0, "max": 100.0, "step": 1.0, "section": "Options" },
+  { "id": "seed", "label": "Random Seed", "type": "float", "default": 0.0, "min": -32000.0, "max": 32000.0, "step": 1.0, "section": "Options" },
+  { "id": "frameSize", "label": "Frame Size", "type": "float", "default": 100.0, "min": 0.0, "max": 600.0, "step": 1.0, "section": "Options" },
+  { "id": "suppression", "label": "Parameter Suppression", "type": "float", "default": 0.0, "min": 0.0, "max": 100.0, "step": 1.0, "section": "Options" },
+  { "id": "mixWithOriginal", "label": "Mix With Original", "type": "float", "default": 0.0, "min": 0.0, "max": 100.0, "step": 1.0, "section": "Options" }
  ],
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float scatter;\nuniform float automate;\nuniform float particleX;\nuniform float shatter;\nuniform float shatterExtra;\nuniform float explosion;\nuniform float speed;\nuniform float light;\nuniform float lightAngle;\nlayout(color) uniform half4 lightColor;\nuniform float velocity;\nuniform float speedZ;\nuniform float variance;\nuniform float adjustment;\nuniform float velocityAngle;\nuniform float2 centerOfVelocity;\nuniform float radius;\nuniform float rotateMode;\nuniform float rotX;\nuniform float rotY;\nuniform float rotZ;\nuniform float rotateVariance;\nuniform float chaosWind;\nuniform float wipe;\nuniform float invertGradient;\nuniform float wipeAngle;\nuniform float wipeSpeed;\nuniform float gravity;\nuniform float gravityType;\nuniform float gravityAngle;\nuniform float2 centerOfGravity;\nuniform float velocity3d;\nuniform float grid;\nuniform float density;\nuniform float positionVariance;\nuniform float size_;\nuniform float sizeVariance;\nuniform float xyRatio;\nuniform float opacity;\nuniform float opacityVariance;\nuniform float seed;\nuniform float frameSize;\nuniform float suppression;\nuniform float mixWithOriginal;\nfloat4 amzMain(float2 coord){\n    float2 amzCoord = coord;\n    float4 amzOut = float4(0.0);\n    float4 amzOut1 = float4(0.0);\n    amzOut=image.eval(clamp((((amzCoord/size))*size),float2(0.0),size-float2(1.0)));\n\n    return amzOut;\n}\nhalf4 main(float2 coord) {\n    return half4(clamp(amzMain(coord), 0.0, 1.0));\n}\n"
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float scatter;\nuniform float automate;\nuniform float particleX;\nuniform float shatter;\nuniform float shatterExtra;\nuniform float explosion;\nuniform float speed;\nuniform float light;\nuniform float lightAngle;\nlayout(color) uniform half4 lightColor;\nuniform float velocity;\nuniform float speedZ;\nuniform float variance;\nuniform float adjustment;\nuniform float velocityAngle;\nuniform float2 centerOfVelocity;\nuniform float radius;\nuniform float rotateMode;\nuniform float rotX;\nuniform float rotY;\nuniform float rotZ;\nuniform float rotateVariance;\nuniform float chaosWind;\nuniform float wipe;\nuniform float invertGradient;\nuniform float wipeAngle;\nuniform float wipeSpeed;\nuniform float gravity;\nuniform float gravityType;\nuniform float gravityAngle;\nuniform float2 centerOfGravity;\nuniform float velocity3d;\nuniform float grid;\nuniform float density;\nuniform float positionVariance;\nuniform float particleSize;\nuniform float sizeVariance;\nuniform float xyRatio;\nuniform float opacity;\nuniform float opacityVariance;\nuniform float seed;\nuniform float frameSize;\nuniform float suppression;\nuniform float mixWithOriginal;\n\nfloat hash1(float2 p, float salt) {\n    float3 p3 = fract(float3(p.xyx) * 0.1031 + (seed + salt) * 0.1731);\n    p3 += dot(p3, p3.yzx + 33.33);\n    return fract((p3.x + p3.y) * p3.z);\n}\n\nfloat autoSpeed() {\n    if (automate < 0.5) return 0.0;\n    if (automate < 1.5) return 2.0;\n    if (automate < 2.5) return 1.0;\n    if (automate < 3.5) return 0.5;\n    if (automate < 4.5) return -2.0;\n    if (automate < 5.5) return -1.0;\n    return -0.5;\n}\n\nfloat explosionCurve(float t) {\n    if (t <= 0.0) return 0.0;\n    if (explosion < 0.5) return pow(t, 0.5);\n    if (explosion < 1.5) return pow(t, 0.72);\n    if (explosion < 2.5) return t;\n    if (explosion < 3.5) return t * (0.5 + 0.5 * t);\n    return t * t;\n}\n\nhalf4 main(float2 coord) {\n    float2 sz = max(size, float2(1.0));\n    half4 orig = image.eval(coord);\n    float sup = 1.0 - clamp(suppression * 0.01, 0.0, 1.0);\n    float pMul = pow(10.0, clamp(floor(particleX + 0.5), 0.0, 2.0) * 0.35);\n    float baseCell = max(grid * pMul * 0.5, 6.0);\n    float ratioScale = 1.0 + xyRatio * 0.008;\n    float2 cellSz = float2(baseCell * max(ratioScale, 0.15), baseCell / max(ratioScale, 0.15));\n    float2 cov = centerOfVelocity * sz;\n    float2 cog = centerOfGravity * sz;\n    float fs = max(frameSize * 0.01, 0.01);\n    float2 unframed = (coord - cov) / fs + cov;\n    float2 baseGrid = floor(unframed / cellSz);\n    float autoSpd = autoSpeed();\n    float globalT = (automate < 0.5 ? scatter * 0.001 : (scatter * 0.001 + time * autoSpd));\n    float bestZ = -1e9;\n    half4 bestCol = half4(0.0);\n    float lRad = radians(lightAngle);\n    float2 lDir = float2(cos(lRad), sin(lRad));\n    float vRad = radians(velocityAngle);\n    float gRad = radians(gravityAngle);\n    float wRad = radians(wipeAngle);\n    float2 wDir = float2(cos(wRad), sin(wRad));\n    float densProb = clamp(density * 0.01, 0.0, 1.0);\n\n    for (int dy = -1; dy <= 1; dy++) {\n        for (int dx = -1; dx <= 1; dx++) {\n            float2 cid = baseGrid + float2(float(dx), float(dy));\n            if (hash1(cid, 1.0) > densProb) continue;\n            float2 jitter = (float2(hash1(cid, 2.0), hash1(cid, 3.0)) - 0.5) * positionVariance * 0.2 * sup;\n            float2 center = (cid + 0.5) * cellSz + jitter;\n            float wipeDelay = 0.0;\n            if (wipe > 0.5) {\n                float wProj = wipe > 2.5 ? hash1(cid, 4.0) : dot(center / sz - 0.5, wDir) + 0.5;\n                if (invertGradient > 0.5) wProj = 1.0 - wProj;\n                wipeDelay = wProj * (1000.0 / max(wipeSpeed, 1.0)) * 0.5;\n            }\n            float tShard = globalT - wipeDelay;\n            if (wipe > 1.5 && wipe < 2.5 && tShard < 0.0) tShard = abs(tShard) * 0.25;\n            else tShard = max(tShard, 0.0);\n            float ec = explosionCurve(tShard) * sup;\n            float2 velDir = float2(cos(vRad), sin(vRad));\n            float2 relC = center - cov;\n            float distC = max(length(relC), 1.0);\n            float2 radDir = relC / distC;\n            if (velocity < 0.5) {\n                float a = hash1(cid, 5.0) * 6.2831853;\n                velDir = float2(cos(a), sin(a));\n            } else if (velocity < 1.5) {\n                velDir = float2(cos(vRad), sin(vRad));\n            } else if (velocity < 2.5) {\n                velDir = -radDir;\n            } else if (velocity < 3.5) {\n                velDir = radDir;\n            } else if (velocity < 4.5) {\n                velDir = normalize(radDir + float2(-radDir.y, radDir.x) * 0.8);\n            } else if (velocity < 5.5) {\n                velDir = normalize(radDir + float2(radDir.y, -radDir.x) * 0.8);\n            } else {\n                velDir = float2(0.0);\n            }\n            float radFalloff = radius > 0.0 ? clamp(1.0 - distC / max(radius * 3.0, 1.0) + 0.35, 0.1, 1.5) : 1.0;\n            float spd = (speed * 0.25 + (hash1(cid, 6.0) - 0.5) * variance * 0.5 + adjustment * 2.0) * radFalloff;\n            float2 gravVec = float2(cos(gRad), sin(gRad));\n            if (gravityType < 0.5) {\n                float ga = hash1(cid, 7.0) * 6.2831853;\n                gravVec = float2(cos(ga), sin(ga));\n            } else if (gravityType > 1.5 && gravityType < 2.5) {\n                gravVec = normalize(cog - center + float2(1e-4));\n            } else if (gravityType >= 2.5) {\n                gravVec = normalize(center - cog + float2(1e-4));\n            }\n            float2 pos2d = center + velDir * spd * ec + gravVec * (0.5 * gravity * 0.25 * tShard * tShard * sup);\n            float zSign = velocity3d < 0.5 ? 1.0 : (velocity3d < 1.5 ? -1.0 : (hash1(cid, 8.0) > 0.5 ? 1.0 : -1.0));\n            float zPos = zSign * speedZ * 0.2 * (0.5 + hash1(cid, 9.0)) * ec;\n            float camZ = sz.x * 2.0;\n            float projScale = camZ / max(camZ - zPos, 10.0);\n            float2 screenCenter = (pos2d - cov) * fs * projScale + cov;\n            float rotSign = rotateMode < 0.5 ? 1.0 : (rotateMode < 1.5 ? -1.0 : (hash1(cid, 10.0) > 0.5 ? 1.0 : -1.0));\n            float rVar = 1.0 + (hash1(cid, 11.0) - 0.5) * rotateVariance * 0.02;\n            float chaos = sin(time * 5.0 + hash1(cid, 12.0) * 6.28) * chaosWind * 0.02 * tShard;\n            float rx = radians(rotX * rVar * rotSign * tShard * sup + chaos * 40.0);\n            float ry = radians(rotY * rVar * rotSign * tShard * sup + chaos * 40.0);\n            float rz = radians(rotZ * rVar * rotSign * tShard * sup + chaos * 60.0);\n            float2 dLocal = (coord - screenCenter) / max(fs * projScale, 0.05);\n            float cz = cos(-rz); float szR = sin(-rz);\n            float2 pRot = float2(dLocal.x * cz - dLocal.y * szR, dLocal.x * szR + dLocal.y * cz);\n            pRot.x /= max(abs(cos(ry)), 0.15);\n            pRot.y /= max(abs(cos(rx)), 0.15);\n            float sScale = max((particleSize + (hash1(cid, 13.0) - 0.5) * sizeVariance) * 0.01, 0.01);\n            float2 halfBox = cellSz * 0.5 * sScale;\n            float inside = 0.0;\n            if (shatter < 0.5) {\n                inside = step(abs(pRot.x), halfBox.x) * step(abs(pRot.y), halfBox.y);\n            } else if (shatter < 1.5) {\n                float diag = abs(pRot.x / max(halfBox.x, 1.0)) + abs(pRot.y / max(halfBox.y, 1.0));\n                inside = step(diag, 1.35) * step(abs(pRot.x), halfBox.x) * step(abs(pRot.y), halfBox.y);\n            } else if (shatter < 2.5) {\n                float shred = abs(pRot.y) < halfBox.y * (0.4 + 0.6 * hash1(cid, 14.0)) ? 1.0 : 0.0;\n                inside = step(abs(pRot.x), halfBox.x * 1.15) * shred;\n            } else if (shatter < 3.5) {\n                float ang = atan(pRot.y, pRot.x);\n                float rPoly = 0.8 + 0.25 * sin(ang * (3.0 + floor(shatterExtra * 0.05)) + hash1(cid, 15.0) * 6.28);\n                inside = step(length(pRot / max(halfBox, float2(1.0))), rPoly);\n            } else {\n                float spiralAng = atan(pRot.y, pRot.x) + length(pRot) * 0.02 * (1.0 + shatterExtra * 0.1);\n                float rSp = 0.85 + 0.2 * cos(spiralAng * 2.0 + hash1(cid, 16.0) * 6.28);\n                inside = step(length(pRot / max(halfBox, float2(1.0))), rSp);\n            }\n            if (inside > 0.5 && zPos > bestZ) {\n                bestZ = zPos;\n                float2 srcCoord = clamp(center + pRot / max(sScale, 0.01), float2(0.5), sz - 0.5);\n                half4 sCol = unpremul(image.eval(srcCoord));\n                float lit = (sin(2.0 * rx) * lDir.x + sin(2.0 * ry) * lDir.y) * (light * 0.01) * sup;\n                float3 rgbLit = clamp(float3(sCol.rgb) + lit * float3(lightColor.rgb), 0.0, 1.0);\n                float op = clamp((opacity - hash1(cid, 17.0) * opacityVariance) * 0.01, 0.0, 1.0);\n                float aOut = float(sCol.a) * op;\n                bestCol = half4(half3(rgbLit * aOut), half(aOut));\n            }\n        }\n    }\n    float mixOrig = clamp(mixWithOriginal * 0.01, 0.0, 1.0);\n    return mix(bestCol, orig, half(mixOrig));\n}"
 }

@@ -1,0 +1,41 @@
+{
+ "id": "mblookshazeflare",
+ "name": "Looks: Haze/Flare",
+ "category": "custom",
+ "description": "Magic Bullet Looks' Haze/Flare tool: light leaking in from the sides and spreading as a tinted haze across the frame, with reflection and matte box.",
+ "params": [
+  { "id": "spillage", "label": "Spillage", "type": "float", "default": 30.0, "min": 0.0, "max": 100.0, "step": 0.1 },
+  { "id": "softness", "label": "Softness", "type": "float", "default": 10.0, "min": 0.0, "max": 100.0, "step": 0.1 },
+  { "id": "reach", "label": "Reach", "type": "float", "default": 50.0, "min": 0.0, "max": 100.0, "step": 0.1 },
+  { "id": "exposure", "label": "Exposure", "type": "float", "default": -1.0, "min": -6.0, "max": 6.0, "step": 0.01 },
+  { "id": "reflectionExposure", "label": "Reflection Exposure", "type": "float", "default": 0.0, "min": -6.0, "max": 6.0, "step": 0.01 },
+  { "id": "reflection", "label": "Reflection", "type": "switch", "default": true },
+  { "id": "matteBoxSize", "label": "Matte Box Size", "type": "float", "default": 50.0, "min": 0.0, "max": 100.0, "step": 0.1 },
+  { "id": "matteBoxShade", "label": "Matte Box Shade", "type": "float", "default": 75.0, "min": 0.0, "max": 100.0, "step": 0.1 },
+  { "id": "tintRed", "label": "Tint Red", "type": "float", "default": 1.0, "min": 0.0, "max": 8.0, "step": 0.001, "section": "Tint Color" },
+  { "id": "tintGreen", "label": "Tint Green", "type": "float", "default": 0.7, "min": 0.0, "max": 8.0, "step": 0.001, "section": "Tint Color" },
+  { "id": "tintBlue", "label": "Tint Blue", "type": "float", "default": 0.5, "min": 0.0, "max": 8.0, "step": 0.001, "section": "Tint Color" }
+ ],
+ "stages": [
+  {
+   "target": "sideMatte",
+   "downsample": 2.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float spillage;\nhalf4 main(float2 coord) {\n    float2 fullCoord = clamp(coord * 2.0, float2(0.5), size - 0.5);\n    half4 c = image.eval(fullCoord);\n    float u = fullCoord.x / max(size.x, 1.0);\n    float edgeW = clamp(spillage * 0.005, 0.001, 0.5);\n    float leftMask = smoothstep(edgeW, 0.0, u);\n    float rightMask = smoothstep(1.0 - edgeW, 1.0, u);\n    float mask = clamp(leftMask + rightMask, 0.0, 1.0);\n    return half4(c.rgb * half(mask), c.a);\n}"
+  },
+  {
+   "target": "blurV",
+   "downsample": 2.0,
+   "sksl": "uniform shader sideMatte;\nuniform float2 size;\nuniform float softness;\nhalf4 main(float2 coord) {\n    float2 halfSize = max(size * 0.5, float2(1.0));\n    float sigma = max(softness * 0.35, 0.5);\n    float stepPx = max(1.0, sigma * 2.5 / 12.0);\n    half4 sum = half4(0.0);\n    float wSum = 0.0;\n    for (int i = -12; i <= 12; i++) {\n        float d = float(i) * stepPx;\n        float w = exp(-0.5 * d * d / (sigma * sigma));\n        float2 p = clamp(coord + float2(0.0, d), float2(0.5), halfSize - 0.5);\n        sum += sideMatte.eval(p) * half(w);\n        wSum += w;\n    }\n    return sum / half(max(wSum, 1e-5));\n}"
+  },
+  {
+   "target": "haze",
+   "downsample": 2.0,
+   "sksl": "uniform shader blurV;\nuniform float2 size;\nuniform float softness;\nuniform float reach;\nhalf4 main(float2 coord) {\n    float2 halfSize = max(size * 0.5, float2(1.0));\n    float sigma = max((softness * 0.35) + (reach * 0.0033 * halfSize.x), 0.5);\n    float stepPx = max(1.0, sigma * 2.5 / 20.0);\n    half4 sum = half4(0.0);\n    float wSum = 0.0;\n    for (int i = -20; i <= 20; i++) {\n        float d = float(i) * stepPx;\n        float w = exp(-0.5 * d * d / (sigma * sigma));\n        float2 p = clamp(coord + float2(d, 0.0), float2(0.5), halfSize - 0.5);\n        sum += blurV.eval(p) * half(w);\n        wSum += w;\n    }\n    return sum / half(max(wSum, 1e-5));\n}"
+  },
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader haze;\nuniform float2 size;\nuniform float exposure;\nuniform float reflectionExposure;\nuniform float reflection;\nuniform float matteBoxSize;\nuniform float matteBoxShade;\nuniform float tintRed;\nuniform float tintGreen;\nuniform float tintBlue;\nhalf4 main(float2 coord) {\n    half4 src = unpremul(image.eval(coord));\n    float2 halfSize = max(size * 0.5, float2(1.0));\n    float2 hc = clamp(coord * 0.5, float2(0.5), halfSize - 0.5);\n    float3 flare = float3(haze.eval(hc).rgb) * 1.1 * exp2(exposure);\n    if (reflection > 0.5) {\n        float2 rc = clamp(float2(halfSize.x - hc.x, hc.y), float2(0.5), halfSize - 0.5);\n        flare += float3(haze.eval(rc).rgb) * exp2(reflectionExposure);\n    }\n    flare *= float3(tintRed, tintGreen, tintBlue);\n    float2 uv = coord / max(size, float2(1.0)) - 0.5;\n    float boxHalf = clamp(matteBoxSize * 0.005, 0.01, 0.5);\n    float2 q = abs(uv) - float2(boxHalf * 0.85);\n    float boxDist = length(max(q, float2(0.0))) + min(max(q.x, q.y), 0.0);\n    float inBox = smoothstep(0.08, -0.02, boxDist);\n    float shade = mix(1.0 - clamp(matteBoxShade * 0.01, 0.0, 1.0), 1.0, inBox);\n    float3 outRgb = clamp(float3(src.rgb) + flare * shade, 0.0, 1.0);\n    return half4(half3(outRgb) * src.a, src.a);\n}"
+  }
+ ]
+}

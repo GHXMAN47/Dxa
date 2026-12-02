@@ -1,69 +1,26 @@
 {
- "id": "aewarp",
- "name": "Warp (AE)",
- "category": "custom",
- "description": "After Effects' Warp: arc, arch, flag, fish, inflate, twist and the other AE styles (15 in all).",
- "params": [
-  {
-   "id": "warpStyle",
-   "label": "Warp Style",
-   "type": "choice",
-   "default": 1,
-   "options": [
-    "Arc",
-    "Arc Lower",
-    "Arc Upper",
-    "Arch",
-    "Bulge",
-    "Shell Lower",
-    "Shell Upper",
-    "Flag",
-    "Wave",
-    "Fish",
-    "Rise",
-    "Fisheye",
-    "Inflate",
-    "Twist",
-    "Squeeze"
-   ]
-  },
-  {
-   "id": "warpAxis",
-   "label": "Warp Axis",
-   "type": "choice",
-   "default": 0,
-   "options": [
-    "Horizontal",
-    "Vertical"
-   ]
-  },
-  {
-   "id": "bend",
-   "label": "Bend",
-   "type": "float",
-   "default": 50,
-   "min": -100,
-   "max": 100,
-   "step": 0.1
-  },
-  {
-   "id": "horizDistort",
-   "label": "Horizontal Distortion",
-   "type": "float",
-   "default": 0,
-   "min": -100,
-   "max": 100,
-   "step": 0.1
-  },
-  {
-   "id": "vertDistort",
-   "label": "Vertical Distortion",
-   "type": "float",
-   "default": 0,
-   "min": -100,
-   "max": 100,
-   "step": 0.1
-  }
- ],
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float warpStyle;\nuniform float warpAxis;\nuniform float bend;\nuniform float horizDistort;\nuniform float vertDistort;\nfloat arcDy(float u,float abs_t,float half_chord){\n    if(abs_t<0.001)return abs_t*4.0*u*(1.0-u)*half_chord;\n    float theta=abs_t*1.57079632679489661923;\n    float R=half_chord/sin(theta);\n    return R*(cos(theta*(2.0*u-1.0))-cos(theta));\n}\nbool mtImpar(float k){\n    return mod(k,2.0)==1.0;\n}\nfloat mtNoLadrilho(float f,float k){\n    return (mtEspelhar==1&&mtImpar(k))?1.0-f:f;\n}\nfloat mtFaseDe(float k,float t){\n    return mtImpar(k)?mtFase*t:0.0;\n}\nfloat mtDobrar(float x,float org,float t,float n,out float kDe,out float kPara){\n    float u=(x-org)/t;\n    kDe=floor(u);\n    float f=mtNoLadrilho(u-kDe,kDe);\n    float k0=floor(-org/t);\n    for(int i=0; i<3; i++){\n        float k=k0+float(i);\n        float y=org+(k+mtNoLadrilho(f,k))*t;\n        if(y>=0.0&&y<=n){\n            kPara=k;\n            return y;\n        }\n    }\n    kPara=kDe;\n    return clamp(x,0.0,n);\n}\nbool mtContinuar(inout float2 x,float2 n){\n    if(any(greaterThan(abs(x/n-0.5),mtSaida*0.5)))return false;\n    float2 t=max(mtTam*n,float2(1e-3));\n    float2 org=mtCentro*n-t*0.5;\n    float kDe=0.0;\n    float kPara=0.0;\n    if(mtFaseH==0){\n        if(x.x<0.0||x.x>n.x){\n            x.x=mtDobrar(x.x,org.x,t.x,n.x,kDe,kPara);\n            x.y+=mtFaseDe(kPara,t.y)-mtFaseDe(kDe,t.y);\n        }\n        if(x.y<0.0||x.y>n.y)x.y=mtDobrar(x.y,org.y,t.y,n.y,kDe,kPara);\n    }\n    else {\n        if(x.y<0.0||x.y>n.y){\n            x.y=mtDobrar(x.y,org.y,t.y,n.y,kDe,kPara);\n            x.x+=mtFaseDe(kPara,t.x)-mtFaseDe(kDe,t.x);\n        }\n        if(x.x<0.0||x.x>n.x)x.x=mtDobrar(x.x,org.x,t.x,n.x,kDe,kPara);\n    }\n    x=clamp(x,float2(0.0),n);\n    return true;\n}\nfloat4 amzMain(float2 coord){\n    float2 amzCoord = coord;\n    float4 amzOut = float4(0.0);\n    float4 amzOut1 = float4(0.0);\n    float2 buf=size;\n    float2 tam=clamp(floor(float2(1.0)*buf+0.5),float2(1.0),buf);\n    float2 inicio=floor((buf-tam)*0.5);\n    bool dePe=0==1;\n    float2 op=(amzCoord/size)*buf-inicio;\n    if(dePe)op.y=tam.y-op.y;\n    float hd=float(horizDistort)/100.0;\n    float vd=float(vertDistort)/100.0;\n    int axis=int(warpAxis);\n    int style=clamp(int(warpStyle),1,15);\n    float2 work=axis==0?op:op.yx;\n    float W=axis==0?tam.x:tam.y;\n    float H=axis==0?tam.y:tam.x;\n    float t=float(bend)/100.0;\n    float at=abs(t);\n    float sg=t<0.0?-1.0:1.0;\n    float u=work.x/W;\n    float v=work.y/H;\n    float2 ip=work;\n    bool fora=false;\n    if(style==1){\n        if(at>=0.001){\n            float theta=at*1.57079632679489661923;\n            float R=(W*0.5)/sin(theta);\n            float2 c=float2(W*0.5,H*0.5+sg*R);\n            float2 d=work-c;\n            float r=length(d);\n            float phi=atan(d.x,-sg*d.y);\n            ip.x=W*0.5+phi/theta*(W*0.5);\n            ip.y=H*0.5+sg*(R-r);\n            if(abs(phi)>theta+0.0001)fora=true;\n        }\n    }\n    else if(style==2){\n        ip.y-=sg*arcDy(u,at,W*0.5)*clamp(v,0.0,1.0);\n    }\n    else if(style==3){\n        ip.y+=sg*arcDy(u,at,W*0.5)*clamp(1.0-v,0.0,1.0);\n    }\n    else if(style==4){\n        ip.y+=sg*arcDy(u,at,W*0.5);\n    }\n    else if(style==5){\n        float hy=H*0.5;\n        float escalaV=(hy+sg*arcDy(u,at,W*0.5))/hy;\n        ip.y=hy+(work.y-hy)/max(escalaV,0.01);\n    }\n    else if(style==6||style==7){\n        bool baixo=style==6;\n        float lado=baixo?clamp(v,0.0,1.0):clamp(1.0-v,0.0,1.0);\n        float dy=sg*arcDy(u,at,W*0.5)*lado;\n        ip.y+=baixo?-dy:dy;\n        float ang=atan((work.y-H*0.5)/max(W*0.25,0.001))*(-4.0/3.14159265358979323846);\n        float hscale=1.0+sg*at*ang*0.25*(baixo?1.0:-1.0);\n        ip.x=W*0.5+(work.x-W*0.5)/max(hscale,0.01);\n    }\n    else if(style==8){\n        ip.y+=t*sin(2.0*3.14159265358979323846*u)*H*0.25;\n    }\n    else if(style==9){\n        ip.y+=t*sin(2.0*3.14159265358979323846*u)*H*0.25*(1.0-0.5*abs(2.0*v-1.0));\n    }\n    else if(style==10){\n        float escala=1.0+t*sin(3.14159265358979323846*u)*0.5;\n        ip.y=H*0.5+(work.y-H*0.5)/max(escala,0.01);\n    }\n    else if(style==11){\n        ip.y+=t*(0.5-0.5*cos(3.14159265358979323846*u))*H*0.5-t*H*0.25;\n    }\n    else if(style==12){\n        float2 c=float2(W,H)*0.5;\n        float2 d=work-c;\n        float r=length(d);\n        if(r>0.001&&at>0.001){\n            float rn=r/length(c);\n            float rnIn=rn*(1.0-sg*at*(1.0-min(rn,1.0))*0.6);\n            ip=c+d*(rnIn/rn);\n        }\n    }\n    else if(style==13){\n        float2 c=float2(W,H)*0.5;\n        float2 d=work-c;\n        float rn=min(length(d/c),1.0);\n        ip=c+d*(1.0-sg*at*0.5*(1.0-rn*rn));\n    }\n    else if(style==14){\n        float2 c=float2(W,H)*0.5;\n        float2 d=work-c;\n        float rn=min(length(d/c),1.0);\n        float ang=-t*1.57079632679489661923*(1.0-rn)*(1.0-rn);\n        float cs=cos(ang);\n        float sn=sin(ang);\n        ip=c+float2(d.x*cs-d.y*sn,d.x*sn+d.y*cs);\n    }\n    else {\n        float escala=1.0-t*sin(3.14159265358979323846*u)*0.5;\n        ip.y=H*0.5+(work.y-H*0.5)/max(escala,0.01);\n    }\n    if(abs(hd)>0.001||abs(vd)>0.001){\n        float sx=1.0+hd*(ip.y/H-0.5);\n        float sy=1.0+vd*(ip.x/W-0.5);\n        ip.x=W*0.5+(ip.x-W*0.5)/max(sx,0.01);\n        ip.y=H*0.5+(ip.y-H*0.5)/max(sy,0.01);\n    }\n    float2 inPix=axis==0?ip:ip.yx;\n    float2 alem=max(float2(1.0),float2(1.0));\n    bool comFolga=alem.x>1.0||alem.y>1.0;\n    bool foraDaCamada=!comFolga&&(inPix.x<0.0||inPix.y<0.0||inPix.x>tam.x||inPix.y>tam.y);\n    if(fora||(foraDaCamada&&mtAtivo!=1)){\n        amzOut=float4(0.0);\n        return amzOut;\n    }\n    if(dePe)inPix.y=tam.y-inPix.y;\n    if(foraDaCamada&&!mtContinuar(inPix,tam)){\n        amzOut=float4(0.0);\n        return amzOut;\n    }\n    float2 uv=0.5+((inPix+inicio)/buf-0.5)/alem;\n    if(comFolga&&(any(lessThan(uv,float2(0.0)))||any(greaterThan(uv,float2(1.0))))){\n        amzOut=float4(0.0);\n        return amzOut;\n    }\n    amzOut=image.eval(clamp(((uv)*size),float2(0.0),size-float2(1.0)));\n\n    return amzOut;\n}\nhalf4 main(float2 coord) {\n    return half4(clamp(amzMain(coord), 0.0, 1.0));\n}\n"
+  "id": "aewarp",
+  "name": "Warp (AE)",
+  "category": "custom",
+  "description": "15 After Effects warp styles (Arc, Arch, Bulge, Flag, Wave, Fish, Rise, Fisheye, Inflate, Twist, Squeeze, etc.).",
+  "params": [
+    {
+      "id": "warpStyle",
+      "label": "Warp Style",
+      "type": "choice",
+      "default": 0,
+      "options": ["Arc", "Arc Lower", "Arc Upper", "Arch", "Bulge", "Shell Lower", "Shell Upper", "Flag", "Wave", "Fish", "Rise", "Fisheye", "Inflate", "Twist", "Squeeze"]
+    },
+    {
+      "id": "warpAxis",
+      "label": "Warp Axis",
+      "type": "choice",
+      "default": 0,
+      "options": ["Horizontal", "Vertical"]
+    },
+    { "id": "bend", "label": "Bend", "type": "float", "default": 50.0, "min": -100.0, "max": 100.0 },
+    { "id": "horizDistort", "label": "Horizontal Distortion", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0 },
+    { "id": "vertDistort", "label": "Vertical Distortion", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0 }
+  ],
+  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float warpStyle;\nuniform float warpAxis;\nuniform float bend;\nuniform float horizDistort;\nuniform float vertDistort;\n\nfloat arcDy(float u, float abs_t, float half_chord) {\n    if (abs_t < 0.001) return abs_t * 4.0 * u * (1.0 - u) * half_chord;\n    float theta = abs_t * 1.57079632679;\n    float R = half_chord / sin(theta);\n    return R * (cos(theta * (2.0 * u - 1.0)) - cos(theta));\n}\n\nhalf4 main(float2 coord) {\n    float hd = horizDistort / 100.0;\n    float vd = vertDistort / 100.0;\n    int axis = int(warpAxis + 0.5);\n    int style = clamp(int(warpStyle + 0.5) + 1, 1, 15);\n\n    float2 work = axis == 0 ? coord : coord.yx;\n    float W = axis == 0 ? size.x : size.y;\n    float H = axis == 0 ? size.y : size.x;\n\n    float t = bend / 100.0;\n    float at = abs(t);\n    float sg = t < 0.0 ? -1.0 : 1.0;\n    float u = work.x / max(W, 1.0);\n    float v = work.y / max(H, 1.0);\n    float2 ip = work;\n\n    if (style == 1) {\n        if (at >= 0.001) {\n            float theta = at * 1.57079632679;\n            float R = (W * 0.5) / sin(theta);\n            float2 c = float2(W * 0.5, H * 0.5 + sg * R);\n            float2 d = work - c;\n            float r = length(d);\n            float phi = atan(d.x, -sg * d.y);\n            if (abs(phi) > theta + 0.0001) return half4(0.0);\n            ip.x = W * 0.5 + phi / theta * (W * 0.5);\n            ip.y = H * 0.5 + sg * (R - r);\n        }\n    } else if (style == 2) {\n        ip.y -= sg * arcDy(u, at, W * 0.5) * clamp(v, 0.0, 1.0);\n    } else if (style == 3) {\n        ip.y += sg * arcDy(u, at, W * 0.5) * clamp(1.0 - v, 0.0, 1.0);\n    } else if (style == 4) {\n        ip.y += sg * arcDy(u, at, W * 0.5);\n    } else if (style == 5) {\n        float hy = H * 0.5;\n        float scV = (hy + sg * arcDy(u, at, W * 0.5)) / max(hy, 1.0);\n        ip.y = hy + (work.y - hy) / max(scV, 0.01);\n    } else if (style == 6 || style == 7) {\n        bool isLow = style == 6;\n        float side = isLow ? clamp(v, 0.0, 1.0) : clamp(1.0 - v, 0.0, 1.0);\n        float dy = sg * arcDy(u, at, W * 0.5) * side;\n        ip.y += isLow ? -dy : dy;\n        float ang = atan(work.y - H * 0.5, max(W * 0.25, 0.001)) * (-4.0 / 3.14159265359);\n        float hs = 1.0 + sg * at * ang * 0.25 * (isLow ? 1.0 : -1.0);\n        ip.x = W * 0.5 + (work.x - W * 0.5) / max(hs, 0.01);\n    } else if (style == 8) {\n        ip.y += t * sin(6.28318530718 * u) * H * 0.25;\n    } else if (style == 9) {\n        ip.y += t * sin(6.28318530718 * u) * H * 0.25 * (1.0 - 0.5 * abs(2.0 * v - 1.0));\n    } else if (style == 10) {\n        float sc = 1.0 + t * sin(3.14159265359 * u) * 0.5;\n        ip.y = H * 0.5 + (work.y - H * 0.5) / max(sc, 0.01);\n    } else if (style == 11) {\n        ip.y += t * (0.5 - 0.5 * cos(3.14159265359 * u)) * H * 0.5 - t * H * 0.25;\n    } else if (style == 12) {\n        float2 c = float2(W, H) * 0.5;\n        float2 d = work - c;\n        float r = length(d);\n        if (r > 0.001 && at > 0.001) {\n            float rn = r / max(length(c), 1.0);\n            float rnIn = rn * (1.0 - sg * at * (1.0 - min(rn, 1.0)) * 0.6);\n            ip = c + d * (rnIn / r * length(c));\n        }\n    } else if (style == 13) {\n        float2 c = float2(W, H) * 0.5;\n        float2 d = work - c;\n        float rn = min(length(d / max(c, float2(1.0))), 1.0);\n        ip = c + d * (1.0 - sg * at * 0.5 * (1.0 - rn * rn));\n    } else if (style == 14) {\n        float2 c = float2(W, H) * 0.5;\n        float2 d = work - c;\n        float rn = min(length(d / max(c, float2(1.0))), 1.0);\n        float ang = -t * 1.57079632679 * (1.0 - rn) * (1.0 - rn);\n        float cs = cos(ang);\n        float sn = sin(ang);\n        ip = c + float2(d.x * cs - d.y * sn, d.x * sn + d.y * cs);\n    } else {\n        float sc = 1.0 - t * sin(3.14159265359 * u) * 0.5;\n        ip.y = H * 0.5 + (work.y - H * 0.5) / max(sc, 0.01);\n    }\n\n    if (abs(hd) > 0.001 || abs(vd) > 0.001) {\n        float sx = 1.0 + hd * (ip.y / max(H, 1.0) - 0.5);\n        float sy = 1.0 + vd * (ip.x / max(W, 1.0) - 0.5);\n        ip.x = W * 0.5 + (ip.x - W * 0.5) / max(sx, 0.01);\n        ip.y = H * 0.5 + (ip.y - H * 0.5) / max(sy, 0.01);\n    }\n\n    float2 inPix = axis == 0 ? ip : ip.yx;\n    if (inPix.x < 0.0 || inPix.y < 0.0 || inPix.x >= size.x || inPix.y >= size.y) {\n        return half4(0.0);\n    }\n    return image.eval(inPix);\n}\n"
 }

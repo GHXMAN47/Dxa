@@ -4,172 +4,43 @@
  "category": "custom",
  "description": "After Effects' BCC Rain (Boris Continuum): rain streaks with depth, angle, speed and blur.",
  "params": [
-  {
-   "id": "rainAmount",
-   "label": "Rain Amount",
-   "type": "float",
-   "default": 25,
-   "min": 0,
-   "max": 1000,
-   "step": 1
-  },
-  {
-   "id": "rainAngle",
-   "label": "Rain Angle",
-   "type": "angle",
-   "default": 15,
-   "min": -80,
-   "max": 80,
-   "step": 1
-  },
-  {
-   "id": "rainSpeed",
-   "label": "Rain Speed",
-   "type": "float",
-   "default": 300,
-   "min": 0,
-   "max": 3000,
-   "step": 5
-  },
-  {
-   "id": "rainDepth",
-   "label": "Rain Depth",
-   "type": "float",
-   "default": 200,
-   "min": 0,
-   "max": 300,
-   "step": 1
-  },
-  {
-   "id": "blur",
-   "label": "Blur",
-   "type": "float",
-   "default": 0.75,
-   "min": 0,
-   "max": 50,
-   "step": 0.05
-  },
-  {
-   "id": "panXY",
-   "label": "Pan XY",
-   "type": "point",
-   "default": [
-    0.5,
-    1
-   ],
-   "min": -1,
-   "max": 2
-  },
-  {
-   "id": "randomSeed",
-   "label": "Random Seed",
-   "type": "float",
-   "default": 0,
-   "min": -3200,
-   "max": 3200,
-   "step": 1
-  },
-  {
-   "id": "color",
-   "label": "Color",
-   "type": "color",
-   "default": "#ffffffff"
-  },
-  {
-   "id": "size_",
-   "label": "Size",
-   "type": "float",
-   "default": 0,
-   "min": -100,
-   "max": 100,
-   "step": 1
-  },
-  {
-   "id": "opacity",
-   "label": "Opacity",
-   "type": "float",
-   "default": 20,
-   "min": 0,
-   "max": 100,
-   "step": 1
-  },
-  {
-   "id": "brightnessVariance",
-   "label": "Brightness Variance",
-   "type": "float",
-   "default": -50,
-   "min": -100,
-   "max": 100,
-   "step": 1
-  },
-  {
-   "id": "dropShape",
-   "label": "Drop Shape",
-   "type": "choice",
-   "default": 0,
-   "options": [
-    "Streak",
-    "Tapered"
-   ]
-  },
-  {
-   "id": "lifespan",
-   "label": "Particle Lifespan",
-   "type": "float",
-   "default": 25,
-   "min": 0,
-   "max": 300,
-   "step": 1
-  },
-  {
-   "id": "tileWidth",
-   "label": "Tile Width",
-   "type": "float",
-   "default": 120,
-   "min": 20,
-   "max": 1000,
-   "step": 1
-  },
-  {
-   "id": "speedVariance",
-   "label": "Speed Variance",
-   "type": "float",
-   "default": 0,
-   "min": 0,
-   "max": 200,
-   "step": 1
-  },
-  {
-   "id": "directionVariance",
-   "label": "Direction Variance",
-   "type": "float",
-   "default": 0,
-   "min": 0,
-   "max": 90,
-   "step": 1
-  }
+  { "id": "rainAmount", "label": "Rain Amount", "type": "float", "default": 25.0, "min": 0.0, "max": 1000.0, "step": 1.0 },
+  { "id": "rainAngle", "label": "Rain Angle", "type": "angle", "default": 15.0, "min": -80.0, "max": 80.0, "step": 1.0 },
+  { "id": "rainSpeed", "label": "Rain Speed", "type": "float", "default": 300.0, "min": 0.0, "max": 3000.0, "step": 5.0 },
+  { "id": "rainDepth", "label": "Rain Depth", "type": "float", "default": 200.0, "min": 0.0, "max": 300.0, "step": 1.0 },
+  { "id": "blur", "label": "Blur", "type": "float", "default": 0.75, "min": 0.0, "max": 50.0, "step": 0.05 },
+  { "id": "panXY", "label": "Pan XY", "type": "point", "default": [0.5, 1.0] },
+  { "id": "randomSeed", "label": "Random Seed", "type": "float", "default": 0.0, "min": -3200.0, "max": 3200.0, "step": 1.0 },
+  { "id": "color", "label": "Color", "type": "color", "default": "#ffffffff", "section": "Raindrops" },
+  { "id": "dropSize", "label": "Size", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0, "step": 1.0, "section": "Raindrops" },
+  { "id": "opacity", "label": "Opacity", "type": "float", "default": 20.0, "min": 0.0, "max": 100.0, "step": 1.0, "section": "Raindrops" },
+  { "id": "brightnessVariance", "label": "Brightness Variance", "type": "float", "default": -50.0, "min": -100.0, "max": 100.0, "step": 1.0, "section": "Raindrops" },
+  { "id": "dropShape", "label": "Drop Shape", "type": "choice", "default": 0, "options": ["Streak", "Tapered"], "section": "Raindrops" },
+  { "id": "lifespan", "label": "Particle Lifespan", "type": "float", "default": 25.0, "min": 0.0, "max": 300.0, "step": 1.0, "section": "System" },
+  { "id": "tileWidth", "label": "Tile Width", "type": "float", "default": 120.0, "min": 20.0, "max": 1000.0, "step": 1.0, "section": "System" },
+  { "id": "speedVariance", "label": "Speed Variance", "type": "float", "default": 0.0, "min": 0.0, "max": 200.0, "step": 1.0, "section": "System" },
+  { "id": "directionVariance", "label": "Direction Variance", "type": "float", "default": 0.0, "min": 0.0, "max": 90.0, "step": 1.0, "section": "System" }
  ],
  "stages": [
   {
    "target": "chuva",
    "downsample": 1.0,
-   "sksl": "uniform shader image;\nuniform shader bh;\nuniform shader bv;\nuniform shader chuva;\nuniform float2 size;\nuniform float time;\nuniform float rainAmount;\nuniform float rainAngle;\nuniform float rainSpeed;\nuniform float rainDepth;\nuniform float blur;\nuniform float2 panXY;\nuniform float randomSeed;\nlayout(color) uniform half4 color;\nuniform float size_;\nuniform float opacity;\nuniform float brightnessVariance;\nuniform float dropShape;\nuniform float lifespan;\nuniform float tileWidth;\nuniform float speedVariance;\nuniform float directionVariance;\nconst int CAMADAS=6;\nfloat2 amzCoord;\nfloat4 amzOut;\nfloat h2(float2 p){\n    float3 p3=fract(float3(p.xyx)*0.1031);\n    p3+=dot(p3,p3.yzx+33.33);\n    return fract((p3.x+p3.y)*p3.z);\n}\nfloat largura(){\n    return size.x;\n}\nfloat sigmaDaLinha(){\n    return 0.46*1.0;\n}\nfloat sigmaDoBlur(){\n    return blur*(0.7+0.42*exp(-blur/2.5))*pow(largura()/(640.0*1.0),0.72)*1.0;\n}\nfloat2 camada(float2 px,float n){\n    float L=largura();\n    float sem=randomSeed*0.713+n*37.0;\n    float fatia=((n+h2(float2(n,sem+3.0)))/float(CAMADAS))*2.0-1.0;\n    float ang=radians(rainAngle+directionVariance/2.7*fatia);\n    float2 d=float2(sin(ang),cos(ang));\n    float2 o=float2(d.y,-d.x);\n    float ao=dot(px,d),at=dot(px,o);\n    float fatorDeTamanho=size_<0.0?1.0+size_/100.0:pow(1.0+size_/100.0,4.2);\n    float passo=rainSpeed*L/3360.0;\n    float densidade=10.67*rainAmount*min(120.0/max(tileWidth,1.0),1.15)*300.0/max(rainSpeed,10.0)/(L*L);\n    densidade*=pow(max(cos(radians(rainAngle)),0.05),-0.8)/pow(cos(radians(15.0)),-0.8);\n    float periodo=max(0.25*L,1.6*passo*1.6*fatorDeTamanho);\n    float faixa=0.02*L;\n    float p=densidade*faixa*periodo/float(CAMADAS);\n    if(p>1.0){\n        faixa=max(faixa/p,2.0*1.0);\n        p=1.0;\n    }\n    float2 soma=float2(0.0);\n    float s0=sigmaDaLinha();\n    for(int k=-1; k<=1; k++){\n        float f=floor(at/faixa)+float(k);\n        float u=h2(float2(f,sem));\n        float escala=1.0/(1.0+rainDepth/200.0*(-0.28+0.6*pow(u,0.75)));\n        float variacao=max(1.0+speedVariance/200.0*(-0.9+1.1*h2(float2(f,sem+5.0))),0.05);\n        escala*=variacao;\n        float vel=passo*escala*30.0;\n        float comp=max(passo*escala*fatorDeTamanho,0.0)+1.2*1.0;\n        float s=ao-vel*time+h2(float2(f,sem+9.0))*periodo;\n        float c=floor(s/periodo);\n        if(h2(float2(f*1.31+c*7.77,sem+c))>=p/sqrt(variacao))continue;\n        float centro=(c+0.5)*periodo+(h2(float2(c,f+sem))-0.5)*max(periodo-comp,0.0);\n        float t=(s-centro)/(0.5*comp);\n        float bordaPx=(1.0-abs(t))*0.5*comp;\n        if(bordaPx<=-1.0)continue;\n        float aoLongo=dropShape==0?clamp(bordaPx+0.5,0.0,1.0):clamp(1.0-abs(t),0.0,1.0);\n        float x=at-(f+0.5+(h2(float2(f,c+sem+2.0))-0.5)*0.7)*faixa;\n        float perfil=exp(-0.5*x*x/(s0*s0))*aoLongo;\n        float brilho=1.0-clamp(-brightnessVariance,0.0,100.0)/100.0*h2(float2(c+0.5,f+sem));\n        soma=max(soma,perfil*float2(brilho,1.0));\n    }\n    return soma;\n}\nfloat4 borrar(float2 amzCoord, float2 amzCoord, bool deChuva,float2 eixo){\n    float sigma=sigmaDoBlur();\n    float2 uv=(amzCoord/size);\n    if(sigma<0.05)return deChuva?chuva.eval(clamp(((uv)*size),float2(0.0),size-float2(1.0))):bh.eval(clamp(((uv)*size),float2(0.0),size-float2(1.0)));\n    float passo=max(1.0,ceil(3.0*sigma/20.0));\n    float4 soma=float4(0.0);\n    float pesos=0.0;\n    for(int n=-20; n<=20; n++){\n        float dd=float(n)*passo;\n        if(abs(dd)>3.0*sigma+0.5)continue;\n        float w=exp(-0.5*dd*dd/(sigma*sigma));\n        float2 q=uv+eixo*dd*(float2(1.0)/size);\n        soma+=w*(deChuva?chuva.eval(clamp(((q)*size),float2(0.0),size-float2(1.0))):bh.eval(clamp(((q)*size),float2(0.0),size-float2(1.0))));\n        pesos+=w;\n    }\n    return soma/max(pesos,1e-6);\n}\nfloat4 amzMain(float2 coord){\n    amzCoord = coord;\n    amzOut = float4(0.0);\n    float2 uv=(amzCoord/size);\n    if(0==0){\n        float2 px=(uv-(panXY-float2(0.5,1.0)))*size;\n        float alcance=-0.17*largura()+rainSpeed*largura()/3360.0*lifespan*cos(radians(rainAngle));\n        float2 soma=float2(0.0);\n        if(rainAmount>0.0&&rainSpeed>0.0&&px.y<alcance){\n            for(int n=0; n<CAMADAS; n++){\n                float2 c=camada(px,float(n));\n                soma=soma+c*(1.0-soma.y);\n            }\n        }\n        amzOut=float4(soma.x,0.0,0.0,soma.y);\n        return amzOut;\n    }\n    if(0==1){\n        amzOut=borrar(amzCoord, amzCoord, true,float2(1.0,0.0));\n        return amzOut;\n    }\n    if(0==2){\n        amzOut=borrar(amzCoord, amzCoord, false,float2(0.0,1.0));\n        return amzOut;\n    }\n    float4 fonte=image.eval(clamp(((uv)*size),float2(0.0),size-float2(1.0)));\n    float4 g=bv.eval(clamp(((uv)*size),float2(0.0),size-float2(1.0)));\n    float op=pow(clamp(opacity/100.0,0.0,1.0),0.77);\n    float a=clamp(g.a*op,0.0,1.0);\n    amzOut=float4(clamp(fonte.rgb*(1.0-a)+color.rgb*g.r*op,0.0,1.0),fonte.a);\n\n    return amzOut;\n\n    return amzOut;\n}\nhalf4 main(float2 coord) {\n    return half4(clamp(amzMain(coord), 0.0, 1.0));\n}\n"
+   "sksl": "uniform float2 size;\nuniform float time;\nuniform float pixel;\nuniform float rainAmount;\nuniform float rainAngle;\nuniform float rainSpeed;\nuniform float rainDepth;\nuniform float2 panXY;\nuniform float randomSeed;\nuniform float dropSize;\nuniform float brightnessVariance;\nuniform float dropShape;\nuniform float lifespan;\nuniform float tileWidth;\nuniform float speedVariance;\nuniform float directionVariance;\n\nfloat h2(float2 p) {\n    float3 p3 = fract(float3(p.xyx) * 0.1031);\n    p3 += dot(p3, p3.yzx + 33.33);\n    return fract((p3.x + p3.y) * p3.z);\n}\n\nfloat2 camada(float2 px, float n, float L, float sc) {\n    float sem = randomSeed * 0.713 + n * 37.0;\n    float fatia = ((n + h2(float2(n, sem + 3.0))) / 6.0) * 2.0 - 1.0;\n    float ang = radians(rainAngle + directionVariance / 2.7 * fatia);\n    float2 d = float2(sin(ang), cos(ang));\n    float2 o = float2(d.y, -d.x);\n    float ao = dot(px, d);\n    float at = dot(px, o);\n    float fatorDeTamanho = dropSize < 0.0 ? 1.0 + dropSize / 100.0 : pow(1.0 + dropSize / 100.0, 4.2);\n    float passo = rainSpeed * L / 3360.0;\n    float densidade = 10.67 * rainAmount * min(120.0 / max(tileWidth, 1.0), 1.15) * 300.0 / max(rainSpeed, 10.0) / (L * L);\n    densidade *= pow(max(cos(radians(rainAngle)), 0.05), -0.8) / pow(cos(radians(15.0)), -0.8);\n    float periodo = max(0.25 * L, 1.6 * passo * 1.6 * fatorDeTamanho);\n    float faixa = 0.02 * L;\n    float p = densidade * faixa * periodo / 6.0;\n    if (p > 1.0) { faixa = max(faixa / p, 2.0 * sc); p = 1.0; }\n    float2 soma = float2(0.0);\n    float s0 = 0.46 * sc;\n    for (int k = -1; k <= 1; k++) {\n        float f = floor(at / faixa) + float(k);\n        float u = h2(float2(f, sem));\n        float escala = 1.0 / (1.0 + rainDepth / 200.0 * (-0.28 + 0.6 * pow(u, 0.75)));\n        float variacao = max(1.0 + speedVariance / 200.0 * (-0.9 + 1.1 * h2(float2(f, sem + 5.0))), 0.05);\n        escala *= variacao;\n        float vel = passo * escala * 30.0;\n        float comp = max(passo * escala * fatorDeTamanho, 0.0) + 1.2 * sc;\n        float s = ao - vel * time + h2(float2(f, sem + 9.0)) * periodo;\n        float c = floor(s / periodo);\n        if (h2(float2(f * 1.31 + c * 7.77, sem + c)) >= p / sqrt(variacao)) continue;\n        float centro = (c + 0.5) * periodo + (h2(float2(c, f + sem)) - 0.5) * max(periodo - comp, 0.0);\n        float t = (s - centro) / (0.5 * comp);\n        float bordaPx = (1.0 - abs(t)) * 0.5 * comp;\n        if (bordaPx <= -1.0) continue;\n        float aoLongo = dropShape < 0.5 ? clamp(bordaPx + 0.5, 0.0, 1.0) : clamp(1.0 - abs(t), 0.0, 1.0);\n        float x = at - (f + 0.5 + (h2(float2(f, c + sem + 2.0)) - 0.5) * 0.7) * faixa;\n        float perfil = exp(-0.5 * x * x / (s0 * s0)) * aoLongo;\n        float brilho = 1.0 - clamp(-brightnessVariance, 0.0, 100.0) / 100.0 * h2(float2(c + 0.5, f + sem));\n        soma = max(soma, perfil * float2(brilho, 1.0));\n    }\n    return soma;\n}\n\nhalf4 main(float2 coord) {\n    float sc = pixel > 0.0 ? pixel : 1.0;\n    float L = max(size.x, 1.0);\n    float2 px = coord - (panXY - float2(0.5, 1.0)) * size;\n    float alcance = -0.17 * L + rainSpeed * L / 3360.0 * lifespan * cos(radians(rainAngle));\n    float2 soma = float2(0.0);\n    if (rainAmount > 0.0 && rainSpeed > 0.0 && px.y < alcance) {\n        for (int n = 0; n < 6; n++) {\n            float2 c = camada(px, float(n), L, sc);\n            soma = soma + c * (1.0 - soma.y);\n        }\n    }\n    return half4(half(clamp(soma.x, 0.0, 1.0)), 0.0, 0.0, half(clamp(soma.y, 0.0, 1.0)));\n}"
   },
   {
    "target": "bh",
    "downsample": 1.0,
-   "sksl": "uniform shader image;\nuniform shader bh;\nuniform shader bv;\nuniform shader chuva;\nuniform float2 size;\nuniform float time;\nuniform float rainAmount;\nuniform float rainAngle;\nuniform float rainSpeed;\nuniform float rainDepth;\nuniform float blur;\nuniform float2 panXY;\nuniform float randomSeed;\nlayout(color) uniform half4 color;\nuniform float size_;\nuniform float opacity;\nuniform float brightnessVariance;\nuniform float dropShape;\nuniform float lifespan;\nuniform float tileWidth;\nuniform float speedVariance;\nuniform float directionVariance;\nconst int CAMADAS=6;\nfloat2 amzCoord;\nfloat4 amzOut;\nfloat h2(float2 p){\n    float3 p3=fract(float3(p.xyx)*0.1031);\n    p3+=dot(p3,p3.yzx+33.33);\n    return fract((p3.x+p3.y)*p3.z);\n}\nfloat largura(){\n    return size.x;\n}\nfloat sigmaDaLinha(){\n    return 0.46*1.0;\n}\nfloat sigmaDoBlur(){\n    return blur*(0.7+0.42*exp(-blur/2.5))*pow(largura()/(640.0*1.0),0.72)*1.0;\n}\nfloat2 camada(float2 px,float n){\n    float L=largura();\n    float sem=randomSeed*0.713+n*37.0;\n    float fatia=((n+h2(float2(n,sem+3.0)))/float(CAMADAS))*2.0-1.0;\n    float ang=radians(rainAngle+directionVariance/2.7*fatia);\n    float2 d=float2(sin(ang),cos(ang));\n    float2 o=float2(d.y,-d.x);\n    float ao=dot(px,d),at=dot(px,o);\n    float fatorDeTamanho=size_<0.0?1.0+size_/100.0:pow(1.0+size_/100.0,4.2);\n    float passo=rainSpeed*L/3360.0;\n    float densidade=10.67*rainAmount*min(120.0/max(tileWidth,1.0),1.15)*300.0/max(rainSpeed,10.0)/(L*L);\n    densidade*=pow(max(cos(radians(rainAngle)),0.05),-0.8)/pow(cos(radians(15.0)),-0.8);\n    float periodo=max(0.25*L,1.6*passo*1.6*fatorDeTamanho);\n    float faixa=0.02*L;\n    float p=densidade*faixa*periodo/float(CAMADAS);\n    if(p>1.0){\n        faixa=max(faixa/p,2.0*1.0);\n        p=1.0;\n    }\n    float2 soma=float2(0.0);\n    float s0=sigmaDaLinha();\n    for(int k=-1; k<=1; k++){\n        float f=floor(at/faixa)+float(k);\n        float u=h2(float2(f,sem));\n        float escala=1.0/(1.0+rainDepth/200.0*(-0.28+0.6*pow(u,0.75)));\n        float variacao=max(1.0+speedVariance/200.0*(-0.9+1.1*h2(float2(f,sem+5.0))),0.05);\n        escala*=variacao;\n        float vel=passo*escala*30.0;\n        float comp=max(passo*escala*fatorDeTamanho,0.0)+1.2*1.0;\n        float s=ao-vel*time+h2(float2(f,sem+9.0))*periodo;\n        float c=floor(s/periodo);\n        if(h2(float2(f*1.31+c*7.77,sem+c))>=p/sqrt(variacao))continue;\n        float centro=(c+0.5)*periodo+(h2(float2(c,f+sem))-0.5)*max(periodo-comp,0.0);\n        float t=(s-centro)/(0.5*comp);\n        float bordaPx=(1.0-abs(t))*0.5*comp;\n        if(bordaPx<=-1.0)continue;\n        float aoLongo=dropShape==0?clamp(bordaPx+0.5,0.0,1.0):clamp(1.0-abs(t),0.0,1.0);\n        float x=at-(f+0.5+(h2(float2(f,c+sem+2.0))-0.5)*0.7)*faixa;\n        float perfil=exp(-0.5*x*x/(s0*s0))*aoLongo;\n        float brilho=1.0-clamp(-brightnessVariance,0.0,100.0)/100.0*h2(float2(c+0.5,f+sem));\n        soma=max(soma,perfil*float2(brilho,1.0));\n    }\n    return soma;\n}\nfloat4 borrar(float2 amzCoord, float2 amzCoord, bool deChuva,float2 eixo){\n    float sigma=sigmaDoBlur();\n    float2 uv=(amzCoord/size);\n    if(sigma<0.05)return deChuva?chuva.eval(clamp(((uv)*size),float2(0.0),size-float2(1.0))):bh.eval(clamp(((uv)*size),float2(0.0),size-float2(1.0)));\n    float passo=max(1.0,ceil(3.0*sigma/20.0));\n    float4 soma=float4(0.0);\n    float pesos=0.0;\n    for(int n=-20; n<=20; n++){\n        float dd=float(n)*passo;\n        if(abs(dd)>3.0*sigma+0.5)continue;\n        float w=exp(-0.5*dd*dd/(sigma*sigma));\n        float2 q=uv+eixo*dd*(float2(1.0)/size);\n        soma+=w*(deChuva?chuva.eval(clamp(((q)*size),float2(0.0),size-float2(1.0))):bh.eval(clamp(((q)*size),float2(0.0),size-float2(1.0))));\n        pesos+=w;\n    }\n    return soma/max(pesos,1e-6);\n}\nfloat4 amzMain(float2 coord){\n    amzCoord = coord;\n    amzOut = float4(0.0);\n    float2 uv=(amzCoord/size);\n    if(1==0){\n        float2 px=(uv-(panXY-float2(0.5,1.0)))*size;\n        float alcance=-0.17*largura()+rainSpeed*largura()/3360.0*lifespan*cos(radians(rainAngle));\n        float2 soma=float2(0.0);\n        if(rainAmount>0.0&&rainSpeed>0.0&&px.y<alcance){\n            for(int n=0; n<CAMADAS; n++){\n                float2 c=camada(px,float(n));\n                soma=soma+c*(1.0-soma.y);\n            }\n        }\n        amzOut=float4(soma.x,0.0,0.0,soma.y);\n        return amzOut;\n    }\n    if(1==1){\n        amzOut=borrar(amzCoord, amzCoord, true,float2(1.0,0.0));\n        return amzOut;\n    }\n    if(1==2){\n        amzOut=borrar(amzCoord, amzCoord, false,float2(0.0,1.0));\n        return amzOut;\n    }\n    float4 fonte=image.eval(clamp(((uv)*size),float2(0.0),size-float2(1.0)));\n    float4 g=bv.eval(clamp(((uv)*size),float2(0.0),size-float2(1.0)));\n    float op=pow(clamp(opacity/100.0,0.0,1.0),0.77);\n    float a=clamp(g.a*op,0.0,1.0);\n    amzOut=float4(clamp(fonte.rgb*(1.0-a)+color.rgb*g.r*op,0.0,1.0),fonte.a);\n\n    return amzOut;\n\n    return amzOut;\n}\nhalf4 main(float2 coord) {\n    return half4(clamp(amzMain(coord), 0.0, 1.0));\n}\n"
+   "sksl": "uniform shader chuva;\nuniform float2 size;\nuniform float pixel;\nuniform float blur;\n\nhalf4 main(float2 coord) {\n    float sc = pixel > 0.0 ? pixel : 1.0;\n    float sigma = blur * (0.7 + 0.42 * exp(-blur / 2.5)) * pow(max(size.x, 1.0) / (640.0 * sc), 0.72) * sc;\n    if (sigma < 0.05) return chuva.eval(coord);\n    float passo = max(1.0, ceil(3.0 * sigma / 20.0));\n    half4 soma = half4(0.0);\n    float pesos = 0.0;\n    for (int n = -20; n <= 20; n++) {\n        float dd = float(n) * passo;\n        if (abs(dd) > 3.0 * sigma + 0.5) continue;\n        float w = exp(-0.5 * dd * dd / (sigma * sigma));\n        float2 q = clamp(coord + float2(dd, 0.0), float2(0.5), size - 0.5);\n        soma += half(w) * chuva.eval(q);\n        pesos += w;\n    }\n    return soma / half(max(pesos, 1e-6));\n}"
   },
   {
    "target": "bv",
    "downsample": 1.0,
-   "sksl": "uniform shader image;\nuniform shader bh;\nuniform shader bv;\nuniform shader chuva;\nuniform float2 size;\nuniform float time;\nuniform float rainAmount;\nuniform float rainAngle;\nuniform float rainSpeed;\nuniform float rainDepth;\nuniform float blur;\nuniform float2 panXY;\nuniform float randomSeed;\nlayout(color) uniform half4 color;\nuniform float size_;\nuniform float opacity;\nuniform float brightnessVariance;\nuniform float dropShape;\nuniform float lifespan;\nuniform float tileWidth;\nuniform float speedVariance;\nuniform float directionVariance;\nconst int CAMADAS=6;\nfloat2 amzCoord;\nfloat4 amzOut;\nfloat h2(float2 p){\n    float3 p3=fract(float3(p.xyx)*0.1031);\n    p3+=dot(p3,p3.yzx+33.33);\n    return fract((p3.x+p3.y)*p3.z);\n}\nfloat largura(){\n    return size.x;\n}\nfloat sigmaDaLinha(){\n    return 0.46*1.0;\n}\nfloat sigmaDoBlur(){\n    return blur*(0.7+0.42*exp(-blur/2.5))*pow(largura()/(640.0*1.0),0.72)*1.0;\n}\nfloat2 camada(float2 px,float n){\n    float L=largura();\n    float sem=randomSeed*0.713+n*37.0;\n    float fatia=((n+h2(float2(n,sem+3.0)))/float(CAMADAS))*2.0-1.0;\n    float ang=radians(rainAngle+directionVariance/2.7*fatia);\n    float2 d=float2(sin(ang),cos(ang));\n    float2 o=float2(d.y,-d.x);\n    float ao=dot(px,d),at=dot(px,o);\n    float fatorDeTamanho=size_<0.0?1.0+size_/100.0:pow(1.0+size_/100.0,4.2);\n    float passo=rainSpeed*L/3360.0;\n    float densidade=10.67*rainAmount*min(120.0/max(tileWidth,1.0),1.15)*300.0/max(rainSpeed,10.0)/(L*L);\n    densidade*=pow(max(cos(radians(rainAngle)),0.05),-0.8)/pow(cos(radians(15.0)),-0.8);\n    float periodo=max(0.25*L,1.6*passo*1.6*fatorDeTamanho);\n    float faixa=0.02*L;\n    float p=densidade*faixa*periodo/float(CAMADAS);\n    if(p>1.0){\n        faixa=max(faixa/p,2.0*1.0);\n        p=1.0;\n    }\n    float2 soma=float2(0.0);\n    float s0=sigmaDaLinha();\n    for(int k=-1; k<=1; k++){\n        float f=floor(at/faixa)+float(k);\n        float u=h2(float2(f,sem));\n        float escala=1.0/(1.0+rainDepth/200.0*(-0.28+0.6*pow(u,0.75)));\n        float variacao=max(1.0+speedVariance/200.0*(-0.9+1.1*h2(float2(f,sem+5.0))),0.05);\n        escala*=variacao;\n        float vel=passo*escala*30.0;\n        float comp=max(passo*escala*fatorDeTamanho,0.0)+1.2*1.0;\n        float s=ao-vel*time+h2(float2(f,sem+9.0))*periodo;\n        float c=floor(s/periodo);\n        if(h2(float2(f*1.31+c*7.77,sem+c))>=p/sqrt(variacao))continue;\n        float centro=(c+0.5)*periodo+(h2(float2(c,f+sem))-0.5)*max(periodo-comp,0.0);\n        float t=(s-centro)/(0.5*comp);\n        float bordaPx=(1.0-abs(t))*0.5*comp;\n        if(bordaPx<=-1.0)continue;\n        float aoLongo=dropShape==0?clamp(bordaPx+0.5,0.0,1.0):clamp(1.0-abs(t),0.0,1.0);\n        float x=at-(f+0.5+(h2(float2(f,c+sem+2.0))-0.5)*0.7)*faixa;\n        float perfil=exp(-0.5*x*x/(s0*s0))*aoLongo;\n        float brilho=1.0-clamp(-brightnessVariance,0.0,100.0)/100.0*h2(float2(c+0.5,f+sem));\n        soma=max(soma,perfil*float2(brilho,1.0));\n    }\n    return soma;\n}\nfloat4 borrar(float2 amzCoord, float2 amzCoord, bool deChuva,float2 eixo){\n    float sigma=sigmaDoBlur();\n    float2 uv=(amzCoord/size);\n    if(sigma<0.05)return deChuva?chuva.eval(clamp(((uv)*size),float2(0.0),size-float2(1.0))):bh.eval(clamp(((uv)*size),float2(0.0),size-float2(1.0)));\n    float passo=max(1.0,ceil(3.0*sigma/20.0));\n    float4 soma=float4(0.0);\n    float pesos=0.0;\n    for(int n=-20; n<=20; n++){\n        float dd=float(n)*passo;\n        if(abs(dd)>3.0*sigma+0.5)continue;\n        float w=exp(-0.5*dd*dd/(sigma*sigma));\n        float2 q=uv+eixo*dd*(float2(1.0)/size);\n        soma+=w*(deChuva?chuva.eval(clamp(((q)*size),float2(0.0),size-float2(1.0))):bh.eval(clamp(((q)*size),float2(0.0),size-float2(1.0))));\n        pesos+=w;\n    }\n    return soma/max(pesos,1e-6);\n}\nfloat4 amzMain(float2 coord){\n    amzCoord = coord;\n    amzOut = float4(0.0);\n    float2 uv=(amzCoord/size);\n    if(2==0){\n        float2 px=(uv-(panXY-float2(0.5,1.0)))*size;\n        float alcance=-0.17*largura()+rainSpeed*largura()/3360.0*lifespan*cos(radians(rainAngle));\n        float2 soma=float2(0.0);\n        if(rainAmount>0.0&&rainSpeed>0.0&&px.y<alcance){\n            for(int n=0; n<CAMADAS; n++){\n                float2 c=camada(px,float(n));\n                soma=soma+c*(1.0-soma.y);\n            }\n        }\n        amzOut=float4(soma.x,0.0,0.0,soma.y);\n        return amzOut;\n    }\n    if(2==1){\n        amzOut=borrar(amzCoord, amzCoord, true,float2(1.0,0.0));\n        return amzOut;\n    }\n    if(2==2){\n        amzOut=borrar(amzCoord, amzCoord, false,float2(0.0,1.0));\n        return amzOut;\n    }\n    float4 fonte=image.eval(clamp(((uv)*size),float2(0.0),size-float2(1.0)));\n    float4 g=bv.eval(clamp(((uv)*size),float2(0.0),size-float2(1.0)));\n    float op=pow(clamp(opacity/100.0,0.0,1.0),0.77);\n    float a=clamp(g.a*op,0.0,1.0);\n    amzOut=float4(clamp(fonte.rgb*(1.0-a)+color.rgb*g.r*op,0.0,1.0),fonte.a);\n\n    return amzOut;\n\n    return amzOut;\n}\nhalf4 main(float2 coord) {\n    return half4(clamp(amzMain(coord), 0.0, 1.0));\n}\n"
+   "sksl": "uniform shader bh;\nuniform float2 size;\nuniform float pixel;\nuniform float blur;\n\nhalf4 main(float2 coord) {\n    float sc = pixel > 0.0 ? pixel : 1.0;\n    float sigma = blur * (0.7 + 0.42 * exp(-blur / 2.5)) * pow(max(size.x, 1.0) / (640.0 * sc), 0.72) * sc;\n    if (sigma < 0.05) return bh.eval(coord);\n    float passo = max(1.0, ceil(3.0 * sigma / 20.0));\n    half4 soma = half4(0.0);\n    float pesos = 0.0;\n    for (int n = -20; n <= 20; n++) {\n        float dd = float(n) * passo;\n        if (abs(dd) > 3.0 * sigma + 0.5) continue;\n        float w = exp(-0.5 * dd * dd / (sigma * sigma));\n        float2 q = clamp(coord + float2(0.0, dd), float2(0.5), size - 0.5);\n        soma += half(w) * bh.eval(q);\n        pesos += w;\n    }\n    return soma / half(max(pesos, 1e-6));\n}"
   },
   {
    "target": "",
    "downsample": 1.0,
-   "sksl": "uniform shader image;\nuniform shader bh;\nuniform shader bv;\nuniform shader chuva;\nuniform float2 size;\nuniform float time;\nuniform float rainAmount;\nuniform float rainAngle;\nuniform float rainSpeed;\nuniform float rainDepth;\nuniform float blur;\nuniform float2 panXY;\nuniform float randomSeed;\nlayout(color) uniform half4 color;\nuniform float size_;\nuniform float opacity;\nuniform float brightnessVariance;\nuniform float dropShape;\nuniform float lifespan;\nuniform float tileWidth;\nuniform float speedVariance;\nuniform float directionVariance;\nconst int CAMADAS=6;\nfloat2 amzCoord;\nfloat4 amzOut;\nfloat h2(float2 p){\n    float3 p3=fract(float3(p.xyx)*0.1031);\n    p3+=dot(p3,p3.yzx+33.33);\n    return fract((p3.x+p3.y)*p3.z);\n}\nfloat largura(){\n    return size.x;\n}\nfloat sigmaDaLinha(){\n    return 0.46*1.0;\n}\nfloat sigmaDoBlur(){\n    return blur*(0.7+0.42*exp(-blur/2.5))*pow(largura()/(640.0*1.0),0.72)*1.0;\n}\nfloat2 camada(float2 px,float n){\n    float L=largura();\n    float sem=randomSeed*0.713+n*37.0;\n    float fatia=((n+h2(float2(n,sem+3.0)))/float(CAMADAS))*2.0-1.0;\n    float ang=radians(rainAngle+directionVariance/2.7*fatia);\n    float2 d=float2(sin(ang),cos(ang));\n    float2 o=float2(d.y,-d.x);\n    float ao=dot(px,d),at=dot(px,o);\n    float fatorDeTamanho=size_<0.0?1.0+size_/100.0:pow(1.0+size_/100.0,4.2);\n    float passo=rainSpeed*L/3360.0;\n    float densidade=10.67*rainAmount*min(120.0/max(tileWidth,1.0),1.15)*300.0/max(rainSpeed,10.0)/(L*L);\n    densidade*=pow(max(cos(radians(rainAngle)),0.05),-0.8)/pow(cos(radians(15.0)),-0.8);\n    float periodo=max(0.25*L,1.6*passo*1.6*fatorDeTamanho);\n    float faixa=0.02*L;\n    float p=densidade*faixa*periodo/float(CAMADAS);\n    if(p>1.0){\n        faixa=max(faixa/p,2.0*1.0);\n        p=1.0;\n    }\n    float2 soma=float2(0.0);\n    float s0=sigmaDaLinha();\n    for(int k=-1; k<=1; k++){\n        float f=floor(at/faixa)+float(k);\n        float u=h2(float2(f,sem));\n        float escala=1.0/(1.0+rainDepth/200.0*(-0.28+0.6*pow(u,0.75)));\n        float variacao=max(1.0+speedVariance/200.0*(-0.9+1.1*h2(float2(f,sem+5.0))),0.05);\n        escala*=variacao;\n        float vel=passo*escala*30.0;\n        float comp=max(passo*escala*fatorDeTamanho,0.0)+1.2*1.0;\n        float s=ao-vel*time+h2(float2(f,sem+9.0))*periodo;\n        float c=floor(s/periodo);\n        if(h2(float2(f*1.31+c*7.77,sem+c))>=p/sqrt(variacao))continue;\n        float centro=(c+0.5)*periodo+(h2(float2(c,f+sem))-0.5)*max(periodo-comp,0.0);\n        float t=(s-centro)/(0.5*comp);\n        float bordaPx=(1.0-abs(t))*0.5*comp;\n        if(bordaPx<=-1.0)continue;\n        float aoLongo=dropShape==0?clamp(bordaPx+0.5,0.0,1.0):clamp(1.0-abs(t),0.0,1.0);\n        float x=at-(f+0.5+(h2(float2(f,c+sem+2.0))-0.5)*0.7)*faixa;\n        float perfil=exp(-0.5*x*x/(s0*s0))*aoLongo;\n        float brilho=1.0-clamp(-brightnessVariance,0.0,100.0)/100.0*h2(float2(c+0.5,f+sem));\n        soma=max(soma,perfil*float2(brilho,1.0));\n    }\n    return soma;\n}\nfloat4 borrar(float2 amzCoord, float2 amzCoord, bool deChuva,float2 eixo){\n    float sigma=sigmaDoBlur();\n    float2 uv=(amzCoord/size);\n    if(sigma<0.05)return deChuva?chuva.eval(clamp(((uv)*size),float2(0.0),size-float2(1.0))):bh.eval(clamp(((uv)*size),float2(0.0),size-float2(1.0)));\n    float passo=max(1.0,ceil(3.0*sigma/20.0));\n    float4 soma=float4(0.0);\n    float pesos=0.0;\n    for(int n=-20; n<=20; n++){\n        float dd=float(n)*passo;\n        if(abs(dd)>3.0*sigma+0.5)continue;\n        float w=exp(-0.5*dd*dd/(sigma*sigma));\n        float2 q=uv+eixo*dd*(float2(1.0)/size);\n        soma+=w*(deChuva?chuva.eval(clamp(((q)*size),float2(0.0),size-float2(1.0))):bh.eval(clamp(((q)*size),float2(0.0),size-float2(1.0))));\n        pesos+=w;\n    }\n    return soma/max(pesos,1e-6);\n}\nfloat4 amzMain(float2 coord){\n    amzCoord = coord;\n    amzOut = float4(0.0);\n    float2 uv=(amzCoord/size);\n    if(3==0){\n        float2 px=(uv-(panXY-float2(0.5,1.0)))*size;\n        float alcance=-0.17*largura()+rainSpeed*largura()/3360.0*lifespan*cos(radians(rainAngle));\n        float2 soma=float2(0.0);\n        if(rainAmount>0.0&&rainSpeed>0.0&&px.y<alcance){\n            for(int n=0; n<CAMADAS; n++){\n                float2 c=camada(px,float(n));\n                soma=soma+c*(1.0-soma.y);\n            }\n        }\n        amzOut=float4(soma.x,0.0,0.0,soma.y);\n        return amzOut;\n    }\n    if(3==1){\n        amzOut=borrar(amzCoord, amzCoord, true,float2(1.0,0.0));\n        return amzOut;\n    }\n    if(3==2){\n        amzOut=borrar(amzCoord, amzCoord, false,float2(0.0,1.0));\n        return amzOut;\n    }\n    float4 fonte=image.eval(clamp(((uv)*size),float2(0.0),size-float2(1.0)));\n    float4 g=bv.eval(clamp(((uv)*size),float2(0.0),size-float2(1.0)));\n    float op=pow(clamp(opacity/100.0,0.0,1.0),0.77);\n    float a=clamp(g.a*op,0.0,1.0);\n    amzOut=float4(clamp(fonte.rgb*(1.0-a)+color.rgb*g.r*op,0.0,1.0),fonte.a);\n\n    return amzOut;\n\n    return amzOut;\n}\nhalf4 main(float2 coord) {\n    return half4(clamp(amzMain(coord), 0.0, 1.0));\n}\n"
+   "sksl": "uniform shader image;\nuniform shader bv;\nlayout(color) uniform half4 color;\nuniform float opacity;\n\nhalf4 main(float2 coord) {\n    half4 fontePremul = image.eval(coord);\n    half4 fonte = unpremul(fontePremul);\n    half4 g = bv.eval(coord);\n    float op = pow(clamp(opacity / 100.0, 0.0, 1.0), 0.77);\n    float a = clamp(float(g.a) * op, 0.0, 1.0);\n    float3 outRgb = clamp(float3(fonte.rgb) * (1.0 - a) + float3(color.rgb) * float(g.r) * op, 0.0, 1.0);\n    return half4(half3(outRgb) * fonte.a, fonte.a);\n}"
   }
- ],
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float rainAmount;\nuniform float rainAngle;\nuniform float rainSpeed;\nuniform float rainDepth;\nuniform float blur;\nuniform float2 panXY;\nuniform float randomSeed;\nlayout(color) uniform half4 color;\nuniform float size_;\nuniform float opacity;\nuniform float brightnessVariance;\nuniform float dropShape;\nuniform float lifespan;\nuniform float tileWidth;\nuniform float speedVariance;\nuniform float directionVariance;\nhalf4 main(float2 coord) {\n    return half4(clamp(image.eval(clamp(coord, float2(0.0), size - float2(1.0))), 0.0, 1.0));\n}\n"
+ ]
 }

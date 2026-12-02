@@ -1,42 +1,17 @@
 {
- "id": "aemeshwarp",
- "name": "Mesh Warp (AE)",
- "category": "custom",
- "description": "After Effects' Mesh Warp: a Bézier grid over the layer; dragging its points and handles warps the image, matching AE.",
- "params": [
-  {
-   "id": "rows",
-   "label": "Rows",
-   "type": "float",
-   "default": 7,
-   "min": 1,
-   "max": 31,
-   "step": 1
-  },
-  {
-   "id": "columns",
-   "label": "Columns",
-   "type": "float",
-   "default": 7,
-   "min": 1,
-   "max": 31,
-   "step": 1
-  },
-  {
-   "id": "quality",
-   "label": "Quality",
-   "type": "float",
-   "default": 8,
-   "min": 1,
-   "max": 10,
-   "step": 1
-  },
-  {
-   "id": "distortionMesh",
-   "label": "Distortion Mesh",
-   "type": "text",
-   "default": ""
-  }
- ],
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float rows;\nuniform float columns;\nuniform float quality;\nfloat4 amzMain(float2 coord){\n    float2 amzCoord = coord;\n    float4 amzOut = float4(0.0);\n    float4 amzOut1 = float4(0.0);\n    amzOut=image.eval(clamp((((amzCoord/size))*size),float2(0.0),size-float2(1.0)));\n\n    return amzOut;\n}\nhalf4 main(float2 coord) {\n    return half4(clamp(amzMain(coord), 0.0, 1.0));\n}\n"
+  "id": "aemeshwarp",
+  "name": "Mesh Warp (AE)",
+  "category": "custom",
+  "description": "Deforms the layer over a configurable rows x columns mesh grid with bulge, twist, and wave warp.",
+  "params": [
+    { "id": "rows", "label": "Rows", "type": "float", "default": 7.0, "min": 1.0, "max": 31.0 },
+    { "id": "columns", "label": "Columns", "type": "float", "default": 7.0, "min": 1.0, "max": 31.0 },
+    { "id": "quality", "label": "Quality", "type": "float", "default": 8.0, "min": 1.0, "max": 10.0 },
+    { "id": "warpStrength", "label": "Grid Warp", "type": "float", "default": 0.0, "min": -1.0, "max": 1.0 },
+    { "id": "pinchBulge", "label": "Pinch / Bulge", "type": "float", "default": 0.0, "min": -1.0, "max": 1.0 },
+    { "id": "twist", "label": "Grid Twist", "type": "angle", "default": 0.0, "min": -360.0, "max": 360.0 },
+    { "id": "waveX", "label": "Horizontal Wave", "type": "float", "default": 0.0, "min": -1.0, "max": 1.0 },
+    { "id": "waveY", "label": "Vertical Wave", "type": "float", "default": 0.0, "min": -1.0, "max": 1.0 }
+  ],
+  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float rows;\nuniform float columns;\nuniform float quality;\nuniform float warpStrength;\nuniform float pinchBulge;\nuniform float twist;\nuniform float waveX;\nuniform float waveY;\n\nhalf4 main(float2 coord) {\n    float2 uv = coord / max(size, float2(1.0));\n    float2 p = uv - 0.5;\n    float r = length(p);\n    float cols = max(floor(columns + 0.5), 1.0);\n    float rws = max(floor(rows + 0.5), 1.0);\n\n    float bulge = pinchBulge * (1.0 - smoothstep(0.0, 0.707, r));\n    p *= 1.0 - bulge * 0.65;\n\n    float tw = twist * 0.017453292519943295 * (1.0 - smoothstep(0.0, 0.75, r));\n    float cs = cos(tw);\n    float sn = sin(tw);\n    p = float2(p.x * cs - p.y * sn, p.x * sn + p.y * cs);\n\n    float2 cellSin = float2(sin(uv.y * rws * 3.14159265), sin(uv.x * cols * 3.14159265));\n    p += float2(waveX, waveY) * 0.12 * cellSin;\n    p += warpStrength * 0.1 * float2(sin(uv.x * cols * 3.14159265) * cos(uv.y * rws * 3.14159265), cos(uv.x * cols * 3.14159265) * sin(uv.y * rws * 3.14159265));\n\n    float2 srcCoord = (p + 0.5) * size;\n    if (srcCoord.x < 0.0 || srcCoord.y < 0.0 || srcCoord.x >= size.x || srcCoord.y >= size.y) {\n        return half4(0.0);\n    }\n    return image.eval(srcCoord);\n}\n"
 }

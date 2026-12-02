@@ -1,0 +1,27 @@
+{
+ "id": "mblooksedgesoftness",
+ "name": "Looks: Edge Softness",
+ "category": "custom",
+ "description": "Magic Bullet Looks' Edge Softness tool: the image edges blurred gradually, outward from an ellipse.",
+ "params": [
+  { "id": "blurSize", "label": "Blur Size", "type": "float", "default": 0.0, "min": 0.0, "max": 20.0, "step": 0.01 },
+  { "id": "quality", "label": "Quality", "type": "float", "default": 0.0, "min": 0.0, "max": 10.0, "step": 1.0 },
+  { "id": "centerX", "label": "Center X", "type": "float", "default": 0.0, "min": -50.0, "max": 50.0, "step": 0.1 },
+  { "id": "centerY", "label": "Center Y", "type": "float", "default": 0.0, "min": -50.0, "max": 50.0, "step": 0.1 },
+  { "id": "radius", "label": "Radius", "type": "float", "default": 1.0, "min": 0.0, "max": 3.0, "step": 0.001 },
+  { "id": "spread", "label": "Spread", "type": "float", "default": 1.0, "min": 0.0, "max": 1.0, "step": 0.001 },
+  { "id": "aspect", "label": "Aspect", "type": "float", "default": 1.0, "min": 0.1, "max": 3.0, "step": 0.001 }
+ ],
+ "stages": [
+  {
+   "target": "hblur",
+   "downsample": 2.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float blurSize;\nuniform float quality;\nhalf4 main(float2 coord) {\n    float2 fullCoord = coord * 2.0;\n    if (blurSize <= 0.001) return image.eval(clamp(fullCoord, float2(0.5), size - 0.5));\n    float sigma = max(blurSize * 2.5, 0.5);\n    int taps = int(clamp(6.0 + quality * 1.4, 6.0, 20.0));\n    float stepPx = max(1.0, sigma * 2.5 / float(taps));\n    half4 sum = half4(0.0);\n    float wSum = 0.0;\n    for (int i = -20; i <= 20; i++) {\n        if (i < -taps || i > taps) continue;\n        float d = float(i) * stepPx;\n        float w = exp(-0.5 * d * d / (sigma * sigma));\n        float2 p = clamp(fullCoord + float2(d, 0.0), float2(0.5), size - 0.5);\n        sum += image.eval(p) * half(w);\n        wSum += w;\n    }\n    return sum / half(max(wSum, 1e-5));\n}"
+  },
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader hblur;\nuniform float2 size;\nuniform float blurSize;\nuniform float quality;\nuniform float centerX;\nuniform float centerY;\nuniform float radius;\nuniform float spread;\nuniform float aspect;\nhalf4 main(float2 coord) {\n    half4 orig = image.eval(coord);\n    if (blurSize <= 0.001) return orig;\n    float sigma = max(blurSize * 2.5, 0.5);\n    int taps = int(clamp(6.0 + quality * 1.4, 6.0, 20.0));\n    float stepPx = max(1.0, sigma * 2.5 / float(taps));\n    half4 blurred = half4(0.0);\n    float wSum = 0.0;\n    float2 halfSize = max(size * 0.5, float2(1.0));\n    for (int i = -20; i <= 20; i++) {\n        if (i < -taps || i > taps) continue;\n        float d = float(i) * stepPx;\n        float w = exp(-0.5 * d * d / (sigma * sigma));\n        float2 p = clamp((coord + float2(0.0, d)) * 0.5, float2(0.5), halfSize - 0.5);\n        blurred += hblur.eval(p) * half(w);\n        wSum += w;\n    }\n    blurred /= half(max(wSum, 1e-5));\n    float2 uv = coord / max(size, float2(1.0));\n    float2 center = float2(0.5 + centerX * 0.01, 0.5 + centerY * 0.01);\n    float2 delta = uv - center;\n    delta.x *= size.x / max(size.y, 1.0) / max(aspect, 0.01);\n    float dist = length(delta) * 2.0;\n    float rOut = max(radius, 0.0);\n    float rIn = rOut * (1.0 - clamp(spread, 0.0, 1.0));\n    float mask = smoothstep(rIn, max(rOut, rIn + 1e-4), dist);\n    return mix(orig, blurred, half(mask));\n}"
+  }
+ ]
+}

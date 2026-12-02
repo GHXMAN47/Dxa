@@ -18,7 +18,7 @@ private val proceduralKeys = setOf(
     "aeopticalflares", "aepointcontrol", "aeradialblur", "aeslidercontrol", "aetwirl", "aevibrance", "aewarp", "aewavewarp",
     "yyramp", "bcc3dimageshatter", "bccdirectionalblur", "bccdisplacementmap", "bccdropshadow", "bcclensblur",
     "bcclightwrap", "bccmagicsharp", "bccraysring", "bccraystextured", "bccrippledissolve", "bccripple", "bccrain",
-    "bleed", "blobtrackerv2", "pedg", "deepglowpro", "colorista", "edgesoftness", "hazeflare", "mblookshuesaturation",
+    "bleed", "blobtrackerv2", "pedg", "deepglowpro", "colorista", "mblookscolorista", "edgesoftness", "mblooksedgesoftness", "hazeflare", "mblookshazeflare", "mblookshuesaturation",
     "sdropshadow", "sglow", "sshake", "ssharpen", "stextureflux", "stextureplasma", "unichromab", "unsharpmaskae",
 )
 
@@ -33,11 +33,11 @@ fun proceduralEffectThumbnail(path: String?): android.graphics.drawable.BitmapDr
         "huesaturationae" -> renderHueSaturationAe(pixels)
         "stextureflux" -> renderTextureFlux(pixels)
         "stextureplasma" -> renderTexturePlasma(pixels)
-        "colorista" -> renderLooksColorista(pixels)
+        "colorista", "mblookscolorista" -> renderLooksColorista(pixels)
         "mblookshuesaturation" -> renderLooksHueSaturation(pixels)
         "unichromab" -> renderLooksChromaticAberration(pixels)
-        "hazeflare" -> renderLooksHazeFlare(pixels)
-        "edgesoftness" -> renderLooksEdgeSoftness(pixels)
+        "hazeflare", "mblookshazeflare" -> renderLooksHazeFlare(pixels)
+        "edgesoftness", "mblooksedgesoftness" -> renderLooksEdgeSoftness(pixels)
         "ssharpen" -> renderSSharpen(pixels)
         "unsharpmaskae" -> renderBccUnsharpMask(pixels)
         "sglow" -> renderSGlow(pixels)

@@ -4,51 +4,11 @@
  "category": "custom",
  "description": "Magic Bullet Looks' Hue/Saturation tool: rotates the hue of every color and changes the saturation, with adjustable luma weights.",
  "params": [
-  {
-   "id": "hue",
-   "label": "Hue",
-   "type": "float",
-   "default": 0,
-   "min": -180,
-   "max": 180,
-   "step": 0.1
-  },
-  {
-   "id": "saturation",
-   "label": "Saturation",
-   "type": "float",
-   "default": 100,
-   "min": 0,
-   "max": 200,
-   "step": 0.1
-  },
-  {
-   "id": "lumaRed",
-   "label": "Luma Red",
-   "type": "float",
-   "default": 0.2126,
-   "min": 0,
-   "max": 1,
-   "step": 0.0001
-  },
-  {
-   "id": "lumaGreen",
-   "label": "Luma Green",
-   "type": "float",
-   "default": 0.7152,
-   "min": 0,
-   "max": 1,
-   "step": 0.0001
-  },
-  {
-   "id": "lumaBlue",
-   "label": "Luma Blue",
-   "type": "float",
-   "default": 0.0722,
-   "min": 0,
-   "max": 1,
-   "step": 0.0001
-  }
+  { "id": "hue", "label": "Hue", "type": "angle", "default": 0.0, "min": -180.0, "max": 180.0, "step": 0.1 },
+  { "id": "saturation", "label": "Saturation", "type": "float", "default": 100.0, "min": 0.0, "max": 200.0, "step": 0.1 },
+  { "id": "lumaRed", "label": "Luma Red", "type": "float", "default": 0.2126, "min": 0.0, "max": 1.0, "step": 0.0001, "section": "Luma Weights" },
+  { "id": "lumaGreen", "label": "Luma Green", "type": "float", "default": 0.7152, "min": 0.0, "max": 1.0, "step": 0.0001, "section": "Luma Weights" },
+  { "id": "lumaBlue", "label": "Luma Blue", "type": "float", "default": 0.0722, "min": 0.0, "max": 1.0, "step": 0.0001, "section": "Luma Weights" }
  ],
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float hue;\nuniform float saturation;\nuniform float lumaRed;\nuniform float lumaGreen;\nuniform float lumaBlue;\nfloat4 amzMain(float2 coord){\n    float2 amzCoord = coord;\n    float4 amzOut = float4(0.0);\n    float4 amzOut1 = float4(0.0);\n    amzOut=image.eval(clamp((((amzCoord/size))*size),float2(0.0),size-float2(1.0)));\n\n    return amzOut;\n}\nhalf4 main(float2 coord) {\n    return half4(clamp(amzMain(coord), 0.0, 1.0));\n}\n"
+ "sksl": "uniform shader image;\nuniform float hue;\nuniform float saturation;\nuniform float lumaRed;\nuniform float lumaGreen;\nuniform float lumaBlue;\n\nfloat3 rgb2hsv(float3 c) {\n    float mx = max(c.r, max(c.g, c.b));\n    float mn = min(c.r, min(c.g, c.b));\n    float d = mx - mn;\n    float h = 0.0;\n    if (d > 1e-5) {\n        if (mx == c.r) h = (c.g - c.b) / d + (c.g < c.b ? 6.0 : 0.0);\n        else if (mx == c.g) h = (c.b - c.r) / d + 2.0;\n        else h = (c.r - c.g) / d + 4.0;\n        h /= 6.0;\n    }\n    float s = mx > 1e-5 ? d / mx : 0.0;\n    return float3(h, s, mx);\n}\n\nfloat3 hsv2rgb(float3 c) {\n    float3 p = abs(fract(c.xxx + float3(1.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0);\n    return c.z * mix(float3(1.0), clamp(p - 1.0, 0.0, 1.0), c.y);\n}\n\nhalf4 main(float2 coord) {\n    half4 src = unpremul(image.eval(coord));\n    float3 c = float3(src.rgb);\n    if (hue != 0.0) {\n        float3 hsv = rgb2hsv(c);\n        hsv.x = fract(hsv.x + hue / 360.0 + 1.0);\n        c = hsv2rgb(hsv);\n    }\n    float s = max(saturation, 0.1) * 0.01;\n    float y = dot(c, float3(lumaRed, lumaGreen, lumaBlue));\n    c = clamp((c - y) * s + y, 0.0, 1.0);\n    return half4(half3(c) * src.a, src.a);\n}"
 }

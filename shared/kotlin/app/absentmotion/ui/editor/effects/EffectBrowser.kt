@@ -473,6 +473,9 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                             .clickable(enabled = effect.usable(blocked)) { add(effect) }.padding(12.dp), color = Am.OnDark, fontSize = 15.sp)
                         FavouriteStar(effect.id in favourites, { favourite(effect) }, stringResource(R.string.effectbrowser_favorite), Modifier.size(48.dp))
                     }
+                    if (state.effectDetail == null && !effect.available && effect.status != "ok") {
+                        Text(effect.status, Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), color = Color(0xFFFF6B6B), fontSize = 12.sp)
+                    }
                     if (state.effectDetail == null) effect.presets.forEach { preset ->
                         Row(Modifier.fillMaxWidth().height(72.dp), verticalAlignment = Alignment.CenterVertically) {
                             Row(Modifier.weight(1f).fillMaxHeight().alpha(if (effect.usable(blocked)) 1f else 0.35f)

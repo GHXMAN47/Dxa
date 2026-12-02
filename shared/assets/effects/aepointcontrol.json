@@ -1,18 +1,10 @@
 {
- "id": "aepointcontrol",
- "name": "Point Control",
- "category": "custom",
- "description": "After Effects' Point Control: a 2D point an expression on the layer can read. Draws nothing.",
- "params": [
-  {
-   "id": "point",
-   "label": "Point",
-   "type": "point",
-   "default": [
-    0.5,
-    0.5
-   ]
-  }
- ],
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float2 point;\nfloat4 amzMain(float2 coord){\n    float2 amzCoord = coord;\n    float4 amzOut = float4(0.0);\n    float4 amzOut1 = float4(0.0);\n    int2 T=int2(size);\n    amzOut=image.eval(clamp(float2(int2(min(floor((amzCoord/size)*float2(T)),float2(T)-1.0)))+float2(0.5),float2(0.0),size-float2(1.0)));\n\n    return amzOut;\n}\nhalf4 main(float2 coord) {\n    return half4(clamp(amzMain(coord), 0.0, 1.0));\n}\n"
+  "id": "aepointcontrol",
+  "name": "Point Control",
+  "category": "custom",
+  "description": "Expression utility control holding a 2D point value.",
+  "params": [
+    { "id": "point", "label": "Point", "type": "point", "default": [0.5, 0.5] }
+  ],
+  "sksl": "uniform shader image;\nuniform float2 point;\n\nhalf4 main(float2 coord) {\n    return image.eval(coord);\n}\n"
 }

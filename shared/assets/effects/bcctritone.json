@@ -2,44 +2,13 @@
  "id": "bcctritone",
  "name": "Tritone (BCC style)",
  "category": "custom",
- "description": "Três cores para o escuro, o meio e o claro, com o ponto do meio móvel.",
+ "description": "Three colours for darks, mids and brights, with a movable midpoint.",
  "params": [
-  {
-   "id": "darkColor",
-   "label": "Dark Color",
-   "type": "color",
-   "default": "#140a24"
-  },
-  {
-   "id": "midColor",
-   "label": "Midtone Color",
-   "type": "color",
-   "default": "#a85a3c"
-  },
-  {
-   "id": "brightColor",
-   "label": "Bright Color",
-   "type": "color",
-   "default": "#fff1d8"
-  },
-  {
-   "id": "midPoint",
-   "label": "Midtone Point",
-   "type": "float",
-   "default": 0.5,
-   "min": 0.05,
-   "max": 0.95,
-   "step": 0.01
-  },
-  {
-   "id": "lumaContrast",
-   "label": "Contrast",
-   "type": "float",
-   "default": 0.0,
-   "min": -100.0,
-   "max": 100.0,
-   "step": 1.0
-  }
+  { "id": "darkColor", "label": "Dark Color", "type": "color", "default": "#ff140a24" },
+  { "id": "midColor", "label": "Midtone Color", "type": "color", "default": "#ffa85a3c" },
+  { "id": "brightColor", "label": "Bright Color", "type": "color", "default": "#fffff1d8" },
+  { "id": "midPoint", "label": "Midtone Point", "type": "float", "default": 0.5, "min": 0.05, "max": 0.95, "step": 0.01 },
+  { "id": "lumaContrast", "label": "Contrast", "type": "float", "default": 0.0, "min": -100.0, "max": 100.0, "step": 1.0 }
  ],
- "sksl": "uniform shader image;\nuniform float2 size;\nlayout(color) uniform half4 darkColor;\nlayout(color) uniform half4 midColor;\nlayout(color) uniform half4 brightColor;\nuniform float midPoint;\nuniform float lumaContrast;\nfloat4 amzUnpremul(half4 c) {\n    float a = float(c.a);\n    return a > 1e-6 ? float4(float3(c.rgb) / a, a) : float4(0.0);\n}\nhalf4 amzPremul(float4 c) {\n    float a = c.a;\n    return half4(c.rgb * a, a);\n}\n\n\nhalf4 main(float2 coord) {\n\n    float4 c = amzUnpremul(image.eval(clamp(((coord / size)) * size, float2(0.0), size - float2(1.0))));\n    // Como nos outros efeitos de cor do app, a cor chega reta (sem multiplicar pelo alfa).\n    float y = dot(c.rgb, float3(0.2126, 0.7152, 0.0722));\n    float k = 1.0 + clamp(lumaContrast, -100.0, 100.0) / 100.0;\n    y = clamp((y - 0.5) * k + 0.5, 0.0, 1.0);\n\n    float m = clamp(midPoint, 0.05, 0.95);\n    float3 pintada = y < m\n        ? mix(darkColor.rgb, midColor.rgb, y / m)\n        : mix(midColor.rgb, brightColor.rgb, (y - m) / (1.0 - m));\n\n    return amzPremul(float4(pintada, c.a));\n\n}\n"
+ "sksl": "uniform shader image;\nlayout(color) uniform half4 darkColor;\nlayout(color) uniform half4 midColor;\nlayout(color) uniform half4 brightColor;\nuniform float midPoint;\nuniform float lumaContrast;\n\nhalf4 main(float2 coord) {\n    half4 c = unpremul(image.eval(coord));\n    float y = dot(float3(c.rgb), float3(0.2126, 0.7152, 0.0722));\n    float k = 1.0 + clamp(lumaContrast, -100.0, 100.0) / 100.0;\n    y = clamp((y - 0.5) * k + 0.5, 0.0, 1.0);\n    float m = clamp(midPoint, 0.05, 0.95);\n    float3 pintada = y < m\n        ? mix(float3(darkColor.rgb), float3(midColor.rgb), y / m)\n        : mix(float3(midColor.rgb), float3(brightColor.rgb), (y - m) / (1.0 - m));\n    return half4(half3(clamp(pintada, 0.0, 1.0)) * c.a, c.a);\n}"
 }
