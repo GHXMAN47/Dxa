@@ -258,6 +258,10 @@ JNIEXPORT void JNICALL JNI_FN(nativeSetAccurateBlur)(JNIEnv*, jclass, jlong engi
     engineOf(engine)->setAccurateBlur(on);
 }
 
+JNIEXPORT void JNICALL JNI_FN(nativeSetInteractivePreview)(JNIEnv*, jclass, jlong engine, jboolean active) {
+    engineOf(engine)->setInteractivePreview(active == JNI_TRUE);
+}
+
 JNIEXPORT jint JNICALL JNI_FN(nativeCaptionCpuLevel)(JNIEnv*, jclass) {
 #if defined(__aarch64__)
     const unsigned long need = HWCAP_ASIMDDP | HWCAP_ASIMDHP | HWCAP_FPHP | HWCAP_ATOMICS | HWCAP_ASIMDRDM | HWCAP_CRC32;
