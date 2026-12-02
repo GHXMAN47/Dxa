@@ -95,7 +95,7 @@ internal fun EnhanceImageScreen(onClose: () -> Unit) {
             withContext(Dispatchers.IO) {
                 for (model in chosen.models) if (!model.installed(context)) model.download(context) { report(it * 0.1f) }
                 val declaration = MediaDeclaration(XmlNode("media", mapOf("uri" to media.uri.toString(), "width" to "${media.source.width}", "height" to "${media.source.height}", "orientation" to "${media.rotation}")))
-                val output = AiEnhance.image(context, media.uri.toString(), declaration, chosen, { fraction, _ -> withContext(Dispatchers.Main) { report(0.1f + fraction * 0.9f) } }, upright = true)
+                val output = AiEnhance.image(context, media.uri.toString(), declaration, chosen, { fraction: Float, _: String -> withContext(Dispatchers.Main) { report(0.1f + fraction * 0.9f) } }, upright = true)
                 try {
                     val target = java.io.File(compressFolder(context).apply { mkdirs() }, outputName(media, "png", "enhanced"))
                     output.file.copyTo(target, overwrite = true)
