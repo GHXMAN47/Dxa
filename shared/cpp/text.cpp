@@ -1369,7 +1369,7 @@ SkM44 SkewMatrix(float skew, float axis) {
     return SkM44::Rotate({0, 0, 1}, angle) * shearMatrix * SkM44::Rotate({0, 0, 1}, -angle);
 }
 
-bool Projected(const SkM44& matrix, const SkRect& area, float distance, SkMatrix* out) {
+bool Projected(const SkM44& matrix, const SkRect& area, float distance, SkMatrix* out, SkPoint pivot = {0, 0}) {
     const SkPoint source[4] = {{area.left(), area.top()}, {area.right(), area.top()}, {area.right(), area.bottom()},
                                {area.left(), area.bottom()}};
     SkPoint target[4];
@@ -1377,7 +1377,8 @@ bool Projected(const SkM44& matrix, const SkRect& area, float distance, SkMatrix
         const SkV4 p = matrix.map(source[i].fX, source[i].fY, 0, 1);
         const float depth = distance - p.z;
         if (!(depth > distance * 0.25f)) return false;
-        target[i] = {p.x * distance / depth, p.y * distance / depth};
+        target[i] = {pivot.fX + (p.x - pivot.fX) * distance / depth,
+                     pivot.fY + (p.y - pivot.fY) * distance / depth};
         if (!target[i].isFinite()) return false;
         if (std::fabs(target[i].fX - source[i].fX) > distance * 4.0f ||
             std::fabs(target[i].fY - source[i].fY) > distance * 4.0f) return false;
@@ -1563,7 +1564,7 @@ void ApplyTextAnimators(const Layer& l, float t, const std::string& shown, const
         if (g.character == 0) g.character = CodepointAt(shown, g.offset);
     }
     const float size = std::max(0.03f, l.text->size);
-    const float perspective = std::max(320.0f, size * 8.0f);
+    const float perspective = std::max(480.0f, size * 10.0f);
     for (const TextAnimatorData& a : l.text->textAnimators) {
         const std::vector<RangeSelectorData>& ranges = a.rangeSelectors;
         const int primaryBasedOn = ranges.empty() ? a.basedOn : ranges.front().basedOn;
@@ -1701,7 +1702,7 @@ void ApplyTextAnimators(const Layer& l, float t, const std::string& shown, const
             if (area.isEmpty() || area.width() <= 0 || area.height() <= 0) {
                 area = SkRect::MakeXYWH(fallback[u].fX - 0.5f, fallback[u].fY - 0.5f, 1, 1);
             }
-            visible[u] = Projected(matrix, area, perspective, &matrices[u]);
+            visible[u] = Projected(matrix, area, perspective, &matrices[u], {px + x + trackingOffset, py + y});
         }
         for (size_t i = 0; i < glyphs->size(); i++) {
             const int u = unit[i];
@@ -1804,7 +1805,12 @@ void DrawGlyphs(SkCanvas* canvas, const std::vector<Glyph>& glyphs, SkColor4f co
         }
         paint.setAlphaf(std::min(g.alpha, 1.0f));
         const float blurX = std::max(g.blur, g.blurX), blurY = std::max(g.blur, g.blurY);
-        if (blurX > 0.05f || blurY > 0.05f) paint.setImageFilter(SkImageFilters::Blur(blurX, blurY, nullptr));
+        const bool hasBlur = blurX > 0.05f || blurY > 0.05f;
+        if (hasBlur) {
+            SkPaint blurLayer;
+            blurLayer.setImageFilter(SkImageFilters::Blur(blurX, blurY, nullptr));
+            canvas->saveLayer(nullptr, &blurLayer);
+        }
         auto draw = [&](const SkPaint& paint, SkVector shift) {
             canvas->save();
             canvas->concat(g.matrix);
@@ -1834,6 +1840,7 @@ void DrawGlyphs(SkCanvas* canvas, const std::vector<Glyph>& glyphs, SkColor4f co
             draw(stroke, {0, 0});
         }
         draw(paint, {0, 0});
+        if (hasBlur) canvas->restore();
     }
     if (opacity < 1) canvas->restore();
 }

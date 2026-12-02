@@ -120,11 +120,53 @@ internal suspend fun addPresetBundle(context: Context, file: File, review: suspe
 class PresetStore(private val dir: File) {
     constructor(context: Context) : this(File(context.filesDir, "presets"))
 
-    fun list(): List<SavedPreset> = (BuiltInPresets + dir.listFiles { f -> f.extension == "xml" }.orEmpty().sortedByDescending { it.savedTime() }
-        .mapNotNull { load(it.nameWithoutExtension) }).distinctBy { it.id }
-    
-    fun load(id: String): SavedPreset? = BuiltInPresets.firstOrNull { it.id == id }
-        ?: runCatching { SavedPreset(id, Scene.parse(file(id).readText())) }.getOrNull()?.takeIf { it.layer != null }
+    private val lock = Any()
+
+    private fun overridesFile(): File = File(dir, "builtin_overrides.json")
+
+    private fun readOverrides(): org.json.JSONObject {
+        val f = overridesFile()
+        if (!f.isFile) return org.json.JSONObject()
+        return runCatching { org.json.JSONObject(f.readText()) }.getOrElse { org.json.JSONObject() }
+    }
+
+    private fun writeOverrides(root: org.json.JSONObject) {
+        dir.mkdirs()
+        writeAtomically(overridesFile(), root.toString(2))
+    }
+
+    fun isBuiltIn(id: String): Boolean = BuiltInPresets.any { it.id == id }
+
+    fun hasOverride(id: String): Boolean = synchronized(lock) {
+        readOverrides().has(id)
+    }
+
+    fun list(): List<SavedPreset> = synchronized(lock) {
+        val overrides = readOverrides()
+        val builtIns = BuiltInPresets.map { factory ->
+            val xml = overrides.optString(factory.id).takeIf { it.isNotBlank() }
+            if (xml != null) {
+                runCatching { SavedPreset(factory.id, Scene.parse(xml)) }.getOrNull()?.takeIf { it.layer != null } ?: factory
+            } else {
+                factory
+            }
+        }
+        val customs = dir.listFiles { f -> f.extension == "xml" }.orEmpty().sortedByDescending { it.savedTime() }
+            .mapNotNull { load(it.nameWithoutExtension) }
+        (builtIns + customs).distinctBy { it.id }
+    }
+
+    fun load(id: String): SavedPreset? = synchronized(lock) {
+        val factory = BuiltInPresets.firstOrNull { it.id == id }
+        if (factory != null) {
+            val xml = readOverrides().optString(id).takeIf { it.isNotBlank() }
+            if (xml != null) {
+                runCatching { SavedPreset(id, Scene.parse(xml)) }.getOrNull()?.takeIf { it.layer != null }?.let { return@synchronized it }
+            }
+            return@synchronized factory
+        }
+        runCatching { SavedPreset(id, Scene.parse(file(id).readText())) }.getOrNull()?.takeIf { it.layer != null }
+    }
 
     fun save(scene: Scene): String {
         val id = UUID.randomUUID().toString()
@@ -132,17 +174,47 @@ class PresetStore(private val dir: File) {
         return id
     }
 
+    fun saveEdits(id: String, scene: Scene) = synchronized(lock) {
+        if (isBuiltIn(id)) {
+            val overrides = readOverrides()
+            overrides.put(id, scene.toXml())
+            writeOverrides(overrides)
+        } else {
+            write(id, scene)
+        }
+    }
+
+    fun saveAsNew(scene: Scene, title: String): String =
+        save(scene.withTitle(title.ifBlank { "${scene.title} Copy" }))
+
+    fun duplicate(id: String): String? {
+        val preset = load(id) ?: return null
+        return saveAsNew(preset.scene, "${preset.title} Copy")
+    }
+
+    fun resetBuiltIn(id: String) = synchronized(lock) {
+        val overrides = readOverrides()
+        if (overrides.has(id)) {
+            overrides.remove(id)
+            writeOverrides(overrides)
+        }
+    }
+
     fun rename(id: String, title: String) {
         val preset = load(id) ?: throw java.io.IOException("Cannot read preset $id")
-        write(id, preset.scene.withTitle(title))
+        saveEdits(id, preset.scene.withTitle(title))
     }
 
     fun setPlaceholder(id: String, choice: PresetPlaceholder) {
         val preset = load(id) ?: throw IOException("Cannot read preset $id")
-        write(id, preset.scene.withPlaceholder(choice))
+        saveEdits(id, preset.scene.withPlaceholder(choice))
     }
 
     fun delete(id: String) {
+        if (isBuiltIn(id)) {
+            resetBuiltIn(id)
+            return
+        }
         file(id).delete()
         mediaDir(id).deleteRecursively()
     }

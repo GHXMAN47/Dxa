@@ -339,6 +339,8 @@ data class TextPreset(
     val perCharacter3D: Boolean = false,
     val offsetKeyframes: List<Keyframe>? = null,
     val startKeyframesSeconds: List<Keyframe>? = null,
+    val id: String = "builtin." + name.lowercase(java.util.Locale.US).replace(Regex("[^a-z0-9]+"), "-").trim('-'),
+    val isBuiltIn: Boolean = true,
 )
 
 val TextPresetCategories: List<String> = listOf(
@@ -349,15 +351,15 @@ val TextPresetCategories: List<String> = listOf(
 val TextPresets: List<TextPreset> = listOf(
     TextPreset("3D Text", "3D Random Spike Tumble In", TextAnimator(
         rangeSelector = RangeSelector(start = 0f, end = 100f, offset = -100f, shape = TextAnimatorShape.RampUp, randomizeOrder = true),
-        scale = floatArrayOf(1f, 2.4f, 1f),
-        rotation = floatArrayOf(300f, 0f, 0f),
+        scale = floatArrayOf(1f, 2.6f, 1f),
+        rotation = floatArrayOf(50f, 0f, 0f),
         opacity = 0f,
-        trackingAmount = 3f,
-        blurX = 2f,
-        blurY = 55f,
+        trackingAmount = 2.5f,
+        blurX = 2.5f,
+        blurY = 75f,
     ), perCharacter3D = true, offsetKeyframes = listOf(
         Keyframe(0f, "-100"),
-        Keyframe(0.85f, "100", "cubicBezier 0 0 0.58 1"),
+        Keyframe(0.90f, "100", "cubicBezier 0 0 0.58 1"),
     )),
     TextPreset("3D Text", "3D Flip In", TextAnimator(
         rangeSelector = RangeSelector(start = 0f, end = 100f, offset = -100f, shape = TextAnimatorShape.RampUp),

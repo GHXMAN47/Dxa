@@ -26,7 +26,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -66,9 +68,9 @@ import app.absentmotion.model.Layer
 import app.absentmotion.model.PropRef
 import app.absentmotion.model.SelectorCombineMode
 import app.absentmotion.model.TextAnimator
+import app.absentmotion.library.TextPresetStore
 import app.absentmotion.model.TextPreset
 import app.absentmotion.model.TextPresetCategories
-import app.absentmotion.model.TextPresets
 import app.absentmotion.model.WigglySelector
 import app.absentmotion.model.XmlNode
 import app.absentmotion.model.animatorRef
@@ -86,8 +88,15 @@ import app.absentmotion.model.withEnabled
 import app.absentmotion.model.withTextAnimatorNode
 import app.absentmotion.model.withTextAnimators
 import app.absentmotion.model.withTextPreset
+import app.absentmotion.platform.LocalContext
+import app.absentmotion.ui.editor.DropOrRise
+import app.absentmotion.ui.editor.MenuPopup
+import app.absentmotion.ui.editor.MenuRow
+import app.absentmotion.ui.editor.PanelIcons
+import app.absentmotion.ui.editor.TextPresetEditorSheet
 import app.absentmotion.ui.home.DialogPill
 import app.absentmotion.ui.theme.Am
+import app.absentmotion.ui.theme.Presence
 import app.absentmotion.ui.theme.withUiFont
 import java.util.Locale
 import kotlin.math.abs
@@ -839,8 +848,13 @@ private fun AnimateSheet(perChar3D: Boolean, onDismiss: () -> Unit, onPick: (Ani
 
 @Composable
 private fun PresetSheet(onDismiss: () -> Unit, onPick: (TextPreset) -> Unit) {
+    val context = LocalContext.current
+    var rev by remember { mutableIntStateOf(0) }
+    val allPresets = remember(rev) { TextPresetStore.list(context) }
     var query by remember { mutableStateOf("") }
-    val matches = TextPresets.filter { query.isBlank() || it.name.contains(query, ignoreCase = true) }
+    var editing by remember { mutableStateOf<TextPreset?>(null) }
+    var menuFor by remember { mutableStateOf<String?>(null) }
+    val matches = allPresets.filter { query.isBlank() || it.name.contains(query, ignoreCase = true) }
     SheetDialog(onDismiss) {
         SheetHandle()
         Spacer(Modifier.height(10.dp))
@@ -872,7 +886,60 @@ private fun PresetSheet(onDismiss: () -> Unit, onPick: (TextPreset) -> Unit) {
                         fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp,
                         modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
                     )
-                    presets.forEach { preset -> PresetRow(preset) { onPick(preset) } }
+                    presets.forEach { preset ->
+                        PresetRow(
+                            preset = preset,
+                            hasOverride = preset.isBuiltIn && TextPresetStore.isOverridden(context, preset.id),
+                            menuOpen = menuFor == preset.id,
+                            onMenuToggle = { menuFor = if (menuFor == preset.id) null else preset.id },
+                            onMenuDismiss = { menuFor = null },
+                            onClick = { onPick(preset) },
+                            onEdit = { editing = preset },
+                            onDuplicate = {
+                                TextPresetStore.saveAsNew(context, preset, "${preset.name} Copy")
+                                rev++
+                            },
+                            onReset = {
+                                TextPresetStore.reset(context, preset.id)
+                                rev++
+                            },
+                            onDelete = {
+                                TextPresetStore.deleteCustom(context, preset.id)
+                                rev++
+                            },
+                        )
+                    }
+                }
+            }
+            val uncategorized = matches.filter { it.category !in TextPresetCategories }
+            if (uncategorized.isNotEmpty()) {
+                Text(
+                    "CUSTOM", color = Am.AccentLit, fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp,
+                    modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
+                )
+                uncategorized.forEach { preset ->
+                    PresetRow(
+                        preset = preset,
+                        hasOverride = preset.isBuiltIn && TextPresetStore.isOverridden(context, preset.id),
+                        menuOpen = menuFor == preset.id,
+                        onMenuToggle = { menuFor = if (menuFor == preset.id) null else preset.id },
+                        onMenuDismiss = { menuFor = null },
+                        onClick = { onPick(preset) },
+                        onEdit = { editing = preset },
+                        onDuplicate = {
+                            TextPresetStore.saveAsNew(context, preset, "${preset.name} Copy")
+                            rev++
+                        },
+                        onReset = {
+                            TextPresetStore.reset(context, preset.id)
+                            rev++
+                        },
+                        onDelete = {
+                            TextPresetStore.deleteCustom(context, preset.id)
+                            rev++
+                        },
+                    )
                 }
             }
             if (matches.isEmpty()) {
@@ -880,19 +947,76 @@ private fun PresetSheet(onDismiss: () -> Unit, onPick: (TextPreset) -> Unit) {
             }
         }
     }
+    editing?.let { target ->
+        TextPresetEditorSheet(
+            preset = target,
+            hasOverride = target.isBuiltIn && TextPresetStore.isOverridden(context, target.id),
+            onDismiss = { editing = null },
+            onSave = { updated ->
+                TextPresetStore.save(context, updated)
+                editing = null
+                rev++
+            },
+            onSaveAsNew = { updated, newName ->
+                TextPresetStore.saveAsNew(context, updated, newName)
+                editing = null
+                rev++
+            },
+            onReset = {
+                TextPresetStore.reset(context, target.id)
+                editing = null
+                rev++
+            },
+        )
+    }
 }
 
 @Composable
-private fun PresetRow(preset: TextPreset, onClick: () -> Unit) {
+private fun PresetRow(
+    preset: TextPreset,
+    hasOverride: Boolean,
+    menuOpen: Boolean,
+    onMenuToggle: () -> Unit,
+    onMenuDismiss: () -> Unit,
+    onClick: () -> Unit,
+    onEdit: () -> Unit,
+    onDuplicate: () -> Unit,
+    onReset: () -> Unit,
+    onDelete: () -> Unit,
+) {
     Row(
         Modifier.fillMaxWidth().padding(vertical = 2.dp).clip(RoundedCornerShape(8.dp)).background(CardInset)
-            .clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 8.dp),
+            .clickable(onClick = onClick).padding(start = 10.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(preset.name, color = CardText, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         if (preset.perCharacter3D) {
             Spacer(Modifier.width(6.dp))
             Text("3D", color = Amber, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.width(4.dp))
+        Box(
+            Modifier.size(28.dp).clip(RoundedCornerShape(6.dp)).clickable(onClick = onEdit),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(PanelIcons.Edit, "Edit preset", Modifier.size(14.dp), tint = CardDim)
+        }
+        Box(
+            Modifier.size(28.dp).clip(RoundedCornerShape(6.dp)).clickable(onClick = onMenuToggle),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(PanelIcons.More, "More options", Modifier.size(16.dp), tint = CardDim)
+            Presence(menuOpen) {
+                MenuPopup(DropOrRise, onMenuDismiss) {
+                    MenuRow("Edit") { onMenuDismiss(); onEdit() }
+                    MenuRow("Duplicate") { onMenuDismiss(); onDuplicate() }
+                    if (hasOverride) {
+                        MenuRow("Reset to Default") { onMenuDismiss(); onReset() }
+                    } else if (!preset.isBuiltIn) {
+                        MenuRow("Delete") { onMenuDismiss(); onDelete() }
+                    }
+                }
+            }
         }
     }
 }

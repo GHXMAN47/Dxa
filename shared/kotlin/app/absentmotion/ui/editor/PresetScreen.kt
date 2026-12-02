@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.absentmotion.effects.EffectCatalog
 import app.absentmotion.editor.EditorState
 import app.absentmotion.editor.applyPreset
 import app.absentmotion.editor.applyPresetToLayers
@@ -101,8 +102,10 @@ fun PresetScreen(state: EditorState) {
     val scope = rememberCoroutineScope()
     var rev by remember { mutableIntStateOf(0) }
     val loaded by produceState<List<SavedPreset>?>(null, rev) { value = withContext(Dispatchers.IO) { store.list() } }
+    val catalog by produceState<EffectCatalog?>(null) { value = withContext(Dispatchers.IO) { EffectCatalog.read(context) } }
     val presets = loaded.orEmpty()
     var chosen by remember { mutableStateOf<String?>(null) }
+    var editing by remember { mutableStateOf<SavedPreset?>(null) }
     var renaming by remember { mutableStateOf<SavedPreset?>(null) }
     var deleting by remember { mutableStateOf<SavedPreset?>(null) }
     var menuFor by remember { mutableStateOf<String?>(null) }
@@ -230,13 +233,37 @@ fun PresetScreen(state: EditorState) {
                         preset.title, Modifier.weight(1f).padding(start = 8.dp), color = Am.OnDark, fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
+                    Box(Modifier.size(40.dp).clickable { editing = preset }, Alignment.Center) {
+                        Icon(PanelIcons.Edit, "Edit preset", Modifier.size(18.dp), tint = Am.OnDarkDim)
+                    }
                     Box(Modifier.size(48.dp).clickable { menuFor = preset.id }, Alignment.Center) {
                         DeskTip(stringResource(R.string.preset_more)) { Icon(PanelIcons.More, stringResource(R.string.preset_more), Modifier.size(24.dp), tint = Am.OnDark) }
-                HoldName(stringResource(R.string.preset_more))
+                        HoldName(stringResource(R.string.preset_more))
                         Presence(menuFor == preset.id) {
+                            val isBuiltIn = store.isBuiltIn(preset.id)
+                            val hasOverride = isBuiltIn && store.hasOverride(preset.id)
                             MenuPopup(DropOrRise, { menuFor = null }) {
+                                MenuRow("Edit") { menuFor = null; editing = preset }
+                                MenuRow("Duplicate") {
+                                    menuFor = null
+                                    scope.launch {
+                                        val copyId = withContext(Dispatchers.IO) { store.duplicate(preset.id) }
+                                        rev++
+                                        if (copyId != null) chosen = copyId
+                                    }
+                                }
                                 MenuRow(stringResource(R.string.rename)) { menuFor = null; renaming = preset }
-                                MenuRow(stringResource(R.string.delete)) { menuFor = null; deleting = preset }
+                                if (hasOverride) {
+                                    MenuRow("Reset to Default") {
+                                        menuFor = null
+                                        scope.launch {
+                                            withContext(Dispatchers.IO) { store.resetBuiltIn(preset.id) }
+                                            rev++
+                                        }
+                                    }
+                                } else if (!isBuiltIn) {
+                                    MenuRow(stringResource(R.string.delete)) { menuFor = null; deleting = preset }
+                                }
                             }
                         }
                     }
@@ -251,6 +278,39 @@ fun PresetScreen(state: EditorState) {
             previewContent()
             listContent()
         }
+    }
+
+    editing?.let { preset ->
+        CcPresetEditorSheet(
+            preset = preset,
+            catalog = catalog ?: EffectCatalog(),
+            isBuiltIn = store.isBuiltIn(preset.id),
+            hasOverride = store.isBuiltIn(preset.id) && store.hasOverride(preset.id),
+            onDismiss = { editing = null },
+            onSave = { updatedScene ->
+                editing = null
+                scope.launch {
+                    withContext(Dispatchers.IO) { store.saveEdits(preset.id, updatedScene) }
+                    rev++
+                    chosen = preset.id
+                }
+            },
+            onSaveAsNew = { updatedScene, newTitle ->
+                editing = null
+                scope.launch {
+                    val newId = withContext(Dispatchers.IO) { store.saveAsNew(updatedScene, newTitle) }
+                    rev++
+                    chosen = newId
+                }
+            },
+            onReset = {
+                editing = null
+                scope.launch {
+                    withContext(Dispatchers.IO) { store.resetBuiltIn(preset.id) }
+                    rev++
+                }
+            },
+        )
     }
 
     renaming?.let { preset ->

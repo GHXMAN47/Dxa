@@ -52,6 +52,7 @@ internal object PanelIcons {
     val KeyframeRemove = icon("KeyframeRemove", stroke = "M12 2.8L18 12L12 21.2L6 12Z", fill = "M12 2.8L18 12L12 21.2L6 12ZM10 11.1L14 11.1A0.9 0.9 0 0 1 14 12.9L10 12.9A0.9 0.9 0 0 1 10 11.1Z")
     val Easing = icon("Easing", width = 1.5f, stroke = "M4.5 3.5L4.5 19.5L20.5 19.5M7.5 16.2C13.2 16.2 10.8 7.8 16.5 7.8", fill = "M5.8 16.2A1.7 1.7 0 1 0 9.2 16.2A1.7 1.7 0 1 0 5.8 16.2ZM14.8 7.8A1.7 1.7 0 1 0 18.2 7.8A1.7 1.7 0 1 0 14.8 7.8Z")
     val More = icon("More", width = 2.4f, stroke = "M11 12A1 1 0 1 0 13 12A1 1 0 1 0 11 12ZM18 12A1 1 0 1 0 20 12A1 1 0 1 0 18 12ZM4 12A1 1 0 1 0 6 12A1 1 0 1 0 4 12Z")
+    val Edit = icon("Edit", width = 1.7f, stroke = "M12 20L21 20M16.5 3.5A2.121 2.121 0 0 1 19.5 6.5L7 19L3 20L4 16Z")
     val TabMove = icon("TabMove", stroke = "M12 2L12 22M15 19L12 22L9 19M19 9L22 12L19 15M2 12L22 12M5 9L2 12L5 15M9 5L12 2L15 5")
     val TabRotate = icon("TabRotate", stroke = "M21 12A9 9 0 1 1 12 3C14.52 3 16.93 4 18.74 5.74L21 8M21 3L21 8L16 8")
     val TabTilt = icon("TabTilt", stroke = "M8 3.5L17 6.5L17 14.5L8 17.5ZM3.5 18.5C6.5 21.5 17.5 21.5 20.5 18.5M20.5 18.5L17.6 18.4M20.5 18.5L20.2 15.7")
