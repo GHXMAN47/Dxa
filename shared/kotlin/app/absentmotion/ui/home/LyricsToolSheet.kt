@@ -29,10 +29,77 @@ import app.absentmotion.ui.theme.Am
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+
+private fun encodeQuery(value: String): String = URLEncoder.encode(value, "UTF-8")
+
+private fun encodePathSegment(value: String): String = encodeQuery(value).replace("+", "%20")
+
+private fun httpGetJson(urlString: String): String? {
+    val conn = (URL(urlString).openConnection() as? HttpURLConnection) ?: return null
+    return try {
+        conn.requestMethod = "GET"
+        conn.connectTimeout = 10_000
+        conn.readTimeout = 10_000
+        conn.setRequestProperty("Accept", "application/json")
+        conn.setRequestProperty("User-Agent", "AbsentMotion/1.0 (Android)")
+        val code = conn.responseCode
+        if (code !in 200..299) return null
+        conn.inputStream.bufferedReader().use { it.readText() }
+    } finally {
+        conn.disconnect()
+    }
+}
+
+private fun stripSyncedTimestamps(synced: String): String =
+    synced.lines()
+        .map { it.replace(Regex("^(\\[\\d{1,2}:\\d{2}(?:\\.\\d{1,3})?\\]\\s*)+"), "").trim() }
+        .filter { it.isNotEmpty() }
+        .joinToString("\n")
+
+private fun extractLrclibLyrics(obj: JSONObject): String? {
+    val plain = obj.optString("plainLyrics").trim()
+    if (plain.isNotEmpty()) return plain
+    val synced = obj.optString("syncedLyrics").trim()
+    if (synced.isNotEmpty()) return stripSyncedTimestamps(synced).ifBlank { null }
+    return null
+}
+
+private fun fetchLyricsFromSources(artistRaw: String, titleRaw: String): String? {
+    val artist = artistRaw.trim()
+    val title = titleRaw.trim()
+    if (artist.isNotEmpty() && title.isNotEmpty()) {
+        val ovhUrl = "https://api.lyrics.ovh/v1/${encodePathSegment(artist)}/${encodePathSegment(title)}"
+        runCatching { httpGetJson(ovhUrl) }.getOrNull()?.let { body ->
+            val found = runCatching { JSONObject(body).optString("lyrics").trim() }.getOrNull()
+            if (!found.isNullOrEmpty()) return found
+        }
+        val lrclibGet = "https://lrclib.net/api/get?artist_name=${encodeQuery(artist)}&track_name=${encodeQuery(title)}"
+        runCatching { httpGetJson(lrclibGet) }.getOrNull()?.let { body ->
+            val found = runCatching { extractLrclibLyrics(JSONObject(body)) }.getOrNull()
+            if (!found.isNullOrEmpty()) return found
+        }
+    }
+    val combined = listOf(artist, title).filter { it.isNotEmpty() }.joinToString(" ")
+    if (combined.isNotEmpty()) {
+        val lrclibSearch = "https://lrclib.net/api/search?q=${encodeQuery(combined)}"
+        runCatching { httpGetJson(lrclibSearch) }.getOrNull()?.let { body ->
+            val arr = runCatching { JSONArray(body) }.getOrNull()
+            if (arr != null) {
+                for (i in 0 until arr.length()) {
+                    val item = arr.optJSONObject(i) ?: continue
+                    val found = extractLrclibLyrics(item)
+                    if (!found.isNullOrEmpty()) return found
+                }
+            }
+        }
+    }
+    return null
+}
 
 @Composable
 fun LyricsToolSheet(
@@ -47,23 +114,23 @@ fun LyricsToolSheet(
     val scope = rememberCoroutineScope()
 
     fun fetch() {
+        if (artist.isBlank() && title.isBlank()) {
+            error = "Enter an artist or song title."
+            return
+        }
         scope.launch {
             loading = true
             error = null
             val result = withContext(Dispatchers.IO) {
-                runCatching {
-                    val a = URLEncoder.encode(artist.trim(), "UTF-8")
-                    val t = URLEncoder.encode(title.trim(), "UTF-8")
-                    val url = URL("https://api.lyrics.ovh/v1/$a/$t")
-                    val conn = url.openConnection() as HttpURLConnection
-                    conn.connectTimeout = 10_000
-                    conn.readTimeout = 10_000
-                    conn.inputStream.bufferedReader().use { it.readText() }
-                }
+                runCatching { fetchLyricsFromSources(artist, title) }
             }
             loading = false
-            result.onSuccess { body ->
-                lyrics = runCatching { JSONObject(body).optString("lyrics") }.getOrDefault(body)
+            result.onSuccess { found ->
+                if (!found.isNullOrBlank()) {
+                    lyrics = found
+                } else {
+                    error = "No lyrics found. Check spelling or paste manually."
+                }
             }.onFailure {
                 error = "Offline or unavailable. Paste lyrics manually."
             }

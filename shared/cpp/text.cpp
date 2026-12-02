@@ -1739,7 +1739,7 @@ void ApplyTextAnimators(const Layer& l, float t, const std::string& shown, const
                 const uint64_t hash = textanim::Mix((uint64_t)u * 73856093u ^ (uint64_t)tick * 19349663u ^ (uint64_t)a.randomSeed ^ (uint64_t)l.id);
                 const float rnd = (float)(hash & 0xFFFFu) / 65535.0f;
                 const float prob = flickerAmount > 1.0f ? flickerAmount / 100.0f : flickerAmount;
-                if (rnd < std::clamp(prob, 0.0f, 1.0f)) g.alpha *= 0.08f;
+                if (rnd < std::clamp(prob, 0.0f, 1.0f)) g.alpha *= 0.36f;
             }
             if ((!a.characterOffset.empty() || !a.characterValue.empty()) && g.part < 0 && g.character != 0) {
                 const int offShift = a.characterOffset.empty() ? 0 : (int)std::lround(a.characterOffset.get(0, t, 0) * w);
@@ -2032,10 +2032,11 @@ void DrawText3D(SkCanvas* canvas, const Layer& layer, const TextLayout& text, fl
     const float frontNH = std::max(0.0f, faceNormal.x * halfVec.x + faceNormal.y * halfVec.y + faceNormal.z * halfVec.z);
     const float specPow = 8.0f + metallic * 56.0f;
     const float envBoost = (envReflection || material == "Chrome" || material == "Liquid Chrome" || material == "Gold")
-        ? 0.22f * std::fabs(std::sin(faceNormal.x * 3.4f + faceNormal.y * 2.1f))
+        ? (0.16f + 0.24f * metallic) * std::fabs(std::sin(faceNormal.x * 3.4f + faceNormal.y * 2.1f + lightX * 0.02f))
         : 0.0f;
     const float frontSpec = specular * std::pow(frontNH, specPow) * (0.35f + 0.65f * metallic) + envBoost;
-    const float frontGain = (ambient + (1.0f - ambient) * frontDiff) * (1.0f + 0.25f * metallic);
+    const float emissiveBoost = (material == "Neon") ? 0.35f : 0.0f;
+    const float frontGain = (ambient + (1.0f - ambient) * frontDiff + emissiveBoost) * (1.0f + 0.25f * metallic);
 
     const SkPoint center = area.center();
     const float tanHalfFov = std::max(0.18f, std::tan(fov * 0.5f * kDeg2Rad));
@@ -2044,7 +2045,8 @@ void DrawText3D(SkCanvas* canvas, const Layer& layer, const TextLayout& text, fl
     const int sliceCount = extrudeDepth > 0.5f ? std::clamp((int)std::ceil(extrudeDepth / 1.6f), 8, 42) : 1;
     const float zBack = -extrudeDepth * 0.5f;
     const float zFront = extrudeDepth * 0.5f;
-    const int bevelSlices = (bevelDepth > 0.1f && bevelStyle != "None" && sliceCount > 2)
+    const bool hasBevel = bevelDepth > 0.1f && bevelStyle != "None";
+    const int bevelSlices = (hasBevel && sliceCount > 2)
         ? std::min(sliceCount - 1, std::max(2, sliceCount / 4))
         : 0;
 
@@ -2085,18 +2087,19 @@ void DrawText3D(SkCanvas* canvas, const Layer& layer, const TextLayout& text, fl
         const float z = zBack + (zFront - zBack) * u;
         if (idx == sliceCount - 1) {
             const SkColor4f litFront = ShadeColor(frontColor, frontGain, frontSpec, 1.0f);
-            drawSliceAt(z, litFront, bevelDepth > 0.1f && bevelStyle != "None" ? bevelDepth * 0.25f : 0.0f);
+            drawSliceAt(z, litFront, 0.0f);
         } else if (bevelSlices > 0 && idx >= sliceCount - 1 - bevelSlices) {
-            const float bu = (float)(sliceCount - 1 - idx) / (float)bevelSlices;
+            // bu goes from 0 (body edge) to 1 (front bevel face)
+            const float bu = 1.0f - (float)(sliceCount - 1 - idx) / (float)bevelSlices;
             const float expand = bevelDepth * BevelScaleAt(bu, bevelStyle);
-            const float bevelGain = ambient + (1.0f - ambient) * std::clamp(0.45f + 0.55f * sideRimDot + (1.0f - bu) * 0.25f, 0.0f, 1.15f);
-            const float bevelSpec = frontSpec * (0.55f + 0.45f * (1.0f - bu));
+            const float bevelGain = ambient + (1.0f - ambient) * std::clamp(0.45f + 0.55f * sideRimDot + bu * 0.25f, 0.0f, 1.15f) + emissiveBoost * 0.5f;
+            const float bevelSpec = frontSpec * (0.55f + 0.45f * bu);
             drawSliceAt(z, ShadeColor(bevelColor, bevelGain, bevelSpec, 1.0f), expand);
         } else {
             const float depthShade = 0.58f + 0.42f * u;
-            const float sideGain = (ambient * 0.85f + (1.0f - ambient) * std::clamp(0.35f + 0.65f * sideRimDot, 0.0f, 1.0f)) * depthShade;
-            const float sideSpec = specular * metallic * 0.22f * u;
-            drawSliceAt(z, ShadeColor(sideColor, sideGain, sideSpec, 1.0f), bevelDepth > 0.1f ? bevelDepth * 0.85f : 0.6f);
+            const float sideGain = (ambient * 0.85f + (1.0f - ambient) * std::clamp(0.35f + 0.65f * sideRimDot, 0.0f, 1.0f) + emissiveBoost * 0.35f) * depthShade;
+            const float sideSpec = specular * metallic * 0.28f * u + envBoost * 0.35f;
+            drawSliceAt(z, ShadeColor(sideColor, sideGain, sideSpec, 1.0f), hasBevel ? bevelDepth : 0.6f);
         }
     }
 }

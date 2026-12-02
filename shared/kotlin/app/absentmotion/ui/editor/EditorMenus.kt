@@ -50,7 +50,6 @@ import app.absentmotion.model.replaceMedia
 import app.absentmotion.model.outlineShape
 import app.absentmotion.audio.soundUri
 import app.absentmotion.editor.canClip
-import app.absentmotion.editor.markBeatsNote
 import app.absentmotion.editor.saveVideoClip
 import app.absentmotion.editor.toggleClippingMask
 import kotlinx.coroutines.CancellationException
@@ -190,7 +189,6 @@ internal fun LayerMenu(state: EditorState, onDismiss: () -> Unit) {
     val scope = LocalEditorScope.current
     val position = remember { RightEdge { it.bottom } }
     var mediaInfo by remember { mutableStateOf(false) }
-    var marking by remember { mutableStateOf(false) }
     var savingClip by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val media = state.selected?.mediaFill
@@ -249,13 +247,10 @@ internal fun LayerMenu(state: EditorState, onDismiss: () -> Unit) {
                 state.startTracking()
             }
         }
-        if (state.selected?.soundUri != null && !MultiSelect.active) MenuRow(stringResource(R.string.menu_mark_beats), enabled = !marking, busy = marking) {
-            marking = true
-            scope.launch {
-                val note = state.markBeatsNote(context)
-                Toast.makeText(context, note, Toast.LENGTH_SHORT).show()
-                onDismiss()
-            }
+        if (state.selected?.soundUri != null && !MultiSelect.active) MenuRow(stringResource(R.string.menu_mark_beats)) {
+            state.playing = false
+            state.aiTools.openBeatSync(state.selected)
+            onDismiss()
         }
         if (mediaRecord != null) MenuRow(stringResource(R.string.media_info)) { mediaInfo = true }
         LabelColours(state, onDismiss)

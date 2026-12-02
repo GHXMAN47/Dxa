@@ -375,7 +375,13 @@ private fun GeometrySection(state: EditorState, layer: Layer, activeProp: String
             val active = layer.read3DStr("bevelStyle", default = "None") == s
             Box(
                 Modifier.weight(1f).height(30.dp).background(if (active) Am.Accent else Am.Field, RoundedCornerShape(4.dp))
-                    .clickable { state.editSelected { it.withStatic3DProp("bevelStyle", "text", s) } },
+                    .clickable {
+                        state.editSelected { l ->
+                            val curDepth = l.read3DRaw(ParamBevelDepth).toFloatOrNull() ?: 0f
+                            val updated = l.withStatic3DProp("bevelStyle", "text", s)
+                            if (s != "None" && curDepth <= 0.1f) updated.withStatic3DProp("bevelDepth", "float", "4") else updated
+                        }
+                    },
                 contentAlignment = Alignment.Center,
             ) { Text(s, color = if (active) Color.Black else Am.OnDark, fontSize = 10.sp) }
         }
@@ -383,6 +389,34 @@ private fun GeometrySection(state: EditorState, layer: Layer, activeProp: String
     Spacer(Modifier.height(4.dp))
     KeyedFloatRow(state, layer, ParamBevelDepth, null, activeProp, onSelect)
     KeyedFloatRow(state, layer, ParamFov, "perspective", activeProp, onSelect)
+}
+
+private data class MaterialDefaults(
+    val front: String,
+    val bevel: String,
+    val side: String,
+    val metal: String,
+    val spec: String,
+    val env: String,
+)
+
+private fun Layer.withMaterialPreset(preset: String): Layer {
+    val d = when (preset) {
+        "Chrome" -> MaterialDefaults("#ffe8eef7", "#ffffffff", "#ff5c6678", "95", "92", "true")
+        "Gold" -> MaterialDefaults("#fff5c747", "#ffffe899", "#ff8e6114", "90", "88", "true")
+        "Brushed Metal" -> MaterialDefaults("#ffcfd5df", "#fff2f5fa", "#ff535a66", "78", "72", "false")
+        "Glass" -> MaterialDefaults("#c7d1f0ff", "#f0f5ffff", "#a657a3d6", "35", "95", "true")
+        "Neon" -> MaterialDefaults("#ff5cf2ff", "#ffffffff", "#ff7b1fa2", "65", "95", "false")
+        "Carbon" -> MaterialDefaults("#ff2a2d34", "#ff687082", "#ff121418", "72", "82", "false")
+        else -> MaterialDefaults("#ffffffff", "#ffe6ebf5", "#ff8a94a6", "20", "35", "false")
+    }
+    return withStatic3DProp("materialType", "text", preset)
+        .withStatic3DProp("frontColor", "color", d.front)
+        .withStatic3DProp("bevelColor", "color", d.bevel)
+        .withStatic3DProp("sideColor", "color", d.side)
+        .withStatic3DProp("metallic", "float", d.metal)
+        .withStatic3DProp("specular", "float", d.spec)
+        .withStatic3DProp("envReflection", "text", d.env)
 }
 
 @Composable
@@ -394,7 +428,7 @@ private fun MaterialSection(state: EditorState, layer: Layer, activeProp: String
         presets.take(4).forEach { p ->
             val active = layer.read3DStr("materialType", "materialPreset", "Matte") == p
             Box(Modifier.weight(1f).height(30.dp).background(if (active) Am.Accent else Am.Field, RoundedCornerShape(4.dp))
-                .clickable { state.editSelected { it.withStatic3DProp("materialType", "text", p) } }, contentAlignment = Alignment.Center) {
+                .clickable { state.editSelected { it.withMaterialPreset(p) } }, contentAlignment = Alignment.Center) {
                 Text(p, color = if (active) Color.Black else Am.OnDark, fontSize = 9.sp, maxLines = 1)
             }
         }
@@ -403,7 +437,7 @@ private fun MaterialSection(state: EditorState, layer: Layer, activeProp: String
         presets.drop(4).forEach { p ->
             val active = layer.read3DStr("materialType", "materialPreset", "Matte") == p
             Box(Modifier.weight(1f).height(30.dp).background(if (active) Am.Accent else Am.Field, RoundedCornerShape(4.dp))
-                .clickable { state.editSelected { it.withStatic3DProp("materialType", "text", p) } }, contentAlignment = Alignment.Center) {
+                .clickable { state.editSelected { it.withMaterialPreset(p) } }, contentAlignment = Alignment.Center) {
                 Text(p, color = if (active) Color.Black else Am.OnDark, fontSize = 9.sp, maxLines = 1)
             }
         }

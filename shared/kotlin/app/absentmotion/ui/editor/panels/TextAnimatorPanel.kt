@@ -496,8 +496,7 @@ private fun ScalarLeaf(
     LeafHead(state, layer, ref, label, numberText(display) + suffix, raw, onActive, onRemove, onValueClick = { numberOpen = true })
     ThinSlider(
         value.coerceIn(min, max), { changed ->
-            val passed = if (percent) changed / 100f else changed
-            val text = formatFloats(floatArrayOf(passed))
+            val text = formatFloats(floatArrayOf(changed.coerceIn(min, max)))
             if (text != latestRaw) {
                 latestOnActive(KeyTarget(ref, text))
                 state.editSelected(ref) { it.withValue(ref, text) }
@@ -519,8 +518,8 @@ private fun ScalarLeaf(
                 val clamped = entered.coerceIn(dMin, dMax)
                 val passed = if (percent) clamped / 100f else clamped
                 val text = formatFloats(floatArrayOf(passed))
-                if (text != raw) {
-                    onActive(KeyTarget(ref, text))
+                if (text != latestRaw) {
+                    latestOnActive(KeyTarget(ref, text))
                     state.editSelected { it.withValue(ref, text) }
                 }
                 numberOpen = false

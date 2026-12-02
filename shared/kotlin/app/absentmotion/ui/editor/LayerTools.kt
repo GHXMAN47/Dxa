@@ -143,7 +143,6 @@ import androidx.compose.foundation.LocalIndication
 import androidx.compose.ui.res.stringResource
 import app.absentmotion.R
 import app.absentmotion.editor.addTextLines
-import app.absentmotion.editor.markBeatsNote
 import app.absentmotion.ui.HoldName
 import app.absentmotion.ui.export.ExportIcons
 import app.absentmotion.ui.home.LyricsToolSheet
@@ -159,7 +158,6 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
     var moving by remember(state.selectedId) { mutableStateOf(false) }
     var captions by remember(state.selectedId) { mutableStateOf(false) }
     var controls by remember(state.selectedId) { mutableStateOf(false) }
-    var marking by remember(state.selectedId) { mutableStateOf(false) }
     var lyricsOpen by remember(state.selectedId) { mutableStateOf(false) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -211,11 +209,9 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
         val blending = Tile(Blending) { state.panel = EditorPanel.Blending }
         val rows = when (kind) {
             "audio" -> listOf(
-                listOfNotNull(presets, Tile(Effects) { openEffectBrowser(state, "audio") }, Tile(MarkBeats, enabled = !marking) {
-                    marking = true
-                    scope.launch {
-                        try { android.widget.Toast.makeText(context, state.markBeatsNote(context), android.widget.Toast.LENGTH_SHORT).show() } finally { marking = false }
-                    }
+                listOfNotNull(presets, Tile(Effects) { openEffectBrowser(state, "audio") }, Tile(MarkBeats) {
+                    state.playing = false
+                    ai.openBeatSync(still)
                 }, if (app.absentmotion.platform.PlatformFeatures.ai) Tile(AiTools) { openEffectBrowser(state, "ai") } else null),
             )
             "camera" -> listOf(

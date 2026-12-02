@@ -7,8 +7,11 @@ import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.min
 import kotlin.math.sin
+import kotlin.math.tanh
 
 enum class SfxCategory(val title: String) {
+    Phonk("Phonk Edits"),
+    Shake("Shake & Transitions"),
     Transitions("Transitions & Whooshes"),
     Impacts("Bass Drops & Hard Impacts"),
     Risers("Risers, Glitches & Tape FX"),
@@ -41,6 +44,20 @@ enum class Sfx(val category: SfxCategory, val displayName: String) {
     DING_BELL(SfxCategory.Meme, "Ding / Bell"),
     CASH_REGISTER(SfxCategory.Meme, "Cash Register"),
     RECORD_SCRATCH(SfxCategory.Meme, "Record Scratch"),
+
+    PHONK_808_COWBELL(SfxCategory.Phonk, "Phonk 808 Cowbell"),
+    DISTORTED_808_HARD_HIT(SfxCategory.Phonk, "Distorted 808 Hard Hit"),
+    GUN_COCK_RELOAD(SfxCategory.Phonk, "Gun Cock & Reload"),
+    GUNSHOT_PUNCH(SfxCategory.Phonk, "Gunshot Punch"),
+    KATANA_SLASH(SfxCategory.Phonk, "Katana Slash"),
+    TIRE_DRIFT_SCREECH(SfxCategory.Phonk, "Tire Drift Screech"),
+    DEEP_SUB_DROP(SfxCategory.Phonk, "Deep Sub Drop"),
+
+    HEAVY_BEAT_IMPACT(SfxCategory.Shake, "Heavy Beat Impact"),
+    REVERSE_RISER(SfxCategory.Shake, "Reverse Riser"),
+    WHIP_SWISH(SfxCategory.Shake, "Whip Swish"),
+    HARD_GLITCH_STUTTER(SfxCategory.Shake, "Hard Glitch Stutter"),
+    FLASH_SNAP_HIT(SfxCategory.Shake, "Flash Snap Hit"),
 }
 
 object BuiltInSfxLibrary {
@@ -92,6 +109,20 @@ object BuiltInSfxLibrary {
         Sfx.DING_BELL -> bell(0.6f, 1046f)
         Sfx.CASH_REGISTER -> cash(0.4f)
         Sfx.RECORD_SCRATCH -> scratch(0.5f)
+
+        Sfx.PHONK_808_COWBELL -> phonkCowbell(0.32f)
+        Sfx.DISTORTED_808_HARD_HIT -> distorted808(0.65f)
+        Sfx.GUN_COCK_RELOAD -> gunCock(0.42f)
+        Sfx.GUNSHOT_PUNCH -> gunshotPunch(0.38f)
+        Sfx.KATANA_SLASH -> katanaSlash(0.36f)
+        Sfx.TIRE_DRIFT_SCREECH -> tireDrift(0.75f)
+        Sfx.DEEP_SUB_DROP -> deepSubDrop(1.1f)
+
+        Sfx.HEAVY_BEAT_IMPACT -> heavyBeatImpact(0.45f)
+        Sfx.REVERSE_RISER -> whooshReverse(0.85f, 160f, 2200f, 0.85f)
+        Sfx.WHIP_SWISH -> whoosh(0.22f, 3200f, 280f, 0.8f)
+        Sfx.HARD_GLITCH_STUTTER -> glitchStutter(0.36f)
+        Sfx.FLASH_SNAP_HIT -> flashSnapHit(0.24f)
     }
 
     // ---- synthesis helpers ----
@@ -373,6 +404,176 @@ object BuiltInSfxLibrary {
             pos += (0.5f + 8f * t) / SAMPLE_RATE
             val phase = (pos * 2 * PI).toFloat()
             val v = sin(phase) * 0.5f + (Math.random() * 2 - 1).toFloat() * 0.5f
+            out[i] = (v * env * 32767f).toInt().coerceIn(-32768, 32767).toShort()
+        }
+        return out
+    }
+
+    private fun phonkCowbell(dur: Float): ShortArray {
+        val n = (SAMPLE_RATE * dur).toInt()
+        val out = ShortArray(n)
+        var p1 = 0.0
+        var p2 = 0.0
+        for (i in 0 until n) {
+            val t = i / n.toFloat()
+            val env = exp(-14.0 * t).toFloat() * 0.9f
+            p1 += 2.0 * PI * 540.0 / SAMPLE_RATE
+            p2 += 2.0 * PI * 800.0 / SAMPLE_RATE
+            val sq1 = if (sin(p1) >= 0.0) 1.0 else -1.0
+            val sq2 = if (sin(p2) >= 0.0) 1.0 else -1.0
+            val v = tanh((sq1 * 0.55 + sq2 * 0.45) * 1.6).toFloat()
+            out[i] = (v * env * 32767f).toInt().coerceIn(-32768, 32767).toShort()
+        }
+        return out
+    }
+
+    private fun distorted808(dur: Float): ShortArray {
+        val n = (SAMPLE_RATE * dur).toInt()
+        val out = ShortArray(n)
+        var phase = 0.0
+        for (i in 0 until n) {
+            val t = i / n.toFloat()
+            val hz = 42.0 + 110.0 * exp(-28.0 * t)
+            phase += 2.0 * PI * hz / SAMPLE_RATE
+            val env = exp(-4.8 * t).toFloat() * 0.95f
+            val drive = tanh(sin(phase) * 3.4).toFloat()
+            val transient = if (t < 0.012f) (Math.random() * 2 - 1).toFloat() * (1f - t / 0.012f) * 0.5f else 0f
+            out[i] = ((drive + transient) * env * 32767f).toInt().coerceIn(-32768, 32767).toShort()
+        }
+        return out
+    }
+
+    private fun gunCock(dur: Float): ShortArray {
+        val n = (SAMPLE_RATE * dur).toInt()
+        val out = ShortArray(n)
+        val clicks = listOf(0.0f to 2200.0, 0.14f to 3100.0, 0.25f to 1650.0)
+        for ((offset, freq) in clicks) {
+            val start = (offset * SAMPLE_RATE).toInt()
+            val len = (0.06 * SAMPLE_RATE).toInt()
+            var p = 0.0
+            for (k in 0 until len) {
+                val idx = start + k
+                if (idx >= n) break
+                val t = k / len.toFloat()
+                val env = exp(-28.0 * t).toFloat() * 0.85f
+                p += 2.0 * PI * freq / SAMPLE_RATE
+                val v = (sin(p).toFloat() * 0.45f + (Math.random() * 2 - 1).toFloat() * 0.55f) * env
+                val mixed = (out[idx] / 32767f + v).coerceIn(-1f, 1f)
+                out[idx] = (mixed * 32767f).toInt().toShort()
+            }
+        }
+        return out
+    }
+
+    private fun gunshotPunch(dur: Float): ShortArray {
+        val n = (SAMPLE_RATE * dur).toInt()
+        val out = ShortArray(n)
+        var phase = 0.0
+        for (i in 0 until n) {
+            val t = i / n.toFloat()
+            val hz = 65.0 + 380.0 * exp(-35.0 * t)
+            phase += 2.0 * PI * hz / SAMPLE_RATE
+            val body = sin(phase).toFloat() * exp(-12.0 * t).toFloat()
+            val crack = (Math.random() * 2 - 1).toFloat() * exp(-22.0 * t).toFloat()
+            val v = tanh((body * 0.8 + crack * 1.1) * 1.8).toFloat() * 0.95f
+            out[i] = (v * 32767f).toInt().coerceIn(-32768, 32767).toShort()
+        }
+        return out
+    }
+
+    private fun katanaSlash(dur: Float): ShortArray {
+        val n = (SAMPLE_RATE * dur).toInt()
+        val out = ShortArray(n)
+        var p1 = 0.0
+        var p2 = 0.0
+        var hp = 0f
+        var prev = 0f
+        for (i in 0 until n) {
+            val t = i / n.toFloat()
+            val env = (if (t < 0.03f) t / 0.03f else exp(-10.0 * (t - 0.03))).toFloat() * 0.85f
+            val f1 = 2800.0 - 1600.0 * t
+            p1 += 2.0 * PI * f1 / SAMPLE_RATE
+            p2 += 2.0 * PI * (f1 * 1.49) / SAMPLE_RATE
+            val noise = (Math.random() * 2 - 1).toFloat()
+            hp = 0.85f * (hp + noise - prev)
+            prev = noise
+            val ring = (sin(p1) * 0.35 + sin(p2) * 0.25).toFloat()
+            out[i] = ((ring + hp * 0.55f) * env * 32767f).toInt().coerceIn(-32768, 32767).toShort()
+        }
+        return out
+    }
+
+    private fun tireDrift(dur: Float): ShortArray {
+        val n = (SAMPLE_RATE * dur).toInt()
+        val out = ShortArray(n)
+        var phase = 0.0
+        for (i in 0 until n) {
+            val t = i / n.toFloat()
+            val env = sin(PI * t).toFloat().coerceAtLeast(0f) * 0.75f
+            val hz = 1350.0 + 260.0 * sin(2.0 * PI * 9.0 * t)
+            phase += 2.0 * PI * hz / SAMPLE_RATE
+            val screech = tanh(sin(phase) * 2.2).toFloat() * 0.65f
+            val grit = (Math.random() * 2 - 1).toFloat() * 0.25f
+            out[i] = ((screech + grit) * env * 32767f).toInt().coerceIn(-32768, 32767).toShort()
+        }
+        return out
+    }
+
+    private fun deepSubDrop(dur: Float): ShortArray {
+        val n = (SAMPLE_RATE * dur).toInt()
+        val out = ShortArray(n)
+        var phase = 0.0
+        for (i in 0 until n) {
+            val t = i / n.toFloat()
+            val hz = 95.0 * exp(-2.1 * t) + 26.0
+            phase += 2.0 * PI * hz / SAMPLE_RATE
+            val env = (if (t < 0.015f) t / 0.015f else exp(-2.4 * (t - 0.015))).toFloat() * 0.95f
+            out[i] = (sin(phase).toFloat() * env * 32767f).toInt().coerceIn(-32768, 32767).toShort()
+        }
+        return out
+    }
+
+    private fun heavyBeatImpact(dur: Float): ShortArray {
+        val n = (SAMPLE_RATE * dur).toInt()
+        val out = ShortArray(n)
+        var phase = 0.0
+        for (i in 0 until n) {
+            val t = i / n.toFloat()
+            val hz = 48.0 + 180.0 * exp(-32.0 * t)
+            phase += 2.0 * PI * hz / SAMPLE_RATE
+            val env = exp(-7.5 * t).toFloat() * 0.95f
+            val punch = tanh(sin(phase) * 2.4).toFloat()
+            val snap = (Math.random() * 2 - 1).toFloat() * exp(-40.0 * t).toFloat() * 0.45f
+            out[i] = ((punch + snap) * env * 32767f).toInt().coerceIn(-32768, 32767).toShort()
+        }
+        return out
+    }
+
+    private fun glitchStutter(dur: Float): ShortArray {
+        val n = (SAMPLE_RATE * dur).toInt()
+        val out = ShortArray(n)
+        val sliceLen = (SAMPLE_RATE * 0.032).toInt().coerceAtLeast(1)
+        var phase = 0.0
+        for (i in 0 until n) {
+            val sliceIdx = i / sliceLen
+            val gate = if (sliceIdx % 2 == 0) 1f else 0.12f
+            val hz = 180.0 + ((sliceIdx * 317) % 900)
+            phase += 2.0 * PI * hz / SAMPLE_RATE
+            val v = (if (sin(phase) >= 0.0) 0.6f else -0.6f) + (Math.random() * 2 - 1).toFloat() * 0.3f
+            out[i] = (v * gate * 0.8f * 32767f).toInt().coerceIn(-32768, 32767).toShort()
+        }
+        return out
+    }
+
+    private fun flashSnapHit(dur: Float): ShortArray {
+        val n = (SAMPLE_RATE * dur).toInt()
+        val out = ShortArray(n)
+        var phase = 0.0
+        for (i in 0 until n) {
+            val t = i / n.toFloat()
+            phase += 2.0 * PI * (1200.0 - 900.0 * t) / SAMPLE_RATE
+            val env = exp(-22.0 * t).toFloat() * 0.9f
+            val v = sin(phase).toFloat() * 0.45f + (Math.random() * 2 - 1).toFloat() * 0.55f
             out[i] = (v * env * 32767f).toInt().coerceIn(-32768, 32767).toShort()
         }
         return out

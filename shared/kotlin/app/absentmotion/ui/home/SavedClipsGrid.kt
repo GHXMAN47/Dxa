@@ -15,7 +15,11 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -32,12 +36,17 @@ import app.absentmotion.library.SavedClip
 import app.absentmotion.library.SavedClipsStore
 import android.graphics.BitmapFactory
 import app.absentmotion.ui.theme.Am
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 fun SavedClipsGrid(onInsert: (SavedClip) -> Unit, revision: Int = 0) {
     val context = LocalContext.current
-    val store = remember { SavedClipsStore(context) }
-    val clips = remember(revision) { store.list() }
+    val store = remember(context) { SavedClipsStore(context) }
+    var clips by remember { mutableStateOf<List<SavedClip>>(emptyList()) }
+    LaunchedEffect(store, revision) {
+        clips = withContext(Dispatchers.IO) { store.list() }
+    }
     if (clips.isEmpty()) {
         Box(Modifier.fillMaxSize().background(Am.Panel).padding(16.dp), contentAlignment = Alignment.Center) {
             Text(

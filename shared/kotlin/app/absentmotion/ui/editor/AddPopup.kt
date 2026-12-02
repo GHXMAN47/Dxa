@@ -190,7 +190,7 @@ private fun TabPage(tab: Int, state: EditorState, library: AddLibrary) {
         3 -> ObjectPage(state, Modifier.fillMaxSize())
         4 -> TemplatePage(state, Modifier.fillMaxSize())
         5 -> ToolsPage(state, Modifier.fillMaxSize())
-        6 -> SavedClipsGrid(onInsert = { state.insertSavedClip(it) })
+        6 -> SavedClipsGrid(onInsert = { state.insertSavedClip(it) }, revision = if (state.addOpen) 1 else 0)
         else -> AudioTab(state, Modifier.fillMaxSize(), library)
     }
 }
