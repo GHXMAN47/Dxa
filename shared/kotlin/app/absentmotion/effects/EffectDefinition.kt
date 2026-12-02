@@ -222,14 +222,25 @@ data class EffectDefinition(
             val params = json.optJSONArray("params") ?: JSONArray()
             val native = json.optBoolean("native")
             val sksl = json.optString("sksl").takeIf { it.isNotBlank() }
-            require(native || sksl != null) { "$key: no shader" }
+            val stages = json.optJSONArray("stages")?.let { array ->
+                List(array.length()) { i ->
+                    val stage = array.getJSONObject(i)
+                    val downsample = stage.optDouble("downsample", 1.0).toFloat()
+                    EffectStage(
+                        target = stage.optString("target", ""),
+                        downsample = if (downsample.isFinite() && downsample > 0f) downsample else 1f,
+                        sksl = stage.optString("sksl", ""),
+                    )
+                }.filter { it.sksl.isNotBlank() }
+            } ?: emptyList()
+            require(native || sksl != null || stages.isNotEmpty()) { "$key: no shader" }
             val parsed = List(params.length()) { EffectParam.parse(params.getJSONObject(it)) }
             parsed.forEachIndexed { i, p -> require(p.after == null || parsed.take(i).any { it.id == p.after }) { "$key.${p.id}: after ${p.after} is not an earlier parameter" } }
             val presets = json.optJSONArray("presets") ?: JSONArray()
             val shortcuts = json.optJSONArray("shortcuts") ?: JSONArray()
             val aliases = json.optJSONArray("aliases") ?: JSONArray()
             return EffectDefinition("absent.$key", key, json.optString("name", key), category, json.optString("description"),
-                parsed, if (native) null else sksl, native, since = json.optString("since").takeIf { it.isNotBlank() },
+                parsed, if (native || stages.isNotEmpty()) null else sksl, native, since = json.optString("since").takeIf { it.isNotBlank() },
                 presets = List(presets.length()) { preset(key, parsed, presets.getJSONObject(it)) },
                 page = json.optString("name", key).lowercase(Locale.US).replace(Regex("[^a-z0-9]"), ""),
                 aliases = List(aliases.length()) { aliases.optString(it) }.filter { it.isNotBlank() },

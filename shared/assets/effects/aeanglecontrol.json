@@ -1,0 +1,18 @@
+{
+ "id": "aeanglecontrol",
+ "name": "Angle Control",
+ "category": "custom",
+ "description": "After Effects' Angle Control: an angle an expression on the layer can read. Draws nothing.",
+ "params": [
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "float",
+   "default": 0,
+   "min": -100000,
+   "max": 100000,
+   "step": 1
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float angle;\nfloat2 amzCoord;\nfloat4 amzOut;\nfloat4 amzOut1;\nvoid amzMain(float2 coord){\n    int2 T=int2(size);\n    amzOut=image.eval(clamp(float2(int2(min(floor((amzCoord/size)*float2(T)),float2(T)-1.0)))+float2(0.5),float2(0.0),size-float2(1.0)));\n}\nhalf4 main(float2 coord) {\n    amzCoord = coord;\n    amzOut = float4(0.0);\n    amzOut1 = float4(0.0);\n    amzMain(coord);\n    return half4(clamp(amzOut, 0.0, 1.0));\n}\n"
+}

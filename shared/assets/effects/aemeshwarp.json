@@ -1,0 +1,42 @@
+{
+ "id": "aemeshwarp",
+ "name": "Mesh Warp (AE)",
+ "category": "custom",
+ "description": "After Effects' Mesh Warp: a Bézier grid over the layer; dragging its points and handles warps the image, matching AE.",
+ "params": [
+  {
+   "id": "rows",
+   "label": "Rows",
+   "type": "float",
+   "default": 7,
+   "min": 1,
+   "max": 31,
+   "step": 1
+  },
+  {
+   "id": "columns",
+   "label": "Columns",
+   "type": "float",
+   "default": 7,
+   "min": 1,
+   "max": 31,
+   "step": 1
+  },
+  {
+   "id": "quality",
+   "label": "Quality",
+   "type": "float",
+   "default": 8,
+   "min": 1,
+   "max": 10,
+   "step": 1
+  },
+  {
+   "id": "distortionMesh",
+   "label": "Distortion Mesh",
+   "type": "text",
+   "default": ""
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float rows;\nuniform float columns;\nuniform float quality;\nfloat2 amzCoord;\nfloat4 amzOut;\nfloat4 amzOut1;\nvoid amzMain(float2 coord){\n    amzOut=image.eval(clamp((((amzCoord/size))*size),float2(0.0),size-float2(1.0)));\n}\nhalf4 main(float2 coord) {\n    amzCoord = coord;\n    amzOut = float4(0.0);\n    amzOut1 = float4(0.0);\n    amzMain(coord);\n    return half4(clamp(amzOut, 0.0, 1.0));\n}\n"
+}

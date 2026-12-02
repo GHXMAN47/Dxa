@@ -1,0 +1,27 @@
+{
+ "id": "aevibrance",
+ "name": "Vibrance (AE)",
+ "category": "custom",
+ "description": "After Effects' Vibrance (Photoshop's): Vibrance from the effect's measured response and Saturation in linear light.",
+ "params": [
+  {
+   "id": "vibrance",
+   "label": "Vibrance",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 1
+  },
+  {
+   "id": "saturation",
+   "label": "Saturation",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 1
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float vibrance;\nuniform float saturation;\nfloat2 amzCoord;\nfloat4 amzOut;\nfloat4 amzOut1;\nconst int N_VALORES=23;\nconst int INDICE_DO_ZERO=12;\nconst float[23]VALORES=float[23](-100.0,-90.0,-80.0,-70.0,-60.0,-50.0,-40.0,-30.0,-20.0,-10.0,-5.0,-2.0,0.0,10.0,20.0,30.0,40.0,50.0,60.0,70.0,80.0,90.0,100.0);\nfloat3 lut(float3 c,float linha0){\n    float2 tam=float2(int2(size));\n    float3 p=clamp(c,0.0,1.0)*32.0;\n    float b0=floor(p.b);\n    float b1=min(b0+1.0,32.0);\n    float t=p.b-b0;\n    float v=(linha0+p.g+0.5)/tam.y;\n    float3 a=image.eval(clamp(((float2((b0*33.0+p.r+0.5)/tam.x,v))*size),float2(0.0),size-float2(1.0))).rgb;\n    float3 d=image.eval(clamp(((float2((b1*33.0+p.r+0.5)/tam.x,v))*size),float2(0.0),size-float2(1.0))).rgb;\n    return mix(a,d,t);\n}\nfloat3 medido(float3 c,int i){\n    if(i==INDICE_DO_ZERO)return c;\n    return lut(c,33.0*float(i<INDICE_DO_ZERO?i:i-1));\n}\nfloat3 paraLuz(float3 c){\n    return mix(pow((c+0.055)/1.055,float3(2.4)),c/12.92,float3(lessThanEqual(c,float3(0.04045))));\n}\nfloat3 paraTela(float3 l){\n    return mix(1.055*pow(max(l,float3(0.0)),float3(1.0/2.4))-0.055,l*12.92,float3(lessThanEqual(l,float3(0.0031308))));\n}\nvoid amzMain(float2 coord){\n    int2 T=int2(size);\n    float4 fonte=image.eval(clamp(float2(int2(min(floor((amzCoord/size)*float2(T)),float2(T)-1.0)))+float2(0.5),float2(0.0),size-float2(1.0)));\n    float3 c=fonte.rgb;\n    float v=clamp(vibrance,-100.0,100.0);\n    if(v!=0.0){\n        int i=0;\n        for(int k=0; k<N_VALORES-1; k++){\n            if(v>=VALORES[k])i=k;\n        }\n        i=min(i,N_VALORES-2);\n        float t=(v-VALORES[i])/(VALORES[i+1]-VALORES[i]);\n        c=mix(medido(c,i),medido(c,i+1),t);\n    }\n    if(saturation!=0.0){\n        float3 l=paraLuz(c);\n        float y=dot(l,float3(0.2880,0.7119,0.0001));\n        c=clamp(paraTela(clamp(y+(l-y)*(1.0+clamp(saturation,-100.0,100.0)/100.0),0.0,1.0)),0.0,1.0);\n    }\n    amzOut=float4(c,fonte.a);\n}\nhalf4 main(float2 coord) {\n    amzCoord = coord;\n    amzOut = float4(0.0);\n    amzOut1 = float4(0.0);\n    amzMain(coord);\n    return half4(clamp(amzOut, 0.0, 1.0));\n}\n"
+}

@@ -1,6 +1,6 @@
 {
  "id": "bcccolorcorrection",
- "name": "Correção de cor (estilo BCC)",
+ "name": "Color Correction (BCC style)",
  "category": "custom",
  "description": "Brilho, contraste, gamma, saturação e matiz, e uma cor para sombras, meios e luzes.",
  "params": [

@@ -1,0 +1,75 @@
+{
+ "id": "bccdisplacementmap",
+ "name": "Displacement Map (BCC style)",
+ "category": "custom",
+ "description": "Another layer pushes this one's pixels: one channel per direction, in pixels.",
+ "params": [
+  {
+   "id": "horizontalChannel",
+   "label": "Horizontal Channel",
+   "type": "choice",
+   "default": 4,
+   "options": [
+    "Red",
+    "Green",
+    "Blue",
+    "Alpha",
+    "Luminance",
+    "None"
+   ]
+  },
+  {
+   "id": "horizontalAmount",
+   "label": "Horizontal Amount",
+   "type": "float",
+   "default": 20,
+   "min": -1000,
+   "max": 1000,
+   "step": 0.5
+  },
+  {
+   "id": "verticalChannel",
+   "label": "Vertical Channel",
+   "type": "choice",
+   "default": 4,
+   "options": [
+    "Red",
+    "Green",
+    "Blue",
+    "Alpha",
+    "Luminance",
+    "None"
+   ]
+  },
+  {
+   "id": "verticalAmount",
+   "label": "Vertical Amount",
+   "type": "float",
+   "default": 20,
+   "min": -1000,
+   "max": 1000,
+   "step": 0.5
+  },
+  {
+   "id": "neutralValue",
+   "label": "Neutral Value",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "edgeHandling",
+   "label": "Edges",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Repeat Edge Pixels",
+    "Wrap",
+    "Transparent"
+   ]
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float horizontalChannel;\nuniform float horizontalAmount;\nuniform float verticalChannel;\nuniform float verticalAmount;\nuniform float neutralValue;\nuniform float edgeHandling;\nfloat2 amzCoord;\nfloat4 amzOut;\nfloat4 amzOut1;\nfloat dmCanal(float4 m,int qual){\n    if(qual==0)return m.r;\n    if(qual==1)return m.g;\n    if(qual==2)return m.b;\n    if(qual==3)return m.a;\n    if(qual==4)return dot(m.rgb,float3(0.2126,0.7152,0.0722));\n    return -1.0;\n}\nvoid amzMain(float2 coord){\n    float4 m=image.eval(clamp((((amzCoord/size))*size),float2(0.0),size-float2(1.0)));\n    float vx=dmCanal(m,horizontalChannel);\n    float vy=dmCanal(m,verticalChannel);\n    float dx=vx<0.0?0.0:(vx-neutralValue)*2.0;\n    float dy=vy<0.0?0.0:(vy-neutralValue)*2.0;\n    float2 desloc=float2(dx*horizontalAmount,dy*verticalAmount)*(float2(1.0)/size)*1.0;\n    float2 uv=(amzCoord/size)-desloc;\n    if(edgeHandling==1){\n        uv=fract(uv);\n    }\n    else if(edgeHandling==2){\n        if(uv.x<0.0||uv.x>1.0||uv.y<0.0||uv.y>1.0){\n            amzOut=float4(0.0);\n            return;\n        }\n    }\n    uv=clamp(uv,float2(0.0),float2(1.0));\n    amzOut=image.eval(clamp(((uv)*size),float2(0.0),size-float2(1.0)));\n}\nhalf4 main(float2 coord) {\n    amzCoord = coord;\n    amzOut = float4(0.0);\n    amzOut1 = float4(0.0);\n    amzMain(coord);\n    return half4(clamp(amzOut, 0.0, 1.0));\n}\n"
+}

@@ -1,6 +1,6 @@
 {
  "id": "bccbrightnesscontrast",
- "name": "Brilho e contraste (estilo BCC)",
+ "name": "Brightness-Contrast (BCC style)",
  "category": "custom",
  "description": "Brilho, contraste com centro ajustável e gamma, nas escalas de -100 a 100.",
  "params": [

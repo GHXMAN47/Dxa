@@ -1,0 +1,370 @@
+{
+ "id": "blobtrackerv2",
+ "name": "Blob Tracker (real tracking)",
+ "category": "custom",
+ "description": "Like the Blob Tracker, but with real connected components, an ID that sticks across frames, trails and an MST.",
+ "params": [
+  {
+   "id": "source",
+   "label": "Detectar por",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Alfa",
+    "Luz clara",
+    "Luz escura",
+    "O que NÃO é a cor-chave",
+    "Vermelho",
+    "Verde",
+    "Azul",
+    "Saturação alta",
+    "Saturação baixa",
+    "Faixa de matiz",
+    "Borda",
+    "Movimento"
+   ]
+  },
+  {
+   "id": "keyColor",
+   "label": "Cor-chave",
+   "type": "color",
+   "default": "#00b140",
+   "when": {
+    "source": [
+     3
+    ]
+   }
+  },
+  {
+   "id": "hueStart",
+   "label": "Matiz — início",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "when": {
+    "source": [
+     9
+    ]
+   }
+  },
+  {
+   "id": "hueEnd",
+   "label": "Matiz — fim",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "when": {
+    "source": [
+     9
+    ]
+   }
+  },
+  {
+   "id": "cut",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0.55,
+   "min": 0.01,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "preBlur",
+   "label": "Desfoque antes (funde ruído)",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "minArea",
+   "label": "Área mínima (% da tela)",
+   "type": "float",
+   "default": 0.0005,
+   "min": 0,
+   "max": 0.2,
+   "step": 0.0005
+  },
+  {
+   "id": "boxStyle",
+   "label": "Estilo",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Cantos",
+    "Retângulo inteiro",
+    "Sem caixa"
+   ]
+  },
+  {
+   "id": "boxColor",
+   "label": "Color",
+   "type": "color",
+   "default": "#5ce1b6"
+  },
+  {
+   "id": "boxWidth",
+   "label": "Espessura (% da altura)",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.05,
+   "max": 2,
+   "step": 0.05
+  },
+  {
+   "id": "cornerLen",
+   "label": "Tamanho do canto",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.05,
+   "max": 1,
+   "step": 0.01,
+   "when": {
+    "boxStyle": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "fillOpacity",
+   "label": "Opacidade do preenchimento",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "fillColor",
+   "label": "Cor do preenchimento",
+   "type": "color",
+   "default": "#5ce1b6"
+  },
+  {
+   "id": "flicker",
+   "label": "Cintilação",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "marker",
+   "label": "Retículo",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Nenhum",
+    "Cruz",
+    "Círculo",
+    "Alvo"
+   ]
+  },
+  {
+   "id": "markerSize",
+   "label": "Size",
+   "type": "float",
+   "default": 0.03,
+   "min": 0.005,
+   "max": 0.2,
+   "step": 0.005,
+   "when": {
+    "marker!": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "markerColor",
+   "label": "Cor do marcador",
+   "type": "color",
+   "default": "#5ce1b6",
+   "when": {
+    "marker!": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "showLabel",
+   "label": "Mostrar rótulo",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "labelData",
+   "label": "O que mostrar",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "ID",
+    "Área da caixa %",
+    "Coordenada X",
+    "Coordenada X,Y"
+   ]
+  },
+  {
+   "id": "labelSize",
+   "label": "Tamanho do rótulo",
+   "type": "float",
+   "default": 0.03,
+   "min": 0.01,
+   "max": 0.12,
+   "step": 0.005
+  },
+  {
+   "id": "labelColor",
+   "label": "Cor do rótulo",
+   "type": "color",
+   "default": "#5ce1b6"
+  },
+  {
+   "id": "showTrail",
+   "label": "Mostrar trilha",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "trailColor",
+   "label": "Cor da trilha",
+   "type": "color",
+   "default": "#5ce1b6"
+  },
+  {
+   "id": "trailWidth",
+   "label": "Espessura (% da altura)",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.02,
+   "max": 1,
+   "step": 0.02
+  },
+  {
+   "id": "topology",
+   "label": "Topologia",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Nenhuma",
+    "Árvore geradora mínima"
+   ]
+  },
+  {
+   "id": "connColor",
+   "label": "Cor da linha",
+   "type": "color",
+   "default": "#5ce1b6",
+   "when": {
+    "topology!": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "connWidth",
+   "label": "Espessura da linha (% da altura)",
+   "type": "float",
+   "default": 0.18,
+   "min": 0.02,
+   "max": 1,
+   "step": 0.02,
+   "when": {
+    "topology!": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "keypoints",
+   "label": "Pontos-chave (cruzes)",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "kpDensity",
+   "label": "Densidade",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "kpSize",
+   "label": "Size",
+   "type": "float",
+   "default": 0.02,
+   "min": 0.005,
+   "max": 0.08,
+   "step": 0.005
+  },
+  {
+   "id": "kpColor",
+   "label": "Color",
+   "type": "color",
+   "default": "#ff3b30"
+  },
+  {
+   "id": "softness",
+   "label": "Softness",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "maxArea",
+   "label": "Área máxima (% da tela)",
+   "type": "float",
+   "default": 0.8,
+   "min": 0.01,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "padding",
+   "label": "Folga em volta",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 0.1,
+   "step": 0.005
+  },
+  {
+   "id": "debug",
+   "label": "Ver",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Normal",
+    "Máscara detectada",
+    "Só o HUD"
+   ]
+  }
+ ],
+ "stages": [
+  {
+   "target": "maskBuf",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader blobBuf;\nuniform float2 size;\nuniform float time;\nuniform float source;\nlayout(color) uniform half4 keyColor;\nuniform float hueStart;\nuniform float hueEnd;\nuniform float cut;\nuniform float preBlur;\nuniform float minArea;\nuniform float boxStyle;\nlayout(color) uniform half4 boxColor;\nuniform float boxWidth;\nuniform float cornerLen;\nuniform float fillOpacity;\nlayout(color) uniform half4 fillColor;\nuniform float flicker;\nuniform float marker;\nuniform float markerSize;\nlayout(color) uniform half4 markerColor;\nuniform float showLabel;\nuniform float labelData;\nuniform float labelSize;\nlayout(color) uniform half4 labelColor;\nuniform float showTrail;\nlayout(color) uniform half4 trailColor;\nuniform float trailWidth;\nuniform float topology;\nlayout(color) uniform half4 connColor;\nuniform float connWidth;\nuniform float keypoints;\nuniform float kpDensity;\nuniform float kpSize;\nlayout(color) uniform half4 kpColor;\nuniform float softness;\nuniform float maxArea;\nuniform float padding;\nuniform float debug;\nfloat2 amzCoord;\nfloat4 amzOut;\nfloat4 amzOut1;\nfloat lumaOf(float3 c){\n    return dot(c,float3(0.299,0.587,0.114));\n}\nfloat3 rgb2hsv(float3 c){\n    float4 K=float4(0.0,-1.0/3.0,2.0/3.0,-1.0);\n    float4 pp=mix(float4(c.bg,K.wz),float4(c.gb,K.xy),step(c.b,c.g));\n    float4 qq=mix(float4(pp.xyw,c.r),float4(c.r,pp.yzx),step(pp.x,c.r));\n    float dd=qq.x-min(qq.w,qq.y);\n    float ee=1.0e-10;\n    return float3(abs(qq.z+(qq.w-qq.y)/(6.0*dd+ee)),dd/(qq.x+ee),qq.x);\n}\nfloat4 probeAt(int2 px){\n    int2 res=int2(size);\n    int2 lo=int2(0);\n    int2 hi=res-1;\n    int r=int(floor(preBlur*4.0+0.5));\n    if(r<=0)return image.eval(clamp(float2(clamp(px,lo,hi))+float2(0.5),float2(0.0),size-float2(1.0)));\n    float4 acc=image.eval(clamp(float2(clamp(px,lo,hi))+float2(0.5),float2(0.0),size-float2(1.0)))*2.0;\n    acc+=image.eval(clamp(float2(clamp(px+int2(r,0),lo,hi))+float2(0.5),float2(0.0),size-float2(1.0)));\n    acc+=image.eval(clamp(float2(clamp(px-int2(r,0),lo,hi))+float2(0.5),float2(0.0),size-float2(1.0)));\n    acc+=image.eval(clamp(float2(clamp(px+int2(0,r),lo,hi))+float2(0.5),float2(0.0),size-float2(1.0)));\n    acc+=image.eval(clamp(float2(clamp(px-int2(0,r),lo,hi))+float2(0.5),float2(0.0),size-float2(1.0)));\n    return acc/6.0;\n}\nfloat matizNaFaixa(float h,float ini,float fim,float soft){\n    float dh=fract(h-ini);\n    float largura=fract(fim-ini);\n    if(largura<=0.0)largura=1.0;\n    float edge=max(soft,0.001);\n    return 1.0-smoothstep(largura-edge,largura,dh);\n}\nfloat mascaraEm(int2 px){\n    int2 res=int2(size);\n    int2 lo=int2(0);\n    int2 hi=res-1;\n    float4 c=probeAt(px);\n    float lum=lumaOf(c.rgb);\n    if(source==0)return c.a;\n    if(source==1)return lum*c.a;\n    if(source==2)return (1.0-lum)*c.a;\n    if(source==3){\n        float dif=length(c.rgb-keyColor.rgb);\n        return smoothstep(0.0,max(cut,0.02)*1.5+softness*0.5,dif)*c.a;\n    }\n    if(source==4)return clamp((c.r-max(c.g,c.b))*2.0,0.0,1.0)*c.a;\n    if(source==5)return clamp((c.g-max(c.r,c.b))*2.0,0.0,1.0)*c.a;\n    if(source==6)return clamp((c.b-max(c.r,c.g))*2.0,0.0,1.0)*c.a;\n    if(source==7)return rgb2hsv(c.rgb).y*c.a;\n    if(source==8)return (1.0-rgb2hsv(c.rgb).y)*step(0.05,lum)*c.a;\n    if(source==9){\n        float3 hsv=rgb2hsv(c.rgb);\n        return matizNaFaixa(hsv.x,hueStart,hueEnd,softness)*hsv.y*c.a;\n    }\n    if(source==10){\n        float lx1=lumaOf(probeAt(clamp(px+int2(1,0),lo,hi)).rgb);\n        float lx0=lumaOf(probeAt(clamp(px-int2(1,0),lo,hi)).rgb);\n        float ly1=lumaOf(probeAt(clamp(px+int2(0,1),lo,hi)).rgb);\n        float ly0=lumaOf(probeAt(clamp(px-int2(0,1),lo,hi)).rgb);\n        return clamp(length(float2(lx1-lx0,ly1-ly0))*2.0,0.0,1.0)*c.a;\n    }\n    float lp=lumaOf(image.eval(clamp(float2(clamp(px,lo,hi))+float2(0.5),float2(0.0),size-float2(1.0))).rgb);\n    return clamp(abs(lum-lp)*4.0,0.0,1.0)*c.a;\n}\nfloat4 passeMascara(int2 t,int2 tam){\n    if(t.x>=tam.x||t.y>=tam.y)return float4(0.0);\n    float m=mascaraEm(t);\n    return float4(m,m,m,m);\n}\nfloat2 paraAltura(float2 uv){\n    return float2(uv.x*(size.x/size.y),uv.y);\n}\nfloat ruido(float x){\n    return fract(sin(x*127.1+311.7)*43758.5453);\n}\nfloat4 sobre(float4 baixo,float4 cima){\n    float a=cima.a+baixo.a*(1.0-cima.a);\n    if(a<=0.0)return float4(0.0);\n    float3 rgb=(cima.rgb*cima.a+baixo.rgb*baixo.a*(1.0-cima.a))/a;\n    return float4(rgb,a);\n}\nfloat caixaSdf(float2 p,float2 meio){\n    float2 d=abs(p)-meio;\n    return length(max(d,0.0))+min(max(d.x,d.y),0.0);\n}\nfloat segmentoSdf(float2 p,float2 a,float2 b){\n    float2 pa=p-a;\n    float2 ba=b-a;\n    float h=clamp(dot(pa,ba)/max(dot(ba,ba),1e-8),0.0,1.0);\n    return length(pa-ba*h);\n}\nint segMask(int d){\n    if(d==0)return 63;\n    if(d==1)return 6;\n    if(d==2)return 91;\n    if(d==3)return 79;\n    if(d==4)return 102;\n    if(d==5)return 109;\n    if(d==6)return 125;\n    if(d==7)return 7;\n    if(d==8)return 127;\n    return 111;\n}\nfloat umSeg(float2 uv,float2 c,float2 meio,float aa){\n    return 1.0-smoothstep(-aa,aa,caixaSdf(uv-c,meio));\n}\nfloat digito(float2 uv,int m,float aa){\n    float t=0.12;\n    float cov=0.0;\n    if((m&1)!=0)cov=max(cov,umSeg(uv,float2(0.5,0.10),float2(0.30,t),aa));\n    if((m&64)!=0)cov=max(cov,umSeg(uv,float2(0.5,0.50),float2(0.30,t),aa));\n    if((m&8)!=0)cov=max(cov,umSeg(uv,float2(0.5,0.90),float2(0.30,t),aa));\n    if((m&32)!=0)cov=max(cov,umSeg(uv,float2(0.12,0.30),float2(t,0.22),aa));\n    if((m&2)!=0)cov=max(cov,umSeg(uv,float2(0.88,0.30),float2(t,0.22),aa));\n    if((m&16)!=0)cov=max(cov,umSeg(uv,float2(0.12,0.70),float2(t,0.22),aa));\n    if((m&4)!=0)cov=max(cov,umSeg(uv,float2(0.88,0.70),float2(t,0.22),aa));\n    return cov;\n}\nint contaDigitos(int v){\n    int n=1;\n    int x=v;\n    for(int i=0; i<5; i++){\n        if(x>=10){\n            x/=10;\n            n++;\n        }\n    }\n    return n;\n}\nint pot10(int n){\n    int r=1;\n    for(int i=0; i<5; i++){\n        if(i<n)r*=10;\n    }\n    return r;\n}\nvoid desenhaNumero(inout float4 hud,float2 org,float h,int valor,int maxD,float4 col,float2 p,float aa){\n    int nd=min(contaDigitos(valor),maxD);\n    float dw=h*0.60;\n    float gap=h*0.22;\n    float total=float(nd)*dw+float(nd-1)*gap;\n    if(p.x<org.x-aa||p.x>org.x+total+aa)return;\n    if(p.y<org.y-aa||p.y>org.y+h+aa)return;\n    float aauv=(aa/max(h,1e-4))*2.0;\n    for(int k=0; k<5; k++){\n        if(k>=nd)break;\n        float x0=org.x+float(k)*(dw+gap);\n        float2 uv=float2((p.x-x0)/dw,(p.y-org.y)/h);\n        if(uv.x<0.0||uv.x>1.0||uv.y<0.0||uv.y>1.0)continue;\n        int place=nd-1-k;\n        int dgt=(valor/pot10(place))-(valor/pot10(place+1))*10;\n        float cov=digito(uv,segMask(dgt),aauv);\n        hud=sobre(hud,float4(col.rgb,cov*col.a));\n    }\n}\nfloat traco(float2 uv,float2 a,float2 b,float w,float aa){\n    return 1.0-smoothstep(w-aa,w+aa,segmentoSdf(uv,a,b));\n}\nvoid desenhaGlifo(inout float4 hud,float2 org,float largura,float h,int tipo,float4 col,float2 p,float aa){\n    if(p.x<org.x-aa||p.x>org.x+largura+aa)return;\n    if(p.y<org.y-aa||p.y>org.y+h+aa)return;\n    float2 uv=float2((p.x-org.x)/largura,(p.y-org.y)/h);\n    float aauv=(aa/max(h,1e-4))*2.0;\n    float w=0.14;\n    float cov=0.0;\n    if(tipo==0){\n        cov=max(cov,traco(uv,float2(0.15,0.18),float2(0.85,0.90),w,aauv));\n        cov=max(cov,traco(uv,float2(0.85,0.18),float2(0.15,0.90),w,aauv));\n    }\n    else if(tipo==1){\n        cov=max(cov,traco(uv,float2(0.15,0.18),float2(0.50,0.58),w,aauv));\n        cov=max(cov,traco(uv,float2(0.85,0.18),float2(0.50,0.58),w,aauv));\n        cov=max(cov,traco(uv,float2(0.50,0.58),float2(0.32,0.92),w,aauv));\n    }\n    else {\n        cov=max(cov,umSeg(uv,float2(0.5,0.42),float2(0.11,0.11),aauv));\n        cov=max(cov,umSeg(uv,float2(0.5,0.74),float2(0.11,0.11),aauv));\n    }\n    hud=sobre(hud,float4(col.rgb,cov*col.a));\n}\nfloat larguraNumero(int valor,float dw,float gap,int maxD){\n    int nd=min(contaDigitos(valor),maxD);\n    return float(nd)*dw+float(nd-1)*gap;\n}\nconst int PONTOS_DE_TRILHA=5;\nconst int TEXELS_ESCALARES_POR_BLOB=3;\nconst int TEXELS_POR_BLOB=TEXELS_ESCALARES_POR_BLOB+PONTOS_DE_TRILHA;\nconst int MAX_BLOBS=24;\nstruct BlobLido{\n    int id;\n    float2 centroAltura;\n    float2 meioAltura;\n    float xPixelFrac;\n    float yPixelFrac;\n    float areaFrac;\n    float confianca;\n    bool nascido;\n    float2[PONTOS_DE_TRILHA]trilha;\n}\n;\nbool lerBlob(int slot,out BlobLido b){\n    int base=slot*TEXELS_POR_BLOB;\n    int4 t0=int4(blobBuf.eval(clamp(float2(int2(base+0,0))+float2(0.5),float2(0.0),size-float2(1.0)))*255.0+0.5);\n    int id=(t0.r<<8)|t0.g;\n    if(id==0)return false;\n    int x16=(t0.b<<8)|t0.a;\n    int4 t1=int4(blobBuf.eval(clamp(float2(int2(base+1,0))+float2(0.5),float2(0.0),size-float2(1.0)))*255.0+0.5);\n    int y16=(t1.r<<8)|t1.g;\n    int meiaLarguraB=t1.b;\n    int meiaAlturaB=t1.a;\n    int4 t2=int4(blobBuf.eval(clamp(float2(int2(base+2,0))+float2(0.5),float2(0.0),size-float2(1.0)))*255.0+0.5);\n    int flagsConf=t2.r;\n    float2 posNorm=float2(float(x16)/65535.0,float(y16)/65535.0);\n    float2 meioNorm=float2(float(meiaLarguraB)/255.0,float(meiaAlturaB)/255.0);\n    b.id=id;\n    b.centroAltura=paraAltura(posNorm);\n    b.meioAltura=paraAltura(meioNorm);\n    b.xPixelFrac=posNorm.x;\n    b.yPixelFrac=posNorm.y;\n    b.areaFrac=(meioNorm.x*2.0)*(meioNorm.y*2.0);\n    b.confianca=float(flagsConf&127)/127.0;\n    b.nascido=(flagsConf&128)!=0;\n    for(int p=0; p<PONTOS_DE_TRILHA; p++){\n        int4 tp=int4(blobBuf.eval(clamp(float2(int2(base+TEXELS_ESCALARES_POR_BLOB+p,0))+float2(0.5),float2(0.0),size-float2(1.0)))*255.0+0.5);\n        int tx16=(tp.r<<8)|tp.g;\n        int ty16=(tp.b<<8)|tp.a;\n        b.trilha[p]=paraAltura(float2(float(tx16)/65535.0,float(ty16)/65535.0));\n    }\n    return true;\n}\nvoid desenhaBlob(inout float4 hud,BlobLido b,float2 p){\n    float aa=1.5/max(size.y,1.0);\n    float esp=boxWidth*0.01;\n    float2 pMin=b.centroAltura-b.meioAltura-float2(padding);\n    float2 pMax=b.centroAltura+b.meioAltura+float2(padding);\n    float2 meio=max((pMax-pMin)*0.5,float2(1e-4));\n    float2 centro=(pMin+pMax)*0.5;\n    float alfaBase=b.confianca;\n    float d=caixaSdf(p-centro,meio);\n    if(fillOpacity>0.0){\n        float dentro=1.0-smoothstep(-aa,aa,d);\n        hud=sobre(hud,float4(fillColor.rgb,dentro*fillOpacity*fillColor.a*alfaBase));\n    }\n    if(boxStyle!=2){\n        float borda=1.0-smoothstep(esp*0.5-aa,esp*0.5+aa,abs(d));\n        if(boxStyle==0){\n            float2 sobra=meio-abs(p-centro);\n            float lado=cornerLen*min(meio.x,meio.y);\n            borda*=1.0-smoothstep(lado-aa,lado+aa,max(sobra.x,sobra.y));\n        }\n        hud=sobre(hud,float4(boxColor.rgb,borda*boxColor.a*alfaBase));\n    }\n    if(marker!=0){\n        float2 rel=p-centro;\n        float braco=markerSize;\n        float alvo=0.0;\n        if(marker==1||marker==3){\n            float haste=(1.0-smoothstep(esp*0.5-aa,esp*0.5+aa,abs(rel.y)))*(1.0-smoothstep(braco-aa,braco+aa,abs(rel.x)));\n            float vert=(1.0-smoothstep(esp*0.5-aa,esp*0.5+aa,abs(rel.x)))*(1.0-smoothstep(braco-aa,braco+aa,abs(rel.y)));\n            alvo=max(haste,vert);\n        }\n        if(marker==2||marker==3){\n            float raio=marker==3?braco*0.55:braco;\n            float anel=1.0-smoothstep(esp*0.5-aa,esp*0.5+aa,abs(length(rel)-raio));\n            alvo=max(alvo,anel);\n        }\n        hud=sobre(hud,float4(markerColor.rgb,alvo*markerColor.a*alfaBase));\n    }\n    if(showLabel){\n        float2 org=float2(pMin.x,max(pMin.y-labelSize*1.35,aa));\n        if(labelData==3){\n            int vx=int(b.xPixelFrac*size.x);\n            int vy=int(b.yPixelFrac*size.y);\n            float h=labelSize;\n            float dw=h*0.60;\n            float gap=h*0.22;\n            float lw=h*0.55;\n            float cw=h*0.34;\n            float cur=org.x;\n            desenhaGlifo(hud,float2(cur,org.y),lw,h,0,labelColor,p,aa);\n            cur+=lw+gap*0.5;\n            desenhaGlifo(hud,float2(cur,org.y),cw,h,2,labelColor,p,aa);\n            cur+=cw+gap;\n            desenhaNumero(hud,float2(cur,org.y),h,vx,5,labelColor,p,aa);\n            cur+=larguraNumero(vx,dw,gap,5)+h*0.55;\n            desenhaGlifo(hud,float2(cur,org.y),lw,h,1,labelColor,p,aa);\n            cur+=lw+gap*0.5;\n            desenhaGlifo(hud,float2(cur,org.y),cw,h,2,labelColor,p,aa);\n            cur+=cw+gap;\n            desenhaNumero(hud,float2(cur,org.y),h,vy,5,labelColor,p,aa);\n        }\n        else {\n            int valor=b.id;\n            int maxD=5;\n            if(labelData==1){\n                valor=int(b.areaFrac*10000.0+0.5);\n                maxD=4;\n            }\n            else if(labelData==2){\n                valor=int(b.xPixelFrac*size.x);\n                maxD=5;\n            }\n            desenhaNumero(hud,org,labelSize,valor,maxD,labelColor,p,aa);\n        }\n    }\n}\nvoid desenhaTrilha(inout float4 hud,BlobLido b,float2 p){\n    float aa=1.5/max(size.y,1.0);\n    float w=trailWidth*0.01;\n    for(int i=0; i<PONTOS_DE_TRILHA-1; i++){\n        float d=segmentoSdf(p,b.trilha[i],b.trilha[i+1]);\n        float linha=1.0-smoothstep(w*0.5-aa,w*0.5+aa,d);\n        float peso=float(i+1)/float(PONTOS_DE_TRILHA-1);\n        hud=sobre(hud,float4(trailColor.rgb,linha*trailColor.a*peso*b.confianca));\n    }\n}\nconst int MAX_ARESTAS=MAX_BLOBS;\nvoid desenhaArestasMst(inout float4 hud,BlobLido[MAX_BLOBS]blobs,int contagem,float2 p){\n    float aa=1.5/max(size.y,1.0);\n    float w=connWidth*0.01;\n    int base=(contagem+1)*TEXELS_POR_BLOB;\n    for(int e=0; e<MAX_ARESTAS; e++){\n        int4 te=int4(blobBuf.eval(clamp(float2(int2(base+e,0))+float2(0.5),float2(0.0),size-float2(1.0)))*255.0+0.5);\n        if(te.r>=255)break;\n        int de=te.r;\n        int para=te.g;\n        if(de<0||de>=contagem||para<0||para>=contagem)continue;\n        float d=segmentoSdf(p,blobs[de].centroAltura,blobs[para].centroAltura);\n        float linha=1.0-smoothstep(w*0.5-aa,w*0.5+aa,d);\n        hud=sobre(hud,float4(connColor.rgb,linha*connColor.a));\n    }\n}\nvoid desenhaKeypoints(inout float4 hud,float2 p,float aa){\n    float2 uvn=(amzCoord/size);\n    float cols=mix(14.0,90.0,clamp(kpDensity,0.0,1.0));\n    float2 grade=float2(cols,max(cols/(size.x/size.y),1.0));\n    float2 cel=floor(uvn*grade);\n    if(ruido(cel.x*131.0+cel.y*17.3)<0.30)return;\n    float2 jit=float2(ruido(cel.x*12.9+cel.y*78.2),ruido(cel.x*39.3+cel.y*11.1));\n    float2 centroN=(cel+0.2+0.6*jit)/grade;\n    if(mascaraEm(int2(centroN*size))<=cut)return;\n    float2 rel=p-paraAltura(centroN);\n    float s=(size.x/size.y)/cols;\n    float braco=min(kpSize,s*0.42);\n    float esp=boxWidth*0.01;\n    float haste=(1.0-smoothstep(esp*0.5-aa,esp*0.5+aa,abs(rel.y)))*(1.0-smoothstep(braco-aa,braco+aa,abs(rel.x)));\n    float vert=(1.0-smoothstep(esp*0.5-aa,esp*0.5+aa,abs(rel.x)))*(1.0-smoothstep(braco-aa,braco+aa,abs(rel.y)));\n    hud=sobre(hud,float4(kpColor.rgb,max(haste,vert)*kpColor.a));\n}\nvoid amzMain(float2 coord){\n    int2 t=int2(float4(amzCoord,0.0,1.0).xy);\n    int2 tam=int2(size);\n    if(0==0){\n        amzOut=passeMascara(t,tam);\n        return;\n    }\n    if(0==1){\n        amzOut=float4(0.0);\n        return;\n    }\n    float4 original=image.eval(clamp((((amzCoord/size))*size),float2(0.0),size-float2(1.0)));\n    if(debug==1){\n        float m=mascaraEm(int2((amzCoord/size)*size));\n        float dentro=step(cut,m);\n        float3 pint=mix(float3(0.05,0.05,0.08),float3(1.0,0.25,0.6),dentro);\n        amzOut=float4(mix(original.rgb*0.25,pint,0.75),max(original.a,dentro));\n        return;\n    }\n    float2 p=paraAltura((amzCoord/size));\n    float4 hud=float4(0.0);\n    BlobLido[MAX_BLOBS]blobs;\n    int contagem=0;\n    for(int slot=0; slot<MAX_BLOBS; slot++){\n        if(!lerBlob(slot,blobs[contagem]))break;\n        contagem++;\n    }\n    if(topology==1)desenhaArestasMst(hud,blobs,contagem,p);\n    {\n        int i=0;\n        for(int _ac_l1=0; _ac_l1<1024; _ac_l1++){\n            if(_ac_l1>0){\n                i++;\n            }\n            if(!(i<contagem))break;\n            {\n                if(showTrail)desenhaTrilha(hud,blobs[i],p);\n                desenhaBlob(hud,blobs[i],p);\n            }\n        }\n    }\n    if(keypoints)desenhaKeypoints(hud,p,1.5/max(size.y,1.0));\n    if(flicker>0.0){\n        float degrau=floor(time*12.0);\n        float cintila=1.0-flicker*0.22*ruido(degrau*1.7)-flicker*0.65*step(0.9,ruido(degrau+5.1));\n        hud.a*=clamp(cintila,0.0,1.0);\n    }\n    if(debug==2){\n        amzOut=sobre(float4(0.02,0.02,0.03,1.0),hud);\n        return;\n    }\n    amzOut=sobre(original,hud);\n}\nhalf4 main(float2 coord) {\n    amzCoord = coord;\n    amzOut = float4(0.0);\n    amzOut1 = float4(0.0);\n    amzMain(coord);\n    return half4(clamp(amzOut, 0.0, 1.0));\n}\n"
+  },
+  {
+   "target": "blobBuf",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader blobBuf;\nuniform float2 size;\nuniform float time;\nuniform float source;\nlayout(color) uniform half4 keyColor;\nuniform float hueStart;\nuniform float hueEnd;\nuniform float cut;\nuniform float preBlur;\nuniform float minArea;\nuniform float boxStyle;\nlayout(color) uniform half4 boxColor;\nuniform float boxWidth;\nuniform float cornerLen;\nuniform float fillOpacity;\nlayout(color) uniform half4 fillColor;\nuniform float flicker;\nuniform float marker;\nuniform float markerSize;\nlayout(color) uniform half4 markerColor;\nuniform float showLabel;\nuniform float labelData;\nuniform float labelSize;\nlayout(color) uniform half4 labelColor;\nuniform float showTrail;\nlayout(color) uniform half4 trailColor;\nuniform float trailWidth;\nuniform float topology;\nlayout(color) uniform half4 connColor;\nuniform float connWidth;\nuniform float keypoints;\nuniform float kpDensity;\nuniform float kpSize;\nlayout(color) uniform half4 kpColor;\nuniform float softness;\nuniform float maxArea;\nuniform float padding;\nuniform float debug;\nfloat2 amzCoord;\nfloat4 amzOut;\nfloat4 amzOut1;\nfloat lumaOf(float3 c){\n    return dot(c,float3(0.299,0.587,0.114));\n}\nfloat3 rgb2hsv(float3 c){\n    float4 K=float4(0.0,-1.0/3.0,2.0/3.0,-1.0);\n    float4 pp=mix(float4(c.bg,K.wz),float4(c.gb,K.xy),step(c.b,c.g));\n    float4 qq=mix(float4(pp.xyw,c.r),float4(c.r,pp.yzx),step(pp.x,c.r));\n    float dd=qq.x-min(qq.w,qq.y);\n    float ee=1.0e-10;\n    return float3(abs(qq.z+(qq.w-qq.y)/(6.0*dd+ee)),dd/(qq.x+ee),qq.x);\n}\nfloat4 probeAt(int2 px){\n    int2 res=int2(size);\n    int2 lo=int2(0);\n    int2 hi=res-1;\n    int r=int(floor(preBlur*4.0+0.5));\n    if(r<=0)return image.eval(clamp(float2(clamp(px,lo,hi))+float2(0.5),float2(0.0),size-float2(1.0)));\n    float4 acc=image.eval(clamp(float2(clamp(px,lo,hi))+float2(0.5),float2(0.0),size-float2(1.0)))*2.0;\n    acc+=image.eval(clamp(float2(clamp(px+int2(r,0),lo,hi))+float2(0.5),float2(0.0),size-float2(1.0)));\n    acc+=image.eval(clamp(float2(clamp(px-int2(r,0),lo,hi))+float2(0.5),float2(0.0),size-float2(1.0)));\n    acc+=image.eval(clamp(float2(clamp(px+int2(0,r),lo,hi))+float2(0.5),float2(0.0),size-float2(1.0)));\n    acc+=image.eval(clamp(float2(clamp(px-int2(0,r),lo,hi))+float2(0.5),float2(0.0),size-float2(1.0)));\n    return acc/6.0;\n}\nfloat matizNaFaixa(float h,float ini,float fim,float soft){\n    float dh=fract(h-ini);\n    float largura=fract(fim-ini);\n    if(largura<=0.0)largura=1.0;\n    float edge=max(soft,0.001);\n    return 1.0-smoothstep(largura-edge,largura,dh);\n}\nfloat mascaraEm(int2 px){\n    int2 res=int2(size);\n    int2 lo=int2(0);\n    int2 hi=res-1;\n    float4 c=probeAt(px);\n    float lum=lumaOf(c.rgb);\n    if(source==0)return c.a;\n    if(source==1)return lum*c.a;\n    if(source==2)return (1.0-lum)*c.a;\n    if(source==3){\n        float dif=length(c.rgb-keyColor.rgb);\n        return smoothstep(0.0,max(cut,0.02)*1.5+softness*0.5,dif)*c.a;\n    }\n    if(source==4)return clamp((c.r-max(c.g,c.b))*2.0,0.0,1.0)*c.a;\n    if(source==5)return clamp((c.g-max(c.r,c.b))*2.0,0.0,1.0)*c.a;\n    if(source==6)return clamp((c.b-max(c.r,c.g))*2.0,0.0,1.0)*c.a;\n    if(source==7)return rgb2hsv(c.rgb).y*c.a;\n    if(source==8)return (1.0-rgb2hsv(c.rgb).y)*step(0.05,lum)*c.a;\n    if(source==9){\n        float3 hsv=rgb2hsv(c.rgb);\n        return matizNaFaixa(hsv.x,hueStart,hueEnd,softness)*hsv.y*c.a;\n    }\n    if(source==10){\n        float lx1=lumaOf(probeAt(clamp(px+int2(1,0),lo,hi)).rgb);\n        float lx0=lumaOf(probeAt(clamp(px-int2(1,0),lo,hi)).rgb);\n        float ly1=lumaOf(probeAt(clamp(px+int2(0,1),lo,hi)).rgb);\n        float ly0=lumaOf(probeAt(clamp(px-int2(0,1),lo,hi)).rgb);\n        return clamp(length(float2(lx1-lx0,ly1-ly0))*2.0,0.0,1.0)*c.a;\n    }\n    float lp=lumaOf(image.eval(clamp(float2(clamp(px,lo,hi))+float2(0.5),float2(0.0),size-float2(1.0))).rgb);\n    return clamp(abs(lum-lp)*4.0,0.0,1.0)*c.a;\n}\nfloat4 passeMascara(int2 t,int2 tam){\n    if(t.x>=tam.x||t.y>=tam.y)return float4(0.0);\n    float m=mascaraEm(t);\n    return float4(m,m,m,m);\n}\nfloat2 paraAltura(float2 uv){\n    return float2(uv.x*(size.x/size.y),uv.y);\n}\nfloat ruido(float x){\n    return fract(sin(x*127.1+311.7)*43758.5453);\n}\nfloat4 sobre(float4 baixo,float4 cima){\n    float a=cima.a+baixo.a*(1.0-cima.a);\n    if(a<=0.0)return float4(0.0);\n    float3 rgb=(cima.rgb*cima.a+baixo.rgb*baixo.a*(1.0-cima.a))/a;\n    return float4(rgb,a);\n}\nfloat caixaSdf(float2 p,float2 meio){\n    float2 d=abs(p)-meio;\n    return length(max(d,0.0))+min(max(d.x,d.y),0.0);\n}\nfloat segmentoSdf(float2 p,float2 a,float2 b){\n    float2 pa=p-a;\n    float2 ba=b-a;\n    float h=clamp(dot(pa,ba)/max(dot(ba,ba),1e-8),0.0,1.0);\n    return length(pa-ba*h);\n}\nint segMask(int d){\n    if(d==0)return 63;\n    if(d==1)return 6;\n    if(d==2)return 91;\n    if(d==3)return 79;\n    if(d==4)return 102;\n    if(d==5)return 109;\n    if(d==6)return 125;\n    if(d==7)return 7;\n    if(d==8)return 127;\n    return 111;\n}\nfloat umSeg(float2 uv,float2 c,float2 meio,float aa){\n    return 1.0-smoothstep(-aa,aa,caixaSdf(uv-c,meio));\n}\nfloat digito(float2 uv,int m,float aa){\n    float t=0.12;\n    float cov=0.0;\n    if((m&1)!=0)cov=max(cov,umSeg(uv,float2(0.5,0.10),float2(0.30,t),aa));\n    if((m&64)!=0)cov=max(cov,umSeg(uv,float2(0.5,0.50),float2(0.30,t),aa));\n    if((m&8)!=0)cov=max(cov,umSeg(uv,float2(0.5,0.90),float2(0.30,t),aa));\n    if((m&32)!=0)cov=max(cov,umSeg(uv,float2(0.12,0.30),float2(t,0.22),aa));\n    if((m&2)!=0)cov=max(cov,umSeg(uv,float2(0.88,0.30),float2(t,0.22),aa));\n    if((m&16)!=0)cov=max(cov,umSeg(uv,float2(0.12,0.70),float2(t,0.22),aa));\n    if((m&4)!=0)cov=max(cov,umSeg(uv,float2(0.88,0.70),float2(t,0.22),aa));\n    return cov;\n}\nint contaDigitos(int v){\n    int n=1;\n    int x=v;\n    for(int i=0; i<5; i++){\n        if(x>=10){\n            x/=10;\n            n++;\n        }\n    }\n    return n;\n}\nint pot10(int n){\n    int r=1;\n    for(int i=0; i<5; i++){\n        if(i<n)r*=10;\n    }\n    return r;\n}\nvoid desenhaNumero(inout float4 hud,float2 org,float h,int valor,int maxD,float4 col,float2 p,float aa){\n    int nd=min(contaDigitos(valor),maxD);\n    float dw=h*0.60;\n    float gap=h*0.22;\n    float total=float(nd)*dw+float(nd-1)*gap;\n    if(p.x<org.x-aa||p.x>org.x+total+aa)return;\n    if(p.y<org.y-aa||p.y>org.y+h+aa)return;\n    float aauv=(aa/max(h,1e-4))*2.0;\n    for(int k=0; k<5; k++){\n        if(k>=nd)break;\n        float x0=org.x+float(k)*(dw+gap);\n        float2 uv=float2((p.x-x0)/dw,(p.y-org.y)/h);\n        if(uv.x<0.0||uv.x>1.0||uv.y<0.0||uv.y>1.0)continue;\n        int place=nd-1-k;\n        int dgt=(valor/pot10(place))-(valor/pot10(place+1))*10;\n        float cov=digito(uv,segMask(dgt),aauv);\n        hud=sobre(hud,float4(col.rgb,cov*col.a));\n    }\n}\nfloat traco(float2 uv,float2 a,float2 b,float w,float aa){\n    return 1.0-smoothstep(w-aa,w+aa,segmentoSdf(uv,a,b));\n}\nvoid desenhaGlifo(inout float4 hud,float2 org,float largura,float h,int tipo,float4 col,float2 p,float aa){\n    if(p.x<org.x-aa||p.x>org.x+largura+aa)return;\n    if(p.y<org.y-aa||p.y>org.y+h+aa)return;\n    float2 uv=float2((p.x-org.x)/largura,(p.y-org.y)/h);\n    float aauv=(aa/max(h,1e-4))*2.0;\n    float w=0.14;\n    float cov=0.0;\n    if(tipo==0){\n        cov=max(cov,traco(uv,float2(0.15,0.18),float2(0.85,0.90),w,aauv));\n        cov=max(cov,traco(uv,float2(0.85,0.18),float2(0.15,0.90),w,aauv));\n    }\n    else if(tipo==1){\n        cov=max(cov,traco(uv,float2(0.15,0.18),float2(0.50,0.58),w,aauv));\n        cov=max(cov,traco(uv,float2(0.85,0.18),float2(0.50,0.58),w,aauv));\n        cov=max(cov,traco(uv,float2(0.50,0.58),float2(0.32,0.92),w,aauv));\n    }\n    else {\n        cov=max(cov,umSeg(uv,float2(0.5,0.42),float2(0.11,0.11),aauv));\n        cov=max(cov,umSeg(uv,float2(0.5,0.74),float2(0.11,0.11),aauv));\n    }\n    hud=sobre(hud,float4(col.rgb,cov*col.a));\n}\nfloat larguraNumero(int valor,float dw,float gap,int maxD){\n    int nd=min(contaDigitos(valor),maxD);\n    return float(nd)*dw+float(nd-1)*gap;\n}\nconst int PONTOS_DE_TRILHA=5;\nconst int TEXELS_ESCALARES_POR_BLOB=3;\nconst int TEXELS_POR_BLOB=TEXELS_ESCALARES_POR_BLOB+PONTOS_DE_TRILHA;\nconst int MAX_BLOBS=24;\nstruct BlobLido{\n    int id;\n    float2 centroAltura;\n    float2 meioAltura;\n    float xPixelFrac;\n    float yPixelFrac;\n    float areaFrac;\n    float confianca;\n    bool nascido;\n    float2[PONTOS_DE_TRILHA]trilha;\n}\n;\nbool lerBlob(int slot,out BlobLido b){\n    int base=slot*TEXELS_POR_BLOB;\n    int4 t0=int4(blobBuf.eval(clamp(float2(int2(base+0,0))+float2(0.5),float2(0.0),size-float2(1.0)))*255.0+0.5);\n    int id=(t0.r<<8)|t0.g;\n    if(id==0)return false;\n    int x16=(t0.b<<8)|t0.a;\n    int4 t1=int4(blobBuf.eval(clamp(float2(int2(base+1,0))+float2(0.5),float2(0.0),size-float2(1.0)))*255.0+0.5);\n    int y16=(t1.r<<8)|t1.g;\n    int meiaLarguraB=t1.b;\n    int meiaAlturaB=t1.a;\n    int4 t2=int4(blobBuf.eval(clamp(float2(int2(base+2,0))+float2(0.5),float2(0.0),size-float2(1.0)))*255.0+0.5);\n    int flagsConf=t2.r;\n    float2 posNorm=float2(float(x16)/65535.0,float(y16)/65535.0);\n    float2 meioNorm=float2(float(meiaLarguraB)/255.0,float(meiaAlturaB)/255.0);\n    b.id=id;\n    b.centroAltura=paraAltura(posNorm);\n    b.meioAltura=paraAltura(meioNorm);\n    b.xPixelFrac=posNorm.x;\n    b.yPixelFrac=posNorm.y;\n    b.areaFrac=(meioNorm.x*2.0)*(meioNorm.y*2.0);\n    b.confianca=float(flagsConf&127)/127.0;\n    b.nascido=(flagsConf&128)!=0;\n    for(int p=0; p<PONTOS_DE_TRILHA; p++){\n        int4 tp=int4(blobBuf.eval(clamp(float2(int2(base+TEXELS_ESCALARES_POR_BLOB+p,0))+float2(0.5),float2(0.0),size-float2(1.0)))*255.0+0.5);\n        int tx16=(tp.r<<8)|tp.g;\n        int ty16=(tp.b<<8)|tp.a;\n        b.trilha[p]=paraAltura(float2(float(tx16)/65535.0,float(ty16)/65535.0));\n    }\n    return true;\n}\nvoid desenhaBlob(inout float4 hud,BlobLido b,float2 p){\n    float aa=1.5/max(size.y,1.0);\n    float esp=boxWidth*0.01;\n    float2 pMin=b.centroAltura-b.meioAltura-float2(padding);\n    float2 pMax=b.centroAltura+b.meioAltura+float2(padding);\n    float2 meio=max((pMax-pMin)*0.5,float2(1e-4));\n    float2 centro=(pMin+pMax)*0.5;\n    float alfaBase=b.confianca;\n    float d=caixaSdf(p-centro,meio);\n    if(fillOpacity>0.0){\n        float dentro=1.0-smoothstep(-aa,aa,d);\n        hud=sobre(hud,float4(fillColor.rgb,dentro*fillOpacity*fillColor.a*alfaBase));\n    }\n    if(boxStyle!=2){\n        float borda=1.0-smoothstep(esp*0.5-aa,esp*0.5+aa,abs(d));\n        if(boxStyle==0){\n            float2 sobra=meio-abs(p-centro);\n            float lado=cornerLen*min(meio.x,meio.y);\n            borda*=1.0-smoothstep(lado-aa,lado+aa,max(sobra.x,sobra.y));\n        }\n        hud=sobre(hud,float4(boxColor.rgb,borda*boxColor.a*alfaBase));\n    }\n    if(marker!=0){\n        float2 rel=p-centro;\n        float braco=markerSize;\n        float alvo=0.0;\n        if(marker==1||marker==3){\n            float haste=(1.0-smoothstep(esp*0.5-aa,esp*0.5+aa,abs(rel.y)))*(1.0-smoothstep(braco-aa,braco+aa,abs(rel.x)));\n            float vert=(1.0-smoothstep(esp*0.5-aa,esp*0.5+aa,abs(rel.x)))*(1.0-smoothstep(braco-aa,braco+aa,abs(rel.y)));\n            alvo=max(haste,vert);\n        }\n        if(marker==2||marker==3){\n            float raio=marker==3?braco*0.55:braco;\n            float anel=1.0-smoothstep(esp*0.5-aa,esp*0.5+aa,abs(length(rel)-raio));\n            alvo=max(alvo,anel);\n        }\n        hud=sobre(hud,float4(markerColor.rgb,alvo*markerColor.a*alfaBase));\n    }\n    if(showLabel){\n        float2 org=float2(pMin.x,max(pMin.y-labelSize*1.35,aa));\n        if(labelData==3){\n            int vx=int(b.xPixelFrac*size.x);\n            int vy=int(b.yPixelFrac*size.y);\n            float h=labelSize;\n            float dw=h*0.60;\n            float gap=h*0.22;\n            float lw=h*0.55;\n            float cw=h*0.34;\n            float cur=org.x;\n            desenhaGlifo(hud,float2(cur,org.y),lw,h,0,labelColor,p,aa);\n            cur+=lw+gap*0.5;\n            desenhaGlifo(hud,float2(cur,org.y),cw,h,2,labelColor,p,aa);\n            cur+=cw+gap;\n            desenhaNumero(hud,float2(cur,org.y),h,vx,5,labelColor,p,aa);\n            cur+=larguraNumero(vx,dw,gap,5)+h*0.55;\n            desenhaGlifo(hud,float2(cur,org.y),lw,h,1,labelColor,p,aa);\n            cur+=lw+gap*0.5;\n            desenhaGlifo(hud,float2(cur,org.y),cw,h,2,labelColor,p,aa);\n            cur+=cw+gap;\n            desenhaNumero(hud,float2(cur,org.y),h,vy,5,labelColor,p,aa);\n        }\n        else {\n            int valor=b.id;\n            int maxD=5;\n            if(labelData==1){\n                valor=int(b.areaFrac*10000.0+0.5);\n                maxD=4;\n            }\n            else if(labelData==2){\n                valor=int(b.xPixelFrac*size.x);\n                maxD=5;\n            }\n            desenhaNumero(hud,org,labelSize,valor,maxD,labelColor,p,aa);\n        }\n    }\n}\nvoid desenhaTrilha(inout float4 hud,BlobLido b,float2 p){\n    float aa=1.5/max(size.y,1.0);\n    float w=trailWidth*0.01;\n    for(int i=0; i<PONTOS_DE_TRILHA-1; i++){\n        float d=segmentoSdf(p,b.trilha[i],b.trilha[i+1]);\n        float linha=1.0-smoothstep(w*0.5-aa,w*0.5+aa,d);\n        float peso=float(i+1)/float(PONTOS_DE_TRILHA-1);\n        hud=sobre(hud,float4(trailColor.rgb,linha*trailColor.a*peso*b.confianca));\n    }\n}\nconst int MAX_ARESTAS=MAX_BLOBS;\nvoid desenhaArestasMst(inout float4 hud,BlobLido[MAX_BLOBS]blobs,int contagem,float2 p){\n    float aa=1.5/max(size.y,1.0);\n    float w=connWidth*0.01;\n    int base=(contagem+1)*TEXELS_POR_BLOB;\n    for(int e=0; e<MAX_ARESTAS; e++){\n        int4 te=int4(blobBuf.eval(clamp(float2(int2(base+e,0))+float2(0.5),float2(0.0),size-float2(1.0)))*255.0+0.5);\n        if(te.r>=255)break;\n        int de=te.r;\n        int para=te.g;\n        if(de<0||de>=contagem||para<0||para>=contagem)continue;\n        float d=segmentoSdf(p,blobs[de].centroAltura,blobs[para].centroAltura);\n        float linha=1.0-smoothstep(w*0.5-aa,w*0.5+aa,d);\n        hud=sobre(hud,float4(connColor.rgb,linha*connColor.a));\n    }\n}\nvoid desenhaKeypoints(inout float4 hud,float2 p,float aa){\n    float2 uvn=(amzCoord/size);\n    float cols=mix(14.0,90.0,clamp(kpDensity,0.0,1.0));\n    float2 grade=float2(cols,max(cols/(size.x/size.y),1.0));\n    float2 cel=floor(uvn*grade);\n    if(ruido(cel.x*131.0+cel.y*17.3)<0.30)return;\n    float2 jit=float2(ruido(cel.x*12.9+cel.y*78.2),ruido(cel.x*39.3+cel.y*11.1));\n    float2 centroN=(cel+0.2+0.6*jit)/grade;\n    if(mascaraEm(int2(centroN*size))<=cut)return;\n    float2 rel=p-paraAltura(centroN);\n    float s=(size.x/size.y)/cols;\n    float braco=min(kpSize,s*0.42);\n    float esp=boxWidth*0.01;\n    float haste=(1.0-smoothstep(esp*0.5-aa,esp*0.5+aa,abs(rel.y)))*(1.0-smoothstep(braco-aa,braco+aa,abs(rel.x)));\n    float vert=(1.0-smoothstep(esp*0.5-aa,esp*0.5+aa,abs(rel.x)))*(1.0-smoothstep(braco-aa,braco+aa,abs(rel.y)));\n    hud=sobre(hud,float4(kpColor.rgb,max(haste,vert)*kpColor.a));\n}\nvoid amzMain(float2 coord){\n    int2 t=int2(float4(amzCoord,0.0,1.0).xy);\n    int2 tam=int2(size);\n    if(1==0){\n        amzOut=passeMascara(t,tam);\n        return;\n    }\n    if(1==1){\n        amzOut=float4(0.0);\n        return;\n    }\n    float4 original=image.eval(clamp((((amzCoord/size))*size),float2(0.0),size-float2(1.0)));\n    if(debug==1){\n        float m=mascaraEm(int2((amzCoord/size)*size));\n        float dentro=step(cut,m);\n        float3 pint=mix(float3(0.05,0.05,0.08),float3(1.0,0.25,0.6),dentro);\n        amzOut=float4(mix(original.rgb*0.25,pint,0.75),max(original.a,dentro));\n        return;\n    }\n    float2 p=paraAltura((amzCoord/size));\n    float4 hud=float4(0.0);\n    BlobLido[MAX_BLOBS]blobs;\n    int contagem=0;\n    for(int slot=0; slot<MAX_BLOBS; slot++){\n        if(!lerBlob(slot,blobs[contagem]))break;\n        contagem++;\n    }\n    if(topology==1)desenhaArestasMst(hud,blobs,contagem,p);\n    {\n        int i=0;\n        for(int _ac_l1=0; _ac_l1<1024; _ac_l1++){\n            if(_ac_l1>0){\n                i++;\n            }\n            if(!(i<contagem))break;\n            {\n                if(showTrail)desenhaTrilha(hud,blobs[i],p);\n                desenhaBlob(hud,blobs[i],p);\n            }\n        }\n    }\n    if(keypoints)desenhaKeypoints(hud,p,1.5/max(size.y,1.0));\n    if(flicker>0.0){\n        float degrau=floor(time*12.0);\n        float cintila=1.0-flicker*0.22*ruido(degrau*1.7)-flicker*0.65*step(0.9,ruido(degrau+5.1));\n        hud.a*=clamp(cintila,0.0,1.0);\n    }\n    if(debug==2){\n        amzOut=sobre(float4(0.02,0.02,0.03,1.0),hud);\n        return;\n    }\n    amzOut=sobre(original,hud);\n}\nhalf4 main(float2 coord) {\n    amzCoord = coord;\n    amzOut = float4(0.0);\n    amzOut1 = float4(0.0);\n    amzMain(coord);\n    return half4(clamp(amzOut, 0.0, 1.0));\n}\n"
+  },
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader blobBuf;\nuniform float2 size;\nuniform float time;\nuniform float source;\nlayout(color) uniform half4 keyColor;\nuniform float hueStart;\nuniform float hueEnd;\nuniform float cut;\nuniform float preBlur;\nuniform float minArea;\nuniform float boxStyle;\nlayout(color) uniform half4 boxColor;\nuniform float boxWidth;\nuniform float cornerLen;\nuniform float fillOpacity;\nlayout(color) uniform half4 fillColor;\nuniform float flicker;\nuniform float marker;\nuniform float markerSize;\nlayout(color) uniform half4 markerColor;\nuniform float showLabel;\nuniform float labelData;\nuniform float labelSize;\nlayout(color) uniform half4 labelColor;\nuniform float showTrail;\nlayout(color) uniform half4 trailColor;\nuniform float trailWidth;\nuniform float topology;\nlayout(color) uniform half4 connColor;\nuniform float connWidth;\nuniform float keypoints;\nuniform float kpDensity;\nuniform float kpSize;\nlayout(color) uniform half4 kpColor;\nuniform float softness;\nuniform float maxArea;\nuniform float padding;\nuniform float debug;\nfloat2 amzCoord;\nfloat4 amzOut;\nfloat4 amzOut1;\nfloat lumaOf(float3 c){\n    return dot(c,float3(0.299,0.587,0.114));\n}\nfloat3 rgb2hsv(float3 c){\n    float4 K=float4(0.0,-1.0/3.0,2.0/3.0,-1.0);\n    float4 pp=mix(float4(c.bg,K.wz),float4(c.gb,K.xy),step(c.b,c.g));\n    float4 qq=mix(float4(pp.xyw,c.r),float4(c.r,pp.yzx),step(pp.x,c.r));\n    float dd=qq.x-min(qq.w,qq.y);\n    float ee=1.0e-10;\n    return float3(abs(qq.z+(qq.w-qq.y)/(6.0*dd+ee)),dd/(qq.x+ee),qq.x);\n}\nfloat4 probeAt(int2 px){\n    int2 res=int2(size);\n    int2 lo=int2(0);\n    int2 hi=res-1;\n    int r=int(floor(preBlur*4.0+0.5));\n    if(r<=0)return image.eval(clamp(float2(clamp(px,lo,hi))+float2(0.5),float2(0.0),size-float2(1.0)));\n    float4 acc=image.eval(clamp(float2(clamp(px,lo,hi))+float2(0.5),float2(0.0),size-float2(1.0)))*2.0;\n    acc+=image.eval(clamp(float2(clamp(px+int2(r,0),lo,hi))+float2(0.5),float2(0.0),size-float2(1.0)));\n    acc+=image.eval(clamp(float2(clamp(px-int2(r,0),lo,hi))+float2(0.5),float2(0.0),size-float2(1.0)));\n    acc+=image.eval(clamp(float2(clamp(px+int2(0,r),lo,hi))+float2(0.5),float2(0.0),size-float2(1.0)));\n    acc+=image.eval(clamp(float2(clamp(px-int2(0,r),lo,hi))+float2(0.5),float2(0.0),size-float2(1.0)));\n    return acc/6.0;\n}\nfloat matizNaFaixa(float h,float ini,float fim,float soft){\n    float dh=fract(h-ini);\n    float largura=fract(fim-ini);\n    if(largura<=0.0)largura=1.0;\n    float edge=max(soft,0.001);\n    return 1.0-smoothstep(largura-edge,largura,dh);\n}\nfloat mascaraEm(int2 px){\n    int2 res=int2(size);\n    int2 lo=int2(0);\n    int2 hi=res-1;\n    float4 c=probeAt(px);\n    float lum=lumaOf(c.rgb);\n    if(source==0)return c.a;\n    if(source==1)return lum*c.a;\n    if(source==2)return (1.0-lum)*c.a;\n    if(source==3){\n        float dif=length(c.rgb-keyColor.rgb);\n        return smoothstep(0.0,max(cut,0.02)*1.5+softness*0.5,dif)*c.a;\n    }\n    if(source==4)return clamp((c.r-max(c.g,c.b))*2.0,0.0,1.0)*c.a;\n    if(source==5)return clamp((c.g-max(c.r,c.b))*2.0,0.0,1.0)*c.a;\n    if(source==6)return clamp((c.b-max(c.r,c.g))*2.0,0.0,1.0)*c.a;\n    if(source==7)return rgb2hsv(c.rgb).y*c.a;\n    if(source==8)return (1.0-rgb2hsv(c.rgb).y)*step(0.05,lum)*c.a;\n    if(source==9){\n        float3 hsv=rgb2hsv(c.rgb);\n        return matizNaFaixa(hsv.x,hueStart,hueEnd,softness)*hsv.y*c.a;\n    }\n    if(source==10){\n        float lx1=lumaOf(probeAt(clamp(px+int2(1,0),lo,hi)).rgb);\n        float lx0=lumaOf(probeAt(clamp(px-int2(1,0),lo,hi)).rgb);\n        float ly1=lumaOf(probeAt(clamp(px+int2(0,1),lo,hi)).rgb);\n        float ly0=lumaOf(probeAt(clamp(px-int2(0,1),lo,hi)).rgb);\n        return clamp(length(float2(lx1-lx0,ly1-ly0))*2.0,0.0,1.0)*c.a;\n    }\n    float lp=lumaOf(image.eval(clamp(float2(clamp(px,lo,hi))+float2(0.5),float2(0.0),size-float2(1.0))).rgb);\n    return clamp(abs(lum-lp)*4.0,0.0,1.0)*c.a;\n}\nfloat4 passeMascara(int2 t,int2 tam){\n    if(t.x>=tam.x||t.y>=tam.y)return float4(0.0);\n    float m=mascaraEm(t);\n    return float4(m,m,m,m);\n}\nfloat2 paraAltura(float2 uv){\n    return float2(uv.x*(size.x/size.y),uv.y);\n}\nfloat ruido(float x){\n    return fract(sin(x*127.1+311.7)*43758.5453);\n}\nfloat4 sobre(float4 baixo,float4 cima){\n    float a=cima.a+baixo.a*(1.0-cima.a);\n    if(a<=0.0)return float4(0.0);\n    float3 rgb=(cima.rgb*cima.a+baixo.rgb*baixo.a*(1.0-cima.a))/a;\n    return float4(rgb,a);\n}\nfloat caixaSdf(float2 p,float2 meio){\n    float2 d=abs(p)-meio;\n    return length(max(d,0.0))+min(max(d.x,d.y),0.0);\n}\nfloat segmentoSdf(float2 p,float2 a,float2 b){\n    float2 pa=p-a;\n    float2 ba=b-a;\n    float h=clamp(dot(pa,ba)/max(dot(ba,ba),1e-8),0.0,1.0);\n    return length(pa-ba*h);\n}\nint segMask(int d){\n    if(d==0)return 63;\n    if(d==1)return 6;\n    if(d==2)return 91;\n    if(d==3)return 79;\n    if(d==4)return 102;\n    if(d==5)return 109;\n    if(d==6)return 125;\n    if(d==7)return 7;\n    if(d==8)return 127;\n    return 111;\n}\nfloat umSeg(float2 uv,float2 c,float2 meio,float aa){\n    return 1.0-smoothstep(-aa,aa,caixaSdf(uv-c,meio));\n}\nfloat digito(float2 uv,int m,float aa){\n    float t=0.12;\n    float cov=0.0;\n    if((m&1)!=0)cov=max(cov,umSeg(uv,float2(0.5,0.10),float2(0.30,t),aa));\n    if((m&64)!=0)cov=max(cov,umSeg(uv,float2(0.5,0.50),float2(0.30,t),aa));\n    if((m&8)!=0)cov=max(cov,umSeg(uv,float2(0.5,0.90),float2(0.30,t),aa));\n    if((m&32)!=0)cov=max(cov,umSeg(uv,float2(0.12,0.30),float2(t,0.22),aa));\n    if((m&2)!=0)cov=max(cov,umSeg(uv,float2(0.88,0.30),float2(t,0.22),aa));\n    if((m&16)!=0)cov=max(cov,umSeg(uv,float2(0.12,0.70),float2(t,0.22),aa));\n    if((m&4)!=0)cov=max(cov,umSeg(uv,float2(0.88,0.70),float2(t,0.22),aa));\n    return cov;\n}\nint contaDigitos(int v){\n    int n=1;\n    int x=v;\n    for(int i=0; i<5; i++){\n        if(x>=10){\n            x/=10;\n            n++;\n        }\n    }\n    return n;\n}\nint pot10(int n){\n    int r=1;\n    for(int i=0; i<5; i++){\n        if(i<n)r*=10;\n    }\n    return r;\n}\nvoid desenhaNumero(inout float4 hud,float2 org,float h,int valor,int maxD,float4 col,float2 p,float aa){\n    int nd=min(contaDigitos(valor),maxD);\n    float dw=h*0.60;\n    float gap=h*0.22;\n    float total=float(nd)*dw+float(nd-1)*gap;\n    if(p.x<org.x-aa||p.x>org.x+total+aa)return;\n    if(p.y<org.y-aa||p.y>org.y+h+aa)return;\n    float aauv=(aa/max(h,1e-4))*2.0;\n    for(int k=0; k<5; k++){\n        if(k>=nd)break;\n        float x0=org.x+float(k)*(dw+gap);\n        float2 uv=float2((p.x-x0)/dw,(p.y-org.y)/h);\n        if(uv.x<0.0||uv.x>1.0||uv.y<0.0||uv.y>1.0)continue;\n        int place=nd-1-k;\n        int dgt=(valor/pot10(place))-(valor/pot10(place+1))*10;\n        float cov=digito(uv,segMask(dgt),aauv);\n        hud=sobre(hud,float4(col.rgb,cov*col.a));\n    }\n}\nfloat traco(float2 uv,float2 a,float2 b,float w,float aa){\n    return 1.0-smoothstep(w-aa,w+aa,segmentoSdf(uv,a,b));\n}\nvoid desenhaGlifo(inout float4 hud,float2 org,float largura,float h,int tipo,float4 col,float2 p,float aa){\n    if(p.x<org.x-aa||p.x>org.x+largura+aa)return;\n    if(p.y<org.y-aa||p.y>org.y+h+aa)return;\n    float2 uv=float2((p.x-org.x)/largura,(p.y-org.y)/h);\n    float aauv=(aa/max(h,1e-4))*2.0;\n    float w=0.14;\n    float cov=0.0;\n    if(tipo==0){\n        cov=max(cov,traco(uv,float2(0.15,0.18),float2(0.85,0.90),w,aauv));\n        cov=max(cov,traco(uv,float2(0.85,0.18),float2(0.15,0.90),w,aauv));\n    }\n    else if(tipo==1){\n        cov=max(cov,traco(uv,float2(0.15,0.18),float2(0.50,0.58),w,aauv));\n        cov=max(cov,traco(uv,float2(0.85,0.18),float2(0.50,0.58),w,aauv));\n        cov=max(cov,traco(uv,float2(0.50,0.58),float2(0.32,0.92),w,aauv));\n    }\n    else {\n        cov=max(cov,umSeg(uv,float2(0.5,0.42),float2(0.11,0.11),aauv));\n        cov=max(cov,umSeg(uv,float2(0.5,0.74),float2(0.11,0.11),aauv));\n    }\n    hud=sobre(hud,float4(col.rgb,cov*col.a));\n}\nfloat larguraNumero(int valor,float dw,float gap,int maxD){\n    int nd=min(contaDigitos(valor),maxD);\n    return float(nd)*dw+float(nd-1)*gap;\n}\nconst int PONTOS_DE_TRILHA=5;\nconst int TEXELS_ESCALARES_POR_BLOB=3;\nconst int TEXELS_POR_BLOB=TEXELS_ESCALARES_POR_BLOB+PONTOS_DE_TRILHA;\nconst int MAX_BLOBS=24;\nstruct BlobLido{\n    int id;\n    float2 centroAltura;\n    float2 meioAltura;\n    float xPixelFrac;\n    float yPixelFrac;\n    float areaFrac;\n    float confianca;\n    bool nascido;\n    float2[PONTOS_DE_TRILHA]trilha;\n}\n;\nbool lerBlob(int slot,out BlobLido b){\n    int base=slot*TEXELS_POR_BLOB;\n    int4 t0=int4(blobBuf.eval(clamp(float2(int2(base+0,0))+float2(0.5),float2(0.0),size-float2(1.0)))*255.0+0.5);\n    int id=(t0.r<<8)|t0.g;\n    if(id==0)return false;\n    int x16=(t0.b<<8)|t0.a;\n    int4 t1=int4(blobBuf.eval(clamp(float2(int2(base+1,0))+float2(0.5),float2(0.0),size-float2(1.0)))*255.0+0.5);\n    int y16=(t1.r<<8)|t1.g;\n    int meiaLarguraB=t1.b;\n    int meiaAlturaB=t1.a;\n    int4 t2=int4(blobBuf.eval(clamp(float2(int2(base+2,0))+float2(0.5),float2(0.0),size-float2(1.0)))*255.0+0.5);\n    int flagsConf=t2.r;\n    float2 posNorm=float2(float(x16)/65535.0,float(y16)/65535.0);\n    float2 meioNorm=float2(float(meiaLarguraB)/255.0,float(meiaAlturaB)/255.0);\n    b.id=id;\n    b.centroAltura=paraAltura(posNorm);\n    b.meioAltura=paraAltura(meioNorm);\n    b.xPixelFrac=posNorm.x;\n    b.yPixelFrac=posNorm.y;\n    b.areaFrac=(meioNorm.x*2.0)*(meioNorm.y*2.0);\n    b.confianca=float(flagsConf&127)/127.0;\n    b.nascido=(flagsConf&128)!=0;\n    for(int p=0; p<PONTOS_DE_TRILHA; p++){\n        int4 tp=int4(blobBuf.eval(clamp(float2(int2(base+TEXELS_ESCALARES_POR_BLOB+p,0))+float2(0.5),float2(0.0),size-float2(1.0)))*255.0+0.5);\n        int tx16=(tp.r<<8)|tp.g;\n        int ty16=(tp.b<<8)|tp.a;\n        b.trilha[p]=paraAltura(float2(float(tx16)/65535.0,float(ty16)/65535.0));\n    }\n    return true;\n}\nvoid desenhaBlob(inout float4 hud,BlobLido b,float2 p){\n    float aa=1.5/max(size.y,1.0);\n    float esp=boxWidth*0.01;\n    float2 pMin=b.centroAltura-b.meioAltura-float2(padding);\n    float2 pMax=b.centroAltura+b.meioAltura+float2(padding);\n    float2 meio=max((pMax-pMin)*0.5,float2(1e-4));\n    float2 centro=(pMin+pMax)*0.5;\n    float alfaBase=b.confianca;\n    float d=caixaSdf(p-centro,meio);\n    if(fillOpacity>0.0){\n        float dentro=1.0-smoothstep(-aa,aa,d);\n        hud=sobre(hud,float4(fillColor.rgb,dentro*fillOpacity*fillColor.a*alfaBase));\n    }\n    if(boxStyle!=2){\n        float borda=1.0-smoothstep(esp*0.5-aa,esp*0.5+aa,abs(d));\n        if(boxStyle==0){\n            float2 sobra=meio-abs(p-centro);\n            float lado=cornerLen*min(meio.x,meio.y);\n            borda*=1.0-smoothstep(lado-aa,lado+aa,max(sobra.x,sobra.y));\n        }\n        hud=sobre(hud,float4(boxColor.rgb,borda*boxColor.a*alfaBase));\n    }\n    if(marker!=0){\n        float2 rel=p-centro;\n        float braco=markerSize;\n        float alvo=0.0;\n        if(marker==1||marker==3){\n            float haste=(1.0-smoothstep(esp*0.5-aa,esp*0.5+aa,abs(rel.y)))*(1.0-smoothstep(braco-aa,braco+aa,abs(rel.x)));\n            float vert=(1.0-smoothstep(esp*0.5-aa,esp*0.5+aa,abs(rel.x)))*(1.0-smoothstep(braco-aa,braco+aa,abs(rel.y)));\n            alvo=max(haste,vert);\n        }\n        if(marker==2||marker==3){\n            float raio=marker==3?braco*0.55:braco;\n            float anel=1.0-smoothstep(esp*0.5-aa,esp*0.5+aa,abs(length(rel)-raio));\n            alvo=max(alvo,anel);\n        }\n        hud=sobre(hud,float4(markerColor.rgb,alvo*markerColor.a*alfaBase));\n    }\n    if(showLabel){\n        float2 org=float2(pMin.x,max(pMin.y-labelSize*1.35,aa));\n        if(labelData==3){\n            int vx=int(b.xPixelFrac*size.x);\n            int vy=int(b.yPixelFrac*size.y);\n            float h=labelSize;\n            float dw=h*0.60;\n            float gap=h*0.22;\n            float lw=h*0.55;\n            float cw=h*0.34;\n            float cur=org.x;\n            desenhaGlifo(hud,float2(cur,org.y),lw,h,0,labelColor,p,aa);\n            cur+=lw+gap*0.5;\n            desenhaGlifo(hud,float2(cur,org.y),cw,h,2,labelColor,p,aa);\n            cur+=cw+gap;\n            desenhaNumero(hud,float2(cur,org.y),h,vx,5,labelColor,p,aa);\n            cur+=larguraNumero(vx,dw,gap,5)+h*0.55;\n            desenhaGlifo(hud,float2(cur,org.y),lw,h,1,labelColor,p,aa);\n            cur+=lw+gap*0.5;\n            desenhaGlifo(hud,float2(cur,org.y),cw,h,2,labelColor,p,aa);\n            cur+=cw+gap;\n            desenhaNumero(hud,float2(cur,org.y),h,vy,5,labelColor,p,aa);\n        }\n        else {\n            int valor=b.id;\n            int maxD=5;\n            if(labelData==1){\n                valor=int(b.areaFrac*10000.0+0.5);\n                maxD=4;\n            }\n            else if(labelData==2){\n                valor=int(b.xPixelFrac*size.x);\n                maxD=5;\n            }\n            desenhaNumero(hud,org,labelSize,valor,maxD,labelColor,p,aa);\n        }\n    }\n}\nvoid desenhaTrilha(inout float4 hud,BlobLido b,float2 p){\n    float aa=1.5/max(size.y,1.0);\n    float w=trailWidth*0.01;\n    for(int i=0; i<PONTOS_DE_TRILHA-1; i++){\n        float d=segmentoSdf(p,b.trilha[i],b.trilha[i+1]);\n        float linha=1.0-smoothstep(w*0.5-aa,w*0.5+aa,d);\n        float peso=float(i+1)/float(PONTOS_DE_TRILHA-1);\n        hud=sobre(hud,float4(trailColor.rgb,linha*trailColor.a*peso*b.confianca));\n    }\n}\nconst int MAX_ARESTAS=MAX_BLOBS;\nvoid desenhaArestasMst(inout float4 hud,BlobLido[MAX_BLOBS]blobs,int contagem,float2 p){\n    float aa=1.5/max(size.y,1.0);\n    float w=connWidth*0.01;\n    int base=(contagem+1)*TEXELS_POR_BLOB;\n    for(int e=0; e<MAX_ARESTAS; e++){\n        int4 te=int4(blobBuf.eval(clamp(float2(int2(base+e,0))+float2(0.5),float2(0.0),size-float2(1.0)))*255.0+0.5);\n        if(te.r>=255)break;\n        int de=te.r;\n        int para=te.g;\n        if(de<0||de>=contagem||para<0||para>=contagem)continue;\n        float d=segmentoSdf(p,blobs[de].centroAltura,blobs[para].centroAltura);\n        float linha=1.0-smoothstep(w*0.5-aa,w*0.5+aa,d);\n        hud=sobre(hud,float4(connColor.rgb,linha*connColor.a));\n    }\n}\nvoid desenhaKeypoints(inout float4 hud,float2 p,float aa){\n    float2 uvn=(amzCoord/size);\n    float cols=mix(14.0,90.0,clamp(kpDensity,0.0,1.0));\n    float2 grade=float2(cols,max(cols/(size.x/size.y),1.0));\n    float2 cel=floor(uvn*grade);\n    if(ruido(cel.x*131.0+cel.y*17.3)<0.30)return;\n    float2 jit=float2(ruido(cel.x*12.9+cel.y*78.2),ruido(cel.x*39.3+cel.y*11.1));\n    float2 centroN=(cel+0.2+0.6*jit)/grade;\n    if(mascaraEm(int2(centroN*size))<=cut)return;\n    float2 rel=p-paraAltura(centroN);\n    float s=(size.x/size.y)/cols;\n    float braco=min(kpSize,s*0.42);\n    float esp=boxWidth*0.01;\n    float haste=(1.0-smoothstep(esp*0.5-aa,esp*0.5+aa,abs(rel.y)))*(1.0-smoothstep(braco-aa,braco+aa,abs(rel.x)));\n    float vert=(1.0-smoothstep(esp*0.5-aa,esp*0.5+aa,abs(rel.x)))*(1.0-smoothstep(braco-aa,braco+aa,abs(rel.y)));\n    hud=sobre(hud,float4(kpColor.rgb,max(haste,vert)*kpColor.a));\n}\nvoid amzMain(float2 coord){\n    int2 t=int2(float4(amzCoord,0.0,1.0).xy);\n    int2 tam=int2(size);\n    if(2==0){\n        amzOut=passeMascara(t,tam);\n        return;\n    }\n    if(2==1){\n        amzOut=float4(0.0);\n        return;\n    }\n    float4 original=image.eval(clamp((((amzCoord/size))*size),float2(0.0),size-float2(1.0)));\n    if(debug==1){\n        float m=mascaraEm(int2((amzCoord/size)*size));\n        float dentro=step(cut,m);\n        float3 pint=mix(float3(0.05,0.05,0.08),float3(1.0,0.25,0.6),dentro);\n        amzOut=float4(mix(original.rgb*0.25,pint,0.75),max(original.a,dentro));\n        return;\n    }\n    float2 p=paraAltura((amzCoord/size));\n    float4 hud=float4(0.0);\n    BlobLido[MAX_BLOBS]blobs;\n    int contagem=0;\n    for(int slot=0; slot<MAX_BLOBS; slot++){\n        if(!lerBlob(slot,blobs[contagem]))break;\n        contagem++;\n    }\n    if(topology==1)desenhaArestasMst(hud,blobs,contagem,p);\n    {\n        int i=0;\n        for(int _ac_l1=0; _ac_l1<1024; _ac_l1++){\n            if(_ac_l1>0){\n                i++;\n            }\n            if(!(i<contagem))break;\n            {\n                if(showTrail)desenhaTrilha(hud,blobs[i],p);\n                desenhaBlob(hud,blobs[i],p);\n            }\n        }\n    }\n    if(keypoints)desenhaKeypoints(hud,p,1.5/max(size.y,1.0));\n    if(flicker>0.0){\n        float degrau=floor(time*12.0);\n        float cintila=1.0-flicker*0.22*ruido(degrau*1.7)-flicker*0.65*step(0.9,ruido(degrau+5.1));\n        hud.a*=clamp(cintila,0.0,1.0);\n    }\n    if(debug==2){\n        amzOut=sobre(float4(0.02,0.02,0.03,1.0),hud);\n        return;\n    }\n    amzOut=sobre(original,hud);\n}\nhalf4 main(float2 coord) {\n    amzCoord = coord;\n    amzOut = float4(0.0);\n    amzOut1 = float4(0.0);\n    amzMain(coord);\n    return half4(clamp(amzOut, 0.0, 1.0));\n}\n"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float source;\nlayout(color) uniform half4 keyColor;\nuniform float hueStart;\nuniform float hueEnd;\nuniform float cut;\nuniform float preBlur;\nuniform float minArea;\nuniform float boxStyle;\nlayout(color) uniform half4 boxColor;\nuniform float boxWidth;\nuniform float cornerLen;\nuniform float fillOpacity;\nlayout(color) uniform half4 fillColor;\nuniform float flicker;\nuniform float marker;\nuniform float markerSize;\nlayout(color) uniform half4 markerColor;\nuniform float showLabel;\nuniform float labelData;\nuniform float labelSize;\nlayout(color) uniform half4 labelColor;\nuniform float showTrail;\nlayout(color) uniform half4 trailColor;\nuniform float trailWidth;\nuniform float topology;\nlayout(color) uniform half4 connColor;\nuniform float connWidth;\nuniform float keypoints;\nuniform float kpDensity;\nuniform float kpSize;\nlayout(color) uniform half4 kpColor;\nuniform float softness;\nuniform float maxArea;\nuniform float padding;\nuniform float debug;\nhalf4 main(float2 coord) {\n    return half4(clamp(image.eval(clamp(coord, float2(0.0), size - float2(1.0))), 0.0, 1.0));\n}\n"
+}

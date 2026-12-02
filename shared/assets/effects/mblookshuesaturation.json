@@ -1,0 +1,54 @@
+{
+ "id": "mblookshuesaturation",
+ "name": "Looks: Hue/Saturation",
+ "category": "custom",
+ "description": "Magic Bullet Looks' Hue/Saturation tool: rotates the hue of every color and changes the saturation, with adjustable luma weights.",
+ "params": [
+  {
+   "id": "hue",
+   "label": "Hue",
+   "type": "float",
+   "default": 0,
+   "min": -180,
+   "max": 180,
+   "step": 0.1
+  },
+  {
+   "id": "saturation",
+   "label": "Saturation",
+   "type": "float",
+   "default": 100,
+   "min": 0,
+   "max": 200,
+   "step": 0.1
+  },
+  {
+   "id": "lumaRed",
+   "label": "Luma Red",
+   "type": "float",
+   "default": 0.2126,
+   "min": 0,
+   "max": 1,
+   "step": 0.0001
+  },
+  {
+   "id": "lumaGreen",
+   "label": "Luma Green",
+   "type": "float",
+   "default": 0.7152,
+   "min": 0,
+   "max": 1,
+   "step": 0.0001
+  },
+  {
+   "id": "lumaBlue",
+   "label": "Luma Blue",
+   "type": "float",
+   "default": 0.0722,
+   "min": 0,
+   "max": 1,
+   "step": 0.0001
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float hue;\nuniform float saturation;\nuniform float lumaRed;\nuniform float lumaGreen;\nuniform float lumaBlue;\nfloat2 amzCoord;\nfloat4 amzOut;\nfloat4 amzOut1;\nvoid amzMain(float2 coord){\n    amzOut=image.eval(clamp((((amzCoord/size))*size),float2(0.0),size-float2(1.0)));\n}\nhalf4 main(float2 coord) {\n    amzCoord = coord;\n    amzOut = float4(0.0);\n    amzOut1 = float4(0.0);\n    amzMain(coord);\n    return half4(clamp(amzOut, 0.0, 1.0));\n}\n"
+}
