@@ -1550,8 +1550,9 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                         else if (auto found = buffers.find(std::string(child.name)); found != buffers.end()) inputs.push_back(found->second);
                         else inputs.push_back(SkImageFilters::Empty());
                     }
-                    if (names.empty()) continue;
-                    sk_sp<SkImageFilter> out = SkImageFilters::RuntimeShader(b, stageReach, names.data(), inputs.data(), (int)inputs.size());
+                    sk_sp<SkImageFilter> out = names.empty()
+                        ? SkImageFilters::Shader(b.makeShader())
+                        : SkImageFilters::RuntimeShader(b, stageReach, names.data(), inputs.data(), (int)inputs.size());
                     const float ds = st.downsample > 0.0f ? st.downsample : 1.0f;
                     const SkRect stageCrop = ds > 1.001f
                         ? SkRect::MakeLTRB(std::floor(bounds.left() / ds), std::floor(bounds.top() / ds),
