@@ -202,8 +202,8 @@ val BuiltInPresets: List<SavedPreset> = listOf(
       <property name="spillage" type="float" value="42.9" />
       <property name="softness" type="float" value="72.2" />
       <property name="reach" type="float" value="47.4" />
-      <property name="exposure" type="float" value="0.1" />
-      <property name="reflectionExposure" type="float" value="-0.3" />
+      <property name="exposure" type="float" value="-0.6" />
+      <property name="reflectionExposure" type="float" value="-1.0" />
       <property name="reflection" type="bool" value="true" />
       <property name="matteBoxSize" type="float" value="50" />
       <property name="matteBoxShade" type="float" value="75" />
@@ -227,7 +227,7 @@ val BuiltInPresets: List<SavedPreset> = listOf(
       <property name="colorize" type="bool" value="false" />
     </effect>
     <effect id="absent.ssharpen" hidden="false">
-      <property name="sharpenAmp" type="float" value="0.7" />
+      <property name="sharpenAmp" type="float" value="0.45" />
       <property name="edgeThreshold" type="float" value="0.09" />
       <property name="smallDetailSize" type="float" value="6" />
       <property name="scaleTiny" type="float" value="1.78" />
@@ -256,13 +256,13 @@ val BuiltInPresets: List<SavedPreset> = listOf(
       <property name="lumaBlue" type="float" value="0.02" />
     </effect>
     <effect id="absent.unsharpmaskae" hidden="false">
-      <property name="amount" type="float" value="0.15" />
+      <property name="amount" type="float" value="0.10" />
       <property name="radius" type="float" value="12.4" />
       <property name="threshold" type="float" value="0" />
       <property name="kernel" type="float" value="1" />
     </effect>
     <effect id="absent.ssharpen" hidden="false">
-      <property name="sharpenAmp" type="float" value="0.3" />
+      <property name="sharpenAmp" type="float" value="0.25" />
       <property name="edgeThreshold" type="float" value="0.1" />
       <property name="smallDetailSize" type="float" value="1.5" />
       <property name="scaleSmall" type="float" value="2" />
@@ -275,15 +275,15 @@ val BuiltInPresets: List<SavedPreset> = listOf(
       <property name="sharpenBlue" type="float" value="1" />
     </effect>
     <effect id="absent.unsharpmaskae" hidden="false">
-      <property name="amount" type="float" value="0.12" />
+      <property name="amount" type="float" value="0.08" />
       <property name="radius" type="float" value="34" />
       <property name="threshold" type="float" value="0" />
       <property name="kernel" type="float" value="1" />
     </effect>
     <effect id="absent.sglow" hidden="false">
-      <property name="brightness" type="float" value="0.93" />
+      <property name="brightness" type="float" value="0.55" />
       <property name="color" type="color" value="#ffffceb2" />
-      <property name="threshold" type="float" value="0.49" />
+      <property name="threshold" type="float" value="0.58" />
       <property name="glowWidth" type="float" value="55" />
       <property name="widthX" type="float" value="1" />
       <property name="widthY" type="float" value="1" />
@@ -295,7 +295,7 @@ val BuiltInPresets: List<SavedPreset> = listOf(
       <property name="edgeMode" type="float" value="1" />
     </effect>
     <effect id="absent.ssharpen" hidden="false">
-      <property name="sharpenAmp" type="float" value="0.7" />
+      <property name="sharpenAmp" type="float" value="0.45" />
       <property name="edgeThreshold" type="float" value="0.09" />
       <property name="smallDetailSize" type="float" value="6" />
       <property name="scaleTiny" type="float" value="1.78" />
