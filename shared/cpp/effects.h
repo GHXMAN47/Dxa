@@ -56,6 +56,7 @@ private:
         std::vector<Stage> stages;
         std::string iterParam;
         int iterFixed = 1;
+        std::string padExpr;
         std::map<std::string, std::string> paramMap;
         bool blurred = false;
         bool brightPass = false;
@@ -84,6 +85,7 @@ private:
                                const SkRect& drawn, const SkMatrix& placed, sk_sp<SkImageFilter> content, sk_sp<SkImageFilter> below,
                                int before = -1, int from = -1, const SkRect* window = nullptr, float sourceInset = 0) const;
     bool reaches(const Layer& layer) const;
+    float padOf(const Layer& layer, float t) const;
     sk_sp<SkImage> held(SkCanvas* canvas, const Scene& scene, const Layer& layer, double timeMs, const SkRect& bounds, SkIRect* taken,
                         SkIRect* subset, SkMatrix* fromDevice) const;
     std::map<std::string, Definition> fDefinitions;

@@ -123,6 +123,7 @@ data class EffectDefinition(
     internal val addedModified: Long = 0L,
     val stages: List<EffectStage> = emptyList(),
     val iterations: String? = null,
+    val pad: String? = null,
 ) {
     val available: Boolean get() = status == "ok"
     val isAdded: Boolean get() = id.startsWith(AddedEffectPrefix)
@@ -188,6 +189,7 @@ data class EffectDefinition(
             "id" to id,
             sksl?.let { "sksl" to it },
             iterations?.let { "iterations" to it },
+            pad?.let { "pad" to it },
         ).toMap(),
         params.map { p ->
             XmlNode(
@@ -245,6 +247,7 @@ data class EffectDefinition(
                 page = json.optString("name", key).lowercase(Locale.US).replace(Regex("[^a-z0-9]"), ""),
                 aliases = List(aliases.length()) { aliases.optString(it) }.filter { it.isNotBlank() },
             stages = stages,
+                pad = json.optString("pad").takeIf { it.isNotBlank() },
                 alsoIn = (json.optJSONArray("also") ?: JSONArray()).let { a -> List(a.length()) { a.getString(it) } }.onEach { require(it in EffectCatalog.Categories && it != category) { "$key: unknown also category $it" } },
                 shortcuts = List(shortcuts.length()) { i ->
                     shortcuts.getJSONObject(i).let { s ->

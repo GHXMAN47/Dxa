@@ -1188,6 +1188,9 @@ std::string EffectRuntime::load(const std::string& xml) {
         if (endPtr && *endPtr == '\0' && parsed > 0) d.iterFixed = (int)std::clamp(parsed, 1L, 16L);
         else d.iterParam = iter;
     }
+    if (const char* pad = root->attr("pad"); pad && *pad) {
+        d.padExpr = pad;
+    }
     const std::string id = root->attr("id");
     const bool added = id.compare(0, 5, "user.") == 0;
     const char* remove = root->attr("remove");
@@ -1367,8 +1370,47 @@ bool EffectRuntime::reaches(const Layer& layer) const {
         if (e.hidden || e.id == kLift) return false;
         if (BuiltIn(e.id)) return true;
         const Definition* d = find(e.id);
-        return d && d->hasShader() && (!d->pointwise || d->blurred || !d->stages.empty());
+        return d && d->hasShader() && (!d->pointwise || d->blurred || !d->stages.empty() || !d->padExpr.empty());
     });
+}
+
+float EffectRuntime::padOf(const Layer& layer, float t) const {
+    float total = 0.0f;
+    for (const LayerEffect& e : layer.effects) {
+        if (e.hidden || e.id == kLift) continue;
+        if (e.id == "absent.glow") {
+            const Definition* d = find(e.id);
+            total += GlowExtent([&](const char* name, int i, float fallback) {
+                return Value(e, d ? &d->defaults : nullptr, name, i, t, fallback);
+            });
+            continue;
+        }
+        const Definition* d = find(e.id);
+        if (!d || d->padExpr.empty()) continue;
+        size_t pos = 0;
+        while (pos < d->padExpr.size()) {
+            const size_t sep = d->padExpr.find_first_of("+,", pos);
+            const std::string term = d->padExpr.substr(pos, sep == std::string::npos ? std::string::npos : sep - pos);
+            pos = sep == std::string::npos ? d->padExpr.size() : sep + 1;
+            if (term.empty()) continue;
+            const size_t mul = term.find('*');
+            const std::string name = mul == std::string::npos ? term : term.substr(0, mul);
+            float scale = 1.0f;
+            if (mul != std::string::npos) {
+                const float s = std::strtof(term.substr(mul + 1).c_str(), nullptr);
+                if (std::isfinite(s) && s > 0.0f) scale = s;
+            }
+            char* endPtr = nullptr;
+            const float lit = std::strtof(name.c_str(), &endPtr);
+            if (endPtr && *endPtr == '\0' && std::isfinite(lit)) {
+                total += std::max(0.0f, lit) * scale;
+            } else {
+                const float v = std::abs(Value(e, &d->defaults, name, 0, t, 0.0f));
+                if (std::isfinite(v)) total += v * scale;
+            }
+        }
+    }
+    return std::clamp(total, 0.0f, kWrapPixels);
 }
 
 bool EffectRuntime::steady(const Layer& layer, float from, float to) const {
@@ -1492,7 +1534,9 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
             if (!d->iterParam.empty()) {
                 iterCount = std::clamp((int)std::lround(Value(e, defaults, d->iterParam, 0, t, 1.0f)), 1, 16);
             }
-            const float stageReach = reach + std::hypot(bounds.centerX(), bounds.centerY());
+            const float maxCorner = std::max({std::hypot(bounds.left(), bounds.top()), std::hypot(bounds.right(), bounds.bottom()),
+                                              std::hypot(bounds.left(), bounds.bottom()), std::hypot(bounds.right(), bounds.top())});
+            const float stageReach = std::max(reach + std::hypot(bounds.centerX(), bounds.centerY()), maxCorner + 64.0f);
             sk_sp<SkImageFilter> cur = f;
             for (int iter = 0; iter < iterCount; iter++) {
                 std::map<std::string, sk_sp<SkImageFilter>> buffers;
@@ -1828,11 +1872,12 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
         canvas->restore();
         return done;
     }
-    SkRect frame = SkRect::MakeIWH(scene.width, scene.height);
-    if (InsideGroup() && area.isFinite()) frame.join(area);
-    const SkRect bounds = WorldView() ? canvas->getLocalClipBounds() : frame;
     const int lift = liftAt(layer);
     const float t = layer.localTime(timeMs);
+    const float extraPad = lift < 0 && reaches(layer) ? padOf(layer, t) : 0.0f;
+    SkRect frame = SkRect::MakeIWH(scene.width, scene.height);
+    if (InsideGroup() && area.isFinite()) frame.join(extraPad > 0 ? area.makeOutset(extraPad, extraPad) : area);
+    const SkRect bounds = WorldView() ? canvas->getLocalClipBounds() : frame;
     const SkRect at = area.isEmpty() ? bounds : area;
     const SkRect local = bounds.makeOffset(-at.left(), -at.top());
     auto record = [&](const std::function<void(SkCanvas*)>& draw, SkRect* bounded = nullptr, float outset = 0, const SkRect* cull = nullptr) {
@@ -2053,8 +2098,9 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
     SkRect inside = local, layerBounds = bounds;
     const sk_sp<SkImageFilter> captured = capture && !seesBehind && !window.isEmpty() ? record(source, nullptr, 0, &window) : nullptr;
     if (!capture && !bent && !seesBehind && lift < 0 && reaches(layer)) {
-        SkRect wanted = at.makeOutset(2, 2);
-        if (wanted.intersect(bounds.makeOutset(bounds.width() / 4, bounds.height() / 4))) layerBounds.join(wanted);
+        const float expand = std::clamp(std::max(2.0f, extraPad), 2.0f, kWrapPixels);
+        SkRect wanted = at.makeOutset(expand, expand);
+        if (wanted.intersect(bounds.makeOutset(std::max(bounds.width() / 4, expand), std::max(bounds.height() / 4, expand)))) layerBounds.join(wanted);
     }
     if (bent) {
         SkRect measured = drawn;
