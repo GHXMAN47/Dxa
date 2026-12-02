@@ -6,13 +6,11 @@
 #include "include/effects/SkRuntimeEffect.h"
 #include <cstdint>
 #include <functional>
-#include <list>
 #include <map>
 #include <memory>
 #include <mutex>
 #include <string>
 #include <tuple>
-#include <unordered_map>
 #include <vector>
 
 class SkImage;
@@ -38,7 +36,7 @@ public:
     bool turnCorners(const Layer& layer, double timeMs, SkPoint corners[4]) const;
     bool draw(SkCanvas* canvas, const Scene& scene, const Layer& layer, double timeMs, const SkRect& area, const SkMatrix& placed,
               const std::function<void(SkCanvas*)>& source, const std::function<void(SkCanvas*)>& below, const Grab& grab = nullptr,
-              const Upload& upload = nullptr, float sourceInset = 0, uint32_t mediaId = 0, bool interactivePreview = false) const;
+              const Upload& upload = nullptr, float sourceInset = 0) const;
     void forgetHeld();
 
 private:
@@ -90,23 +88,9 @@ private:
     float padOf(const Layer& layer, float t) const;
     sk_sp<SkImage> held(SkCanvas* canvas, const Scene& scene, const Layer& layer, double timeMs, const SkRect& bounds, SkIRect* taken,
                         SkIRect* subset, SkMatrix* fromDevice) const;
-    bool shouldDownsamplePreview(const Layer& layer) const;
-    uint64_t layerStateHash(const Layer& layer, double timeMs, const SkRect& area, const SkMatrix& placed, const SkMatrix& total,
-                            const SkIRect& devRect, float sourceInset, uint32_t mediaId, float previewScale) const;
-    struct CachedEffect {
-        uint64_t key = 0;
-        int width = 0;
-        int height = 0;
-        sk_sp<SkImage> image;
-        std::list<uint64_t>::iterator lruIt;
-    };
-    static constexpr size_t kMaxEffectCacheEntries = 12;
     std::map<std::string, Definition> fDefinitions;
     mutable std::mutex fHeldLock;
     mutable std::map<std::tuple<int64_t, int, int>, Held> fHeld;
-    mutable std::mutex fEffectCacheLock;
-    mutable std::list<uint64_t> fEffectCacheOrder;
-    mutable std::unordered_map<uint64_t, CachedEffect> fEffectCache;
 };
 
 }
