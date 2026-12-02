@@ -509,10 +509,6 @@ private fun EffectParamsEditor(
             }
         }
     }
-
-    shareJson?.let { json ->
-        SharePresetDialog(title.ifBlank { preset.title }, json) { shareJson = null }
-    }
 }
 
 @Composable
@@ -587,10 +583,6 @@ private fun EditorModalSheet(
                 footer()
             }
         }
-    }
-
-    shareJson?.let { json ->
-        SharePresetDialog(title.ifBlank { preset.title }, json) { shareJson = null }
     }
 }
 
