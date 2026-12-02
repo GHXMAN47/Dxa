@@ -2,11 +2,503 @@
  "id": "huesaturationae",
  "name": "Hue/Saturation (AE)",
  "category": "custom",
- "description": "Hue Saturation AE.",
+ "description": "O Hue/Saturation do After Effects: matiz, saturação e luminosidade gerais, por cor (Reds, Yellows...) e Colorize.",
  "params": [
-  { "id": "masterHue", "label": "Master Hue", "type": "float", "default": 0.0, "min": -180, "max": 180, "step": 0.01 },
-  { "id": "masterSaturation", "label": "Master Saturation", "type": "float", "default": 0.0, "min": -100, "max": 100, "step": 0.01 },
-  { "id": "masterLightness", "label": "Master Lightness", "type": "float", "default": 0.0, "min": -100, "max": 100, "step": 0.01 }
+  {
+   "id": "masterHue",
+   "label": "Master Hue",
+   "type": "angle",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "masterSaturation",
+   "label": "Master Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "masterLightness",
+   "label": "Master Lightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "colorize",
+   "label": "Colorize",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "colorizeHue",
+   "label": "Colorize Hue",
+   "type": "angle",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0,
+   "when": {
+    "colorize": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "colorizeSaturation",
+   "label": "Colorize Saturation",
+   "type": "float",
+   "default": 25.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0,
+   "when": {
+    "colorize": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "colorizeLightness",
+   "label": "Colorize Lightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0,
+   "when": {
+    "colorize": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "redsHue",
+   "label": "Red Hue",
+   "type": "angle",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Reds"
+  },
+  {
+   "id": "redsSaturation",
+   "label": "Red Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0,
+   "section": "Reds"
+  },
+  {
+   "id": "redsLightness",
+   "label": "Red Lightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0,
+   "section": "Reds"
+  },
+  {
+   "id": "redsRange0",
+   "label": "Range: ramp start",
+   "type": "float",
+   "default": 315.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Reds"
+  },
+  {
+   "id": "redsRange1",
+   "label": "Range: full start",
+   "type": "float",
+   "default": 345.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Reds"
+  },
+  {
+   "id": "redsRange2",
+   "label": "Range: full end",
+   "type": "float",
+   "default": 15.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Reds"
+  },
+  {
+   "id": "redsRange3",
+   "label": "Range: ramp end",
+   "type": "float",
+   "default": 45.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Reds"
+  },
+  {
+   "id": "yellowsHue",
+   "label": "Yellow Hue",
+   "type": "angle",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Yellows"
+  },
+  {
+   "id": "yellowsSaturation",
+   "label": "Yellow Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0,
+   "section": "Yellows"
+  },
+  {
+   "id": "yellowsLightness",
+   "label": "Yellow Lightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0,
+   "section": "Yellows"
+  },
+  {
+   "id": "yellowsRange0",
+   "label": "Range: ramp start",
+   "type": "float",
+   "default": 15.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Yellows"
+  },
+  {
+   "id": "yellowsRange1",
+   "label": "Range: full start",
+   "type": "float",
+   "default": 45.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Yellows"
+  },
+  {
+   "id": "yellowsRange2",
+   "label": "Range: full end",
+   "type": "float",
+   "default": 75.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Yellows"
+  },
+  {
+   "id": "yellowsRange3",
+   "label": "Range: ramp end",
+   "type": "float",
+   "default": 105.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Yellows"
+  },
+  {
+   "id": "greensHue",
+   "label": "Green Hue",
+   "type": "angle",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Greens"
+  },
+  {
+   "id": "greensSaturation",
+   "label": "Green Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0,
+   "section": "Greens"
+  },
+  {
+   "id": "greensLightness",
+   "label": "Green Lightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0,
+   "section": "Greens"
+  },
+  {
+   "id": "greensRange0",
+   "label": "Range: ramp start",
+   "type": "float",
+   "default": 75.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Greens"
+  },
+  {
+   "id": "greensRange1",
+   "label": "Range: full start",
+   "type": "float",
+   "default": 105.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Greens"
+  },
+  {
+   "id": "greensRange2",
+   "label": "Range: full end",
+   "type": "float",
+   "default": 135.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Greens"
+  },
+  {
+   "id": "greensRange3",
+   "label": "Range: ramp end",
+   "type": "float",
+   "default": 165.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Greens"
+  },
+  {
+   "id": "cyansHue",
+   "label": "Cyan Hue",
+   "type": "angle",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Cyans"
+  },
+  {
+   "id": "cyansSaturation",
+   "label": "Cyan Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0,
+   "section": "Cyans"
+  },
+  {
+   "id": "cyansLightness",
+   "label": "Cyan Lightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0,
+   "section": "Cyans"
+  },
+  {
+   "id": "cyansRange0",
+   "label": "Range: ramp start",
+   "type": "float",
+   "default": 135.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Cyans"
+  },
+  {
+   "id": "cyansRange1",
+   "label": "Range: full start",
+   "type": "float",
+   "default": 165.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Cyans"
+  },
+  {
+   "id": "cyansRange2",
+   "label": "Range: full end",
+   "type": "float",
+   "default": 195.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Cyans"
+  },
+  {
+   "id": "cyansRange3",
+   "label": "Range: ramp end",
+   "type": "float",
+   "default": 225.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Cyans"
+  },
+  {
+   "id": "bluesHue",
+   "label": "Blue Hue",
+   "type": "angle",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Blues"
+  },
+  {
+   "id": "bluesSaturation",
+   "label": "Blue Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0,
+   "section": "Blues"
+  },
+  {
+   "id": "bluesLightness",
+   "label": "Blue Lightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0,
+   "section": "Blues"
+  },
+  {
+   "id": "bluesRange0",
+   "label": "Range: ramp start",
+   "type": "float",
+   "default": 195.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Blues"
+  },
+  {
+   "id": "bluesRange1",
+   "label": "Range: full start",
+   "type": "float",
+   "default": 225.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Blues"
+  },
+  {
+   "id": "bluesRange2",
+   "label": "Range: full end",
+   "type": "float",
+   "default": 255.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Blues"
+  },
+  {
+   "id": "bluesRange3",
+   "label": "Range: ramp end",
+   "type": "float",
+   "default": 285.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Blues"
+  },
+  {
+   "id": "magentasHue",
+   "label": "Magenta Hue",
+   "type": "angle",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Magentas"
+  },
+  {
+   "id": "magentasSaturation",
+   "label": "Magenta Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0,
+   "section": "Magentas"
+  },
+  {
+   "id": "magentasLightness",
+   "label": "Magenta Lightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0,
+   "section": "Magentas"
+  },
+  {
+   "id": "magentasRange0",
+   "label": "Range: ramp start",
+   "type": "float",
+   "default": 255.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Magentas"
+  },
+  {
+   "id": "magentasRange1",
+   "label": "Range: full start",
+   "type": "float",
+   "default": 285.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Magentas"
+  },
+  {
+   "id": "magentasRange2",
+   "label": "Range: full end",
+   "type": "float",
+   "default": 315.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Magentas"
+  },
+  {
+   "id": "magentasRange3",
+   "label": "Range: ramp end",
+   "type": "float",
+   "default": 345.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0,
+   "section": "Magentas"
+  }
  ],
- "sksl": "uniform shader image;\nuniform float masterHue;\nuniform float masterSaturation;\nuniform float masterLightness;\nhalf4 main(float2 coord) {\n    half4 c = image.eval(coord);\n    if (c.a <= 0.001) return half4(0.0);\n    float a = float(c.a);\n    float3 rgb = clamp(float3(c.rgb) / a, 0.0, 1.0);\n    float angle = masterHue * 0.0174532925;\n    float cosA = cos(angle); float sinA = sin(angle);\n    float3 axis = float3(0.57735027);\n    rgb = rgb * cosA + cross(axis, rgb) * sinA + axis * dot(axis, rgb) * (1.0 - cosA);\n    float sat = clamp(1.0 + masterSaturation / 100.0, 0.0, 2.0);\n    float luma = dot(rgb, float3(0.2126, 0.7152, 0.0722));\n    rgb = mix(float3(luma), rgb, sat);\n    float light = clamp(masterLightness / 100.0, -1.0, 1.0);\n    rgb = light >= 0.0 ? mix(rgb, float3(1.0), light) : mix(rgb, float3(0.0), -light);\n    return half4(clamp(rgb, 0.0, 1.0) * a, half(a));\n}"
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float masterHue;\nuniform float masterSaturation;\nuniform float masterLightness;\nuniform float colorize;\nuniform float colorizeHue;\nuniform float colorizeSaturation;\nuniform float colorizeLightness;\nuniform float redsHue;\nuniform float redsSaturation;\nuniform float redsLightness;\nuniform float redsRange0;\nuniform float redsRange1;\nuniform float redsRange2;\nuniform float redsRange3;\nuniform float yellowsHue;\nuniform float yellowsSaturation;\nuniform float yellowsLightness;\nuniform float yellowsRange0;\nuniform float yellowsRange1;\nuniform float yellowsRange2;\nuniform float yellowsRange3;\nuniform float greensHue;\nuniform float greensSaturation;\nuniform float greensLightness;\nuniform float greensRange0;\nuniform float greensRange1;\nuniform float greensRange2;\nuniform float greensRange3;\nuniform float cyansHue;\nuniform float cyansSaturation;\nuniform float cyansLightness;\nuniform float cyansRange0;\nuniform float cyansRange1;\nuniform float cyansRange2;\nuniform float cyansRange3;\nuniform float bluesHue;\nuniform float bluesSaturation;\nuniform float bluesLightness;\nuniform float bluesRange0;\nuniform float bluesRange1;\nuniform float bluesRange2;\nuniform float bluesRange3;\nuniform float magentasHue;\nuniform float magentasSaturation;\nuniform float magentasLightness;\nuniform float magentasRange0;\nuniform float magentasRange1;\nuniform float magentasRange2;\nuniform float magentasRange3;\nfloat4 amzUnpremul(half4 c) {\n    float a = float(c.a);\n    return a > 1e-6 ? float4(float3(c.rgb) / a, a) : float4(0.0);\n}\nhalf4 amzPremul(float4 c) {\n    float a = c.a;\n    return half4(c.rgb * a, a);\n}\n\n// ---- o fator da saturação para cada valor inteiro de −100 a 100, em 1/256 (medido; tools/huesat/benchmark/tabela.py) ----\n\n\nfloat amzFator(float v) {\n    float x = clamp(v + 100.0, 0.0, 200.0);\n    if (x < 100.0) {\n        if (x < 50.0) {\n            if (x < 25.0) {\n                if (x < 12.0) {\n                    if (x < 6.0) {\n                        if (x < 3.0) {\n                            if (x < 1.0) {\n                                return mix(0.0, 3.0, x - 0.0) / 256.0;\n                            } else {\n                                if (x < 2.0) {\n                                    return mix(3.0, 6.0, x - 1.0) / 256.0;\n                                } else {\n                                    return mix(6.0, 8.0, x - 2.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 4.0) {\n                                return mix(8.0, 11.0, x - 3.0) / 256.0;\n                            } else {\n                                if (x < 5.0) {\n                                    return mix(11.0, 13.0, x - 4.0) / 256.0;\n                                } else {\n                                    return mix(13.0, 16.0, x - 5.0) / 256.0;\n                                }\n                            }\n                        }\n                    } else {\n                        if (x < 9.0) {\n                            if (x < 7.0) {\n                                return mix(16.0, 18.0, x - 6.0) / 256.0;\n                            } else {\n                                if (x < 8.0) {\n                                    return mix(18.0, 21.0, x - 7.0) / 256.0;\n                                } else {\n                                    return mix(21.0, 24.0, x - 8.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 10.0) {\n                                return mix(24.0, 26.0, x - 9.0) / 256.0;\n                            } else {\n                                if (x < 11.0) {\n                                    return mix(26.0, 29.0, x - 10.0) / 256.0;\n                                } else {\n                                    return mix(29.0, 31.0, x - 11.0) / 256.0;\n                                }\n                            }\n                        }\n                    }\n                } else {\n                    if (x < 18.0) {\n                        if (x < 15.0) {\n                            if (x < 13.0) {\n                                return mix(31.0, 34.0, x - 12.0) / 256.0;\n                            } else {\n                                if (x < 14.0) {\n                                    return mix(34.0, 36.0, x - 13.0) / 256.0;\n                                } else {\n                                    return mix(36.0, 39.0, x - 14.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 16.0) {\n                                return mix(39.0, 41.0, x - 15.0) / 256.0;\n                            } else {\n                                if (x < 17.0) {\n                                    return mix(41.0, 44.0, x - 16.0) / 256.0;\n                                } else {\n                                    return mix(44.0, 47.0, x - 17.0) / 256.0;\n                                }\n                            }\n                        }\n                    } else {\n                        if (x < 21.0) {\n                            if (x < 19.0) {\n                                return mix(47.0, 49.0, x - 18.0) / 256.0;\n                            } else {\n                                if (x < 20.0) {\n                                    return mix(49.0, 52.0, x - 19.0) / 256.0;\n                                } else {\n                                    return mix(52.0, 54.0, x - 20.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 23.0) {\n                                if (x < 22.0) {\n                                    return mix(54.0, 57.0, x - 21.0) / 256.0;\n                                } else {\n                                    return mix(57.0, 59.0, x - 22.0) / 256.0;\n                                }\n                            } else {\n                                if (x < 24.0) {\n                                    return mix(59.0, 62.0, x - 23.0) / 256.0;\n                                } else {\n                                    return mix(62.0, 64.0, x - 24.0) / 256.0;\n                                }\n                            }\n                        }\n                    }\n                }\n            } else {\n                if (x < 37.0) {\n                    if (x < 31.0) {\n                        if (x < 28.0) {\n                            if (x < 26.0) {\n                                return mix(64.0, 67.0, x - 25.0) / 256.0;\n                            } else {\n                                if (x < 27.0) {\n                                    return mix(67.0, 70.0, x - 26.0) / 256.0;\n                                } else {\n                                    return mix(70.0, 72.0, x - 27.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 29.0) {\n                                return mix(72.0, 75.0, x - 28.0) / 256.0;\n                            } else {\n                                if (x < 30.0) {\n                                    return mix(75.0, 77.0, x - 29.0) / 256.0;\n                                } else {\n                                    return mix(77.0, 80.0, x - 30.0) / 256.0;\n                                }\n                            }\n                        }\n                    } else {\n                        if (x < 34.0) {\n                            if (x < 32.0) {\n                                return mix(80.0, 82.0, x - 31.0) / 256.0;\n                            } else {\n                                if (x < 33.0) {\n                                    return mix(82.0, 85.0, x - 32.0) / 256.0;\n                                } else {\n                                    return mix(85.0, 88.0, x - 33.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 35.0) {\n                                return mix(88.0, 90.0, x - 34.0) / 256.0;\n                            } else {\n                                if (x < 36.0) {\n                                    return mix(90.0, 93.0, x - 35.0) / 256.0;\n                                } else {\n                                    return mix(93.0, 95.0, x - 36.0) / 256.0;\n                                }\n                            }\n                        }\n                    }\n                } else {\n                    if (x < 43.0) {\n                        if (x < 40.0) {\n                            if (x < 38.0) {\n                                return mix(95.0, 98.0, x - 37.0) / 256.0;\n                            } else {\n                                if (x < 39.0) {\n                                    return mix(98.0, 100.0, x - 38.0) / 256.0;\n                                } else {\n                                    return mix(100.0, 103.0, x - 39.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 41.0) {\n                                return mix(103.0, 105.0, x - 40.0) / 256.0;\n                            } else {\n                                if (x < 42.0) {\n                                    return mix(105.0, 108.0, x - 41.0) / 256.0;\n                                } else {\n                                    return mix(108.0, 111.0, x - 42.0) / 256.0;\n                                }\n                            }\n                        }\n                    } else {\n                        if (x < 46.0) {\n                            if (x < 44.0) {\n                                return mix(111.0, 113.0, x - 43.0) / 256.0;\n                            } else {\n                                if (x < 45.0) {\n                                    return mix(113.0, 116.0, x - 44.0) / 256.0;\n                                } else {\n                                    return mix(116.0, 118.0, x - 45.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 48.0) {\n                                if (x < 47.0) {\n                                    return mix(118.0, 121.0, x - 46.0) / 256.0;\n                                } else {\n                                    return mix(121.0, 123.0, x - 47.0) / 256.0;\n                                }\n                            } else {\n                                if (x < 49.0) {\n                                    return mix(123.0, 126.0, x - 48.0) / 256.0;\n                                } else {\n                                    return mix(126.0, 128.0, x - 49.0) / 256.0;\n                                }\n                            }\n                        }\n                    }\n                }\n            }\n        } else {\n            if (x < 75.0) {\n                if (x < 62.0) {\n                    if (x < 56.0) {\n                        if (x < 53.0) {\n                            if (x < 51.0) {\n                                return mix(128.0, 131.0, x - 50.0) / 256.0;\n                            } else {\n                                if (x < 52.0) {\n                                    return mix(131.0, 134.0, x - 51.0) / 256.0;\n                                } else {\n                                    return mix(134.0, 136.0, x - 52.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 54.0) {\n                                return mix(136.0, 139.0, x - 53.0) / 256.0;\n                            } else {\n                                if (x < 55.0) {\n                                    return mix(139.0, 141.0, x - 54.0) / 256.0;\n                                } else {\n                                    return mix(141.0, 144.0, x - 55.0) / 256.0;\n                                }\n                            }\n                        }\n                    } else {\n                        if (x < 59.0) {\n                            if (x < 57.0) {\n                                return mix(144.0, 146.0, x - 56.0) / 256.0;\n                            } else {\n                                if (x < 58.0) {\n                                    return mix(146.0, 149.0, x - 57.0) / 256.0;\n                                } else {\n                                    return mix(149.0, 152.0, x - 58.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 60.0) {\n                                return mix(152.0, 154.0, x - 59.0) / 256.0;\n                            } else {\n                                if (x < 61.0) {\n                                    return mix(154.0, 157.0, x - 60.0) / 256.0;\n                                } else {\n                                    return mix(157.0, 159.0, x - 61.0) / 256.0;\n                                }\n                            }\n                        }\n                    }\n                } else {\n                    if (x < 68.0) {\n                        if (x < 65.0) {\n                            if (x < 63.0) {\n                                return mix(159.0, 162.0, x - 62.0) / 256.0;\n                            } else {\n                                if (x < 64.0) {\n                                    return mix(162.0, 164.0, x - 63.0) / 256.0;\n                                } else {\n                                    return mix(164.0, 167.0, x - 64.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 66.0) {\n                                return mix(167.0, 169.0, x - 65.0) / 256.0;\n                            } else {\n                                if (x < 67.0) {\n                                    return mix(169.0, 172.0, x - 66.0) / 256.0;\n                                } else {\n                                    return mix(172.0, 175.0, x - 67.0) / 256.0;\n                                }\n                            }\n                        }\n                    } else {\n                        if (x < 71.0) {\n                            if (x < 69.0) {\n                                return mix(175.0, 177.0, x - 68.0) / 256.0;\n                            } else {\n                                if (x < 70.0) {\n                                    return mix(177.0, 180.0, x - 69.0) / 256.0;\n                                } else {\n                                    return mix(180.0, 182.0, x - 70.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 73.0) {\n                                if (x < 72.0) {\n                                    return mix(182.0, 185.0, x - 71.0) / 256.0;\n                                } else {\n                                    return mix(185.0, 187.0, x - 72.0) / 256.0;\n                                }\n                            } else {\n                                if (x < 74.0) {\n                                    return mix(187.0, 190.0, x - 73.0) / 256.0;\n                                } else {\n                                    return mix(190.0, 192.0, x - 74.0) / 256.0;\n                                }\n                            }\n                        }\n                    }\n                }\n            } else {\n                if (x < 87.0) {\n                    if (x < 81.0) {\n                        if (x < 78.0) {\n                            if (x < 76.0) {\n                                return mix(192.0, 195.0, x - 75.0) / 256.0;\n                            } else {\n                                if (x < 77.0) {\n                                    return mix(195.0, 198.0, x - 76.0) / 256.0;\n                                } else {\n                                    return mix(198.0, 200.0, x - 77.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 79.0) {\n                                return mix(200.0, 203.0, x - 78.0) / 256.0;\n                            } else {\n                                if (x < 80.0) {\n                                    return mix(203.0, 205.0, x - 79.0) / 256.0;\n                                } else {\n                                    return mix(205.0, 208.0, x - 80.0) / 256.0;\n                                }\n                            }\n                        }\n                    } else {\n                        if (x < 84.0) {\n                            if (x < 82.0) {\n                                return mix(208.0, 210.0, x - 81.0) / 256.0;\n                            } else {\n                                if (x < 83.0) {\n                                    return mix(210.0, 213.0, x - 82.0) / 256.0;\n                                } else {\n                                    return mix(213.0, 216.0, x - 83.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 85.0) {\n                                return mix(216.0, 218.0, x - 84.0) / 256.0;\n                            } else {\n                                if (x < 86.0) {\n                                    return mix(218.0, 221.0, x - 85.0) / 256.0;\n                                } else {\n                                    return mix(221.0, 223.0, x - 86.0) / 256.0;\n                                }\n                            }\n                        }\n                    }\n                } else {\n                    if (x < 93.0) {\n                        if (x < 90.0) {\n                            if (x < 88.0) {\n                                return mix(223.0, 226.0, x - 87.0) / 256.0;\n                            } else {\n                                if (x < 89.0) {\n                                    return mix(226.0, 228.0, x - 88.0) / 256.0;\n                                } else {\n                                    return mix(228.0, 231.0, x - 89.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 91.0) {\n                                return mix(231.0, 233.0, x - 90.0) / 256.0;\n                            } else {\n                                if (x < 92.0) {\n                                    return mix(233.0, 236.0, x - 91.0) / 256.0;\n                                } else {\n                                    return mix(236.0, 239.0, x - 92.0) / 256.0;\n                                }\n                            }\n                        }\n                    } else {\n                        if (x < 96.0) {\n                            if (x < 94.0) {\n                                return mix(239.0, 241.0, x - 93.0) / 256.0;\n                            } else {\n                                if (x < 95.0) {\n                                    return mix(241.0, 244.0, x - 94.0) / 256.0;\n                                } else {\n                                    return mix(244.0, 246.0, x - 95.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 98.0) {\n                                if (x < 97.0) {\n                                    return mix(246.0, 249.0, x - 96.0) / 256.0;\n                                } else {\n                                    return mix(249.0, 251.0, x - 97.0) / 256.0;\n                                }\n                            } else {\n                                if (x < 99.0) {\n                                    return mix(251.0, 254.0, x - 98.0) / 256.0;\n                                } else {\n                                    return mix(254.0, 256.0, x - 99.0) / 256.0;\n                                }\n                            }\n                        }\n                    }\n                }\n            }\n        }\n    } else {\n        if (x < 150.0) {\n            if (x < 125.0) {\n                if (x < 112.0) {\n                    if (x < 106.0) {\n                        if (x < 103.0) {\n                            if (x < 101.0) {\n                                return mix(256.0, 258.0, x - 100.0) / 256.0;\n                            } else {\n                                if (x < 102.0) {\n                                    return mix(258.0, 261.0, x - 101.0) / 256.0;\n                                } else {\n                                    return mix(261.0, 263.0, x - 102.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 104.0) {\n                                return mix(263.0, 266.0, x - 103.0) / 256.0;\n                            } else {\n                                if (x < 105.0) {\n                                    return mix(266.0, 268.0, x - 104.0) / 256.0;\n                                } else {\n                                    return mix(268.0, 272.0, x - 105.0) / 256.0;\n                                }\n                            }\n                        }\n                    } else {\n                        if (x < 109.0) {\n                            if (x < 107.0) {\n                                return mix(272.0, 274.0, x - 106.0) / 256.0;\n                            } else {\n                                if (x < 108.0) {\n                                    return mix(274.0, 277.0, x - 107.0) / 256.0;\n                                } else {\n                                    return mix(277.0, 280.0, x - 108.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 110.0) {\n                                return mix(280.0, 283.0, x - 109.0) / 256.0;\n                            } else {\n                                if (x < 111.0) {\n                                    return mix(283.0, 286.0, x - 110.0) / 256.0;\n                                } else {\n                                    return mix(286.0, 290.0, x - 111.0) / 256.0;\n                                }\n                            }\n                        }\n                    }\n                } else {\n                    if (x < 118.0) {\n                        if (x < 115.0) {\n                            if (x < 113.0) {\n                                return mix(290.0, 294.0, x - 112.0) / 256.0;\n                            } else {\n                                if (x < 114.0) {\n                                    return mix(294.0, 296.0, x - 113.0) / 256.0;\n                                } else {\n                                    return mix(296.0, 300.0, x - 114.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 116.0) {\n                                return mix(300.0, 303.0, x - 115.0) / 256.0;\n                            } else {\n                                if (x < 117.0) {\n                                    return mix(303.0, 307.0, x - 116.0) / 256.0;\n                                } else {\n                                    return mix(307.0, 310.0, x - 117.0) / 256.0;\n                                }\n                            }\n                        }\n                    } else {\n                        if (x < 121.0) {\n                            if (x < 119.0) {\n                                return mix(310.0, 315.0, x - 118.0) / 256.0;\n                            } else {\n                                if (x < 120.0) {\n                                    return mix(315.0, 318.0, x - 119.0) / 256.0;\n                                } else {\n                                    return mix(318.0, 323.0, x - 120.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 123.0) {\n                                if (x < 122.0) {\n                                    return mix(323.0, 326.0, x - 121.0) / 256.0;\n                                } else {\n                                    return mix(326.0, 331.0, x - 122.0) / 256.0;\n                                }\n                            } else {\n                                if (x < 124.0) {\n                                    return mix(331.0, 334.0, x - 123.0) / 256.0;\n                                } else {\n                                    return mix(334.0, 340.0, x - 124.0) / 256.0;\n                                }\n                            }\n                        }\n                    }\n                }\n            } else {\n                if (x < 137.0) {\n                    if (x < 131.0) {\n                        if (x < 128.0) {\n                            if (x < 126.0) {\n                                return mix(340.0, 345.0, x - 125.0) / 256.0;\n                            } else {\n                                if (x < 127.0) {\n                                    return mix(345.0, 349.0, x - 126.0) / 256.0;\n                                } else {\n                                    return mix(349.0, 354.0, x - 127.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 129.0) {\n                                return mix(354.0, 358.0, x - 128.0) / 256.0;\n                            } else {\n                                if (x < 130.0) {\n                                    return mix(358.0, 364.0, x - 129.0) / 256.0;\n                                } else {\n                                    return mix(364.0, 368.0, x - 130.0) / 256.0;\n                                }\n                            }\n                        }\n                    } else {\n                        if (x < 134.0) {\n                            if (x < 132.0) {\n                                return mix(368.0, 375.0, x - 131.0) / 256.0;\n                            } else {\n                                if (x < 133.0) {\n                                    return mix(375.0, 379.0, x - 132.0) / 256.0;\n                                } else {\n                                    return mix(379.0, 386.0, x - 133.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 135.0) {\n                                return mix(386.0, 390.0, x - 134.0) / 256.0;\n                            } else {\n                                if (x < 136.0) {\n                                    return mix(390.0, 398.0, x - 135.0) / 256.0;\n                                } else {\n                                    return mix(398.0, 402.0, x - 136.0) / 256.0;\n                                }\n                            }\n                        }\n                    }\n                } else {\n                    if (x < 143.0) {\n                        if (x < 140.0) {\n                            if (x < 138.0) {\n                                return mix(402.0, 410.0, x - 137.0) / 256.0;\n                            } else {\n                                if (x < 139.0) {\n                                    return mix(410.0, 418.0, x - 138.0) / 256.0;\n                                } else {\n                                    return mix(418.0, 423.0, x - 139.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 141.0) {\n                                return mix(423.0, 432.0, x - 140.0) / 256.0;\n                            } else {\n                                if (x < 142.0) {\n                                    return mix(432.0, 438.0, x - 141.0) / 256.0;\n                                } else {\n                                    return mix(438.0, 447.0, x - 142.0) / 256.0;\n                                }\n                            }\n                        }\n                    } else {\n                        if (x < 146.0) {\n                            if (x < 144.0) {\n                                return mix(447.0, 453.0, x - 143.0) / 256.0;\n                            } else {\n                                if (x < 145.0) {\n                                    return mix(453.0, 462.0, x - 144.0) / 256.0;\n                                } else {\n                                    return mix(462.0, 469.0, x - 145.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 148.0) {\n                                if (x < 147.0) {\n                                    return mix(469.0, 480.0, x - 146.0) / 256.0;\n                                } else {\n                                    return mix(480.0, 487.0, x - 147.0) / 256.0;\n                                }\n                            } else {\n                                if (x < 149.0) {\n                                    return mix(487.0, 498.0, x - 148.0) / 256.0;\n                                } else {\n                                    return mix(498.0, 510.0, x - 149.0) / 256.0;\n                                }\n                            }\n                        }\n                    }\n                }\n            }\n        } else {\n            if (x < 175.0) {\n                if (x < 162.0) {\n                    if (x < 156.0) {\n                        if (x < 153.0) {\n                            if (x < 151.0) {\n                                return mix(510.0, 518.0, x - 150.0) / 256.0;\n                            } else {\n                                if (x < 152.0) {\n                                    return mix(518.0, 530.0, x - 151.0) / 256.0;\n                                } else {\n                                    return mix(530.0, 539.0, x - 152.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 154.0) {\n                                return mix(539.0, 553.0, x - 153.0) / 256.0;\n                            } else {\n                                if (x < 155.0) {\n                                    return mix(553.0, 562.0, x - 154.0) / 256.0;\n                                } else {\n                                    return mix(562.0, 577.0, x - 155.0) / 256.0;\n                                }\n                            }\n                        }\n                    } else {\n                        if (x < 159.0) {\n                            if (x < 157.0) {\n                                return mix(577.0, 588.0, x - 156.0) / 256.0;\n                            } else {\n                                if (x < 158.0) {\n                                    return mix(588.0, 604.0, x - 157.0) / 256.0;\n                                } else {\n                                    return mix(604.0, 615.0, x - 158.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 160.0) {\n                                return mix(615.0, 633.0, x - 159.0) / 256.0;\n                            } else {\n                                if (x < 161.0) {\n                                    return mix(633.0, 646.0, x - 160.0) / 256.0;\n                                } else {\n                                    return mix(646.0, 666.0, x - 161.0) / 256.0;\n                                }\n                            }\n                        }\n                    }\n                } else {\n                    if (x < 168.0) {\n                        if (x < 165.0) {\n                            if (x < 163.0) {\n                                return mix(666.0, 687.0, x - 162.0) / 256.0;\n                            } else {\n                                if (x < 164.0) {\n                                    return mix(687.0, 701.0, x - 163.0) / 256.0;\n                                } else {\n                                    return mix(701.0, 725.0, x - 164.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 166.0) {\n                                return mix(725.0, 741.0, x - 165.0) / 256.0;\n                            } else {\n                                if (x < 167.0) {\n                                    return mix(741.0, 768.0, x - 166.0) / 256.0;\n                                } else {\n                                    return mix(768.0, 786.0, x - 167.0) / 256.0;\n                                }\n                            }\n                        }\n                    } else {\n                        if (x < 171.0) {\n                            if (x < 169.0) {\n                                return mix(786.0, 816.0, x - 168.0) / 256.0;\n                            } else {\n                                if (x < 170.0) {\n                                    return mix(816.0, 836.0, x - 169.0) / 256.0;\n                                } else {\n                                    return mix(836.0, 870.0, x - 170.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 173.0) {\n                                if (x < 172.0) {\n                                    return mix(870.0, 894.0, x - 171.0) / 256.0;\n                                } else {\n                                    return mix(894.0, 932.0, x - 172.0) / 256.0;\n                                }\n                            } else {\n                                if (x < 174.0) {\n                                    return mix(932.0, 960.0, x - 173.0) / 256.0;\n                                } else {\n                                    return mix(960.0, 1004.0, x - 174.0) / 256.0;\n                                }\n                            }\n                        }\n                    }\n                }\n            } else {\n                if (x < 187.0) {\n                    if (x < 181.0) {\n                        if (x < 178.0) {\n                            if (x < 176.0) {\n                                return mix(1004.0, 1052.0, x - 175.0) / 256.0;\n                            } else {\n                                if (x < 177.0) {\n                                    return mix(1052.0, 1088.0, x - 176.0) / 256.0;\n                                } else {\n                                    return mix(1088.0, 1145.0, x - 177.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 179.0) {\n                                return mix(1145.0, 1186.0, x - 178.0) / 256.0;\n                            } else {\n                                if (x < 180.0) {\n                                    return mix(1186.0, 1255.0, x - 179.0) / 256.0;\n                                } else {\n                                    return mix(1255.0, 1305.0, x - 180.0) / 256.0;\n                                }\n                            }\n                        }\n                    } else {\n                        if (x < 184.0) {\n                            if (x < 182.0) {\n                                return mix(1305.0, 1388.0, x - 181.0) / 256.0;\n                            } else {\n                                if (x < 183.0) {\n                                    return mix(1388.0, 1450.0, x - 182.0) / 256.0;\n                                } else {\n                                    return mix(1450.0, 1554.0, x - 183.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 185.0) {\n                                return mix(1554.0, 1632.0, x - 184.0) / 256.0;\n                            } else {\n                                if (x < 186.0) {\n                                    return mix(1632.0, 1764.0, x - 185.0) / 256.0;\n                                } else {\n                                    return mix(1764.0, 1865.0, x - 186.0) / 256.0;\n                                }\n                            }\n                        }\n                    }\n                } else {\n                    if (x < 193.0) {\n                        if (x < 190.0) {\n                            if (x < 188.0) {\n                                return mix(1865.0, 2040.0, x - 187.0) / 256.0;\n                            } else {\n                                if (x < 189.0) {\n                                    return mix(2040.0, 2251.0, x - 188.0) / 256.0;\n                                } else {\n                                    return mix(2251.0, 2417.0, x - 189.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 191.0) {\n                                return mix(2417.0, 2720.0, x - 190.0) / 256.0;\n                            } else {\n                                if (x < 192.0) {\n                                    return mix(2720.0, 2967.0, x - 191.0) / 256.0;\n                                } else {\n                                    return mix(2967.0, 3435.0, x - 192.0) / 256.0;\n                                }\n                            }\n                        }\n                    } else {\n                        if (x < 196.0) {\n                            if (x < 194.0) {\n                                return mix(3435.0, 3840.0, x - 193.0) / 256.0;\n                            } else {\n                                if (x < 195.0) {\n                                    return mix(3840.0, 4662.0, x - 194.0) / 256.0;\n                                } else {\n                                    return mix(4662.0, 5440.0, x - 195.0) / 256.0;\n                                }\n                            }\n                        } else {\n                            if (x < 198.0) {\n                                if (x < 197.0) {\n                                    return mix(5440.0, 7253.0, x - 196.0) / 256.0;\n                                } else {\n                                    return mix(7253.0, 9325.0, x - 197.0) / 256.0;\n                                }\n                            } else {\n                                if (x < 199.0) {\n                                    return mix(9325.0, 16320.0, x - 198.0) / 256.0;\n                                } else {\n                                    return mix(16320.0, 65280.0, x - 199.0) / 256.0;\n                                }\n                            }\n                        }\n                    }\n                }\n            }\n        }\n    }\n}\n\n\nfloat3 paraHsl(float3 c) {\n    float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), d = mx - mn;\n    float l = 0.5 * (mx + mn);\n    if (d <= 0.0) return float3(0.0, 0.0, l);\n    float s = d / (l <= 0.5 ? max(mx + mn, 1e-9) : max(2.0 - mx - mn, 1e-9));\n    float h = mx == c.r ? mod((c.g - c.b) / d, 6.0) : (mx == c.g ? (c.b - c.r) / d + 2.0 : (c.r - c.g) / d + 4.0);\n    return float3(h / 6.0, s, l);\n}\n\nfloat canalDoHsl(float p, float q, float t) {\n    t = fract(t);\n    if (t < 1.0 / 6.0) return p + (q - p) * 6.0 * t;\n    if (t < 0.5) return q;\n    if (t < 2.0 / 3.0) return p + (q - p) * (2.0 / 3.0 - t) * 6.0;\n    return p;\n}\n\nfloat3 deHsl(float3 hsl) {\n    float q = hsl.z <= 0.5 ? hsl.z * (1.0 + hsl.y) : hsl.z + hsl.y - hsl.z * hsl.y;\n    float p = 2.0 * hsl.z - q;\n    return float3(canalDoHsl(p, q, hsl.x + 1.0 / 3.0), canalDoHsl(p, q, hsl.x), canalDoHsl(p, q, hsl.x - 1.0 / 3.0));\n}\n\n\nfloat3 clarear(float3 c, float v) {\n    return v >= 0.0 ? c + (1.0 - c) * v : c * (1.0 + v);\n}\n\n\nfloat ponto(float g) {\n    return floor(g * 1540.0 / 360.0 + 0.5) * 360.0 / 1536.0;\n}\n\n\nfloat peso(float hg, float4 faixa) {\n    float a = ponto(faixa.x);\n    float x = mod(hg - a, 360.0);\n    float b = mod(ponto(faixa.y) - a, 360.0), c = mod(ponto(faixa.z) - a, 360.0), d = mod(ponto(faixa.w) - a, 360.0);\n    if (x >= d) return 0.0;\n    if (x < b) return clamp(x / max(b, 1e-6), 0.0, 1.0);\n    if (x > c) return clamp((d - x) / max(d - c, 1e-6), 0.0, 1.0);\n    return 1.0;\n}\n\n\nvoid somar(float hg, float4 faixa, float3 hsl, inout float3 soma) {\n    if (hsl == float3(0.0)) return;\n    float w = peso(hg, faixa);\n    soma += w * float3(hsl.x / 360.0, hsl.z / 100.0, amzFator(hsl.y) - 1.0);\n}\n\n\nhalf4 main(float2 coord) {\n\n    float4 cor = amzUnpremul(image.eval(clamp(((coord / size)) * size, float2(0.0), size - float2(1.0))));\n    float3 c = cor.rgb;\n    if (colorize > 0.5) {\n        float l = paraHsl(clarear(c, colorizeLightness / 100.0)).z;\n        return amzPremul(float4(deHsl(float3(colorizeHue / 360.0, clamp(colorizeSaturation / 100.0, 0.0, 1.0), l)), cor.a));\n        }\n    // as seis cores, antes do master: pesam pela faixa do matiz do pixel de entrada (cinza não entra)\n    float3 hsl0 = paraHsl(c);\n    if (hsl0.y > 0.0) {\n        float hg = hsl0.x * 360.0;\n        float3 soma = float3(0.0);\n        somar(hg, float4(redsRange0, redsRange1, redsRange2, redsRange3), float3(redsHue, redsSaturation, redsLightness), soma);\n        somar(hg, float4(yellowsRange0, yellowsRange1, yellowsRange2, yellowsRange3), float3(yellowsHue, yellowsSaturation, yellowsLightness), soma);\n        somar(hg, float4(greensRange0, greensRange1, greensRange2, greensRange3), float3(greensHue, greensSaturation, greensLightness), soma);\n        somar(hg, float4(cyansRange0, cyansRange1, cyansRange2, cyansRange3), float3(cyansHue, cyansSaturation, cyansLightness), soma);\n        somar(hg, float4(bluesRange0, bluesRange1, bluesRange2, bluesRange3), float3(bluesHue, bluesSaturation, bluesLightness), soma);\n        somar(hg, float4(magentasRange0, magentasRange1, magentasRange2, magentasRange3), float3(magentasHue, magentasSaturation, magentasLightness), soma);\n        if (soma != float3(0.0)) {\n            float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b));\n            // luminosidade por cor: até o maior canal (para cima) ou até o menor (para baixo)\n            c = soma.y >= 0.0 ? c + (mx - c) * soma.y : c - (c - mn) * (-soma.y);\n            float3 h = paraHsl(c);\n            c = deHsl(float3(h.x + soma.x, clamp(h.y * max(1.0 + soma.z, 0.0), 0.0, 1.0), h.z));\n        }\n    }\n    float3 h = paraHsl(clarear(c, masterLightness / 100.0));\n    return amzPremul(float4(clamp(deHsl(float3(h.x + masterHue / 360.0, clamp(h.y * amzFator(masterSaturation), 0.0, 1.0), h.z)), 0.0, 1.0), cor.a));\n\n}\n"
 }

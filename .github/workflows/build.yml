@@ -78,11 +78,19 @@ jobs:
         run: sh ./gradlew :app:assembleFossRelease --no-daemon
       - name: Check unsigned APK packaging
         run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/foss/release/*.apk
+      - name: Align foss APK
+        run: |
+          mkdir -p aligned-apks
+          for apk in android/build/outputs/apk/foss/release/*.apk; do
+            base=$(basename "$apk" .apk)
+            "$ANDROID_HOME/build-tools/37.0.0/zipalign" -p -f 4 "$apk" "aligned-apks/${base}-aligned.apk"
+            "$ANDROID_HOME/build-tools/37.0.0/zipalign" -c -p 4 "aligned-apks/${base}-aligned.apk"
+          done
       - name: Sign foss APK
         run: |
           echo "${{ secrets.DXA_KEYSTORE_BASE64 }}" | base64 -d > /tmp/dxa-release.p12
           mkdir -p signed-apks
-          for apk in android/build/outputs/apk/foss/release/*.apk; do
+          for apk in aligned-apks/*.apk; do
             base=$(basename "$apk" .apk)
             "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign \
               --ks /tmp/dxa-release.p12 \
@@ -90,8 +98,16 @@ jobs:
               --ks-pass pass:android123 \
               --key-pass pass:android123 \
               --ks-key-alias dxa \
+              --v1-signing-enabled true \
+              --v2-signing-enabled true \
+              --v3-signing-enabled true \
               --out "signed-apks/${base}-signed.apk" \
               "$apk"
+          done
+      - name: Verify signed foss APK
+        run: |
+          for apk in signed-apks/*.apk; do
+            "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose "$apk"
           done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

@@ -1,0 +1,36 @@
+{
+ "id": "aetritone",
+ "name": "Tritone (AE)",
+ "category": "custom",
+ "description": "O Tritone do After Effects: três cores para sombras, meios-tons e luzes, pela luminância.",
+ "params": [
+  {
+   "id": "highlights",
+   "label": "Highlights",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "midtones",
+   "label": "Midtones",
+   "type": "color",
+   "default": "#7f6446"
+  },
+  {
+   "id": "shadows",
+   "label": "Shadows",
+   "type": "color",
+   "default": "#000000"
+  },
+  {
+   "id": "blendWithOriginal",
+   "label": "Blend With Original",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nlayout(color) uniform half4 highlights;\nlayout(color) uniform half4 midtones;\nlayout(color) uniform half4 shadows;\nuniform float blendWithOriginal;\nfloat4 amzUnpremul(half4 c) {\n    float a = float(c.a);\n    return a > 1e-6 ? float4(float3(c.rgb) / a, a) : float4(0.0);\n}\nhalf4 amzPremul(float4 c) {\n    float a = c.a;\n    return half4(c.rgb * a, a);\n}\n\n\nhalf4 main(float2 coord) {\n\n    int2 T = int2(size);\n    float4 c = amzUnpremul(image.eval(clamp(float2(int2(min(floor((coord / size) * float2(T)), float2(T) - 1.0))) + float2(0.5), float2(0.5), size - float2(0.5))));\n    float y = dot(c.rgb, float3(0.299, 0.587, 0.114));\n    float3 cor = y < 0.5 ? mix(shadows.rgb, midtones.rgb, clamp(y * 2.0, 0.0, 1.0))\n                       : mix(midtones.rgb, highlights.rgb, clamp(y * 2.0 - 1.0, 0.0, 1.0));\n    return amzPremul(float4(mix(cor, c.rgb, clamp(blendWithOriginal / 100.0, 0.0, 1.0)), c.a));\n\n}\n"
+}

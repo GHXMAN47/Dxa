@@ -1,0 +1,90 @@
+{
+ "id": "bcccrossglitch",
+ "name": "BCC Cross Glitch",
+ "category": "custom",
+ "description": "O Cross Glitch do Boris Continuum, primeiro passe aproximado — para o 100% igual ainda falta a rodada de medição.",
+ "params": [
+  {
+   "id": "progress",
+   "label": "Progress (%)",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "colorShift",
+   "label": "Color Shift",
+   "type": "float",
+   "default": 40.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "horizontalShift",
+   "label": "Horizontal Shift",
+   "type": "float",
+   "default": 40.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "scanLines",
+   "label": "Scan Lines",
+   "type": "float",
+   "default": 20.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "blocky",
+   "label": "Blocky Noise",
+   "type": "float",
+   "default": 30.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "pixelate",
+   "label": "Pixelate",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "noiseAmount",
+   "label": "Noise",
+   "type": "float",
+   "default": 10.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 12.0,
+   "min": 0.5,
+   "max": 60.0,
+   "step": 0.5
+  },
+  {
+   "id": "seed",
+   "label": "Random Seed",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float progress;\nuniform float colorShift;\nuniform float horizontalShift;\nuniform float scanLines;\nuniform float blocky;\nuniform float pixelate;\nuniform float noiseAmount;\nuniform float speed;\nuniform float seed;\nfloat4 amzUnpremul(half4 c) {\n    float a = float(c.a);\n    return a > 1e-6 ? float4(float3(c.rgb) / a, a) : float4(0.0);\n}\nhalf4 amzPremul(float4 c) {\n    float a = c.a;\n    return half4(c.rgb * a, a);\n}\n\n\nfloat hash1(float n) {\n    return fract(sin(n * 12.9898 + seed * 7.1) * 43758.5453);\n}\n\nfloat hash2(float2 p) {\n    return fract(sin(dot(p, float2(12.9898, 78.233)) + seed * 7.1) * 43758.5453);\n}\n\n\nfloat tickDoGlitch() {\n    return floor(time * max(speed, 0.01));\n}\n\n\nfloat2 noPixelDaExportacao(float2 uv, float2 coord) {\n    if (1.0 >= 1.0) return uv;\n    float2 te = float2(int2(size)) / max(1.0, 0.01);\n    return (floor(uv * te) + 0.5) / te;\n}\nfloat2 fragDaExportacao(float2 coord) {\n    if (1.0 >= 1.0) return coord;\n    return floor(coord / max(1.0, 0.01)) + 0.5;\n}\n\n\nhalf4 main(float2 coord) {\n\n    // Progress 0 devolve a camada como está, igual ao AE.\n    float p = clamp(progress * 0.01, 0.0, 1.0);\n    if (p <= 0.0) {\n        return amzPremul(amzUnpremul(image.eval(clamp(((coord / size)) * size, float2(0.0), size - float2(1.0)))));\n        }\n\n    float tick = tickDoGlitch();\n    float2 uv = noPixelDaExportacao((coord / size), coord);\n\n    // -------------------------------------------------- 1. fatias horizontais\n    // Quantas fatias: proporcional ao Horizontal Shift (um glitch com shift zero é só a aberração cromática).\n    float rows = mix(12.0, 80.0, horizontalShift * 0.01);\n    float row = floor(uv.y * rows);\n    float semenduraDaLinha = hash1(row * 1.7 + tick * 17.3);\n    float densidade = 0.25 + 0.5 * (horizontalShift * 0.01);\n    float ativaLinha = step(1.0 - densidade, semenduraDaLinha);\n    float saltoLinha = (hash1(semenduraDaLinha * 7.13) - 0.5) * (horizontalShift * 0.01) * 0.2 * ativaLinha * p;\n    uv.x += saltoLinha;\n\n    // -------------------------------------------------- 2. blocos quadrados\n    float ladoBloco = mix(0.0, 0.08, blocky * 0.01);\n    if (ladoBloco > 0.001) {\n        float2 bloco = floor(uv / ladoBloco);\n        float ativaBloco = step(0.75 - 0.25 * (blocky * 0.01), hash2(bloco + tick));\n        float2 saltoBloco = (float2(hash2(bloco + 1.3), hash2(bloco + 2.7)) - 0.5) * ladoBloco * 2.0 * ativaBloco * p;\n        uv += saltoBloco;\n    }\n\n    // -------------------------------------------------- 3. pixelate\n    float px = mix(0.0, 60.0, pixelate * 0.01) * p;\n    if (px > 0.5) {\n        float2 grade = max(float2(1.0), size / px);\n        uv = (floor(uv * grade) + 0.5) / grade;\n    }\n\n    uv = clamp(uv, 0.0, 1.0);\n\n    // -------------------------------------------------- 4. separação de canais\n    float split = (colorShift * 0.01) * 0.012 * p;\n    float4 r = amzUnpremul(image.eval(clamp((clamp(uv + float2(split, 0.0), 0.0, 1.0)) * size, float2(0.0), size - float2(1.0))));\n    float4 g = amzUnpremul(image.eval(clamp((uv) * size, float2(0.0), size - float2(1.0))));\n    float4 b = amzUnpremul(image.eval(clamp((clamp(uv - float2(split, 0.0), 0.0, 1.0)) * size, float2(0.0), size - float2(1.0))));\n    float4 cor = float4(r.r, g.g, b.b, g.a);\n\n    // -------------------------------------------------- 5. scan lines (listras horizontais escuras)\n    if (scanLines > 0.0) {\n        float faixas = max(size.y * 0.5, 60.0);\n        float onda = 0.5 + 0.5 * cos(uv.y * faixas * 6.28318530718);\n        float forca = (scanLines * 0.01) * 0.7 * p;\n        cor.rgb *= mix(1.0, onda, forca);\n    }\n\n    // -------------------------------------------------- 6. ruído aditivo\n    if (noiseAmount > 0.0) {\n        float ruido = hash2(fragDaExportacao(coord) + tick * 101.0) - 0.5;\n        cor.rgb = clamp(cor.rgb + ruido * (noiseAmount * 0.01) * 0.5 * p, 0.0, 1.0);\n    }\n\n    return amzPremul(cor);\n\n}\n"
+}

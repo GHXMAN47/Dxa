@@ -1,0 +1,272 @@
+{
+ "id": "bcchalftone",
+ "name": "BCC Halftone",
+ "category": "custom",
+ "description": "Meio-tom no estilo BCC: pontos, quadrados ou linhas em P&B, RGB, CMY ou CMYK, como a impressão.",
+ "params": [
+  {
+   "id": "shape",
+   "label": "Shape",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Square",
+    "Round",
+    "Line"
+   ]
+  },
+  {
+   "id": "colorScheme",
+   "label": "Color Scheme",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "B&W",
+    "RGB",
+    "CMY",
+    "CMYK"
+   ]
+  },
+  {
+   "id": "bwChannel",
+   "label": "Channel for B&W",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Luma",
+    "Red",
+    "Green",
+    "Blue"
+   ]
+  },
+  {
+   "id": "htScale",
+   "label": "HT Scale",
+   "type": "float",
+   "default": 10.0,
+   "min": 1.0,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "htAspect",
+   "label": "HT Aspect",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 4.0,
+   "step": 0.01
+  },
+  {
+   "id": "htSmoothing",
+   "label": "HT Smoothing",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.01
+  },
+  {
+   "id": "preBlur",
+   "label": "Pre Blur",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.01
+  },
+  {
+   "id": "lowLimit",
+   "label": "Low Limit",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "highLimit",
+   "label": "High Limit",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "brightness",
+   "label": "Brightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "contrast",
+   "label": "Contrast",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "xPoint",
+   "label": "X Point",
+   "type": "float",
+   "default": 0.0,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 0.1
+  },
+  {
+   "id": "yPoint",
+   "label": "Y Point",
+   "type": "float",
+   "default": 0.0,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 0.1
+  },
+  {
+   "id": "paperMode",
+   "label": "Paper",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Automatic",
+    "Color",
+    "Transparent",
+    "Original Image"
+   ]
+  },
+  {
+   "id": "paperColor",
+   "label": "Paper Color",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "preserveAlpha",
+   "label": "Preserve Alpha",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "blackColor",
+   "label": "Black Color",
+   "type": "color",
+   "default": "#000000"
+  },
+  {
+   "id": "redColor",
+   "label": "Red Color",
+   "type": "color",
+   "default": "#ff0000"
+  },
+  {
+   "id": "greenColor",
+   "label": "Green Color",
+   "type": "color",
+   "default": "#00ff00"
+  },
+  {
+   "id": "blueColor",
+   "label": "Blue Color",
+   "type": "color",
+   "default": "#0000ff"
+  },
+  {
+   "id": "cyanColor",
+   "label": "Cyan Color",
+   "type": "color",
+   "default": "#00ffff"
+  },
+  {
+   "id": "magentaColor",
+   "label": "Magenta Color",
+   "type": "color",
+   "default": "#ff00ff"
+  },
+  {
+   "id": "yellowColor",
+   "label": "Yellow Color",
+   "type": "color",
+   "default": "#ffff00"
+  },
+  {
+   "id": "redAngle",
+   "label": "Red Angle",
+   "type": "float",
+   "default": 15.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 0.1
+  },
+  {
+   "id": "greenAngle",
+   "label": "Green Angle",
+   "type": "float",
+   "default": 75.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 0.1
+  },
+  {
+   "id": "blueAngle",
+   "label": "Blue Angle",
+   "type": "float",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 0.1
+  },
+  {
+   "id": "cyanAngle",
+   "label": "Cyan Angle",
+   "type": "float",
+   "default": 15.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 0.1
+  },
+  {
+   "id": "magentaAngle",
+   "label": "Magenta Angle",
+   "type": "float",
+   "default": 75.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 0.1
+  },
+  {
+   "id": "yellowAngle",
+   "label": "Yellow Angle",
+   "type": "float",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 0.1
+  },
+  {
+   "id": "blackAngle",
+   "label": "Black Angle",
+   "type": "float",
+   "default": 45.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 0.1
+  },
+  {
+   "id": "mixWithOriginal",
+   "label": "Mix with Original",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float shape;\nuniform float colorScheme;\nuniform float bwChannel;\nuniform float htScale;\nuniform float htAspect;\nuniform float htSmoothing;\nuniform float preBlur;\nuniform float lowLimit;\nuniform float highLimit;\nuniform float brightness;\nuniform float contrast;\nuniform float xPoint;\nuniform float yPoint;\nuniform float paperMode;\nlayout(color) uniform half4 paperColor;\nuniform float preserveAlpha;\nlayout(color) uniform half4 blackColor;\nlayout(color) uniform half4 redColor;\nlayout(color) uniform half4 greenColor;\nlayout(color) uniform half4 blueColor;\nlayout(color) uniform half4 cyanColor;\nlayout(color) uniform half4 magentaColor;\nlayout(color) uniform half4 yellowColor;\nuniform float redAngle;\nuniform float greenAngle;\nuniform float blueAngle;\nuniform float cyanAngle;\nuniform float magentaAngle;\nuniform float yellowAngle;\nuniform float blackAngle;\nuniform float mixWithOriginal;\nfloat4 amzUnpremul(half4 c) {\n    float a = float(c.a);\n    return a > 1e-6 ? float4(float3(c.rgb) / a, a) : float4(0.0);\n}\nhalf4 amzPremul(float4 c) {\n    float a = c.a;\n    return half4(c.rgb * a, a);\n}\n\nconst float PI_ = 3.14159265358979;\n\nfloat2 gT;      // o tamanho do buffer\nfloat gEsc;   // a prévia reduzida: HT Scale e o ponto de origem são em px da composição\n\nfloat2 gira(float2 p, float t) {\n    float c = cos(t), s = sin(t);\n    return float2(p.x * c - p.y * s, p.x * s + p.y * c);\n}\n\n// A cor da imagem em volta do centro da célula (5 leituras; Pre Blur abre o leque), com brilho e contraste.\nfloat3 cena(float2 centro, float2 celula, float2x2 volta) {\n    float k = 0.25 * (1.0 + preBlur * 2.0);\n    float2 d = celula * k;\n    float2 o0 = volta * float2(-d.x, -d.y);\n    float2 o1 = volta * float2(d.x, -d.y);\n    float2 o2 = volta * float2(-d.x, d.y);\n    float2 o3 = volta * float2(d.x, d.y);\n    float3 s = float3(0.0);\n    float4 a;\n    a = amzUnpremul(image.eval(clamp(((centro) / gT) * size, float2(0.0), size - float2(1.0))));       s += a.rgb * a.a;\n    a = amzUnpremul(image.eval(clamp(((centro + o0) / gT) * size, float2(0.0), size - float2(1.0))));  s += a.rgb * a.a;\n    a = amzUnpremul(image.eval(clamp(((centro + o1) / gT) * size, float2(0.0), size - float2(1.0))));  s += a.rgb * a.a;\n    a = amzUnpremul(image.eval(clamp(((centro + o2) / gT) * size, float2(0.0), size - float2(1.0))));  s += a.rgb * a.a;\n    a = amzUnpremul(image.eval(clamp(((centro + o3) / gT) * size, float2(0.0), size - float2(1.0))));  s += a.rgb * a.a;\n    s /= 5.0;\n    s = (s - 0.5) * (1.0 + contrast) + 0.5 + brightness;\n    return clamp(s, 0.0, 1.0);\n}\n\n// A cobertura (0..1) do ponto desta tinta no pixel `pix`: v é quanto a tinta pede (0..1).\nfloat ponto(float2 pix, float graus, out float3 corLida, int tinta) {\n    float t = radians(graus);\n    float2 celula = float2(htScale * gEsc, htScale * gEsc * htAspect);\n    float2 origem = float2(xPoint, yPoint) * gEsc;\n    float2 p = gira(pix - origem, -t) / celula;\n    float2 idx = floor(p);\n    float2 local = p - idx - 0.5;                       // −0,5..0,5 dentro da célula\n    float2 centroRodado = (idx + 0.5) * celula;\n    float2x2 volta = float2x2(cos(t), sin(t), -sin(t), cos(t));   // gira(v, t)\n    float2 centro = gira(centroRodado, t) + origem;\n    float3 c = cena(centro, celula, volta);\n    corLida = c;\n\n    float v;\n    if (colorScheme == 0.0) {\n        float canal = bwChannel == 0.0 ? dot(c, float3(0.3125, 0.5, 0.1875)) : (bwChannel == 1.0 ? c.r : (bwChannel == 2.0 ? c.g : c.b));\n        v = 1.0 - canal;                              // o preto pede mais ponto onde a imagem é escura\n    } else if (colorScheme == 1.0) {\n        v = tinta == 0 ? c.r : (tinta == 1 ? c.g : c.b);\n    } else {\n        float k = 1.0 - max(c.r, max(c.g, c.b));\n        float kk = colorScheme == 3.0 ? k : 0.0;\n        float d = max(1.0 - kk, 0.0001);\n        // tinta 0 ciano, 1 magenta, 2 amarelo, 3 preto\n        if (tinta == 0) v = (1.0 - c.r - kk) / d;\n        else if (tinta == 1) v = (1.0 - c.g - kk) / d;\n        else if (tinta == 2) v = (1.0 - c.b - kk) / d;\n        else v = k;\n    }\n    float cob = mix(lowLimit, highLimit, clamp(v, 0.0, 1.0));\n\n    // a distância assinada ao contorno do ponto, em células\n    float dist;\n    if (shape == 0.0) dist = max(abs(local.x), abs(local.y)) - 0.5 * sqrt(cob);\n    else if (shape == 1.0) dist = length(local) - 0.7071 * sqrt(cob);\n    else dist = abs(local.y) - 0.5 * cob;\n    float borda = max(1.0 / (htScale * gEsc), 0.0005) * (0.5 + htSmoothing);\n    return 1.0 - smoothstep(-borda, borda, dist);\n}\n\n\nhalf4 main(float2 coord) {\n\n    gT = float2(int2(size));\n    gEsc = 1.0 > 0.0 ? 1.0 : 1.0;\n    float2 pix = (coord / size) * gT;\n    float4 fonte = amzUnpremul(image.eval(clamp(((coord / size)) * size, float2(0.0), size - float2(1.0))));\n\n    float3 papel = paperMode == 1.0 ? paperColor.rgb\n               : (paperMode == 3.0 ? fonte.rgb\n               : (colorScheme == 1.0 ? float3(0.0) : float3(1.0)));\n    if (paperMode == 2.0) papel = colorScheme == 1.0 ? float3(0.0) : float3(1.0);\n\n    float3 cor = papel;\n    float uniao = 0.0;       // a cobertura reunida, para o papel transparente\n    float3 lida;\n\n    if (colorScheme == 0.0) {\n        float c = ponto(pix, blackAngle, lida, 0);\n        cor = mix(papel, blackColor.rgb, c);\n        uniao = c;\n    } else if (colorScheme == 1.0) {\n        float r = ponto(pix, redAngle, lida, 0);\n        float g = ponto(pix, greenAngle, lida, 1);\n        float b = ponto(pix, blueAngle, lida, 2);\n        cor = papel + redColor.rgb * r + greenColor.rgb * g + blueColor.rgb * b;\n        uniao = 1.0 - (1.0 - r) * (1.0 - g) * (1.0 - b);\n    } else {\n        float c = ponto(pix, cyanAngle, lida, 0);\n        float m = ponto(pix, magentaAngle, lida, 1);\n        float y = ponto(pix, yellowAngle, lida, 2);\n        cor = papel * mix(float3(1.0), cyanColor.rgb, c) * mix(float3(1.0), magentaColor.rgb, m) * mix(float3(1.0), yellowColor.rgb, y);\n        uniao = 1.0 - (1.0 - c) * (1.0 - m) * (1.0 - y);\n        if (colorScheme == 3.0) {\n            float k = ponto(pix, blackAngle, lida, 3);\n            cor *= mix(float3(1.0), blackColor.rgb, k);\n            uniao = 1.0 - (1.0 - uniao) * (1.0 - k);\n        }\n    }\n    cor = clamp(cor, 0.0, 1.0);\n\n    float4 saida = float4(cor, (preserveAlpha > 0.5) ? fonte.a : 1.0);\n    if (paperMode == 2.0) {\n        // papel transparente: o alfa é onde há tinta; a cor sai reta\n        float a = clamp(uniao, 0.0, 1.0);\n        float3 reta = a > 0.001 ? (cor - papel * (1.0 - a)) / a : cor;\n        saida = float4(clamp(reta, 0.0, 1.0), a * ((preserveAlpha > 0.5) ? fonte.a : 1.0));\n    }\n    return amzPremul(mix(fonte, saida, clamp(1.0 - mixWithOriginal, 0.0, 1.0)));\n\n}\n"
+}

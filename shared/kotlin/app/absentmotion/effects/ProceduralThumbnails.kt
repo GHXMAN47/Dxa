@@ -9,7 +9,11 @@ private val proceduralThumbCache = object : android.util.LruCache<String, androi
     override fun sizeOf(key: String, value: android.graphics.drawable.BitmapDrawable): Int = 1
 }
 
-private val proceduralKeys = setOf("custom", "texturecells", "textureflux", "textureloops", "textureplasma", "textexplosion", "magicbulletlooks", "lookscolorista", "lookshuesaturation", "lookschromaticaberration", "lookshazeflare", "looksedgesoftness", "huesaturationae", "ssharpen", "bccunsharpmask", "sglow")
+private val proceduralKeys = setOf(
+    "custom", "textexplosion", "huesaturationae",
+    "ae4colorgradient", "aebevelalpha", "aefill", "aeinvert", "aelevels", "aeopticscompensation", "aetint", "aetritone",
+    "bccbrightnesscontrast", "bcccolorcorrection", "bcccrossglitch", "bccfilmgrain", "bcchalftone", "bccprism", "bcctritone",
+)
 
 fun proceduralEffectThumbnail(path: String?): android.graphics.drawable.BitmapDrawable? {
     val key = path?.substringAfterLast('/')?.substringBeforeLast('.') ?: return null
@@ -18,22 +22,9 @@ fun proceduralEffectThumbnail(path: String?): android.graphics.drawable.BitmapDr
     proceduralThumbCache.get(cacheKey)?.let { return it }
     val pixels = IntArray(THUMB_SIZE * THUMB_SIZE)
     when (key) {
-        "custom" -> renderCustom(pixels)
-        "texturecells" -> renderTextureCells(pixels)
-        "textureflux" -> renderTextureFlux(pixels)
-        "textureloops" -> renderTextureLoops(pixels)
-        "textureplasma" -> renderTexturePlasma(pixels)
         "textexplosion" -> renderTextExplosion(pixels)
-        "magicbulletlooks" -> renderMagicBulletLooks(pixels)
-        "lookscolorista" -> renderLooksColorista(pixels)
-        "lookshuesaturation" -> renderLooksHueSaturation(pixels)
-        "lookschromaticaberration" -> renderLooksChromaticAberration(pixels)
-        "lookshazeflare" -> renderLooksHazeFlare(pixels)
-        "looksedgesoftness" -> renderLooksEdgeSoftness(pixels)
         "huesaturationae" -> renderHueSaturationAe(pixels)
-        "ssharpen" -> renderSSharpen(pixels)
-        "bccunsharpmask" -> renderBccUnsharpMask(pixels)
-        "sglow" -> renderSGlow(pixels)
+        else -> renderCustom(pixels)
     }
     val bitmap = Bitmap.createBitmap(THUMB_SIZE, THUMB_SIZE, Bitmap.Config.ARGB_8888)
     bitmap.setPixels(pixels, 0, THUMB_SIZE, 0, 0, THUMB_SIZE, THUMB_SIZE)

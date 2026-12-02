@@ -1,0 +1,30 @@
+{
+ "id": "aefill",
+ "name": "Fill (AE)",
+ "category": "custom",
+ "description": "O Fill do After Effects: pinta a camada de uma cor só, mantendo o recorte dela.",
+ "params": [
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ff0000"
+  },
+  {
+   "id": "invert",
+   "label": "Invert",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nlayout(color) uniform half4 color;\nuniform float invert;\nuniform float opacity;\nfloat4 amzUnpremul(half4 c) {\n    float a = float(c.a);\n    return a > 1e-6 ? float4(float3(c.rgb) / a, a) : float4(0.0);\n}\nhalf4 amzPremul(float4 c) {\n    float a = c.a;\n    return half4(c.rgb * a, a);\n}\n\n\nhalf4 main(float2 coord) {\n\n    int2 T = int2(size);\n    float a = amzUnpremul(image.eval(clamp(float2(int2(min(floor((coord / size) * float2(T)), float2(T) - 1.0))) + float2(0.5), float2(0.5), size - float2(0.5)))).a;\n    if (invert > 0.5) a = 1.0 - a;\n    return amzPremul(float4(color.rgb, a * clamp(opacity, 0.0, 1.0)));\n\n}\n"
+}

@@ -1,0 +1,42 @@
+{
+ "id": "aebevelalpha",
+ "name": "Bevel Alpha (AE)",
+ "category": "custom",
+ "description": "O Bevel Alpha do After Effects: chanfro iluminado na borda do alfa da camada, com direção e intensidade ajustáveis.",
+ "params": [
+  {
+   "id": "edgeThickness",
+   "label": "Espessura da borda",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "lightAngle",
+   "label": "Ângulo da luz",
+   "type": "float",
+   "default": 135.0,
+   "min": -32000.0,
+   "max": 32000.0,
+   "step": 1.0
+  },
+  {
+   "id": "lightColor",
+   "label": "Cor da luz",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "lightIntensity",
+   "label": "Intensidade da luz",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float edgeThickness;\nuniform float lightAngle;\nlayout(color) uniform half4 lightColor;\nuniform float lightIntensity;\nfloat4 amzUnpremul(half4 c) {\n    float a = float(c.a);\n    return a > 1e-6 ? float4(float3(c.rgb) / a, a) : float4(0.0);\n}\nhalf4 amzPremul(float4 c) {\n    float a = c.a;\n    return half4(c.rgb * a, a);\n}\n\n\nconst float PI = 3.14159265;\n\n// Converte da fase (x·aspect, y) de volta para UV (x, y).\nfloat2 paraUv(float2 v) { return float2(v.x / max((size.x / size.y), 1e-4), v.y); }\n\n\nfloat3 bordaEm(float2 ph, float raio) {\n    float media = amzUnpremul(image.eval(clamp((paraUv(ph)) * size, float2(0.0), size - float2(1.0)))).a * 0.2;\n    float2 soma = float2(0.0);\n    for (int i = 0; i < 8; i++) {\n        float ang = float(i) * 0.78539816; // PI/4\n        float2 dir = float2(cos(ang), sin(ang));\n        float a = amzUnpremul(image.eval(clamp((paraUv(ph + dir * raio)) * size, float2(0.0), size - float2(1.0)))).a;\n        media += a * 0.1;\n        soma -= dir * a;\n    }\n    float comp = length(soma);\n    return float3(media, comp > 1e-5 ? soma / comp : float2(0.0));\n}\n\n\nhalf4 main(float2 coord) {\n\n    float4 original = amzUnpremul(image.eval(clamp(((coord / size)) * size, float2(0.0), size - float2(1.0))));\n    if (original.a <= 0.0) { return amzPremul(original); }\n\n    float2 ph = float2((coord / size).x * (size.x / size.y), (coord / size).y);\n\n    // edgeThickness em pixels → raio em unidades de fase (1 = altura)\n    float raio = max(edgeThickness, 0.5) * 1.0 * (1.0 / size).y;\n\n    float3 borda = bordaEm(ph, raio);\n    float rampa  = clamp(borda.x, 0.0, 1.0);\n    float2  normal = borda.yz;\n\n    // Inclinação triangular: 0 no platô e na borda dura, máximo na meia-borda.\n    float inclinacao = (1.0 - abs(rampa * 2.0 - 1.0)) * lightIntensity;\n\n    float ang = lightAngle * PI / 180.0;\n    float2 luz = float2(cos(ang), -sin(ang));\n    float voltado = dot(normal, luz);\n\n    float claro  = clamp(max( voltado, 0.0) * inclinacao, 0.0, 1.0);\n    float escuro = clamp(max(-voltado, 0.0) * inclinacao, 0.0, 1.0);\n\n    float3 cor = original.rgb;\n    cor = mix(cor, lightColor.rgb, claro);\n    cor = mix(cor, float3(0.0),      escuro);\n\n    return amzPremul(float4(cor, original.a));\n\n}\n"
+}

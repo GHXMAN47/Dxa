@@ -188,121 +188,54 @@ val BuiltInPresets: List<SavedPreset> = listOf(
 <scene title="Pro Sharp Glow CC" width="1080" height="1920" exportWidth="1080" exportHeight="1920" bgcolor="#ff000000" totalTime="2000" fps="30" type="preset" ffver="107">
   <placeholder asset="presets/placeholders/hills.webp" />
   <shape id="1" label="" startTime="0" endTime="2000" fillType="color" s=".rect">
-    <effect id="absent.magicbulletlooks" hidden="false">
-      <property name="strength" type="float" value="21" />
+    <effect id="absent.bcccolorcorrection" hidden="false">
+      <property name="ccBrightness" type="float" value="2" />
+      <property name="ccContrast" type="float" value="8" />
+      <property name="ccGamma" type="float" value="1.02" />
+      <property name="ccSaturation" type="float" value="6" />
+      <property name="ccHue" type="float" value="-2" />
+      <property name="shadowsColor" type="color" value="#ff24303c" />
+      <property name="midtonesColor" type="color" value="#ff808080" />
+      <property name="highlightsColor" type="color" value="#ffffeed8" />
+      <property name="tonalStrength" type="float" value="10" />
     </effect>
-    <effect id="absent.lookscolorista" hidden="false">
-      <property name="strength" type="float" value="100" />
-      <property name="exposure" type="float" value="0" />
-      <property name="saturation" type="float" value="100" />
-      <property name="temperature" type="float" value="0" />
-      <property name="tint" type="float" value="0" />
-      <property name="contrast" type="float" value="0" />
-      <property name="hue" type="float" value="0" />
+    <effect id="absent.bccbrightnesscontrast" hidden="false">
+      <property name="bccBrightness" type="float" value="1" />
+      <property name="bccContrast" type="float" value="4" />
+      <property name="bccGamma" type="float" value="1.01" />
+      <property name="contrastCenter" type="float" value="0.5" />
     </effect>
-    <effect id="absent.lookshuesaturation" hidden="false">
-      <property name="hue" type="float" value="-7.23" />
-      <property name="saturation" type="float" value="100" />
-      <property name="lumaWeightR" type="float" value="0.72" />
-      <property name="lumaWeightG" type="float" value="0.27" />
-      <property name="lumaWeightB" type="float" value="0.02" />
-    </effect>
-    <effect id="absent.lookschromaticaberration" hidden="false">
-      <property name="redCyan" type="float" value="-0.02" />
-      <property name="greenMagenta" type="float" value="-0.11" />
-      <property name="blueYellow" type="float" value="-0.07" />
-    </effect>
-    <effect id="absent.lookshazeflare" hidden="false">
-      <property name="spillage" type="float" value="24.0" />
-      <property name="softness" type="float" value="65.0" />
-      <property name="reach" type="float" value="42.0" />
-      <property name="exposure" type="float" value="0.0" />
-      <property name="reflectionExposure" type="float" value="-0.6" />
-      <property name="reflection" type="bool" value="false" />
-      <property name="matteBox" type="float" value="35" />
-      <property name="tint" type="color" value="#ffffceb2" />
-    </effect>
-    <effect id="absent.looksedgesoftness" hidden="false">
-      <property name="blurSize" type="float" value="3" />
-      <property name="quality" type="float" value="3" />
-      <property name="radius" type="float" value="1.03" />
-      <property name="spread" type="float" value="0.25" />
-      <property name="aspect" type="float" value="1" />
+    <effect id="absent.aelevels" hidden="false">
+      <property name="channel" type="float" value="0" />
+      <property name="inputBlack" type="float" value="0" />
+      <property name="inputWhite" type="float" value="1" />
+      <property name="gamma" type="float" value="1.02" />
+      <property name="outputBlack" type="float" value="0" />
+      <property name="outputWhite" type="float" value="0.99" />
     </effect>
     <effect id="absent.huesaturationae" hidden="false">
-      <property name="masterHue" type="float" value="0" />
-      <property name="masterSaturation" type="float" value="0" />
-      <property name="masterLightness" type="float" value="0" />
+      <property name="masterHue" type="float" value="-2" />
+      <property name="masterSaturation" type="float" value="6" />
+      <property name="masterLightness" type="float" value="1" />
     </effect>
-    <effect id="absent.ssharpen" hidden="false">
-      <property name="sharpenAmp" type="float" value="0.55" />
-      <property name="edgeThreshold" type="float" value="0.09" />
-      <property name="smallDetailSize" type="float" value="4.5" />
-      <property name="luma" type="float" value="1.15" />
-      <property name="chroma" type="float" value="1.1" />
-      <property name="weightR" type="float" value="1.08" />
-      <property name="weightG" type="float" value="1.05" />
-      <property name="weightB" type="float" value="1.1" />
-      <property name="scaleTiny" type="float" value="1.4" />
-      <property name="scaleSmall" type="float" value="1.6" />
-      <property name="scaleMedium" type="float" value="1.2" />
-      <property name="scaleLarge" type="float" value="1.2" />
+    <effect id="absent.aetint" hidden="false">
+      <property name="mapBlackTo" type="color" value="#ff101820" />
+      <property name="mapWhiteTo" type="color" value="#ffffefdc" />
+      <property name="amountToTint" type="float" value="6" />
     </effect>
-    <effect id="absent.bccunsharpmask" hidden="false">
-      <property name="gain" type="float" value="0.12" />
-      <property name="radius" type="float" value="12.4" />
-      <property name="threshold" type="float" value="0.02" />
-      <property name="blur" type="float" value="0" />
-      <property name="blend" type="float" value="0" />
-      <property name="mix" type="float" value="1" />
+    <effect id="absent.aebevelalpha" hidden="false">
+      <property name="edgeThickness" type="float" value="1.2" />
+      <property name="lightAngle" type="float" value="135" />
+      <property name="lightColor" type="color" value="#fffff2df" />
+      <property name="lightIntensity" type="float" value="0.1" />
     </effect>
-    <effect id="absent.ssharpen" hidden="false">
-      <property name="sharpenAmp" type="float" value="0.25" />
-      <property name="edgeThreshold" type="float" value="0.1" />
-      <property name="smallDetailSize" type="float" value="1.5" />
-      <property name="luma" type="float" value="1" />
-      <property name="chroma" type="float" value="1" />
-      <property name="weightR" type="float" value="1" />
-      <property name="weightG" type="float" value="1" />
-      <property name="weightB" type="float" value="1" />
-      <property name="scaleTiny" type="float" value="1" />
-      <property name="scaleSmall" type="float" value="1.5" />
-      <property name="scaleMedium" type="float" value="1" />
-      <property name="scaleLarge" type="float" value="1.5" />
-    </effect>
-    <effect id="absent.bccunsharpmask" hidden="false">
-      <property name="gain" type="float" value="0.1" />
-      <property name="radius" type="float" value="24" />
-      <property name="threshold" type="float" value="0.02" />
-      <property name="blur" type="float" value="0" />
-      <property name="blend" type="float" value="0" />
-      <property name="mix" type="float" value="1" />
-    </effect>
-    <effect id="absent.sglow" hidden="false">
-      <property name="brightness" type="float" value="0.62" />
-      <property name="color" type="color" value="#ffffceb2" />
-      <property name="threshold" type="float" value="0.58" />
-      <property name="combine" type="float" value="0" />
-      <property name="edge" type="float" value="0" />
-      <property name="glowWidth" type="float" value="44" />
-      <property name="widthR" type="float" value="1" />
-      <property name="widthG" type="float" value="1.15" />
-      <property name="widthB" type="float" value="1.3" />
-      <property name="subpixel" type="bool" value="true" />
-    </effect>
-    <effect id="absent.ssharpen" hidden="false">
-      <property name="sharpenAmp" type="float" value="0.45" />
-      <property name="edgeThreshold" type="float" value="0.1" />
-      <property name="smallDetailSize" type="float" value="4" />
-      <property name="luma" type="float" value="1.12" />
-      <property name="chroma" type="float" value="1.12" />
-      <property name="weightR" type="float" value="1.08" />
-      <property name="weightG" type="float" value="1.05" />
-      <property name="weightB" type="float" value="1.1" />
-      <property name="scaleTiny" type="float" value="1.4" />
-      <property name="scaleSmall" type="float" value="1.6" />
-      <property name="scaleMedium" type="float" value="1.2" />
-      <property name="scaleLarge" type="float" value="1.2" />
+    <effect id="absent.bccfilmgrain" hidden="false">
+      <property name="grainAmount" type="float" value="4" />
+      <property name="grainSize" type="float" value="1.2" />
+      <property name="colorGrain" type="bool" value="false" />
+      <property name="midtoneFocus" type="float" value="0.65" />
+      <property name="animateGrain" type="bool" value="true" />
+      <property name="grainSeed" type="float" value="3" />
     </effect>
   </shape>
 </scene>
