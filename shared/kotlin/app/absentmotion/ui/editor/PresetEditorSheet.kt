@@ -228,7 +228,7 @@ internal fun CcPresetEditorSheet(
 
     fun updateLayer(transform: (app.absentmotion.model.Layer) -> app.absentmotion.model.Layer) {
         val current = editedScene.layers.firstOrNull() ?: return
-        editedScene = editedScene.update(current.id, transform)
+        editedScene = editedScene.update(current.id, change = transform)
     }
 
     EditorModalSheet(
