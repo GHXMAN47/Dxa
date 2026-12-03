@@ -28,10 +28,10 @@ fun audioOnlySummary(s: ExportSettings): UiText =
     else txt(R.string.export_audio_summary, txt(s.audioFormat.label), "${s.audio.bitrateKbps}", khz(audioRate(s)), channelsLabel(s.audio.channels))
 
 fun listed(items: List<String>, @StringRes join: Int): Any =
-    items.drop(1).fold<String, Any>(items.first()) { list, next -> txt(join, list, next) }
+    if (items.isEmpty()) "" else items.drop(1).fold<String, Any>(items.first()) { list, next -> txt(join, list, next) }
 
 private fun ExportSettings.fitAudio(): ExportSettings =
-    if (audio.codec in audioCodecsFor(container)) this else copy(audio = audio.copy(codec = audioCodecsFor(container).first()))
+    if (audio.codec in audioCodecsFor(container)) this else copy(audio = audio.copy(codec = audioCodecsFor(container).firstOrNull() ?: audio.codec))
 
 private fun <T> choice(value: T, support: Support): Choice<T> =
     (support as? Support.Unsupported)?.takeIf { !it.sound }.let { Choice(value, it?.reason, it?.risky == true) }
@@ -67,7 +67,7 @@ fun withContainer(s: ExportSettings, c: Container, check: (ExportSettings) -> Su
     val options = (listOf(s.codec) + videoCodecsFor(c)).distinct().filter { it in videoCodecsFor(c) }
         .flatMap { codec -> sounds.map { s.copy(container = c, codec = codec, audio = s.audio.copy(codec = it)) } }
     return options.firstOrNull { check(it) is Support.Supported } ?: options.firstOrNull { check(it) !is Support.Unsupported }
-        ?: options.firstOrNull { (check(it) as? Support.Unsupported)?.risky == true } ?: options.first()
+        ?: options.firstOrNull { (check(it) as? Support.Unsupported)?.risky == true } ?: options.firstOrNull() ?: s.copy(container = c)
 }
 
 fun codecChoices(s: ExportSettings, check: (ExportSettings) -> Support): List<Choice<Codec>> =

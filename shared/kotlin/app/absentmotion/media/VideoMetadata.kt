@@ -19,7 +19,8 @@ suspend fun videoDeclaration(context: Context, uri: Uri, mime: String? = null): 
     val extractor = try { openDemuxer(context, uri, "video/") } catch (_: Exception) { return@withContext null }
     try {
         val format = (0 until extractor.trackCount).map { extractor.getTrackFormat(it) }
-            .first { it.getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true }
+            .firstOrNull { it.getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true }
+            ?: return@withContext null
         var name = uri.lastPathSegment ?: ""
         var size = -1L
         context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->

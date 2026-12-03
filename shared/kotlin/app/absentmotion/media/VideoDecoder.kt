@@ -112,7 +112,8 @@ internal class VideoDecoder(private val context: Context, private val uri: Strin
 
     init {
         try {
-            val track = (0 until extractor.trackCount).first { extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true }
+            val track = (0 until extractor.trackCount).firstOrNull { extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true }
+                ?: throw IllegalStateException("No video track found in $uri")
             format = extractor.getTrackFormat(track)
             readColor(format)
             extractor.selectTrack(track)

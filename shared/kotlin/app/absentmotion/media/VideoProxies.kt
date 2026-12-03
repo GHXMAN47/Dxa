@@ -247,7 +247,9 @@ private fun sourceInfo(context: Context, uri: String): SourceInfo {
 }
 
 private fun videoTrack(extractor: MediaExtractor): Pair<Int, MediaFormat> =
-    (0 until extractor.trackCount).map { it to extractor.getTrackFormat(it) }.first { it.second.getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true }
+    (0 until extractor.trackCount).map { it to extractor.getTrackFormat(it) }
+        .firstOrNull { it.second.getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true }
+        ?: throw IllegalStateException("No video track found")
 
 internal fun visibleSize(format: MediaFormat): Pair<Int, Int> {
     val width = format.getInteger(MediaFormat.KEY_WIDTH)
@@ -419,7 +421,7 @@ internal fun transcodeJoined(
         val matrix = FloatArray(16)
         var muxTrack = -1
         var encoded = false
-        val totalUs = startsUs.last().coerceAtLeast(1)
+        val totalUs = startsUs.lastOrNull()?.coerceAtLeast(1) ?: 1L
         fun drain(wait: Boolean): Boolean {
             var quiet = System.nanoTime()
             while (true) {

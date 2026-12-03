@@ -159,7 +159,7 @@ internal val Layer.cutoutMatte: Layer?
     get() = nested?.layers?.getOrNull(1)?.takeIf { matte -> matte.node[MATTE_EDGE] != null && matte.effects.any { it["id"] == LUMA_KEY } && aiMarks.any { it.kind == AiKind.Video } }
 
 internal val Layer.cutoutEdge: MatteEdge?
-    get() = cutoutMatte?.effects?.first { it["id"] == LUMA_KEY }?.let { key ->
+    get() = cutoutMatte?.effects?.firstOrNull { it["id"] == LUMA_KEY }?.let { key ->
         fun number(name: String, fallback: Float) = key.effectProperty(name)?.get("value")?.toFloatOrNull() ?: fallback
         MatteEdge.of(number("threshold", 0f), number("softness", 1f))
     }

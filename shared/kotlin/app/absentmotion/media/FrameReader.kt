@@ -52,7 +52,8 @@ internal class FrameReader(private val context: Context, private val uri: String
             timestamps = ready.timestamps
         } else try {
             extractor = openDemuxer(context, Uri.parse(openableUri(uri)), "video/")
-            val track = (0 until extractor.trackCount).first { extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true }
+            val track = (0 until extractor.trackCount).firstOrNull { extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true }
+                ?: throw IllegalStateException("No video track found in $uri")
             val format = extractor.getTrackFormat(track)
             extractor.selectTrack(track)
             timestamps = VideoSources.timestamps(context, uri)

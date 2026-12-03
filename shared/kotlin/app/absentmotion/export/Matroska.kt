@@ -250,8 +250,9 @@ internal object NalUnits {
     }
 
     fun avcC(nals: List<ByteArray>): ByteArray {
-        val sps = nals.first { it[0].toInt() and 0x1F == 7 }
-        val pps = nals.filter { it[0].toInt() and 0x1F == 8 }
+        val sps = nals.firstOrNull { it.isNotEmpty() && (it[0].toInt() and 0x1F == 7) }
+            ?: throw IllegalStateException("Missing H.264 SPS NAL unit in codec config")
+        val pps = nals.filter { it.isNotEmpty() && (it[0].toInt() and 0x1F == 8) }
         return Ebml.bytes {
             write(1); write(sps[1].toInt()); write(sps[2].toInt()); write(sps[3].toInt()); write(0xFF); write(0xE1)
             write(sps.size ushr 8); write(sps.size); write(sps)
@@ -274,10 +275,12 @@ internal object NalUnits {
 
     fun hvcC(nals: List<ByteArray>): ByteArray {
         fun type(nal: ByteArray) = (nal[0].toInt() ushr 1) and 0x3F
-        val sps = rbsp(nals.first { type(it) == 33 }, 16)
+        val spsNal = nals.firstOrNull { it.isNotEmpty() && type(it) == 33 }
+            ?: throw IllegalStateException("Missing H.265 SPS NAL unit in codec config")
+        val sps = rbsp(spsNal, 16)
         val layers = ((sps[2].toInt() ushr 1) and 7) + 1
         val nested = sps[2].toInt() and 1
-        val arrays = listOf(32, 33, 34).map { kind -> kind to nals.filter { type(it) == kind } }.filter { it.second.isNotEmpty() }
+        val arrays = listOf(32, 33, 34).map { kind -> kind to nals.filter { it.isNotEmpty() && type(it) == kind } }.filter { it.second.isNotEmpty() }
         return Ebml.bytes {
             write(1)
             write(sps, 3, 12)

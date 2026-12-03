@@ -242,7 +242,8 @@ internal object ClipReverse {
     private fun syncTimes(context: Context, uri: String): Pair<LongArray, MediaFormat> {
         val extractor = openDemuxer(context, Uri.parse(openableUri(uri)), "video/")
         try {
-            val track = (0 until extractor.trackCount).first { extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true }
+            val track = (0 until extractor.trackCount).firstOrNull { extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true }
+                ?: throw IllegalStateException("No video track found in $uri")
             extractor.selectTrack(track)
             val syncs = Stamps()
             while (extractor.hasSample) {

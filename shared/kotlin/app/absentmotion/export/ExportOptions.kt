@@ -114,7 +114,7 @@ internal fun stillFits(width: Int, height: Int, heapBytes: Long = Runtime.getRun
 
 fun ExportSettings.fixedFormat(sdk: Int = Int.MAX_VALUE): ExportSettings {
     val container = if (codec in videoCodecsFor(container) && sdk >= platformAndroid(container, codec)) container else containersFor(codec, sdk).firstOrNull() ?: container.takeIf { codec in videoCodecsFor(it) } ?: Container.Mp4
-    val audioCodec = if (audio.codec in audioCodecsFor(container)) audio.codec else audioCodecsFor(container).first()
+    val audioCodec = if (audio.codec in audioCodecsFor(container)) audio.codec else audioCodecsFor(container).firstOrNull() ?: audio.codec
     return copy(container = container, audio = audio.copy(codec = audioCodec))
 }
 
@@ -183,7 +183,7 @@ data class ExportSettings(
 
 fun defaultSettings(kind: ExportKind, scene: Scene): ExportSettings = when (kind) {
     ExportKind.Video -> ExportSettings(
-        VideoResolutions.firstOrNull { it.shortSide <= minOf(scene.width, scene.height) }?.shortSide ?: VideoResolutions.last().shortSide,
+        VideoResolutions.firstOrNull { it.shortSide <= minOf(scene.width, scene.height) }?.shortSide ?: VideoResolutions.lastOrNull()?.shortSide ?: 360,
         scene.fps,
     )
     ExportKind.Gif -> ExportSettings(360, 15)

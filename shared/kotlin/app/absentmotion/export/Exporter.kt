@@ -281,8 +281,9 @@ class Exporter(context: Context, private val engine: EngineThread, private val s
     }
 
     private suspend fun ExportResult.verified(kind: ExportKind, scene: Scene, s: ExportSettings, hasAudio: Boolean, looks: FrameLooks? = null): ExportResult {
-        val check = expectationFor(kind, scene, s, hasAudio, looks)?.let { verifyExport(context, uris.first(), it) }
-            ?: pictureExpectationFor(kind, scene, s)?.let { verifyPicture(context, uris.first(), it) }
+        val firstUri = uris.firstOrNull() ?: return this
+        val check = expectationFor(kind, scene, s, hasAudio, looks)?.let { verifyExport(context, firstUri, it) }
+            ?: pictureExpectationFor(kind, scene, s)?.let { verifyPicture(context, firstUri, it) }
         return if (check == null) this else ExportResult(uris, mime, where, check)
     }
 

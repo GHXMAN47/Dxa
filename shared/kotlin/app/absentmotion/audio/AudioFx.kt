@@ -116,7 +116,9 @@ value class AudioFx(val node: XmlNode) {
 
     companion object {
         fun of(kind: FxKind, vararg values: Pair<String, Float>) = values.fold(AudioFx(XmlNode(FX_TAG, linkedMapOf("type" to kind.xml).also { if (kind == FxKind.LowPass || kind == FxKind.HighPass) it["version"] = "2" }))) { fx, (key, value) ->
-            fx.with(kind.params.first { it.key == key }, value)
+            val param = kind.params.firstOrNull { it.key == key }
+                ?: throw IllegalStateException("Unknown audio fx parameter '$key' for ${kind.xml}")
+            fx.with(param, value)
         }
     }
 }

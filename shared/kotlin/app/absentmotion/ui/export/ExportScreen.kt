@@ -299,7 +299,7 @@ private sealed interface Phase {
 
 internal object SavedTemplates { var revision by androidx.compose.runtime.mutableIntStateOf(0) }
 
-private class Failure(@StringRes val title: Int, val text: UiText, val action: UiText? = null, val proceed: (() -> Unit)? = null, val hint: Boolean = false)
+private class Failure(@StringRes val title: Int, val text: UiText, val action: UiText? = null, val proceed: (() -> Unit)? = null, val hint: Boolean = false, val detail: String? = null)
 
 @Composable
 internal fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, appSettings: app.absentmotion.library.AppSettings, fromProjectList: Boolean, outdated: Outdated? = null, preset: PresetShare? = null, onClose: () -> Unit) {
@@ -713,11 +713,17 @@ internal fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, appSet
                 Log.e("AMExport", "export failed", e)
                 outcome = false
                 phase = Phase.Idle
+                val frames = e.stackTraceToString().lineSequence().filter { it.trimStart().startsWith("at ") }.take(8).joinToString("\n")
+                val detail = buildString {
+                    append(e::class.java.name)
+                    e.message?.let { append(": ").append(it) }
+                    if (frames.isNotEmpty()) { append('\n'); append(frames) }
+                }
                 failure = Failure(R.string.export_failed_title, when {
                     e is OutOfMemoryError -> if (chosen in SizedKinds) txt(R.string.export_error_too_large, sizeLabel(s.shortSide)) else txt(R.string.crash_reason_memory_export)
                     risks.any { it.key is String } && generateSequence(e) { it.cause }.take(16).any(::codecFailed) -> txt(R.string.export_error_encoder_busy)
                     else -> txt(R.string.library_text_value, e.message ?: e.toString())
-                }, hint = true)
+                }, hint = true, detail = detail)
             } finally {
                 if (background) ExportRun.end(outcome)
             }
@@ -870,7 +876,12 @@ internal fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, appSet
     }
     var reporting by remember { mutableStateOf(false) }
     failure?.let { f ->
-        if (reporting) ReportDialog(stringResource(f.title) + "\n" + f.text.text()) { reporting = false }
+        if (reporting) ReportDialog(buildString {
+            append(stringResource(f.title))
+            append('\n')
+            append(f.text.text())
+            f.detail?.let { append("\n\n"); append(it) }
+        }) { reporting = false }
         AlertDialog(
             onDismissRequest = { failure = null },
             title = { Text(stringResource(f.title), color = Navy) },
@@ -1372,7 +1383,7 @@ private fun FrameRateField(rates: List<Int>, s: ExportSettings, onChange: (Expor
     val sorted = rates.distinct().sorted()
     Field(stringResource(R.string.export_frame_rate), "${s.fps}fps") {
         StepSlider(sorted, s.fps) { onChange(s.copy(fps = it)) }
-        Ends("${sorted.first()}fps", "${sorted.last()}fps")
+        Ends("${sorted.firstOrNull() ?: s.fps}fps", "${sorted.lastOrNull() ?: s.fps}fps")
     }
 }
 
