@@ -68,6 +68,34 @@ value class Scene(val node: XmlNode) {
     fun withoutBeatMarkers(): Scene =
         if (beatMarkers.isEmpty()) this else Scene(node.copy(children = node.children.filterNot { it.name == "beatMarker" }))
 
+    fun beatMarkerNear(timeMs: Int, toleranceMs: Int = 80): Int? =
+        beatMarkers.minByOrNull { kotlin.math.abs(it - timeMs) }?.takeIf { kotlin.math.abs(it - timeMs) <= toleranceMs }
+
+    fun withoutBeatMarker(timeMs: Int): Scene {
+        var removed = false
+        val next = node.children.filterNot {
+            if (!removed && it.name == "beatMarker" && it["t"]?.toIntOrNull() == timeMs) {
+                removed = true
+                true
+            } else {
+                false
+            }
+        }
+        return if (removed) Scene(node.copy(children = next)) else this
+    }
+
+    fun withBeatMarkerToggled(timeMs: Int, toleranceMs: Int = 80): Scene {
+        val near = beatMarkerNear(timeMs, toleranceMs)
+        return if (near != null) withoutBeatMarker(near) else withBeatMarkers(listOf(timeMs.coerceAtLeast(0)))
+    }
+
+    fun withThinnedBeatMarkers(): Scene {
+        val current = beatMarkers
+        if (current.size <= 1) return this
+        val kept = current.filterIndexed { index, _ -> index % 2 == 0 }
+        return withoutBeatMarkers().withBeatMarkers(kept)
+    }
+
     fun withMedia(media: MediaDeclaration): Scene {
         if (this.media(media.uri) != null) return this
         val index = node.children.indexOfFirst { it.name == "bookmark" || it.name == "beatMarker" || it.name in LAYER_TAGS }.let { if (it < 0) node.children.size else it }

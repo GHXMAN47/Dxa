@@ -180,6 +180,50 @@ class AiTools(private val context: Context, private val state: EditorState, priv
         beatStatus = "Cleared beat markers"
     }
 
+    fun toggleBeatAtPlayhead() {
+        if (beatDetecting) return
+        state.playing = false
+        val ms = state.sampleMs
+        val near = state.scene.beatMarkerNear(ms, 80)
+        state.edit { it.withBeatMarkerToggled(ms, 80) }
+        beatStatus = if (near != null) "Removed beat at ${ms}ms" else "Added beat at ${ms}ms"
+    }
+
+    fun removeBeatNearPlayhead() {
+        if (beatDetecting) return
+        val near = state.scene.beatMarkerNear(state.sampleMs, 80) ?: return
+        state.playing = false
+        state.edit { it.withoutBeatMarker(near) }
+        beatStatus = "Removed beat at ${near}ms"
+    }
+
+    fun addBeatAtPlayhead() {
+        if (beatDetecting) return
+        val ms = state.sampleMs.coerceAtLeast(0)
+        if (state.scene.beatMarkerNear(ms, 80) != null) return
+        state.playing = false
+        state.edit { it.withBeatMarkers(listOf(ms)) }
+        beatStatus = "Added beat at ${ms}ms"
+    }
+
+    fun gotoBeat(direction: Int) {
+        val beats = state.scene.beatMarkers
+        if (beats.isEmpty()) return
+        val now = state.sampleMs
+        val target = if (direction < 0) beats.lastOrNull { it < now - 20 } else beats.firstOrNull { it > now + 20 }
+        if (target != null) {
+            state.playing = false
+            state.frame = state.scene.frameAt(target).coerceIn(0, maxOf(state.scene.lastFrame, 0))
+        }
+    }
+
+    fun thinBeatMarkers() {
+        if (beatDetecting || state.scene.beatMarkers.size <= 1) return
+        state.playing = false
+        state.edit { it.withThinnedBeatMarkers() }
+        beatStatus = "Kept every 2nd beat (${state.scene.beatMarkers.size} left)"
+    }
+
     fun apply(action: AiAction, confirmed: Boolean = false, target: Long? = null, struggles: Boolean = false) {
         if (running != null || BackgroundAiManager.anyRunning(projectId)) return
         val layer = (target ?: state.selectedId)?.let(state.scene::layer)

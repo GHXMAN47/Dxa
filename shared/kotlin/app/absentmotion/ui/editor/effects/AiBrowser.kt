@@ -252,19 +252,29 @@ internal fun AiBeatSyncTile(layer: Layer?, tools: AiTools) {
 @Composable
 internal fun AiBeatSyncDialog(tools: AiTools, scene: Scene) {
     val target = tools.beatSyncSetup ?: return
-    val markerCount = scene.beatMarkers.size
+    val beats = scene.beatMarkers
+    val markerCount = beats.size
+    val nowMs = tools.state.sampleMs
+    val nearBeat = scene.beatMarkerNear(nowMs, 80)
+    val hasPrevBeat = beats.any { it < nowMs - 20 }
+    val hasNextBeat = beats.any { it > nowMs + 20 }
+    val sensitivityTier = when {
+        tools.beatSensitivity < 34 -> "Low"
+        tools.beatSensitivity < 67 -> "Medium"
+        else -> "High"
+    }
     AlertDialog(
         onDismissRequest = { if (!tools.beatDetecting) tools.beatSyncSetup = null },
         title = { Text("AI Auto Beat-Sync", color = Am.OnDark) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    "Analyzes 40Hz–160Hz low-frequency bass onsets (~230ms cooldown) and places emerald-green beat markers on the timeline.",
+                    "Analyzes 40Hz–160Hz low-frequency bass onsets (~230ms cooldown) and places emerald-green beat markers on the timeline. Tap any beat marker on the ruler to remove it.",
                     color = Am.Caption,
-                    fontSize = 13.sp,
+                    fontSize = 12.sp,
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("Sensitivity", color = Am.OnDark, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    Text("Sensitivity ($sensitivityTier)", color = Am.OnDark, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                     Text("${tools.beatSensitivity}%", color = BeatEmerald, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
                 Slider(
@@ -285,6 +295,41 @@ internal fun AiBeatSyncDialog(tools: AiTools, scene: Scene) {
                 if (tools.beatStatus.isNotEmpty()) {
                     Text(tools.beatStatus, color = Am.OnDark, fontSize = 12.sp)
                 }
+                // Beat-stepping cleanup bar
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Box(Modifier.weight(1f)) {
+                        DialogPill("< Prev Beat", primary = false, editor = true, enabled = !tools.beatDetecting && hasPrevBeat) {
+                            tools.gotoBeat(-1)
+                        }
+                    }
+                    Box(Modifier.weight(1f)) {
+                        DialogPill("Next Beat >", primary = false, editor = true, enabled = !tools.beatDetecting && hasNextBeat) {
+                            tools.gotoBeat(1)
+                        }
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Box(Modifier.weight(1f)) {
+                        DialogPill(
+                            if (nearBeat != null) "- Remove Beat" else "+ Beat",
+                            primary = nearBeat == null,
+                            editor = true,
+                            enabled = !tools.beatDetecting,
+                        ) {
+                            tools.toggleBeatAtPlayhead()
+                        }
+                    }
+                    Box(Modifier.weight(1f)) {
+                        DialogPill("Remove This Beat", primary = false, editor = true, enabled = !tools.beatDetecting && nearBeat != null) {
+                            tools.removeBeatNearPlayhead()
+                        }
+                    }
+                    Box(Modifier.weight(1f)) {
+                        DialogPill("Add Beat", primary = false, editor = true, enabled = !tools.beatDetecting && nearBeat == null) {
+                            tools.addBeatAtPlayhead()
+                        }
+                    }
+                }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.weight(1f)) {
                         DialogPill("Detect Beats", enabled = !tools.beatDetecting) {
@@ -292,7 +337,12 @@ internal fun AiBeatSyncDialog(tools: AiTools, scene: Scene) {
                         }
                     }
                     Box(Modifier.weight(1f)) {
-                        DialogPill("Clear Markers", primary = false, editor = true, enabled = !tools.beatDetecting && markerCount > 0) {
+                        DialogPill("Keep Every 2nd", primary = false, editor = true, enabled = !tools.beatDetecting && markerCount > 1) {
+                            tools.thinBeatMarkers()
+                        }
+                    }
+                    Box(Modifier.weight(1f)) {
+                        DialogPill("Clear All", primary = false, editor = true, enabled = !tools.beatDetecting && markerCount > 0) {
                             tools.clearBeatMarkers()
                         }
                     }
@@ -729,6 +779,9 @@ internal fun AiProgressDialog(tools: AiTools) {
 internal fun AiProgressRing(tools: AiTools, modifier: Modifier = Modifier) {
     var details by remember { mutableStateOf(false) }
     val background by app.absentmotion.ai.BackgroundAiManager.states.collectAsState()
+    val turboMode by app.absentmotion.ai.BackgroundAiManager.turboMode.collectAsState()
+    val pausedByUser by app.absentmotion.ai.BackgroundAiManager.isPausedByUser.collectAsState()
+    val autoPaused by app.absentmotion.ai.BackgroundAiManager.isAutoPaused.collectAsState()
     val canonicalProjectId = app.absentmotion.ai.BackgroundAiManager.normalizeProjectId(tools.projectId)
     val liveJobs = background.values.filter {
         it.running && app.absentmotion.ai.BackgroundAiManager.normalizeProjectId(it.key.projectId) == canonicalProjectId
@@ -739,16 +792,102 @@ internal fun AiProgressRing(tools: AiTools, modifier: Modifier = Modifier) {
     val shownProgress = (live?.progress ?: tools.progress).coerceIn(0f, 1f)
     val shownTitle = live?.taskName?.ifEmpty { null } ?: action?.let { stringResource(it.title) } ?: stringResource(R.string.ai)
     val shownMessage = live?.message?.ifEmpty { null } ?: tools.message
-    Box(modifier.size(46.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.58f)).clickable { details = true }, contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize().padding(4.dp)) {
-            val stroke = 3.dp.toPx()
-            val inner = androidx.compose.ui.geometry.Size(size.width - stroke * 2, size.height - stroke * 2)
-            drawCircle(Am.OnDark.copy(alpha = 0.22f), radius = inner.width / 2, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke))
-            drawArc(Am.Accent, -90f, 360f * shownProgress, false,
-                topLeft = Offset(stroke, stroke), size = inner, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = StrokeCap.Round))
+    val statusLabel = when {
+        pausedByUser -> "Paused"
+        autoPaused -> "Paused (Editing)"
+        turboMode -> "Turbo"
+        else -> "Background"
+    }
+    if (live != null) {
+        Row(
+            modifier
+                .clip(RoundedCornerShape(18.dp))
+                .background(Color.Black.copy(alpha = 0.72f))
+                .padding(horizontal = 8.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(
+                Modifier.clickable { details = true },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) {
+                    Canvas(Modifier.fillMaxSize().padding(2.dp)) {
+                        val stroke = 2.5.dp.toPx()
+                        val inner = androidx.compose.ui.geometry.Size(size.width - stroke * 2, size.height - stroke * 2)
+                        drawCircle(Am.OnDark.copy(alpha = 0.22f), radius = inner.width / 2, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke))
+                        drawArc(
+                            Am.Accent,
+                            -90f,
+                            360f * shownProgress,
+                            false,
+                            topLeft = Offset(stroke, stroke),
+                            size = inner,
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = StrokeCap.Round),
+                        )
+                    }
+                    Icon(app.absentmotion.ui.editor.PanelIcons.Bot, shownTitle, Modifier.size(13.dp), tint = Am.OnDark)
+                }
+                Column {
+                    Text(
+                        "$shownTitle ${(shownProgress * 100).roundToInt()}%",
+                        color = Color.White,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                    )
+                    Text(
+                        statusLabel,
+                        color = if (pausedByUser || autoPaused) Am.Caption else if (turboMode) Am.Accent else Am.OnDarkDim,
+                        fontSize = 10.sp,
+                        maxLines = 1,
+                    )
+                }
+            }
+            Box(
+                Modifier
+                    .clip(CircleShape)
+                    .background(if (pausedByUser) Am.Accent else Color.White.copy(alpha = 0.14f))
+                    .clickable { app.absentmotion.ai.BackgroundAiManager.togglePause() }
+                    .padding(horizontal = 7.dp, vertical = 4.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    if (pausedByUser) "Resume" else "Pause",
+                    color = if (pausedByUser) Am.OnAccent else Color.White,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Medium,
+                )
+            }
+            Box(
+                Modifier
+                    .clip(CircleShape)
+                    .background(if (turboMode) Am.Accent else Color.White.copy(alpha = 0.14f))
+                    .clickable { app.absentmotion.ai.BackgroundAiManager.toggleTurbo() }
+                    .padding(horizontal = 7.dp, vertical = 4.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    "Turbo",
+                    color = if (turboMode) Am.OnAccent else Color.White,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Medium,
+                )
+            }
         }
-        Icon(app.absentmotion.ui.editor.PanelIcons.Bot, shownTitle, Modifier.size(20.dp), tint = Am.OnDark)
-        HoldName(shownTitle)
+    } else {
+        Box(modifier.size(46.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.58f)).clickable { details = true }, contentAlignment = Alignment.Center) {
+            Canvas(Modifier.fillMaxSize().padding(4.dp)) {
+                val stroke = 3.dp.toPx()
+                val inner = androidx.compose.ui.geometry.Size(size.width - stroke * 2, size.height - stroke * 2)
+                drawCircle(Am.OnDark.copy(alpha = 0.22f), radius = inner.width / 2, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke))
+                drawArc(Am.Accent, -90f, 360f * shownProgress, false,
+                    topLeft = Offset(stroke, stroke), size = inner, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = StrokeCap.Round))
+            }
+            Icon(app.absentmotion.ui.editor.PanelIcons.Bot, shownTitle, Modifier.size(20.dp), tint = Am.OnDark)
+            HoldName(shownTitle)
+        }
     }
     if (details) AiStatusSheet(
         title = shownTitle,

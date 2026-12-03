@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.Image
 import android.media.MediaCodec
 import android.media.MediaCodecInfo
+import android.media.MediaCodecList
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMuxer
@@ -23,7 +24,6 @@ import app.absentmotion.model.fpsText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.BufferedInputStream
@@ -178,6 +178,20 @@ internal object RifeV46Model {
 internal object RifeFpsBoost {
     private const val DUP_MAD_THRESHOLD = 1.8f
     private const val TIMEOUT_US = 10_000L
+    private const val DRAIN_EOS_TIMEOUT_US = 25_000L
+    private const val MAX_DRAIN_TRY_AGAIN = 200
+    private val SOFTWARE_AVC_ENCODERS = listOf("c2.android.avc.encoder", "OMX.google.h264.encoder")
+
+    private data class PassResult(
+        val codecName: String,
+        val outW: Int,
+        val outH: Int,
+        val targetFps: Int,
+        val spanUs: Long,
+        val decodedFrames: Int,
+        val queuedToEncoder: Int,
+        val encodedVideoFrames: Int,
+    )
 
     suspend fun run(
         context: Context,
@@ -186,18 +200,21 @@ internal object RifeFpsBoost {
         options: RifeBoostOptions,
         progress: AiProgress,
     ): AiMedia = withContext(BackgroundAiManager.backgroundDispatcher) {
-        Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
+        val turboAtStart = BackgroundAiManager.turboMode.value
+        Process.setThreadPriority(if (turboAtStart) Process.THREAD_PRIORITY_BACKGROUND else Process.THREAD_PRIORITY_LOWEST)
         check(AiNative.loaded) { AppText.get(R.string.ai_runtime_unavailable) }
         check(RifeV46Model.isInstalled(context)) { AppText.get(R.string.ai_model_not_ready_default) }
 
         val fill = checkNotNull(layer.mediaFill?.takeIf { it.video }) { AppText.get(R.string.ai_select_video_layer) }
         val paramPath = RifeV46Model.paramFile(context).absolutePath
         val binPath = RifeV46Model.binFile(context).absolutePath
-        val useGpu = AiNative.gpu != null && AiDevice.gpuOn(context) && !app.absentmotion.Tier.openGl
+        val canUseGpu = AiNative.gpu != null && AiDevice.gpuOn(context) && !app.absentmotion.Tier.openGl
+        val useGpu = canUseGpu && turboAtStart
+        val maxThreads = if (turboAtStart) 4 else 2
 
-        var handle = AiNative.nativeRifeOpen(paramPath, binPath, useGpu)
+        var handle = AiNative.nativeRifeOpen(paramPath, binPath, useGpu, maxThreads)
         if (handle == 0L && useGpu) {
-            handle = AiNative.nativeRifeOpen(paramPath, binPath, false)
+            handle = AiNative.nativeRifeOpen(paramPath, binPath, false, maxThreads)
         }
         check(handle != 0L) { AppText.get(R.string.ai_model_failed) }
 
@@ -205,6 +222,99 @@ internal object RifeFpsBoost {
         val tmpFile = File(outFile.parentFile, "${outFile.name}.tmp")
         tmpFile.delete()
         var success = false
+
+        try {
+            var passResult: PassResult? = null
+            var hwFailure: Throwable? = null
+            try {
+                passResult = runPass(
+                    context = context,
+                    fillUri = fill.uri,
+                    inTimeMs = fill.inTime,
+                    outTimeMs = fill.outTime,
+                    media = media,
+                    options = options,
+                    handle = handle,
+                    tmpFile = tmpFile,
+                    preferSoftware = false,
+                    progress = progress,
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                hwFailure = t
+            }
+
+            if (passResult == null || (passResult.encodedVideoFrames == 0 && passResult.decodedFrames > 0)) {
+                tmpFile.delete()
+                try {
+                    passResult = runPass(
+                        context = context,
+                        fillUri = fill.uri,
+                        inTimeMs = fill.inTime,
+                        outTimeMs = fill.outTime,
+                        media = media,
+                        options = options,
+                        handle = handle,
+                        tmpFile = tmpFile,
+                        preferSoftware = true,
+                        progress = progress,
+                    )
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (swFailure: Throwable) {
+                    if (hwFailure != null) swFailure.addSuppressed(hwFailure)
+                    throw swFailure
+                }
+            }
+
+            val finalResult = checkNotNull(passResult)
+            check(finalResult.encodedVideoFrames > 0) {
+                "FPS Boost produced 0 encoded video frames (decoded=${finalResult.decodedFrames}, queued=${finalResult.queuedToEncoder}, encoded=${finalResult.encodedVideoFrames}, codec=${finalResult.codecName})"
+            }
+            validateEncodedMp4(tmpFile, finalResult.encodedVideoFrames, "FPS Boost")
+            check(tmpFile.renameTo(outFile) || (tmpFile.copyTo(outFile, overwrite = true).let { tmpFile.delete(); true })) {
+                "Failed to finalize FPS Boost MP4"
+            }
+
+            if (options.saveToSavedClips) {
+                val clipsDir = File(context.getExternalFilesDir(null) ?: context.filesDir, "saved_clips")
+                if (clipsDir.isDirectory || clipsDir.mkdirs()) {
+                    outFile.copyTo(File(clipsDir, "fps_boost_${System.currentTimeMillis()}.mp4"), overwrite = true)
+                }
+            }
+
+            aiMedia(
+                context,
+                outFile,
+                "video/mp4",
+                mapOf(
+                    "width" to "${finalResult.outW}",
+                    "height" to "${finalResult.outH}",
+                    "orientation" to "0",
+                    "duration" to "${finalResult.spanUs}",
+                    "fps" to fpsText(finalResult.targetFps.toFloat()),
+                ),
+            ).also { success = true }
+        } finally {
+            AiNative.nativeRifeClose(handle)
+            tmpFile.delete()
+            if (!success) outFile.delete()
+        }
+    }
+
+    private suspend fun runPass(
+        context: Context,
+        fillUri: String,
+        inTimeMs: Int,
+        outTimeMs: Int,
+        media: MediaDeclaration,
+        options: RifeBoostOptions,
+        handle: Long,
+        tmpFile: File,
+        preferSoftware: Boolean,
+        progress: AiProgress,
+    ): PassResult {
         val extractor = MediaExtractor()
         var decoder: MediaCodec? = null
         var encoder: MediaCodec? = null
@@ -212,7 +322,7 @@ internal object RifeFpsBoost {
 
         try {
             progress(0f, AppText.get(R.string.ai_preparing))
-            setExtractorDataSource(extractor, context, fill.uri)
+            setExtractorDataSource(extractor, context, fillUri)
             val videoTrackIdx = findTrack(extractor, "video/")
             check(videoTrackIdx >= 0) { AppText.get(R.string.ai_video_missing) }
             val videoFormat = extractor.getTrackFormat(videoTrackIdx)
@@ -230,8 +340,8 @@ internal object RifeFpsBoost {
             } else {
                 min(1.0, maxShortEdge.toDouble() / max(1, min(rotW, rotH)))
             }
-            val outW = max(2, ((rotW * scale) / 2.0).roundToInt() * 2)
-            val outH = max(2, ((rotH * scale) / 2.0).roundToInt() * 2)
+            val outW = (((rotW * scale).roundToInt() / 2) * 2).coerceAtLeast(64)
+            val outH = (((rotH * scale).roundToInt() / 2) * 2).coerceAtLeast(64)
 
             val srcFps = media.fps ?: (if (videoFormat.containsKey(MediaFormat.KEY_FRAME_RATE)) videoFormat.getInteger(MediaFormat.KEY_FRAME_RATE).toFloat() else 30f)
             val targetFps = when (options.target) {
@@ -240,9 +350,9 @@ internal object RifeFpsBoost {
                 RifeTargetFps.Fps2x -> (srcFps * 2f).roundToInt().coerceIn(24, 240)
             }
             val durationUs = if (videoFormat.containsKey(MediaFormat.KEY_DURATION)) videoFormat.getLong(MediaFormat.KEY_DURATION) else (media.duration.coerceAtLeast(1L))
-            val fromUs = (fill.inTime.toLong().coerceAtLeast(0L)) * 1000L
-            val outTimeMs = fill.outTime.takeIf { it > 0 && it < Int.MAX_VALUE }?.toLong()
-            val endUs = outTimeMs?.let { min(durationUs, it * 1000L) } ?: durationUs
+            val fromUs = (inTimeMs.toLong().coerceAtLeast(0L)) * 1000L
+            val endTimeMs = outTimeMs.takeIf { it > 0 && it < Int.MAX_VALUE }?.toLong()
+            val endUs = endTimeMs?.let { min(durationUs, it * 1000L) } ?: durationUs
             val spanUs = (endUs - fromUs).coerceAtLeast(100_000L)
             val totalOutFrames = max(2, ((spanUs / 1_000_000.0) * targetFps).roundToInt())
 
@@ -259,29 +369,7 @@ internal object RifeFpsBoost {
 
             // Configure encoder (Samsung Exynos-safe: never force KEY_PROFILE without KEY_LEVEL)
             val bitrate = (outW.toLong() * outH * targetFps / 5L).coerceIn(2_000_000L, 120_000_000L).toInt()
-            fun buildEncFormat(limitBFrames: Boolean): MediaFormat =
-                MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, outW, outH).apply {
-                    setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible)
-                    setInteger(MediaFormat.KEY_BIT_RATE, bitrate)
-                    setInteger(MediaFormat.KEY_FRAME_RATE, targetFps)
-                    setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
-                    if (limitBFrames && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                        setInteger(MediaFormat.KEY_MAX_B_FRAMES, 0)
-                    }
-                }
-            val enc = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC).apply {
-                try {
-                    configure(buildEncFormat(limitBFrames = true), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
-                } catch (e: Exception) {
-                    if (e is MediaCodec.CodecException || e is IllegalArgumentException) {
-                        reset()
-                        configure(buildEncFormat(limitBFrames = false), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
-                    } else {
-                        throw e
-                    }
-                }
-                start()
-            }
+            val (enc, codecName) = openAvcEncoder(outW, outH, targetFps, bitrate, preferSoftware)
             encoder = enc
 
             val mx = MediaMuxer(tmpFile.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
@@ -290,7 +378,9 @@ internal object RifeFpsBoost {
             var muxVideoTrack = -1
             var muxAudioTrack = -1
             var muxStarted = false
-            var videoFramesWritten = 0
+            var decodedFrames = 0
+            var queuedToEncoder = 0
+            var encodedVideoFrames = 0
 
             val decInfo = MediaCodec.BufferInfo()
             val encInfo = MediaCodec.BufferInfo()
@@ -310,39 +400,53 @@ internal object RifeFpsBoost {
             val engineLabel = if (AiNative.nativeRifeOnGpu(handle)) "Vulkan GPU" else "CPU (2T)"
             val boostStartNs = System.nanoTime()
 
+            fun startMuxerIfNeeded() {
+                if (!muxStarted) {
+                    muxVideoTrack = mx.addTrack(enc.outputFormat)
+                    if (muxAudioFormat != null) {
+                        muxAudioTrack = runCatching { mx.addTrack(muxAudioFormat) }.getOrDefault(-1)
+                    }
+                    mx.start()
+                    muxStarted = true
+                }
+            }
+
             fun drainEncoder(endOfStream: Boolean) {
                 var eosQueued = !endOfStream
-                val deadlineNs = System.nanoTime() + 10_000_000_000L
+                var tryAgainCount = 0
                 while (true) {
                     if (!eosQueued) {
                         val idx = enc.dequeueInputBuffer(TIMEOUT_US)
                         if (idx >= 0) {
                             enc.queueInputBuffer(idx, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
                             eosQueued = true
+                            tryAgainCount = 0
                         }
                     }
-                    val outIdx = enc.dequeueOutputBuffer(encInfo, if (endOfStream) TIMEOUT_US else 0L)
-                    if (outIdx == MediaCodec.INFO_TRY_AGAIN_LATER) {
-                        if (!endOfStream) break
-                        if (eosQueued && System.nanoTime() > deadlineNs) break
-                    } else if (outIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
-                        if (!muxStarted) {
-                            muxVideoTrack = mx.addTrack(enc.outputFormat)
-                            if (muxAudioFormat != null) muxAudioTrack = mx.addTrack(muxAudioFormat)
-                            mx.start()
-                            muxStarted = true
+                    val outIdx = enc.dequeueOutputBuffer(encInfo, if (endOfStream) DRAIN_EOS_TIMEOUT_US else 0L)
+                    when {
+                        outIdx == MediaCodec.INFO_TRY_AGAIN_LATER -> {
+                            if (!endOfStream) break
+                            if (eosQueued) {
+                                tryAgainCount++
+                                if (tryAgainCount >= MAX_DRAIN_TRY_AGAIN) break
+                            }
                         }
-                    } else if (outIdx >= 0) {
-                        val buf = enc.getOutputBuffer(outIdx)
-                        if (buf != null && encInfo.size > 0 && (encInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0 && muxStarted) {
-                            buf.position(encInfo.offset)
-                            buf.limit(encInfo.offset + encInfo.size)
-                            mx.writeSampleData(muxVideoTrack, buf, encInfo)
-                            videoFramesWritten++
+                        outIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> startMuxerIfNeeded()
+                        outIdx >= 0 -> {
+                            tryAgainCount = 0
+                            val buf = enc.getOutputBuffer(outIdx)
+                            if (buf != null && encInfo.size > 0 && (encInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0) {
+                                startMuxerIfNeeded()
+                                buf.position(encInfo.offset)
+                                buf.limit(encInfo.offset + encInfo.size)
+                                mx.writeSampleData(muxVideoTrack, buf, encInfo)
+                                encodedVideoFrames++
+                            }
+                            val eos = (encInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0
+                            enc.releaseOutputBuffer(outIdx, false)
+                            if (eos) break
                         }
-                        val eos = (encInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0
-                        enc.releaseOutputBuffer(outIdx, false)
-                        if (eos) break
                     }
                 }
             }
@@ -351,15 +455,11 @@ internal object RifeFpsBoost {
                 while (true) {
                     val inIdx = enc.dequeueInputBuffer(TIMEOUT_US)
                     if (inIdx >= 0) {
-                        val img = enc.getInputImage(inIdx)
-                        if (img != null) {
-                            writeArgbToYuv420Image(argb, outW, outH, img)
-                            enc.queueInputBuffer(inIdx, 0, 0, ptsUs, 0)
-                        } else {
-                            val buf = enc.getInputBuffer(inIdx)!!
-                            val bytes = writeArgbToNv12(argb, outW, outH, buf)
-                            enc.queueInputBuffer(inIdx, 0, bytes, ptsUs, 0)
-                        }
+                        val inputSize = checkNotNull(enc.getInputBuffer(inIdx)) { "Encoder input buffer was null ($codecName)" }.capacity()
+                        val img = checkNotNull(enc.getInputImage(inIdx)) { AppText.get(R.string.ai_encoder_no_image) }
+                        writeArgbToYuv420Image(argb, outW, outH, img)
+                        enc.queueInputBuffer(inIdx, 0, inputSize, ptsUs, 0)
+                        queuedToEncoder++
                         break
                     }
                     drainEncoder(false)
@@ -368,8 +468,11 @@ internal object RifeFpsBoost {
             }
 
             suspend fun nextDecodedFrame(dst: IntArray): Long? {
+                var tryAgainCount = 0
                 while (!decOutputDone) {
                     currentCoroutineContext().ensureActive()
+                    BackgroundAiManager.awaitExecutionSlot(BackgroundAiManager.openProjectId != null)
+                    Process.setThreadPriority(if (BackgroundAiManager.turboMode.value) Process.THREAD_PRIORITY_BACKGROUND else Process.THREAD_PRIORITY_LOWEST)
                     if (!decInputDone) {
                         val inIdx = dec.dequeueInputBuffer(TIMEOUT_US)
                         if (inIdx >= 0) {
@@ -386,22 +489,35 @@ internal object RifeFpsBoost {
                         }
                     }
                     val outIdx = dec.dequeueOutputBuffer(decInfo, TIMEOUT_US)
-                    if (outIdx >= 0) {
-                        val eos = (decInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0
-                        val pts = decInfo.presentationTimeUs
-                        var decoded = false
-                        if (decInfo.size > 0 && pts >= fromUs && pts <= endUs) {
-                            dec.getOutputImage(outIdx)?.use { img ->
-                                yuvImageToScaledArgb(img, rotation, dst, outW, outH)
-                                decoded = true
+                    when {
+                        outIdx == MediaCodec.INFO_TRY_AGAIN_LATER -> {
+                            if (decInputDone) {
+                                tryAgainCount++
+                                if (tryAgainCount >= MAX_DRAIN_TRY_AGAIN) {
+                                    decOutputDone = true
+                                    return null
+                                }
                             }
                         }
-                        dec.releaseOutputBuffer(outIdx, false)
-                        if (eos) decOutputDone = true
-                        if (decoded) return pts - fromUs
-                        if (pts > endUs) {
-                            decOutputDone = true
-                            return null
+                        outIdx >= 0 -> {
+                            tryAgainCount = 0
+                            val eos = (decInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0
+                            val pts = decInfo.presentationTimeUs
+                            var decoded = false
+                            if (decInfo.size > 0 && pts >= fromUs && pts <= endUs) {
+                                dec.getOutputImage(outIdx)?.use { img ->
+                                    yuvImageToScaledArgb(img, rotation, dst, outW, outH)
+                                    decoded = true
+                                    decodedFrames++
+                                }
+                            }
+                            dec.releaseOutputBuffer(outIdx, false)
+                            if (eos) decOutputDone = true
+                            if (decoded) return pts - fromUs
+                            if (pts > endUs) {
+                                decOutputDone = true
+                                return null
+                            }
                         }
                     }
                 }
@@ -432,6 +548,8 @@ internal object RifeFpsBoost {
                 val isSceneCut = options.sceneCutProtection && AiNative.nativeRifeIsSceneCut(argbA, argbB, outW, outH)
                 while (true) {
                     currentCoroutineContext().ensureActive()
+                    BackgroundAiManager.awaitExecutionSlot(BackgroundAiManager.openProjectId != null)
+                    Process.setThreadPriority(if (BackgroundAiManager.turboMode.value) Process.THREAD_PRIORITY_BACKGROUND else Process.THREAD_PRIORITY_LOWEST)
                     val outUs = (outIndex.toLong() * 1_000_000L) / targetFps
                     if (outUs > tB) break
                     val normT = ((outUs - tA).toDouble() / (tB - tA).coerceAtLeast(1L)).toFloat().coerceIn(0f, 1f)
@@ -452,11 +570,6 @@ internal object RifeFpsBoost {
                     val speedFps = outIndex.toDouble() / elapsedSec
                     val speedLine = String.format(Locale.US, "%s • %.1f fps", engineLabel, speedFps)
                     progress(frac, "${AppText.get(R.string.fps_boost_processing, outIndex.toString(), totalOutFrames.toString())} ($speedLine)")
-                    if (BackgroundAiManager.openProjectId != null) {
-                        delay(12L)
-                    } else {
-                        Thread.yield()
-                    }
                 }
 
                 System.arraycopy(argbB, 0, argbA, 0, argbA.size)
@@ -500,35 +613,22 @@ internal object RifeFpsBoost {
             runCatching { enc.stop() }
             runCatching { enc.release() }
             encoder = null
-            check(muxStarted && muxVideoTrack >= 0) { "FPS Boost encoder did not emit video format" }
-            mx.stop()
-            mx.release()
+            if (muxStarted) {
+                runCatching { mx.stop() }
+            }
+            runCatching { mx.release() }
             muxer = null
 
-            validateEncodedMp4(tmpFile, videoFramesWritten, "FPS Boost")
-            check(tmpFile.renameTo(outFile) || (tmpFile.copyTo(outFile, overwrite = true).let { tmpFile.delete(); true })) {
-                "Failed to finalize FPS Boost MP4"
-            }
-
-            if (options.saveToSavedClips) {
-                val clipsDir = File(context.getExternalFilesDir(null) ?: context.filesDir, "saved_clips")
-                if (clipsDir.isDirectory || clipsDir.mkdirs()) {
-                    outFile.copyTo(File(clipsDir, "fps_boost_${System.currentTimeMillis()}.mp4"), overwrite = true)
-                }
-            }
-
-            aiMedia(
-                context,
-                outFile,
-                "video/mp4",
-                mapOf(
-                    "width" to "$outW",
-                    "height" to "$outH",
-                    "orientation" to "0",
-                    "duration" to "$spanUs",
-                    "fps" to fpsText(targetFps.toFloat()),
-                ),
-            ).also { success = true }
+            return PassResult(
+                codecName = codecName,
+                outW = outW,
+                outH = outH,
+                targetFps = targetFps,
+                spanUs = spanUs,
+                decodedFrames = decodedFrames,
+                queuedToEncoder = queuedToEncoder,
+                encodedVideoFrames = encodedVideoFrames,
+            )
         } finally {
             runCatching { decoder?.stop() }
             runCatching { decoder?.release() }
@@ -537,10 +637,93 @@ internal object RifeFpsBoost {
             runCatching { muxer?.stop() }
             runCatching { muxer?.release() }
             runCatching { extractor.release() }
-            AiNative.nativeRifeClose(handle)
-            tmpFile.delete()
-            if (!success) outFile.delete()
         }
+    }
+
+    private fun openAvcEncoder(
+        width: Int,
+        height: Int,
+        fps: Int,
+        bitrate: Int,
+        preferSoftware: Boolean,
+    ): Pair<MediaCodec, String> {
+        fun buildEncFormat(limitBFrames: Boolean): MediaFormat =
+            MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, width, height).apply {
+                setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible)
+                setInteger(MediaFormat.KEY_BIT_RATE, bitrate)
+                setInteger(MediaFormat.KEY_FRAME_RATE, fps)
+                setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
+                setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED)
+                setInteger(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT709)
+                setInteger(MediaFormat.KEY_COLOR_TRANSFER, MediaFormat.COLOR_TRANSFER_SDR_VIDEO)
+                if (limitBFrames && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    setInteger(MediaFormat.KEY_MAX_B_FRAMES, 0)
+                }
+            }
+
+        val allAvc = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.filter { info ->
+            info.isEncoder && info.supportedTypes.any { it.equals(MediaFormat.MIMETYPE_VIDEO_AVC, ignoreCase = true) }
+        }
+        val softwareNames = allAvc.filter {
+            it.isSoftwareOnly || it.name.startsWith("c2.android.", ignoreCase = true) || it.name.startsWith("OMX.google.", ignoreCase = true)
+        }.map { it.name }
+        val candidates = if (preferSoftware) {
+            (SOFTWARE_AVC_ENCODERS + softwareNames).distinct()
+        } else {
+            val hwNames = allAvc.filter {
+                !it.isSoftwareOnly && !it.name.startsWith("c2.android.", ignoreCase = true) && !it.name.startsWith("OMX.google.", ignoreCase = true)
+            }.map { it.name }
+            hwNames.distinct()
+        }
+
+        val bFrameAttempts = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) listOf(true, false) else listOf(false)
+        var lastError: Throwable? = null
+        for (name in candidates) {
+            val codec = try {
+                MediaCodec.createByCodecName(name)
+            } catch (t: Throwable) {
+                lastError = t
+                continue
+            }
+            for (limitBFrames in bFrameAttempts) {
+                try {
+                    codec.configure(buildEncFormat(limitBFrames), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+                    codec.start()
+                    return codec to codec.name
+                } catch (e: Exception) {
+                    if (e is MediaCodec.CodecException || e is IllegalArgumentException) {
+                        lastError = e
+                        runCatching { codec.reset() }
+                    } else {
+                        runCatching { codec.release() }
+                        throw e
+                    }
+                }
+            }
+            runCatching { codec.release() }
+        }
+
+        if (!preferSoftware) {
+            val codec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
+            for (limitBFrames in bFrameAttempts) {
+                try {
+                    codec.configure(buildEncFormat(limitBFrames), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+                    codec.start()
+                    return codec to codec.name
+                } catch (e: Exception) {
+                    if (e is MediaCodec.CodecException || e is IllegalArgumentException) {
+                        lastError = e
+                        runCatching { codec.reset() }
+                    } else {
+                        runCatching { codec.release() }
+                        throw e
+                    }
+                }
+            }
+            runCatching { codec.release() }
+        }
+
+        throw IllegalStateException("No ${if (preferSoftware) "software" else "hardware"} AVC encoder accepted ${width}x$height", lastError)
     }
 
     private fun findTrack(extractor: MediaExtractor, mimePrefix: String): Int {
@@ -632,33 +815,5 @@ internal object RifeFpsBoost {
                 }
             }
         }
-    }
-
-    private fun writeArgbToNv12(argb: IntArray, width: Int, height: Int, out: ByteBuffer): Int {
-        out.clear()
-        val ySize = width * height
-        for (i in 0 until ySize) {
-            val p = argb[i]
-            val r = (p ushr 16) and 0xFF
-            val g = (p ushr 8) and 0xFF
-            val b = p and 0xFF
-            val luma = (((66 * r + 129 * g + 25 * b + 128) shr 8) + 16).coerceIn(0, 255)
-            out.put(i, luma.toByte())
-        }
-        var uvIdx = ySize
-        for (y in 0 until height step 2) {
-            val rowOff = y * width
-            for (x in 0 until width step 2) {
-                val p = argb[rowOff + x]
-                val r = (p ushr 16) and 0xFF
-                val g = (p ushr 8) and 0xFF
-                val b = p and 0xFF
-                val u = (((-38 * r - 74 * g + 112 * b + 128) shr 8) + 128).coerceIn(0, 255)
-                val v = (((112 * r - 94 * g - 18 * b + 128) shr 8) + 128).coerceIn(0, 255)
-                out.put(uvIdx++, u.toByte())
-                out.put(uvIdx++, v.toByte())
-            }
-        }
-        return uvIdx
     }
 }

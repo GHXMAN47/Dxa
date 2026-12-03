@@ -204,7 +204,7 @@ internal class SmoothKeeper(private val context: Context, private val state: Edi
             try { state.engine.awaitVideoFrames(scene, state.timeMs) } catch (e: java.io.IOException) { android.util.Log.i("AMSmooth", "preview frame not ready: ${e.message}") }
             // Twixtor caching runs app-scoped; it must persist and auto-apply even on project exit.
             withContext(BackgroundAiManager.backgroundDispatcher + NonCancellable) {
-                Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
+                Process.setThreadPriority(if (BackgroundAiManager.turboMode.value) Process.THREAD_PRIORITY_BACKGROUND else Process.THREAD_PRIORITY_LOWEST)
                 val output = ClipSmooth.run(context, state.engine, base, media, scene.fps, smoothing) { fraction, text ->
                     BackgroundAiManager.progress(key, fraction, text)
                 }.also { made = it }
@@ -274,7 +274,7 @@ internal fun smoothingOf(option: String?): Smoothing? {
 internal object ClipSmooth {
     suspend fun run(context: Context, engine: EngineThread, layer: Layer, media: MediaDeclaration, projectFps: Int, smoothing: Smoothing,
                     progress: AiProgress): AiMedia = withContext(BackgroundAiManager.backgroundDispatcher) {
-        Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
+        Process.setThreadPriority(if (BackgroundAiManager.turboMode.value) Process.THREAD_PRIORITY_BACKGROUND else Process.THREAD_PRIORITY_LOWEST)
         if (app.absentmotion.platform.PlatformFeatures.desktop) return@withContext app.absentmotion.platform.desktopClipSmooth(context, engine, layer, media, projectFps, smoothing, progress)
         val fill = checkNotNull(layer.mediaFill?.takeIf { it.video }) { AppText.get(R.string.ai_select_video_layer) }
         val plan = checkNotNull(smoothPlan(layer, media, projectFps, smoothing)) { AppText.get(R.string.smooth_nothing) }
@@ -350,7 +350,7 @@ internal object ClipSmooth {
             val input = encoder.createInputSurface().also { surface = it }
             encoder.start()
             output = thread(name = "am-smooth-video") {
-                Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
+                Process.setThreadPriority(if (BackgroundAiManager.turboMode.value) Process.THREAD_PRIORITY_BACKGROUND else Process.THREAD_PRIORITY_LOWEST)
                 try { drain(encoder, mux, finished, 0) } catch (t: Throwable) { failure.compareAndSet(null, t); finished.set(true) }
             }
             engine.exportSession(scene.toXml(), smoothing, plan.fps) {
@@ -360,6 +360,8 @@ internal object ClipSmooth {
                 try {
                     for (k in 0 until frames) {
                         currentCoroutineContext().ensureActive()
+                        BackgroundAiManager.awaitExecutionSlot(BackgroundAiManager.openProjectId != null)
+                        Process.setThreadPriority(if (BackgroundAiManager.turboMode.value) Process.THREAD_PRIORITY_BACKGROUND else Process.THREAD_PRIORITY_LOWEST)
                         failure.get()?.let { throw it }
                         val ptsUs = (k.toLong() * 1_000_000L) / plan.fps
                         if (writer == null) {
@@ -377,11 +379,6 @@ internal object ClipSmooth {
                             }
                         }
                         done(k + 1)
-                        if (BackgroundAiManager.openProjectId != null) {
-                            delay(12L)
-                        } else {
-                            Thread.yield()
-                        }
                     }
                     check(feed?.flush() != false) { AppText.get(R.string.ai_unable_to_process) }
                     encoder.signalEndOfInputStream()

@@ -249,7 +249,7 @@ EnginePtr createEngine(const std::string& paramPath, const std::string& binPath,
     const int bigCores = ncnn::get_big_cpu_count();
     const int coresForCap = totalCores > 0 ? totalCores : (bigCores > 0 ? bigCores : 3);
     const int bgCap = std::clamp(coresForCap / 3, 1, 2);
-    engine->threads = numThreads > 0 ? std::clamp(numThreads, 1, 2) : bgCap;
+    engine->threads = numThreads > 0 ? std::clamp(numThreads, 1, 4) : bgCap;
     ncnn::Option& opt = engine->net.opt;
     opt.num_threads = engine->threads;
     opt.use_fp16_packed = true;
@@ -482,10 +482,10 @@ am::rife::Engine* asEngine(jlong handle) noexcept {
 } // namespace
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_app_absentmotion_ai_AiNative_nativeRifeOpen(JNIEnv* env, jobject, jstring param, jstring bin, jboolean useGpu) {
+Java_app_absentmotion_ai_AiNative_nativeRifeOpen(JNIEnv* env, jobject, jstring param, jstring bin, jboolean useGpu, jint maxThreads) {
     const std::string paramPath = jstringToStd(env, param);
     const std::string binPath = jstringToStd(env, bin);
-    am::rife::EnginePtr ptr = am::rife::createEngine(paramPath, binPath, useGpu == JNI_TRUE, 0);
+    am::rife::EnginePtr ptr = am::rife::createEngine(paramPath, binPath, useGpu == JNI_TRUE, static_cast<int>(maxThreads));
     return reinterpret_cast<jlong>(ptr.release());
 }
 

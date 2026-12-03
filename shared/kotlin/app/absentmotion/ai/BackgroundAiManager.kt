@@ -16,6 +16,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,7 +29,9 @@ import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Application-scoped background AI & Twixtor runner.
@@ -115,6 +120,71 @@ object BackgroundAiManager {
     fun normalizeKey(key: JobKey): JobKey {
         val pid = normalizeProjectId(key.projectId)
         return if (pid == key.projectId) key else key.copy(projectId = pid)
+    }
+
+    private val _turboMode = MutableStateFlow(false)
+    val turboMode: StateFlow<Boolean> = _turboMode.asStateFlow()
+
+    private val _isPausedByUser = MutableStateFlow(false)
+    val isPausedByUser: StateFlow<Boolean> = _isPausedByUser.asStateFlow()
+
+    private val _isAutoPaused = MutableStateFlow(false)
+    val isAutoPaused: StateFlow<Boolean> = _isAutoPaused.asStateFlow()
+
+    private val lastInteractionNs = AtomicLong(Long.MIN_VALUE)
+    private val editorPlaying = AtomicBoolean(false)
+
+    val isUserInteracting: Boolean
+        get() {
+            if (editorPlaying.get()) return true
+            val last = lastInteractionNs.get()
+            return last != Long.MIN_VALUE && (System.nanoTime() - last) < 1_500_000_000L
+        }
+
+    fun notifyUserInteraction() {
+        lastInteractionNs.set(System.nanoTime())
+    }
+
+    fun setEditorPlaying(playing: Boolean) {
+        editorPlaying.set(playing)
+        if (playing) notifyUserInteraction()
+    }
+
+    fun togglePause() {
+        _isPausedByUser.value = !_isPausedByUser.value
+    }
+
+    fun toggleTurbo() {
+        _turboMode.value = !_turboMode.value
+    }
+
+    suspend fun awaitExecutionSlot(isInteractiveUiActive: Boolean = openProjectId != null) {
+        currentCoroutineContext().ensureActive()
+        while (_isPausedByUser.value) {
+            _isAutoPaused.value = false
+            delay(100L)
+            currentCoroutineContext().ensureActive()
+        }
+        if (!_turboMode.value) {
+            if (isInteractiveUiActive && isUserInteracting) {
+                _isAutoPaused.value = true
+                while (!_turboMode.value && !_isPausedByUser.value && isUserInteracting) {
+                    delay(100L)
+                    currentCoroutineContext().ensureActive()
+                }
+                _isAutoPaused.value = false
+                while (_isPausedByUser.value) {
+                    delay(100L)
+                    currentCoroutineContext().ensureActive()
+                }
+            }
+            if (!_turboMode.value) {
+                delay(if (isInteractiveUiActive) 120L else 80L)
+            }
+        } else {
+            _isAutoPaused.value = false
+        }
+        currentCoroutineContext().ensureActive()
     }
 
     /** Which project is currently open in the editor (canonical ID); null on Home. */

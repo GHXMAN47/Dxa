@@ -2,7 +2,7 @@ package app.absentmotion.media
 
 import app.absentmotion.model.Scene
 
-internal data class PreviewVideoStamp(val scene: Scene, val timeMs: Int, val playing: Boolean, val uri: String? = null) {
+internal data class PreviewVideoStamp(val scene: Scene, val timeMs: Int, val playing: Boolean, val uri: String? = null, val exact: Boolean = true) {
     fun matches(scene: Scene, timeMs: Int, playing: Boolean): Boolean =
-        this.scene == scene && if (playing) this.playing || this.timeMs == timeMs else this.timeMs == timeMs
+        exact && this.scene == scene && if (playing) this.playing || this.timeMs == timeMs else this.timeMs == timeMs
 }

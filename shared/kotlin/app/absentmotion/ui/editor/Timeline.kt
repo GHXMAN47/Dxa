@@ -1186,7 +1186,15 @@ private class TimelineView(val state: EditorState, density: Density, private val
 
     private fun edgeZone(left: Float, right: Float) = min(6.dp.px, (right - left) / 3f)
 
-    fun tap(hit: Hit) {
+    fun beatMarkerAt(x: Float): Int? {
+        val beats = state.scene.beatMarkers
+        if (beats.isEmpty()) return null
+        val time = timeScale()
+        val grab = 14.dp.px
+        return beats.minByOrNull { abs(time.x(it.toFloat()) - x) }?.takeIf { abs(time.x(it.toFloat()) - x) <= grab }
+    }
+
+    fun tap(hit: Hit, x: Float = Float.NaN) {
         if (state.lookOnly) return
         when (hit) {
             is Hit.Eye -> if (MultiSelect.active) select(hit.id) else state.toggleHidden(hit.id)
@@ -1196,7 +1204,11 @@ private class TimelineView(val state: EditorState, density: Density, private val
             is Hit.Bar -> select(hit.id, toggle = true)
             is Hit.Key -> select(hit.id)
             Hit.Readout -> state.toggleBookmark()
-            Hit.Empty, Hit.Ruler, is Hit.Row -> state.clearSelection()
+            Hit.Ruler -> {
+                val beat = if (!x.isNaN()) beatMarkerAt(x) else null
+                if (beat != null) state.edit { it.withoutBeatMarker(beat) } else state.clearSelection()
+            }
+            Hit.Empty, is Hit.Row -> state.clearSelection()
             Hit.Corner, is Hit.Grip, is Hit.Handle -> Unit
         }
     }
@@ -1388,6 +1400,7 @@ private class TimelineView(val state: EditorState, density: Density, private val
     }
 
     private fun scrubBy(dx: Float): Boolean {
+        app.absentmotion.ai.BackgroundAiManager.notifyUserInteraction()
         val time = timeScale()
         val wanted = time.nowMs - dx / time.pxPerMs
         val to = wanted.coerceIn(0f, TimelineMath.frameTimeMs(state.scene.lastFrame + 1, fps))
@@ -1837,6 +1850,7 @@ private suspend fun PointerInputScope.desktopTimelineGestures(view: TimelineView
                         }
                     }
                     Hit.Readout -> view.tap(h)
+                    Hit.Ruler -> view.beatMarkerAt(at.x)?.let { beat -> view.state.edit { it.withoutBeatMarker(beat) } }
                     Hit.Empty, is Hit.Row -> view.state.clearSelection()
                     else -> Unit
                 }
@@ -1870,7 +1884,8 @@ private suspend fun PointerInputScope.timelineGestures(view: TimelineView, onLon
     var second: PointerId? = null
     val dismissing = view.dismissZone(down.position)
     val holdable = !view.state.lookOnly && !dismissing &&
-        (hit is Hit.Eye || hit is Hit.Lock || hit is Hit.Locked || hit is Hit.Header || hit is Hit.Row || hit is Hit.Key || hit is Hit.Bar)
+        (hit is Hit.Eye || hit is Hit.Lock || hit is Hit.Locked || hit is Hit.Header || hit is Hit.Row || hit is Hit.Key || hit is Hit.Bar ||
+            (hit == Hit.Ruler && view.beatMarkerAt(down.position.x) != null))
     val deadline = down.uptimeMillis + viewConfiguration.longPressTimeoutMillis
     try {
         while (true) {
@@ -1885,6 +1900,10 @@ private suspend fun PointerInputScope.timelineGestures(view: TimelineView, onLon
                     }
                     hit is Hit.Locked -> {
                         view.openLockMenu(hit.id)
+                        held = true
+                    }
+                    hit == Hit.Ruler -> {
+                        view.beatMarkerAt(finger.x)?.let { beat -> view.state.edit { it.withoutBeatMarker(beat) } }
                         held = true
                     }
                     hit is Hit.Row && view.lift(hit.id, finger, viewConfiguration.touchSlop, moves = false) -> drag = Drag.Lift
@@ -1943,7 +1962,7 @@ private suspend fun PointerInputScope.timelineGestures(view: TimelineView, onLon
         lifted = TimelineMath.released(last)
     } finally {
         if (lifted && (drag == null && !held || drag == Drag.Lift && hit is Hit.Bar && !view.liftMoved)) {
-            if (dismissing) view.dismissAddMenu() else view.tap(hit)
+            if (dismissing) view.dismissAddMenu() else view.tap(hit, down.position.x)
         }
         view.endDrag(drag, if (lifted) tracker.calculateVelocity() else Velocity.Zero, lifted)
     }

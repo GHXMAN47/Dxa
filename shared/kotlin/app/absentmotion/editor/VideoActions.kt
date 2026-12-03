@@ -1,5 +1,7 @@
 package app.absentmotion.editor
 
+import app.absentmotion.library.TimeRemapPreset
+import app.absentmotion.library.buildSpeedMapFromPreset
 import app.absentmotion.model.*
 import kotlin.math.ceil
 import kotlin.math.roundToInt
@@ -54,6 +56,70 @@ fun EditorState.setVideoSpeed(value: Float, original: Layer) {
     val changed = if (original.mediaTimed) original.withNormalSpeed(speed) else original.withLayerSpeed(speed)
     if (!scene.showsAnyFrame(changed.startTime, changed.endTime)) return
     edit("video-speed") { it.update(original.id) { changed } }
+}
+
+fun EditorState.setVideoSpeedAtPlayhead(value: Float, original: Layer) {
+    if (selectedId != original.id || value.isNaN() || original.remapped) return
+    val map = original.node.child("speedMap")
+    if (map?.isKeyframed != true) {
+        setVideoSpeed(value, original)
+        return
+    }
+    val clamped = value.coerceIn(0f, FASTEST_SPEED)
+    val speedVal = clamped.coerceAtLeast(0.00001f)
+    val timing = VideoTiming(original)
+    val local = (sampleMs - original.startTime).toDouble().coerceAtLeast(0.0)
+    val mediaUs = (timing.mediaMs(local) * 1_000_000.0).toFloat()
+    val keys = map.keyframes
+    val targetFrame = scene.frameAt(sampleMs)
+    val existingIdx = keys.indexOfFirst {
+        scene.frameAt((original.startTime + timing.localMs(it.t.toDouble() / 1_000_000.0)).roundToInt()) == targetFrame
+    }
+    val updatedKeys = if (existingIdx >= 0) {
+        keys.mapIndexed { idx, k -> if (idx == existingIdx) k.copy(v = speedVal.toString()) else k }
+    } else {
+        keys + app.absentmotion.model.Keyframe(mediaUs, speedVal.toString())
+    }
+    val changed = original.withVideoSpeedMap(map.withKeyframes(updatedKeys))
+    if (!scene.showsAnyFrame(changed.startTime, changed.endTime)) return
+    edit("video-speed") { it.update(original.id) { changed } }
+}
+
+fun EditorState.speedKeyframeFrames(layer: Layer? = selected): List<Int> {
+    val target = layer ?: return emptyList()
+    val keys = target.node.child("speedMap")?.keyframes.orEmpty()
+    if (keys.isEmpty()) return emptyList()
+    val timing = VideoTiming(target)
+    return keys.map {
+        scene.frameAt((target.startTime + timing.localMs(it.t.toDouble() / 1_000_000.0)).roundToInt())
+    }.distinct().sorted()
+}
+
+fun EditorState.hasSpeedKeyframe(direction: Int): Boolean {
+    val frames = speedKeyframeFrames()
+    return if (direction < 0) frames.any { it < frame } else frames.any { it > frame }
+}
+
+fun EditorState.gotoSpeedKeyframe(direction: Int) {
+    val frames = speedKeyframeFrames()
+    val target = if (direction < 0) frames.lastOrNull { it < frame } else frames.firstOrNull { it > frame }
+    if (target != null) frame = target
+}
+
+fun EditorState.applyTimeRemapPreset(preset: TimeRemapPreset) {
+    val layer = selected ?: return
+    if (layer.remapped) return
+    if (preset.keys.isEmpty()) {
+        val changed = layer.withVideoSpeedMap(XmlNode("speedMap", mapOf("value" to "1")))
+        if (!scene.showsAnyFrame(changed.startTime, changed.endTime)) return
+        edit { it.update(layer.id) { changed } }
+        return
+    }
+    val kfs = layer.buildSpeedMapFromPreset(preset.keys)
+    val map = XmlNode("speedMap", mapOf("value" to "1")).withKeyframes(kfs)
+    val changed = layer.withVideoSpeedMap(map)
+    if (!scene.showsAnyFrame(changed.startTime, changed.endTime)) return
+    edit { it.update(layer.id) { changed } }
 }
 
 fun EditorState.applySpeedCurve(points: List<CurvePoint>?) {

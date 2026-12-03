@@ -28,6 +28,17 @@ val ZoomVelocityPresets: List<GraphPreset> = listOf(
     GraphPreset("velocity.slow-drift-zoom", "Slow Drift Zoom", Easing("cubicBezier", listOf(0.25f, 0.10f, 0.25f, 1.00f)), isBuiltIn = true),
 )
 
+val TimeRemapGraphPresets: List<GraphPreset> = listOf(
+    GraphPreset("remap.ae-velocity-snap", "AE Velocity Snap", Easing("cubicBezier", listOf(0.05f, 0.95f, 0.10f, 1.00f)), isBuiltIn = true),
+    GraphPreset("remap.ae-whip-exit", "AE Whip Exit", Easing("cubicBezier", listOf(0.90f, 0.00f, 0.95f, 0.05f)), isBuiltIn = true),
+    GraphPreset("remap.sharp-velocity-peak", "Sharp Velocity Peak", Easing("cubicBezier", listOf(0.85f, 0.00f, 0.15f, 1.00f)), isBuiltIn = true),
+    GraphPreset("remap.smooth-twixtor-ease", "Smooth Twixtor Ease", Easing("cubicBezier", listOf(0.22f, 0.88f, 0.28f, 1.00f)), isBuiltIn = true),
+    GraphPreset("remap.hard-beat-drop", "Hard Beat Drop", Easing("cubicBezier", listOf(0.02f, 0.98f, 0.05f, 1.00f)), isBuiltIn = true),
+    GraphPreset("remap.exponential-in", "Exponential In", Easing("cubicBezier", listOf(0.75f, 0.00f, 0.95f, 0.15f)), isBuiltIn = true),
+    GraphPreset("remap.smooth-s-ramp", "Smooth S-Ramp", Easing("cubicBezier", listOf(0.45f, 0.00f, 0.55f, 1.00f)), isBuiltIn = true),
+    GraphPreset("remap.linear-reset", "Linear (Reset)", DefaultGraphEasing, isBuiltIn = true),
+)
+
 object CustomGraphPresetStore {
     private val lock = Any()
 

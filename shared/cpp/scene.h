@@ -125,11 +125,18 @@ struct PathContour {
     std::vector<PathKnot> knots;
 };
 
+struct SpeedPoint {
+    double media = 0.0;
+    double speed = 1.0;
+    double item = 0.0;
+};
+
 struct Retiming {
     std::string method = "off";
     int length = 0, in = 0, out = 0, hostFps = 30, cut = 0, clock = -1;
     double fps = 30;
     float speed = 1.0f;
+    std::vector<SpeedPoint> speedPoints;
 };
 
 struct Layer;

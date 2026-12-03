@@ -93,10 +93,12 @@ import app.absentmotion.engine.NativeEngine
 import app.absentmotion.library.CustomGraphPresetStore
 import app.absentmotion.library.DefaultGraphEasing
 import app.absentmotion.library.GraphPreset
+import app.absentmotion.library.TimeRemapGraphPresets
 import app.absentmotion.library.ZoomVelocityPresets
 import app.absentmotion.model.Easing
 import app.absentmotion.model.EasingCatalog
 import app.absentmotion.model.EasingHandle
+import app.absentmotion.model.SpeedRef
 import app.absentmotion.model.handles
 import app.absentmotion.model.reversed
 import app.absentmotion.platform.LocalContext
@@ -305,7 +307,8 @@ internal fun EasingPanel(state: EditorState, modifier: Modifier = Modifier) {
                 )
             }
 
-            ZoomVelocityPresets.forEach { preset ->
+            val quickPresets = if (state.keyTarget?.ref == SpeedRef) TimeRemapGraphPresets else ZoomVelocityPresets
+            quickPresets.forEach { preset ->
                 val selected = EasingCatalog.matches(preset.easing, easing.copy(prefixes = emptyList()))
                 VelocityPresetChip(
                     preset = preset,
@@ -322,6 +325,7 @@ internal fun EasingPanel(state: EditorState, modifier: Modifier = Modifier) {
             current = easing,
             customPresets = customPresets,
             canSave = basic,
+            defaultTimeRemap = state.keyTarget?.ref == SpeedRef,
             onSelect = { chosen ->
                 state.setEasing(chosen)
                 presetsSheetOpen = false
@@ -712,12 +716,14 @@ private fun GraphPresetsSheet(
     current: Easing,
     customPresets: List<GraphPreset>,
     canSave: Boolean,
+    defaultTimeRemap: Boolean,
     onSelect: (Easing) -> Unit,
     onSaveCurrent: () -> Unit,
     onDeleteCustom: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val cleanCurrent = current.copy(prefixes = emptyList())
+    var showTimeRemapTab by remember(defaultTimeRemap) { mutableStateOf(defaultTimeRemap) }
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -738,7 +744,7 @@ private fun GraphPresetsSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    "Zoom & Velocity Presets",
+                    if (showTimeRemapTab) "Time Remap Graph Presets" else "Zoom & Velocity Presets",
                     color = Am.OnDark,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
@@ -768,6 +774,20 @@ private fun GraphPresetsSheet(
                 }
             }
 
+            Spacer(Modifier.height(8.dp))
+
+            Row(
+                Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(MatteBg)
+                    .border(1.dp, MatteBorder, RoundedCornerShape(8.dp))
+                    .padding(2.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                ModePill("Time Remap", showTimeRemapTab) { showTimeRemapTab = true }
+                ModePill("Zoom & Beat", !showTimeRemapTab) { showTimeRemapTab = false }
+            }
+
             Spacer(Modifier.height(10.dp))
 
             Column(
@@ -786,13 +806,23 @@ private fun GraphPresetsSheet(
                         onDelete = onDeleteCustom,
                     )
                 }
-                Text("Zoom & Beat Presets", color = Am.OnDarkDim, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                PresetCardGrid(
-                    presets = ZoomVelocityPresets,
-                    current = cleanCurrent,
-                    onSelect = onSelect,
-                    onDelete = null,
-                )
+                if (showTimeRemapTab) {
+                    Text("AE Time Remap Curves", color = Am.OnDarkDim, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    PresetCardGrid(
+                        presets = TimeRemapGraphPresets,
+                        current = cleanCurrent,
+                        onSelect = onSelect,
+                        onDelete = null,
+                    )
+                } else {
+                    Text("Zoom & Beat Presets", color = Am.OnDarkDim, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    PresetCardGrid(
+                        presets = ZoomVelocityPresets,
+                        current = cleanCurrent,
+                        onSelect = onSelect,
+                        onDelete = null,
+                    )
+                }
             }
         }
     }

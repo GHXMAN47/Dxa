@@ -79,6 +79,8 @@ internal fun openDecoder(format: MediaFormat, surface: android.view.Surface?): M
 private const val MAX_IMAGES = 3
 private const val DECODER_WAITS = 10
 private const val DECODER_WAIT_MS = 300L
+private const val FAST_SCRUB_THRESHOLD_US = 2_000_000L
+private const val FAST_SCRUB_MAX_FRAMES = 60
 
 internal fun codecBusy(e: Throwable): Boolean = e is MediaCodec.CodecException &&
     (e.isTransient || e.errorCode == MediaCodec.CodecException.ERROR_INSUFFICIENT_RESOURCE || e.errorCode == MediaCodec.CodecException.ERROR_RECLAIMED)
@@ -93,7 +95,9 @@ internal class VideoDecoder(private val context: Context, private val uri: Strin
     private var inputEnded = false
     private var outputEnded = false
     private var current: DecodedFrame? = null
-    private var currentPts = Long.MIN_VALUE
+    var currentPts = Long.MIN_VALUE
+        private set
+    private var syncPts = Long.MIN_VALUE
     private var positioned = false
     private var skipped = false
     private var decodedTo = Long.MIN_VALUE
@@ -140,22 +144,25 @@ internal class VideoDecoder(private val context: Context, private val uri: Strin
 
     fun wantedPts(timeUs: Long): Long = timestamps.ptsAt(timeUs)
 
-    fun frame(timeUs: Long, exact: Boolean, obsolete: () -> Boolean): DecodedFrame? {
+    fun frame(timeUs: Long, exact: Boolean, fastScrub: Boolean = false, obsolete: () -> Boolean): DecodedFrame? {
         val wanted = wantedPts(timeUs)
         if (wanted == currentPts) return current
         soft?.let { return softFrame(it, wanted, exact, obsolete) }
         val decoder = codec ?: return current
-        return systemOrFfamp({ decoded(decoder, wanted, exact, obsolete) }, ::rescued) { softFrame(it, wanted, exact, obsolete) }
+        return systemOrFfamp({ decoded(decoder, wanted, exact, fastScrub, obsolete) }, ::rescued) { softFrame(it, wanted, exact, obsolete) }
     }
 
-    private fun decoded(decoder: MediaCodec, wanted: Long, exact: Boolean, obsolete: () -> Boolean): DecodedFrame? {
+    private fun decoded(decoder: MediaCodec, wanted: Long, exact: Boolean, fastScrub: Boolean, obsolete: () -> Boolean): DecodedFrame? {
         val at = if (skipped) decodedTo else currentPts
         if (!positioned || (if (skipped) wanted <= at else wanted < at) || wanted - at > 1_000_000 || outputEnded) reposition(decoder, wanted)
         val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
         var held = -1
         var heldPts = 0L
+        var framesStepped = 0
+        val largeGopGap = syncPts != Long.MIN_VALUE && (wanted - syncPts) > FAST_SCRUB_THRESHOLD_US
         try {
-            while (!outputEnded && !obsolete() && System.nanoTime() < deadline) {
+            while (!outputEnded && System.nanoTime() < deadline) {
+                if (obsolete() && (!fastScrub || framesStepped > 0)) break
                 if (!inputEnded) {
                     val index = decoder.dequeueInputBuffer(0)
                     if (index >= 0) {
@@ -182,13 +189,23 @@ internal class VideoDecoder(private val context: Context, private val uri: Strin
                 if (info.size > 0) decodedTo = maxOf(decodedTo, info.presentationTimeUs)
                 if (info.size <= 0) {
                     decoder.releaseOutputBuffer(index, false)
+                } else if (fastScrub && (largeGopGap || framesStepped >= FAST_SCRUB_MAX_FRAMES)) {
+                    if (held >= 0) decoder.releaseOutputBuffer(held, false)
+                    held = -1
+                    return show(decoder, index, info.presentationTimeUs, info.presentationTimeUs, exact = false)
                 } else if (info.presentationTimeUs < wanted && !outputEnded) {
+                    framesStepped++
                     if (held >= 0) decoder.releaseOutputBuffer(held, false)
                     held = index
                     heldPts = info.presentationTimeUs
                 } else {
                     if (held >= 0) decoder.releaseOutputBuffer(held, false)
                     held = -1
+                    if (obsolete() && (!fastScrub || framesStepped > 0)) {
+                        decoder.releaseOutputBuffer(index, false)
+                        skipped = true
+                        return null
+                    }
                     return show(decoder, index, info.presentationTimeUs, wanted, exact)
                 }
             }
@@ -223,8 +240,9 @@ internal class VideoDecoder(private val context: Context, private val uri: Strin
         }
         drainImages()
         extractor.seekTo(wanted, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+        syncPts = extractor.sampleTime
         inputEnded = false; outputEnded = false; queued = false; positioned = true; skipped = false
-        decodedTo = extractor.sampleTime - 1
+        decodedTo = syncPts - 1
         seeks++
     }
 

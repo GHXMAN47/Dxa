@@ -527,8 +527,38 @@ bool ParseLayer(const XmlNode& node, int fps, Layer* out) {
     if (l.kind == "embedScene") {
         if (const XmlNode* inner = n->child("scene")) ParseGroup(*inner, fps, &l);
         const float fallbackSpeed = n->attr("speed") ? strtof(n->attr("speed"), nullptr) : 1;
-        const float speed = ParseAnim(n->child("speedMap")).get(0, 0, fallbackSpeed);
-        if (speed > 0 && std::isfinite(speed)) l.retiming.speed = speed;
+        const Anim speedAnim = ParseAnim(n->child("speedMap"));
+        const float speed = speedAnim.get(0, 0, fallbackSpeed);
+        if (speed >= 0 && std::isfinite(speed)) l.retiming.speed = std::max(1e-5f, speed);
+        if (speedAnim.keys.size() > 1) {
+            constexpr double kMinSpeed = 1e-5;
+            constexpr double kMaxSpeed = 100.0;
+            std::vector<std::pair<double, double>> samples;
+            const auto firstVal = speedAnim.keys.front().v.empty() ? 1.0 : (double)speedAnim.keys.front().v[0];
+            samples.emplace_back((double)speedAnim.keys.front().t / 1e6, std::clamp(firstVal, kMinSpeed, kMaxSpeed));
+            for (size_t i = 0; i + 1 < speedAnim.keys.size(); i++) {
+                const Keyframe& a = speedAnim.keys[i];
+                const Keyframe& b = speedAnim.keys[i + 1];
+                const double av = a.v.empty() ? 1.0 : (double)a.v[0];
+                const double bv = b.v.empty() ? 1.0 : (double)b.v[0];
+                const int steps = b.easing ? std::clamp((int)std::ceil((double)(b.t - a.t) / 5e7), 1, 250) : 1;
+                for (int s = 1; s <= steps; s++) {
+                    const float u = (float)s / (float)steps;
+                    const float eased = b.easing ? EaseAt(*b.easing, u) : u;
+                    const double val = av + (bv - av) * (double)eased;
+                    samples.emplace_back(((double)a.t + (double)(b.t - a.t) * u) / 1e6, std::clamp(val, kMinSpeed, kMaxSpeed));
+                }
+            }
+            double item = 0.0;
+            l.retiming.speedPoints.reserve(samples.size());
+            for (size_t i = 0; i < samples.size(); i++) {
+                if (i > 0) {
+                    const double denom = std::max(2.0 * kMinSpeed, samples[i].second + samples[i - 1].second);
+                    item += 2.0 * (samples[i].first - samples[i - 1].first) / denom;
+                }
+                l.retiming.speedPoints.push_back({samples[i].first, samples[i].second, item});
+            }
+        }
         l.retiming.cut = std::max(0, IntAttr(*n, "inTime", 0));
         l.retiming.clock = IntAttr(*n, "retimeLength", -1);
         l.frame = ParseAnim(n->child("frame"));
@@ -733,7 +763,41 @@ double ToLastFrameMiddle(double length, double fps) {
 double RetimedTime(const Retiming& r, int startTime, int endTime, double at) {
     const double origin = (double)startTime - r.cut;
     const double local = at - origin;
-    if (r.method == "off") return local * r.speed;
+    if (r.method == "off") {
+        if (r.speedPoints.empty()) return local * r.speed;
+        const auto itemAt = [&](double media) -> double {
+            const SpeedPoint& first = r.speedPoints.front();
+            const SpeedPoint& last = r.speedPoints.back();
+            if (media <= first.media) return first.item + (media - first.media) / std::max(1e-5, first.speed);
+            if (media >= last.media) return last.item + (media - last.media) / std::max(1e-5, last.speed);
+            const auto it = std::upper_bound(r.speedPoints.begin(), r.speedPoints.end(), media,
+                [](double m, const SpeedPoint& p) { return m < p.media; });
+            const SpeedPoint& b = *it;
+            const SpeedPoint& a = *(it - 1);
+            const double dt = b.item - a.item;
+            if (dt <= 1e-12) return a.item;
+            const double accel = (b.speed - a.speed) / dt;
+            const double dist = media - a.media;
+            const double time = std::abs(accel) < 1e-12 ? dist / std::max(1e-5, a.speed)
+                : 2.0 * dist / (std::sqrt(std::max(0.0, a.speed * a.speed + 2.0 * accel * dist)) + a.speed);
+            return a.item + time;
+        };
+        const auto mediaAt = [&](double item) -> double {
+            const SpeedPoint& first = r.speedPoints.front();
+            const SpeedPoint& last = r.speedPoints.back();
+            if (item <= first.item) return first.media + (item - first.item) * first.speed;
+            if (item >= last.item) return last.media + (item - last.item) * last.speed;
+            const auto it = std::upper_bound(r.speedPoints.begin(), r.speedPoints.end(), item,
+                [](double t, const SpeedPoint& p) { return t < p.item; });
+            const SpeedPoint& b = *it;
+            const SpeedPoint& a = *(it - 1);
+            const double dt = b.item - a.item;
+            if (dt <= 1e-12) return a.media;
+            const double elapsed = item - a.item;
+            return a.media + a.speed * elapsed + (b.speed - a.speed) * elapsed * elapsed / (2.0 * dt);
+        };
+        return std::max(0.0, mediaAt(itemAt((double)r.cut) + (at - (double)startTime)));
+    }
     const double sceneEnd = ToLastFrameMiddle(std::max(0, r.length), r.fps);
     if (r.method == "blank") return local < sceneEnd ? std::round(local) : -1;
     const double layerEnd = ToLastFrameMiddle(r.clock >= 0 ? r.clock : endTime - origin, r.hostFps);

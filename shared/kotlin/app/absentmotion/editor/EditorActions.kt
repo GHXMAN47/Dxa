@@ -184,7 +184,16 @@ internal fun Scene.navigationStops(layer: Layer?, scope: KeyScope? = null): List
 private fun EditorState.stops(): List<Int> = scene.navigationStops(selected, keyScope)
 
 fun EditorState.skipBack() {
-    frame = stops().lastOrNull { it < frame } ?: frame
+    if (frame <= 0) return
+    val selectedId = selected?.id
+    val otherEdges = scene.layers
+        .asSequence()
+        .filter { it.id != selectedId }
+        .flatMap { sequenceOf(it.startTime, it.endTime) }
+        .map { scene.frameAt(it).coerceIn(0, maxOf(scene.lastFrame, 0)) }
+        .toList()
+    val candidates = (stops() + otherEdges + listOf(0)).distinct().sorted()
+    frame = candidates.lastOrNull { it < frame } ?: 0
 }
 
 fun EditorState.skipForward() {

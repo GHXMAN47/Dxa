@@ -89,6 +89,10 @@ class EngineThread(private val background: Int, context: Context? = null, privat
     private val settleScrubRender = Runnable {
         if (scrubbing) {
             scrubbing = false
+            val activeView = view ?: requestedView
+            if (activeView != null) {
+                mediaScene?.let { videos?.update(it, activeView.timeMs, playing, scrubbing = false) }
+            }
             requestRender()
         }
     }
@@ -101,7 +105,7 @@ class EngineThread(private val background: Int, context: Context? = null, privat
         if (rapid) {
             scrubbing = true
             handler.removeCallbacks(settleScrubRender)
-            handler.postDelayed(settleScrubRender, 180L)
+            handler.postDelayed(settleScrubRender, 100L)
         }
     }
     private val effectCatalog = MutableStateFlow(EffectCatalog(message = AppText.get(R.string.engine_loading_effects)))
@@ -588,7 +592,7 @@ class EngineThread(private val background: Int, context: Context? = null, privat
         if (requestedView != null) markInteractiveInput()
         requestedView = view
         synchronized(shown) { shown.lastOrNull()?.view = view }
-        mediaScene?.let { videos?.update(it, view.timeMs, playing) }
+        mediaScene?.let { videos?.update(it, view.timeMs, playing, scrubbing) }
         val serial = viewSerial.incrementAndGet()
         pendingView.set(view to serial)
         requestedFlow.value = serial to view
@@ -678,7 +682,7 @@ class EngineThread(private val background: Int, context: Context? = null, privat
             applyPending()
             val v = view ?: return
             val exact = mediaScene?.let { videos?.previewReady(it, v.timeMs, playing) } != false
-            if (!exact && mediaScene?.let { videos?.previewShown(it, v.timeMs, playing) } == false) return pauseWatch()
+            if (!exact && !scrubbing && (playing || renders == 0L) && mediaScene?.let { videos?.previewShown(it, v.timeMs, playing) } == false) return pauseWatch()
             if (target != 0L) {
                 val native = engine()
                 if (watchPaused) {

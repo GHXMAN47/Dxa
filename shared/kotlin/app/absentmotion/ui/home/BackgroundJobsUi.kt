@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
@@ -34,20 +35,60 @@ fun BackgroundAiManager.JobInfo.badge(): String {
 @Composable
 fun BackgroundJobsOverlay(modifier: Modifier = Modifier) {
     val states by BackgroundAiManager.states.collectAsState()
+    val turboMode by BackgroundAiManager.turboMode.collectAsState()
+    val pausedByUser by BackgroundAiManager.isPausedByUser.collectAsState()
+    val autoPaused by BackgroundAiManager.isAutoPaused.collectAsState()
     val running = states.values.filter { it.running }
     if (running.isEmpty()) return
     val percent = (running.sumOf { it.progress.toDouble() } / running.size * 100).toInt().coerceIn(0, 100)
     val label = if (running.size == 1) running.first().badge() else "${stringResource(R.string.ai)} $percent%"
+    val status = when {
+        pausedByUser -> "Paused"
+        autoPaused -> "Paused (Editing)"
+        turboMode -> "Turbo"
+        else -> "Background"
+    }
     Row(
         modifier
             .clip(RoundedCornerShape(20.dp))
             .background(Color.Black.copy(alpha = 0.78f))
             .clickable { /* tap-to-view/cancel */ }
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(label, color = Color.White, fontSize = 13.sp)
+        Column {
+            Text(label, color = Color.White, fontSize = 12.sp)
+            Text(status, color = Am.OnDarkDim, fontSize = 10.sp)
+        }
+        Box(
+            Modifier
+                .clip(CircleShape)
+                .background(if (pausedByUser) Am.Accent else Color.White.copy(alpha = 0.16f))
+                .clickable { BackgroundAiManager.togglePause() }
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                if (pausedByUser) "Resume" else "Pause",
+                color = if (pausedByUser) Am.OnAccent else Color.White,
+                fontSize = 11.sp,
+            )
+        }
+        Box(
+            Modifier
+                .clip(CircleShape)
+                .background(if (turboMode) Am.Accent else Color.White.copy(alpha = 0.16f))
+                .clickable { BackgroundAiManager.toggleTurbo() }
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                "Turbo",
+                color = if (turboMode) Am.OnAccent else Color.White,
+                fontSize = 11.sp,
+            )
+        }
         Box(
             Modifier.clip(CircleShape).background(Am.Accent).clickable { BackgroundAiManager.cancelAll() }.padding(horizontal = 8.dp, vertical = 4.dp),
             contentAlignment = Alignment.Center,

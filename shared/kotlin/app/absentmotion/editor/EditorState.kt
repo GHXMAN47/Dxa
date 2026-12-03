@@ -289,6 +289,7 @@ class EditorState(
     }
 
     fun stepTo(target: Int) {
+        app.absentmotion.ai.BackgroundAiManager.notifyUserInteraction()
         if (target > scene.lastFrame) parkAtEnd() else frame = target.coerceAtLeast(0)
     }
 
@@ -299,16 +300,27 @@ class EditorState(
     var playing: Boolean
         get() = playingState
         set(value) {
-            if (!value) { if (liveRecording != null) endGesture(); playingState = false; countInRemaining = 0 }
-            else if (!playingState && countInRemaining == 0) {
+            if (!value) {
+                if (liveRecording != null) endGesture()
+                playingState = false
+                countInRemaining = 0
+                app.absentmotion.ai.BackgroundAiManager.setEditorPlaying(false)
+            } else if (!playingState && countInRemaining == 0) {
                 snapGuides = emptyList()
-                if (settings.countIn > 0) countInRemaining = settings.countIn else playingState = true
+                if (settings.countIn > 0) countInRemaining = settings.countIn else {
+                    playingState = true
+                    app.absentmotion.ai.BackgroundAiManager.setEditorPlaying(true)
+                }
             }
         }
 
     fun countInStep() {
         if (countInRemaining > 1) countInRemaining--
-        else if (countInRemaining == 1) { countInRemaining = 0; playingState = true }
+        else if (countInRemaining == 1) {
+            countInRemaining = 0
+            playingState = true
+            app.absentmotion.ai.BackgroundAiManager.setEditorPlaying(true)
+        }
     }
 
     fun togglePlayback() { playing = !(playing || countInRemaining > 0) }

@@ -72,10 +72,12 @@ class VideoTiming(layer: Layer) {
         if (media >= last.media) return last.item + (media - last.media) / last.speed
         val next = points.indexOfFirst { it.media > media }
         val a = points[next - 1]; val b = points[next]
-        val acceleration = (b.speed - a.speed) / (b.item - a.item)
+        val dt = b.item - a.item
+        if (abs(dt) < 1e-12) return a.item
+        val acceleration = (b.speed - a.speed) / dt
         val distance = media - a.media
         val time = if (abs(acceleration) < 1e-12) distance / a.speed
-            else 2 * distance / (sqrt(a.speed * a.speed + 2 * acceleration * distance) + a.speed)
+            else 2 * distance / (sqrt(maxOf(0.0, a.speed * a.speed + 2 * acceleration * distance)) + a.speed)
         return a.item + time
     }
 
@@ -85,8 +87,10 @@ class VideoTiming(layer: Layer) {
         if (item >= last.item) return last.media + (item - last.item) * last.speed
         val next = points.indexOfFirst { it.item > item }
         val a = points[next - 1]; val b = points[next]
+        val dt = b.item - a.item
+        if (abs(dt) < 1e-12) return a.media
         val elapsed = item - a.item
-        return a.media + a.speed * elapsed + (b.speed - a.speed) * elapsed * elapsed / (2 * (b.item - a.item))
+        return a.media + a.speed * elapsed + (b.speed - a.speed) * elapsed * elapsed / (2 * dt)
     }
 
     fun mediaMs(localMs: Double): Double = remapped(localMs) ?: mediaAt(itemAt(origin) + localMs)
