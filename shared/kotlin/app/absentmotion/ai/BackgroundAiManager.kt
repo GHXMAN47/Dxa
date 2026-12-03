@@ -48,6 +48,7 @@ object BackgroundAiManager {
     const val TASK_AI_ENHANCE = "AiEnhance"
     const val TASK_TWIXTOR = "Twixtor"
     const val TASK_TWIXTOR_CACHE = "TwixtorCache"
+    const val TASK_FPS_BOOST = "FpsBoost"
     const val TASK_REVERSE = "Reverse"
 
     /** (projectId, layerId, taskType). */
@@ -367,6 +368,14 @@ object BackgroundAiManager {
                 updateAnywhere(scene, job.layerId) { current ->
                     current.copy(node = current.node.with(attr, job.outputUri))
                         .withAiMark(AiKind.Enhance, current.node[attr] ?: job.originalUri, job.outputUri, job.option, originalDecl, extra = extra)
+                }.withMedia(outputDecl)
+            }
+            TASK_FPS_BOOST -> {
+                if (existing.node["fillVideo"] == job.outputUri && existing.aiMarks.any { it.kind == AiKind.FpsBoost && it.result == job.outputUri }) return scene
+                val source = job.originalUri ?: existing.node["fillVideo"] ?: return null
+                updateAnywhere(scene, job.layerId) { current ->
+                    current.copy(node = current.node.with("fillVideo", job.outputUri))
+                        .withAiMark(AiKind.FpsBoost, source, job.outputUri, job.option, originalDecl)
                 }.withMedia(outputDecl)
             }
             TASK_TWIXTOR, TASK_TWIXTOR_CACHE -> {

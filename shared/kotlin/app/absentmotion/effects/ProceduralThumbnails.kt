@@ -19,7 +19,7 @@ private val proceduralKeys = setOf(
     "yyramp", "bcc3dimageshatter", "bccdirectionalblur", "bccdisplacementmap", "bccdropshadow", "bcclensblur",
     "bcclightwrap", "bccmagicsharp", "bccraysring", "bccraystextured", "bccrippledissolve", "bccripple", "bccrain",
     "bleed", "blobtrackerv2", "pedg", "deepglowpro", "colorista", "mblookscolorista", "edgesoftness", "mblooksedgesoftness", "hazeflare", "mblookshazeflare", "mblookshuesaturation",
-    "sdropshadow", "sglow", "sshake", "ssharpen", "stextureflux", "stextureplasma", "unichromab", "unsharpmaskae", "saberae1", "texttransformpro",
+    "sdropshadow", "sglow", "sshake", "ssharpen", "stextureflux", "stextureplasma", "unichromab", "unsharpmaskae", "saberae1", "texttransformpro", "ransomnote",
 )
 
 fun proceduralEffectThumbnail(path: String?): android.graphics.drawable.BitmapDrawable? {
@@ -43,6 +43,7 @@ fun proceduralEffectThumbnail(path: String?): android.graphics.drawable.BitmapDr
         "sglow" -> renderSGlow(pixels)
         "saberae1" -> renderSaberAe1(pixels)
         "texttransformpro" -> renderTextTransformPro(pixels)
+        "ransomnote" -> renderRansomNote(pixels)
         "aelumetri" -> renderMagicBulletLooks(pixels)
         "bccraysring", "bccraystextured" -> renderTextureLoops(pixels)
         "bccripple", "bccrippledissolve" -> renderTextureCells(pixels)
@@ -304,4 +305,59 @@ private fun renderTextTransformPro(pixels: IntArray) {
         val c2 = mix(c1, 0xFFFFB454.toInt(), bar2 * 0.9f)
         pixels[idx(x, y)] = mix(c2, 0xFFFFFFFF.toInt(), bar3 * 0.95f)
     }
+}
+
+private fun renderRansomNote(pixels: IntArray) {
+    val bmp = Bitmap.createBitmap(THUMB_SIZE, THUMB_SIZE, Bitmap.Config.ARGB_8888)
+    val canvas = android.graphics.Canvas(bmp)
+    canvas.drawColor(0xFF141218.toInt())
+
+    data class TileSpec(val ch: String, val cx: Float, val cy: Float, val angle: Float, val bg: Int, val fg: Int)
+    val specs = listOf(
+        TileSpec("R", 42f, 84f, -12f, 0xFFF3EAD3.toInt(), 0xFF191716.toInt()),
+        TileSpec("A", 82f, 74f, 8f, 0xFFE63946.toInt(), 0xFFFFFFFF.toInt()),
+        TileSpec("N", 120f, 88f, -6f, 0xFFF4C430.toInt(), 0xFF181818.toInt()),
+    )
+    val shadowPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        color = 0x88000000.toInt()
+    }
+    val tilePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    val textPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        textSize = 36f
+        typeface = android.graphics.Typeface.DEFAULT_BOLD
+        textAlign = android.graphics.Paint.Align.CENTER
+    }
+    val w = 22f
+    val h = 27f
+    for ((index, spec) in specs.withIndex()) {
+        val path = android.graphics.Path().apply {
+            moveTo(-w, -h)
+            lineTo(-w * 0.35f, -h - 2f + (index % 2) * 3f)
+            lineTo(w * 0.35f, -h + 2f)
+            lineTo(w, -h)
+            lineTo(w + 2f, -h * 0.25f)
+            lineTo(w - 1.5f, h * 0.35f)
+            lineTo(w, h)
+            lineTo(w * 0.3f, h + 2f)
+            lineTo(-w * 0.35f, h - 1.5f)
+            lineTo(-w, h)
+            lineTo(-w - 2f, h * 0.2f)
+            lineTo(-w + 1.5f, -h * 0.35f)
+            close()
+        }
+        canvas.save()
+        canvas.translate(spec.cx, spec.cy)
+        canvas.rotate(spec.angle)
+        canvas.save()
+        canvas.translate(4f, 6f)
+        canvas.drawPath(path, shadowPaint)
+        canvas.restore()
+        tilePaint.color = spec.bg
+        canvas.drawPath(path, tilePaint)
+        textPaint.color = spec.fg
+        canvas.drawText(spec.ch, 0f, 13f, textPaint)
+        canvas.restore()
+    }
+    bmp.getPixels(pixels, 0, THUMB_SIZE, 0, 0, THUMB_SIZE, THUMB_SIZE)
+    bmp.recycle()
 }

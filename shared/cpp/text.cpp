@@ -1,5 +1,6 @@
 #include "text.h"
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <bit>
 #include <cmath>
@@ -815,7 +816,7 @@ const SkRect& InkBounds(TextLayout& text) {
 namespace {
 const char* const kTextIds[] = {"absent.textprogress", "absent.texttransform", "absent.texttransformpro", "absent.textrandomizer", "absent.countupdown",
                                 "absent.timecode", "absent.textpath", "absent.textshake", "absent.textblips", "absent.fontweight", "absent.textspacing",
-                                "absent.textexplosion"};
+                                "absent.textexplosion", "absent.ransomnote"};
 
 struct Piece {
     Paragraph* paragraph;
@@ -844,6 +845,18 @@ struct Glyph {
     int trailCopies = 0;
     float rgbSplit = 0;
     int cursorMode = 0;
+    bool hasRansomTile = false;
+    bool ransomHasTape = false;
+    bool ransomOverrideFg = false;
+    SkPath ransomTilePath;
+    SkPath ransomTapePath;
+    SkMatrix ransomTileMatrix = SkMatrix::I();
+    SkColor4f ransomTileBg = {1, 1, 1, 1};
+    SkColor4f ransomTileFg = {0, 0, 0, 1};
+    float ransomBorderWidth = 0;
+    float ransomShadow = 0;
+    float ransomPaperGrain = 0;
+    uint64_t ransomSeed = 0;
 };
 
 int Choice(const LayerEffect& e, const char* name, float t, int fallback, int last) {
@@ -1043,6 +1056,340 @@ void Type(const LayerEffect& e, float t, float seconds, const std::string& shown
     }
 }
 
+namespace ransom {
+
+float Hash01(uint64_t h) {
+    return static_cast<float>(h & 0xFFFFu) * (1.0f / 65535.0f);
+}
+
+float HashSigned(uint64_t h) {
+    return Hash01(h) * 2.0f - 1.0f;
+}
+
+SkColor4f FromHex(uint32_t rgb) {
+    return {
+        static_cast<float>((rgb >> 16) & 0xFFu) * (1.0f / 255.0f),
+        static_cast<float>((rgb >> 8) & 0xFFu) * (1.0f / 255.0f),
+        static_cast<float>(rgb & 0xFFu) * (1.0f / 255.0f),
+        1.0f,
+    };
+}
+
+struct PalettePair {
+    uint32_t bg;
+    uint32_t fg;
+};
+
+constexpr std::array<std::array<PalettePair, 6>, 6> kPalettes = {{
+    // 0: Newspaper
+    {{{0xF3EAD3, 0x161412}, {0xE6DFCC, 0x1A1816}, {0x1B1B1B, 0xF5EFE0}, {0xD8CFC0, 0x111111}, {0xC83E2B, 0xFFFDF8}, {0xF4C430, 0x151515}}},
+    // 1: Punk Zine
+    {{{0xE63946, 0xFFFFFF}, {0xFFBE0B, 0x121212}, {0xFF007F, 0xFFFFFF}, {0x111111, 0xF7F7F7}, {0xF5F3EE, 0x141414}, {0x3A86FF, 0xFFFFFF}}},
+    // 2: Vintage Crime
+    {{{0xE7D8B9, 0x1F1A14}, {0x8C2D19, 0xFAF3E3}, {0x2B2823, 0xE8DEC8}, {0xC89F65, 0x191510}, {0xD9C8A9, 0x261E18}, {0x4A433B, 0xF5ECD8}}},
+    // 3: Dark Phonk
+    {{{0x121016, 0xF2F2F5}, {0x6A00F4, 0xFFFFFF}, {0xD90429, 0xFFFFFF}, {0x242038, 0xEAE6FF}, {0x1D1D1F, 0xFF2E63}, {0xEAEAEA, 0x111115}}},
+    // 4: Neon Cutout
+    {{{0x00F5D4, 0x0B0F14}, {0xFF2A85, 0xFFFFFF}, {0xFEE440, 0x111111}, {0x9B5DE5, 0xFFFFFF}, {0x00BBF9, 0x071018}, {0x111118, 0x00F5D4}}},
+    // 5: Monochrome
+    {{{0xF5F5F5, 0x111111}, {0x161616, 0xF4F4F4}, {0xCFCFCF, 0x141414}, {0x333333, 0xFAFAFA}, {0xE4E4E4, 0x181818}, {0x0A0A0A, 0xFFFFFF}}},
+}};
+
+SkPath BuildCutoutPath(const SkRect& box, int shapeMode, float tornAmount, uint64_t seed) {
+    SkPathBuilder pb;
+    const float w = box.width();
+    const float h = box.height();
+    const float l = box.left(), t = box.top(), r = box.right(), b = box.bottom();
+
+    int mode = shapeMode;
+    if (mode == 2) {
+        mode = static_cast<int>(seed % 4u); // Mixed Shapes: 0=torn, 1=trapezoid, 2=pill, 3=angled strip
+    }
+
+    if (mode == 2 && shapeMode == 2) {
+        // Rounded pill badge
+        const float rad = std::min(w, h) * 0.38f;
+        pb.addRRect(SkRRect::MakeRectXY(box, rad, rad));
+        return pb.detach();
+    }
+
+    if (shapeMode == 1 || (shapeMode == 2 && mode == 1)) {
+        // Irregular quadrilateral / clipped trapezoid
+        const float j = shapeMode == 1 ? 1.8f : std::min(w, h) * 0.14f;
+        pb.moveTo(l + HashSigned(textanim::Mix(seed ^ 1u)) * j, t + HashSigned(textanim::Mix(seed ^ 2u)) * j);
+        pb.lineTo(r + HashSigned(textanim::Mix(seed ^ 3u)) * j, t + HashSigned(textanim::Mix(seed ^ 4u)) * j);
+        pb.lineTo(r + HashSigned(textanim::Mix(seed ^ 5u)) * j, b + HashSigned(textanim::Mix(seed ^ 6u)) * j);
+        pb.lineTo(l + HashSigned(textanim::Mix(seed ^ 7u)) * j, b + HashSigned(textanim::Mix(seed ^ 8u)) * j);
+        pb.close();
+        return pb.detach();
+    }
+
+    // Torn Paper (0) or Tape Strip (3) or Angled Strip
+    const bool isTape = (shapeMode == 3) || (shapeMode == 2 && mode == 3);
+    const SkRect rect = isTape ? box.makeOutset(w * 0.16f, -std::min(h * 0.08f, 2.0f)) : box;
+    const float rl = rect.left(), rt = rect.top(), rr = rect.right(), rb = rect.bottom();
+    const float amp = isTape ? std::max(2.0f, tornAmount * 4.5f) : (tornAmount * 5.2f);
+    const int segX = std::clamp(static_cast<int>(rect.width() / 7.0f), 4, 14);
+    const int segY = std::clamp(static_cast<int>(rect.height() / 7.0f), 4, 14);
+
+    uint64_t k = 11u;
+    pb.moveTo(rl, rt);
+    // Top edge
+    for (int i = 1; i < segX; i++) {
+        const float fx = static_cast<float>(i) / static_cast<float>(segX);
+        const float dy = isTape ? HashSigned(textanim::Mix(seed ^ k++)) * (amp * 0.25f)
+                                : HashSigned(textanim::Mix(seed ^ k++)) * amp;
+        pb.lineTo(rl + (rr - rl) * fx, rt + dy);
+    }
+    pb.lineTo(rr, rt);
+    // Right edge (serrated for tape/torn)
+    for (int i = 1; i < segY; i++) {
+        const float fy = static_cast<float>(i) / static_cast<float>(segY);
+        const float dx = isTape ? ((i % 2 == 0 ? 1.0f : -1.0f) * amp * 0.9f)
+                                : HashSigned(textanim::Mix(seed ^ k++)) * amp;
+        pb.lineTo(rr + dx, rt + (rb - rt) * fy);
+    }
+    pb.lineTo(rr, rb);
+    // Bottom edge
+    for (int i = segX - 1; i >= 1; i--) {
+        const float fx = static_cast<float>(i) / static_cast<float>(segX);
+        const float dy = isTape ? HashSigned(textanim::Mix(seed ^ k++)) * (amp * 0.25f)
+                                : HashSigned(textanim::Mix(seed ^ k++)) * amp;
+        pb.lineTo(rl + (rr - rl) * fx, rb + dy);
+    }
+    pb.lineTo(rl, rb);
+    // Left edge
+    for (int i = segY - 1; i >= 1; i--) {
+        const float fy = static_cast<float>(i) / static_cast<float>(segY);
+        const float dx = isTape ? ((i % 2 == 0 ? -1.0f : 1.0f) * amp * 0.9f)
+                                : HashSigned(textanim::Mix(seed ^ k++)) * amp;
+        pb.lineTo(rl + dx, rt + (rb - rt) * fy);
+    }
+    pb.close();
+    return pb.detach();
+}
+
+SkPath BuildCornerTapePath(const SkRect& box, uint64_t seed) {
+    const bool rightCorner = (seed & 1u) != 0u;
+    const float cx = rightCorner ? box.right() - 2.0f : box.left() + 2.0f;
+    const float cy = box.top() + 2.0f;
+    const float tw = std::clamp(box.width() * 0.42f, 14.0f, 34.0f);
+    const float th = std::clamp(box.height() * 0.18f, 6.0f, 12.0f);
+    const SkRect base = SkRect::MakeXYWH(cx - tw * 0.5f, cy - th * 0.5f, tw, th);
+    SkPath raw = BuildCutoutPath(base, 3, 0.65f, seed ^ 0x517cc1b727220a95ULL);
+    SkMatrix m = SkMatrix::RotateDeg(rightCorner ? 38.0f : -38.0f, {cx, cy});
+    return raw.makeTransform(m);
+}
+
+} // namespace ransom
+
+void ApplyRansomNote(const Layer& l,
+                     const LayerEffect& e,
+                     float t,
+                     float seconds,
+                     const textanim::Segments& seg,
+                     std::vector<Glyph>* glyphs) {
+    if (!glyphs || glyphs->empty()) return;
+
+    const int component = Choice(e, "component", t, 0, 1); // 0=Letters, 1=Words
+    const int paletteIdx = Choice(e, "palette", t, 0, 5);
+    const int tileShape = Choice(e, "tileShape", t, 0, 3);
+    const float stopMotionFps = std::clamp(e.value("stopMotionFps", t, 6.0f), 0.0f, 24.0f);
+    const int animateMode = Choice(e, "animateMode", t, 0, 2);
+    const float tiltAmount = std::clamp(e.value("tiltAmount", t, 11.0f), 0.0f, 35.0f);
+    const float sizeJitter = std::clamp(e.value("sizeJitter", t, 18.0f), 0.0f, 50.0f) * 0.01f;
+    const float posJitter = std::clamp(e.value("posJitter", t, 10.0f), 0.0f, 40.0f);
+    const float tilePadding = std::clamp(e.value("tilePadding", t, 12.0f), 2.0f, 40.0f);
+    const float spacing = std::clamp(e.value("spacing", t, 6.0f), -10.0f, 50.0f);
+    const float tornEdges = std::clamp(e.value("tornEdges", t, 55.0f), 0.0f, 100.0f) * 0.01f;
+    const float paperTexture = std::clamp(e.value("paperTexture", t, 45.0f), 0.0f, 100.0f) * 0.01f;
+    const bool mixFonts = e.value("mixFonts", t, 1.0f) >= 0.5f;
+    const bool randomCase = e.value("randomCase", t, 1.0f) >= 0.5f;
+    const float borderStroke = std::clamp(e.value("borderStroke", t, 0.0f), 0.0f, 8.0f);
+    const bool tapeOverlay = e.value("tapeOverlay", t, 0.0f) >= 0.5f;
+    const float shadow = std::clamp(e.value("shadow", t, 55.0f), 0.0f, 100.0f) * 0.01f;
+    const int revealMode = Choice(e, "revealMode", t, 0, 3);
+    const int revealOrder = Choice(e, "revealOrder", t, 0, 2);
+    const float revealProgress = std::clamp(e.value("revealProgress", t, 100.0f), 0.0f, 100.0f) * 0.01f;
+    const uint64_t baseSeed = Seed(l, e, t);
+
+    int count = 0;
+    const std::vector<int> unit = Units(*glyphs, seg, component, true, &count);
+    if (count <= 0) return;
+
+    const int64_t stepIndex = (stopMotionFps > 0.05f)
+        ? static_cast<int64_t>(std::floor(static_cast<double>(seconds) * static_cast<double>(stopMotionFps)))
+        : 0;
+
+    // 1. Typographic overrides (randomCase + mixFonts) BEFORE bounding box computation
+    for (size_t i = 0; i < glyphs->size(); i++) {
+        const int u = unit[i];
+        if (u < 0) continue;
+        Glyph& g = (*glyphs)[i];
+        if (g.bounds.isEmpty() || g.part >= 0) continue;
+
+        const uint64_t hBase = textanim::Mix(baseSeed ^ (static_cast<uint64_t>(u) * 0x9e3779b97f4a7c15ULL));
+        const uint64_t hStep = (stopMotionFps > 0.05f)
+            ? textanim::Mix(hBase ^ (static_cast<uint64_t>(stepIndex) * 0xbf58476d1ce4e5b9ULL))
+            : hBase;
+        const uint64_t hTypo = (animateMode >= 2) ? hStep : hBase;
+
+        if (randomCase && g.character >= 'A' && g.character <= 'z') {
+            uint32_t ch = g.character;
+            const bool wantUpper = ((hTypo >> 3) & 1u) != 0u;
+            if (ch >= 'a' && ch <= 'z' && wantUpper) ch -= 32u;
+            else if (ch >= 'A' && ch <= 'Z' && !wantUpper) ch += 32u;
+            if (ch != g.character) {
+                const SkGlyphID nid = g.font.unicharToGlyph(static_cast<SkUnichar>(ch));
+                if (nid != 0) {
+                    g.id = nid;
+                    g.character = ch;
+                    SkRect nb;
+                    g.font.getBounds({&g.id, 1}, {&nb, 1}, nullptr);
+                    if (!nb.isEmpty()) g.bounds = nb.makeOffset(g.at.fX, g.at.fY);
+                }
+            }
+        }
+        if (mixFonts) {
+            const uint64_t fMix = (hTypo >> 7) & 3u;
+            if (fMix == 1u) g.font.setEmbolden(true);
+            else if (fMix == 2u) g.font.setSkewX(-0.22f);
+            else if (fMix == 3u) {
+                g.font.setEmbolden(true);
+                g.font.setSkewX(-0.16f);
+            }
+        }
+    }
+
+    // 2. Measure per-unit bounding boxes & primary glyph index
+    std::vector<SkRect> box(static_cast<size_t>(count), SkRect::MakeEmpty());
+    std::vector<int> primaryGlyph(static_cast<size_t>(count), -1);
+    for (size_t i = 0; i < glyphs->size(); i++) {
+        const int u = unit[i];
+        if (u < 0) continue;
+        const Glyph& g = (*glyphs)[i];
+        if (!g.bounds.isEmpty()) {
+            box[static_cast<size_t>(u)].join(g.bounds);
+            if (primaryGlyph[static_cast<size_t>(u)] < 0) primaryGlyph[static_cast<size_t>(u)] = static_cast<int>(i);
+        }
+    }
+
+    // 3. Reveal ordering
+    std::vector<int> rank(static_cast<size_t>(count), 0);
+    if (revealOrder == 1) {
+        rank = textanim::ShuffledRanks(count, static_cast<float>(baseSeed % 997u));
+    } else if (revealOrder == 2) {
+        const float mid = (static_cast<float>(count) - 1.0f) * 0.5f;
+        std::vector<std::pair<float, int>> order;
+        order.reserve(static_cast<size_t>(count));
+        for (int u = 0; u < count; u++) order.push_back({std::fabs(static_cast<float>(u) - mid), u});
+        std::sort(order.begin(), order.end());
+        for (int r = 0; r < count; r++) rank[static_cast<size_t>(order[static_cast<size_t>(r)].second)] = r;
+    } else {
+        for (int u = 0; u < count; u++) rank[static_cast<size_t>(u)] = u;
+    }
+
+    const auto& pal = ransom::kPalettes[static_cast<size_t>(paletteIdx)];
+    std::vector<SkMatrix> unitMatrices(static_cast<size_t>(count), SkMatrix::I());
+    std::vector<float> unitAlphas(static_cast<size_t>(count), 1.0f);
+
+    for (int u = 0; u < count; u++) {
+        const SkRect& ub = box[static_cast<size_t>(u)];
+        const int pIdx = primaryGlyph[static_cast<size_t>(u)];
+        if (ub.isEmpty() || pIdx < 0) continue;
+
+        const uint64_t hBase = textanim::Mix(baseSeed ^ (static_cast<uint64_t>(u) * 0x9e3779b97f4a7c15ULL));
+        const uint64_t hStep = (stopMotionFps > 0.05f)
+            ? textanim::Mix(hBase ^ (static_cast<uint64_t>(stepIndex) * 0xbf58476d1ce4e5b9ULL))
+            : hBase;
+        const uint64_t hTransform = hStep;
+        const uint64_t hColorShape = (animateMode >= 1) ? hStep : hBase;
+
+        const float angle = ransom::HashSigned(textanim::Mix(hTransform ^ 0x11u)) * tiltAmount;
+        const float scale = std::max(0.35f, 1.0f + ransom::HashSigned(textanim::Mix(hTransform ^ 0x22u)) * sizeJitter);
+        const float jx = ransom::HashSigned(textanim::Mix(hTransform ^ 0x33u)) * (posJitter * 0.45f);
+        const float jy = ransom::HashSigned(textanim::Mix(hTransform ^ 0x44u)) * posJitter;
+        const float spaceShift = (static_cast<float>(u) - static_cast<float>(count - 1) * 0.5f) * spacing;
+
+        // Reveal animation
+        float rv = 1.0f;
+        if (revealMode > 0) {
+            const float span = 1.0f / std::max(1.0f, static_cast<float>(count));
+            const float overlap = 0.65f;
+            const float startAt = static_cast<float>(rank[static_cast<size_t>(u)]) * span * (1.0f - overlap);
+            const float dur = std::max(0.15f, 1.0f - static_cast<float>(count - 1) * span * (1.0f - overlap));
+            rv = std::clamp((revealProgress - startAt) / dur, 0.0f, 1.0f);
+        }
+
+        float rvScale = 1.0f;
+        float rvAngle = 0.0f;
+        float rvDx = 0.0f;
+        float rvDy = 0.0f;
+        float rvAlpha = 1.0f;
+        float rvShadowExtra = 0.0f;
+
+        if (revealMode == 1) { // Slap-In Stamp
+            const float ease = 1.0f - std::pow(1.0f - rv, 3.0f);
+            rvScale = 1.85f - 0.85f * ease;
+            rvAngle = (1.0f - ease) * 14.0f * (u % 2 == 0 ? 1.0f : -1.0f);
+            rvAlpha = std::clamp(rv * 4.0f, 0.0f, 1.0f);
+            rvShadowExtra = (1.0f - ease) * 0.55f;
+        } else if (revealMode == 2) { // Pop-In
+            const float s = rv <= 0.0f ? 0.0f : (rv >= 1.0f ? 1.0f : (1.0f + std::sin(rv * 3.1415926f) * 0.22f) * rv);
+            rvScale = std::max(0.001f, s);
+            rvAlpha = std::clamp(rv * 5.0f, 0.0f, 1.0f);
+        } else if (revealMode == 3) { // Slide Cutout
+            const float ease = 1.0f - std::pow(1.0f - rv, 3.0f);
+            const float rad = SkDegreesToRadians(angle);
+            rvDx = -std::cos(rad) * 48.0f * (1.0f - ease);
+            rvDy = -std::sin(rad) * 48.0f * (1.0f - ease);
+            rvAlpha = rv;
+        }
+
+        const SkPoint center = ub.center();
+        SkMatrix m = SkMatrix::Translate(-center.fX, -center.fY);
+        m.postScale(scale * rvScale, scale * rvScale);
+        m.postRotate(angle + rvAngle);
+        m.postTranslate(center.fX + spaceShift + jx + rvDx, center.fY + jy + rvDy);
+
+        unitMatrices[static_cast<size_t>(u)] = m;
+        unitAlphas[static_cast<size_t>(u)] = rvAlpha;
+
+        const ransom::PalettePair& pair = pal[static_cast<size_t>(hColorShape % 6u)];
+        const SkRect padded = ub.makeOutset(tilePadding, tilePadding * 0.85f);
+
+        Glyph& primary = (*glyphs)[static_cast<size_t>(pIdx)];
+        primary.hasRansomTile = true;
+        primary.ransomTilePath = ransom::BuildCutoutPath(padded, tileShape, tornEdges, hColorShape);
+        primary.ransomHasTape = tapeOverlay && ((hColorShape % 10u) < 4u);
+        if (primary.ransomHasTape) {
+            primary.ransomTapePath = ransom::BuildCornerTapePath(padded, hColorShape);
+        }
+        primary.ransomTileMatrix = m;
+        primary.ransomTileBg = ransom::FromHex(pair.bg);
+        primary.ransomTileFg = ransom::FromHex(pair.fg);
+        primary.ransomBorderWidth = borderStroke;
+        primary.ransomShadow = std::clamp(shadow + rvShadowExtra, 0.0f, 1.5f);
+        primary.ransomPaperGrain = paperTexture;
+        primary.ransomSeed = hColorShape;
+    }
+
+    for (size_t i = 0; i < glyphs->size(); i++) {
+        const int u = unit[i];
+        if (u < 0) continue;
+        Glyph& g = (*glyphs)[i];
+        g.matrix.postConcat(unitMatrices[static_cast<size_t>(u)]);
+        g.alpha *= unitAlphas[static_cast<size_t>(u)];
+        g.ransomOverrideFg = true;
+        const ransom::PalettePair& pair = pal[static_cast<size_t>(
+            ((animateMode >= 1 && stopMotionFps > 0.05f)
+                 ? textanim::Mix(textanim::Mix(baseSeed ^ (static_cast<uint64_t>(u) * 0x9e3779b97f4a7c15ULL)) ^
+                                 (static_cast<uint64_t>(stepIndex) * 0xbf58476d1ce4e5b9ULL))
+                 : textanim::Mix(baseSeed ^ (static_cast<uint64_t>(u) * 0x9e3779b97f4a7c15ULL))) % 6u)];
+        g.ransomTileFg = ransom::FromHex(pair.fg);
+    }
+}
+
 void Explode(const Layer& l, const LayerEffect& e, float t, float seconds, const textanim::Segments& seg, std::vector<Glyph>* glyphs);
 void ApplyTextTransformPro(const Layer& l, const LayerEffect& e, float t, float seconds, const textanim::Segments& seg, std::vector<Glyph>* glyphs);
 
@@ -1057,8 +1404,12 @@ void Apply(const Layer& l, float t, float seconds, const std::string& shown, con
             continue;
         }
         const bool progress = e.id == "absent.textprogress", shake = e.id == "absent.textshake", explode = e.id == "absent.textexplosion";
-        const bool pro = e.id == "absent.texttransformpro";
-        if (e.hidden || (!progress && !shake && !explode && !pro && e.id != "absent.texttransform") || (progress && e.value("style", t, 0) >= 0.5f)) continue;
+        const bool pro = e.id == "absent.texttransformpro", ransom = e.id == "absent.ransomnote";
+        if (e.hidden || (!progress && !shake && !explode && !pro && !ransom && e.id != "absent.texttransform") || (progress && e.value("style", t, 0) >= 0.5f)) continue;
+        if (ransom) {
+            ApplyRansomNote(l, e, t, seconds, seg, glyphs);
+            continue;
+        }
         if (pro) {
             ApplyTextTransformPro(l, e, t, seconds, seg, glyphs);
             continue;
@@ -1995,11 +2346,66 @@ void DrawGlyphs(SkCanvas* canvas, const std::vector<Glyph>& glyphs, SkColor4f co
     const sk_sp<SkColorFilter> plain = SkColorFilters::Blend(color, nullptr, SkBlendMode::kSrcIn);
     for (const Glyph& g : glyphs) {
         if (!(g.alpha > 0.002f)) continue;
+        if (g.hasRansomTile && part != TextPart::kColor) {
+            canvas->save();
+            canvas->concat(g.ransomTileMatrix);
+            if (g.ransomShadow > 0.01f) {
+                SkPaint shPaint;
+                shPaint.setAntiAlias(true);
+                shPaint.setColor4f({0.0f, 0.0f, 0.0f, std::min(1.0f, g.alpha * 0.52f * g.ransomShadow)});
+                shPaint.setMaskFilter(SkMaskFilter::MakeBlur(kNormal_SkBlurStyle, 2.5f + 8.0f * g.ransomShadow));
+                canvas->save();
+                canvas->translate(2.5f + 5.0f * g.ransomShadow, 3.5f + 7.5f * g.ransomShadow);
+                canvas->drawPath(g.ransomTilePath, shPaint);
+                canvas->restore();
+            }
+            SkPaint tilePaint;
+            tilePaint.setAntiAlias(true);
+            tilePaint.setColor4f({g.ransomTileBg.fR, g.ransomTileBg.fG, g.ransomTileBg.fB, std::min(1.0f, g.alpha)});
+            canvas->drawPath(g.ransomTilePath, tilePaint);
+            if (g.ransomPaperGrain > 0.01f) {
+                const SkRect tb = g.ransomTilePath.getBounds();
+                if (!tb.isEmpty()) {
+                    canvas->save();
+                    canvas->clipPath(g.ransomTilePath, true);
+                    SkPaint grainPaint;
+                    grainPaint.setAntiAlias(false);
+                    const float gAlpha = std::min(1.0f, g.alpha * 0.14f * g.ransomPaperGrain);
+                    const int dots = 28;
+                    for (int k = 0; k < dots; k++) {
+                        const uint64_t gh = textanim::Mix(g.ransomSeed ^ (static_cast<uint64_t>(k) * 0x9e3779b97f4a7c15ULL));
+                        const float gx = tb.left() + ransom::Hash01(gh) * tb.width();
+                        const float gy = tb.top() + ransom::Hash01(gh >> 16) * tb.height();
+                        const bool dark = ((gh >> 32) & 1u) != 0u;
+                        grainPaint.setColor4f({dark ? 0.0f : 1.0f, dark ? 0.0f : 1.0f, dark ? 0.0f : 1.0f, gAlpha});
+                        canvas->drawRect(SkRect::MakeXYWH(gx, gy, 1.5f, 1.5f), grainPaint);
+                    }
+                    canvas->restore();
+                }
+            }
+            if (g.ransomBorderWidth > 0.05f) {
+                SkPaint borderPaint;
+                borderPaint.setAntiAlias(true);
+                borderPaint.setStyle(SkPaint::kStroke_Style);
+                borderPaint.setStrokeWidth(g.ransomBorderWidth);
+                borderPaint.setColor4f({g.ransomTileFg.fR, g.ransomTileFg.fG, g.ransomTileFg.fB, std::min(1.0f, g.alpha * 0.9f)});
+                canvas->drawPath(g.ransomTilePath, borderPaint);
+            }
+            if (g.ransomHasTape) {
+                SkPaint tapePaint;
+                tapePaint.setAntiAlias(true);
+                tapePaint.setColor4f({0.93f, 0.90f, 0.80f, std::min(1.0f, g.alpha * 0.62f)});
+                canvas->drawPath(g.ransomTapePath, tapePaint);
+            }
+            canvas->restore();
+        }
         const bool colored = Colored(g.font);
         if (part != TextPart::kAll && colored != (part == TextPart::kColor)) continue;
         SkPaint paint;
         paint.setAntiAlias(true);
-        if (colored) {
+        if (g.ransomOverrideFg && !colored) {
+            paint.setColorFilter(SkColorFilters::Blend(g.ransomTileFg, nullptr, SkBlendMode::kSrcIn));
+        } else if (colored) {
             paint.setColor4f(color);
             if (g.tint.fA > 0) paint.setColorFilter(SkColorFilters::Blend(g.tint, nullptr, SkBlendMode::kSrcATop));
         } else if (g.tint.fA > 0) {
@@ -2478,6 +2884,9 @@ SkRect TextInkBounds(const Layer& layer) {
         bounds.outset(pad, pad);
     }
     if (const LayerEffect* pro = layer.effect("absent.texttransformpro"); pro && !pro->hidden) {
+        bounds.outset(240.0f, 240.0f);
+    }
+    if (const LayerEffect* rn = layer.effect("absent.ransomnote"); rn && !rn->hidden) {
         bounds.outset(240.0f, 240.0f);
     }
     return bounds;

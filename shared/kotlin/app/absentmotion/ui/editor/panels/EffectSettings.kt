@@ -178,7 +178,8 @@ private fun TextTransformProPresetsBar(
     definition: EffectDefinition,
     enabled: Boolean,
 ) {
-    if (definition.key != "texttransformpro" || definition.presets.isEmpty()) return
+    if ((definition.key != "texttransformpro" && definition.key != "ransomnote") || definition.presets.isEmpty()) return
+    val isRansom = definition.key == "ransomnote"
     val index = state.effectIndex
     var sheetOpen by remember { mutableStateOf(false) }
     val activeName = instance["proPresetName"]?.takeIf { it.isNotBlank() }
@@ -248,7 +249,7 @@ private fun TextTransformProPresetsBar(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            "Text Transform Pro Presets",
+                            if (isRansom) "Ransom Note (AE) Presets" else "Text Transform Pro Presets",
                             color = Am.OnDark,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
@@ -298,10 +299,11 @@ private fun TextTransformProPresetsBar(
                                                         if (old["id"] != instance["id"]) {
                                                             old
                                                         } else {
-                                                            val existingOffset = old.effectProperty("offset")?.takeIf { it.isKeyframed }
+                                                            val animProp = if (isRansom) "revealProgress" else "offset"
+                                                            val existingAnim = old.effectProperty(animProp)?.takeIf { it.isKeyframed }
                                                             val freshChildren = definition.instance(preset, current.endTime - current.startTime).children
-                                                            val mergedChildren = if (existingOffset != null) {
-                                                                freshChildren.map { prop -> if (prop["name"] == "offset") existingOffset else prop }
+                                                            val mergedChildren = if (existingAnim != null) {
+                                                                freshChildren.map { prop -> if (prop["name"] == animProp) existingAnim else prop }
                                                             } else {
                                                                 freshChildren
                                                             }
@@ -321,8 +323,21 @@ private fun TextTransformProPresetsBar(
                                             maxLines = 2,
                                             overflow = TextOverflow.Ellipsis,
                                         )
+                                        val subtitle = if (isRansom) {
+                                            val unitLabel = if (preset.values["component"] == "1") "Words" else "Letters"
+                                            val rev = preset.values["revealMode"]
+                                            val tail = when (rev) {
+                                                "1" -> "Slap-In"
+                                                "2" -> "Pop-In"
+                                                "3" -> "Slide"
+                                                else -> "${preset.values["stopMotionFps"]?.toFloatOrNull()?.toInt() ?: 6} FPS"
+                                            }
+                                            "$unitLabel · $tail"
+                                        } else {
+                                            if (preset.values["component"] == "1") "Words" else if (preset.values["component"] == "2") "Lines" else "Letters"
+                                        }
                                         Text(
-                                            if (preset.values["component"] == "1") "Words" else if (preset.values["component"] == "2") "Lines" else "Letters",
+                                            subtitle,
                                             color = Am.OnDarkDim,
                                             fontSize = 10.sp,
                                             maxLines = 1,

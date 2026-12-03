@@ -368,7 +368,24 @@ internal fun storedIndex(upright: Int, width: Int, height: Int, turn: Int): Int 
 }
 
 internal object VideoBackground {
-    suspend fun run(context: Context, layer: Layer, media: MediaDeclaration, side: Int, keep: List<Tap>, progress: AiProgress): VideoMatte {
+    suspend fun run(
+        context: Context,
+        layer: Layer,
+        media: MediaDeclaration,
+        side: Int,
+        keep: List<Tap>,
+        progress: AiProgress,
+    ): VideoMatte = run(context, layer, media, side, keep, VideoMatteOptions(), progress)
+
+    suspend fun run(
+        context: Context,
+        layer: Layer,
+        media: MediaDeclaration,
+        side: Int,
+        keep: List<Tap>,
+        options: VideoMatteOptions,
+        progress: AiProgress,
+    ): VideoMatte {
         if (app.absentmotion.platform.PlatformFeatures.desktop) return app.absentmotion.platform.desktopVideoMatte(context, layer, media, side, keep, progress)
         val fill = checkNotNull(layer.mediaFill?.takeIf { it.video }) { AppText.get(R.string.ai_select_video_layer) }
         check(media.width > 0 && media.height > 0) { AppText.get(R.string.ai_video_no_size) }
@@ -383,42 +400,137 @@ internal object VideoBackground {
         try {
             progress(0f, AppText.get(R.string.ai_loading_model))
             var encoded = width to height
-            val (frameWidth, frameHeight) = BackgroundRemoval.withFrameMatte(context) { matte ->
-                FrameReader(context, fill.uri).use { reader ->
-                    val stamps = matteStamps(reader.timestamps, layer.processFromMs, fill.outTime)
-                    check(stamps.isNotEmpty()) { AppText.get(R.string.ai_no_video_frames) }
-                    var frame = media.width to media.height
-                    MatteEncoder.open(file, width, height, fps).use { encoder ->
-                        val w = encoder.width
-                        val h = encoder.height
-                        encoded = w to h
-                        if (stamps.first() > 0) encoder.write(0L, ByteArray(w * h))
-                        val smoother = MatteSmoother()
-                        val follower = if (keep.isEmpty()) null else PartFollower(keep)
-                        val started = System.nanoTime()
-                        var done = 0
-                        for (batch in stamps.chunked(BATCH)) {
-                            reader.read(batch) { pts, yuv ->
-                                frame = yuv.width to yuv.height
-                                val alpha = uprightMatte(matte, yuv.argb(w, h, reader.colorStandard, reader.fullRange), w, h, media.orientation)
-                                check(alpha.size == w * h) { AppText.get(R.string.ai_mask_unexpected_size) }
-                                smoother.push(pts, follower?.next(alpha, w, h) ?: alpha)?.let { (p, m) -> encoder.write(p, encodeMatte(m, w, h)) }
-                                done++
-                                progress(0.02f + 0.96f * done / stamps.size, status(done, stamps.size, System.nanoTime() - started))
-                            }
-                        }
-                        smoother.flush()?.let { (p, m) -> encoder.write(p, encodeMatte(m, w, h)) }
-                        progress(0.99f, AppText.get(R.string.ai_saving_mask_video))
-                        encoder.finish()
-                    }
-                    frame
+            val useRvm = AiNative.loaded && RvmModel.isInstalled(context)
+            val useGpu = AiNative.gpu != null && !AiDevice.gpuBroken(context) && !app.absentmotion.Tier.openGl
+            val contrast = (options.contrastPercent.coerceIn(0, 100)) / 100f
+            val decontaminate = (options.decontaminatePercent.coerceIn(0, 100)) / 100f
+
+            val frameSize = if (useRvm) {
+                var rvmHandle = AiNative.nativeRvmOpen(RvmModel.paramFile(context).absolutePath, RvmModel.binFile(context).absolutePath, useGpu)
+                if (rvmHandle == 0L && useGpu) {
+                    rvmHandle = AiNative.nativeRvmOpen(RvmModel.paramFile(context).absolutePath, RvmModel.binFile(context).absolutePath, false)
                 }
+                if (rvmHandle != 0L && AiNative.nativeRvmHasModel(rvmHandle)) {
+                    try {
+                        val matteFn: suspend (IntArray, Int, Int) -> ByteArray = { argb, w, h ->
+                            val alphaOut = ByteArray(w * h)
+                            val code = AiNative.nativeRvmProcessFrame(
+                                rvmHandle, argb, w, h,
+                                options.lowLightBoost, options.shiftEdge, options.feather, contrast, decontaminate,
+                                alphaOut, null,
+                            )
+                            check(code != 1) { AppText.get(R.string.ai_cancelled) }
+                            check(code == 0) { AppText.get(R.string.ai_model_failed) }
+                            alphaOut
+                        }
+                        processFrames(context, file, fill.uri, layer.processFromMs, fill.outTime, media, width, height, fps, keep, progress, matteFn) { w, h -> encoded = w to h }
+                    } finally {
+                        AiNative.nativeRvmClose(rvmHandle)
+                    }
+                } else {
+                    if (rvmHandle != 0L) AiNative.nativeRvmClose(rvmHandle)
+                    runFallback(context, file, fill.uri, layer.processFromMs, fill.outTime, media, width, height, fps, keep, options, contrast, decontaminate, progress) { w, h -> encoded = w to h }
+                }
+            } else {
+                runFallback(context, file, fill.uri, layer.processFromMs, fill.outTime, media, width, height, fps, keep, options, contrast, decontaminate, progress) { w, h -> encoded = w to h }
             }
             return VideoMatte(aiMedia(context, file, "video/mp4", mapOf(
                 "width" to "${encoded.first}", "height" to "${encoded.second}", "orientation" to "0", "duration" to "${media.duration}", "fps" to fpsText(fps.toFloat()),
-            )), frameWidth, frameHeight).also { success = true }
+            )), frameSize.first, frameSize.second).also { success = true }
         } finally {
             if (!success) file.delete()
+        }
+    }
+
+    private suspend fun runFallback(
+        context: Context,
+        file: File,
+        uri: String,
+        fromMs: Int,
+        outTimeMs: Int,
+        media: MediaDeclaration,
+        width: Int,
+        height: Int,
+        fps: Int,
+        keep: List<Tap>,
+        options: VideoMatteOptions,
+        contrast: Float,
+        decontaminate: Float,
+        progress: AiProgress,
+        onEncodedSize: (Int, Int) -> Unit,
+    ): Pair<Int, Int> {
+        val refineHandle = if (AiNative.loaded) AiNative.nativeRvmOpen("", "", false) else 0L
+        return try {
+            BackgroundRemoval.withFrameMatte(context) { baseMatte ->
+                val matteFn: suspend (IntArray, Int, Int) -> ByteArray = { argb, w, h ->
+                    val inferSrc = if (options.lowLightBoost && AiNative.loaded) {
+                        IntArray(w * h).also { AiNative.nativeRvmBoostLowLight(argb, w, h, it) }
+                    } else {
+                        argb
+                    }
+                    val rawAlpha = baseMatte(inferSrc, w, h)
+                    if (refineHandle != 0L && rawAlpha.size == w * h) {
+                        val refined = ByteArray(w * h)
+                        val code = AiNative.nativeRvmRefineFallback(
+                            refineHandle, argb, rawAlpha, w, h,
+                            options.shiftEdge, options.feather, contrast, decontaminate,
+                            refined, null,
+                        )
+                        if (code == 0) refined else rawAlpha
+                    } else {
+                        rawAlpha
+                    }
+                }
+                processFrames(context, file, uri, fromMs, outTimeMs, media, width, height, fps, keep, progress, matteFn, onEncodedSize)
+            }
+        } finally {
+            if (refineHandle != 0L) AiNative.nativeRvmClose(refineHandle)
+        }
+    }
+
+    private suspend fun processFrames(
+        context: Context,
+        file: File,
+        uri: String,
+        fromMs: Int,
+        outTimeMs: Int,
+        media: MediaDeclaration,
+        width: Int,
+        height: Int,
+        fps: Int,
+        keep: List<Tap>,
+        progress: AiProgress,
+        matte: suspend (IntArray, Int, Int) -> ByteArray,
+        onEncodedSize: (Int, Int) -> Unit,
+    ): Pair<Int, Int> {
+        return FrameReader(context, uri).use { reader ->
+            val stamps = matteStamps(reader.timestamps, fromMs, outTimeMs)
+            check(stamps.isNotEmpty()) { AppText.get(R.string.ai_no_video_frames) }
+            var frame = media.width to media.height
+            MatteEncoder.open(file, width, height, fps).use { encoder ->
+                val w = encoder.width
+                val h = encoder.height
+                onEncodedSize(w, h)
+                if (stamps.first() > 0) encoder.write(0L, ByteArray(w * h))
+                val smoother = MatteSmoother()
+                val follower = if (keep.isEmpty()) null else PartFollower(keep)
+                val started = System.nanoTime()
+                var done = 0
+                for (batch in stamps.chunked(BATCH)) {
+                    reader.read(batch) { pts, yuv ->
+                        frame = yuv.width to yuv.height
+                        val alpha = uprightMatte(matte, yuv.argb(w, h, reader.colorStandard, reader.fullRange), w, h, media.orientation)
+                        check(alpha.size == w * h) { AppText.get(R.string.ai_mask_unexpected_size) }
+                        smoother.push(pts, follower?.next(alpha, w, h) ?: alpha)?.let { (p, m) -> encoder.write(p, encodeMatte(m, w, h)) }
+                        done++
+                        progress(0.02f + 0.96f * done / stamps.size, status(done, stamps.size, System.nanoTime() - started))
+                    }
+                }
+                smoother.flush()?.let { (p, m) -> encoder.write(p, encodeMatte(m, w, h)) }
+                progress(0.99f, AppText.get(R.string.ai_saving_mask_video))
+                encoder.finish()
+            }
+            frame
         }
     }
 

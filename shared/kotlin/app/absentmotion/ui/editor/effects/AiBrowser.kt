@@ -16,8 +16,11 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -35,6 +38,11 @@ import app.absentmotion.ai.AiEnhance
 import app.absentmotion.ai.AiSmooth
 import app.absentmotion.ai.AiTools
 import app.absentmotion.ai.CutoutQuality
+import app.absentmotion.ai.RifeTargetFps
+import app.absentmotion.ai.RifeV46Model
+import app.absentmotion.ai.RvmModel
+import app.absentmotion.ai.VideoMatteOptions
+import kotlinx.coroutines.launch
 import app.absentmotion.Feature
 import app.absentmotion.Risk
 import app.absentmotion.Tier
@@ -156,6 +164,14 @@ internal fun AiBackdrop(modifier: Modifier, action: AiAction? = null) {
                 drawRect(Color.White.copy(alpha = 0.85f), Offset(cx - unit * 0.22f, cy - unit * 0.02f), androidx.compose.ui.geometry.Size(unit * 0.2f, unit * 0.2f))
                 drawRect(Color.White.copy(alpha = 0.85f), Offset(cx - unit * 0.22f, cy - unit * 0.22f), androidx.compose.ui.geometry.Size(unit * 0.44f, unit * 0.44f), style = stroke)
                 drawLine(Color.White.copy(alpha = 0.85f), Offset(cx + unit * 0.02f, cy - unit * 0.02f), Offset(cx + unit * 0.15f, cy - unit * 0.15f), unit * 0.025f, StrokeCap.Round)
+            }
+            AiAction.FpsBoost -> {
+                for (i in -1..1) {
+                    val x = cx + i * unit * 0.14f
+                    val top = cy - unit * 0.16f + (i + 1) * unit * 0.03f
+                    val bot = cy + unit * 0.16f - (i + 1) * unit * 0.03f
+                    drawLine(Color.White.copy(alpha = 0.85f), Offset(x, top), Offset(x, bot), unit * 0.035f, StrokeCap.Round)
+                }
             }
             AiAction.Smooth, AiAction.Reverse, null -> Unit
         }
@@ -366,6 +382,30 @@ internal fun AiVideoDialog(tools: AiTools, scene: Scene) {
     val layer = tools.videoSetup ?: return
     val media = layer.mediaFill?.uri?.let(scene::media)
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val rvmInstalled = remember(RvmModel.revision) { RvmModel.isInstalled(context) }
+    var downloadingRvm by remember { mutableStateOf(false) }
+    var rvmProgress by remember { mutableStateOf(0f) }
+    var rvmError by remember { mutableStateOf<String?>(null) }
+
+    fun startRvmDownload() {
+        if (downloadingRvm) return
+        downloadingRvm = true
+        rvmProgress = 0f
+        rvmError = null
+        scope.launch {
+            try {
+                RvmModel.download(context) { p -> rvmProgress = p }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                rvmError = e.message ?: context.getString(R.string.rvm_download_offline)
+            } finally {
+                downloadingRvm = false
+            }
+        }
+    }
+
     val frame by produceState<ImageBitmap?>(null, layer.mediaFill?.uri, layer.mediaFill?.inTime) {
         value = layer.mediaFill?.let { pickFrame(context, it.uri, it.inTime * 1000L) }
     }
@@ -374,22 +414,97 @@ internal fun AiVideoDialog(tools: AiTools, scene: Scene) {
     val size = media?.let { matteSize(it.width, it.height, tools.videoSide) }
     val tooLong = seconds > MAX_MATTE_SECONDS
     val sizeNames = listOf(R.string.aibrowser_size_small, R.string.aibrowser_size_medium, R.string.aibrowser_size_large)
-    AlertDialog(onDismissRequest = { tools.videoSetup = null },
+    val opts = tools.videoMatteOptions
+    AlertDialog(onDismissRequest = { if (!downloadingRvm) tools.videoSetup = null },
         title = { Text(stringResource(AiAction.Video.title), color = Am.OnDark) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(stringResource(R.string.every_frame_of_this_clip_is),
                     color = Am.OnDark, fontSize = 14.sp)
-                Row(Modifier.padding(top = 14.dp).fillMaxWidth().height(36.dp).clip(RoundedCornerShape(6.dp)).background(Am.PanelInset)) {
+                Spacer(Modifier.height(10.dp))
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Am.PanelInset)
+                        .padding(10.dp),
+                ) {
+                    if (rvmInstalled) {
+                        Text(stringResource(R.string.rvm_installed_badge), color = Am.Accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    } else {
+                        Text(stringResource(R.string.rvm_download_title), color = Am.OnDark, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        if (downloadingRvm) {
+                            Spacer(Modifier.height(8.dp))
+                            LinearProgressIndicator(progress = { rvmProgress }, Modifier.fillMaxWidth(), color = Am.Accent)
+                            Text("${(rvmProgress * 100).roundToInt()}%", Modifier.padding(top = 4.dp), color = Am.Caption, fontSize = 11.sp)
+                        } else {
+                            if (rvmError != null) {
+                                Text(rvmError!!, Modifier.padding(top = 6.dp), color = Am.Warning, fontSize = 12.sp)
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            DialogPill(
+                                stringResource(if (rvmError != null) R.string.aibrowser_retry else R.string.rvm_download_btn),
+                                editor = true,
+                            ) { startRvmDownload() }
+                        }
+                    }
+                }
+                Row(Modifier.padding(top = 12.dp).fillMaxWidth().height(36.dp).clip(RoundedCornerShape(6.dp)).background(Am.PanelInset)) {
                     for ((side, name) in MatteSides.zip(sizeNames)) {
                         val on = side == tools.videoSide
                         Box(Modifier.weight(1f).padding(2.dp).heightIn(min = 32.dp).clip(RoundedCornerShape(5.dp)).background(if (on) Am.FieldHi else Color.Transparent)
-                            .clickable { tools.videoSide = side }, Alignment.Center) {
+                            .clickable(enabled = !downloadingRvm) { tools.videoSide = side }, Alignment.Center) {
                             Text(stringResource(R.string.aibrowser_size_option, stringResource(name), side.toString()), color = if (on) Am.Accent else Am.OnDark, fontSize = 12.sp, maxLines = 1)
                         }
                     }
                 }
                 SubjectPicker(frame, media?.orientation ?: 0, tools.subject, stringResource(R.string.subject_hint_video)) { tools.subject = it }
+                AiToggleRow(
+                    label = stringResource(R.string.matte_low_light_boost),
+                    checked = opts.lowLightBoost,
+                    enabled = !downloadingRvm,
+                ) { tools.videoMatteOptions = opts.copy(lowLightBoost = it) }
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(R.string.matte_refine_title), color = Am.Caption, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        stringResource(R.string.matte_reset),
+                        Modifier.clickable(enabled = !downloadingRvm) { tools.videoMatteOptions = VideoMatteOptions(lowLightBoost = opts.lowLightBoost) },
+                        color = Am.Accent,
+                        fontSize = 12.sp,
+                    )
+                }
+                MatteSliderRow(
+                    label = stringResource(R.string.matte_shift_edge),
+                    valueText = String.format(java.util.Locale.US, "%.1f px", opts.shiftEdge),
+                    value = opts.shiftEdge,
+                    range = -10f..10f,
+                    enabled = !downloadingRvm,
+                ) { tools.videoMatteOptions = opts.copy(shiftEdge = (it * 10f).roundToInt() / 10f) }
+                MatteSliderRow(
+                    label = stringResource(R.string.matte_feather),
+                    valueText = String.format(java.util.Locale.US, "%.1f px", opts.feather),
+                    value = opts.feather,
+                    range = 0f..20f,
+                    enabled = !downloadingRvm,
+                ) { tools.videoMatteOptions = opts.copy(feather = (it * 10f).roundToInt() / 10f) }
+                MatteSliderRow(
+                    label = stringResource(R.string.matte_contrast),
+                    valueText = "${opts.contrastPercent}%",
+                    value = opts.contrastPercent.toFloat(),
+                    range = 0f..100f,
+                    enabled = !downloadingRvm,
+                ) { tools.videoMatteOptions = opts.copy(contrastPercent = it.roundToInt().coerceIn(0, 100)) }
+                MatteSliderRow(
+                    label = stringResource(R.string.matte_decontaminate),
+                    valueText = "${opts.decontaminatePercent}%",
+                    value = opts.decontaminatePercent.toFloat(),
+                    range = 0f..100f,
+                    enabled = !downloadingRvm,
+                ) { tools.videoMatteOptions = opts.copy(decontaminatePercent = it.roundToInt().coerceIn(0, 100)) }
                 Text(
                     when {
                         tooLong -> pluralStringResource(R.plurals.aibrowser_too_long, MAX_MATTE_SECONDS / 60, (MAX_MATTE_SECONDS / 60).toString())
@@ -399,14 +514,14 @@ internal fun AiVideoDialog(tools: AiTools, scene: Scene) {
                             frames.toString(), size.first.toString(), size.second.toString(), (matteBytes(seconds, size.first, size.second) / 1_000_000 + 1).toString(),
                         )
                     },
-                    Modifier.padding(top = 12.dp).height(54.dp), color = if (tooLong) Am.Warning else Am.Caption, fontSize = 12.sp, lineHeight = 17.sp,
+                    Modifier.padding(top = 8.dp).height(54.dp), color = if (tooLong) Am.Warning else Am.Caption, fontSize = 12.sp, lineHeight = 17.sp,
                 )
             }
         },
         confirmButton = {
-            DialogPill(stringResource(R.string.start), enabled = !tooLong && size != null) { tools.apply(AiAction.Video, confirmed = true) }
+            DialogPill(stringResource(R.string.start), enabled = !downloadingRvm && !tooLong && size != null) { tools.apply(AiAction.Video, confirmed = true) }
         },
-        dismissButton = { DialogPill(stringResource(R.string.cancel), primary = false, editor = true) { tools.videoSetup = null } },
+        dismissButton = { DialogPill(stringResource(R.string.cancel), primary = false, editor = true) { if (!downloadingRvm) tools.videoSetup = null } },
         containerColor = Am.Field)
 }
 
@@ -738,6 +853,178 @@ internal fun AiSmoothDialog(tools: AiTools, scene: Scene) {
         text = { SmoothingHelp(Am.OnDark, Modifier.heightIn(max = 420.dp)) },
         confirmButton = { DialogPill(stringResource(R.string.ok)) { help = false } },
         containerColor = Am.Field)
+}
+
+@Composable
+internal fun AiFpsBoostDialog(tools: AiTools, scene: Scene) {
+    val layer = tools.fpsBoostSetup ?: return
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val installed = remember(RifeV46Model.revision) { RifeV46Model.isInstalled(context) }
+    val media = layer.mediaFill?.uri?.let(scene::media)
+    val opts = tools.fpsBoostOptions
+
+    var downloading by remember { mutableStateOf(false) }
+    var downloadProgress by remember { mutableStateOf(0f) }
+    var downloadError by remember { mutableStateOf<String?>(null) }
+
+    fun startDownload() {
+        if (downloading) return
+        downloading = true
+        downloadProgress = 0f
+        downloadError = null
+        scope.launch {
+            try {
+                RifeV46Model.download(context) { p -> downloadProgress = p }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                downloadError = e.message ?: context.getString(R.string.fps_boost_download_offline)
+            } finally {
+                downloading = false
+            }
+        }
+    }
+
+    AlertDialog(
+        onDismissRequest = { if (!downloading) tools.fpsBoostSetup = null },
+        title = { Text(stringResource(AiAction.FpsBoost.title), color = Am.OnDark) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                if (!installed) {
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(Am.PanelInset)
+                            .padding(12.dp),
+                    ) {
+                        Text(stringResource(R.string.fps_boost_download_title), color = Am.OnDark, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        if (downloading) {
+                            Spacer(Modifier.height(8.dp))
+                            LinearProgressIndicator(
+                                progress = { downloadProgress },
+                                modifier = Modifier.fillMaxWidth(),
+                                color = Am.Accent,
+                            )
+                            Text(
+                                "${(downloadProgress * 100).roundToInt()}%",
+                                Modifier.padding(top = 4.dp),
+                                color = Am.Caption,
+                                fontSize = 11.sp,
+                            )
+                        } else {
+                            if (downloadError != null) {
+                                Text(downloadError!!, Modifier.padding(top = 6.dp), color = Am.Warning, fontSize = 12.sp)
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            DialogPill(
+                                stringResource(if (downloadError != null) R.string.aibrowser_retry else R.string.fps_boost_download_btn),
+                                editor = true,
+                            ) { startDownload() }
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                }
+
+                Text(stringResource(R.string.fps_boost_target_fps), color = Am.Caption, fontSize = 12.sp)
+                Pills(
+                    options = RifeTargetFps.entries,
+                    selected = opts.target,
+                    enabled = !downloading,
+                    label = { stringResource(it.labelRes) },
+                ) { tools.fpsBoostOptions = opts.copy(target = it) }
+
+                Spacer(Modifier.height(12.dp))
+                AiToggleRow(
+                    label = stringResource(R.string.fps_boost_fix_choppy),
+                    checked = opts.fixChoppy,
+                    enabled = !downloading,
+                ) { tools.fpsBoostOptions = opts.copy(fixChoppy = it) }
+
+                AiToggleRow(
+                    label = stringResource(R.string.fps_boost_scene_cut),
+                    checked = opts.sceneCutProtection,
+                    enabled = !downloading,
+                ) { tools.fpsBoostOptions = opts.copy(sceneCutProtection = it) }
+
+                AiToggleRow(
+                    label = stringResource(R.string.fps_boost_save_clip),
+                    checked = opts.saveToSavedClips,
+                    enabled = !downloading,
+                ) { tools.fpsBoostOptions = opts.copy(saveToSavedClips = it) }
+
+                Spacer(Modifier.height(10.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.fps_boost_motion_blur), color = Am.Caption, fontSize = 12.sp)
+                    Text("${opts.motionBlurPercent}%", color = Am.Accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                }
+                Slider(
+                    value = opts.motionBlurPercent.toFloat(),
+                    onValueChange = { tools.fpsBoostOptions = opts.copy(motionBlurPercent = it.roundToInt().coerceIn(0, 100)) },
+                    valueRange = 0f..100f,
+                    enabled = !downloading,
+                    colors = SliderDefaults.colors(thumbColor = Am.Accent, activeTrackColor = Am.Accent),
+                )
+            }
+        },
+        confirmButton = {
+            DialogPill(
+                stringResource(if (installed) R.string.start else R.string.ai_download_and_start),
+                enabled = !downloading && media != null && AiNative.loaded,
+            ) { tools.apply(AiAction.FpsBoost, confirmed = true) }
+        },
+        dismissButton = {
+            DialogPill(stringResource(R.string.cancel), primary = false, editor = true) {
+                if (!downloading) tools.fpsBoostSetup = null
+            }
+        },
+        containerColor = Am.Field,
+    )
+}
+
+@Composable
+private fun AiToggleRow(label: String, checked: Boolean, enabled: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(enabled = enabled) { onCheckedChange(!checked) }
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(label, Modifier.weight(1f).padding(end = 8.dp), color = Am.OnDark, fontSize = 13.sp)
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            enabled = enabled,
+            colors = SwitchDefaults.colors(checkedThumbColor = Am.OnAccent, checkedTrackColor = Am.Accent),
+        )
+    }
+}
+
+@Composable
+private fun MatteSliderRow(
+    label: String,
+    valueText: String,
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    enabled: Boolean,
+    onValueChange: (Float) -> Unit,
+) {
+    Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text(label, color = Am.Caption, fontSize = 12.sp)
+            Text(valueText, color = Am.Accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        }
+        Slider(
+            value = value,
+            onValueChange = onValueChange,
+            valueRange = range,
+            enabled = enabled,
+            colors = SliderDefaults.colors(thumbColor = Am.Accent, activeTrackColor = Am.Accent),
+        )
+    }
 }
 
 @Composable

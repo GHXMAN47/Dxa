@@ -1415,7 +1415,7 @@ sk_sp<SkImage> EffectRuntime::held(SkCanvas* canvas, const Scene& scene, const L
 bool EffectRuntime::reaches(const Layer& layer) const {
     return std::any_of(layer.effects.begin(), layer.effects.end(), [&](const LayerEffect& e) {
         if (e.hidden || e.id == kLift) return false;
-        if (BuiltIn(e.id) || e.id == "absent.texttransformpro") return true;
+        if (BuiltIn(e.id) || e.id == "absent.texttransformpro" || e.id == "absent.ransomnote") return true;
         const Definition* d = find(e.id);
         return d && ((d->hasShader() && (!d->pointwise || d->blurred || !d->stages.empty())) || !d->padExpr.empty());
     });
