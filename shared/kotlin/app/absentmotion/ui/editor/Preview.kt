@@ -361,6 +361,16 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier, reserveEnd: Dp = 
                         else world?.takeIf { worldView != null }?.projected(p)?.let { Offset(it.x, it.y) * currentScale + currentOffset }
                     fun inLayer(at: Offset): Pt? = worldView?.inverseMap(((at - currentOffset) / currentScale).let { Pt(it.x, it.y) })
                     val adjustBox = if (adjusting != null && worldView != null) world?.let { pivotFrame(it, frameQuad).box } else null
+                    val pivotSnaps = if (points?.pivot == true && worldView != null) {
+                        val box = world?.let { pivotFrame(it, frameQuad).box }
+                        val pts = if (box != null) buildList {
+                            for (row in 0..2) for (col in 0..2) add(Pt(box[0] + (box[2] - box[0]) * col / 2f, box[1] + (box[3] - box[1]) * row / 2f))
+                            if (none { abs(it.x) < 0.01f && abs(it.y) < 0.01f }) add(Pt(0f, 0f))
+                        } else listOf(Pt(0f, 0f))
+                        pts.mapNotNull { pt -> onScreen(pt)?.let { pt to it } }
+                    } else emptyList()
+                    var lastPivotSnap = -1
+                    val pivotSnapReach = 12.dp.toPx()
                     val gradientMode = startLayer != null && startQuad != null && !state.panZoomMode && state.livePanel == EditorPanel.ColorFill && startLayer.fillType == "gradient"
                     val pointGrab = if (gradientMode) -1 else points?.points?.indices?.mapNotNull { i -> onScreen(points.points[i])?.let { i to (it - down.position).getDistance() } }
                         ?.filter { it.second < 24.dp.toPx() }?.minByOrNull { it.second }?.first ?: -1
@@ -426,7 +436,24 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier, reserveEnd: Dp = 
                             }
                         } else if (moved && pointGrab >= 0 && points != null && fingers == 1) {
                             gesture = HIDDEN
-                            inLayer(position + grabOffset)?.let { points.move(pointGrab, it) }
+                            val target = position + grabOffset
+                            inLayer(target)?.let { local ->
+                                if (points.pivot && pivotSnaps.isNotEmpty()) {
+                                    val hit = pivotSnaps.withIndex().minByOrNull { (_, pair) -> (pair.second - target).getDistance() }
+                                    if (hit != null && (hit.value.second - target).getDistance() <= pivotSnapReach) {
+                                        if (hit.index != lastPivotSnap) {
+                                            lastPivotSnap = hit.index
+                                            tick(HapticFeedbackType.SegmentTick)
+                                        }
+                                        points.move(pointGrab, hit.value.first)
+                                    } else {
+                                        lastPivotSnap = -1
+                                        points.move(pointGrab, local)
+                                    }
+                                } else {
+                                    points.move(pointGrab, local)
+                                }
+                            }
                         } else if (moved && startLayer != null && handle >= 10 && startQuad != null) {
                             if (fingers == 1) {
                                 val (u, v) = boxFraction(startQuad, position + grab)
@@ -546,7 +573,7 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier, reserveEnd: Dp = 
                     } else null
                     if (cancelled) {
                         if (moved) {
-                            listOf<Any>("preview-gesture", "preview-handle", "gradient-handle", "text-wrap", "crop-drag", "turn", MULTI_KEY).forEach { state.cancelGesture(it) }
+                            listOf<Any>("preview-gesture", "preview-handle", "gradient-handle", "text-wrap", "crop-drag", "turn", "pivot-drag", MULTI_KEY).forEach { state.cancelGesture(it) }
                         }
                         state.endGesture()
                     } else if (moved) {

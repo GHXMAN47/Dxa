@@ -73,6 +73,7 @@ import app.absentmotion.editor.chain
 import app.absentmotion.editor.place
 import app.absentmotion.editor.LayerPoints
 import app.absentmotion.editor.setPivot
+import app.absentmotion.editor.resetPivot
 import app.absentmotion.editor.PIVOT_LIMIT
 import app.absentmotion.editor.map
 import app.absentmotion.model.Pt
@@ -426,6 +427,23 @@ private fun PositionTab(state: EditorState, layer: Layer, onFlip: (() -> Unit)?)
                 Caption("Y", Modifier.width(177.px).fillMaxHeight())
                 Spacer(Modifier.width(20.px))
                 Caption("Z", Modifier.width(177.px).fillMaxHeight())
+            }
+        }
+        if (onFlip != null && !depth) {
+            Row(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 14.px)
+                    .height(28.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Am.Field)
+                    .clickable(onClick = onFlip)
+                    .padding(horizontal = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                PanelIcon(PanelIcons.TabPivot, Am.Accent, size = 14.dp)
+                Text(stringResource(R.string.a11y_tab_pivot), color = Am.OnDark, fontSize = 11.sp, maxLines = 1, softWrap = false)
             }
         }
     }
@@ -894,7 +912,7 @@ private fun PivotTab(state: EditorState, layer: Layer, onFlip: (() -> Unit)?) {
         }
         val box = frame?.box
         val names = PivotCells.map { stringResource(it) }
-        Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 40.px)) {
+        Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 52.px)) {
             for (row in 0..2) {
                 Row {
                     for (col in 0..2) {
@@ -913,6 +931,21 @@ private fun PivotTab(state: EditorState, layer: Layer, onFlip: (() -> Unit)?) {
                     }
                 }
             }
+        }
+        val canReset = abs(at[0]) > 0.01f || abs(at[1]) > 0.01f || layer.keyframes(PropRef.Pivot).isNotEmpty()
+        Row(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 10.px)
+                .height(28.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(Am.Field)
+                .then(if (canReset) Modifier.clickable { state.resetPivot() } else Modifier.dimmed())
+                .padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            Text(stringResource(R.string.menu_reset_pivot), color = if (canReset) Am.Accent else Am.OnDarkDim, fontSize = 11.sp, maxLines = 1, softWrap = false)
         }
     }
 }
