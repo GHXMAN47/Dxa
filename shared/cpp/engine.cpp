@@ -1108,7 +1108,7 @@ bool EngineImpl::isSceneCutFor(VideoFrames& video, int64_t a, int64_t b) {
                                                kRGBA_8888_SkColorType, kPremul_SkAlphaType, SkColorSpace::MakeSRGB());
     const SkImageInfo readInfo = info.makeAlphaType(kUnpremul_SkAlphaType);
     auto downsample = [&](const sk_sp<SkImage>& src, std::vector<uint8_t>& out) -> bool {
-        sk_sp<SkSurface> surf = fGanesh ? SkSurfaces::RenderTarget(fGanesh, skgpu::Budgeted::kYes, info)
+        sk_sp<SkSurface> surf = fGanesh ? SkSurfaces::RenderTarget(fGanesh.get(), skgpu::Budgeted::kYes, info)
                                         : (fRecorder ? SkSurfaces::RenderTarget(fRecorder.get(), info) : nullptr);
         if (!surf) return false;
         SkPaint paint;
