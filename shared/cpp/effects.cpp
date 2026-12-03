@@ -1283,11 +1283,6 @@ std::string EffectRuntime::load(const std::string& xml) {
         }
     }
     fDefinitions[id] = std::move(d);
-    {
-        std::lock_guard<std::mutex> lock(fEffectCacheLock);
-        fEffectCache.clear();
-        fEffectCacheOrder.clear();
-    }
     return "ok";
 }
 
@@ -1386,13 +1381,8 @@ bool EffectRuntime::needs(const Layer& layer, bool Definition::*input) const {
 bool EffectRuntime::behind(const Layer& layer) const { return needs(layer, &Definition::backdrop); }
 
 void EffectRuntime::forgetHeld() {
-    {
-        std::lock_guard<std::mutex> lock(fHeldLock);
-        fHeld.clear();
-    }
-    std::lock_guard<std::mutex> lock(fEffectCacheLock);
-    fEffectCache.clear();
-    fEffectCacheOrder.clear();
+    std::lock_guard<std::mutex> lock(fHeldLock);
+    fHeld.clear();
 }
 
 sk_sp<SkImage> EffectRuntime::held(SkCanvas* canvas, const Scene& scene, const Layer& layer, double timeMs, const SkRect& bounds, SkIRect* taken,
@@ -1879,127 +1869,6 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
     return any ? f->makeWithLocalMatrix(SkMatrix::Translate(area.left(), area.top())) : nullptr;
 }
 
-bool EffectRuntime::shouldDownsamplePreview(const Layer& layer) const {
-    int count = 0;
-    for (const LayerEffect& e : layer.effects) {
-        if (e.hidden || e.id == kLift) continue;
-        const Definition* d = find(e.id);
-        if (BuiltIn(e.id) || (d && d->hasShader())) {
-            count++;
-            if (count >= 3) return true;
-            if (e.id == "stextureflux" || e.id == "absent.glow") return true;
-            if (d && (!d->stages.empty() || d->iterFixed > 1 || !d->iterParam.empty() || d->blurred || d->wide)) return true;
-        }
-    }
-    return false;
-}
-
-uint64_t EffectRuntime::layerStateHash(const Layer& layer, double timeMs, const SkRect& area, const SkMatrix& placed, const SkMatrix& total,
-                                       const SkIRect& devRect, float sourceInset, uint32_t mediaId, float previewScale) const {
-    uint64_t h = 14695981039346656037ull;
-    const auto mixBytes = [&](const void* data, size_t len) {
-        const auto* p = static_cast<const uint8_t*>(data);
-        for (size_t i = 0; i < len; i++) {
-            h ^= p[i];
-            h *= 1099511628211ull;
-        }
-    };
-    const auto mixVal = [&](const auto& v) { mixBytes(&v, sizeof(v)); };
-    const auto mixStr = [&](const std::string& s) {
-        const size_t n = s.size();
-        mixVal(n);
-        if (n > 0) mixBytes(s.data(), n);
-    };
-    const auto mixMat = [&](const SkMatrix& m) {
-        float raw[9];
-        m.get9(raw);
-        mixBytes(raw, sizeof(raw));
-    };
-
-    mixVal(layer.id);
-    mixVal(devRect.fLeft);
-    mixVal(devRect.fTop);
-    mixVal(devRect.fRight);
-    mixVal(devRect.fBottom);
-    mixVal(previewScale);
-    mixVal(sourceInset);
-    mixVal(mediaId);
-    mixVal(area.fLeft);
-    mixVal(area.fTop);
-    mixVal(area.fRight);
-    mixVal(area.fBottom);
-    mixMat(placed);
-    mixMat(total);
-
-    mixStr(layer.kind);
-    mixStr(layer.fillType);
-    mixStr(layer.shape);
-    mixStr(layer.outlineShape);
-
-    const float t = layer.localTime(timeMs);
-    const auto mixAnim = [&](const Anim& a, int comps) {
-        for (int i = 0; i < comps; i++) mixVal(a.get(i, t, 0.0f));
-    };
-    mixAnim(layer.fillColor, 4);
-    mixVal(layer.opacity.get(0, t, 1.0f));
-    if (layer.stroke.present && layer.stroke.enabled) {
-        mixAnim(layer.stroke.color, 4);
-        mixVal(layer.stroke.size.get(0, t, 0.0f));
-    }
-    for (const Property& p : layer.props) {
-        mixStr(p.name);
-        mixAnim(p.anim, 3);
-    }
-    if (layer.gradient.present) {
-        mixStr(layer.gradient.type);
-        mixBytes(layer.gradient.startColor, sizeof(layer.gradient.startColor));
-        mixBytes(layer.gradient.endColor, sizeof(layer.gradient.endColor));
-        mixBytes(layer.gradient.start, sizeof(layer.gradient.start));
-        mixBytes(layer.gradient.end, sizeof(layer.gradient.end));
-    }
-    for (const Edge& b : layer.borders) {
-        if (!b.enabled) continue;
-        mixStr(b.direction);
-        mixAnim(b.color, 4);
-        mixVal(b.size.get(0, t, 4.0f));
-        mixVal(b.opacity.get(0, t, 1.0f));
-    }
-    if ((layer.text && TextAnimated(layer)) || layer.keyedPoints || layer.kind == "drawing") {
-        mixVal(t);
-    }
-
-    const float seconds = (float)((layer.steppedMs(timeMs) - layer.startTime) / 1000.0);
-    for (const LayerEffect& e : layer.effects) {
-        if (e.hidden) continue;
-        mixStr(e.id);
-        mixVal(e.locallyApplied);
-        mixVal(e.toChildren);
-        mixVal(e.owner);
-        mixVal(e.ownerStart);
-        for (const Property& p : e.props) {
-            mixStr(p.name);
-            if (!p.text.empty()) mixStr(p.text);
-            mixAnim(p.anim, 4);
-        }
-        const Definition* d = find(e.id);
-        if (d && d->timed) {
-            bool staticFlux = false;
-            if (e.id == "stextureflux") {
-                const float ms = Value(e, &d->defaults, "morphSpeed", 0, t, 0.3f);
-                staticFlux = std::fabs(ms) <= 1e-6f;
-            }
-            if (!staticFlux) {
-                const float effSec = e.owner ? (float)((layer.steppedMs(timeMs) - e.ownerStart) / 1000.0) : seconds;
-                mixVal(effSec);
-            }
-        }
-        if (e.id == kPuppet) {
-            if (PuppetNumber(e, "sway", t, 0, 0, 1) >= 0.5f) mixVal(timeMs);
-        }
-    }
-    return h;
-}
-
 bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& layer, double timeMs, const SkRect& area, const SkMatrix& placed,
                          const std::function<void(SkCanvas*)>& source, const std::function<void(SkCanvas*)>& below, const Grab& grab,
                          const Upload& upload, float sourceInset, uint32_t mediaId, bool interactivePreview) const {
@@ -2316,10 +2185,10 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
         : std::move(filter);
     SkPaint paint;
     paint.setImageFilter(finalFilter);
-    const SkMatrix total = canvas->getTotalMatrix();
-    const bool downsample = interactivePreview && shouldDownsamplePreview(layer);
+    (void)mediaId;
+    (void)interactivePreview;
     if (lift < 0) {
-        const SkMatrix m = total;
+        const SkMatrix m = canvas->getTotalMatrix();
         SkMatrix back;
         if (!captured && canvas->imageInfo().colorType() == kUnknown_SkColorType && !m.hasPerspective() && m.invert(&back)) {
             SkPictureRecorder recorder;
@@ -2328,77 +2197,6 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
             source(c);
             canvas->drawPicture(recorder.finishRecordingAsPicture(), &back, &paint);
             return true;
-        }
-        if (!total.hasPerspective() && !WorldView()) {
-            SkIRect devRect = total.mapRect(layerBounds).roundOut();
-            const SkIRect clip = canvas->getDeviceClipBounds();
-            SkMatrix invTotal;
-            if (clip.isEmpty() || !devRect.intersect(clip)) return true;
-            if (total.invert(&invTotal) && devRect.width() > 0 && devRect.height() > 0 && devRect.width() <= 4096 && devRect.height() <= 4096) {
-                const float previewScale = (downsample && devRect.width() >= 16 && devRect.height() >= 16) ? 0.5f : 1.0f;
-                const bool cacheable = layer.kind != "embedScene" && layer.kind != "model" && !HasRepeat(layer) &&
-                                       !needs(layer, &Definition::below);
-                const uint64_t key = cacheable
-                    ? layerStateHash(layer, timeMs, at, placed, total, devRect, sourceInset, mediaId, previewScale)
-                    : 0;
-                if (cacheable) {
-                    std::lock_guard<std::mutex> lock(fEffectCacheLock);
-                    auto it = fEffectCache.find(key);
-                    if (it != fEffectCache.end() && it->second.width == devRect.width() && it->second.height == devRect.height() && it->second.image) {
-                        fEffectCacheOrder.splice(fEffectCacheOrder.begin(), fEffectCacheOrder, it->second.lruIt);
-                        sk_sp<SkImage> hit = it->second.image;
-                        canvas->save();
-                        canvas->concat(invTotal);
-                        if (previewScale < 1.0f) {
-                            canvas->drawImageRect(hit, SkRect::Make(devRect), SkSamplingOptions(SkFilterMode::kLinear));
-                        } else {
-                            canvas->drawImage(hit, (float)devRect.left(), (float)devRect.top(), SkSamplingOptions());
-                        }
-                        canvas->restore();
-                        return true;
-                    }
-                }
-                const int targetW = previewScale < 1.0f ? std::max(1, (devRect.width() + 1) / 2) : devRect.width();
-                const int targetH = previewScale < 1.0f ? std::max(1, (devRect.height() + 1) / 2) : devRect.height();
-                const SkImageInfo surfInfo = SkImageInfo::MakeN32Premul(targetW, targetH, canvas->imageInfo().refColorSpace());
-                if (sk_sp<SkSurface> surf = canvas->makeSurface(surfInfo)) {
-                    SkCanvas* sc = surf->getCanvas();
-                    sc->clear(SK_ColorTRANSPARENT);
-                    if (previewScale < 1.0f) {
-                        sc->scale((float)targetW / devRect.width(), (float)targetH / devRect.height());
-                    }
-                    sc->translate((float)-devRect.left(), (float)-devRect.top());
-                    sc->concat(total);
-                    sc->saveLayer(&layerBounds, &paint);
-                    if (!captured) source(sc);
-                    sc->restore();
-                    if (sk_sp<SkImage> rendered = surf->makeImageSnapshot()) {
-                        if (cacheable) {
-                            std::lock_guard<std::mutex> lock(fEffectCacheLock);
-                            if (auto existing = fEffectCache.find(key); existing != fEffectCache.end()) {
-                                fEffectCacheOrder.erase(existing->second.lruIt);
-                                fEffectCache.erase(existing);
-                            }
-                            while (fEffectCache.size() >= kMaxEffectCacheEntries && !fEffectCacheOrder.empty()) {
-                                const uint64_t evict = fEffectCacheOrder.back();
-                                fEffectCacheOrder.pop_back();
-                                fEffectCache.erase(evict);
-                            }
-                            fEffectCacheOrder.push_front(key);
-                            fEffectCache[key] = {key, devRect.width(), devRect.height(), rendered, fEffectCacheOrder.begin()};
-                        }
-                        canvas->save();
-                        canvas->concat(invTotal);
-                        if (previewScale < 1.0f) {
-                            canvas->drawImageRect(rendered, SkRect::Make(devRect), SkSamplingOptions(SkFilterMode::kLinear));
-                        } else {
-                            canvas->drawImage(rendered, (float)devRect.left(), (float)devRect.top(), SkSamplingOptions());
-                        }
-                        canvas->restore();
-                        return true;
-                    }
-                }
-            }
         }
         canvas->saveLayer(&layerBounds, &paint);
         if (!captured) source(canvas);
@@ -2409,44 +2207,6 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
     SkIRect taken, subset;
     SkMatrix fromDevice;
     const sk_sp<SkImage> still = held(canvas, scene, layer, timeMs, bounds, &taken, &subset, &fromDevice);
-    if (!still && downsample && !WorldView()) {
-        SkDevice* device = SkCanvasPriv::TopDevice(canvas);
-        if (device) {
-            const SkMatrix devMat = device->localToDevice();
-            SkMatrix invDev;
-            SkIRect devRect = devMat.mapRect(bounds).roundOut();
-            if (!devMat.hasPerspective() && devMat.invert(&invDev) &&
-                devRect.intersect(SkIRect::MakeWH(device->width(), device->height())) &&
-                devRect.width() >= 16 && devRect.height() >= 16 && devRect.width() <= 4096 && devRect.height() <= 4096) {
-                if (sk_sp<SkSpecialImage> snap = device->snapSpecial(devRect, true)) {
-                    const int halfW = std::max(1, (devRect.width() + 1) / 2);
-                    const int halfH = std::max(1, (devRect.height() + 1) / 2);
-                    const SkImageInfo surfInfo = SkImageInfo::MakeN32Premul(halfW, halfH, canvas->imageInfo().refColorSpace());
-                    if (sk_sp<SkSurface> surf = canvas->makeSurface(surfInfo)) {
-                        SkCanvas* sc = surf->getCanvas();
-                        sc->clear(SK_ColorTRANSPARENT);
-                        sc->scale((float)halfW / devRect.width(), (float)halfH / devRect.height());
-                        sc->drawImageRect(snap->asImage(), SkRect::Make(snap->subset()), SkRect::MakeWH((float)devRect.width(), (float)devRect.height()),
-                                          SkSamplingOptions(SkFilterMode::kLinear), nullptr, SkCanvas::kStrict_SrcRectConstraint);
-                        sc->translate((float)-devRect.left(), (float)-devRect.top());
-                        sc->concat(devMat);
-                        sc->saveLayer(SkCanvas::SaveLayerRec(&bounds, &paint, SkCanvas::kInitWithPrevious_SaveLayerFlag));
-                        adjust(sc);
-                        sc->restore();
-                        if (sk_sp<SkImage> rendered = surf->makeImageSnapshot()) {
-                            SkPaint outPaint;
-                            outPaint.setBlendMode(paint.asBlendMode().value_or(SkBlendMode::kSrcOver));
-                            canvas->save();
-                            canvas->concat(invDev);
-                            canvas->drawImageRect(rendered, SkRect::Make(devRect), SkSamplingOptions(SkFilterMode::kLinear), &outPaint);
-                            canvas->restore();
-                            return true;
-                        }
-                    }
-                }
-            }
-        }
-    }
     if (still) {
         canvas->saveLayer(&bounds, nullptr);
         canvas->save();
