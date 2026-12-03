@@ -541,10 +541,10 @@ bool ParseLayer(const XmlNode& node, int fps, Layer* out) {
                 const Keyframe& b = speedAnim.keys[i + 1];
                 const double av = a.v.empty() ? 1.0 : (double)a.v[0];
                 const double bv = b.v.empty() ? 1.0 : (double)b.v[0];
-                const int steps = b.easing ? std::clamp((int)std::ceil((double)(b.t - a.t) / 5e7), 1, 250) : 1;
+                const int steps = std::clamp((int)std::ceil((double)(b.t - a.t) / 5e7), 1, 250);
                 for (int s = 1; s <= steps; s++) {
                     const float u = (float)s / (float)steps;
-                    const float eased = b.easing ? EaseAt(*b.easing, u) : u;
+                    const float eased = EaseAt(b.easing, u);
                     const double val = av + (bv - av) * (double)eased;
                     samples.emplace_back(((double)a.t + (double)(b.t - a.t) * u) / 1e6, std::clamp(val, kMinSpeed, kMaxSpeed));
                 }
