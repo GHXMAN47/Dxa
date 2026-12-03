@@ -249,10 +249,11 @@ internal object RifeFpsBoost {
             // Configure decoder
             val mime = videoFormat.getString(MediaFormat.KEY_MIME)!!
             videoFormat.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible)
-            decoder = MediaCodec.createDecoderByType(mime).apply {
+            val dec = MediaCodec.createDecoderByType(mime).apply {
                 configure(videoFormat, null, null, 0)
                 start()
             }
+            decoder = dec
             extractor.selectTrack(videoTrackIdx)
             if (fromUs > 0L) extractor.seekTo(fromUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
 
@@ -268,7 +269,7 @@ internal object RifeFpsBoost {
                         setInteger(MediaFormat.KEY_MAX_B_FRAMES, 0)
                     }
                 }
-            encoder = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC).apply {
+            val enc = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC).apply {
                 try {
                     configure(buildEncFormat(limitBFrames = true), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
                 } catch (e: Exception) {
@@ -281,8 +282,10 @@ internal object RifeFpsBoost {
                 }
                 start()
             }
+            encoder = enc
 
-            muxer = MediaMuxer(tmpFile.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+            val mx = MediaMuxer(tmpFile.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+            muxer = mx
             val muxAudioFormat = if (audioTrackIdx >= 0) extractor.getTrackFormat(audioTrackIdx) else null
             var muxVideoTrack = -1
             var muxAudioTrack = -1
@@ -312,33 +315,33 @@ internal object RifeFpsBoost {
                 val deadlineNs = System.nanoTime() + 10_000_000_000L
                 while (true) {
                     if (!eosQueued) {
-                        val idx = encoder.dequeueInputBuffer(TIMEOUT_US)
+                        val idx = enc.dequeueInputBuffer(TIMEOUT_US)
                         if (idx >= 0) {
-                            encoder.queueInputBuffer(idx, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                            enc.queueInputBuffer(idx, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
                             eosQueued = true
                         }
                     }
-                    val outIdx = encoder.dequeueOutputBuffer(encInfo, if (endOfStream) TIMEOUT_US else 0L)
+                    val outIdx = enc.dequeueOutputBuffer(encInfo, if (endOfStream) TIMEOUT_US else 0L)
                     if (outIdx == MediaCodec.INFO_TRY_AGAIN_LATER) {
                         if (!endOfStream) break
                         if (eosQueued && System.nanoTime() > deadlineNs) break
                     } else if (outIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                         if (!muxStarted) {
-                            muxVideoTrack = muxer.addTrack(encoder.outputFormat)
-                            if (muxAudioFormat != null) muxAudioTrack = muxer.addTrack(muxAudioFormat)
-                            muxer.start()
+                            muxVideoTrack = mx.addTrack(enc.outputFormat)
+                            if (muxAudioFormat != null) muxAudioTrack = mx.addTrack(muxAudioFormat)
+                            mx.start()
                             muxStarted = true
                         }
                     } else if (outIdx >= 0) {
-                        val buf = encoder.getOutputBuffer(outIdx)
+                        val buf = enc.getOutputBuffer(outIdx)
                         if (buf != null && encInfo.size > 0 && (encInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0 && muxStarted) {
                             buf.position(encInfo.offset)
                             buf.limit(encInfo.offset + encInfo.size)
-                            muxer.writeSampleData(muxVideoTrack, buf, encInfo)
+                            mx.writeSampleData(muxVideoTrack, buf, encInfo)
                             videoFramesWritten++
                         }
                         val eos = (encInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0
-                        encoder.releaseOutputBuffer(outIdx, false)
+                        enc.releaseOutputBuffer(outIdx, false)
                         if (eos) break
                     }
                 }
@@ -346,16 +349,16 @@ internal object RifeFpsBoost {
 
             fun feedEncoderFrame(argb: IntArray, ptsUs: Long) {
                 while (true) {
-                    val inIdx = encoder.dequeueInputBuffer(TIMEOUT_US)
+                    val inIdx = enc.dequeueInputBuffer(TIMEOUT_US)
                     if (inIdx >= 0) {
-                        val img = encoder.getInputImage(inIdx)
+                        val img = enc.getInputImage(inIdx)
                         if (img != null) {
                             writeArgbToYuv420Image(argb, outW, outH, img)
-                            encoder.queueInputBuffer(inIdx, 0, 0, ptsUs, 0)
+                            enc.queueInputBuffer(inIdx, 0, 0, ptsUs, 0)
                         } else {
-                            val buf = encoder.getInputBuffer(inIdx)!!
+                            val buf = enc.getInputBuffer(inIdx)!!
                             val bytes = writeArgbToNv12(argb, outW, outH, buf)
-                            encoder.queueInputBuffer(inIdx, 0, bytes, ptsUs, 0)
+                            enc.queueInputBuffer(inIdx, 0, bytes, ptsUs, 0)
                         }
                         break
                     }
@@ -368,32 +371,32 @@ internal object RifeFpsBoost {
                 while (!decOutputDone) {
                     currentCoroutineContext().ensureActive()
                     if (!decInputDone) {
-                        val inIdx = decoder.dequeueInputBuffer(TIMEOUT_US)
+                        val inIdx = dec.dequeueInputBuffer(TIMEOUT_US)
                         if (inIdx >= 0) {
-                            val buf = decoder.getInputBuffer(inIdx)!!
+                            val buf = dec.getInputBuffer(inIdx)!!
                             val sampleSize = extractor.readSampleData(buf, 0)
                             if (sampleSize < 0) {
-                                decoder.queueInputBuffer(inIdx, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                                dec.queueInputBuffer(inIdx, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
                                 decInputDone = true
                             } else {
                                 val pts = extractor.sampleTime
-                                decoder.queueInputBuffer(inIdx, 0, sampleSize, pts, 0)
+                                dec.queueInputBuffer(inIdx, 0, sampleSize, pts, 0)
                                 extractor.advance()
                             }
                         }
                     }
-                    val outIdx = decoder.dequeueOutputBuffer(decInfo, TIMEOUT_US)
+                    val outIdx = dec.dequeueOutputBuffer(decInfo, TIMEOUT_US)
                     if (outIdx >= 0) {
                         val eos = (decInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0
                         val pts = decInfo.presentationTimeUs
                         var decoded = false
                         if (decInfo.size > 0 && pts >= fromUs && pts <= endUs) {
-                            decoder.getOutputImage(outIdx)?.use { img ->
+                            dec.getOutputImage(outIdx)?.use { img ->
                                 yuvImageToScaledArgb(img, rotation, dst, outW, outH)
                                 decoded = true
                             }
                         }
-                        decoder.releaseOutputBuffer(outIdx, false)
+                        dec.releaseOutputBuffer(outIdx, false)
                         if (eos) decOutputDone = true
                         if (decoded) return pts - fromUs
                         if (pts > endUs) {
@@ -484,22 +487,22 @@ internal object RifeFpsBoost {
                         if (size < 0) break
                         val key = (extractor.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC) != 0
                         audioInfo.set(0, size, time - fromUs, if (key) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0)
-                        muxer.writeSampleData(muxAudioTrack, audioBuf, audioInfo)
+                        mx.writeSampleData(muxAudioTrack, audioBuf, audioInfo)
                     }
                     if (!extractor.advance()) break
                 }
             }
 
             progress(0.99f, AppText.get(R.string.smooth_saving))
-            runCatching { decoder.stop() }
-            runCatching { decoder.release() }
+            runCatching { dec.stop() }
+            runCatching { dec.release() }
             decoder = null
-            runCatching { encoder.stop() }
-            runCatching { encoder.release() }
+            runCatching { enc.stop() }
+            runCatching { enc.release() }
             encoder = null
             check(muxStarted && muxVideoTrack >= 0) { "FPS Boost encoder did not emit video format" }
-            muxer.stop()
-            muxer.release()
+            mx.stop()
+            mx.release()
             muxer = null
 
             validateEncodedMp4(tmpFile, videoFramesWritten, "FPS Boost")
