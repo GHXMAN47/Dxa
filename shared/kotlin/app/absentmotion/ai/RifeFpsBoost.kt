@@ -184,7 +184,7 @@ internal object RifeFpsBoost {
         val fill = checkNotNull(layer.mediaFill?.takeIf { it.video }) { AppText.get(R.string.ai_select_video_layer) }
         val paramPath = RifeV46Model.paramFile(context).absolutePath
         val binPath = RifeV46Model.binFile(context).absolutePath
-        val useGpu = AiNative.gpu != null && !AiDevice.gpuBroken(context) && !app.absentmotion.Tier.openGl
+        val useGpu = AiNative.gpu != null && AiDevice.gpuOn(context) && !app.absentmotion.Tier.openGl
 
         var handle = AiNative.nativeRifeOpen(paramPath, binPath, useGpu)
         if (handle == 0L && useGpu) {
@@ -326,7 +326,7 @@ internal object RifeFpsBoost {
                 drainEncoder(false)
             }
 
-            fun nextDecodedFrame(dst: IntArray): Long? {
+            suspend fun nextDecodedFrame(dst: IntArray): Long? {
                 while (!decOutputDone) {
                     currentCoroutineContext().ensureActive()
                     if (!decInputDone) {

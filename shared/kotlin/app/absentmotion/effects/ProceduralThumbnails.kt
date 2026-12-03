@@ -19,7 +19,7 @@ private val proceduralKeys = setOf(
     "yyramp", "bcc3dimageshatter", "bccdirectionalblur", "bccdisplacementmap", "bccdropshadow", "bcclensblur",
     "bcclightwrap", "bccmagicsharp", "bccraysring", "bccraystextured", "bccrippledissolve", "bccripple", "bccrain",
     "bleed", "blobtrackerv2", "pedg", "deepglowpro", "colorista", "mblookscolorista", "edgesoftness", "mblooksedgesoftness", "hazeflare", "mblookshazeflare", "mblookshuesaturation",
-    "sdropshadow", "sglow", "sshake", "ssharpen", "stextureflux", "stextureplasma", "unichromab", "unsharpmaskae", "saberae1", "texttransformpro", "ransomnote",
+    "sblurmocurves", "sdropshadow", "sglow", "sshake", "ssharpen", "stextureflux", "stextureplasma", "unichromab", "unsharpmaskae", "saberae1", "texttransformpro", "ransomnote",
 )
 
 fun proceduralEffectThumbnail(path: String?): android.graphics.drawable.BitmapDrawable? {
@@ -41,6 +41,7 @@ fun proceduralEffectThumbnail(path: String?): android.graphics.drawable.BitmapDr
         "ssharpen" -> renderSSharpen(pixels)
         "unsharpmaskae" -> renderBccUnsharpMask(pixels)
         "sglow" -> renderSGlow(pixels)
+        "sblurmocurves" -> renderSBlurMoCurves(pixels)
         "saberae1" -> renderSaberAe1(pixels)
         "texttransformpro" -> renderTextTransformPro(pixels)
         "ransomnote" -> renderRansomNote(pixels)
@@ -273,6 +274,34 @@ private fun renderSGlow(pixels: IntArray) {
         val dist = kotlin.math.sqrt(dx * dx + dy * dy)
         val glow = (1f - (dist / 70f).coerceIn(0f, 1f)) * 0.9f
         pixels[idx(x, y)] = mix(0xFF0A0A12.toInt(), 0xFFFFCEB2.toInt(), glow)
+    }
+}
+
+private fun renderSBlurMoCurves(pixels: IntArray) {
+    val cx = (THUMB_SIZE - 1) / 2f
+    val cy = (THUMB_SIZE - 1) / 2f
+    val maxR = THUMB_SIZE * 0.52f
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val dx = x - cx
+        val dy = y - cy
+        val r = sqrt(dx * dx + dy * dy) / maxR
+        val baseAngle = atan2(dy, dx)
+        var acc = 0f
+        val samples = 8
+        for (i in 0 until samples) {
+            val t = i / (samples - 1f) - 0.5f
+            val sr = (r * (1f + t * 0.32f)).coerceAtLeast(0.001f)
+            val sa = baseAngle + t * 0.42f
+            val sx = sr * cos(sa)
+            val sy = sr * sin(sa)
+            val checker = ((floor(sx * 4f + 4f).toInt() + floor(sy * 4f + 4f).toInt()) and 1)
+            val ring = exp(-abs(sr - 0.52f) * 9f)
+            acc += checker * 0.45f + ring * 0.75f
+        }
+        val v = (acc / samples).coerceIn(0f, 1f)
+        val bg = mix(0xFF080C18.toInt(), 0xFF1A2848.toInt(), (1f - r).coerceIn(0f, 1f))
+        val streak = mix(0xFF3A7BFF.toInt(), 0xFFFFB86C.toInt(), (r * 0.85f).coerceIn(0f, 1f))
+        pixels[idx(x, y)] = mix(bg, streak, v)
     }
 }
 

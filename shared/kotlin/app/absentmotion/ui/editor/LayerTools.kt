@@ -74,6 +74,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.rememberCoroutineScope
 import app.absentmotion.ai.AiAction
+import app.absentmotion.ai.aiMarks
 import app.absentmotion.ai.reverseMark
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics

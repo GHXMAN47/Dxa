@@ -401,7 +401,7 @@ internal object VideoBackground {
             progress(0f, AppText.get(R.string.ai_loading_model))
             var encoded = width to height
             val useRvm = AiNative.loaded && RvmModel.isInstalled(context)
-            val useGpu = AiNative.gpu != null && !AiDevice.gpuBroken(context) && !app.absentmotion.Tier.openGl
+            val useGpu = AiNative.gpu != null && AiDevice.gpuOn(context) && !app.absentmotion.Tier.openGl
             val contrast = (options.contrastPercent.coerceIn(0, 100)) / 100f
             val decontaminate = (options.decontaminatePercent.coerceIn(0, 100)) / 100f
 
