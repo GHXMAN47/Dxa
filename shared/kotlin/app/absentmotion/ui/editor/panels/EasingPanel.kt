@@ -18,13 +18,16 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -69,6 +72,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
@@ -146,6 +151,7 @@ internal fun EasingPanel(state: EditorState, modifier: Modifier = Modifier) {
 
     var graphMode by remember { mutableStateOf(GraphMode.Value) }
     var familyMenu by remember { mutableStateOf(false) }
+    var presetsSheetOpen by remember { mutableStateOf(false) }
     var saveDialogOpen by remember { mutableStateOf(false) }
     var customRev by remember { mutableIntStateOf(0) }
     val customPresets = remember(customRev) { CustomGraphPresetStore.list(context) }
@@ -176,6 +182,19 @@ internal fun EasingPanel(state: EditorState, modifier: Modifier = Modifier) {
             ) {
                 ModePill("Value", graphMode == GraphMode.Value) { graphMode = GraphMode.Value }
                 ModePill("Speed", graphMode == GraphMode.Speed) { graphMode = GraphMode.Speed }
+            }
+
+            // Prominent Visual Presets Button
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Am.Accent.copy(alpha = 0.20f))
+                    .border(1.dp, Am.Accent.copy(alpha = 0.65f), RoundedCornerShape(8.dp))
+                    .clickable { presetsSheetOpen = true }
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("Presets", color = Am.AccentLit, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
 
             Spacer(Modifier.weight(1f))
@@ -237,6 +256,7 @@ internal fun EasingPanel(state: EditorState, modifier: Modifier = Modifier) {
             wideOvershoot = wideOvershoot,
             modifier = Modifier
                 .weight(1f)
+                .heightIn(min = 260.dp)
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(10.dp))
                 .border(1.dp, MatteBorder, RoundedCornerShape(10.dp)),
@@ -291,6 +311,27 @@ internal fun EasingPanel(state: EditorState, modifier: Modifier = Modifier) {
                 )
             }
         }
+    }
+
+    if (presetsSheetOpen) {
+        GraphPresetsSheet(
+            current = easing,
+            customPresets = customPresets,
+            canSave = basic,
+            onSelect = { chosen ->
+                state.setEasing(chosen)
+                presetsSheetOpen = false
+            },
+            onSaveCurrent = {
+                presetsSheetOpen = false
+                saveDialogOpen = true
+            },
+            onDeleteCustom = { id ->
+                CustomGraphPresetStore.delete(context, id)
+                customRev++
+            },
+            onDismiss = { presetsSheetOpen = false },
+        )
     }
 
     if (saveDialogOpen) {
@@ -355,12 +396,12 @@ private fun geoOf(size: IntSize, easing: Easing, wideOvershoot: Boolean, allowHe
     var lo = when (easing.type) {
         "elastic" -> -0.3f
         "cyclic" -> -0.5f
-        else -> if (allowHeadroom) -0.4f else -0.15f
+        else -> if (allowHeadroom) -0.45f else -0.15f
     }
     var hi = when (easing.type) {
         "elastic" -> 2.05f
         "cyclic" -> 1.5f
-        else -> if (allowHeadroom) 1.4f else 1.15f
+        else -> if (allowHeadroom) 1.45f else 1.15f
     }
     repeat(reverseCount) { i ->
         val origin = if (easing.type == "elastic" && i == 0) 0.6f else 1f
@@ -613,10 +654,10 @@ private fun DrawScope.drawValueGraph(g: Geo, samples: FloatArray, handles: List<
             idx == 0 -> HandleP1
             else -> HandleP2
         }
-        drawCircle(fill.copy(alpha = 0.22f), 26f, center)
-        drawCircle(MatteBg, 16f, center)
-        drawCircle(fill, 13f, center)
-        drawCircle(Color.White, 4.5f, center)
+        drawCircle(fill.copy(alpha = 0.25f), 32f, center)
+        drawCircle(MatteBg, 18f, center)
+        drawCircle(fill, 14.5f, center)
+        drawCircle(Color.White, 5f, center)
     }
 }
 
@@ -659,6 +700,231 @@ private fun DrawScope.drawSpeedGraph(g: Geo, speedSamples: FloatArray, peakSpeed
         drawLine(Color.White.copy(alpha = 0.45f), Offset(px, 0f), Offset(px, g.h), 2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 5f)))
         drawCircle(SpeedColor.copy(alpha = 0.30f), 14f, Offset(px, py))
         drawCircle(Color.White, 7f, Offset(px, py))
+    }
+}
+
+@Composable
+private fun GraphPresetsSheet(
+    current: Easing,
+    customPresets: List<GraphPreset>,
+    canSave: Boolean,
+    onSelect: (Easing) -> Unit,
+    onSaveCurrent: () -> Unit,
+    onDeleteCustom: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val cleanCurrent = current.copy(prefixes = emptyList())
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth(0.94f)
+                .widthIn(max = 520.dp)
+                .heightIn(max = 560.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(ToolbarBg)
+                .border(1.dp, MatteBorder, RoundedCornerShape(16.dp))
+                .padding(14.dp),
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    "Zoom & Velocity Presets",
+                    color = Am.OnDark,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f),
+                )
+                if (canSave) {
+                    Box(
+                        Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(Am.Accent.copy(alpha = 0.18f))
+                            .border(1.dp, Am.Accent.copy(alpha = 0.6f), RoundedCornerShape(8.dp))
+                            .clickable(onClick = onSaveCurrent)
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                    ) {
+                        Text("+ Save", color = Am.AccentLit, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+                Box(
+                    Modifier
+                        .size(28.dp)
+                        .clip(CircleShape)
+                        .background(ChipBg)
+                        .clickable(onClick = onDismiss),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(ChromeIcons.Close, "Close", Modifier.size(15.dp), tint = Am.OnDark)
+                }
+            }
+
+            Spacer(Modifier.height(10.dp))
+
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (customPresets.isNotEmpty()) {
+                    Text("Saved Curves", color = Am.OnDarkDim, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    PresetCardGrid(
+                        presets = customPresets,
+                        current = cleanCurrent,
+                        onSelect = onSelect,
+                        onDelete = onDeleteCustom,
+                    )
+                }
+                Text("Zoom & Beat Presets", color = Am.OnDarkDim, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                PresetCardGrid(
+                    presets = ZoomVelocityPresets,
+                    current = cleanCurrent,
+                    onSelect = onSelect,
+                    onDelete = null,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PresetCardGrid(
+    presets: List<GraphPreset>,
+    current: Easing,
+    onSelect: (Easing) -> Unit,
+    onDelete: ((String) -> Unit)?,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        presets.chunked(2).forEach { rowItems ->
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                rowItems.forEach { preset ->
+                    val selected = EasingCatalog.matches(preset.easing, current)
+                    VisualCurvePresetCard(
+                        preset = preset,
+                        selected = selected,
+                        onClick = { onSelect(preset.easing) },
+                        onDelete = onDelete?.let { del -> { del(preset.id) } },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                if (rowItems.size == 1) {
+                    Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun VisualCurvePresetCard(
+    preset: GraphPreset,
+    selected: Boolean,
+    onClick: () -> Unit,
+    onDelete: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    val samples = remember(preset.easing) { NativeEngine.ease(preset.easing.toString(), FloatArray(48) { it / 47f }) }
+    val handles = remember(preset.easing) { preset.easing.handles() }
+    val coords = remember(preset.easing) {
+        if (preset.easing.type == "cubicBezier" && preset.easing.p.size >= 4) {
+            String.format(Locale.US, "%.2f, %.2f, %.2f, %.2f", preset.easing.p[0], preset.easing.p[1], preset.easing.p[2], preset.easing.p[3])
+        } else {
+            preset.easing.type
+        }
+    }
+    Column(
+        modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (selected) Am.Accent.copy(alpha = 0.16f) else MatteBg)
+            .border(1.dp, if (selected) Am.Accent else MatteBorder, RoundedCornerShape(10.dp))
+            .clickable(onClick = onClick)
+            .padding(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(68.dp)
+                .clip(RoundedCornerShape(7.dp))
+                .background(Color(0xFF0C0F14))
+                .border(1.dp, Color(0xFF202630), RoundedCornerShape(7.dp)),
+        ) {
+            Canvas(Modifier.fillMaxSize()) {
+                val padX = 8.dp.toPx()
+                val padY = 10.dp.toPx()
+                val w = (size.width - padX * 2f).coerceAtLeast(1f)
+                val h = (size.height - padY * 2f).coerceAtLeast(1f)
+                val lo = -0.45f
+                val hi = 1.45f
+                fun mx(u: Float) = padX + u * w
+                fun my(v: Float) = padY + (1f - (v - lo) / (hi - lo)) * h
+
+                val dash = PathEffect.dashPathEffect(floatArrayOf(5f, 4f))
+                drawLine(Color.White.copy(alpha = 0.16f), Offset(mx(0f), my(0f)), Offset(mx(1f), my(0f)), 1f, pathEffect = dash)
+                drawLine(Color.White.copy(alpha = 0.16f), Offset(mx(0f), my(1f)), Offset(mx(1f), my(1f)), 1f, pathEffect = dash)
+                drawLine(Color.White.copy(alpha = 0.06f), Offset(mx(0f), my(0f)), Offset(mx(1f), my(1f)), 1f)
+
+                handles.forEachIndexed { idx, hd ->
+                    val fx = hd.fromX ?: return@forEachIndexed
+                    val fy = hd.fromY ?: return@forEachIndexed
+                    val col = if (idx == 0) HandleP1 else HandleP2
+                    drawLine(col.copy(alpha = 0.65f), Offset(mx(fx), my(fy)), Offset(mx(hd.x), my(hd.y)), 1.5.dp.toPx(), StrokeCap.Round)
+                    drawCircle(col, 3.dp.toPx(), Offset(mx(hd.x), my(hd.y)))
+                }
+
+                val path = Path()
+                for (i in samples.indices) {
+                    val px = mx(i / (samples.size - 1f))
+                    val py = my(samples[i].coerceIn(lo, hi))
+                    if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
+                }
+                val curveCol = if (selected) Am.AccentLit else Am.Accent
+                drawPath(path, curveCol.copy(alpha = 0.25f), style = Stroke(5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                drawPath(path, curveCol, style = Stroke(2.2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
+
+            if (onDelete != null) {
+                Box(
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(4.dp)
+                        .size(18.dp)
+                        .clip(CircleShape)
+                        .background(Color(0xFF33252A))
+                        .clickable(onClick = onDelete),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(ChromeIcons.Close, "Delete custom curve", Modifier.size(11.dp), tint = Color(0xFFE27C7C))
+                }
+            }
+        }
+
+        Text(
+            preset.name,
+            color = if (selected) Am.AccentLit else Am.OnDark,
+            fontSize = 11.5.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            coords,
+            color = Am.OnDarkDim,
+            fontSize = 9.5.sp,
+            fontFamily = FontFamily.Monospace,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

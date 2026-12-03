@@ -19,7 +19,7 @@ private val proceduralKeys = setOf(
     "yyramp", "bcc3dimageshatter", "bccdirectionalblur", "bccdisplacementmap", "bccdropshadow", "bcclensblur",
     "bcclightwrap", "bccmagicsharp", "bccraysring", "bccraystextured", "bccrippledissolve", "bccripple", "bccrain",
     "bleed", "blobtrackerv2", "pedg", "deepglowpro", "colorista", "mblookscolorista", "edgesoftness", "mblooksedgesoftness", "hazeflare", "mblookshazeflare", "mblookshuesaturation",
-    "sdropshadow", "sglow", "sshake", "ssharpen", "stextureflux", "stextureplasma", "unichromab", "unsharpmaskae", "saberae1",
+    "sdropshadow", "sglow", "sshake", "ssharpen", "stextureflux", "stextureplasma", "unichromab", "unsharpmaskae", "saberae1", "texttransformpro",
 )
 
 fun proceduralEffectThumbnail(path: String?): android.graphics.drawable.BitmapDrawable? {
@@ -42,6 +42,7 @@ fun proceduralEffectThumbnail(path: String?): android.graphics.drawable.BitmapDr
         "unsharpmaskae" -> renderBccUnsharpMask(pixels)
         "sglow" -> renderSGlow(pixels)
         "saberae1" -> renderSaberAe1(pixels)
+        "texttransformpro" -> renderTextTransformPro(pixels)
         "aelumetri" -> renderMagicBulletLooks(pixels)
         "bccraysring", "bccraystextured" -> renderTextureLoops(pixels)
         "bccripple", "bccrippledissolve" -> renderTextureCells(pixels)
@@ -288,5 +289,19 @@ private fun renderSaberAe1(pixels: IntArray) {
         val bg = 0xFF070B14.toInt()
         val withHalo = mix(bg, 0xFF00D8FF.toInt(), halo)
         pixels[idx(x, y)] = mix(withHalo, 0xFFFFFFFF.toInt(), core)
+    }
+}
+
+private fun renderTextTransformPro(pixels: IntArray) {
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val fx = x / (THUMB_SIZE - 1f)
+        val fy = y / (THUMB_SIZE - 1f)
+        val bg = mix(0xFF0B1020.toInt(), 0xFF1B1438.toInt(), fy)
+        val bar1 = if (fy in 0.28f..0.44f && fx in 0.16f..0.48f) 1f else 0f
+        val bar2 = if (fy in 0.48f..0.64f && fx in 0.30f..0.72f) 1f else 0f
+        val bar3 = if (fy in 0.68f..0.84f && fx in 0.44f..0.86f) 1f else 0f
+        val c1 = mix(bg, 0xFF56C2FF.toInt(), bar1 * (1f - fx * 0.25f))
+        val c2 = mix(c1, 0xFFFFB454.toInt(), bar2 * 0.9f)
+        pixels[idx(x, y)] = mix(c2, 0xFFFFFFFF.toInt(), bar3 * 0.95f)
     }
 }

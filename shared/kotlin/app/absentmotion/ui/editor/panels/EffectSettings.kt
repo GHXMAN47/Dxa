@@ -10,6 +10,7 @@ import android.provider.OpenableColumns
 import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -20,9 +21,14 @@ import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellati
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -113,6 +119,7 @@ internal fun EffectSettings(state: EditorState, layer: Layer, instance: XmlNode,
     val turn = effectTurn(definition, state.effectIndex)
     if (turn != null && enabled) TurnHook(state, turn)
     ExplosionPresetChips(state, layer, instance, definition, enabled)
+    TextTransformProPresetsBar(state, layer, instance, definition, enabled)
     if (definition.category != "move" && !(definition.native && definition.category == "repeat") && state.scene.hasChildren(layer)) {
         Row(Modifier.fillMaxWidth().height(38.dp).padding(horizontal = 8.dp).alpha(if (enabled) 1f else 0.35f), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.apply_to_children), Modifier.weight(1f), color = Am.OnDark, fontSize = 14.sp)
@@ -161,6 +168,177 @@ internal fun EffectSettings(state: EditorState, layer: Layer, instance: XmlNode,
         }
     }
     if (mix && deskLayout) MixPiecesRow(state, layer, enabled)
+}
+
+@Composable
+private fun TextTransformProPresetsBar(
+    state: EditorState,
+    layer: Layer,
+    instance: XmlNode,
+    definition: EffectDefinition,
+    enabled: Boolean,
+) {
+    if (definition.key != "texttransformpro" || definition.presets.isEmpty()) return
+    val index = state.effectIndex
+    var sheetOpen by remember { mutableStateOf(false) }
+    val activeName = instance["proPresetName"]?.takeIf { it.isNotBlank() }
+
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 6.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (enabled) Am.Accent.copy(alpha = 0.16f) else Am.Field)
+            .border(1.dp, if (enabled) Am.Accent.copy(alpha = 0.65f) else Am.Line, RoundedCornerShape(10.dp))
+            .clickable(enabled = enabled) { sheetOpen = true }
+            .padding(horizontal = 12.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = activeName ?: "Presets",
+            color = if (enabled) Am.AccentLit else Am.OnDarkDim,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Box(
+            Modifier
+                .clip(RoundedCornerShape(50))
+                .background(Am.Accent.copy(alpha = 0.24f))
+                .padding(horizontal = 8.dp, vertical = 2.dp),
+        ) {
+            Text("${definition.presets.size} Pro Presets", color = Am.OnDark, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+        }
+    }
+
+    if (sheetOpen) {
+        Dialog(
+            onDismissRequest = { sheetOpen = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Color(0xA6000000))
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = { sheetOpen = false },
+                    ),
+                contentAlignment = Alignment.BottomCenter,
+            ) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .widthIn(max = 560.dp)
+                        .heightIn(max = 520.dp)
+                        .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
+                        .background(Am.Field)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                        ) {}
+                        .padding(14.dp),
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            "Text Transform Pro Presets",
+                            color = Am.OnDark,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Box(
+                            Modifier
+                                .size(28.dp)
+                                .clip(CircleShape)
+                                .background(Am.Button)
+                                .clickable { sheetOpen = false },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text("×", color = Am.OnDark, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .weight(1f, fill = false)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        definition.presets.chunked(2).forEach { rowPresets ->
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                rowPresets.forEach { preset ->
+                                    val selected = activeName == preset.name
+                                    Column(
+                                        Modifier
+                                            .weight(1f)
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(if (selected) Am.Accent.copy(alpha = 0.22f) else Am.Panel)
+                                            .border(
+                                                1.dp,
+                                                if (selected) Am.Accent else Am.Line,
+                                                RoundedCornerShape(10.dp),
+                                            )
+                                            .clickable {
+                                                sheetOpen = false
+                                                if (state.selectedId != layer.id || state.effectIndex != index) return@clickable
+                                                state.editSelected { current ->
+                                                    current.withEffect(index) { old ->
+                                                        if (old["id"] != instance["id"]) {
+                                                            old
+                                                        } else {
+                                                            val existingOffset = old.effectProperty("offset")?.takeIf { it.isKeyframed }
+                                                            val freshChildren = definition.instance(preset, current.endTime - current.startTime).children
+                                                            val mergedChildren = if (existingOffset != null) {
+                                                                freshChildren.map { prop -> if (prop["name"] == "offset") existingOffset else prop }
+                                                            } else {
+                                                                freshChildren
+                                                            }
+                                                            old.with("proPresetName", preset.name).copy(children = mergedChildren)
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            .padding(horizontal = 10.dp, vertical = 10.dp),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                                    ) {
+                                        Text(
+                                            preset.name,
+                                            color = if (selected) Am.AccentLit else Am.OnDark,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        Text(
+                                            if (preset.values["component"] == "1") "Words" else if (preset.values["component"] == "2") "Lines" else "Letters",
+                                            color = Am.OnDarkDim,
+                                            fontSize = 10.sp,
+                                            maxLines = 1,
+                                        )
+                                    }
+                                }
+                                if (rowPresets.size == 1) {
+                                    Spacer(Modifier.weight(1f))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable

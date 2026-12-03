@@ -80,6 +80,7 @@ import app.absentmotion.model.enabled
 import app.absentmotion.model.formatColor
 import app.absentmotion.model.formatFloats
 import app.absentmotion.model.hasTextAnimatorValue
+import app.absentmotion.model.keyframes
 import app.absentmotion.model.parseColor
 import app.absentmotion.model.textAnimatorNode
 import app.absentmotion.model.textAnimatorValue
@@ -90,6 +91,7 @@ import app.absentmotion.model.withTextAnimatorNode
 import app.absentmotion.model.withTextAnimators
 import app.absentmotion.model.withTextPreset
 import app.absentmotion.platform.LocalContext
+import app.absentmotion.platform.Toast
 import app.absentmotion.ui.editor.DropOrRise
 import app.absentmotion.ui.editor.ImportPresetDialog
 import app.absentmotion.ui.editor.MenuPopup
@@ -212,9 +214,11 @@ fun TextAnimatorPanel(state: EditorState, modifier: Modifier = Modifier) {
         return
     }
     val layer = selected
+    val context = LocalContext.current
     val animators = layer.textAnimators
     var pickerOpen by remember(layer.id) { mutableStateOf(false) }
     var presetsOpen by remember(layer.id) { mutableStateOf(state.textPresetBrowserOpen) }
+    var savePresetOpen by remember(layer.id) { mutableStateOf(false) }
     var activeIndex by remember(layer.id) { mutableIntStateOf(0) }
     if (activeIndex > animators.lastIndex && animators.isNotEmpty()) activeIndex = animators.lastIndex.coerceAtLeast(0)
     var active by remember(layer.id) { mutableStateOf<KeyTarget?>(null) }
@@ -226,6 +230,9 @@ fun TextAnimatorPanel(state: EditorState, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize().padding(10.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             BarButton("Presets") { presetsOpen = true }
+            if (animators.isNotEmpty()) {
+                BarButton("Save Preset") { savePresetOpen = true }
+            }
             BarButton("+ Animate", accent = true) { pickerOpen = true }
         }
         Spacer(Modifier.height(6.dp))
@@ -299,6 +306,76 @@ fun TextAnimatorPanel(state: EditorState, modifier: Modifier = Modifier) {
             active = null
         }
     }
+    if (savePresetOpen && animators.isNotEmpty()) {
+        SaveTextAnimatorPresetDialog(
+            onDismiss = { savePresetOpen = false },
+            onSave = { name ->
+                val idx = activeIndex.coerceIn(0, animators.lastIndex)
+                val anim = animators[idx]
+                val animNode = layer.textAnimatorNode(idx)
+                val rsNode = animNode?.children?.firstOrNull { it.name == "rangeSelector" }
+                val offsetKeys = rsNode?.child("offset")?.keyframes?.takeIf { it.isNotEmpty() }
+                val durationSec = ((layer.endTime - layer.startTime).coerceAtLeast(1)) / 1000f
+                val startSecKeys = rsNode?.child("start")?.keyframes?.takeIf { it.isNotEmpty() }
+                    ?.map { it.copy(t = (it.t.coerceIn(0f, 1f)) * durationSec) }
+                val preset = TextPreset(
+                    category = "Custom",
+                    name = name,
+                    animator = anim,
+                    perCharacter3D = layer.enablePerCharacter3D,
+                    offsetKeyframes = offsetKeys,
+                    startKeyframesSeconds = startSecKeys,
+                    isBuiltIn = false,
+                )
+                TextPresetStore.saveAsNew(context, preset, name)
+                savePresetOpen = false
+                Toast.makeText(context, "Saved text preset \"$name\"", Toast.LENGTH_SHORT).show()
+            },
+        )
+    }
+}
+
+@Composable
+private fun SaveTextAnimatorPresetDialog(
+    onDismiss: () -> Unit,
+    onSave: (String) -> Unit,
+) {
+    var name by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Save Text Animator Preset", color = Am.OnDark, fontWeight = FontWeight.Bold) },
+        text = {
+            BasicTextField(
+                value = name,
+                onValueChange = { name = it },
+                singleLine = true,
+                cursorBrush = SolidColor(Am.Accent),
+                textStyle = TextStyle(color = Am.OnDark, fontSize = 14.sp).withUiFont(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Am.Panel)
+                    .border(1.dp, Am.Line, RoundedCornerShape(8.dp))
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                decorationBox = { inner ->
+                    Box {
+                        if (name.isEmpty()) Text("Preset name", color = Am.OnDarkDim, fontSize = 14.sp)
+                        inner()
+                    }
+                },
+            )
+        },
+        confirmButton = {
+            Row {
+                DialogPill("Cancel", primary = false, editor = true, onClick = onDismiss)
+                Spacer(Modifier.width(8.dp))
+                DialogPill("Save") { onSave(name.trim().ifBlank { "Custom Text Preset" }) }
+            }
+        },
+        containerColor = Am.Field,
+        titleContentColor = Am.OnDark,
+        textContentColor = Am.OnDark,
+    )
 }
 
 @Composable

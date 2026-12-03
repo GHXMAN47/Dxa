@@ -103,6 +103,46 @@ half4 main(float2 xy) {
 
 float Value(const LayerEffect& e, const std::map<std::string, Anim>* defaults, const std::string& name, int i, float t, float fallback);
 
+bool IsIdentityEffect(const LayerEffect& e, const std::map<std::string, Anim>* defaults, float t) {
+    const auto val = [&](const char* name, float fallback) {
+        return Value(e, defaults, name, 0, t, fallback);
+    };
+    if (e.id == "absent.huesaturationae") {
+        return std::abs(val("masterHue", 0.0f)) < 1e-4f &&
+               std::abs(val("masterSaturation", 0.0f)) < 1e-4f &&
+               std::abs(val("masterLightness", 0.0f)) < 1e-4f &&
+               val("colorize", 0.0f) < 0.5f;
+    }
+    if (e.id == "absent.mblookscolorista") {
+        return val("strength", 100.0f) <= 0.001f;
+    }
+    if (e.id == "absent.mblookshuesaturation") {
+        return std::abs(val("hue", 0.0f)) < 1e-4f &&
+               std::abs(val("saturation", 100.0f) - 100.0f) < 1e-3f;
+    }
+    if (e.id == "absent.mblooksedgesoftness") {
+        return val("blurSize", 0.0f) <= 0.001f;
+    }
+    if (e.id == "absent.unsharpmaskae") {
+        return val("amount", 1.0f) <= 0.001f;
+    }
+    if (e.id == "absent.ssharpen") {
+        return val("sharpenAmp", 1.0f) <= 0.001f;
+    }
+    if (e.id == "absent.sglow") {
+        return val("brightness", 2.0f) <= 0.001f && val("show", 0.0f) < 0.5f;
+    }
+    if (e.id == "absent.exposure") {
+        return std::abs(val("stops", 0.7f)) < 1e-4f &&
+               std::abs(val("offset", 0.0f)) < 1e-4f &&
+               std::abs(val("gamma", 1.0f) - 1.0f) < 1e-4f;
+    }
+    if (e.id == "absent.blur" || e.id == "absent.boxblur" || e.id == "absent.gaussianblur") {
+        return val("blur", 0.0f) <= 0.001f;
+    }
+    return false;
+}
+
 float PuppetNumber(const LayerEffect& e, const std::string& name, float t, float fallback, float low, float high) {
     const Property* p = e.prop(name.c_str());
     const float v = p ? p->anim.get(0, t, fallback) : fallback;
@@ -1378,9 +1418,9 @@ sk_sp<SkImage> EffectRuntime::held(SkCanvas* canvas, const Scene& scene, const L
 bool EffectRuntime::reaches(const Layer& layer) const {
     return std::any_of(layer.effects.begin(), layer.effects.end(), [&](const LayerEffect& e) {
         if (e.hidden || e.id == kLift) return false;
-        if (BuiltIn(e.id)) return true;
+        if (BuiltIn(e.id) || e.id == "absent.texttransformpro") return true;
         const Definition* d = find(e.id);
-        return d && d->hasShader() && (!d->pointwise || d->blurred || !d->stages.empty() || !d->padExpr.empty());
+        return d && ((d->hasShader() && (!d->pointwise || d->blurred || !d->stages.empty())) || !d->padExpr.empty());
     });
 }
 
@@ -1523,6 +1563,7 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
         if (e.hidden || e.id == kLift || (layer.video && e.id == "absent.datamosh")) continue;
         const Definition* d = find(e.id);
         const auto* defaults = d ? &d->defaults : nullptr;
+        if (IsIdentityEffect(e, defaults, t)) continue;
         if (e.id == kPuppet) {
             f = PuppetFilter(e, defaults, t, timeMs, area, placed, bounds, f ? f->computeFastBounds(drawn) : drawn, reach, f);
             if (!f) continue;

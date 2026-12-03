@@ -15,14 +15,14 @@ data class GraphPreset(
 )
 
 val ZoomVelocityPresets: List<GraphPreset> = listOf(
-    GraphPreset("velocity.snap-zoom-in", "Snap Zoom In", Easing("cubicBezier", listOf(0.08f, 0.92f, 0.18f, 1.00f)), isBuiltIn = true),
-    GraphPreset("velocity.smooth-zoom-out", "Smooth Zoom Out", Easing("cubicBezier", listOf(0.82f, 0.00f, 0.92f, 0.08f)), isBuiltIn = true),
-    GraphPreset("velocity.beat-pull-back", "Beat Pull-Back", Easing("cubicBezier", listOf(0.36f, -0.32f, 0.22f, 1.00f)), isBuiltIn = true),
-    GraphPreset("velocity.overshoot-zoom", "Overshoot Zoom", Easing("cubicBezier", listOf(0.16f, 1.24f, 0.30f, 1.00f)), isBuiltIn = true),
-    GraphPreset("velocity.elastic-pop", "Elastic Pop", Easing("cubicBezier", listOf(0.12f, 1.32f, 0.24f, 0.98f)), isBuiltIn = true),
-    GraphPreset("velocity.smooth-s-curve", "Smooth S-Curve", Easing("cubicBezier", listOf(0.42f, 0.00f, 0.58f, 1.00f)), isBuiltIn = true),
-    GraphPreset("velocity.expo-out", "Expo Out", Easing("cubicBezier", listOf(0.16f, 1.00f, 0.30f, 1.00f)), isBuiltIn = true),
-    GraphPreset("velocity.expo-in", "Expo In", Easing("cubicBezier", listOf(0.70f, 0.00f, 0.84f, 0.00f)), isBuiltIn = true),
+    GraphPreset("velocity.snap-zoom-in", "Snap Zoom In", Easing("cubicBezier", listOf(0.06f, 0.94f, 0.16f, 1.00f)), isBuiltIn = true),
+    GraphPreset("velocity.smooth-zoom-out", "Smooth Zoom Out", Easing("cubicBezier", listOf(0.84f, 0.00f, 0.94f, 0.06f)), isBuiltIn = true),
+    GraphPreset("velocity.beat-pull-back", "Beat Pull-Back", Easing("cubicBezier", listOf(0.38f, -0.36f, 0.20f, 1.00f)), isBuiltIn = true),
+    GraphPreset("velocity.overshoot-zoom", "Overshoot / Bounce Zoom", Easing("cubicBezier", listOf(0.15f, 1.26f, 0.28f, 1.00f)), isBuiltIn = true),
+    GraphPreset("velocity.elastic-pop", "Elastic Pop", Easing("cubicBezier", listOf(0.10f, 1.35f, 0.22f, 0.98f)), isBuiltIn = true),
+    GraphPreset("velocity.hard-beat-slam", "Hard Beat Slam", Easing("cubicBezier", listOf(0.04f, 0.98f, 0.12f, 1.00f)), isBuiltIn = true),
+    GraphPreset("velocity.whip-zoom", "Whip Zoom", Easing("cubicBezier", listOf(0.75f, 0.00f, 0.20f, 1.00f)), isBuiltIn = true),
+    GraphPreset("velocity.slow-drift-zoom", "Slow Drift Zoom", Easing("cubicBezier", listOf(0.25f, 0.10f, 0.25f, 1.00f)), isBuiltIn = true),
 )
 
 object CustomGraphPresetStore {

@@ -71,13 +71,31 @@ fun applyPreset(target: Layer, preset: Layer, presetId: String? = null): Layer {
             .with("blending", p["blending"]).withTransformPart("opacity", p.child("transform")?.child("opacity"))
     }
     if (retimed.kind != "audio") {
-        for (name in MOVING) p.child("transform")?.child(name)?.takeIf { it.isKeyframed }?.let { part ->
-            n = n.withTransformPart(name, rebasedTransformPart(name, part, retimed, p))
-        }
         val backdrop = retimed.effects.firstOrNull { it["id"] == "absent.backdrop" }
+        val isAdjustment = backdrop != null
+        val pTransform = p.child("transform")
+        val hasMovingKeys = MOVING.any { pTransform?.child(it)?.isKeyframed == true }
+        val hasRasterTransform = p.children.any { it.name == "effect" && it["id"] == "absent.rastertransform" }
+        if (!isAdjustment) {
+            for (name in MOVING) pTransform?.child(name)?.takeIf { it.isKeyframed }?.let { part ->
+                n = n.withTransformPart(name, rebasedTransformPart(name, part, retimed, p))
+            }
+        }
         n = n.replaced(setOf("effect"), p)
-        if (backdrop != null && n.children.none { it.name == "effect" && it["id"] == "absent.backdrop" }) {
-            n = n.prependEffect(backdrop)
+        if (isAdjustment) {
+            if (hasMovingKeys && !hasRasterTransform) {
+                val locPart = pTransform?.child("location")?.takeIf { it.isKeyframed }
+                val scalePart = pTransform?.child("scale")?.takeIf { it.isKeyframed }
+                val rotPart = pTransform?.child("rotation")?.takeIf { it.isKeyframed }
+                if (locPart != null || scalePart != null || rotPart != null) {
+                    if (n.children.none { it.name == "effect" && it["id"] == "absent.tiles" }) {
+                        n = n.prependEffect(mirrorTilesEffect())
+                    }
+                    n = n.prependEffect(rasterTransformFromParts(locPart, scalePart, rotPart))
+                }
+            }
+            n = n.copy(children = n.children.filterNot { it.name == "effect" && it["id"] == "absent.backdrop" })
+                .prependEffect(backdrop)
         }
     }
     if (retimed.kind == "text" && preset.kind == "text") for (a in listOf("size", "align", "font")) n = n.with(a, p[a])
@@ -94,6 +112,80 @@ private fun XmlNode.replaced(names: Set<String>, from: XmlNode): XmlNode {
     val at = children.indexOfFirst { it.name in names }.takeIf { it >= 0 } ?: children.size
     val kept = children.filter { it.name !in names }
     return copy(children = kept.take(at) + from.children.filter { it.name in names } + kept.drop(at))
+}
+
+private fun mirrorTilesEffect(): XmlNode = XmlNode(
+    "effect",
+    mapOf("id" to "absent.tiles", "hidden" to "false"),
+    listOf(
+        XmlNode("property", mapOf("name" to "zoom", "type" to "float", "value" to "1")),
+        XmlNode("property", mapOf("name" to "offset", "type" to "float", "value" to "0")),
+        XmlNode("property", mapOf("name" to "mirror", "type" to "bool", "value" to "true")),
+        XmlNode("property", mapOf("name" to "vertical", "type" to "bool", "value" to "false")),
+        XmlNode("property", mapOf("name" to "angle", "type" to "float", "value" to "0")),
+        XmlNode("property", mapOf("name" to "sizing", "type" to "float", "value" to "0")),
+    ),
+)
+
+private fun rasterTransformFromParts(locPart: XmlNode?, scalePart: XmlNode?, rotPart: XmlNode?): XmlNode {
+    val offsetProp = if (locPart != null && locPart.keyframes.isNotEmpty()) {
+        val base = floats(locPart.keyframes.last().v, floatArrayOf(0f, 0f, 0f))
+        XmlNode(
+            "property",
+            mapOf("name" to "offset", "type" to "vec2"),
+            locPart.keyframes.map { k ->
+                val v = floats(k.v, floatArrayOf(0f, 0f, 0f))
+                val attrs = linkedMapOf("t" to "${k.t}", "v" to formatFloats(floatArrayOf(v[0] - base[0], v[1] - base[1])))
+                k.e?.let { attrs["e"] = it }
+                XmlNode("kf", attrs)
+            },
+        )
+    } else {
+        XmlNode("property", mapOf("name" to "offset", "type" to "vec2", "value" to "0,0"))
+    }
+    val scaleProp = if (scalePart != null && scalePart.keyframes.isNotEmpty()) {
+        XmlNode(
+            "property",
+            mapOf("name" to "scale", "type" to "float"),
+            scalePart.keyframes.map { k ->
+                val v = floats(k.v, floatArrayOf(1f, 1f))
+                val avg = ((v[0] + v[1]) * 0.5f).coerceAtLeast(0.01f)
+                val attrs = linkedMapOf("t" to "${k.t}", "v" to formatFloats(floatArrayOf(avg)))
+                k.e?.let { attrs["e"] = it }
+                XmlNode("kf", attrs)
+            },
+        )
+    } else {
+        XmlNode("property", mapOf("name" to "scale", "type" to "float", "value" to "1"))
+    }
+    val angleProp = if (rotPart != null && rotPart.keyframes.isNotEmpty()) {
+        XmlNode(
+            "property",
+            mapOf("name" to "angle", "type" to "float"),
+            rotPart.keyframes.map { k ->
+                val v = floats(k.v, floatArrayOf(0f))[0]
+                val attrs = linkedMapOf("t" to "${k.t}", "v" to formatFloats(floatArrayOf(v)))
+                k.e?.let { attrs["e"] = it }
+                XmlNode("kf", attrs)
+            },
+        )
+    } else {
+        XmlNode("property", mapOf("name" to "angle", "type" to "float", "value" to "0"))
+    }
+    return XmlNode(
+        "effect",
+        mapOf("id" to "absent.rastertransform", "hidden" to "false"),
+        listOf(
+            scaleProp,
+            angleProp,
+            offsetProp,
+            XmlNode("property", mapOf("name" to "mask", "type" to "bool", "value" to "false")),
+            XmlNode("property", mapOf("name" to "alpha", "type" to "float", "value" to "1")),
+            XmlNode("property", mapOf("name" to "fill", "type" to "float", "value" to "0")),
+            XmlNode("property", mapOf("name" to "sampling", "type" to "float", "value" to "1")),
+            XmlNode("property", mapOf("name" to "style", "type" to "float", "value" to "0")),
+        ),
+    )
 }
 
 private fun XmlNode.prependEffect(effect: XmlNode): XmlNode {

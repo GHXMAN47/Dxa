@@ -1,11 +1,16 @@
 package app.absentmotion.library
 
+import app.absentmotion.model.CharacterAlignment
+import app.absentmotion.model.CharacterRangeMode
 import app.absentmotion.model.Keyframe
 import app.absentmotion.model.RangeSelector
+import app.absentmotion.model.SelectorCombineMode
 import app.absentmotion.model.TextAnimator
+import app.absentmotion.model.TextAnimatorBasedOn
 import app.absentmotion.model.TextAnimatorShape
 import app.absentmotion.model.TextPreset
 import app.absentmotion.model.TextPresets
+import app.absentmotion.model.WigglySelector
 import app.absentmotion.platform.Context
 import org.json.JSONArray
 import org.json.JSONObject
@@ -112,6 +117,44 @@ object TextPresetStore {
         writeRoot(context, root)
     }
 
+    private fun rangeSelectorToJson(rs: RangeSelector): JSONObject = JSONObject().apply {
+        put("start", rs.start.toDouble())
+        put("end", rs.end.toDouble())
+        put("offset", rs.offset.toDouble())
+        put("basedOn", rs.basedOn.name)
+        put("shape", rs.shape.name)
+        put("easeHigh", rs.easeHigh.toDouble())
+        put("easeLow", rs.easeLow.toDouble())
+        put("randomizeOrder", rs.randomizeOrder)
+        put("randomSeed", rs.randomSeed)
+        put("mode", rs.mode.name)
+    }
+
+    private fun rangeSelectorFromJson(rsObj: JSONObject?, baseRs: RangeSelector): RangeSelector {
+        if (rsObj == null) return baseRs
+        val basedOn = rsObj.optString("basedOn").let { s ->
+            TextAnimatorBasedOn.entries.firstOrNull { it.name == s }
+        } ?: baseRs.basedOn
+        val shape = rsObj.optString("shape").let { s ->
+            TextAnimatorShape.entries.firstOrNull { it.name == s }
+        } ?: baseRs.shape
+        val mode = rsObj.optString("mode").let { s ->
+            SelectorCombineMode.entries.firstOrNull { it.name == s }
+        } ?: baseRs.mode
+        return baseRs.copy(
+            start = rsObj.optDouble("start", baseRs.start.toDouble()).toFloat(),
+            end = rsObj.optDouble("end", baseRs.end.toDouble()).toFloat(),
+            offset = rsObj.optDouble("offset", baseRs.offset.toDouble()).toFloat(),
+            basedOn = basedOn,
+            shape = shape,
+            easeHigh = rsObj.optDouble("easeHigh", baseRs.easeHigh.toDouble()).toFloat(),
+            easeLow = rsObj.optDouble("easeLow", baseRs.easeLow.toDouble()).toFloat(),
+            randomizeOrder = rsObj.optBoolean("randomizeOrder", baseRs.randomizeOrder),
+            randomSeed = rsObj.optInt("randomSeed", baseRs.randomSeed),
+            mode = mode,
+        )
+    }
+
     internal fun toJson(p: TextPreset): JSONObject {
         val a = p.animator
         val rs = a.rangeSelector
@@ -121,22 +164,47 @@ object TextPresetStore {
             put("name", p.name)
             put("isBuiltIn", p.isBuiltIn)
             put("perCharacter3D", p.perCharacter3D)
-            put("rangeSelector", JSONObject().apply {
-                put("start", rs.start.toDouble())
-                put("end", rs.end.toDouble())
-                put("offset", rs.offset.toDouble())
-                put("shape", rs.shape.name)
-                put("randomizeOrder", rs.randomizeOrder)
-            })
+            put("rangeSelector", rangeSelectorToJson(rs))
+            if (a.extraRangeSelectors.isNotEmpty()) {
+                put("extraRangeSelectors", JSONArray().apply {
+                    a.extraRangeSelectors.forEach { put(rangeSelectorToJson(it)) }
+                })
+            }
+            if (a.wigglySelectors.isNotEmpty()) {
+                put("wigglySelectors", JSONArray().apply {
+                    a.wigglySelectors.forEach { w ->
+                        put(JSONObject().apply {
+                            put("mode", w.mode.name)
+                            put("maxAmount", w.maxAmount.toDouble())
+                            put("minAmount", w.minAmount.toDouble())
+                            put("wigglesPerSecond", w.wigglesPerSecond.toDouble())
+                            put("correlation", w.correlation.toDouble())
+                            put("temporalPhase", w.temporalPhase.toDouble())
+                            put("spatialPhase", w.spatialPhase.toDouble())
+                            put("lockDimensions", w.lockDimensions)
+                            put("randomSeed", w.randomSeed)
+                        })
+                    }
+                })
+            }
             put("animator", JSONObject().apply {
+                a.anchorPoint?.let { put("anchorPoint", floatsToJson(it)) }
                 a.position?.let { put("position", floatsToJson(it)) }
                 a.scale?.let { put("scale", floatsToJson(it)) }
+                a.skew?.let { put("skew", it.toDouble()) }
+                a.skewAxis?.let { put("skewAxis", it.toDouble()) }
                 a.rotation?.let { put("rotation", floatsToJson(it)) }
                 a.opacity?.let { put("opacity", it.toDouble()) }
+                a.fillColor?.let { put("fillColor", it) }
+                a.strokeColor?.let { put("strokeColor", it) }
+                a.strokeWidth?.let { put("strokeWidth", it.toDouble()) }
                 a.trackingAmount?.let { put("trackingAmount", it.toDouble()) }
+                a.characterOffset?.let { put("characterOffset", it.toDouble()) }
+                a.characterValue?.let { put("characterValue", it.toDouble()) }
+                a.characterRange?.let { put("characterRange", it.name) }
+                a.characterAlignment?.let { put("characterAlignment", it.name) }
                 a.blurX?.let { put("blurX", it.toDouble()) }
                 a.blurY?.let { put("blurY", it.toDouble()) }
-                a.fillColor?.let { put("fillColor", it) }
                 a.flickerAmount?.let { put("flickerAmount", it.toDouble()) }
                 a.flickerSpeed?.let { put("flickerSpeed", it.toDouble()) }
             })
@@ -153,30 +221,64 @@ object TextPresetStore {
         val perChar3D = obj.optBoolean("perCharacter3D", base?.perCharacter3D ?: false)
         val rsObj = obj.optJSONObject("rangeSelector")
         val baseRs = base?.animator?.rangeSelector ?: RangeSelector()
-        val shape = rsObj?.optString("shape")?.let { s ->
-            TextAnimatorShape.entries.firstOrNull { it.name == s }
-        } ?: baseRs.shape
-        val rs = baseRs.copy(
-            start = rsObj?.optDouble("start", baseRs.start.toDouble())?.toFloat() ?: baseRs.start,
-            end = rsObj?.optDouble("end", baseRs.end.toDouble())?.toFloat() ?: baseRs.end,
-            offset = rsObj?.optDouble("offset", baseRs.offset.toDouble())?.toFloat() ?: baseRs.offset,
-            shape = shape,
-            randomizeOrder = rsObj?.optBoolean("randomizeOrder", baseRs.randomizeOrder) ?: baseRs.randomizeOrder,
-        )
+        val rs = rangeSelectorFromJson(rsObj, baseRs)
+        val extraRs = obj.optJSONArray("extraRangeSelectors")?.let { arr ->
+            buildList {
+                for (i in 0 until arr.length()) {
+                    arr.optJSONObject(i)?.let { add(rangeSelectorFromJson(it, RangeSelector())) }
+                }
+            }
+        } ?: base?.animator?.extraRangeSelectors.orEmpty()
+        val wigglyList = obj.optJSONArray("wigglySelectors")?.let { arr ->
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val wObj = arr.optJSONObject(i) ?: continue
+                    val wMode = wObj.optString("mode").let { s ->
+                        SelectorCombineMode.entries.firstOrNull { it.name == s }
+                    } ?: SelectorCombineMode.Intersect
+                    add(WigglySelector(
+                        mode = wMode,
+                        maxAmount = wObj.optDouble("maxAmount", 100.0).toFloat(),
+                        minAmount = wObj.optDouble("minAmount", -100.0).toFloat(),
+                        wigglesPerSecond = wObj.optDouble("wigglesPerSecond", 2.0).toFloat(),
+                        correlation = wObj.optDouble("correlation", 50.0).toFloat(),
+                        temporalPhase = wObj.optDouble("temporalPhase", 0.0).toFloat(),
+                        spatialPhase = wObj.optDouble("spatialPhase", 0.0).toFloat(),
+                        lockDimensions = wObj.optBoolean("lockDimensions", false),
+                        randomSeed = wObj.optInt("randomSeed", 0),
+                    ))
+                }
+            }
+        } ?: base?.animator?.wigglySelectors.orEmpty()
         val aObj = obj.optJSONObject("animator")
         val baseA = base?.animator ?: TextAnimator()
         val anim = baseA.copy(
             rangeSelector = rs,
+            anchorPoint = aObj?.optJSONArray("anchorPoint")?.let(::jsonToFloats) ?: baseA.anchorPoint,
             position = aObj?.optJSONArray("position")?.let(::jsonToFloats) ?: baseA.position,
             scale = aObj?.optJSONArray("scale")?.let(::jsonToFloats) ?: baseA.scale,
+            skew = if (aObj != null && aObj.has("skew")) aObj.getDouble("skew").toFloat() else baseA.skew,
+            skewAxis = if (aObj != null && aObj.has("skewAxis")) aObj.getDouble("skewAxis").toFloat() else baseA.skewAxis,
             rotation = aObj?.optJSONArray("rotation")?.let(::jsonToFloats) ?: baseA.rotation,
             opacity = if (aObj != null && aObj.has("opacity")) aObj.getDouble("opacity").toFloat() else baseA.opacity,
+            fillColor = if (aObj != null && aObj.has("fillColor")) aObj.getInt("fillColor") else baseA.fillColor,
+            strokeColor = if (aObj != null && aObj.has("strokeColor")) aObj.getInt("strokeColor") else baseA.strokeColor,
+            strokeWidth = if (aObj != null && aObj.has("strokeWidth")) aObj.getDouble("strokeWidth").toFloat() else baseA.strokeWidth,
             trackingAmount = if (aObj != null && aObj.has("trackingAmount")) aObj.getDouble("trackingAmount").toFloat() else baseA.trackingAmount,
+            characterOffset = if (aObj != null && aObj.has("characterOffset")) aObj.getDouble("characterOffset").toFloat() else baseA.characterOffset,
+            characterValue = if (aObj != null && aObj.has("characterValue")) aObj.getDouble("characterValue").toFloat() else baseA.characterValue,
+            characterRange = aObj?.optString("characterRange")?.takeIf { it.isNotBlank() }?.let { s ->
+                CharacterRangeMode.entries.firstOrNull { it.name == s }
+            } ?: baseA.characterRange,
+            characterAlignment = aObj?.optString("characterAlignment")?.takeIf { it.isNotBlank() }?.let { s ->
+                CharacterAlignment.entries.firstOrNull { it.name == s }
+            } ?: baseA.characterAlignment,
             blurX = if (aObj != null && aObj.has("blurX")) aObj.getDouble("blurX").toFloat() else baseA.blurX,
             blurY = if (aObj != null && aObj.has("blurY")) aObj.getDouble("blurY").toFloat() else baseA.blurY,
-            fillColor = if (aObj != null && aObj.has("fillColor")) aObj.getInt("fillColor") else baseA.fillColor,
             flickerAmount = if (aObj != null && aObj.has("flickerAmount")) aObj.getDouble("flickerAmount").toFloat() else baseA.flickerAmount,
             flickerSpeed = if (aObj != null && aObj.has("flickerSpeed")) aObj.getDouble("flickerSpeed").toFloat() else baseA.flickerSpeed,
+            extraRangeSelectors = extraRs,
+            wigglySelectors = wigglyList,
         )
         val offsetKeys = if (obj.has("offsetKeyframes")) jsonToKeyframes(obj.optJSONArray("offsetKeyframes")) else base?.offsetKeyframes
         val startKeys = if (obj.has("startKeyframesSeconds")) jsonToKeyframes(obj.optJSONArray("startKeyframesSeconds")) else base?.startKeyframesSeconds
