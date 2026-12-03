@@ -2,17 +2,20 @@ package app.absentmotion.ai
 
 import android.content.Context
 import android.content.Intent
+import android.os.Process
 import app.absentmotion.library.ProjectStore
 import app.absentmotion.model.Layer
 import app.absentmotion.model.MediaDeclaration
 import app.absentmotion.model.Scene
 import app.absentmotion.model.XmlNode
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,6 +25,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Application-scoped background AI & Twixtor runner.
@@ -38,8 +43,21 @@ import java.util.concurrent.ConcurrentHashMap
  * project opens in EditorState).
  */
 object BackgroundAiManager {
+    private val workerSeq = AtomicInteger(1)
+
+    /** Dedicated low-priority background dispatcher so UI and Skia preview always win scheduling. */
+    val backgroundDispatcher: CoroutineDispatcher = Executors.newCachedThreadPool { runnable ->
+        Thread({
+            Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
+            runnable.run()
+        }, "am-ai-bg-${workerSeq.getAndIncrement()}").apply {
+            isDaemon = true
+            priority = Thread.MIN_PRIORITY
+        }
+    }.asCoroutineDispatcher()
+
     /** Application-level scope; never cancelled on project exit. */
-    val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val scope: CoroutineScope = CoroutineScope(SupervisorJob() + backgroundDispatcher)
 
     // taskType constants -----------------------------------------------------
     const val TASK_BACKGROUND_REMOVE = "BackgroundRemove"

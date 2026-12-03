@@ -7,8 +7,12 @@ import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.util.Log
+import app.absentmotion.library.openableUri
+import app.absentmotion.library.resolveInternalMediaFile
 import app.absentmotion.platform.PlatformFeatures
 import app.absentmotion.platform.scaledFrame
+import java.io.File
+import java.io.FileInputStream
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.util.concurrent.ConcurrentHashMap
@@ -66,10 +70,60 @@ internal fun ffampHasTrack(context: Context, uri: Uri, kind: String): Boolean? =
     runCatching { readers.demuxer(context, uri).run { try { (0 until trackCount).any { getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith(kind) == true } } finally { release() } } }.getOrNull()
 }
 
+internal fun setExtractorDataSource(extractor: MediaExtractor, context: Context, uriString: String) {
+    val resolvedFile = resolveInternalMediaFile(context, uriString)
+    val openUri = if (uriString.contains("://") || uriString.startsWith("file:", ignoreCase = true) || uriString.startsWith("content:", ignoreCase = true)) {
+        Uri.parse(openableUri(uriString))
+    } else if (resolvedFile != null) {
+        Uri.fromFile(resolvedFile)
+    } else {
+        Uri.parse(openableUri(uriString))
+    }
+    var lastError: Throwable? = null
+    try {
+        extractor.setDataSource(context, openUri, null)
+        if (extractor.trackCount > 0) return
+    } catch (t: Throwable) {
+        lastError = t
+    }
+    if (openUri.scheme.equals("content", ignoreCase = true)) {
+        try {
+            context.contentResolver.openFileDescriptor(openUri, "r")?.use { pfd ->
+                extractor.setDataSource(pfd.fileDescriptor)
+                if (extractor.trackCount > 0) return
+            }
+        } catch (t: Throwable) {
+            lastError = t
+        }
+    }
+    if (resolvedFile != null && resolvedFile.isFile) {
+        FileInputStream(resolvedFile).use { fis ->
+            extractor.setDataSource(fis.fd)
+            if (extractor.trackCount > 0) return
+        }
+    }
+    if (lastError != null) throw lastError
+}
+
+internal fun validateEncodedMp4(file: File, framesWritten: Int, label: String) {
+    check(framesWritten > 0) { "$label produced 0 encoded video frames" }
+    check(file.isFile && file.length() > 1024L) { "$label output is empty or missing (${file.length()} bytes)" }
+    val extractor = MediaExtractor()
+    try {
+        FileInputStream(file).use { fis -> extractor.setDataSource(fis.fd) }
+        val hasVideo = (0 until extractor.trackCount).any {
+            extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true
+        }
+        check(hasVideo) { "$label output has no video track" }
+    } finally {
+        runCatching { extractor.release() }
+    }
+}
+
 private fun systemReads(context: Context, uri: Uri, kind: String): Boolean {
     val extractor = MediaExtractor()
     return try {
-        extractor.setDataSource(context, uri, null)
+        setExtractorDataSource(extractor, context, uri.toString())
         (0 until extractor.trackCount).map { extractor.getTrackFormat(it) }.firstOrNull { it.getString(MediaFormat.KEY_MIME)?.startsWith(kind) == true }
             ?.let { decoderNames(it).isNotEmpty() } == true
     } catch (_: Exception) { false } finally { extractor.release() }
@@ -95,7 +149,7 @@ internal fun openDemuxer(context: Context, uri: Uri, kind: String): Demuxer = ff
     ffamp.demuxer(context, uri).also { if (!it.hasTrack(kind)) { it.release(); throw IOException("no $kind track") } }
 }) {
     val extractor = MediaExtractor()
-    try { extractor.setDataSource(context, uri, null) } catch (e: Exception) { extractor.release(); throw e }
+    try { setExtractorDataSource(extractor, context, uri.toString()) } catch (e: Exception) { extractor.release(); throw e }
     SystemDemuxer(extractor)
 }
 

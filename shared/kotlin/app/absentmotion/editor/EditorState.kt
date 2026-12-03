@@ -138,6 +138,12 @@ class EditorState(
         if (updated.node !== current.node) {
             if (job.taskType == BackgroundAiManager.TASK_TWIXTOR_CACHE) history.amend(updated)
             else history.edit(null, updated)
+            if (job.taskType == BackgroundAiManager.TASK_TWIXTOR ||
+                job.taskType == BackgroundAiManager.TASK_TWIXTOR_CACHE ||
+                job.taskType == BackgroundAiManager.TASK_FPS_BOOST
+            ) {
+                engine.invalidateVideoLayer(job.layerId)
+            }
             if (job.taskType == BackgroundAiManager.TASK_VIDEO_BACKGROUND_REMOVE && job.groupId != 0L && selectedId == job.layerId && updated.layer(job.groupId) != null) {
                 selectedId = job.groupId
             }

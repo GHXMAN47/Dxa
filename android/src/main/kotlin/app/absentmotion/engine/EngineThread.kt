@@ -511,6 +511,11 @@ class EngineThread(private val background: Int, context: Context? = null, privat
         handler.post { if (!closed && !capturing) runCatching { engine?.trim(); videos?.refresh() } }
     }
 
+    fun invalidateVideoLayer(layerId: Long) {
+        videos?.invalidateLayer(layerId)
+        requestRender()
+    }
+
     fun releaseVideo(): Job? = videos?.release()
 
     fun setPlaying(value: Boolean) {

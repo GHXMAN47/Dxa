@@ -57,6 +57,7 @@ internal object AiNative {
     external fun nativeRifeClearCancel(handle: Long)
     external fun nativeRifeClose(handle: Long)
     external fun nativeRifeMad(first: IntArray, second: IntArray, width: Int, height: Int): Float
+    external fun nativeRifeIsSceneCut(first: IntArray, second: IntArray, width: Int, height: Int): Boolean
     external fun nativeRifeInterpolate(handle: Long, first: IntArray, second: IntArray, width: Int, height: Int, t: Float, motionBlur: Float, output: IntArray): Int
     external fun nativeRvmOpen(param: String, bin: String, useGpu: Boolean): Long
     external fun nativeRvmHasModel(handle: Long): Boolean

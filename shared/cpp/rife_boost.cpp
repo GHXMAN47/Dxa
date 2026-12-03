@@ -1,4 +1,5 @@
 #include "rife_boost.h"
+#include "scene_cut.h"
 
 #include <jni.h>
 #include <pthread.h>
@@ -244,8 +245,11 @@ EnginePtr createEngine(const std::string& paramPath, const std::string& binPath,
     EnginePtr engine(new (std::nothrow) Engine());
     if (!engine) return nullptr;
 
+    const int totalCores = ncnn::get_cpu_count();
     const int bigCores = ncnn::get_big_cpu_count();
-    engine->threads = std::clamp(numThreads > 0 ? numThreads : (bigCores > 0 ? bigCores : 4), 1, 4);
+    const int coresForCap = totalCores > 0 ? totalCores : (bigCores > 0 ? bigCores : 3);
+    const int bgCap = std::clamp(coresForCap / 3, 1, 2);
+    engine->threads = numThreads > 0 ? std::clamp(numThreads, 1, 2) : bgCap;
     ncnn::Option& opt = engine->net.opt;
     opt.num_threads = engine->threads;
     opt.use_fp16_packed = true;
@@ -283,20 +287,27 @@ void clearCancel(Engine* engine) noexcept {
     if (engine) engine->cancel.store(false, std::memory_order_relaxed);
 }
 
-float computeLumaMad64x36(const uint32_t* argbA, const uint32_t* argbB, int width, int height) noexcept {
-    if (!argbA || !argbB || width <= 0 || height <= 0) return 0.0f;
-    constexpr int kW = 64;
-    constexpr int kH = 36;
-    std::array<int, kW + 1> xs{};
-    std::array<int, kH + 1> ys{};
-    for (int i = 0; i <= kW; i++) xs[static_cast<size_t>(i)] = static_cast<int>(static_cast<int64_t>(i) * width / kW);
-    for (int i = 0; i <= kH; i++) ys[static_cast<size_t>(i)] = static_cast<int>(static_cast<int64_t>(i) * height / kH);
+namespace {
 
-    double totalAbsDiff = 0.0;
-    for (int gy = 0; gy < kH; gy++) {
+constexpr int kGridW = 64;
+constexpr int kGridH = 36;
+constexpr int kGridN = kGridW * kGridH;
+
+void downsampleArgbLuma64x36(const uint32_t* argbA,
+                              const uint32_t* argbB,
+                              int width,
+                              int height,
+                              std::array<uint8_t, kGridN>& lumaA,
+                              std::array<uint8_t, kGridN>& lumaB) noexcept {
+    std::array<int, kGridW + 1> xs{};
+    std::array<int, kGridH + 1> ys{};
+    for (int i = 0; i <= kGridW; i++) xs[static_cast<size_t>(i)] = static_cast<int>(static_cast<int64_t>(i) * width / kGridW);
+    for (int i = 0; i <= kGridH; i++) ys[static_cast<size_t>(i)] = static_cast<int>(static_cast<int64_t>(i) * height / kGridH);
+
+    for (int gy = 0; gy < kGridH; gy++) {
         const int y0 = ys[static_cast<size_t>(gy)];
         const int y1 = std::max(ys[static_cast<size_t>(gy + 1)], y0 + 1);
-        for (int gx = 0; gx < kW; gx++) {
+        for (int gx = 0; gx < kGridW; gx++) {
             const int x0 = xs[static_cast<size_t>(gx)];
             const int x1 = std::max(xs[static_cast<size_t>(gx + 1)], x0 + 1);
             uint64_t sumA = 0;
@@ -311,11 +322,42 @@ float computeLumaMad64x36(const uint32_t* argbA, const uint32_t* argbB, int widt
                     sumB += ((pb >> 16) & 0xFFu) * 77u + ((pb >> 8) & 0xFFu) * 150u + (pb & 0xFFu) * 29u;
                 }
             }
-            const double count = static_cast<double>((x1 - x0) * (y1 - y0)) * 256.0;
-            totalAbsDiff += std::abs(static_cast<double>(sumA) - static_cast<double>(sumB)) / count;
+            const uint64_t denom = static_cast<uint64_t>((x1 - x0) * (y1 - y0)) * 256ull;
+            const size_t idx = static_cast<size_t>(gy * kGridW + gx);
+            lumaA[idx] = static_cast<uint8_t>(std::min<uint64_t>(255ull, sumA / denom));
+            lumaB[idx] = static_cast<uint8_t>(std::min<uint64_t>(255ull, sumB / denom));
         }
     }
-    return static_cast<float>(totalAbsDiff / static_cast<double>(kW * kH));
+}
+
+} // namespace
+
+float computeLumaMad64x36(const uint32_t* argbA, const uint32_t* argbB, int width, int height) noexcept {
+    if (!argbA || !argbB || width <= 0 || height <= 0) return 0.0f;
+    std::array<uint8_t, kGridN> lumaA{};
+    std::array<uint8_t, kGridN> lumaB{};
+    downsampleArgbLuma64x36(argbA, argbB, width, height, lumaA, lumaB);
+    double totalAbsDiff = 0.0;
+    for (int i = 0; i < kGridN; i++) {
+        totalAbsDiff += static_cast<double>(std::abs(static_cast<int>(lumaA[static_cast<size_t>(i)]) - static_cast<int>(lumaB[static_cast<size_t>(i)])));
+    }
+    return static_cast<float>(totalAbsDiff / static_cast<double>(kGridN));
+}
+
+bool isSceneCut64x36Luma(const uint8_t* lumaA, const uint8_t* lumaB) noexcept {
+    return am::scenecut::isSceneCut64x36Luma(lumaA, lumaB);
+}
+
+bool isSceneCutArgb(const uint32_t* argbA, const uint32_t* argbB, int width, int height) noexcept {
+    if (!argbA || !argbB || width <= 0 || height <= 0) return false;
+    std::array<uint8_t, kGridN> lumaA{};
+    std::array<uint8_t, kGridN> lumaB{};
+    downsampleArgbLuma64x36(argbA, argbB, width, height, lumaA, lumaB);
+    return am::scenecut::isSceneCut64x36Luma(lumaA.data(), lumaB.data());
+}
+
+bool isSceneCutRgba64x36(const uint8_t* rgbaA, const uint8_t* rgbaB) noexcept {
+    return am::scenecut::isSceneCutRgba64x36(rgbaA, rgbaB);
 }
 
 int interpolateFrame(Engine* engine,
@@ -476,6 +518,17 @@ Java_app_absentmotion_ai_AiNative_nativeRifeMad(JNIEnv* env, jobject, jintArray 
     am::rife::JniPixels b(env, second);
     if (!a.ptr || !b.ptr) return 0.0f;
     return am::rife::computeLumaMad64x36(a.ptr, b.ptr, width, height);
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_app_absentmotion_ai_AiNative_nativeRifeIsSceneCut(JNIEnv* env, jobject, jintArray first, jintArray second, jint width, jint height) {
+    if (width <= 0 || height <= 0) return JNI_FALSE;
+    const jsize need = width * height;
+    if (!first || !second || env->GetArrayLength(first) < need || env->GetArrayLength(second) < need) return JNI_FALSE;
+    am::rife::JniPixels a(env, first);
+    am::rife::JniPixels b(env, second);
+    if (!a.ptr || !b.ptr) return JNI_FALSE;
+    return am::rife::isSceneCutArgb(a.ptr, b.ptr, width, height) ? JNI_TRUE : JNI_FALSE;
 }
 
 extern "C" JNIEXPORT jint JNICALL

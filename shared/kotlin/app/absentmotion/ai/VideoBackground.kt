@@ -8,11 +8,13 @@ import android.media.MediaCodecInfo
 import android.media.MediaCodecList
 import android.media.MediaFormat
 import android.media.MediaMuxer
+import android.os.Build
 import app.absentmotion.editor.grouped
 import app.absentmotion.editor.mediaHalf
 import app.absentmotion.media.FrameReader
 import app.absentmotion.media.Yuv
 import app.absentmotion.media.ptsAt
+import app.absentmotion.media.validateEncodedMp4
 import app.absentmotion.model.Layer
 import app.absentmotion.model.MediaDeclaration
 import app.absentmotion.model.MediaFillMode
@@ -245,6 +247,8 @@ internal class MatteEncoder private constructor(private val codec: MediaCodec, p
     private val info = MediaCodec.BufferInfo()
     private var track = -1
     private var finished = false
+    var framesWritten: Int = 0
+        private set
 
     fun write(pts: Long, matte: ByteArray) {
         check(matte.size == width * height) { AppText.get(R.string.ai_mask_wrong_size) }
@@ -298,6 +302,7 @@ internal class MatteEncoder private constructor(private val codec: MediaCodec, p
                     if (!config && info.size > 0) {
                         check(track >= 0) { AppText.get(R.string.ai_encoder_frames_before_format) }
                         muxer.writeSampleData(track, codec.getOutputBuffer(index)!!, info)
+                        framesWritten++
                     }
                     codec.releaseOutputBuffer(index, false)
                     if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) return
@@ -321,25 +326,32 @@ internal class MatteEncoder private constructor(private val codec: MediaCodec, p
     companion object {
         fun open(file: File, width: Int, height: Int, fps: Int): MatteEncoder {
             val list = MediaCodecList(MediaCodecList.REGULAR_CODECS)
+            val bFrameAttempts = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) listOf(true, false) else listOf(false)
             for ((w, h) in listOf(width to height, (width + 15) / 16 * 16 to (height + 15) / 16 * 16)) {
-                val format = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, w, h).apply {
-                    setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible)
-                    setInteger(MediaFormat.KEY_BIT_RATE, matteBitrate(w, h))
-                    setInteger(MediaFormat.KEY_FRAME_RATE, fps)
-                    setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
-                    setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED)
-                    setInteger(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT709)
-                    setInteger(MediaFormat.KEY_COLOR_TRANSFER, MediaFormat.COLOR_TRANSFER_SDR_VIDEO)
-                }
-                val name = list.findEncoderForFormat(format) ?: continue
-                val codec = MediaCodec.createByCodecName(name)
-                try {
-                    codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
-                    codec.start()
-                    return MatteEncoder(codec, MediaMuxer(file.path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4), w, h)
-                } catch (e: Exception) {
-                    codec.release()
-                    if (w != width || h != height) throw e
+                for (limitBFrames in bFrameAttempts) {
+                    val format = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, w, h).apply {
+                        setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible)
+                        setInteger(MediaFormat.KEY_BIT_RATE, matteBitrate(w, h))
+                        setInteger(MediaFormat.KEY_FRAME_RATE, fps)
+                        setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
+                        if (limitBFrames && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                            setInteger(MediaFormat.KEY_MAX_B_FRAMES, 0)
+                        }
+                        setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED)
+                        setInteger(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT709)
+                        setInteger(MediaFormat.KEY_COLOR_TRANSFER, MediaFormat.COLOR_TRANSFER_SDR_VIDEO)
+                    }
+                    val name = list.findEncoderForFormat(format) ?: continue
+                    val codec = MediaCodec.createByCodecName(name)
+                    try {
+                        codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+                        codec.start()
+                        return MatteEncoder(codec, MediaMuxer(file.path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4), w, h)
+                    } catch (e: Exception) {
+                        codec.release()
+                        val retryWithoutBFrames = limitBFrames && (e is MediaCodec.CodecException || e is IllegalArgumentException)
+                        if (!retryWithoutBFrames && (w != width || h != height)) throw e
+                    }
                 }
             }
             error(AppText.get(R.string.ai_cannot_encode_mask))
@@ -393,6 +405,8 @@ internal object VideoBackground {
         check(seconds <= MAX_MATTE_SECONDS) { AppText.get(R.string.ai_clip_too_long, (MAX_MATTE_SECONDS / 60).toString()) }
         val (width, height) = matteSize(media.width, media.height, side)
         val file = aiFile(context, "mp4")
+        val tmpFile = File(file.parentFile, "${file.name}.tmp")
+        tmpFile.delete()
         val needed = matteBytes(seconds, width, height) * 2 + FREE_MARGIN
         check(file.parentFile!!.usableSpace >= needed) { AppText.get(R.string.ai_not_enough_storage, (needed / 1_000_000).toString()) }
         val fps = (media.fps ?: 30f).roundToInt().coerceIn(1, 240)
@@ -423,21 +437,25 @@ internal object VideoBackground {
                             check(code == 0) { AppText.get(R.string.ai_model_failed) }
                             alphaOut
                         }
-                        processFrames(context, file, fill.uri, layer.processFromMs, fill.outTime, media, width, height, fps, keep, progress, matteFn) { w, h -> encoded = w to h }
+                        processFrames(context, tmpFile, fill.uri, layer.processFromMs, fill.outTime, media, width, height, fps, keep, progress, matteFn) { w, h -> encoded = w to h }
                     } finally {
                         AiNative.nativeRvmClose(rvmHandle)
                     }
                 } else {
                     if (rvmHandle != 0L) AiNative.nativeRvmClose(rvmHandle)
-                    runFallback(context, file, fill.uri, layer.processFromMs, fill.outTime, media, width, height, fps, keep, options, contrast, decontaminate, progress) { w, h -> encoded = w to h }
+                    runFallback(context, tmpFile, fill.uri, layer.processFromMs, fill.outTime, media, width, height, fps, keep, options, contrast, decontaminate, progress) { w, h -> encoded = w to h }
                 }
             } else {
-                runFallback(context, file, fill.uri, layer.processFromMs, fill.outTime, media, width, height, fps, keep, options, contrast, decontaminate, progress) { w, h -> encoded = w to h }
+                runFallback(context, tmpFile, fill.uri, layer.processFromMs, fill.outTime, media, width, height, fps, keep, options, contrast, decontaminate, progress) { w, h -> encoded = w to h }
+            }
+            check(tmpFile.renameTo(file) || (tmpFile.copyTo(file, overwrite = true).let { tmpFile.delete(); true })) {
+                "Failed to finalize Video Background MP4"
             }
             return VideoMatte(aiMedia(context, file, "video/mp4", mapOf(
                 "width" to "${encoded.first}", "height" to "${encoded.second}", "orientation" to "0", "duration" to "${media.duration}", "fps" to fpsText(fps.toFloat()),
             )), frameSize.first, frameSize.second).also { success = true }
         } finally {
+            tmpFile.delete()
             if (!success) file.delete()
         }
     }
@@ -507,6 +525,7 @@ internal object VideoBackground {
             val stamps = matteStamps(reader.timestamps, fromMs, outTimeMs)
             check(stamps.isNotEmpty()) { AppText.get(R.string.ai_no_video_frames) }
             var frame = media.width to media.height
+            var framesWritten = 0
             MatteEncoder.open(file, width, height, fps).use { encoder ->
                 val w = encoder.width
                 val h = encoder.height
@@ -529,7 +548,9 @@ internal object VideoBackground {
                 smoother.flush()?.let { (p, m) -> encoder.write(p, encodeMatte(m, w, h)) }
                 progress(0.99f, AppText.get(R.string.ai_saving_mask_video))
                 encoder.finish()
+                framesWritten = encoder.framesWritten
             }
+            validateEncodedMp4(file, framesWritten, "Video Background")
             frame
         }
     }

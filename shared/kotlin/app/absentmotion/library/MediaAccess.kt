@@ -16,6 +16,37 @@ internal fun modelFolder(uri: String): File? {
     return runCatching { File(URI(uri)).canonicalFile.parentFile }.getOrNull()?.takeIf { it.name.startsWith("model-") && it.isDirectory }
 }
 
+internal fun resolveInternalMediaFile(context: Context, uri: String): File? {
+    if (uri.isEmpty()) return null
+    val lower = uri.lowercase()
+    if (lower.startsWith("content://")) {
+        val authority = "${context.packageName}.files".lowercase()
+        val prefixA = "content://$authority/files/"
+        val prefixB = "content://app.absentmotion.files/files/"
+        val rawRel = when {
+            lower.startsWith(prefixA) -> uri.substring(prefixA.length)
+            lower.startsWith(prefixB) -> uri.substring(prefixB.length)
+            else -> return null
+        }.substringBefore('?').substringBefore('#')
+        val rel = runCatching { java.net.URLDecoder.decode(rawRel, "UTF-8") }.getOrDefault(rawRel)
+        if (rel.isEmpty() || rel.contains("..")) return null
+        context.getExternalFilesDir(null)?.let { dir ->
+            File(dir, rel).takeIf { it.isFile }?.let { return it }
+        }
+        return File(context.filesDir, rel).takeIf { it.isFile }
+    }
+    if (lower.startsWith("file:")) {
+        return runCatching { File(URI(uri)) }.getOrNull()?.takeIf { it.isFile }
+    }
+    if (!uri.contains("://")) {
+        context.getExternalFilesDir(null)?.let { dir ->
+            File(dir, uri).takeIf { it.isFile }?.let { return it }
+        }
+        return File(context.filesDir, uri).takeIf { it.isFile }
+    }
+    return null
+}
+
 class MediaAccess private constructor(private val filesDir: File?, private val own: List<File> = emptyList()) {
     fun allows(uri: String): Boolean {
         if (filesDir == null) return true

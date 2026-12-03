@@ -7,20 +7,23 @@ import android.media.MediaCodecInfo
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMuxer
+import android.os.Build
+import android.os.Process
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
-import androidx.core.net.toUri
 import app.absentmotion.R
 import app.absentmotion.i18n.AppText
-import app.absentmotion.library.openableUri
+import app.absentmotion.media.setExtractorDataSource
+import app.absentmotion.media.validateEncodedMp4
 import app.absentmotion.model.Layer
 import app.absentmotion.model.MediaDeclaration
 import app.absentmotion.model.fpsText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.BufferedInputStream
@@ -35,7 +38,6 @@ import java.util.zip.ZipInputStream
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
-import kotlin.math.roundToLong
 
 internal enum class RifeTargetFps(@StringRes val labelRes: Int) {
     Fps60(R.string.fps_boost_60),
@@ -175,7 +177,6 @@ internal object RifeV46Model {
 
 internal object RifeFpsBoost {
     private const val DUP_MAD_THRESHOLD = 1.8f
-    private const val SCENE_CUT_MAD_THRESHOLD = 42.0f
     private const val TIMEOUT_US = 10_000L
 
     suspend fun run(
@@ -184,7 +185,8 @@ internal object RifeFpsBoost {
         media: MediaDeclaration,
         options: RifeBoostOptions,
         progress: AiProgress,
-    ): AiMedia = withContext(Dispatchers.IO) {
+    ): AiMedia = withContext(BackgroundAiManager.backgroundDispatcher) {
+        Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
         check(AiNative.loaded) { AppText.get(R.string.ai_runtime_unavailable) }
         check(RifeV46Model.isInstalled(context)) { AppText.get(R.string.ai_model_not_ready_default) }
 
@@ -200,6 +202,8 @@ internal object RifeFpsBoost {
         check(handle != 0L) { AppText.get(R.string.ai_model_failed) }
 
         val outFile = aiFile(context, "mp4")
+        val tmpFile = File(outFile.parentFile, "${outFile.name}.tmp")
+        tmpFile.delete()
         var success = false
         val extractor = MediaExtractor()
         var decoder: MediaCodec? = null
@@ -208,7 +212,7 @@ internal object RifeFpsBoost {
 
         try {
             progress(0f, AppText.get(R.string.ai_preparing))
-            extractor.setDataSource(context, openableUri(fill.uri).toUri(), null)
+            setExtractorDataSource(extractor, context, fill.uri)
             val videoTrackIdx = findTrack(extractor, "video/")
             check(videoTrackIdx >= 0) { AppText.get(R.string.ai_video_missing) }
             val videoFormat = extractor.getTrackFormat(videoTrackIdx)
@@ -241,7 +245,6 @@ internal object RifeFpsBoost {
             val endUs = outTimeMs?.let { min(durationUs, it * 1000L) } ?: durationUs
             val spanUs = (endUs - fromUs).coerceAtLeast(100_000L)
             val totalOutFrames = max(2, ((spanUs / 1_000_000.0) * targetFps).roundToInt())
-            val frameStepUs = 1_000_000.0 / targetFps
 
             // Configure decoder
             val mime = videoFormat.getString(MediaFormat.KEY_MIME)!!
@@ -253,24 +256,38 @@ internal object RifeFpsBoost {
             extractor.selectTrack(videoTrackIdx)
             if (fromUs > 0L) extractor.seekTo(fromUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
 
-            // Configure encoder
+            // Configure encoder (Samsung Exynos-safe: never force KEY_PROFILE without KEY_LEVEL)
             val bitrate = (outW.toLong() * outH * targetFps / 5L).coerceIn(2_000_000L, 120_000_000L).toInt()
-            val encFormat = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, outW, outH).apply {
-                setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible)
-                setInteger(MediaFormat.KEY_BIT_RATE, bitrate)
-                setInteger(MediaFormat.KEY_FRAME_RATE, targetFps)
-                setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
-            }
+            fun buildEncFormat(limitBFrames: Boolean): MediaFormat =
+                MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, outW, outH).apply {
+                    setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible)
+                    setInteger(MediaFormat.KEY_BIT_RATE, bitrate)
+                    setInteger(MediaFormat.KEY_FRAME_RATE, targetFps)
+                    setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
+                    if (limitBFrames && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        setInteger(MediaFormat.KEY_MAX_B_FRAMES, 0)
+                    }
+                }
             encoder = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC).apply {
-                configure(encFormat, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+                try {
+                    configure(buildEncFormat(limitBFrames = true), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+                } catch (e: Exception) {
+                    if (e is MediaCodec.CodecException || e is IllegalArgumentException) {
+                        reset()
+                        configure(buildEncFormat(limitBFrames = false), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+                    } else {
+                        throw e
+                    }
+                }
                 start()
             }
 
-            muxer = MediaMuxer(outFile.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+            muxer = MediaMuxer(tmpFile.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
             val muxAudioFormat = if (audioTrackIdx >= 0) extractor.getTrackFormat(audioTrackIdx) else null
             var muxVideoTrack = -1
             var muxAudioTrack = -1
             var muxStarted = false
+            var videoFramesWritten = 0
 
             val decInfo = MediaCodec.BufferInfo()
             val encInfo = MediaCodec.BufferInfo()
@@ -287,18 +304,24 @@ internal object RifeFpsBoost {
             var tB = 0L
             var outIndex = 0
             val motionBlur = (options.motionBlurPercent.coerceIn(0, 100)) / 100f
-            val engineLabel = if (AiNative.nativeRifeOnGpu(handle)) "Vulkan GPU" else "CPU (4T)"
+            val engineLabel = if (AiNative.nativeRifeOnGpu(handle)) "Vulkan GPU" else "CPU (2T)"
             val boostStartNs = System.nanoTime()
 
             fun drainEncoder(endOfStream: Boolean) {
-                if (endOfStream) {
-                    val idx = encoder.dequeueInputBuffer(TIMEOUT_US)
-                    if (idx >= 0) encoder.queueInputBuffer(idx, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
-                }
+                var eosQueued = !endOfStream
+                val deadlineNs = System.nanoTime() + 10_000_000_000L
                 while (true) {
+                    if (!eosQueued) {
+                        val idx = encoder.dequeueInputBuffer(TIMEOUT_US)
+                        if (idx >= 0) {
+                            encoder.queueInputBuffer(idx, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                            eosQueued = true
+                        }
+                    }
                     val outIdx = encoder.dequeueOutputBuffer(encInfo, if (endOfStream) TIMEOUT_US else 0L)
                     if (outIdx == MediaCodec.INFO_TRY_AGAIN_LATER) {
                         if (!endOfStream) break
+                        if (eosQueued && System.nanoTime() > deadlineNs) break
                     } else if (outIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                         if (!muxStarted) {
                             muxVideoTrack = muxer.addTrack(encoder.outputFormat)
@@ -312,6 +335,7 @@ internal object RifeFpsBoost {
                             buf.position(encInfo.offset)
                             buf.limit(encInfo.offset + encInfo.size)
                             muxer.writeSampleData(muxVideoTrack, buf, encInfo)
+                            videoFramesWritten++
                         }
                         val eos = (encInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0
                         encoder.releaseOutputBuffer(outIdx, false)
@@ -364,10 +388,8 @@ internal object RifeFpsBoost {
                         val pts = decInfo.presentationTimeUs
                         var decoded = false
                         if (decInfo.size > 0 && pts >= fromUs && pts <= endUs) {
-                            val img = decoder.getOutputImage(outIdx)
-                            if (img != null) {
+                            decoder.getOutputImage(outIdx)?.use { img ->
                                 yuvImageToScaledArgb(img, rotation, dst, outW, outH)
-                                img.close()
                                 decoded = true
                             }
                         }
@@ -404,10 +426,10 @@ internal object RifeFpsBoost {
                 tB = max(tA + 1L, nextPts)
                 hasB = true
 
-                val isSceneCut = options.sceneCutProtection && AiNative.nativeRifeMad(argbA, argbB, outW, outH) > SCENE_CUT_MAD_THRESHOLD
+                val isSceneCut = options.sceneCutProtection && AiNative.nativeRifeIsSceneCut(argbA, argbB, outW, outH)
                 while (true) {
                     currentCoroutineContext().ensureActive()
-                    val outUs = (outIndex * frameStepUs).roundToLong()
+                    val outUs = (outIndex.toLong() * 1_000_000L) / targetFps
                     if (outUs > tB) break
                     val normT = ((outUs - tA).toDouble() / (tB - tA).coerceAtLeast(1L)).toFloat().coerceIn(0f, 1f)
                     when {
@@ -427,6 +449,11 @@ internal object RifeFpsBoost {
                     val speedFps = outIndex.toDouble() / elapsedSec
                     val speedLine = String.format(Locale.US, "%s • %.1f fps", engineLabel, speedFps)
                     progress(frac, "${AppText.get(R.string.fps_boost_processing, outIndex.toString(), totalOutFrames.toString())} ($speedLine)")
+                    if (BackgroundAiManager.openProjectId != null) {
+                        delay(12L)
+                    } else {
+                        Thread.yield()
+                    }
                 }
 
                 System.arraycopy(argbB, 0, argbA, 0, argbA.size)
@@ -435,7 +462,7 @@ internal object RifeFpsBoost {
             }
 
             if (hasA && !hasB) {
-                val tailUs = max(tA, (outIndex * frameStepUs).roundToLong())
+                val tailUs = (outIndex.toLong() * 1_000_000L) / targetFps
                 feedEncoderFrame(argbA, tailUs)
             }
             drainEncoder(true)
@@ -464,6 +491,22 @@ internal object RifeFpsBoost {
             }
 
             progress(0.99f, AppText.get(R.string.smooth_saving))
+            runCatching { decoder.stop() }
+            runCatching { decoder.release() }
+            decoder = null
+            runCatching { encoder.stop() }
+            runCatching { encoder.release() }
+            encoder = null
+            check(muxStarted && muxVideoTrack >= 0) { "FPS Boost encoder did not emit video format" }
+            muxer.stop()
+            muxer.release()
+            muxer = null
+
+            validateEncodedMp4(tmpFile, videoFramesWritten, "FPS Boost")
+            check(tmpFile.renameTo(outFile) || (tmpFile.copyTo(outFile, overwrite = true).let { tmpFile.delete(); true })) {
+                "Failed to finalize FPS Boost MP4"
+            }
+
             if (options.saveToSavedClips) {
                 val clipsDir = File(context.getExternalFilesDir(null) ?: context.filesDir, "saved_clips")
                 if (clipsDir.isDirectory || clipsDir.mkdirs()) {
@@ -492,6 +535,7 @@ internal object RifeFpsBoost {
             runCatching { muxer?.release() }
             runCatching { extractor.release() }
             AiNative.nativeRifeClose(handle)
+            tmpFile.delete()
             if (!success) outFile.delete()
         }
     }

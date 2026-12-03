@@ -5,6 +5,7 @@
 #include "drawing.h"
 #include "interpolation.h"
 #include "gl_yuv.h"
+#include "scene_cut.h"
 #include "trails.h"
 
 #include <EGL/egl.h>
@@ -360,9 +361,11 @@ private:
     struct VideoFrames {
         std::map<int64_t, sk_sp<SkImage>> frames;
         std::map<std::pair<int64_t, int64_t>, sk_sp<SkImage>> flows;
+        std::map<std::pair<int64_t, int64_t>, bool> sceneCuts;
         InterpolationParams params;
     };
     double heldMegabytes() const;
+    bool isSceneCutFor(VideoFrames& video, int64_t a, int64_t b);
     sk_sp<SkImage> flowFor(VideoFrames& video, int64_t a, int64_t b, const InterpolationParams& params);
     std::map<std::pair<std::string, int64_t>, VideoFrames> fVideoFrames;
     struct Mosh {
@@ -1094,6 +1097,35 @@ double EngineImpl::heldMegabytes() const {
     return bytes / (1 << 20);
 }
 
+bool EngineImpl::isSceneCutFor(VideoFrames& video, int64_t a, int64_t b) {
+    if (a == b) return false;
+    auto cached = video.sceneCuts.find({a, b});
+    if (cached != video.sceneCuts.end()) return cached->second;
+    const sk_sp<SkImage>& imgA = video.frames[a];
+    const sk_sp<SkImage>& imgB = video.frames[b];
+    if (!imgA || !imgB || (!fGraphite && !fGanesh) || fGpuFailed) return false;
+    const SkImageInfo info = SkImageInfo::Make(am::scenecut::kGridW, am::scenecut::kGridH,
+                                               kRGBA_8888_SkColorType, kPremul_SkAlphaType, SkColorSpace::MakeSRGB());
+    const SkImageInfo readInfo = info.makeAlphaType(kUnpremul_SkAlphaType);
+    auto downsample = [&](const sk_sp<SkImage>& src, std::vector<uint8_t>& out) -> bool {
+        sk_sp<SkSurface> surf = fGanesh ? SkSurfaces::RenderTarget(fGanesh, skgpu::Budgeted::kYes, info)
+                                        : (fRecorder ? SkSurfaces::RenderTarget(fRecorder.get(), info) : nullptr);
+        if (!surf) return false;
+        SkPaint paint;
+        paint.setBlendMode(SkBlendMode::kSrc);
+        surf->getCanvas()->drawImageRect(src.get(), SkRect::MakeIWH(am::scenecut::kGridW, am::scenecut::kGridH),
+                                         SkSamplingOptions(SkFilterMode::kLinear), &paint);
+        return this->readSurface(surf.get(), readInfo, false, &out);
+    };
+    std::vector<uint8_t> rgbaA, rgbaB;
+    bool cut = false;
+    if (downsample(imgA, rgbaA) && downsample(imgB, rgbaB)) {
+        cut = am::scenecut::isSceneCutRgba64x36(rgbaA.data(), rgbaB.data());
+    }
+    video.sceneCuts[{a, b}] = cut;
+    return cut;
+}
+
 sk_sp<SkImage> EngineImpl::flowFor(VideoFrames& video, int64_t a, int64_t b, const InterpolationParams& params) {
     if (!(video.params == params)) {
         video.flows.clear();
@@ -1133,7 +1165,9 @@ bool EngineImpl::interpolateVideo(const std::string& uri, int64_t layerId, const
     const bool mix = r.a != r.b && (r.t > 0 || r.soft);
     const bool flowMode = r.mode == SmoothMode::Flow;
     const bool flow = r.a != r.b && ((flowMode && r.t > 0) || r.blur > 0);
-    if (mix || flow) {
+    if ((mix || flow) && r.a != r.b && this->isSceneCutFor(video, r.a, r.b)) {
+        image = r.t < 0.5f ? first : second;
+    } else if (mix || flow) {
         if ((!fGraphite && !fGanesh) || fGpuFailed) {
             LOGE("interpolation failed: GPU is unavailable");
             return false;
@@ -1171,6 +1205,9 @@ bool EngineImpl::interpolateVideo(const std::string& uri, int64_t layerId, const
         return kept.first != r.a && kept.first != r.b && kept.first != r.before && kept.first != r.after;
     });
     std::erase_if(video.flows, [&](const auto& pair) {
+        return !video.frames.count(pair.first.first) || !video.frames.count(pair.first.second);
+    });
+    std::erase_if(video.sceneCuts, [&](const auto& pair) {
         return !video.frames.count(pair.first.first) || !video.frames.count(pair.first.second);
     });
     fPictures[key] = std::move(image);

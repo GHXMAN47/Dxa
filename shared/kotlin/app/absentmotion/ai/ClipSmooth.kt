@@ -7,12 +7,12 @@ import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.os.Build
+import android.os.Process
 import android.view.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.core.net.toUri
 import app.absentmotion.R
 import app.absentmotion.editor.EditorState
 import app.absentmotion.engine.EngineThread
@@ -49,6 +49,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.nio.ByteBuffer
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
@@ -58,7 +59,8 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
-import app.absentmotion.library.openableUri
+import app.absentmotion.media.setExtractorDataSource
+import app.absentmotion.media.validateEncodedMp4
 
 internal const val MAX_SMOOTH_FRAMES = 20_000
 private const val MAX_SMOOTH_STEPS = 8
@@ -201,7 +203,8 @@ internal class SmoothKeeper(private val context: Context, private val state: Edi
         try {
             try { state.engine.awaitVideoFrames(scene, state.timeMs) } catch (e: java.io.IOException) { android.util.Log.i("AMSmooth", "preview frame not ready: ${e.message}") }
             // Twixtor caching runs app-scoped; it must persist and auto-apply even on project exit.
-            withContext(Dispatchers.IO + NonCancellable) {
+            withContext(BackgroundAiManager.backgroundDispatcher + NonCancellable) {
+                Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
                 val output = ClipSmooth.run(context, state.engine, base, media, scene.fps, smoothing) { fraction, text ->
                     BackgroundAiManager.progress(key, fraction, text)
                 }.also { made = it }
@@ -270,13 +273,16 @@ internal fun smoothingOf(option: String?): Smoothing? {
 
 internal object ClipSmooth {
     suspend fun run(context: Context, engine: EngineThread, layer: Layer, media: MediaDeclaration, projectFps: Int, smoothing: Smoothing,
-                    progress: AiProgress): AiMedia {
-        if (app.absentmotion.platform.PlatformFeatures.desktop) return app.absentmotion.platform.desktopClipSmooth(context, engine, layer, media, projectFps, smoothing, progress)
+                    progress: AiProgress): AiMedia = withContext(BackgroundAiManager.backgroundDispatcher) {
+        Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
+        if (app.absentmotion.platform.PlatformFeatures.desktop) return@withContext app.absentmotion.platform.desktopClipSmooth(context, engine, layer, media, projectFps, smoothing, progress)
         val fill = checkNotNull(layer.mediaFill?.takeIf { it.video }) { AppText.get(R.string.ai_select_video_layer) }
         val plan = checkNotNull(smoothPlan(layer, media, projectFps, smoothing)) { AppText.get(R.string.smooth_nothing) }
         check(plan.seconds <= MAX_MATTE_SECONDS) { AppText.get(R.string.ai_clip_too_long, (MAX_MATTE_SECONDS / 60).toString()) }
         check(plan.frames <= MAX_SMOOTH_FRAMES) { AppText.get(R.string.smooth_too_many_frames, MAX_SMOOTH_FRAMES.toString()) }
         val file = aiFile(context, "mp4")
+        val tmpFile = File(file.parentFile, "${file.name}.tmp")
+        tmpFile.delete()
         check(file.parentFile!!.usableSpace >= plan.bytes * 2) { AppText.get(R.string.ai_not_enough_storage, (plan.bytes * 2 / 1_000_000).toString()) }
         val scene = smoothScene(fill, media, plan)
         val frames = minOf(plan.frames, frameCount(scene, plan.fps))
@@ -287,15 +293,20 @@ internal object ClipSmooth {
         try {
             progress(0f, AppText.get(R.string.ai_preparing))
             sound = kept?.let { soundTrack(context, it.uri) }?.takeIf { hasSound(it.first, plan.fromMs * 1000L, spanUs) || run { it.first.release(); false } }
-            encode(engine, scene, plan, file.path, frames, plan.fromMs * 1000L, spanUs, smoothing.copy(blurScale = plan.blurScale), sound) { done ->
+            encode(engine, scene, plan, tmpFile.path, frames, plan.fromMs * 1000L, spanUs, smoothing.copy(blurScale = plan.blurScale), sound) { done ->
                 progress(0.98f * done / frames, AppText.get(R.string.smooth_frame, done.toString(), frames.toString()))
             }
+            validateEncodedMp4(tmpFile, frames, "Twixtor")
+            check(tmpFile.renameTo(file) || (tmpFile.copyTo(file, overwrite = true).let { tmpFile.delete(); true })) {
+                "Failed to finalize Twixtor MP4"
+            }
             progress(0.99f, AppText.get(R.string.smooth_saving))
-            return aiMedia(context, file, "video/mp4", mapOf("width" to "${plan.width}", "height" to "${plan.height}", "orientation" to "${media.orientation}",
+            aiMedia(context, file, "video/mp4", mapOf("width" to "${plan.width}", "height" to "${plan.height}", "orientation" to "${media.orientation}",
                 "duration" to "$spanUs", "fps" to fpsText(plan.fps.toFloat()))).also { success = true }
         } finally {
             sound?.first?.release()
             kept?.close()
+            tmpFile.delete()
             if (!success) file.delete()
         }
     }
@@ -314,7 +325,7 @@ internal object ClipSmooth {
     private fun soundTrack(context: Context, uri: String): Pair<MediaExtractor, Int>? {
         val extractor = MediaExtractor()
         try {
-            extractor.setDataSource(context, openableUri(uri).toUri(), null)
+            setExtractorDataSource(extractor, context, uri)
             val track = (0 until extractor.trackCount).firstOrNull { extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true }
                 ?: return null.also { extractor.release() }
             extractor.selectTrack(track)
@@ -327,7 +338,7 @@ internal object ClipSmooth {
 
     private suspend fun encode(engine: EngineThread, scene: Scene, plan: SmoothPlan, path: String, frames: Int, fromUs: Long, spanUs: Long, smoothing: Smoothing,
                                sound: Pair<MediaExtractor, Int>?, done: suspend (Int) -> Unit) {
-        val encoder = openVideoEncoder(ExportSettings(minOf(plan.width, plan.height), plan.fps), plan.width, plan.height, hot = false, bitrate = plan.bitrate)
+        val encoder = openVideoEncoder(ExportSettings(minOf(plan.width, plan.height), plan.fps), plan.width, plan.height, hot = false, bitrate = plan.bitrate, noBFrames = true)
         val failure = AtomicReference<Throwable>()
         val finished = AtomicBoolean()
         val mux = try { Mux(MuxerSink(path), if (sound != null) 2 else 1) { failure.compareAndSet(null, it); finished.set(true) } }
@@ -339,6 +350,7 @@ internal object ClipSmooth {
             val input = encoder.createInputSurface().also { surface = it }
             encoder.start()
             output = thread(name = "am-smooth-video") {
+                Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
                 try { drain(encoder, mux, finished, 0) } catch (t: Throwable) { failure.compareAndSet(null, t); finished.set(true) }
             }
             engine.exportSession(scene.toXml(), smoothing, plan.fps) {
@@ -349,15 +361,15 @@ internal object ClipSmooth {
                     for (k in 0 until frames) {
                         currentCoroutineContext().ensureActive()
                         failure.get()?.let { throw it }
-                        val pts = (k * 1_000_000.0 / plan.fps).roundToLong()
+                        val ptsUs = (k.toLong() * 1_000_000L) / plan.fps
                         if (writer == null) {
                             check(feed!!.ready() && renderInto(feed.next, frameTimeMs(scene, plan.fps, k))) { AppText.get(R.string.ai_unable_to_process) }
-                            feed.send(pts * 1000)
+                            feed.send(ptsUs * 1000L)
                         } else if (Build.VERSION.SDK_INT >= 33) {
                             val image = writer.dequeueInputImage()
                             try {
                                 check(image.hardwareBuffer!!.use { renderInto(it, frameTimeMs(scene, plan.fps, k)) }) { AppText.get(R.string.ai_unable_to_process) }
-                                image.timestamp = pts * 1000
+                                image.timestamp = ptsUs * 1000L
                                 writer.queueInputImage(image)
                             } catch (t: Throwable) {
                                 image.close()
@@ -365,6 +377,11 @@ internal object ClipSmooth {
                             }
                         }
                         done(k + 1)
+                        if (BackgroundAiManager.openProjectId != null) {
+                            delay(12L)
+                        } else {
+                            Thread.yield()
+                        }
                     }
                     check(feed?.flush() != false) { AppText.get(R.string.ai_unable_to_process) }
                     encoder.signalEndOfInputStream()

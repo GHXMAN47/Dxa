@@ -107,6 +107,7 @@ class VideoLibrary(context: Context, private val engine: EngineThread) {
         for ((id, session) in sessions.toMap()) {
             if (wanted[id]?.layer?.mediaFill?.uri != session.uri) {
                 sessions.remove(id)
+                installed.remove(id)
                 session.close()
             }
         }
@@ -139,6 +140,16 @@ class VideoLibrary(context: Context, private val engine: EngineThread) {
         scene.videoSamples(timeMs, playing, warm = false).all { installed[it.layer.id]?.uri == it.layer.mediaFill?.uri }
 
     fun refresh() { latest?.let { requests.trySend(it) } }
+
+    fun invalidateLayer(layerId: Long) {
+        installed.remove(layerId)
+        scope.launch {
+            lock.withLock {
+                sessions.remove(layerId)?.close()
+                latest?.let { requests.trySend(it) }
+            }
+        }
+    }
 
     fun resumePreview() { if (latest?.let { requests.trySend(it) } == null) suspendPreview() }
 

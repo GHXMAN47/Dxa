@@ -93,7 +93,7 @@ internal object EncoderTrouble {
     fun blameLast() { last?.let { bad += it } }
 }
 
-internal fun openVideoEncoder(s: ExportSettings, width: Int, height: Int, hot: Boolean, note: (UiText) -> Unit = {}, bitrate: Int? = null): MediaCodec {
+internal fun openVideoEncoder(s: ExportSettings, width: Int, height: Int, hot: Boolean, note: (UiText) -> Unit = {}, bitrate: Int? = null, noBFrames: Boolean = false): MediaCodec {
     val mime = s.codec.mime
     val all = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.filter { it.isEncoder && !it.alias && mime in it.supportedTypes }
     val infos = all.filter { it.getCapabilitiesForType(mime).videoCapabilities?.isSizeSupported(width, height) == true }.ifEmpty { all }
@@ -105,7 +105,7 @@ internal fun openVideoEncoder(s: ExportSettings, width: Int, height: Int, hot: B
         val caps = info.getCapabilitiesForType(mime)
         val rated = runCatching { caps.videoCapabilities!!.getSupportedFrameRatesFor(width, height).upper }.getOrDefault(0.0)
         val key = "${info.name} ${width}x$height ${s.fps}"
-        val high = mime == MediaFormat.MIMETYPE_VIDEO_AVC && key !in HighRefused && caps.profileLevels.any { it.profile == MediaCodecInfo.CodecProfileLevel.AVCProfileHigh }
+        val high = !noBFrames && mime == MediaFormat.MIMETYPE_VIDEO_AVC && key !in HighRefused && caps.profileLevels.any { it.profile == MediaCodecInfo.CodecProfileLevel.AVCProfileHigh }
         val codec = try { MediaCodec.createByCodecName(info.name) } catch (e: Exception) {
             last = e
             Log.w("AMExport", "cannot create ${info.name}", e)
@@ -114,9 +114,10 @@ internal fun openVideoEncoder(s: ExportSettings, width: Int, height: Int, hot: B
         var highFailed = false
         val rate = encoderBitrate(bitrate ?: videoBitrate(width, height, s), caps.videoCapabilities!!.bitrateRange.let { it.lower..it.upper })
         val mode = bitrateMode(bitrate == null && s.bitrate > 0) { caps.encoderCapabilities?.isBitrateModeSupported(it) == true }
-        for (bestEffort in if (hot || rated < 2.0 * s.fps) listOf(true, false) else listOf(false, true)) for (profile in if (high) listOf(true, false) else listOf(false)) for (picked in listOf(mode, null).distinct()) {
+        val bFrameAttempts = if (noBFrames && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) listOf(true, false) else listOf(false)
+        for (bestEffort in if (hot || rated < 2.0 * s.fps) listOf(true, false) else listOf(false, true)) for (profile in if (high) listOf(true, false) else listOf(false)) for (limitBFrames in bFrameAttempts) for (picked in listOf(mode, null).distinct()) {
             try {
-                codec.configure(encoderFormat(info, s, width, height, profile, bestEffort, hot, rate, picked), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+                codec.configure(encoderFormat(info, s, width, height, profile, bestEffort, hot, rate, picked, limitBFrames), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
                 Log.i("AMExport", "encoding with ${info.name}${if (profile) " (High)" else ""}${if (bestEffort) " at best effort" else ""} at $rate bps, mode ${picked ?: "default"}; rated for ${rated.toInt()} fps at ${width}x$height")
                 if (highFailed && !profile) HighRefused += key
                 if (!info.hardware && infos.any { it.hardware }) note(txt(R.string.export_note_software))
@@ -144,12 +145,15 @@ internal fun bitrateMode(exact: Boolean, supported: (Int) -> Boolean): Int? = wh
 }
 
 private fun encoderFormat(info: MediaCodecInfo, s: ExportSettings, width: Int, height: Int,
-                          profile: Boolean, bestEffort: Boolean, hot: Boolean, bitrate: Int, mode: Int?) = MediaFormat.createVideoFormat(s.codec.mime, width, height).apply {
+                          profile: Boolean, bestEffort: Boolean, hot: Boolean, bitrate: Int, mode: Int?, limitBFrames: Boolean = false) = MediaFormat.createVideoFormat(s.codec.mime, width, height).apply {
     setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
     setInteger(MediaFormat.KEY_BIT_RATE, bitrate)
     if (mode != null) setInteger(MediaFormat.KEY_BITRATE_MODE, mode)
     setInteger(MediaFormat.KEY_FRAME_RATE, s.fps)
     setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
+    if (limitBFrames && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        setInteger(MediaFormat.KEY_MAX_B_FRAMES, 0)
+    }
     setInteger(MediaFormat.KEY_COLOR_STANDARD, if (fixedBt601(info)) MediaFormat.COLOR_STANDARD_BT601_NTSC else MediaFormat.COLOR_STANDARD_BT709)
     setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED)
     setInteger(MediaFormat.KEY_COLOR_TRANSFER, MediaFormat.COLOR_TRANSFER_SDR_VIDEO)
