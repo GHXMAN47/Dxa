@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -327,27 +328,108 @@ internal fun DaFontSheet(library: FontLibrary, onClose: () -> Unit, onSelect: (S
     val keyboard = LocalSoftwareKeyboardController.current
     var query by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("Top") }
+    var alphaOpen by remember { mutableStateOf(false) }
+    var selectedLetter by remember { mutableStateOf<String?>(null) }
     var fonts by remember { mutableStateOf(emptyList<DaFont>()) }
+    var currentPage by remember { mutableIntStateOf(1) }
+    var hasMorePages by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
+    var loadingMore by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
+    var loadMoreError by remember { mutableStateOf(false) }
+    var requestGeneration by remember { mutableIntStateOf(0) }
     var downloadError by remember { mutableStateOf<String?>(null) }
     val stages = remember { mutableStateMapOf<String, DaFontStage>() }
     val importedMap = remember { mutableStateMapOf<String, String>() }
     val downloads by library.revision.collectAsState()
     val scope = rememberCoroutineScope()
-    val categories = remember { listOf("Top", "New", "Handwritten", "Calligraphy", "Brush", "Gothic") }
+    val gridState = rememberLazyGridState()
+    val categories = remember {
+        listOf(
+            "Top",
+            "New",
+            "Sans Serif",
+            "Serif",
+            "Handwritten",
+            "Calligraphy",
+            "Brush",
+            "Script",
+            "Graffiti",
+            "Gothic",
+            "Techno / Sci-Fi",
+            "Retro",
+            "Horror",
+            "Cartoon",
+            "Comic",
+            "Modern",
+            "Distorted / Eroded",
+            "Pixel / Bitmap",
+            "Decorative",
+        )
+    }
+    val letters = remember { ('A'..'Z').map { it.toString() } + "#" }
 
-    fun load() {
+    fun loadFirstPage() {
+        val gen = ++requestGeneration
         scope.launch {
             loading = true
+            loadingMore = false
             error = false
-            val result = DaFonts.fetch(query, category)
-            if (result.isEmpty()) error = true else fonts = result
+            loadMoreError = false
+            hasMorePages = false
+            currentPage = 1
+            val result = DaFonts.fetchPage(query, category, page = 1, letter = selectedLetter)
+            if (gen != requestGeneration) return@launch
+            if (result.failed) {
+                error = true
+                fonts = emptyList()
+            } else {
+                fonts = result.fonts
+                hasMorePages = result.hasMorePages
+                currentPage = 1
+            }
             loading = false
+            if (fonts.isNotEmpty()) gridState.scrollToItem(0)
         }
     }
 
-    LaunchedEffect(Unit) { load() }
+    fun loadNextPage() {
+        if (loading || loadingMore || !hasMorePages) return
+        val gen = requestGeneration
+        val nextPage = currentPage + 1
+        scope.launch {
+            loadingMore = true
+            loadMoreError = false
+            val result = DaFonts.fetchPage(query, category, page = nextPage, letter = selectedLetter)
+            if (gen != requestGeneration) return@launch
+            if (result.failed) {
+                loadMoreError = true
+            } else {
+                val seen = fonts.mapTo(HashSet()) { it.slug.ifBlank { it.downloadUrl } }
+                val fresh = result.fonts.filter { seen.add(it.slug.ifBlank { it.downloadUrl }) }
+                fonts = fonts + fresh
+                currentPage = nextPage
+                hasMorePages = result.hasMorePages && fresh.isNotEmpty()
+            }
+            loadingMore = false
+        }
+    }
+
+    val shouldLoadMore by remember {
+        derivedStateOf {
+            val layoutInfo = gridState.layoutInfo
+            val total = layoutInfo.totalItemsCount
+            val lastVisible = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+            total > 0 && lastVisible >= total - 6
+        }
+    }
+
+    LaunchedEffect(Unit) { loadFirstPage() }
+    LaunchedEffect(shouldLoadMore, hasMorePages, loading, loadingMore, loadMoreError) {
+        if (shouldLoadMore && hasMorePages && !loading && !loadingMore && !loadMoreError) {
+            loadNextPage()
+        }
+    }
 
     val importedList = remember(downloads, stages.size) { library.importedFonts() }
 
@@ -403,7 +485,11 @@ internal fun DaFontSheet(library: FontLibrary, onClose: () -> Unit, onSelect: (S
                     cursorBrush = SolidColor(DaFontEmerald),
                     textStyle = TextStyle(color = Color.White, fontSize = 14.sp).withUiFont(),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { keyboard?.hide(); load() }),
+                    keyboardActions = KeyboardActions(onSearch = {
+                        keyboard?.hide()
+                        selectedLetter = null
+                        loadFirstPage()
+                    }),
                     decorationBox = { inner ->
                         if (query.isEmpty()) Text("Search Dafont", color = Am.Caption, fontSize = 14.sp)
                         inner()
@@ -423,14 +509,18 @@ internal fun DaFontSheet(library: FontLibrary, onClose: () -> Unit, onSelect: (S
                         .size(36.dp)
                         .clip(RoundedCornerShape(9.dp))
                         .background(DaFontEmerald)
-                        .clickable { keyboard?.hide(); load() },
+                        .clickable {
+                            keyboard?.hide()
+                            selectedLetter = null
+                            loadFirstPage()
+                        },
                     contentAlignment = Alignment.Center,
                 ) {
                     Text("→", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 }
             }
 
-            // Horizontal scrollable category pills
+            // Horizontal scrollable category pills + A-Z filter toggle
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -438,8 +528,41 @@ internal fun DaFontSheet(library: FontLibrary, onClose: () -> Unit, onSelect: (S
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                val alphaSelected = alphaOpen || (selectedLetter != null && query.isBlank())
+                Box(
+                    Modifier
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(if (alphaSelected) DaFontEmerald else DaFontFieldBg)
+                        .border(1.dp, if (alphaSelected) DaFontEmerald else DaFontBorder, RoundedCornerShape(18.dp))
+                        .clickable {
+                            if (!alphaOpen) {
+                                alphaOpen = true
+                                if (selectedLetter == null) {
+                                    selectedLetter = "A"
+                                    query = ""
+                                    loadFirstPage()
+                                }
+                            } else {
+                                alphaOpen = false
+                                if (selectedLetter != null) {
+                                    selectedLetter = null
+                                    loadFirstPage()
+                                }
+                            }
+                        }
+                        .padding(horizontal = 14.dp, vertical = 7.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        "A–Z",
+                        color = if (alphaSelected) Color.White else Am.OnDarkDim,
+                        fontSize = 13.sp,
+                        fontWeight = if (alphaSelected) FontWeight.Bold else FontWeight.Medium,
+                        maxLines = 1,
+                    )
+                }
                 categories.forEach { chip ->
-                    val selected = chip == category && query.isBlank()
+                    val selected = chip == category && selectedLetter == null && query.isBlank()
                     Box(
                         Modifier
                             .clip(RoundedCornerShape(18.dp))
@@ -447,8 +570,10 @@ internal fun DaFontSheet(library: FontLibrary, onClose: () -> Unit, onSelect: (S
                             .border(1.dp, if (selected) DaFontEmerald else DaFontBorder, RoundedCornerShape(18.dp))
                             .clickable {
                                 category = chip
+                                selectedLetter = null
+                                alphaOpen = false
                                 query = ""
-                                load()
+                                loadFirstPage()
                             }
                             .padding(horizontal = 14.dp, vertical = 7.dp),
                         contentAlignment = Alignment.Center,
@@ -460,6 +585,42 @@ internal fun DaFontSheet(library: FontLibrary, onClose: () -> Unit, onSelect: (S
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                             maxLines = 1,
                         )
+                    }
+                }
+            }
+
+            if (alphaOpen) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(start = 14.dp, end = 14.dp, bottom = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    letters.forEach { letter ->
+                        val active = selectedLetter == letter && query.isBlank()
+                        Box(
+                            Modifier
+                                .defaultMinSize(minWidth = 30.dp, minHeight = 28.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(if (active) DaFontEmerald else DaFontFieldBg)
+                                .border(1.dp, if (active) DaFontEmerald else DaFontBorder, RoundedCornerShape(8.dp))
+                                .clickable {
+                                    selectedLetter = letter
+                                    query = ""
+                                    loadFirstPage()
+                                }
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                letter,
+                                color = if (active) Color.White else Am.OnDarkDim,
+                                fontSize = 12.sp,
+                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                maxLines = 1,
+                            )
+                        }
                     }
                 }
             }
@@ -485,7 +646,22 @@ internal fun DaFontSheet(library: FontLibrary, onClose: () -> Unit, onSelect: (S
                             Modifier
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(DaFontEmerald)
-                                .clickable { load() }
+                                .clickable { loadFirstPage() }
+                                .padding(horizontal = 18.dp, vertical = 9.dp),
+                        ) {
+                            Text("Retry", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
+                fonts.isEmpty() -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("No fonts found", color = Am.Caption, fontSize = 14.sp)
+                        Spacer(Modifier.height(10.dp))
+                        Box(
+                            Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(DaFontEmerald)
+                                .clickable { loadFirstPage() }
                                 .padding(horizontal = 18.dp, vertical = 9.dp),
                         ) {
                             Text("Retry", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
@@ -494,12 +670,13 @@ internal fun DaFontSheet(library: FontLibrary, onClose: () -> Unit, onSelect: (S
                 }
                 else -> LazyVerticalGrid(
                     columns = GridCells.Adaptive(300.dp),
+                    state = gridState,
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                     contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 2.dp, bottom = 18.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    items(fonts, key = { it.downloadUrl }) { font ->
+                    items(fonts, key = { it.slug.ifBlank { it.downloadUrl } }) { font ->
                         val matchedImported = importedMap[font.downloadUrl]?.let { xml -> FontName.parse(xml) }
                             ?: importedList.firstOrNull {
                                 it.label.equals(font.name, ignoreCase = true) ||
@@ -559,6 +736,37 @@ internal fun DaFontSheet(library: FontLibrary, onClose: () -> Unit, onSelect: (S
                                 }
                             },
                         )
+                    }
+                    if (loadingMore || loadMoreError) {
+                        item(key = "dafont-footer", span = { GridItemSpan(maxLineSpan) }) {
+                            Box(
+                                Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                if (loadingMore) {
+                                    CircularProgressIndicator(
+                                        Modifier.size(24.dp),
+                                        color = DaFontEmerald,
+                                        strokeWidth = 2.5.dp,
+                                    )
+                                } else {
+                                    Box(
+                                        Modifier
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(DaFontEmerald)
+                                            .clickable { loadNextPage() }
+                                            .padding(horizontal = 18.dp, vertical = 9.dp),
+                                    ) {
+                                        Text(
+                                            "Load More Fonts",
+                                            color = Color.White,
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
