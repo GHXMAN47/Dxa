@@ -34,6 +34,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import app.absentmotion.editor.PreviewCache
+import app.absentmotion.export.ExportRun
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.LaunchedEffect
@@ -183,6 +184,7 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier, reserveEnd: Dp = 
     val cacheUsable = cacheMatch && app.absentmotion.editor.cacheFrameSize(scene.width, scene.height, scale, divisor).first <= (PreviewCache.player?.width ?: 0) * 1.25f
     val usable = rememberUpdatedState(cacheUsable)
     val cachedPlaying = remember(state) { derivedStateOf { usable.value && state.playing && PreviewCache.covers(state.frame) } }
+    val exportState by ExportRun.state.collectAsState()
     val live = remember { LiveHandoff() }
     SideEffect {
         PreviewCache.fit = scale / viewZoom
@@ -191,8 +193,8 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier, reserveEnd: Dp = 
     LaunchedEffect(baseView) {
         if (baseView != null) {
             var wasCached = false
-            snapshotFlow { state.timeMs to cachedPlaying.value }.collect { (timeMs, cached) ->
-                if (!cached) {
+            snapshotFlow { Triple(state.timeMs, cachedPlaying.value, state.exportOpen || exportState.running) }.collectLatest { (timeMs, cached, paused) ->
+                if (!paused && !cached) {
                     val serial = state.engine.setView(baseView.copy(timeMs = timeMs).also { state.previewView = it })
                     live.requested = serial
                     if (wasCached) live.handoff = serial
@@ -216,7 +218,7 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier, reserveEnd: Dp = 
             world = null
         }
         if (cropping && shownChange == null) return@LaunchedEffect
-        snapshotFlow { state.timeMs.takeUnless { state.playing } }.collectLatest { timeMs ->
+        snapshotFlow { state.timeMs.takeUnless { state.playing || state.exportOpen || exportState.running } }.collectLatest { timeMs ->
             if (timeMs == null) return@collectLatest
             quad = state.selectedId?.let { state.engine.layerQuad(it, timeMs) }
             val matrices = state.selectedId?.let { state.engine.layerMatrix(it, timeMs) }
@@ -230,7 +232,7 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier, reserveEnd: Dp = 
     val multiIds = MultiSelect.ids
     LaunchedEffect(multiIds, scene, mediaRevision) {
         if (multiIds.isEmpty()) { multiBox = null; return@LaunchedEffect }
-        snapshotFlow { state.timeMs.takeUnless { state.playing } }.collectLatest { timeMs ->
+        snapshotFlow { state.timeMs.takeUnless { state.playing || state.exportOpen || exportState.running } }.collectLatest { timeMs ->
             if (timeMs == null) return@collectLatest
             val boxes = multiIds.mapNotNull { state.engine.layerBounds(it, timeMs) }
             multiBox = if (boxes.isEmpty()) null else floatArrayOf(boxes.minOf { it[0] }, boxes.minOf { it[1] }, boxes.maxOf { it[2] }, boxes.maxOf { it[3] })
@@ -248,9 +250,9 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier, reserveEnd: Dp = 
 
     val scope = rememberCoroutineScope()
     val tick = rememberHaptic(state)
-    val snapScene by produceState<SnapScene?>(null, state.selectedId, state.scene.layers, state.timeMs, state.playing) {
+    val snapScene by produceState<SnapScene?>(null, state.selectedId, state.scene.layers, state.timeMs, state.playing, state.exportOpen, exportState.running) {
         val id = state.selectedId ?: return@produceState
-        if (state.playing) return@produceState
+        if (state.playing || state.exportOpen || exportState.running) return@produceState
         delay(120)
         value = state.snapScene(id)
     }

@@ -14,7 +14,10 @@ data class GraphPreset(
     val isBuiltIn: Boolean = false,
 )
 
+val DefaultGraphEasing = Easing("cubicBezier", listOf(0.00f, 0.00f, 1.00f, 1.00f))
+
 val ZoomVelocityPresets: List<GraphPreset> = listOf(
+    GraphPreset("velocity.default", "Default", DefaultGraphEasing, isBuiltIn = true),
     GraphPreset("velocity.snap-zoom-in", "Snap Zoom In", Easing("cubicBezier", listOf(0.06f, 0.94f, 0.16f, 1.00f)), isBuiltIn = true),
     GraphPreset("velocity.smooth-zoom-out", "Smooth Zoom Out", Easing("cubicBezier", listOf(0.84f, 0.00f, 0.94f, 0.06f)), isBuiltIn = true),
     GraphPreset("velocity.beat-pull-back", "Beat Pull-Back", Easing("cubicBezier", listOf(0.38f, -0.36f, 0.20f, 1.00f)), isBuiltIn = true),

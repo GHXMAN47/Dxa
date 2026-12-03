@@ -124,6 +124,14 @@ class Exporter(context: Context, private val engine: EngineThread, private val s
     suspend fun export(kind: ExportKind, scene: Scene, s: ExportSettings, frame: Int, name: String, note: (UiText) -> Unit = {}, community: CommunityDetails? = null, includeAddedEffects: Boolean = true, progress: (Float) -> Unit): ExportResult {
         val saved = ArrayList<Uri>()
         ExportLivePreview.reset()
+        var lastProgressNs = 0L
+        val throttledProgress: (Float) -> Unit = { p ->
+            val nowNs = System.nanoTime()
+            if (p <= 0f || p >= 1f || nowNs - lastProgressNs >= 65_000_000L) {
+                lastProgressNs = nowNs
+                progress(p)
+            }
+        }
         try {
             return CrashLogs.during("exporting ${kind.name.lowercase()}") { withContext(Dispatchers.Default) {
                 val xml = scene.toXml()
@@ -135,13 +143,13 @@ class Exporter(context: Context, private val engine: EngineThread, private val s
                         var mix: AudioMix? = null
                         var looks: FrameLooks? = null
                         val written = retryingEncoder(note) {
-                            progress(0f)
+                            throttledProgress(0f)
                             mix = ExportAudio.mixFor?.invoke(scene, f.audio.effectiveRate)
                             closingUnlessAbandoned(mix) {
                                 direct(saved, name, f.container.ext, f.container.mime, "Movies/$AppFolder", stage ?: videos ?: store) { fd ->
                                     watched { alive ->
                                         cool { thermal ->
-                                            exportVideo(engine, scene, xml, f, fd, mix, thermal.hot, { thermal.pauseMs().also { paused += it } }, note, { looks = it }) { alive(); progress(it) }
+                                            exportVideo(engine, scene, xml, f, fd, mix, thermal.hot, { thermal.pauseMs().also { paused += it } }, note, { looks = it }) { alive(); throttledProgress(it) }
                                         }
                                     }
                                 }
@@ -158,14 +166,14 @@ class Exporter(context: Context, private val engine: EngineThread, private val s
                         val mix = ExportAudio.mixFor?.invoke(scene, audioRate(s)) ?: throw ExportError(txt(R.string.export_error_no_sound))
                         closingUnlessAbandoned(mix) {
                             direct(saved, name, s.audioFormat.ext, s.audioFormat.mime, "Music/$AppFolder", sounds ?: store) { fd ->
-                                watched { alive -> exportAudio(s, (scene.totalTime + 1) * 1000L, mix, fd) { alive(); progress(it) } }
+                                watched { alive -> exportAudio(s, (scene.totalTime + 1) * 1000L, mix, fd) { alive(); throttledProgress(it) } }
                             }.verified(kind, scene, s, true).unreadable(mix, scene)
                         }
                     }
                     ExportKind.Gif -> {
                         exportSize(scene, s.shortSide, even = false).let { (w, h) -> checkPicture(w, h) }
                         direct(saved, name, "gif", "image/gif", "Pictures/$AppFolder", stage ?: videos ?: store) { fd ->
-                            watched { alive -> cool { gif(scene, xml, s, fdStream(fd), it::pauseMs) { p -> alive(); progress(p) } } }
+                            watched { alive -> cool { gif(scene, xml, s, fdStream(fd), it::pauseMs) { p -> alive(); throttledProgress(p) } } }
                         }.verified(kind, scene, s, false)
                     }
                     ExportKind.Frame, ExportKind.FrameAs -> {
@@ -189,10 +197,10 @@ class Exporter(context: Context, private val engine: EngineThread, private val s
                         } else emptyMap()
                         val shared = community?.let { communityPart(scene, xml, it, effects.values.sumOf { bytes -> bytes.size.toLong() }) }
                         direct(saved, name, "absproj", "application/octet-stream", "Documents/$AppFolder", bundles ?: store) { fd ->
-                            watched { alive -> pack(scene, xml, fdStream(fd), shared, effects) { alive(); progress(it) } }
+                            watched { alive -> pack(scene, xml, fdStream(fd), shared, effects) { alive(); throttledProgress(it) } }
                         }
                     }
-                    ExportKind.Sequence -> watched { alive -> sequence(saved, scene, xml, s, name) { alive(); progress(it) } }
+                    ExportKind.Sequence -> watched { alive -> sequence(saved, scene, xml, s, name) { alive(); throttledProgress(it) } }
                 }
             } }
         } catch (t: Throwable) {

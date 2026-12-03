@@ -6,6 +6,7 @@
 #include "include/effects/SkRuntimeEffect.h"
 #include <cstdint>
 #include <functional>
+#include <list>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -44,6 +45,20 @@ private:
         double at = 0;
         SkMatrix matrix;
         SkIRect taken = SkIRect::MakeEmpty(), subset = SkIRect::MakeEmpty();
+        sk_sp<SkImage> image;
+    };
+    struct EffectCacheKey {
+        uintptr_t context = 0;
+        int64_t layerId = 0;
+        int width = 0;
+        int height = 0;
+        uint32_t mediaId = 0;
+        uint64_t paramsHash = 0;
+        double timedMs = 0.0;
+        bool operator==(const EffectCacheKey& o) const = default;
+    };
+    struct EffectCacheEntry {
+        EffectCacheKey key;
         sk_sp<SkImage> image;
     };
     struct Stage {
@@ -88,9 +103,12 @@ private:
     float padOf(const Layer& layer, float t) const;
     sk_sp<SkImage> held(SkCanvas* canvas, const Scene& scene, const Layer& layer, double timeMs, const SkRect& bounds, SkIRect* taken,
                         SkIRect* subset, SkMatrix* fromDevice) const;
+    static constexpr size_t kMaxEffectCacheEntries = 8;
     std::map<std::string, Definition> fDefinitions;
     mutable std::mutex fHeldLock;
     mutable std::map<std::tuple<int64_t, int, int>, Held> fHeld;
+    mutable std::mutex fCacheLock;
+    mutable std::list<EffectCacheEntry> fEffectCache;
 };
 
 }

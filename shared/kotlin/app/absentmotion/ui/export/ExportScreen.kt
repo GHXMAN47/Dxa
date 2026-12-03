@@ -599,7 +599,20 @@ internal fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, appSet
         note = null
         val background = chosen in BackgroundKinds
         Log.i("AMExport", "start ${chosen.name.lowercase()} estimated ${timeMs ?: -1} ms, drawing ${drawMs ?: -1.0} ms per frame")
-        val report: (Float) -> Unit = { done -> (phase as? Phase.Running)?.let { it.clock.add(done); it.progress = done; it.progressFlow.value = done }; ExportRun.progress = done }
+        var lastUiProgressNs = 0L
+        val report: (Float) -> Unit = { done ->
+            val nowNs = System.nanoTime()
+            val shouldUpdate = done <= 0f || done >= 1f || (nowNs - lastUiProgressNs) >= 65_000_000L
+            (phase as? Phase.Running)?.let {
+                it.clock.add(done)
+                if (shouldUpdate) {
+                    lastUiProgressNs = nowNs
+                    it.progress = done
+                    it.progressFlow.value = done
+                }
+            }
+            if (shouldUpdate) ExportRun.progress = done
+        }
         val job = app.absentmotion.platform.exportScope(scope).launch {
             var outcome: Boolean? = null
             try {
@@ -1716,12 +1729,13 @@ private fun DeskExport(
                 Divider()
                 Row(Modifier.weight(1f).fillMaxWidth()) {
                     val side = (width * 0.4f).coerceIn(280.dp, 420.dp)
+                    val stillCache = remember(scene) { mutableMapOf<Int, ImageBitmap>() }
                     Column(Modifier.width(side).fillMaxHeight().padding(20.dp)) {
                         Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Am.PreviewBg)) {
                             val done = phase as? Phase.Done
                             if (done != null) app.absentmotion.platform.ExportMediaPreview(done.kind, done.result.uris)
                             else if (still != null) still(Modifier.fillMaxSize())
-                            else DeskStill(scene, if (fromList && kind != ExportKind.Frame && kind != ExportKind.FrameAs) scene.totalTime / 2 else scene.frameStart(frame), engine, Modifier.fillMaxSize())
+                            else DeskStill(scene, if (fromList && kind != ExportKind.Frame && kind != ExportKind.FrameAs) scene.totalTime / 2 else scene.frameStart(frame), engine, Modifier.fillMaxSize(), stillCache)
                         }
                         Spacer(Modifier.height(12.dp))
                         Text("${scene.width} x ${scene.height}  \u00B7  ${((scene.totalTime + 500) / 1000).let { "%d:%02d".format(Locale.ROOT, it / 60, it % 60) }}  \u00B7  ${scene.fps}fps", color = NoteGrey, fontSize = 13.sp, maxLines = 1)
@@ -1878,16 +1892,19 @@ private fun KindChip(icon: ImageVector?, label: String, selected: Boolean, enabl
 }
 
 @Composable
-private fun DeskStill(scene: Scene, time: Int, engine: EngineThread, modifier: Modifier) {
+private fun DeskStill(scene: Scene, time: Int, engine: EngineThread, modifier: Modifier, cache: MutableMap<Int, ImageBitmap>? = null) {
     val context = LocalContext.current
-    val picture by produceState<ImageBitmap?>(null, scene, time) {
+    val picture by produceState<ImageBitmap?>(cache?.get(time), scene, time) {
+        cache?.get(time)?.let { value = it; return@produceState }
         val long = maxOf(scene.width, scene.height, 1)
         val file = java.io.File(context.cacheDir, "export-preview-${System.nanoTime()}.png")
         try {
             val made = try {
                 engine.stillPng(withContext(Dispatchers.IO) { scene.toXml() }, time, (900 * scene.width / long).coerceAtLeast(1), (900 * scene.height / long).coerceAtLeast(1), file)
             } catch (e: CancellationException) { throw e } catch (e: Exception) { false }
-            value = if (made) withContext(Dispatchers.IO) { BitmapFactory.decodeFile(file.path)?.asImageBitmap() } else null
+            val bmp = if (made) withContext(Dispatchers.IO) { BitmapFactory.decodeFile(file.path)?.asImageBitmap() } else null
+            if (bmp != null) cache?.set(time, bmp)
+            value = bmp
         } finally { file.delete() }
     }
     Box(modifier, Alignment.Center) {

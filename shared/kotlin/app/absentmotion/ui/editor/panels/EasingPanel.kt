@@ -91,6 +91,7 @@ import app.absentmotion.editor.pasteCurveToAll
 import app.absentmotion.editor.setEasing
 import app.absentmotion.engine.NativeEngine
 import app.absentmotion.library.CustomGraphPresetStore
+import app.absentmotion.library.DefaultGraphEasing
 import app.absentmotion.library.GraphPreset
 import app.absentmotion.library.ZoomVelocityPresets
 import app.absentmotion.model.Easing
@@ -220,6 +221,9 @@ internal fun EasingPanel(state: EditorState, modifier: Modifier = Modifier) {
                 val reversed = easing.reversed()
                 ToolbarChip("Invert", enabled = reversed != null) {
                     reversed?.let { state.setEasing(it) }
+                }
+                ToolbarChip("Default", enabled = !easing.isLinear || easing.type != "cubicBezier") {
+                    state.setEasing(DefaultGraphEasing)
                 }
                 ToolbarChip("Linear", enabled = !easing.isLinear) {
                     state.setEasing(Easing.Linear)

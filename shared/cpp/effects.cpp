@@ -22,6 +22,7 @@
 #include "include/core/SkSurface.h"
 #include "include/core/SkTypeface.h"
 #include "include/effects/SkImageFilters.h"
+#include "include/gpu/ganesh/SkSurfaceGanesh.h"
 #include "src/core/SkCanvasPriv.h"
 #include "src/core/SkDevice.h"
 #include "src/core/SkSpecialImage.h"
@@ -122,6 +123,12 @@ bool IsIdentityEffect(const LayerEffect& e, const std::map<std::string, Anim>* d
     }
     if (e.id == "absent.mblooksedgesoftness") {
         return val("blurSize", 0.0f) <= 0.001f;
+    }
+    if (e.id == "absent.mblookshazeflare") {
+        return std::abs(val("tintRed", 1.0f)) <= 0.0001f &&
+               std::abs(val("tintGreen", 0.7f)) <= 0.0001f &&
+               std::abs(val("tintBlue", 0.5f)) <= 0.0001f &&
+               val("matteBoxShade", 75.0f) <= 0.0001f;
     }
     if (e.id == "absent.unsharpmaskae") {
         return val("amount", 1.0f) <= 0.001f;
@@ -1968,7 +1975,9 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
             bool ok = grab && grab(width, height, capture, &pixels);
             if (!grab) {
                 const SkImageInfo info = SkImageInfo::Make(width, height, kRGBA_8888_SkColorType, kPremul_SkAlphaType, SkColorSpace::MakeSRGB());
-                sk_sp<SkSurface> surface = SkSurfaces::Raster(info);
+                sk_sp<SkSurface> surface = canvas->recordingContext()
+                    ? SkSurfaces::RenderTarget(canvas->recordingContext(), skgpu::Budgeted::kYes, info)
+                    : SkSurfaces::Raster(info);
                 if (surface) {
                     surface->getCanvas()->clear(SK_ColorTRANSPARENT);
                     capture(surface->getCanvas());
@@ -2185,9 +2194,108 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
         : std::move(filter);
     SkPaint paint;
     paint.setImageFilter(finalFilter);
-    (void)mediaId;
     (void)interactivePreview;
     if (lift < 0) {
+        if (!sharp && canvas->recordingContext() && !canvas->getTotalMatrix().hasPerspective()) {
+            const int w = (int)std::ceil(layerBounds.width());
+            const int h = (int)std::ceil(layerBounds.height());
+            if (w > 0 && h > 0 && w <= 4096 && h <= 4096) {
+                uint64_t hash = 14695981039346656037ULL;
+                const auto mixBytes = [&](const void* data, size_t len) {
+                    const uint8_t* bytes = static_cast<const uint8_t*>(data);
+                    for (size_t i = 0; i < len; i++) {
+                        hash ^= bytes[i];
+                        hash *= 1099511628211ULL;
+                    }
+                };
+                const auto mixFloat = [&](float v) {
+                    const float norm = (v == 0.0f) ? 0.0f : v;
+                    mixBytes(&norm, sizeof(norm));
+                };
+                const auto mixStr = [&](const std::string& s) {
+                    const size_t sz = s.size();
+                    mixBytes(&sz, sizeof(sz));
+                    if (sz > 0) mixBytes(s.data(), sz);
+                };
+                mixFloat(at.left());
+                mixFloat(at.top());
+                mixFloat(at.right());
+                mixFloat(at.bottom());
+                mixFloat(layerBounds.left());
+                mixFloat(layerBounds.top());
+                mixFloat(layerBounds.right());
+                mixFloat(layerBounds.bottom());
+                for (int i = 0; i < 9; i++) mixFloat(placed[i]);
+                mixFloat(sourceInset);
+                mixStr(layer.fillType);
+                bool anyTimed = layer.fillType != "media";
+                for (const LayerEffect& e : layer.effects) {
+                    if (e.hidden || e.id == kLift || (layer.video && e.id == "absent.datamosh")) continue;
+                    const Definition* d = find(e.id);
+                    const auto* defaults = d ? &d->defaults : nullptr;
+                    if (IsIdentityEffect(e, defaults, t)) continue;
+                    mixStr(e.id);
+                    mixBytes(&e.owner, sizeof(e.owner));
+                    mixBytes(&e.ownerStart, sizeof(e.ownerStart));
+                    for (const Property& p : e.props) {
+                        mixStr(p.name);
+                        for (int i = 0; i < 4; i++) mixFloat(p.anim.get(i, t, 0.0f));
+                    }
+                    if (d && d->timed) {
+                        if (e.id == "absent.stextureflux") {
+                            if (std::abs(Value(e, defaults, "morphSpeed", 0, t, 0.3f)) > 1e-6f) anyTimed = true;
+                        } else {
+                            anyTimed = true;
+                        }
+                    }
+                }
+                const double timedMs = anyTimed ? layer.steppedMs(timeMs) : 0.0;
+                const EffectCacheKey key{
+                    reinterpret_cast<uintptr_t>(canvas->recordingContext()),
+                    layer.id,
+                    w,
+                    h,
+                    mediaId,
+                    hash,
+                    timedMs,
+                };
+                sk_sp<SkImage> cached;
+                {
+                    std::lock_guard<std::mutex> lock(fCacheLock);
+                    for (auto it = fEffectCache.begin(); it != fEffectCache.end(); ++it) {
+                        if (it->key == key) {
+                            fEffectCache.splice(fEffectCache.begin(), fEffectCache, it);
+                            cached = it->image;
+                            break;
+                        }
+                    }
+                }
+                if (cached) {
+                    canvas->drawImage(cached, layerBounds.left(), layerBounds.top(), SkSamplingOptions(SkFilterMode::kLinear));
+                    return true;
+                }
+                const SkImageInfo info = SkImageInfo::Make(w, h, kRGBA_8888_SkColorType, kPremul_SkAlphaType, SkColorSpace::MakeSRGB());
+                if (sk_sp<SkSurface> surface = SkSurfaces::RenderTarget(canvas->recordingContext(), skgpu::Budgeted::kYes, info)) {
+                    SkCanvas* sc = surface->getCanvas();
+                    sc->clear(SK_ColorTRANSPARENT);
+                    sc->translate(-layerBounds.left(), -layerBounds.top());
+                    sc->saveLayer(&layerBounds, &paint);
+                    if (!captured) source(sc);
+                    sc->restore();
+                    if (sk_sp<SkImage> outImg = surface->makeImageSnapshot()) {
+                        {
+                            std::lock_guard<std::mutex> lock(fCacheLock);
+                            fEffectCache.push_front({key, outImg});
+                            if (fEffectCache.size() > kMaxEffectCacheEntries) {
+                                fEffectCache.pop_back();
+                            }
+                        }
+                        canvas->drawImage(outImg, layerBounds.left(), layerBounds.top(), SkSamplingOptions(SkFilterMode::kLinear));
+                        return true;
+                    }
+                }
+            }
+        }
         const SkMatrix m = canvas->getTotalMatrix();
         SkMatrix back;
         if (!captured && canvas->imageInfo().colorType() == kUnknown_SkColorType && !m.hasPerspective() && m.invert(&back)) {
