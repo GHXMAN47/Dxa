@@ -27,13 +27,20 @@ internal data class VideoMatteOptions(
 )
 
 internal object RvmModel {
-    private const val PARAM_URL =
-        "https://github.com/DefTruth/lite.ai.toolkit/releases/download/v0.1.0/rvm_mobilenetv3_fp16.param"
-    private const val BIN_URL =
-        "https://github.com/DefTruth/lite.ai.toolkit/releases/download/v0.1.0/rvm_mobilenetv3_fp16.bin"
+    private val PARAM_URLS = listOf(
+        "https://github.com/JiPaix/webcam-blur/releases/download/ncnn-models-1/rvm_mobilenetv3.ncnn.param",
+        "https://ghfast.top/https://github.com/JiPaix/webcam-blur/releases/download/ncnn-models-1/rvm_mobilenetv3.ncnn.param",
+    )
+    private val BIN_URLS = listOf(
+        "https://github.com/JiPaix/webcam-blur/releases/download/ncnn-models-1/rvm_mobilenetv3.ncnn.bin",
+        "https://ghfast.top/https://github.com/JiPaix/webcam-blur/releases/download/ncnn-models-1/rvm_mobilenetv3.ncnn.bin",
+    )
     private const val PARAM_NAME = "rvm_mobilenetv3_fp16.param"
     private const val BIN_NAME = "rvm_mobilenetv3_fp16.bin"
-    private const val EXPECTED_TOTAL_BYTES = 15_000_000L
+    private const val MIN_PARAM_BYTES = 10L * 1024L
+    private const val MIN_BIN_BYTES = 1024L * 1024L
+    private const val EXPECTED_TOTAL_BYTES = 7_600_000L
+    private const val MAX_REDIRECTS = 8
 
     var revision by mutableIntStateOf(0)
 
@@ -44,7 +51,7 @@ internal object RvmModel {
     fun isInstalled(context: Context): Boolean {
         val p = paramFile(context)
         val b = binFile(context)
-        return p.isFile && p.length() > 0L && b.isFile && b.length() > 0L
+        return p.isFile && p.length() > MIN_PARAM_BYTES && b.isFile && b.length() > MIN_BIN_BYTES
     }
 
     suspend fun download(context: Context, onProgress: (Float) -> Unit) = withContext(Dispatchers.IO) {
@@ -59,8 +66,8 @@ internal object RvmModel {
 
         app.absentmotion.platform.MobileData.check()
         try {
-            downloadFile(PARAM_URL, paramPart, 0f, 0.05f, onProgress)
-            downloadFile(BIN_URL, binPart, 0.05f, 1.0f, onProgress)
+            downloadWithFallback(PARAM_URLS, paramPart, MIN_PARAM_BYTES, 0f, 0.05f, onProgress)
+            downloadWithFallback(BIN_URLS, binPart, MIN_BIN_BYTES, 0.05f, 1.0f, onProgress)
             val paramDest = paramFile(context)
             val binDest = binFile(context)
             paramDest.delete()
@@ -85,42 +92,93 @@ internal object RvmModel {
         }
     }
 
-    private suspend fun downloadFile(
-        url: String,
+    private suspend fun downloadWithFallback(
+        urls: List<String>,
         dest: File,
+        minBytes: Long,
         startFrac: Float,
         endFrac: Float,
         onProgress: (Float) -> Unit,
     ) {
-        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 15_000
-            readTimeout = 30_000
-            instanceFollowRedirects = true
-        }
-        try {
-            val code = conn.responseCode
-            check(code == HttpURLConnection.HTTP_OK) {
-                AppText.get(R.string.ai_download_failed_http, code.toString())
+        var lastError: Throwable? = null
+        for (url in urls) {
+            try {
+                dest.delete()
+                downloadFile(url, dest, minBytes, startFrac, endFrac, onProgress)
+                return
+            } catch (e: CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                lastError = t
+                dest.delete()
             }
-            val total = conn.contentLengthLong.takeIf { it > 0L } ?: EXPECTED_TOTAL_BYTES
-            var read = 0L
-            val buf = ByteArray(16 * 1024)
-            BufferedInputStream(conn.inputStream, 32 * 1024).use { input ->
-                FileOutputStream(dest).use { output ->
-                    while (true) {
-                        currentCoroutineContext().ensureActive()
-                        val n = input.read(buf)
-                        if (n <= 0) break
-                        output.write(buf, 0, n)
-                        read += n
-                        val f = (read.toFloat() / total).coerceIn(0f, 1f)
-                        onProgress(startFrac + (endFrac - startFrac) * f)
+        }
+        throw (lastError ?: IOException(AppText.get(R.string.rvm_download_offline)))
+    }
+
+    private suspend fun downloadFile(
+        url: String,
+        dest: File,
+        minBytes: Long,
+        startFrac: Float,
+        endFrac: Float,
+        onProgress: (Float) -> Unit,
+    ) {
+        var currentUrl = url
+        var redirects = 0
+        var conn: HttpURLConnection? = null
+        try {
+            while (true) {
+                currentCoroutineContext().ensureActive()
+                val nextConn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 15_000
+                    readTimeout = 30_000
+                    instanceFollowRedirects = false
+                    setRequestProperty("User-Agent", "AbsentMotion/1.0")
+                }
+                conn = nextConn
+                val code = nextConn.responseCode
+                if (code == HttpURLConnection.HTTP_MOVED_PERM ||
+                    code == HttpURLConnection.HTTP_MOVED_TEMP ||
+                    code == HttpURLConnection.HTTP_SEE_OTHER ||
+                    code == 307 ||
+                    code == 308
+                ) {
+                    val location = nextConn.getHeaderField("Location")
+                        ?: throw IOException(AppText.get(R.string.ai_download_failed_http, code.toString()))
+                    nextConn.disconnect()
+                    conn = null
+                    redirects++
+                    check(redirects <= MAX_REDIRECTS) {
+                        AppText.get(R.string.ai_download_failed_http, code.toString())
+                    }
+                    currentUrl = URL(URL(currentUrl), location).toString()
+                    continue
+                }
+                check(code == HttpURLConnection.HTTP_OK) {
+                    AppText.get(R.string.ai_download_failed_http, code.toString())
+                }
+                val total = nextConn.contentLengthLong.takeIf { it > 0L } ?: EXPECTED_TOTAL_BYTES
+                var read = 0L
+                val buf = ByteArray(16 * 1024)
+                BufferedInputStream(nextConn.inputStream, 32 * 1024).use { input ->
+                    FileOutputStream(dest).use { output ->
+                        while (true) {
+                            currentCoroutineContext().ensureActive()
+                            val n = input.read(buf)
+                            if (n <= 0) break
+                            output.write(buf, 0, n)
+                            read += n
+                            val f = (read.toFloat() / total).coerceIn(0f, 1f)
+                            onProgress(startFrac + (endFrac - startFrac) * f)
+                        }
                     }
                 }
+                check(dest.length() > minBytes) { AppText.get(R.string.rvm_download_offline) }
+                break
             }
-            check(dest.length() > 0L) { AppText.get(R.string.rvm_download_offline) }
         } finally {
-            conn.disconnect()
+            conn?.disconnect()
         }
     }
 }

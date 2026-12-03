@@ -3067,6 +3067,10 @@
     <string name="fps_boost_downloading">Downloading RIFE v4.6 model…</string>
     <string name="fps_boost_download_offline">Download failed. Check your internet connection and retry.</string>
     <string name="fps_boost_target_fps">Target FPS</string>
+    <string name="fps_boost_resolution">Resolution / Speed</string>
+    <string name="fps_boost_fast_540p">Fast 540p</string>
+    <string name="fps_boost_balanced_720p">Balanced 720p</string>
+    <string name="fps_boost_original">Original</string>
     <string name="fps_boost_60">60 FPS</string>
     <string name="fps_boost_120">120 FPS</string>
     <string name="fps_boost_2x">2x</string>

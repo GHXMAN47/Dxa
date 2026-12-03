@@ -38,6 +38,7 @@ import app.absentmotion.ai.AiEnhance
 import app.absentmotion.ai.AiSmooth
 import app.absentmotion.ai.AiTools
 import app.absentmotion.ai.CutoutQuality
+import app.absentmotion.ai.RifeResolution
 import app.absentmotion.ai.RifeTargetFps
 import app.absentmotion.ai.RifeV46Model
 import app.absentmotion.ai.RvmModel
@@ -934,6 +935,15 @@ internal fun AiFpsBoostDialog(tools: AiTools, scene: Scene) {
                     enabled = !downloading,
                     label = { stringResource(it.labelRes) },
                 ) { tools.fpsBoostOptions = opts.copy(target = it) }
+
+                Spacer(Modifier.height(12.dp))
+                Text(stringResource(R.string.fps_boost_resolution), color = Am.Caption, fontSize = 12.sp)
+                Pills(
+                    options = RifeResolution.entries,
+                    selected = opts.resolution,
+                    enabled = !downloading,
+                    label = { stringResource(it.labelRes) },
+                ) { tools.fpsBoostOptions = opts.copy(resolution = it) }
 
                 Spacer(Modifier.height(12.dp))
                 AiToggleRow(

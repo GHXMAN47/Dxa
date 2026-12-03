@@ -146,23 +146,25 @@ inline uint32_t clampByte(float v) noexcept {
     return static_cast<uint32_t>(std::clamp(iv, 0, 255));
 }
 
-void fillPaddedRgb(ncnn::Mat& dst, const uint32_t* argb, int width, int height, int pw, int ph) noexcept {
-    for (int c = 0; c < 3; c++) {
-        float* out = dst.channel(c);
-        const int shift = 16 - 8 * c;
-        for (int y = 0; y < ph; y++) {
-            const int sy = std::min(y, height - 1);
-            const uint32_t* row = argb + static_cast<size_t>(sy) * static_cast<size_t>(width);
-            float* dstRow = out + static_cast<size_t>(y) * static_cast<size_t>(pw);
-            for (int x = 0; x < width; x++) {
-                dstRow[x] = channel01(row[x], shift);
-            }
-            const float edge = dstRow[width - 1];
-            for (int x = width; x < pw; x++) {
-                dstRow[x] = edge;
+void fillPaddedRgb(ncnn::Mat& dst, const uint32_t* argb, int width, int height, int pw, int ph, int threads) noexcept {
+    parallelBands(ph, threads, [&](int yFrom, int yTo) {
+        for (int c = 0; c < 3; c++) {
+            float* out = dst.channel(c);
+            const int shift = 16 - 8 * c;
+            for (int y = yFrom; y < yTo; y++) {
+                const int sy = std::min(y, height - 1);
+                const uint32_t* row = argb + static_cast<size_t>(sy) * static_cast<size_t>(width);
+                float* dstRow = out + static_cast<size_t>(y) * static_cast<size_t>(pw);
+                for (int x = 0; x < width; x++) {
+                    dstRow[x] = channel01(row[x], shift);
+                }
+                const float edge = dstRow[width - 1];
+                for (int x = width; x < pw; x++) {
+                    dstRow[x] = edge;
+                }
             }
         }
-    }
+    });
 }
 
 struct JniPixels {
@@ -192,12 +194,13 @@ struct Engine {
     bool vulkan = false;
     int threads = 4;
 
-    // Reusable input/timestep buffers to avoid per-frame heap churn.
+    // Reusable input/timestep/output buffers to avoid per-frame heap churn.
     int cachedPw = 0;
     int cachedPh = 0;
     ncnn::Mat in0;
     ncnn::Mat in1;
     ncnn::Mat timestep;
+    ncnn::Mat outMat;
 
     ~Engine() {
         net.clear();
@@ -241,18 +244,19 @@ EnginePtr createEngine(const std::string& paramPath, const std::string& binPath,
     EnginePtr engine(new (std::nothrow) Engine());
     if (!engine) return nullptr;
 
-    engine->threads = std::max(1, numThreads > 0 ? numThreads : ncnn::get_big_cpu_count());
+    const int bigCores = ncnn::get_big_cpu_count();
+    engine->threads = std::clamp(numThreads > 0 ? numThreads : (bigCores > 0 ? bigCores : 4), 1, 4);
     ncnn::Option& opt = engine->net.opt;
     opt.num_threads = engine->threads;
-    opt.use_fp16_arithmetic = false;
-    opt.use_local_pool_allocator = false;
+    opt.use_fp16_packed = true;
+    opt.use_fp16_storage = true;
+    opt.use_fp16_arithmetic = true;
+    opt.use_packing_layout = true;
+    opt.use_local_pool_allocator = true;
 
     const int gpuIdx = useVulkan ? defaultGpuIndex() : -1;
     opt.use_vulkan_compute = gpuIdx >= 0;
     if (gpuIdx >= 0) {
-        const ncnn::GpuInfo& info = ncnn::get_gpu_info(gpuIdx);
-        opt.use_fp16_packed = info.support_fp16_storage();
-        opt.use_fp16_storage = info.support_fp16_storage();
         engine->net.set_vulkan_device(gpuIdx);
         engine->blobVk = new (std::nothrow) ncnn::VkBlobAllocator(engine->net.vulkan_device());
         engine->stagingVk = new (std::nothrow) ncnn::VkStagingAllocator(engine->net.vulkan_device());
@@ -325,6 +329,16 @@ int interpolateFrame(Engine* engine,
     if (!engine || !argbA || !argbB || !argbOut || width <= 0 || height <= 0) return -1;
     if (engine->cancel.load(std::memory_order_relaxed)) return 1;
 
+    // Skip RIFE inference completely on exact original source timestamps.
+    if (t <= 0.01f) {
+        std::memcpy(argbOut, argbA, static_cast<size_t>(width) * static_cast<size_t>(height) * sizeof(uint32_t));
+        return 0;
+    }
+    if (t >= 0.99f) {
+        std::memcpy(argbOut, argbB, static_cast<size_t>(width) * static_cast<size_t>(height) * sizeof(uint32_t));
+        return 0;
+    }
+
     std::lock_guard<std::mutex> lock(engine->inferMutex);
     if (engine->cancel.load(std::memory_order_relaxed)) return 1;
 
@@ -332,13 +346,12 @@ int interpolateFrame(Engine* engine,
     const int ph = ((height + 31) / 32) * 32;
     if (!engine->ensureBuffers(pw, ph)) return -2;
 
-    fillPaddedRgb(engine->in0, argbA, width, height, pw, ph);
-    fillPaddedRgb(engine->in1, argbB, width, height, pw, ph);
-    engine->timestep.fill(std::clamp(t, 0.001f, 0.999f));
+    fillPaddedRgb(engine->in0, argbA, width, height, pw, ph, engine->threads);
+    fillPaddedRgb(engine->in1, argbB, width, height, pw, ph, engine->threads);
+    engine->timestep.fill(std::clamp(t, 0.01f, 0.99f));
 
     if (engine->cancel.load(std::memory_order_relaxed)) return 1;
 
-    ncnn::Mat outMat;
     {
         ncnn::Extractor ex = engine->createExtractor();
         const char* in0Name = engine->net.input_names()[0];
@@ -348,7 +361,7 @@ int interpolateFrame(Engine* engine,
         if (ex.input(in0Name, engine->in0) != 0 ||
             ex.input(in1Name, engine->in1) != 0 ||
             ex.input(in2Name, engine->timestep) != 0 ||
-            ex.extract(outName, outMat) != 0) {
+            ex.extract(outName, engine->outMat) != 0) {
             if (engine->blobVk && engine->stagingVk) {
                 engine->blobVk->clear();
                 engine->stagingVk->clear();
@@ -362,12 +375,12 @@ int interpolateFrame(Engine* engine,
         engine->stagingVk->clear();
     }
 
-    if (outMat.empty() || outMat.w < width || outMat.h < height || outMat.c < 3) return -3;
+    if (engine->outMat.empty() || engine->outMat.w < width || engine->outMat.h < height || engine->outMat.c < 3) return -3;
     if (engine->cancel.load(std::memory_order_relaxed)) return 1;
 
-    const ncnn::Mat rPlane = outMat.channel(0);
-    const ncnn::Mat gPlane = outMat.channel(1);
-    const ncnn::Mat bPlane = outMat.channel(2);
+    const ncnn::Mat rPlane = engine->outMat.channel(0);
+    const ncnn::Mat gPlane = engine->outMat.channel(1);
+    const ncnn::Mat bPlane = engine->outMat.channel(2);
     const float blurK = std::clamp(motionBlurAmount, 0.0f, 1.0f) * 0.25f;
 
     const auto writeRows = [&](int yFrom, int yTo) {

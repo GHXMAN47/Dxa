@@ -30,6 +30,7 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.nio.ByteBuffer
+import java.util.Locale
 import java.util.zip.ZipInputStream
 import kotlin.math.max
 import kotlin.math.min
@@ -42,15 +43,22 @@ internal enum class RifeTargetFps(@StringRes val labelRes: Int) {
     Fps2x(R.string.fps_boost_2x),
 }
 
+internal enum class RifeResolution(@StringRes val labelRes: Int, val maxShortEdge: Int) {
+    Fast540p(R.string.fps_boost_fast_540p, 540),
+    Balanced720p(R.string.fps_boost_balanced_720p, 720),
+    Original(R.string.fps_boost_original, Int.MAX_VALUE),
+}
+
 internal data class RifeBoostOptions(
     val target: RifeTargetFps = RifeTargetFps.Fps60,
+    val resolution: RifeResolution = RifeResolution.Balanced720p,
     val fixChoppy: Boolean = true,
     val sceneCutProtection: Boolean = true,
     val motionBlurPercent: Int = 15,
     val saveToSavedClips: Boolean = false,
 ) {
     val optionString: String
-        get() = "${target.name}:$fixChoppy:$sceneCutProtection:$motionBlurPercent:$saveToSavedClips"
+        get() = "${target.name}:${resolution.name}:$fixChoppy:$sceneCutProtection:$motionBlurPercent:$saveToSavedClips"
 }
 
 internal object RifeV46Model {
@@ -168,7 +176,6 @@ internal object RifeV46Model {
 internal object RifeFpsBoost {
     private const val DUP_MAD_THRESHOLD = 1.8f
     private const val SCENE_CUT_MAD_THRESHOLD = 42.0f
-    private const val MAX_PROCESS_SIDE = 1080
     private const val TIMEOUT_US = 10_000L
 
     suspend fun run(
@@ -213,7 +220,12 @@ internal object RifeFpsBoost {
             val rotW = if (rotation == 90 || rotation == 270) srcH else srcW
             val rotH = if (rotation == 90 || rotation == 270) srcW else srcH
 
-            val scale = min(1.0, MAX_PROCESS_SIDE.toDouble() / max(1, min(rotW, rotH)))
+            val maxShortEdge = options.resolution.maxShortEdge
+            val scale = if (maxShortEdge == Int.MAX_VALUE) {
+                1.0
+            } else {
+                min(1.0, maxShortEdge.toDouble() / max(1, min(rotW, rotH)))
+            }
             val outW = max(2, ((rotW * scale) / 2.0).roundToInt() * 2)
             val outH = max(2, ((rotH * scale) / 2.0).roundToInt() * 2)
 
@@ -275,6 +287,8 @@ internal object RifeFpsBoost {
             var tB = 0L
             var outIndex = 0
             val motionBlur = (options.motionBlurPercent.coerceIn(0, 100)) / 100f
+            val engineLabel = if (AiNative.nativeRifeOnGpu(handle)) "Vulkan GPU" else "CPU (4T)"
+            val boostStartNs = System.nanoTime()
 
             fun drainEncoder(endOfStream: Boolean) {
                 if (endOfStream) {
@@ -397,8 +411,8 @@ internal object RifeFpsBoost {
                     if (outUs > tB) break
                     val normT = ((outUs - tA).toDouble() / (tB - tA).coerceAtLeast(1L)).toFloat().coerceIn(0f, 1f)
                     when {
-                        normT <= 0.001f -> feedEncoderFrame(argbA, outUs)
-                        normT >= 0.999f -> feedEncoderFrame(argbB, outUs)
+                        normT <= 0.01f -> feedEncoderFrame(argbA, outUs)
+                        normT >= 0.99f -> feedEncoderFrame(argbB, outUs)
                         isSceneCut -> feedEncoderFrame(if (normT < 0.5f) argbA else argbB, outUs)
                         else -> {
                             val code = AiNative.nativeRifeInterpolate(handle, argbA, argbB, outW, outH, normT, motionBlur, argbOut)
@@ -409,7 +423,10 @@ internal object RifeFpsBoost {
                     }
                     outIndex++
                     val frac = (outIndex.toFloat() / totalOutFrames).coerceIn(0f, 0.95f)
-                    progress(frac, AppText.get(R.string.fps_boost_processing, outIndex.toString(), totalOutFrames.toString()))
+                    val elapsedSec = ((System.nanoTime() - boostStartNs) / 1_000_000_000.0).coerceAtLeast(0.001)
+                    val speedFps = outIndex.toDouble() / elapsedSec
+                    val speedLine = String.format(Locale.US, "%s • %.1f fps", engineLabel, speedFps)
+                    progress(frac, "${AppText.get(R.string.fps_boost_processing, outIndex.toString(), totalOutFrames.toString())} ($speedLine)")
                 }
 
                 System.arraycopy(argbB, 0, argbA, 0, argbA.size)
