@@ -1,5 +1,6 @@
 #include "effects.h"
 #include "depth.h"
+#include "gl_effects.h"
 
 #include "particles.h"
 #include "pieces3d.h"
@@ -1389,8 +1390,15 @@ bool EffectRuntime::needs(const Layer& layer, bool Definition::*input) const {
 bool EffectRuntime::behind(const Layer& layer) const { return needs(layer, &Definition::backdrop); }
 
 void EffectRuntime::forgetHeld() {
-    std::lock_guard<std::mutex> lock(fHeldLock);
-    fHeld.clear();
+    {
+        std::lock_guard<std::mutex> lock(fHeldLock);
+        fHeld.clear();
+    }
+    {
+        std::lock_guard<std::mutex> lock(fCacheLock);
+        fEffectCache.clear();
+    }
+    gl_effects::reset();
 }
 
 sk_sp<SkImage> EffectRuntime::held(SkCanvas* canvas, const Scene& scene, const Layer& layer, double timeMs, const SkRect& bounds, SkIRect* taken,
@@ -2165,7 +2173,24 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
         SkRect wanted = at.makeOutset(expand, expand);
         if (wanted.intersect(bounds.makeOutset(std::max(bounds.width() / 4, expand), std::max(bounds.height() / 4, expand)))) layerBounds.join(wanted);
     }
-    if (!seesBehind && !bent && !capture && activeEffects >= 3) {
+    bool hasNativeGlEffect = false;
+    if (!seesBehind && !bent && !capture) {
+        if (auto* grCtx = GrAsDirectContext(canvas->recordingContext())) {
+            if (gl_effects::isSupported(grCtx)) {
+                const size_t startCheck = lift >= 0 ? (size_t)(lift + 1) : 0;
+                for (size_t k = startCheck; k < layer.effects.size(); k++) {
+                    const LayerEffect& e = layer.effects[k];
+                    if (e.hidden || (e.id != "absent.sglow" && e.id != "absent.ssharpen")) continue;
+                    const Definition* d = find(e.id);
+                    if (!IsIdentityEffect(e, d ? &d->defaults : nullptr, t)) {
+                        hasNativeGlEffect = true;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    if (!seesBehind && !bent && !capture && (activeEffects >= 3 || hasNativeGlEffect)) {
         const SkRect workBounds = lift < 0 ? layerBounds : bounds;
         SkDevice* device = SkCanvasPriv::TopDevice(canvas);
         const SkMatrix toDevice = device ? device->localToDevice() : canvas->getTotalMatrix();
@@ -2235,6 +2260,79 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
                         const Definition* d = find(e.id);
                         const auto* defaults = d ? &d->defaults : nullptr;
                         if (IsIdentityEffect(e, defaults, t)) continue;
+                        if (e.id == "absent.sglow") {
+                            if (auto* grCtx = GrAsDirectContext(ping->recordingContext())) {
+                                gl_effects::SGlowParams gp;
+                                gp.brightness = Value(e, defaults, "brightness", 0, t, 2.0f);
+                                gp.colorR = Value(e, defaults, "color", 1, t, 1.0f);
+                                gp.colorG = Value(e, defaults, "color", 2, t, 1.0f);
+                                gp.colorB = Value(e, defaults, "color", 3, t, 1.0f);
+                                gp.threshold = Value(e, defaults, "threshold", 0, t, 0.5f);
+                                gp.thresholdAddR = Value(e, defaults, "thresholdAddColor", 1, t, 0.0f);
+                                gp.thresholdAddG = Value(e, defaults, "thresholdAddColor", 2, t, 0.0f);
+                                gp.thresholdAddB = Value(e, defaults, "thresholdAddColor", 3, t, 0.0f);
+                                gp.glowWidth = Value(e, defaults, "glowWidth", 0, t, 96.0f);
+                                gp.widthX = Value(e, defaults, "widthX", 0, t, 1.0f);
+                                gp.widthY = Value(e, defaults, "widthY", 0, t, 1.0f);
+                                gp.widthRed = Value(e, defaults, "widthRed", 0, t, 1.0f);
+                                gp.widthGreen = Value(e, defaults, "widthGreen", 0, t, 1.2f);
+                                gp.widthBlue = Value(e, defaults, "widthBlue", 0, t, 1.4f);
+                                gp.pixelScale = (tPixel > 0.0f ? tPixel : 1.0f) * downScale;
+                                gp.subpixel = Value(e, defaults, "subpixel", 0, t, 1.0f) > 0.5f;
+                                gp.show = (int)std::lround(Value(e, defaults, "show", 0, t, 0.0f));
+                                gp.combine = (int)std::lround(Value(e, defaults, "combine", 0, t, 2.0f));
+                                gp.edgeMode = (int)std::lround(Value(e, defaults, "edgeMode", 0, t, 1.0f));
+                                gp.affectAlpha = Value(e, defaults, "affectAlpha", 0, t, 1.0f);
+                                gp.glowFromAlpha = Value(e, defaults, "glowFromAlpha", 0, t, 0.0f);
+                                gp.glowUnderSource = Value(e, defaults, "glowUnderSource", 0, t, 0.0f);
+                                gp.sourceOpacity = Value(e, defaults, "sourceOpacity", 0, t, 1.0f);
+                                gp.draft = interactivePreview;
+                                if (sk_sp<SkImage> srcImg = ping->makeImageSnapshot()) {
+                                    if (sk_sp<SkImage> glowOut = gl_effects::runSGlow(grCtx, srcImg, gp)) {
+                                        SkCanvas* qc = pong->getCanvas();
+                                        SkPaint copyPaint;
+                                        copyPaint.setBlendMode(SkBlendMode::kSrc);
+                                        qc->drawImage(glowOut, 0, 0, SkSamplingOptions(), &copyPaint);
+                                        std::swap(ping, pong);
+                                        executed++;
+                                        if (executed % 3 == 0) grCtx->flush();
+                                        continue;
+                                    }
+                                }
+                            }
+                        } else if (e.id == "absent.ssharpen") {
+                            if (auto* grCtx = GrAsDirectContext(ping->recordingContext())) {
+                                gl_effects::SSharpenParams sp;
+                                sp.sharpenAmp = Value(e, defaults, "sharpenAmp", 0, t, 1.0f);
+                                sp.edgeThreshold = Value(e, defaults, "edgeThreshold", 0, t, 0.15f);
+                                sp.smallDetailSize = Value(e, defaults, "smallDetailSize", 0, t, 2.4f);
+                                sp.scaleTiny = Value(e, defaults, "scaleTiny", 0, t, 3.0f);
+                                sp.scaleSmall = Value(e, defaults, "scaleSmall", 0, t, 1.5f);
+                                sp.scaleMedium = Value(e, defaults, "scaleMedium", 0, t, 1.0f);
+                                sp.scaleLarge = Value(e, defaults, "scaleLarge", 0, t, 2.0f);
+                                sp.sharpenLuma = Value(e, defaults, "sharpenLuma", 0, t, 1.0f);
+                                sp.sharpenChroma = Value(e, defaults, "sharpenChroma", 0, t, 1.0f);
+                                sp.sharpenRed = Value(e, defaults, "sharpenRed", 0, t, 1.0f);
+                                sp.sharpenGreen = Value(e, defaults, "sharpenGreen", 0, t, 1.0f);
+                                sp.sharpenBlue = Value(e, defaults, "sharpenBlue", 0, t, 1.0f);
+                                sp.pixelScale = (tPixel > 0.0f ? tPixel : 1.0f) * downScale;
+                                sp.draft = interactivePreview;
+                                if (sk_sp<SkImage> srcImg = ping->makeImageSnapshot()) {
+                                    if (sk_sp<SkImage> sharpOut = gl_effects::runSSharpen(grCtx, srcImg, sp)) {
+                                        if (sharpOut.get() != srcImg.get()) {
+                                            SkCanvas* qc = pong->getCanvas();
+                                            SkPaint copyPaint;
+                                            copyPaint.setBlendMode(SkBlendMode::kSrc);
+                                            qc->drawImage(sharpOut, 0, 0, SkSamplingOptions(), &copyPaint);
+                                            std::swap(ping, pong);
+                                            executed++;
+                                            if (executed % 3 == 0) grCtx->flush();
+                                        }
+                                        continue;
+                                    }
+                                }
+                            }
+                        }
                         sk_sp<SkImageFilter> stepFilter = this->chain(scene, layer, timeMs, at, workBounds, inside, placed, nullptr, under, (int)k + 1, (int)k, nullptr, sourceInset);
                         if (!stepFilter) continue;
                         sk_sp<SkImage> srcImg = ping->makeImageSnapshot();
