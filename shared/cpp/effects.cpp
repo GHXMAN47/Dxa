@@ -1934,7 +1934,6 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
         return done;
     }
     const int lift = liftAt(layer);
-    const float t = layer.localTime(timeMs);
     const float extraPad = lift < 0 && reaches(layer) ? padOf(layer, t) : 0.0f;
     SkRect frame = SkRect::MakeIWH(scene.width, scene.height);
     if (InsideGroup() && area.isFinite()) frame.join(extraPad > 0 ? area.makeOutset(extraPad, extraPad) : area);
