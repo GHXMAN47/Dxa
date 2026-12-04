@@ -262,6 +262,10 @@ JNIEXPORT void JNICALL JNI_FN(nativeSetInteractivePreview)(JNIEnv*, jclass, jlon
     engineOf(engine)->setInteractivePreview(active == JNI_TRUE);
 }
 
+JNIEXPORT void JNICALL JNI_FN(nativeSetPreviewProxyScale)(JNIEnv*, jclass, jlong engine, jfloat scale) {
+    engineOf(engine)->setPreviewProxyScale(scale);
+}
+
 JNIEXPORT jint JNICALL JNI_FN(nativeCaptionCpuLevel)(JNIEnv*, jclass) {
 #if defined(__aarch64__)
     const unsigned long need = HWCAP_ASIMDDP | HWCAP_ASIMDHP | HWCAP_FPHP | HWCAP_ATOMICS | HWCAP_ASIMDRDM | HWCAP_CRC32;

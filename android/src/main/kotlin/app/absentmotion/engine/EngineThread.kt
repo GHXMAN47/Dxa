@@ -50,6 +50,7 @@ import app.absentmotion.fonts.prepareText
 import app.absentmotion.model.fontNames
 import app.absentmotion.model.font
 import app.absentmotion.model.Scene
+import app.absentmotion.model.effects
 import app.absentmotion.model.imageUris
 import java.io.File
 import java.nio.ByteBuffer
@@ -698,7 +699,7 @@ class EngineThread(private val background: Int, context: Context? = null, privat
                     if (watchedFrames >= 0) { gpuCheck?.trying(native.openGl); closeWatchLater() }
                 }
                 val started = System.nanoTime()
-                val activeEffects = mediaScene?.layers?.sumOf { layer -> layer.effects.count { !it.hidden } } ?: 0
+                val activeEffects = mediaScene?.layers?.sumOf { layer -> layer.effects.count { it["hidden"] != "true" } } ?: 0
                 val heavyEffects = activeEffects >= 4
                 val proxyScale = if (heavyEffects && (playing || scrubbing)) 0.5f else 1.0f
                 native.setInteractivePreview(playing || scrubbing)

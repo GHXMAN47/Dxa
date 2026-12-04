@@ -71,6 +71,8 @@ class NativeEngine(internal val backend: Backend) : AutoCloseable {
 
     fun setInteractivePreview(active: Boolean) = nativeSetInteractivePreview(handle, active)
 
+    fun setPreviewProxyScale(scale: Float) = nativeSetPreviewProxyScale(handle, scale)
+
     fun renderFrame(target: Long, timeMs: Double, background: Int, presentTimeNs: Long): Int =
         nativeRenderFrame(handle, target, timeMs, background, presentTimeNs)
 
@@ -170,6 +172,7 @@ class NativeEngine(internal val backend: Backend) : AutoCloseable {
         @JvmStatic private external fun nativeSetCameraView(engine: Long, on: Boolean)
         @JvmStatic private external fun nativeSetAccurateBlur(engine: Long, on: Boolean)
         @JvmStatic private external fun nativeSetInteractivePreview(engine: Long, active: Boolean)
+        @JvmStatic private external fun nativeSetPreviewProxyScale(engine: Long, scale: Float)
         @JvmStatic private external fun nativeRenderFrame(
             engine: Long, target: Long, timeMs: Double, background: Int, presentTimeNs: Long,
         ): Int
