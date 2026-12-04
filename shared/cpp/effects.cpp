@@ -1637,8 +1637,6 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
         return true;
     };
     const bool previewDownscaled = tEffectScale < 1.0f;
-    bool seenSsharpen = false;
-    bool seenUnsharpMaskAe = false;
     for (size_t k = from >= 0 ? (size_t)from : before >= 0 ? 0 : (size_t)(liftAt(layer) + 1); k < end; k++) {
         const LayerEffect& e = layer.effects[k];
         at = k;
@@ -1646,15 +1644,6 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
         const Definition* d = find(e.id);
         const auto* defaults = d ? &d->defaults : nullptr;
         if (IsIdentityEffect(e, defaults, t)) continue;
-        if (previewDownscaled) {
-            if (e.id == "absent.ssharpen") {
-                if (seenSsharpen) continue;
-                seenSsharpen = true;
-            } else if (e.id == "absent.unsharpmaskae") {
-                if (seenUnsharpMaskAe) continue;
-                seenUnsharpMaskAe = true;
-            }
-        }
         if (e.id == kPuppet) {
             f = PuppetFilter(e, defaults, t, timeMs, area, placed, bounds, f ? f->computeFastBounds(drawn) : drawn, reach, f);
             if (!f) continue;
@@ -1872,9 +1861,9 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                 const float sigma2 = 2.0f * detail * sc;
                 const float sigma3 = 4.0f * detail * sc;
                 sk_sp<SkImageFilter> f0 = DownsampledBlur(f, 1.0f, sigma0, sigma0, SkTileMode::kClamp);
+                sk_sp<SkImageFilter> f1 = DownsampledBlur(f, 1.0f, sigma1, sigma1, SkTileMode::kClamp);
                 sk_sp<SkImageFilter> f2 = DownsampledBlur(f, 0.5f, sigma2, sigma2, SkTileMode::kClamp);
-                sk_sp<SkImageFilter> f1 = previewDownscaled ? f0 : DownsampledBlur(f, 1.0f, sigma1, sigma1, SkTileMode::kClamp);
-                sk_sp<SkImageFilter> f3 = previewDownscaled ? f2 : DownsampledBlur(f, 0.25f, sigma3, sigma3, SkTileMode::kClamp);
+                sk_sp<SkImageFilter> f3 = DownsampledBlur(f, 0.25f, sigma3, sigma3, SkTileMode::kClamp);
                 names.push_back("f0");
                 inputs.push_back(std::move(f0));
                 names.push_back("f1");
@@ -1983,9 +1972,9 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                                 addC,
                                 Value(e, defaults, "glowFromAlpha", 0, t, 0.0f));
                             const SkTileMode tile = Value(e, defaults, "edgeMode", 0, t, 1.0f) > 0.5f ? SkTileMode::kClamp : SkTileMode::kDecal;
-                            const float sxR = gw * wx * wr * ds / 3.0f, syR = gw * wy * wr * ds / 3.0f;
-                            const float sxG = gw * wx * wg * ds / 3.0f, syG = gw * wy * wg * ds / 3.0f;
-                            const float sxB = gw * wx * wb * ds / 3.0f, syB = gw * wy * wb * ds / 3.0f;
+                            const float sxR = gw * wx * wr * ds / 5.19615f, syR = gw * wy * wr * ds / 5.19615f;
+                            const float sxG = gw * wx * wg * ds / 5.19615f, syG = gw * wy * wg * ds / 5.19615f;
+                            const float sxB = gw * wx * wb * ds / 5.19615f, syB = gw * wy * wb * ds / 5.19615f;
                             sk_sp<SkImageFilter> glowed;
                             if (std::abs(wr - wg) < 1e-4f && std::abs(wg - wb) < 1e-4f) {
                                 glowed = (sxR > 0.01f || syR > 0.01f) ? SkImageFilters::Blur(sxR, syR, tile, thresh) : thresh;
@@ -2008,7 +1997,7 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                         inputs.push_back(DownsampledBlur(f, ds, usmSigma, usmSigma, SkTileMode::kClamp));
                     } else if (e.id == "absent.mblooksedgesoftness") {
                         const float sc = tPixel > 0 ? tPixel : 1.0f;
-                        const float esBlur = std::max(Value(e, defaults, "blurSize", 0, t, 0.0f), 0.0f) * 2.5f * sc;
+                        const float esBlur = std::max(Value(e, defaults, "blurSize", 0, t, 0.0f), 0.0f) * 5.0f * sc;
                         const float ds = previewDownscaled ? 0.25f : 0.5f;
                         inputs.push_back(DownsampledBlur(f, ds, esBlur, esBlur, SkTileMode::kClamp));
                     } else if (e.id == "absent.mblookshazeflare") {
@@ -2352,106 +2341,101 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
     }
     if (!seesBehind && !bent && !capture && activeEffects >= 4) {
         const SkRect workBounds = lift < 0 ? layerBounds : bounds;
-        const SkMatrix totalMat = canvas->getTotalMatrix();
-        const SkRect devRect = totalMat.hasPerspective() ? workBounds : totalMat.mapRect(workBounds);
-        float w = devRect.isFinite() && devRect.width() > 0 ? std::ceil(devRect.width()) : std::ceil(workBounds.width());
-        float h = devRect.isFinite() && devRect.height() > 0 ? std::ceil(devRect.height()) : std::ceil(workBounds.height());
-        const float maxEdge = tEffectScale < 1.0f ? 720.0f : 4096.0f;
-        const float curMax = std::max(w, h);
-        if (curMax > maxEdge && curMax > 0.0f) {
-            const float s = maxEdge / curMax;
-            w = std::max(1.0f, std::round(w * s));
-            h = std::max(1.0f, std::round(h * s));
+        SkDevice* device = SkCanvasPriv::TopDevice(canvas);
+        const SkMatrix toDevice = device ? device->localToDevice() : canvas->getTotalMatrix();
+        SkMatrix fromDevice;
+        SkIRect taken = toDevice.hasPerspective() ? workBounds.roundOut() : toDevice.mapRect(workBounds).roundOut();
+        if (device && lift >= 0) {
+            taken.intersect(SkIRect::MakeWH(device->width(), device->height()));
         }
-        const int pw = std::max(1, (int)w);
-        const int ph = std::max(1, (int)h);
-        const SkImageInfo surfInfo = SkImageInfo::Make(pw, ph, kRGBA_8888_SkColorType, kPremul_SkAlphaType, SkColorSpace::MakeSRGB());
-        sk_sp<SkSurface> ping = canvas->makeSurface(surfInfo);
-        sk_sp<SkSurface> pong = canvas->makeSurface(surfInfo);
-        if (ping && pong) {
-            const float sx = (float)pw / std::max(workBounds.width(), 1.0f);
-            const float sy = (float)ph / std::max(workBounds.height(), 1.0f);
-            bool initOk = true;
-            {
-                SkCanvas* pc = ping->getCanvas();
-                pc->clear(SK_ColorTRANSPARENT);
-                pc->save();
-                pc->scale(sx, sy);
-                pc->translate(-workBounds.left(), -workBounds.top());
-                if (lift < 0) {
-                    source(pc);
-                } else {
-                    SkDevice* device = SkCanvasPriv::TopDevice(canvas);
-                    SkMatrix fromDevice;
-                    SkIRect taken;
-                    sk_sp<SkSpecialImage> backdrop;
-                    if (device && device->localToDevice().invert(&fromDevice)) {
-                        taken = device->localToDevice().mapRect(workBounds).roundOut();
-                        if (taken.intersect(SkIRect::MakeWH(device->width(), device->height()))) {
-                            backdrop = device->snapSpecial(taken, true);
-                        }
-                    }
-                    if (!backdrop) {
-                        initOk = false;
-                    } else {
-                        pc->save();
-                        pc->concat(fromDevice);
-                        pc->drawImageRect(backdrop->asImage(), SkRect::Make(backdrop->subset()), SkRect::Make(taken),
-                                          SkSamplingOptions(SkFilterMode::kLinear), nullptr, SkCanvas::kStrict_SrcRectConstraint);
-                        pc->restore();
-                        adjust(pc);
-                    }
-                }
-                pc->restore();
+        const bool canMap = !taken.isEmpty() && toDevice.invert(&fromDevice);
+        if (canMap) {
+            constexpr int kMaxPingPongEdge = 2048;
+            int pw = taken.width();
+            int ph = taken.height();
+            float downScale = 1.0f;
+            const int curMax = std::max(pw, ph);
+            if (curMax > kMaxPingPongEdge && curMax > 0) {
+                downScale = (float)kMaxPingPongEdge / (float)curMax;
+                pw = std::max(1, (int)std::round(pw * downScale));
+                ph = std::max(1, (int)std::round(ph * downScale));
             }
-            if (initOk) {
-                const size_t startIdx = lift >= 0 ? (size_t)(lift + 1) : 0;
-                bool seenSsharpen = false;
-                bool seenUnsharpMaskAe = false;
-                int executed = 0;
-                for (size_t k = startIdx; k < layer.effects.size(); k++) {
-                    const LayerEffect& e = layer.effects[k];
-                    if (e.hidden || e.id == kLift || (layer.video && e.id == "absent.datamosh")) continue;
-                    const Definition* d = find(e.id);
-                    const auto* defaults = d ? &d->defaults : nullptr;
-                    if (IsIdentityEffect(e, defaults, t)) continue;
-                    if (tEffectScale < 1.0f) {
-                        if (e.id == "absent.ssharpen") {
-                            if (seenSsharpen) continue;
-                            seenSsharpen = true;
-                        } else if (e.id == "absent.unsharpmaskae") {
-                            if (seenUnsharpMaskAe) continue;
-                            seenUnsharpMaskAe = true;
-                        }
-                    }
-                    sk_sp<SkImageFilter> stepFilter = this->chain(scene, layer, timeMs, at, workBounds, inside, placed, nullptr, under, (int)k + 1, (int)k, nullptr, sourceInset);
-                    if (!stepFilter) continue;
-                    sk_sp<SkImage> srcImg = ping->makeImageSnapshot();
-                    if (!srcImg) break;
-                    SkCanvas* qc = pong->getCanvas();
-                    qc->clear(SK_ColorTRANSPARENT);
-                    qc->save();
-                    qc->scale(sx, sy);
-                    qc->translate(-workBounds.left(), -workBounds.top());
-                    SkPaint fxPaint;
-                    fxPaint.setImageFilter(std::move(stepFilter));
-                    qc->saveLayer(&workBounds, &fxPaint);
-                    qc->drawImageRect(srcImg, SkRect::MakeWH((float)pw, (float)ph), workBounds, SkSamplingOptions(SkFilterMode::kLinear), nullptr, SkCanvas::kFast_SrcRectConstraint);
-                    qc->restore();
-                    qc->restore();
-                    std::swap(ping, pong);
-                    executed++;
-                    if (executed % 3 == 0) {
-                        if (auto* ctx = GrAsDirectContext(ping->recordingContext())) {
-                            ctx->flush();
+            const SkImageInfo surfInfo = SkImageInfo::Make(pw, ph, kRGBA_8888_SkColorType, kPremul_SkAlphaType, SkColorSpace::MakeSRGB());
+            sk_sp<SkSurface> ping = canvas->makeSurface(surfInfo);
+            sk_sp<SkSurface> pong = canvas->makeSurface(surfInfo);
+            if (ping && pong) {
+                const SkMatrix toPing = SkMatrix::Scale(downScale, downScale) *
+                                        SkMatrix::Translate(-(float)taken.left(), -(float)taken.top()) *
+                                        toDevice;
+                bool initOk = true;
+                {
+                    SkCanvas* pc = ping->getCanvas();
+                    pc->clear(SK_ColorTRANSPARENT);
+                    if (lift < 0) {
+                        pc->save();
+                        pc->concat(toPing);
+                        source(pc);
+                        pc->restore();
+                    } else {
+                        sk_sp<SkSpecialImage> backdrop = device ? device->snapSpecial(taken, true) : nullptr;
+                        if (!backdrop) {
+                            initOk = false;
+                        } else {
+                            pc->drawImageRect(backdrop->asImage(), SkRect::Make(backdrop->subset()),
+                                              SkRect::MakeWH((float)pw, (float)ph),
+                                              SkSamplingOptions(SkFilterMode::kLinear), nullptr, SkCanvas::kStrict_SrcRectConstraint);
+                            pc->save();
+                            pc->concat(toPing);
+                            adjust(pc);
+                            pc->restore();
                         }
                     }
                 }
-                if (sk_sp<SkImage> finalImg = ping->makeImageSnapshot()) {
-                    SkPaint outPaint;
-                    if (lift >= 0) outPaint.setBlendMode(masked && !spill ? SkBlendMode::kSrcOver : SkBlendMode::kSrc);
-                    canvas->drawImageRect(finalImg, SkRect::MakeWH((float)pw, (float)ph), workBounds, SkSamplingOptions(SkFilterMode::kLinear), &outPaint, SkCanvas::kFast_SrcRectConstraint);
-                    return true;
+                if (initOk) {
+                    const size_t startIdx = lift >= 0 ? (size_t)(lift + 1) : 0;
+                    int executed = 0;
+                    for (size_t k = startIdx; k < layer.effects.size(); k++) {
+                        const LayerEffect& e = layer.effects[k];
+                        if (e.hidden || e.id == kLift || (layer.video && e.id == "absent.datamosh")) continue;
+                        const Definition* d = find(e.id);
+                        const auto* defaults = d ? &d->defaults : nullptr;
+                        if (IsIdentityEffect(e, defaults, t)) continue;
+                        sk_sp<SkImageFilter> stepFilter = this->chain(scene, layer, timeMs, at, workBounds, inside, placed, nullptr, under, (int)k + 1, (int)k, nullptr, sourceInset);
+                        if (!stepFilter) continue;
+                        sk_sp<SkImage> srcImg = ping->makeImageSnapshot();
+                        if (!srcImg) break;
+                        SkCanvas* qc = pong->getCanvas();
+                        qc->clear(SK_ColorTRANSPARENT);
+                        qc->save();
+                        qc->concat(toPing);
+                        SkPaint fxPaint;
+                        fxPaint.setImageFilter(std::move(stepFilter));
+                        qc->saveLayer(&workBounds, &fxPaint);
+                        qc->save();
+                        qc->concat(fromDevice);
+                        qc->drawImageRect(srcImg, SkRect::MakeWH((float)pw, (float)ph), SkRect::Make(taken),
+                                          SkSamplingOptions(SkFilterMode::kLinear), nullptr, SkCanvas::kFast_SrcRectConstraint);
+                        qc->restore();
+                        qc->restore();
+                        qc->restore();
+                        std::swap(ping, pong);
+                        executed++;
+                        if (executed % 3 == 0) {
+                            if (auto* ctx = GrAsDirectContext(ping->recordingContext())) {
+                                ctx->flush();
+                            }
+                        }
+                    }
+                    if (sk_sp<SkImage> finalImg = ping->makeImageSnapshot()) {
+                        SkPaint outPaint;
+                        if (lift >= 0) outPaint.setBlendMode(masked && !spill ? SkBlendMode::kSrcOver : SkBlendMode::kSrc);
+                        canvas->save();
+                        canvas->concat(fromDevice);
+                        canvas->drawImageRect(finalImg, SkRect::MakeWH((float)pw, (float)ph), SkRect::Make(taken),
+                                              SkSamplingOptions(SkFilterMode::kLinear), &outPaint, SkCanvas::kFast_SrcRectConstraint);
+                        canvas->restore();
+                        return true;
+                    }
                 }
             }
         }

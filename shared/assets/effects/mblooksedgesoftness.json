@@ -14,4 +14,3 @@
  ],
  "sksl": "uniform shader image;\nuniform shader blurred;\nuniform float2 size;\nuniform float blurSize;\nuniform float centerX;\nuniform float centerY;\nuniform float radius;\nuniform float spread;\nuniform float aspect;\n\nhalf4 main(float2 coord) {\n    half4 orig = image.eval(coord);\n    if (blurSize <= 0.001 || orig.a <= 0.0 || coord.x < 0.0 || coord.y < 0.0 || coord.x >= size.x || coord.y >= size.y) return orig;\n    half4 blurSample = blurred.eval(coord);\n    float2 uv = coord / max(size, float2(1.0));\n    float2 center = float2(0.5 + centerX * 0.01, 0.5 + centerY * 0.01);\n    float2 delta = uv - center;\n    delta.x *= size.x / max(size.y, 1.0) / max(aspect, 0.01);\n    float dist = length(delta) * 2.0;\n    float rOut = max(radius, 0.0);\n    float rIn = rOut * (1.0 - clamp(spread, 0.0, 1.0));\n    float mask = smoothstep(rIn, max(rOut, rIn + 1e-4), dist);\n    return mix(orig, blurSample, half(mask));\n}"
 }
-}

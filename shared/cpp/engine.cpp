@@ -1305,13 +1305,23 @@ int EngineImpl::renderScene(Target* target, double timeMs, float scale, float dx
         const LayerEffects fx = this->layerEffects();
         SetFastShutterBlur(!fAccurateBlur);
         if (proxyScale < 0.99f) {
-            canvas->save();
-            canvas->scale(1.0f / proxyScale, 1.0f / proxyScale);
             const int proxyW = std::max(1, (int)(target->width * proxyScale));
             const int proxyH = std::max(1, (int)(target->height * proxyScale));
-            RenderPreview(canvas, proxyW, proxyH, fScene, timeMs, scale, dx, dy, background,
-                          selectedId, handles, view, fCameraView, this->pictures(), fx);
-            canvas->restore();
+            sk_sp<SkSurface> proxySurf = canvas->makeSurface(canvas->imageInfo().makeWH(proxyW, proxyH));
+            if (proxySurf) {
+                RenderPreview(proxySurf->getCanvas(), proxyW, proxyH, fScene, timeMs,
+                              scale * proxyScale, dx * proxyScale, dy * proxyScale, background,
+                              selectedId, handles, view, fCameraView, this->pictures(), fx);
+                if (sk_sp<SkImage> proxyImg = proxySurf->makeImageSnapshot()) {
+                    SkPaint blit;
+                    blit.setBlendMode(SkBlendMode::kSrc);
+                    canvas->drawImageRect(proxyImg, SkRect::MakeIWH(target->width, target->height),
+                                          SkSamplingOptions(SkFilterMode::kLinear), &blit);
+                }
+            } else {
+                RenderPreview(canvas, target->width, target->height, fScene, timeMs, scale, dx, dy, background,
+                              selectedId, handles, view, fCameraView, this->pictures(), fx);
+            }
         } else {
             RenderPreview(canvas, target->width, target->height, fScene, timeMs, scale, dx, dy, background,
                           selectedId, handles, view, fCameraView, this->pictures(), fx);

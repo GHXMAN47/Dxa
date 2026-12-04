@@ -11,4 +11,3 @@
  ],
  "sksl": "uniform shader image;\nuniform shader blurred;\nuniform float amount;\nuniform float threshold;\n\nhalf4 main(float2 coord) {\n    half4 orig = unpremul(image.eval(coord));\n    if (orig.a <= 0.0) return image.eval(coord);\n    half4 blurUnpremul = unpremul(blurred.eval(coord));\n    float3 detalhe = float3(orig.rgb) - float3(blurUnpremul.rgb);\n    float energia = max(max(abs(detalhe.r), abs(detalhe.g)), abs(detalhe.b));\n    float3 resultado = energia > threshold ? float3(orig.rgb) + detalhe * amount : float3(orig.rgb);\n    return half4(half3(clamp(resultado, 0.0, 1.0)) * orig.a, orig.a);\n}"
 }
-}
