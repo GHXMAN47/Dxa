@@ -2,6 +2,7 @@ package app.absentmotion.library
 
 import app.absentmotion.model.Keyframe
 import app.absentmotion.model.Layer
+import app.absentmotion.model.keyframes
 import app.absentmotion.platform.Context
 import org.json.JSONArray
 import org.json.JSONObject
@@ -137,12 +138,12 @@ val AeTimeRemapPresets: List<TimeRemapPreset> = listOf(
 
 fun Layer.extractTimeRemapKeys(): List<TimeRemapKey> {
     val map = node.child("speedMap") ?: return emptyList()
-    val keys = map.keyframes
+    val keys: List<Keyframe> = map.keyframes
     if (keys.isEmpty()) return emptyList()
-    val firstT = keys.first().t
-    val lastT = keys.last().t
-    val span = (lastT - firstT).takeIf { it > 1f } ?: 1f
-    return keys.mapIndexed { idx, kf ->
+    val firstT: Float = keys.first().t
+    val lastT: Float = keys.last().t
+    val span: Float = (lastT - firstT).takeIf { it > 1f } ?: 1f
+    return keys.mapIndexed { idx: Int, kf: Keyframe ->
         val u = if (keys.size == 1) 0f else ((kf.t - firstT) / span).coerceIn(0f, 1f)
         val spd = (kf.v.toFloatOrNull() ?: 1f).coerceIn(0f, 10f)
         TimeRemapKey(u = u, speed = spd, easing = if (idx == 0) null else kf.e)

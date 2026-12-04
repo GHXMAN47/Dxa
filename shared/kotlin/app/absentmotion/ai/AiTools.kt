@@ -81,7 +81,7 @@ enum class AiAction(@StringRes val title: Int) {
 internal data class AiMedia(val file: File, val declaration: MediaDeclaration)
 internal typealias AiProgress = suspend (Float, String) -> Unit
 
-class AiTools(private val context: Context, private val state: EditorState, private val scope: CoroutineScope) {
+class AiTools(private val context: Context, internal val state: EditorState, private val scope: CoroutineScope) {
     /** Project this toolset belongs to; jobs are keyed by canonical (projectId, layerId, taskType). */
     val projectId: String get() = BackgroundAiManager.normalizeProjectId(state.projectId)
 

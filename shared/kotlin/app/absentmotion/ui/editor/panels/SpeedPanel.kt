@@ -51,13 +51,13 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.text.font.FontWeight
 import app.absentmotion.editor.EditorState
 import app.absentmotion.editor.KeyTarget
+import app.absentmotion.editor.applySpeedCurve
 import app.absentmotion.editor.applyTimeRemapPreset
 import app.absentmotion.editor.convertTimeRemap
 import app.absentmotion.editor.fitVideoEnd
 import app.absentmotion.editor.fitVideoStart
 import app.absentmotion.editor.gotoSpeedKeyframe
 import app.absentmotion.editor.hasSpeedKeyframe
-import app.absentmotion.editor.hintEasing
 import app.absentmotion.editor.reverseRemap
 import app.absentmotion.editor.setVideoSpeed
 import app.absentmotion.editor.setVideoSpeedAtPlayhead
@@ -74,8 +74,6 @@ import app.absentmotion.model.Layer
 import app.absentmotion.model.RemapRef
 import app.absentmotion.model.SpeedRef
 import app.absentmotion.model.VideoTiming
-import app.absentmotion.model.easing
-import app.absentmotion.model.keyframes
 import app.absentmotion.model.remapped
 import app.absentmotion.model.SLOWEST_SPEED
 import app.absentmotion.model.SPEED_UI_MAX
@@ -285,7 +283,7 @@ private fun NormalSpeed(state: EditorState, layer: Layer, modifier: Modifier) {
             Row(Modifier.padding(horizontal = 15.dp).fillMaxWidth().height(30.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
                 RampChip("< Prev", state.hasSpeedKeyframe(-1), modifier = Modifier.weight(1f)) { state.gotoSpeedKeyframe(-1) }
                 RecordingKeyframeButton(state, Modifier.size(30.dp), true, { state.toggleKeyframe() }) {
-                    PanelIcon(PanelIcons.Keyframe, Am.OnDark, size = 17.dp, description = stringResource(R.string.a11y_keyframe))
+                    PanelIcon(PanelIcons.Keyframe, Am.OnDark, size = 17.dp, description = stringResource(R.string.a11y_add_keyframe))
                 }
                 RampChip("Next >", state.hasSpeedKeyframe(1), modifier = Modifier.weight(1f)) { state.gotoSpeedKeyframe(1) }
                 RampChip("Graph", true, state.easingOpen, Modifier.weight(1f)) {

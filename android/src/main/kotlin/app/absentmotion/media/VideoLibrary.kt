@@ -473,7 +473,7 @@ class VideoLibrary(context: Context, private val engine: EngineThread) {
             if (from < 0) return false
             for (step in from until pts.size) {
                 if (abandoned()) return true
-                val image = source.frame(times[step], exact, abandoned) ?: run {
+                val image = source.frame(times[step], exact, obsolete = abandoned) ?: run {
                     check(!exact) { "Cannot decode datamosh frame ${pts[step]}" }
                     return true
                 }
