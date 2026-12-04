@@ -1336,8 +1336,8 @@ private class TimelineView(val state: EditorState, density: Density, private val
                 }
                 val stretch = state.timeRemapOpen && layer != null && layer.id == state.selectedId && layer.mediaTimed
                 edgeMs = when {
-                    stretch && hit.start -> layer?.startTime?.toFloat() ?: 0f
-                    stretch -> layer?.endTime?.toFloat() ?: 0f
+                    stretch && hit.start -> layer.startTime.toFloat()
+                    stretch -> layer.endTime.toFloat()
                     hit.start -> layer?.startTime?.toFloat() ?: 0f
                     else -> layer?.endTime?.plus(1)?.toFloat() ?: 0f
                 }
