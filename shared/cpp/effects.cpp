@@ -1525,7 +1525,17 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                                           sk_sp<SkImageFilter> below, int before, int from, const SkRect* window, float sourceInset) const {
     const float t = layer.localTime(timeMs), seconds = (float)((layer.steppedMs(timeMs) - layer.startTime) / 1000.0);
     const float reach = std::max({(float)scene.width, (float)scene.height, seen.width(), seen.height()});
-    const SkRect bounds = seen.makeOffset(-area.left(), -area.top()).makeOutset(before >= 0 ? reach : 0, before >= 0 ? reach : 0);
+    const auto clampPreviewRect = [](const SkRect& r) -> SkRect {
+        if (!(tEffectScale < 1.0f) || r.isEmpty()) return r;
+        constexpr float kMaxPreviewDim = 1280.0f;
+        if (r.width() <= kMaxPreviewDim && r.height() <= kMaxPreviewDim) return r;
+        const float cx = r.centerX();
+        const float cy = r.centerY();
+        const float hw = std::min(r.width() * 0.5f, kMaxPreviewDim * 0.5f);
+        const float hh = std::min(r.height() * 0.5f, kMaxPreviewDim * 0.5f);
+        return SkRect::MakeLTRB(cx - hw, cy - hh, cx + hw, cy + hh);
+    };
+    const SkRect bounds = clampPreviewRect(seen.makeOffset(-area.left(), -area.top()).makeOutset(before >= 0 ? reach : 0, before >= 0 ? reach : 0));
     int lastWrap = -1;
     for (size_t k = 0; window && k < layer.effects.size(); k++) {
         if (!layer.effects[k].hidden && WrapsLayer(layer.effects[k].id)) lastWrap = (int)k;
@@ -1554,6 +1564,9 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
         }
         return true;
     };
+    const bool previewDownscaled = tEffectScale < 1.0f;
+    bool seenSsharpen = false;
+    bool seenUnsharpMaskAe = false;
     for (size_t k = from >= 0 ? (size_t)from : before >= 0 ? 0 : (size_t)(liftAt(layer) + 1); k < end; k++) {
         const LayerEffect& e = layer.effects[k];
         at = k;
@@ -1561,6 +1574,15 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
         const Definition* d = find(e.id);
         const auto* defaults = d ? &d->defaults : nullptr;
         if (IsIdentityEffect(e, defaults, t)) continue;
+        if (previewDownscaled) {
+            if (e.id == "absent.ssharpen") {
+                if (seenSsharpen) continue;
+                seenSsharpen = true;
+            } else if (e.id == "absent.unsharpmaskae") {
+                if (seenUnsharpMaskAe) continue;
+                seenUnsharpMaskAe = true;
+            }
+        }
         if (e.id == kPuppet) {
             f = PuppetFilter(e, defaults, t, timeMs, area, placed, bounds, f ? f->computeFastBounds(drawn) : drawn, reach, f);
             if (!f) continue;
@@ -1571,7 +1593,7 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                 const float extent = GlowExtent(value);
                 const SkRect lit = (first ? f->computeFastBounds(bounds) : bounds).makeOutset(extent, extent);
                 f = GlowFilter(value, f, withBackdrop);
-                if (first && !lit.contains(bounds) && pointwiseAfter(k + 1)) f = SkImageFilters::Crop(lit, f);
+                if (first && !lit.contains(bounds) && pointwiseAfter(k + 1)) f = SkImageFilters::Crop(clampPreviewRect(lit), f);
             } else if (e.id == "absent.outline") {
                 f = OutlineFilter(value, f);
             } else {
@@ -1650,7 +1672,7 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                         ? SkRect::MakeLTRB(std::floor(bounds.left() / ds), std::floor(bounds.top() / ds),
                                            std::ceil(bounds.right() / ds), std::ceil(bounds.bottom() / ds))
                         : bounds;
-                    out = SkImageFilters::Crop(stageCrop, std::move(out));
+                    out = SkImageFilters::Crop(clampPreviewRect(stageCrop), std::move(out));
                     if (st.target.empty()) cur = std::move(out);
                     else {
                         buffers[st.target] = out;
@@ -1866,11 +1888,11 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
             const float radius = d->pointwise ? 0.0f : (int)k <= lastWrap ? wrapReach : reach;
             f = inputs.size() == 1 ? SkImageFilters::RuntimeShader(b, radius, "image", inputs[0])
                                    : SkImageFilters::RuntimeShader(b, radius, names.data(), inputs.data(), (int)inputs.size());
-            if (cells) f = SkImageFilters::Crop(box, f);
+            if (cells) f = SkImageFilters::Crop(clampPreviewRect(box), f);
         } else {
             continue;
         }
-        f = SkImageFilters::Crop((int)k < lastWrap ? *window : bounds, f);
+        f = SkImageFilters::Crop(clampPreviewRect((int)k < lastWrap ? *window : bounds), f);
         any = true;
     }
     return any ? f->makeWithLocalMatrix(SkMatrix::Translate(area.left(), area.top())) : nullptr;
