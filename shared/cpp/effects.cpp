@@ -1879,7 +1879,7 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
 
 bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& layer, double timeMs, const SkRect& area, const SkMatrix& placed,
                          const std::function<void(SkCanvas*)>& source, const std::function<void(SkCanvas*)>& below, const Grab& grab,
-                         const Upload& upload, float sourceInset, uint32_t mediaId, bool interactivePreview) const {
+                         const Upload& upload, float sourceInset, uint32_t mediaId, bool interactivePreview, float previewProxyScale) const {
     tUpload = upload;
     tEffectScale = tOuter > 0 ? tOuter : 1;
     tPixel = tOuter > 0 ? tOuter : canvas->getTotalMatrix().getMinScale();
@@ -1930,7 +1930,7 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
         canvas->scale(1 / ds, 1 / ds);
         tOuter = ds;
         const bool done = draw(canvas, scene, layer, timeMs, resized.mapRect(area), resized * placed, up(source, texture), up(below, resized),
-                               grab, upload, inset, mediaId, interactivePreview);
+                               grab, upload, inset, mediaId, interactivePreview, previewProxyScale);
         canvas->restore();
         return done;
     }
@@ -2165,7 +2165,7 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
         SkRect wanted = at.makeOutset(expand, expand);
         if (wanted.intersect(bounds.makeOutset(std::max(bounds.width() / 4, expand), std::max(bounds.height() / 4, expand)))) layerBounds.join(wanted);
     }
-    if (!seesBehind && !bent && !capture && activeEffects >= 4) {
+    if (!seesBehind && !bent && !capture && activeEffects >= 3) {
         const SkRect workBounds = lift < 0 ? layerBounds : bounds;
         SkDevice* device = SkCanvasPriv::TopDevice(canvas);
         const SkMatrix toDevice = device ? device->localToDevice() : canvas->getTotalMatrix();
@@ -2177,20 +2177,29 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
         const bool canMap = !taken.isEmpty() && toDevice.invert(&fromDevice);
         if (canMap) {
             constexpr int kMaxPingPongEdge = 2048;
-            int pw = taken.width();
-            int ph = taken.height();
+            const int origW = taken.width();
+            const int origH = taken.height();
             float downScale = 1.0f;
-            const int curMax = std::max(pw, ph);
-            if (curMax > kMaxPingPongEdge && curMax > 0) {
-                downScale = (float)kMaxPingPongEdge / (float)curMax;
-                pw = std::max(1, (int)std::round(pw * downScale));
-                ph = std::max(1, (int)std::round(ph * downScale));
+            if (interactivePreview && previewProxyScale < 0.99f && origW > 0 && origH > 0) {
+                downScale = std::clamp(previewProxyScale, 0.25f, 1.0f);
+                const int minEdge = std::min(origW, origH);
+                if (minEdge * downScale < 128.0f) {
+                    downScale = std::min(1.0f, 128.0f / (float)minEdge);
+                }
             }
+            const int curMax = std::max(origW, origH);
+            if (curMax > 0 && curMax * downScale > kMaxPingPongEdge) {
+                downScale = (float)kMaxPingPongEdge / (float)curMax;
+            }
+            const int pw = std::max(1, (int)std::round(origW * downScale));
+            const int ph = std::max(1, (int)std::round(origH * downScale));
             const SkImageInfo surfInfo = SkImageInfo::Make(pw, ph, kRGBA_8888_SkColorType, kPremul_SkAlphaType, SkColorSpace::MakeSRGB());
             sk_sp<SkSurface> ping = canvas->makeSurface(surfInfo);
             sk_sp<SkSurface> pong = canvas->makeSurface(surfInfo);
             if (ping && pong) {
-                const SkMatrix toPing = SkMatrix::Scale(downScale, downScale) *
+                const float sx = (float)pw / (float)std::max(1, origW);
+                const float sy = (float)ph / (float)std::max(1, origH);
+                const SkMatrix toPing = SkMatrix::Scale(sx, sy) *
                                         SkMatrix::Translate(-(float)taken.left(), -(float)taken.top()) *
                                         toDevice;
                 bool initOk = true;
@@ -2274,17 +2283,6 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
         const float spread = InsideGroup() ? margin : 0;
         layerBounds.join(inside.makeOffset(at.left(), at.top()).makeOutset(spread, spread));
     }
-    if (interactivePreview && activeEffects >= 4) {
-        const float maxDim = 2048.0f;
-        const float scaleX = layerBounds.width() > maxDim ? maxDim / layerBounds.width() : 1.0f;
-        const float scaleY = layerBounds.height() > maxDim ? maxDim / layerBounds.height() : 1.0f;
-        const float scale = std::min(scaleX, scaleY);
-        if (scale < 1.0f) {
-            const float cx = layerBounds.centerX(), cy = layerBounds.centerY();
-            layerBounds = SkRect::MakeLTRB(cx - (cx - layerBounds.left()) * scale, cy - (cy - layerBounds.top()) * scale,
-                                           cx + (layerBounds.right() - cx) * scale, cy + (layerBounds.bottom() - cy) * scale);
-        }
-    }
     sk_sp<SkImageFilter> filter = this->chain(scene, layer, timeMs, at, layerBounds, inside, placed, std::move(content), std::move(under), -1, -1,
                                               capture && !window.isEmpty() ? &window : nullptr, sourceInset);
     if (!filter && lift < 0) return false;
@@ -2319,12 +2317,21 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
         : std::move(filter);
     SkPaint paint;
     paint.setImageFilter(finalFilter);
-    (void)interactivePreview;
     if (lift < 0) {
         if (!sharp && canvas->recordingContext() && !canvas->getTotalMatrix().hasPerspective()) {
             const int w = (int)std::ceil(layerBounds.width());
             const int h = (int)std::ceil(layerBounds.height());
             if (w > 0 && h > 0 && w <= 4096 && h <= 4096) {
+                float evalScale = 1.0f;
+                if (interactivePreview && activeEffects >= 3 && previewProxyScale < 0.99f) {
+                    evalScale = std::clamp(previewProxyScale, 0.25f, 1.0f);
+                    const int minEdge = std::min(w, h);
+                    if (minEdge * evalScale < 128.0f) {
+                        evalScale = std::min(1.0f, 128.0f / (float)minEdge);
+                    }
+                }
+                const int pw = std::max(1, (int)std::round(w * evalScale));
+                const int ph = std::max(1, (int)std::round(h * evalScale));
                 uint64_t hash = 14695981039346656037ULL;
                 const auto mixBytes = [&](const void* data, size_t len) {
                     const uint8_t* bytes = static_cast<const uint8_t*>(data);
@@ -2378,8 +2385,8 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
                 const EffectCacheKey key{
                     reinterpret_cast<uintptr_t>(canvas->recordingContext()),
                     layer.id,
-                    w,
-                    h,
+                    pw,
+                    ph,
                     mediaId,
                     hash,
                     timedMs,
@@ -2396,13 +2403,15 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
                     }
                 }
                 if (cached) {
-                    canvas->drawImage(cached, layerBounds.left(), layerBounds.top(), SkSamplingOptions(SkFilterMode::kLinear));
+                    canvas->drawImageRect(cached, SkRect::MakeWH((float)pw, (float)ph), layerBounds,
+                                          SkSamplingOptions(SkFilterMode::kLinear), nullptr, SkCanvas::kFast_SrcRectConstraint);
                     return true;
                 }
-                const SkImageInfo info = SkImageInfo::Make(w, h, kRGBA_8888_SkColorType, kPremul_SkAlphaType, SkColorSpace::MakeSRGB());
+                const SkImageInfo info = SkImageInfo::Make(pw, ph, kRGBA_8888_SkColorType, kPremul_SkAlphaType, SkColorSpace::MakeSRGB());
                 if (sk_sp<SkSurface> surface = SkSurfaces::RenderTarget(canvas->recordingContext(), skgpu::Budgeted::kYes, info)) {
                     SkCanvas* sc = surface->getCanvas();
                     sc->clear(SK_ColorTRANSPARENT);
+                    sc->scale((float)pw / layerBounds.width(), (float)ph / layerBounds.height());
                     sc->translate(-layerBounds.left(), -layerBounds.top());
                     sc->saveLayer(&layerBounds, &paint);
                     if (!captured) source(sc);
@@ -2415,7 +2424,8 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
                                 fEffectCache.pop_back();
                             }
                         }
-                        canvas->drawImage(outImg, layerBounds.left(), layerBounds.top(), SkSamplingOptions(SkFilterMode::kLinear));
+                        canvas->drawImageRect(outImg, SkRect::MakeWH((float)pw, (float)ph), layerBounds,
+                                              SkSamplingOptions(SkFilterMode::kLinear), nullptr, SkCanvas::kFast_SrcRectConstraint);
                         return true;
                     }
                 }

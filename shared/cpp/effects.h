@@ -37,7 +37,8 @@ public:
     bool turnCorners(const Layer& layer, double timeMs, SkPoint corners[4]) const;
     bool draw(SkCanvas* canvas, const Scene& scene, const Layer& layer, double timeMs, const SkRect& area, const SkMatrix& placed,
               const std::function<void(SkCanvas*)>& source, const std::function<void(SkCanvas*)>& below, const Grab& grab = nullptr,
-              const Upload& upload = nullptr, float sourceInset = 0, uint32_t mediaId = 0, bool interactivePreview = false) const;
+              const Upload& upload = nullptr, float sourceInset = 0, uint32_t mediaId = 0, bool interactivePreview = false,
+              float previewProxyScale = 1.0f) const;
     void forgetHeld();
 
 private:

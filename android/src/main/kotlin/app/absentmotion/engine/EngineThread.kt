@@ -699,8 +699,7 @@ class EngineThread(private val background: Int, context: Context? = null, privat
                     if (watchedFrames >= 0) { gpuCheck?.trying(native.openGl); closeWatchLater() }
                 }
                 val started = System.nanoTime()
-                val activeEffects = mediaScene?.layers?.sumOf { layer -> layer.effects.count { it["hidden"] != "true" } } ?: 0
-                val heavyEffects = activeEffects >= 4
+                val heavyEffects = mediaScene?.layers?.any { layer -> layer.effects.count { it["hidden"] != "true" } >= 3 } == true
                 val proxyScale = if (heavyEffects && (playing || scrubbing)) 0.5f else 1.0f
                 native.setInteractivePreview(playing || scrubbing)
                 native.setPreviewProxyScale(proxyScale)

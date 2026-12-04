@@ -301,14 +301,15 @@ private:
         fx.upload = [this](const sk_sp<SkImage>& image, bool mipmapped) { return this->upload(image, mipmapped); };
         fx.past = [this](const std::string& uri, int64_t id, int copy, float gain) { return fTrails.at(uri, id, copy, gain); };
         const bool interactive = fInteractivePreview;
-        fx.draw = [this, interactive](SkCanvas* canvas, const Scene& scene, const Layer& layer, double time, const SkRect& area, const SkMatrix& placed,
+        const float proxyScale = fInteractivePreview ? fPreviewProxyScale : 1.0f;
+        fx.draw = [this, interactive, proxyScale](SkCanvas* canvas, const Scene& scene, const Layer& layer, double time, const SkRect& area, const SkMatrix& placed,
                          const std::function<void(SkCanvas*)>& source, const std::function<void(SkCanvas*)>& below) {
             const sk_sp<SkImage> pic = layer.fillType == "media" ? this->picture(layer.mediaUri, layer.id) : nullptr;
             const uint32_t mediaId = pic ? pic->uniqueID() : 0;
             return fEffects.draw(canvas, scene, layer, time, area, placed, source, below,
                                  [this](int w, int h, const std::function<void(SkCanvas*)>& paint, std::vector<uint8_t>* rgba) {
                                      return this->grab(w, h, paint, rgba);
-                                 }, [this](const sk_sp<SkImage>& image) { return this->upload(image, false); }, 0, mediaId, interactive);
+                                 }, [this](const sk_sp<SkImage>& image) { return this->upload(image, false); }, 0, mediaId, interactive, proxyScale);
         };
         return fx;
     }
@@ -1301,31 +1302,10 @@ int EngineImpl::renderScene(Target* target, double timeMs, float scale, float dx
                             uint32_t background, int64_t selectedId, int handles, const PreviewOptions& view) {
     return this->frame(target, 0, false, [&](SkCanvas* canvas) {
         fInteractivePreview = fActivePreview;
-        const float proxyScale = fPreviewProxyScale;
         const LayerEffects fx = this->layerEffects();
         SetFastShutterBlur(!fAccurateBlur);
-        if (proxyScale < 0.99f) {
-            const int proxyW = std::max(1, (int)(target->width * proxyScale));
-            const int proxyH = std::max(1, (int)(target->height * proxyScale));
-            sk_sp<SkSurface> proxySurf = canvas->makeSurface(canvas->imageInfo().makeWH(proxyW, proxyH));
-            if (proxySurf) {
-                RenderPreview(proxySurf->getCanvas(), proxyW, proxyH, fScene, timeMs,
-                              scale * proxyScale, dx * proxyScale, dy * proxyScale, background,
-                              selectedId, handles, view, fCameraView, this->pictures(), fx);
-                if (sk_sp<SkImage> proxyImg = proxySurf->makeImageSnapshot()) {
-                    SkPaint blit;
-                    blit.setBlendMode(SkBlendMode::kSrc);
-                    canvas->drawImageRect(proxyImg, SkRect::MakeIWH(target->width, target->height),
-                                          SkSamplingOptions(SkFilterMode::kLinear), &blit);
-                }
-            } else {
-                RenderPreview(canvas, target->width, target->height, fScene, timeMs, scale, dx, dy, background,
-                              selectedId, handles, view, fCameraView, this->pictures(), fx);
-            }
-        } else {
-            RenderPreview(canvas, target->width, target->height, fScene, timeMs, scale, dx, dy, background,
-                          selectedId, handles, view, fCameraView, this->pictures(), fx);
-        }
+        RenderPreview(canvas, target->width, target->height, fScene, timeMs, scale, dx, dy, background,
+                      selectedId, handles, view, fCameraView, this->pictures(), fx);
         SetFastShutterBlur(false);
         fInteractivePreview = false;
     });
