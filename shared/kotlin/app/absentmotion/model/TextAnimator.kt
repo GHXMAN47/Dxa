@@ -422,6 +422,13 @@ val TextPresets: List<TextPreset> = listOf(
         blurX = 18f,
         blurY = 18f,
     )),
+    TextPreset("Animate In", "Blur Rise In (Fast)", TextAnimator(
+        rangeSelector = RangeSelector(start = 0f, end = 100f, offset = 0f, shape = TextAnimatorShape.RampUp, randomizeOrder = false),
+        position = floatArrayOf(0f, 55f, 0f),
+        opacity = 0f,
+        blurX = 10f,
+        blurY = 26f,
+    )),
 )
 
 fun Layer.withTextPreset(preset: TextPreset): Layer {

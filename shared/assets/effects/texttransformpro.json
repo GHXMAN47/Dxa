@@ -201,6 +201,21 @@
     "exitDuration": 0.45,
     "offset": [[0.0, -100.0], [0.85, 100.0, "cubicBezier 0 0 0.58 1"]]
    }
+  },
+  {
+   "name": "Blur Rise In (Fast)",
+   "params": {
+    "component": 1,
+    "posY": 55.0,
+    "blurY": 26.0,
+    "blurX": 10.0,
+    "alpha": 0.0,
+    "overlap": 35.0,
+    "curve": 0,
+    "exitMode": 2,
+    "exitDuration": 0.18,
+    "offset": [[0.0, -100.0], [0.75, 100.0, "cubicBezier 0 0 0.58 1"]]
+   }
   }
  ]
 }

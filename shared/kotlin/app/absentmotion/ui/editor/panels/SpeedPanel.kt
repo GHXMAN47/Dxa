@@ -101,6 +101,8 @@ import kotlin.math.roundToInt
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.DisposableEffect
 import app.absentmotion.ui.HoldName
+import app.absentmotion.ai.AiAction
+import app.absentmotion.ai.AiTools
 
 @Composable
 fun SpeedPanel(state: EditorState, layer: Layer, modifier: Modifier = Modifier) {
@@ -122,7 +124,7 @@ fun SpeedPanel(state: EditorState, layer: Layer, modifier: Modifier = Modifier) 
         return
     }
     if (!layer.mediaTimed) {
-        NormalSpeed(state, layer, modifier)
+        NormalSpeed(state, layer, ai, modifier)
         return
     }
     BackHandler(state.speedGraphOpen) { state.speedGraphOpen = false }
@@ -148,11 +150,11 @@ fun SpeedPanel(state: EditorState, layer: Layer, modifier: Modifier = Modifier) 
                     state.speedGraphOpen = true
                 }
                 2 -> RemapTime(state, layer, Modifier.fillMaxSize())
-                else -> NormalSpeed(state, layer, Modifier.fillMaxSize())
+                else -> NormalSpeed(state, layer, ai, Modifier.fillMaxSize())
             }
         }
         Spacer(Modifier.height(6.dp))
-        SpeedActionBar(state, layer, layer.node.child("speedMap")?.isKeyframed == true)
+        SpeedActionBar(state, layer, ai, layer.node.child("speedMap")?.isKeyframed == true)
         Spacer(Modifier.height(6.dp))
     }
     if (state.speedPresetsOpen) {
@@ -237,7 +239,7 @@ private fun RemapTime(state: EditorState, layer: Layer, modifier: Modifier) {
 }
 
 @Composable
-private fun NormalSpeed(state: EditorState, layer: Layer, modifier: Modifier) {
+private fun NormalSpeed(state: EditorState, layer: Layer, ai: AiTools, modifier: Modifier) {
     val timed = layer.mediaTimed
     val keyframed = layer.node.child("speedMap")?.isKeyframed == true
     val speed = remember(layer.node, state.sampleMs) {
@@ -296,12 +298,14 @@ private fun NormalSpeed(state: EditorState, layer: Layer, modifier: Modifier) {
 }
 
 @Composable
-private fun SpeedActionBar(state: EditorState, layer: Layer, keyframed: Boolean) {
+private fun SpeedActionBar(state: EditorState, layer: Layer, ai: AiTools, keyframed: Boolean) {
     val reversed = remember(layer.node) {
         val length = (layer.endTime - layer.startTime).toDouble()
         layer.remapped && length > 0 && VideoTiming(layer).let { it.mediaMs(0.0) > it.mediaMs(length) }
     }
+    val smoothActive = layer.aiMarks.any { it.kind == app.absentmotion.ai.AiKind.Smooth }
     Row(Modifier.padding(horizontal = 15.dp).fillMaxWidth().height(30.dp), Arrangement.spacedBy(6.dp)) {
+        RampChip("SMOOTH", true, smoothActive, Modifier.weight(1f)) { state.playing = false; ai.apply(app.absentmotion.ai.AiAction.Smooth) }
         RampChip("REVERSE", true, reversed, Modifier.weight(1f)) { state.toggleReverse() }
         RampChip("CONVERT", !layer.remapped, false, Modifier.weight(1f)) { state.convertTimeRemap() }
         RampChip("RAMP", true, keyframed, Modifier.weight(1f)) { if (!keyframed) state.convertTimeRemap() }
