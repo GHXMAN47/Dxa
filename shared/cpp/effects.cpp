@@ -2172,6 +2172,17 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
         const float spread = InsideGroup() ? margin : 0;
         layerBounds.join(inside.makeOffset(at.left(), at.top()).makeOutset(spread, spread));
     }
+    if (interactivePreview && activeEffects >= 4) {
+        const float maxDim = 2048.0f;
+        const float scaleX = layerBounds.width() > maxDim ? maxDim / layerBounds.width() : 1.0f;
+        const float scaleY = layerBounds.height() > maxDim ? maxDim / layerBounds.height() : 1.0f;
+        const float scale = std::min(scaleX, scaleY);
+        if (scale < 1.0f) {
+            const float cx = layerBounds.centerX(), cy = layerBounds.centerY();
+            layerBounds = SkRect::MakeLTRB(cx - (cx - layerBounds.left()) * scale, cy - (cy - layerBounds.top()) * scale,
+                                           cx + (layerBounds.right() - cx) * scale, cy + (layerBounds.bottom() - cy) * scale);
+        }
+    }
     sk_sp<SkImageFilter> filter = this->chain(scene, layer, timeMs, at, layerBounds, inside, placed, std::move(content), std::move(under), -1, -1,
                                               capture && !window.isEmpty() ? &window : nullptr, sourceInset);
     if (!filter && lift < 0) return false;

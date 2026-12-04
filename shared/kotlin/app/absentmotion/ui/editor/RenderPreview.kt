@@ -183,7 +183,12 @@ internal fun RenderPreviewNotes(state: EditorState, cachedPlaying: State<Boolean
         }
     }
     LaunchedEffect(state.exportOpen) {
-        if (state.exportOpen) PreviewCache.cancel()
+        if (state.exportOpen) {
+            PreviewCache.cancel()
+            PreviewCache.paused = true
+        } else {
+            PreviewCache.paused = false
+        }
     }
     val context = LocalContext.current
     val scope = LocalEditorScope.current

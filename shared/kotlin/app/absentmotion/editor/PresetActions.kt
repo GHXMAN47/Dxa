@@ -59,8 +59,18 @@ fun EditorState.applyPreset(preset: SavedPreset) {
     edit { s -> s.update(id) { applyPreset(it, from, preset.id) } }
 }
 
-internal fun Scene.applyPresetToLayers(ids: Set<Long>, preset: Layer, presetId: String? = null): Scene =
-    layers.filter { it.id in ids }.fold(this) { scene, layer -> scene.update(layer.id) { applyPreset(it, preset, presetId) } }
+internal fun Scene.applyPresetToLayers(ids: Set<Long>, preset: Layer, presetId: String? = null): Scene {
+    val changes = mutableMapOf<Long, XmlNode>()
+    for (layer in layers.filter { it.id in ids }) {
+        changes[layer.id] = applyPreset(layer, preset, presetId).node
+    }
+    return withChildren(node.children.map { child ->
+        if (child.name !in LAYER_TAGS) return@map child
+        val id = Layer(child).id
+        if (id !in ids) return@map child
+        changes[id] ?: child
+    })
+}
 
 fun applyPreset(target: Layer, preset: Layer, presetId: String? = null): Layer {
     val retimed = target.withPresetSpeed(preset)
