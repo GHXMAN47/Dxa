@@ -67,8 +67,13 @@ internal suspend fun exportVideo(
     val (width, height) = exportSize(scene, s.shortSide, even = true)
     val frames = frameCount(scene, s.fps)
     EncoderTrouble.last = null
-    holdingVideo(engine::holdVideo, engine::releaseVideo) {
-        encode(engine, scene, xml, s, out, audio, width, height, frames, hotAtStart, pauseMs, note, looks, sample, progress)
+    engine.exportActive = true
+    try {
+        holdingVideo(engine::holdVideo, engine::releaseVideo) {
+            encode(engine, scene, xml, s, out, audio, width, height, frames, hotAtStart, pauseMs, note, looks, sample, progress)
+        }
+    } finally {
+        engine.exportActive = false
     }
 }
 
@@ -173,6 +178,7 @@ private suspend fun encode(
     engine: EngineThread, scene: Scene, xml: String, s: ExportSettings, out: FileDescriptor, audio: AudioMix?, width: Int, height: Int, frames: Int,
     hotAtStart: Boolean, pauseMs: () -> Long, note: (UiText) -> Unit, looks: (FrameLooks) -> Unit, sample: IntArray?, progress: (Float) -> Unit,
 ) {
+    android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
     val turn = turnsForEncoder(s, width, height)
     val encoder = if (turn) openVideoEncoder(s, height, width, hotAtStart, note) else openVideoEncoder(s, width, height, hotAtStart, note)
     if (turn) Log.i("AMExport", "encoding ${width}x$height as ${height}x$width turned a quarter, shown upright by the file's rotation")
@@ -186,6 +192,7 @@ private suspend fun encode(
     var surface: Surface? = null
     var audioEncoder: MediaCodec? = null
     val spent = LongArray(3)
+    var lastProgressUpdate = 0L
     fun worker(name: String, body: () -> Unit) { workers += thread(name = "am-export-$name") { try { body() } catch (t: Throwable) { fail(t) } } }
     try {
         val input = encoder.createInputSurface().also { surface = it }
@@ -225,7 +232,11 @@ private suspend fun encode(
                         }
                     }
                     if (sample == null && (k == 0 || k == frames / 2)) look(k)
-                    progress((i + 1f) / count * 0.98f)
+                    val now = System.currentTimeMillis()
+                    if (now - lastProgressUpdate >= 85L) {
+                        progress((i + 1f) / count * 0.98f)
+                        lastProgressUpdate = now
+                    }
                     if (i % 30 == 0) ensureStorage()
                     pauseMs().takeIf { it > 0 }?.let { delay(it) }
                 }

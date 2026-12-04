@@ -1883,6 +1883,19 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
     tEffectScale = tOuter > 0 ? tOuter : 1;
     tPixel = tOuter > 0 ? tOuter : canvas->getTotalMatrix().getMinScale();
     tOuter = 0;
+
+    const float t = layer.localTime(timeMs);
+    int activeEffects = 0;
+    for (const LayerEffect& e : layer.effects) {
+        if (e.hidden) continue;
+        const Definition* d = find(e.id);
+        if (!IsIdentityEffect(e, d ? &d->defaults : nullptr, t)) activeEffects++;
+    }
+    if (activeEffects == 0) {
+        source(canvas);
+        return true;
+    }
+
     const SkMatrix device = canvas->getTotalMatrix();
     const float ds = device.getScaleX();
     bool sharp = device.isScaleTranslate() && ds > 0 && ds < 0.999f && std::abs(device.getScaleY() - ds) < 1e-4f * ds;

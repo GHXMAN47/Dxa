@@ -78,8 +78,9 @@ class EngineThread(private val background: Int, context: Context? = null, privat
     private val media = context?.let { MediaLibrary(it, this) }
     private val videos = context?.let { VideoLibrary(it, this) }
     val audio = context?.let { AudioEngine(it) }
-    private val captureLock = Mutex()
+    private var captureLock = Mutex()
     private var capturing = false
+    @Volatile var exportActive = false
     @Volatile var lastStillMs = 0.0
         private set
     @Volatile private var requestedView: PreviewView? = null
@@ -225,7 +226,13 @@ class EngineThread(private val background: Int, context: Context? = null, privat
     private var mediaKey: List<Any?>? = null
     private val pendingView = AtomicReference<Pair<PreviewView, Long>?>(null)
     private val renderPosted = AtomicBoolean(false)
+    private val renderSerial = java.util.concurrent.atomic.AtomicLong()
     private val retryRender = Runnable { requestRender() }
+    private val renderRunnable = Runnable {
+        val currentSerial = renderSerial.get()
+        renderPosted.set(false)
+        if (currentSerial == renderSerial.get()) renderNow()
+    }
     private val viewSerial = java.util.concurrent.atomic.AtomicLong()
     private var shownSerial = 0L
     private val renderedView = MutableStateFlow(RenderedView(0L, -1))
@@ -610,11 +617,12 @@ class EngineThread(private val background: Int, context: Context? = null, privat
     }
 
     private fun requestRender() {
-        if (closed || !renderPosted.compareAndSet(false, true)) return
-        if (!handler.post {
-            renderPosted.set(false)
-            renderNow()
-        }) renderPosted.set(false)
+        if (closed) return
+        renderSerial.incrementAndGet()
+        if (renderPosted.compareAndSet(false, true)) {
+            handler.removeCallbacks(renderRunnable)
+            if (!handler.post(renderRunnable)) renderPosted.set(false)
+        }
     }
 
     internal fun videoFrameReady() = requestRender()
@@ -676,7 +684,7 @@ class EngineThread(private val background: Int, context: Context? = null, privat
     }
 
     private fun renderNow() {
-        if (closed || capturing) return
+        if (closed || capturing || exportActive) return
         if (mediaJob?.isActive == true) return pauseWatch()
         try {
             applyPending()
@@ -690,7 +698,11 @@ class EngineThread(private val background: Int, context: Context? = null, privat
                     if (watchedFrames >= 0) { gpuCheck?.trying(native.openGl); closeWatchLater() }
                 }
                 val started = System.nanoTime()
+                val activeEffects = mediaScene?.layers?.sumOf { layer -> layer.effects.count { !it.hidden } } ?: 0
+                val heavyEffects = activeEffects >= 4
+                val proxyScale = if (heavyEffects && (playing || scrubbing)) 0.5f else 1.0f
                 native.setInteractivePreview(playing || scrubbing)
+                native.setPreviewProxyScale(proxyScale)
                 if (target != 0L && native.renderScene(target, v.timeMs.toDouble(), v.scale, v.dx, v.dy, background, v.selectedId, v.handles, v) != 0) {
                     Log.e("AMEngine", "preview rendering failed")
                 } else {

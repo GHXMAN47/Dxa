@@ -225,6 +225,7 @@ public:
     void setCameraView(bool on) override { fCameraView = on; }
     void setAccurateBlur(bool on) override { fAccurateBlur = on; }
     void setInteractivePreview(bool active) override { fActivePreview = active; }
+    void setPreviewProxyScale(float scale) override { fPreviewProxyScale = std::clamp(scale, 0.25f, 1.0f); }
     int renderFrame(Target*, double timeMs, uint32_t background, int64_t presentTimeNs) override;
     int renderBuffer(AHardwareBuffer* buffer, double timeMs, uint32_t background) override;
     void releaseBuffers() override;
@@ -282,6 +283,7 @@ private:
     bool fAccurateBlur = false;
     bool fActivePreview = false;
     bool fInteractivePreview = false;
+    float fPreviewProxyScale = 1.0f;
     std::vector<VkSemaphore> fFailedSemaphores;
     std::vector<VkSemaphore> fSpareSemaphores;
 
@@ -1299,10 +1301,21 @@ int EngineImpl::renderScene(Target* target, double timeMs, float scale, float dx
                             uint32_t background, int64_t selectedId, int handles, const PreviewOptions& view) {
     return this->frame(target, 0, false, [&](SkCanvas* canvas) {
         fInteractivePreview = fActivePreview;
+        const float proxyScale = fPreviewProxyScale;
         const LayerEffects fx = this->layerEffects();
         SetFastShutterBlur(!fAccurateBlur);
-        RenderPreview(canvas, target->width, target->height, fScene, timeMs, scale, dx, dy, background,
-                      selectedId, handles, view, fCameraView, this->pictures(), fx);
+        if (proxyScale < 0.99f) {
+            canvas->save();
+            canvas->scale(1.0f / proxyScale, 1.0f / proxyScale);
+            const int proxyW = std::max(1, (int)(target->width * proxyScale));
+            const int proxyH = std::max(1, (int)(target->height * proxyScale));
+            RenderPreview(canvas, proxyW, proxyH, fScene, timeMs, scale, dx, dy, background,
+                          selectedId, handles, view, fCameraView, this->pictures(), fx);
+            canvas->restore();
+        } else {
+            RenderPreview(canvas, target->width, target->height, fScene, timeMs, scale, dx, dy, background,
+                          selectedId, handles, view, fCameraView, this->pictures(), fx);
+        }
         SetFastShutterBlur(false);
         fInteractivePreview = false;
     });
