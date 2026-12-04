@@ -164,7 +164,6 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val ai = state.aiTools
-    if (!state.effectBrowserOpen) app.absentmotion.ui.editor.effects.AiFpsBoostDialog(ai, state.scene)
     if (captions) CaptionsSheet(state, clipId = state.selectedId) { captions = false }
     if (lyricsOpen) LyricsToolDialog(state) { lyricsOpen = false }
     if (properties) {
@@ -266,7 +265,6 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
             if (kind == "text") Tile(ThreeDTextTool) { state.panel = EditorPanel.ThreeDText } else null,
             if (app.absentmotion.platform.PlatformFeatures.ai && still?.mediaFill != null) Tile(AiTools) { openEffectBrowser(state, "ai") } else null,
             if (app.absentmotion.platform.PlatformFeatures.ai && video) Tile(CaptionTools) { state.playing = false; captions = true } else null,
-            if (app.absentmotion.platform.PlatformFeatures.ai && video) Tile(FpsBoostTool, enabled = ai.running == null, active = still.aiMarks.any { it.kind == app.absentmotion.ai.AiKind.FpsBoost }) { state.playing = false; ai.apply(AiAction.FpsBoost) } else null,
             if (app.absentmotion.platform.PlatformFeatures.ai && video) Tile(ReverseTool, enabled = ai.running == null, active = still.reverseMark != null) { state.playing = false; ai.apply(AiAction.Reverse) } else null,
             if (kind != "text") Tile(LyricsTool) { state.playing = false; lyricsOpen = true } else null,
             if (video) Tile(ScreenshotTool, enabled = !shooting) {
@@ -452,7 +450,6 @@ private val EditGroup = Tool(R.string.layer_tool_edit_group, SelectionIcons.Ente
 private val FramePick = Tool(R.string.layer_tool_frame, app.absentmotion.ui.home.HomeIcons.FrameRate, 18.1f)
 private val CutoutEdge = Tool(R.string.cutout_edge, PanelIcons.TabBorder, 18.1f)
 private val ReverseTool = Tool(R.string.speed_reverse, PanelIcons.Reverse, 19.4f)
-private val FpsBoostTool = Tool(R.string.fps_boost_title, app.absentmotion.ui.home.HomeIcons.FrameRate, 19.4f)
 private val ScreenshotTool = Tool(R.string.layer_tool_screenshot, PanelIcons.Screenshot, 19.4f)
 private val TexturesTool = Tool(R.string.model_textures, PanelIcons.Textures, 19.4f)
 private val PoseTool = Tool(R.string.model_pose, PanelIcons.Bone, 19.4f)

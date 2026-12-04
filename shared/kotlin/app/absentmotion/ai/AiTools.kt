@@ -12,8 +12,6 @@ import app.absentmotion.i18n.AppText
 import app.absentmotion.i18n.UiText
 import app.absentmotion.i18n.txt
 import android.content.Context
-import android.media.MediaExtractor
-import android.media.MediaFormat
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -25,7 +23,6 @@ import app.absentmotion.export.FrameInterpolation
 import app.absentmotion.export.Smoothing
 import app.absentmotion.export.holdingVideo
 import app.absentmotion.library.CrashLogs
-import app.absentmotion.media.setExtractorDataSource
 import app.absentmotion.model.Layer
 import app.absentmotion.model.MediaDeclaration
 import app.absentmotion.model.XmlNode
@@ -42,12 +39,11 @@ import kotlin.math.sqrt
 
 enum class AiAction(@StringRes val title: Int) {
     Background(R.string.ai_remove_background), Noise(R.string.ai_reduce_noise), Video(R.string.ai_remove_background_video), Smooth(R.string.smooth_clip),
-    Enhance(R.string.ai_enhance), FpsBoost(R.string.fps_boost_title), Reverse(R.string.speed_reverse);
+    Enhance(R.string.ai_enhance), Reverse(R.string.speed_reverse);
 
     val offered: Boolean get() = when (this) {
         Noise -> true
         Enhance -> true
-        FpsBoost -> true
         Video -> BackgroundRemoval.AVAILABLE
         Background -> BackgroundRemoval.AVAILABLE
         Smooth, Reverse -> false
@@ -65,7 +61,6 @@ enum class AiAction(@StringRes val title: Int) {
             layer.aiBuried(AiKind.Enhance) -> txt(R.string.ai_undo_newer_first)
             else -> null
         }
-        FpsBoost -> videoReason(layer, AiKind.FpsBoost)
         Smooth -> videoReason(layer, AiKind.Smooth)
         Reverse -> videoReason(layer, null) ?: if (layer?.aiMarks.orEmpty().any { it.kind == AiKind.Smooth || it.kind == AiKind.Enhance }) txt(R.string.speed_reverse_remove_ai) else null
         Video -> videoReason(layer, null) ?: if (layer?.shape.isNullOrEmpty()) txt(R.string.ai_select_video_layer) else null
@@ -105,8 +100,6 @@ class AiTools(private val context: Context, internal val state: EditorState, pri
     internal var videoMatteOptions by mutableStateOf(VideoMatteOptions())
     var enhanceSetup by mutableStateOf<Layer?>(null)
     var enhance by mutableStateOf(EnhanceOptions())
-    var fpsBoostSetup by mutableStateOf<Layer?>(null)
-    internal var fpsBoostOptions by mutableStateOf(RifeBoostOptions())
     var cutoutSetup by mutableStateOf<Layer?>(null)
     var cutoutQuality by mutableStateOf(CutoutQuality.Standard)
     var beatSyncSetup by mutableStateOf<Layer?>(null)
@@ -263,11 +256,6 @@ class AiTools(private val context: Context, internal val state: EditorState, pri
             enhanceSetup = layer
             return
         }
-        if (action == AiAction.FpsBoost && !confirmed) {
-            dismiss()
-            fpsBoostSetup = layer
-            return
-        }
         if (action == AiAction.Background && !confirmed) {
             if (retry != action) Cutout.parse(layer.backgroundMark?.node?.get("option")).let { subject = it.keep; edge = it.edge }
             dismiss()
@@ -283,7 +271,6 @@ class AiTools(private val context: Context, internal val state: EditorState, pri
         noiseSetup = null
         smoothSetup = null
         enhanceSetup = null
-        fpsBoostSetup = null
         state.playing = false
         state.effectBrowserOpen = false
         running = action; last = action; progress = 0f; message = AppText.get(R.string.ai_preparing); retry = null
@@ -292,7 +279,6 @@ class AiTools(private val context: Context, internal val state: EditorState, pri
             AiAction.Video -> BackgroundAiManager.TASK_VIDEO_BACKGROUND_REMOVE
             AiAction.Noise -> BackgroundAiManager.TASK_REDUCE_NOISE
             AiAction.Enhance -> BackgroundAiManager.TASK_AI_ENHANCE
-            AiAction.FpsBoost -> BackgroundAiManager.TASK_FPS_BOOST
             AiAction.Smooth -> BackgroundAiManager.TASK_TWIXTOR
             AiAction.Reverse -> BackgroundAiManager.TASK_REVERSE
         }
@@ -345,40 +331,6 @@ class AiTools(private val context: Context, internal val state: EditorState, pri
                         option = options.xml,
                         attribute = attribute,
                         extraJson = BackgroundAiManager.encodeStringMap(extra),
-                    )
-                } else if (action == AiAction.FpsBoost) {
-                    val fillUri = layer.mediaFill!!.uri
-                    val media = checkNotNull(
-                        state.scene.media(fillUri)
-                            ?: state.project.media(fillUri)
-                            ?: layer.aiMarks.firstOrNull { it.result == fillUri }?.media
-                            ?: withContext(Dispatchers.IO) { probeVideoMedia(context, fillUri) },
-                    ) { AppText.get(R.string.ai_video_missing) }
-                    val chosen = fpsBoostOptions
-                    if (!RifeV46Model.isInstalled(context)) {
-                        val downloadingText = AppText.get(R.string.fps_boost_downloading)
-                        report(0f, downloadingText)
-                        RifeV46Model.download(context) { fraction ->
-                            progress = fraction.coerceIn(0f, 1f)
-                            BackgroundAiManager.progress(key, fraction.coerceIn(0f, 1f), downloadingText)
-                        }
-                    }
-                    val output = withContext(BackgroundAiManager.backgroundDispatcher) {
-                        RifeFpsBoost.run(context, layer, media, chosen, report).also { result = it }
-                    }
-                    ensureActive()
-                    ensureTargetStillValid()
-                    BackgroundAiManager.CompletedJob(
-                        projectId = projectId,
-                        layerId = layer.id,
-                        taskType = BackgroundAiManager.TASK_FPS_BOOST,
-                        outputPath = output.file.absolutePath,
-                        outputUri = output.declaration.uri,
-                        mediaXml = output.declaration.node.toXml(),
-                        originalUri = layer.node["fillVideo"],
-                        originalMediaXml = media.node.toXml(),
-                        option = chosen.optionString,
-                        attribute = "fillVideo",
                     )
                 } else if (action == AiAction.Video) {
                     val media = checkNotNull(state.scene.media(layer.mediaFill!!.uri)) { AppText.get(R.string.ai_video_missing) }
@@ -534,7 +486,7 @@ class AiTools(private val context: Context, internal val state: EditorState, pri
             } catch (_: LinkageError) {
                 message = AppText.get(when (action) {
                     AiAction.Noise -> R.string.ai_noise_unavailable
-                    AiAction.Enhance, AiAction.FpsBoost -> R.string.ai_runtime_unavailable
+                    AiAction.Enhance -> R.string.ai_runtime_unavailable
                     else -> R.string.ai_background_unavailable
                 })
             } finally {
@@ -569,31 +521,4 @@ internal fun aiMedia(context: Context, file: File, type: String, extra: Map<Stri
         "uri" to uri, "filename" to file.name, "title" to file.name, "type" to type,
         "size" to "${file.length()}", "infoUpdated" to "${System.currentTimeMillis()}",
     ) + extra)))
-}
-
-private fun probeVideoMedia(context: Context, uri: String): MediaDeclaration? {
-    val extractor = MediaExtractor()
-    return try {
-        setExtractorDataSource(extractor, context, uri)
-        val idx = (0 until extractor.trackCount).firstOrNull {
-            extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true
-        } ?: return null
-        val fmt = extractor.getTrackFormat(idx)
-        val w = if (fmt.containsKey(MediaFormat.KEY_WIDTH)) fmt.getInteger(MediaFormat.KEY_WIDTH) else 0
-        val h = if (fmt.containsKey(MediaFormat.KEY_HEIGHT)) fmt.getInteger(MediaFormat.KEY_HEIGHT) else 0
-        val dur = if (fmt.containsKey(MediaFormat.KEY_DURATION)) fmt.getLong(MediaFormat.KEY_DURATION) else 0L
-        val fps = if (fmt.containsKey(MediaFormat.KEY_FRAME_RATE)) fmt.getInteger(MediaFormat.KEY_FRAME_RATE).toFloat() else 30f
-        MediaDeclaration(XmlNode("media", linkedMapOf(
-            "uri" to uri,
-            "type" to "video/mp4",
-            "width" to "$w",
-            "height" to "$h",
-            "duration" to "$dur",
-            "fps" to app.absentmotion.model.fpsText(fps),
-        )))
-    } catch (_: Throwable) {
-        null
-    } finally {
-        runCatching { extractor.release() }
-    }
 }

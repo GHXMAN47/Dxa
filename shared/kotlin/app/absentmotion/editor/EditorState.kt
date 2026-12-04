@@ -140,8 +140,7 @@ class EditorState(
             if (job.taskType == BackgroundAiManager.TASK_TWIXTOR_CACHE) history.amend(updated)
             else history.edit(null, updated)
             if (job.taskType == BackgroundAiManager.TASK_TWIXTOR ||
-                job.taskType == BackgroundAiManager.TASK_TWIXTOR_CACHE ||
-                job.taskType == BackgroundAiManager.TASK_FPS_BOOST
+                job.taskType == BackgroundAiManager.TASK_TWIXTOR_CACHE
             ) {
                 engine.invalidateVideoLayer(job.layerId)
             }

@@ -51,14 +51,6 @@ internal object AiNative {
     external fun nativeUpscale(handle: Long, input: IntArray, width: Int, height: Int, netScale: Int, outScale: Int, tile: Int, overlap: Int, output: IntArray): Int
     external fun nativeCutout(handle: Long, bitmap: Bitmap, size: Int): Int
     external fun nativeInterpolate(handle: Long, first: IntArray, second: IntArray, width: Int, height: Int, t: Float, padding: Int, maxPixels: Int, output: IntArray): Int
-    external fun nativeRifeOpen(param: String, bin: String, useGpu: Boolean, maxThreads: Int): Long
-    external fun nativeRifeOnGpu(handle: Long): Boolean
-    external fun nativeRifeCancel(handle: Long)
-    external fun nativeRifeClearCancel(handle: Long)
-    external fun nativeRifeClose(handle: Long)
-    external fun nativeRifeMad(first: IntArray, second: IntArray, width: Int, height: Int): Float
-    external fun nativeRifeIsSceneCut(first: IntArray, second: IntArray, width: Int, height: Int): Boolean
-    external fun nativeRifeInterpolate(handle: Long, first: IntArray, second: IntArray, width: Int, height: Int, t: Float, motionBlur: Float, output: IntArray): Int
     external fun nativeRvmOpen(param: String, bin: String, useGpu: Boolean): Long
     external fun nativeRvmHasModel(handle: Long): Boolean
     external fun nativeRvmReset(handle: Long)

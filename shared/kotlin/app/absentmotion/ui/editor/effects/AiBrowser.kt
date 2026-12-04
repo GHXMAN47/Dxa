@@ -38,9 +38,6 @@ import app.absentmotion.ai.AiEnhance
 import app.absentmotion.ai.AiSmooth
 import app.absentmotion.ai.AiTools
 import app.absentmotion.ai.CutoutQuality
-import app.absentmotion.ai.RifeResolution
-import app.absentmotion.ai.RifeTargetFps
-import app.absentmotion.ai.RifeV46Model
 import app.absentmotion.ai.RvmModel
 import app.absentmotion.ai.VideoMatteOptions
 import kotlinx.coroutines.launch
@@ -165,14 +162,6 @@ internal fun AiBackdrop(modifier: Modifier, action: AiAction? = null) {
                 drawRect(Color.White.copy(alpha = 0.85f), Offset(cx - unit * 0.22f, cy - unit * 0.02f), androidx.compose.ui.geometry.Size(unit * 0.2f, unit * 0.2f))
                 drawRect(Color.White.copy(alpha = 0.85f), Offset(cx - unit * 0.22f, cy - unit * 0.22f), androidx.compose.ui.geometry.Size(unit * 0.44f, unit * 0.44f), style = stroke)
                 drawLine(Color.White.copy(alpha = 0.85f), Offset(cx + unit * 0.02f, cy - unit * 0.02f), Offset(cx + unit * 0.15f, cy - unit * 0.15f), unit * 0.025f, StrokeCap.Round)
-            }
-            AiAction.FpsBoost -> {
-                for (i in -1..1) {
-                    val x = cx + i * unit * 0.14f
-                    val top = cy - unit * 0.16f + (i + 1) * unit * 0.03f
-                    val bot = cy + unit * 0.16f - (i + 1) * unit * 0.03f
-                    drawLine(Color.White.copy(alpha = 0.85f), Offset(x, top), Offset(x, bot), unit * 0.035f, StrokeCap.Round)
-                }
             }
             AiAction.Smooth, AiAction.Reverse, null -> Unit
         }
@@ -993,143 +982,6 @@ internal fun AiSmoothDialog(tools: AiTools, scene: Scene) {
         text = { SmoothingHelp(Am.OnDark, Modifier.heightIn(max = 420.dp)) },
         confirmButton = { DialogPill(stringResource(R.string.ok)) { help = false } },
         containerColor = Am.Field)
-}
-
-@Composable
-internal fun AiFpsBoostDialog(tools: AiTools, scene: Scene) {
-    val layer = tools.fpsBoostSetup ?: return
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val installed = remember(RifeV46Model.revision) { RifeV46Model.isInstalled(context) }
-    val media = layer.mediaFill?.uri?.let(scene::media)
-    val opts = tools.fpsBoostOptions
-
-    var downloading by remember { mutableStateOf(false) }
-    var downloadProgress by remember { mutableStateOf(0f) }
-    var downloadError by remember { mutableStateOf<String?>(null) }
-
-    fun startDownload() {
-        if (downloading) return
-        downloading = true
-        downloadProgress = 0f
-        downloadError = null
-        scope.launch {
-            try {
-                RifeV46Model.download(context) { p -> downloadProgress = p }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                downloadError = e.message ?: context.getString(R.string.fps_boost_download_offline)
-            } finally {
-                downloading = false
-            }
-        }
-    }
-
-    AlertDialog(
-        onDismissRequest = { if (!downloading) tools.fpsBoostSetup = null },
-        title = { Text(stringResource(AiAction.FpsBoost.title), color = Am.OnDark) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                if (!installed) {
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(Am.PanelInset)
-                            .padding(12.dp),
-                    ) {
-                        Text(stringResource(R.string.fps_boost_download_title), color = Am.OnDark, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        if (downloading) {
-                            Spacer(Modifier.height(8.dp))
-                            LinearProgressIndicator(
-                                progress = { downloadProgress },
-                                modifier = Modifier.fillMaxWidth(),
-                                color = Am.Accent,
-                            )
-                            Text(
-                                "${(downloadProgress * 100).roundToInt()}%",
-                                Modifier.padding(top = 4.dp),
-                                color = Am.Caption,
-                                fontSize = 11.sp,
-                            )
-                        } else {
-                            if (downloadError != null) {
-                                Text(downloadError!!, Modifier.padding(top = 6.dp), color = Am.Warning, fontSize = 12.sp)
-                            }
-                            Spacer(Modifier.height(8.dp))
-                            DialogPill(
-                                stringResource(if (downloadError != null) R.string.aibrowser_retry else R.string.fps_boost_download_btn),
-                                editor = true,
-                            ) { startDownload() }
-                        }
-                    }
-                    Spacer(Modifier.height(12.dp))
-                }
-
-                Text(stringResource(R.string.fps_boost_target_fps), color = Am.Caption, fontSize = 12.sp)
-                Pills(
-                    options = RifeTargetFps.entries,
-                    selected = opts.target,
-                    enabled = !downloading,
-                    label = { stringResource(it.labelRes) },
-                ) { tools.fpsBoostOptions = opts.copy(target = it) }
-
-                Spacer(Modifier.height(12.dp))
-                Text(stringResource(R.string.fps_boost_resolution), color = Am.Caption, fontSize = 12.sp)
-                Pills(
-                    options = RifeResolution.entries,
-                    selected = opts.resolution,
-                    enabled = !downloading,
-                    label = { stringResource(it.labelRes) },
-                ) { tools.fpsBoostOptions = opts.copy(resolution = it) }
-
-                Spacer(Modifier.height(12.dp))
-                AiToggleRow(
-                    label = stringResource(R.string.fps_boost_fix_choppy),
-                    checked = opts.fixChoppy,
-                    enabled = !downloading,
-                ) { tools.fpsBoostOptions = opts.copy(fixChoppy = it) }
-
-                AiToggleRow(
-                    label = stringResource(R.string.fps_boost_scene_cut),
-                    checked = opts.sceneCutProtection,
-                    enabled = !downloading,
-                ) { tools.fpsBoostOptions = opts.copy(sceneCutProtection = it) }
-
-                AiToggleRow(
-                    label = stringResource(R.string.fps_boost_save_clip),
-                    checked = opts.saveToSavedClips,
-                    enabled = !downloading,
-                ) { tools.fpsBoostOptions = opts.copy(saveToSavedClips = it) }
-
-                Spacer(Modifier.height(10.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.fps_boost_motion_blur), color = Am.Caption, fontSize = 12.sp)
-                    Text("${opts.motionBlurPercent}%", color = Am.Accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                }
-                Slider(
-                    value = opts.motionBlurPercent.toFloat(),
-                    onValueChange = { tools.fpsBoostOptions = opts.copy(motionBlurPercent = it.roundToInt().coerceIn(0, 100)) },
-                    valueRange = 0f..100f,
-                    enabled = !downloading,
-                    colors = SliderDefaults.colors(thumbColor = Am.Accent, activeTrackColor = Am.Accent),
-                )
-            }
-        },
-        confirmButton = {
-            DialogPill(
-                stringResource(if (installed) R.string.start else R.string.ai_download_and_start),
-                enabled = !downloading && media != null && AiNative.loaded,
-            ) { tools.apply(AiAction.FpsBoost, confirmed = true) }
-        },
-        dismissButton = {
-            DialogPill(stringResource(R.string.cancel), primary = false, editor = true) {
-                if (!downloading) tools.fpsBoostSetup = null
-            }
-        },
-        containerColor = Am.Field,
-    )
 }
 
 @Composable

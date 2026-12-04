@@ -666,7 +666,6 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
     AiNoiseDialog(ai)
     AiCutoutDialog(ai, state.scene)
     AiEnhanceDialog(ai, state.scene) { catalog.find(QUICK_SHARPEN)?.let(::pick) }
-    AiFpsBoostDialog(ai, state.scene)
     captionClip?.let { id -> CaptionsSheet(state, clipId = id) { captionClip = null; close() } }
 }
 

@@ -191,7 +191,7 @@ fun EditorState.toggleReverse() {
         remap != null -> layer.withElement(RemapRef, remap.reversedInTime())
         else -> {
             val timing = VideoTiming(layer)
-            val marks = layer.node.child("speedMap")?.keyframes.orEmpty().mapNotNull { it.t.toDoubleOrNull() }
+            val marks = layer.node.child("speedMap")?.keyframes.orEmpty().map { it.t.toDouble() }.filter { it.isFinite() }
             val locals = (listOf(0.0, length.toDouble()) + marks.map { timing.localMs(it) }).distinct().sorted()
             val keys = locals.map { local ->
                 val media = timing.mediaMs(length - local) / 1000.0
