@@ -313,7 +313,6 @@ object PreviewCache {
         private set
     private var rendered by mutableStateOf<CacheKey?>(null)
     var paused by mutableStateOf(false)
-        private set
     private var resumable = false
     private var storeSize = 0 to 0
     @Volatile private var store: FrameStore? = null
