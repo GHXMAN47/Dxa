@@ -857,7 +857,7 @@ half4 main(float2 coord) {
 })")).effect;
     if (!effect) return r;
     SkRuntimeShaderBuilder builder(effect);
-    const std::array<std::string_view, 3> names = {"rTex", "gTex", "bTex"};
+    std::array<std::string_view, 3> names = {"rTex", "gTex", "bTex"};
     const std::array<sk_sp<SkImageFilter>, 3> inputs = {std::move(r), std::move(g), std::move(b)};
     return SkImageFilters::RuntimeShader(builder, 0.0f, names.data(), inputs.data(), 3);
 }
