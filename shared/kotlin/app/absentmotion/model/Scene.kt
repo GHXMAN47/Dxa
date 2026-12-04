@@ -6,6 +6,7 @@ import kotlin.math.roundToInt
 import kotlin.random.Random
 
 const val NATIVE_AMVER = "1002592"
+internal val LAYER_TAGS: Set<String> get() = Scene.LAYER_TAGS
 
 @JvmInline
 value class Scene(val node: XmlNode) {
@@ -214,7 +215,7 @@ value class Scene(val node: XmlNode) {
         return withLayers(out)
     }
 
-    private fun withChildren(children: List<XmlNode>): Scene {
+    internal fun withChildren(children: List<XmlNode>): Scene {
         val end = children.filter { it.name in LAYER_TAGS }.maxOfOrNull { Layer(it).endTime } ?: 0
         val before = identitySet(node.children)
         val after = identitySet(children)
