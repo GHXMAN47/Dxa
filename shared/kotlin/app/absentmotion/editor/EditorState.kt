@@ -22,6 +22,7 @@ import app.absentmotion.model.KeyScope
 import app.absentmotion.model.Layer
 import app.absentmotion.model.PropRef
 import app.absentmotion.model.Scene
+import app.absentmotion.model.mediaTimed
 import app.absentmotion.model.nestedHostTime
 import app.absentmotion.model.nestedTime
 import app.absentmotion.model.withValueLinksFollowing
@@ -334,6 +335,12 @@ class EditorState(
     var historyOpen by mutableStateOf(false)
 
     var presetsOpen by mutableStateOf(false)
+
+    var speedGraphOpen by mutableStateOf(false)
+
+    var speedPresetsOpen by mutableStateOf(false)
+
+    val timeRemapOpen: Boolean get() = panel == EditorPanel.Speed && selected?.mediaTimed == true
 
     var textPresetBrowserOpen by mutableStateOf(false)
 

@@ -1,11 +1,8 @@
 package app.absentmotion.ui.editor.panels
 
-import app.absentmotion.audio.keepPitch
-import app.absentmotion.audio.soundUri
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -44,11 +42,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.absentmotion.R
-import app.absentmotion.ai.AiAction
-import app.absentmotion.ai.AiKind
-import app.absentmotion.ai.AiTools
-import app.absentmotion.ai.aiMarks
-import app.absentmotion.ai.reverseMark
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.shape.CircleShape
@@ -59,22 +52,23 @@ import androidx.compose.ui.text.font.FontWeight
 import app.absentmotion.editor.EditorState
 import app.absentmotion.editor.KeyTarget
 import app.absentmotion.editor.applyTimeRemapPreset
-import app.absentmotion.editor.freezeFrame
+import app.absentmotion.editor.convertTimeRemap
+import app.absentmotion.editor.fitVideoEnd
+import app.absentmotion.editor.fitVideoStart
 import app.absentmotion.editor.gotoSpeedKeyframe
 import app.absentmotion.editor.hasSpeedKeyframe
 import app.absentmotion.editor.hintEasing
-import app.absentmotion.editor.retimeVideo
 import app.absentmotion.editor.reverseRemap
 import app.absentmotion.editor.setVideoSpeed
 import app.absentmotion.editor.setVideoSpeedAtPlayhead
 import app.absentmotion.editor.toggleKeyframe
+import app.absentmotion.editor.toggleReverse
 import app.absentmotion.editor.turnOffRemap
 import app.absentmotion.editor.turnOnRemap
 import app.absentmotion.library.AeTimeRemapPresets
 import app.absentmotion.library.CustomTimeRemapPresetStore
 import app.absentmotion.library.TimeRemapPreset
 import app.absentmotion.library.extractTimeRemapKeys
-import app.absentmotion.model.CurvePoint
 import app.absentmotion.model.FASTEST_SPEED
 import app.absentmotion.model.Layer
 import app.absentmotion.model.RemapRef
@@ -84,12 +78,15 @@ import app.absentmotion.model.easing
 import app.absentmotion.model.keyframes
 import app.absentmotion.model.remapped
 import app.absentmotion.model.SLOWEST_SPEED
-import app.absentmotion.model.SpeedTicks
+import app.absentmotion.model.SPEED_UI_MAX
+import app.absentmotion.model.SPEED_UI_MIN
+import app.absentmotion.model.flatCurve
 import app.absentmotion.model.isKeyframed
 import app.absentmotion.model.normalSpeed
 import app.absentmotion.model.layerSpeed
 import app.absentmotion.model.mediaTimed
 import app.absentmotion.model.rulerTick
+import app.absentmotion.model.speedCurve
 import app.absentmotion.model.steppedSpeed
 import app.absentmotion.model.tickSpeed
 import app.absentmotion.platform.BackHandler
@@ -104,39 +101,87 @@ import app.absentmotion.ui.theme.animatedColor
 import app.absentmotion.ui.theme.fadeBackground
 import kotlin.math.roundToInt
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.DisposableEffect
 import app.absentmotion.ui.HoldName
 
 @Composable
 fun SpeedPanel(state: EditorState, layer: Layer, modifier: Modifier = Modifier) {
     val ai = state.aiTools
+    val context = LocalContext.current
     val video = layer.mediaFill?.video == true
     var tab by remember(layer.id) { mutableIntStateOf(if (layer.remapped && video) 2 else if (layer.node.child("speedMap")?.isKeyframed == true) 1 else 0) }
-    var editing by remember(layer.id) { mutableStateOf<List<CurvePoint>?>(null) }
+    var customRev by remember { mutableIntStateOf(0) }
+    val customPresets = remember(customRev) { CustomTimeRemapPresetStore.list(context) }
     SideEffect { state.keyTarget = KeyTarget(SpeedRef, "1.000000") }
+    DisposableEffect(Unit) {
+        onDispose {
+            state.speedGraphOpen = false
+            state.speedPresetsOpen = false
+        }
+    }
     if (state.easingOpen) {
         EasingPanel(state, modifier)
         return
     }
     if (!layer.mediaTimed) {
-        NormalSpeed(state, layer, ai, modifier)
+        NormalSpeed(state, layer, modifier)
         return
     }
-    BackHandler(editing != null) { editing = null }
-    Swap(editing != null, modifier, rise = 0.dp) {
-        val base = editing
-        if (base != null) SpeedCurveEditor(state, layer, ai, base, { editing = null }, Modifier.fillMaxSize())
-        else Column(Modifier.fillMaxSize()) {
-            val locked = layer.remapped && video
-            if (locked && tab != 2) SideEffect { tab = 2 }
-            SpeedTabs(tab, if (video) 3 else 2, Modifier.padding(top = 8.dp).align(Alignment.CenterHorizontally), locked) { tab = it }
-            Swap(tab, Modifier.fillMaxWidth().weight(1f), rise = 0.dp) {
-                when (tab) {
-                    1 -> CurvePresets(state, layer, Modifier.fillMaxSize()) { editing = it }
-                    2 -> RemapTime(state, layer, Modifier.fillMaxSize())
-                    else -> NormalSpeed(state, layer, ai, Modifier.fillMaxSize())
+    BackHandler(state.speedGraphOpen) { state.speedGraphOpen = false }
+    if (state.speedGraphOpen) {
+        val curve = layer.speedCurve() ?: flatCurve(layer.normalSpeed().coerceIn(SPEED_UI_MIN, SPEED_UI_MAX))
+        SpeedCurveEditor(state, layer, ai, curve, { state.speedGraphOpen = false }, modifier)
+        return
+    }
+    val usable = listOf(state.sampleMs < layer.startTime, state.sampleMs in (layer.startTime + 1) until layer.endTime,
+        state.sampleMs in (layer.startTime + 1) until layer.endTime, state.sampleMs > layer.endTime)
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.padding(start = 15.dp, end = 15.dp, top = 8.dp).fillMaxWidth().height(30.dp)) {
+            RetimeButtons(state, usable, Modifier.fillMaxSize())
+        }
+        Spacer(Modifier.height(6.dp))
+        val locked = layer.remapped && video
+        if (locked && tab != 2) SideEffect { tab = 2 }
+        SpeedTabs(tab, if (video) 3 else 2, Modifier.align(Alignment.CenterHorizontally), locked) { tab = it }
+        Swap(tab, Modifier.fillMaxWidth().weight(1f), rise = 0.dp) {
+            when (tab) {
+                1 -> CurvePresets(state, layer, Modifier.fillMaxSize()) { points ->
+                    state.applySpeedCurve(points)
+                    state.speedGraphOpen = true
                 }
+                2 -> RemapTime(state, layer, Modifier.fillMaxSize())
+                else -> NormalSpeed(state, layer, Modifier.fillMaxSize())
             }
         }
+        Spacer(Modifier.height(6.dp))
+        SpeedActionBar(state, layer, layer.node.child("speedMap")?.isKeyframed == true)
+        Spacer(Modifier.height(6.dp))
+    }
+    if (state.speedPresetsOpen) {
+        TimeRemapPresetsDialog(
+            layer = layer,
+            customPresets = customPresets,
+            onApply = { preset ->
+                state.applyTimeRemapPreset(preset)
+                state.speedPresetsOpen = false
+            },
+            onSaveCurrent = { name ->
+                val keys = layer.extractTimeRemapKeys()
+                if (keys.isNotEmpty()) {
+                    CustomTimeRemapPresetStore.save(context, name, keys)
+                    customRev++
+                }
+            },
+            onRenameCustom = { id, newName ->
+                CustomTimeRemapPresetStore.rename(context, id, newName)
+                customRev++
+            },
+            onDeleteCustom = { id ->
+                CustomTimeRemapPresetStore.delete(context, id)
+                customRev++
+            },
+            onDismiss = { state.speedPresetsOpen = false },
+        )
     }
     AiSmoothDialog(ai, state.scene)
 }
@@ -194,123 +239,74 @@ private fun RemapTime(state: EditorState, layer: Layer, modifier: Modifier) {
 }
 
 @Composable
-private fun NormalSpeed(state: EditorState, layer: Layer, ai: AiTools, modifier: Modifier) {
-    val context = LocalContext.current
+private fun NormalSpeed(state: EditorState, layer: Layer, modifier: Modifier) {
     val timed = layer.mediaTimed
     val keyframed = layer.node.child("speedMap")?.isKeyframed == true
     val speed = remember(layer.node, state.sampleMs) {
         when {
-            !timed -> layer.layerSpeed().coerceIn(SLOWEST_SPEED, FASTEST_SPEED)
+            !timed -> layer.layerSpeed().coerceIn(SPEED_UI_MIN, SPEED_UI_MAX)
             keyframed -> VideoTiming(layer).speed((state.sampleMs - layer.startTime).toDouble().coerceAtLeast(0.0)).coerceIn(0f, FASTEST_SPEED)
-            else -> layer.normalSpeed().coerceIn(SLOWEST_SPEED, FASTEST_SPEED)
+            else -> layer.normalSpeed().coerceIn(SPEED_UI_MIN, SPEED_UI_MAX)
         }
     }
-    val inside = state.sampleMs in (layer.startTime + 1) until layer.endTime
-    val before = state.sampleMs < layer.startTime
-    val past = state.sampleMs > layer.endTime
-    val usable = listOf(before, inside, inside, past)
-    val held = remember { arrayOfNulls<Layer>(1) }
     val speedLabel = stringResource(R.string.a11y_speed)
-    val secondsLabel = stringResource(R.string.speed_seconds)
-    val video = layer.mediaFill?.video == true && ai.running == null
-    var presetsSheetOpen by remember { mutableStateOf(false) }
-    var customRev by remember { mutableIntStateOf(0) }
-    val customPresets = remember(customRev) { CustomTimeRemapPresetStore.list(context) }
+    val shown = speed.coerceIn(if (keyframed) 0f else SPEED_UI_MIN, SPEED_UI_MAX)
 
-    Column(modifier.padding(top = 6.dp), Arrangement.spacedBy(6.dp)) {
-        if (timed) {
-            Row(Modifier.padding(horizontal = 15.dp).fillMaxWidth().height(34.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
-                RetimeButtons(state, usable, Modifier.weight(1f).fillMaxHeight())
-                RampChip("< Prev", state.hasSpeedKeyframe(-1)) { state.gotoSpeedKeyframe(-1) }
-                RecordingKeyframeButton(state, Modifier.size(34.dp), true, { state.toggleKeyframe() }) {
-                    PanelIcon(PanelIcons.Keyframe, Am.OnDark, size = 18.dp, description = stringResource(R.string.a11y_keyframe))
-                }
-                RampChip("Next >", state.hasSpeedKeyframe(1)) { state.gotoSpeedKeyframe(1) }
-                RampChip("Graph", true, state.easingOpen) {
-                    if (layer.easing(SpeedRef) != null) state.easingOpen = true else state.hintEasing(layer.keyframes(SpeedRef).size)
-                }
-                RampChip("Presets", true, presetsSheetOpen) { presetsSheetOpen = true }
-            }
-        }
+    Column(modifier.padding(top = 6.dp)) {
         Row(Modifier.padding(horizontal = 15.dp).fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
-            val minTickSpeed = if (keyframed) 0f else SLOWEST_SPEED
-            EffectRuler(rulerTick(speed.coerceAtLeast(SLOWEST_SPEED)).toFloat(), 1f, 1f, SpeedTicks.size.toFloat(), true,
-                { held[0] = state.selected },
-                { tick -> held[0]?.let { if (keyframed) state.setVideoSpeedAtPlayhead(tickSpeed(tick.roundToInt()), it) else state.setVideoSpeed(tickSpeed(tick.roundToInt()), it) } },
-                state::endGesture,
-                Modifier.weight(1f).fillMaxHeight(), rulerTick(1f).toFloat(), state.settings.vibration)
-            SpeedValue(speed, Modifier.padding(start = 8.dp).width(88.dp).height(38.dp)) {
-                state.askNumber(speedLabel, speed, "x", minTickSpeed, FASTEST_SPEED) { v ->
-                    if (v != speed) state.selected?.let {
-                        if (keyframed) state.setVideoSpeedAtPlayhead(v.coerceIn(0f, 10f), it) else state.setVideoSpeed(steppedSpeed(v), it)
+            Box(Modifier.weight(1f).fillMaxHeight(), Alignment.Center) {
+                val low = if (keyframed) SLOWEST_SPEED else SPEED_UI_MIN
+                val minTick = rulerTick(low)
+                val maxTick = rulerTick(SPEED_UI_MAX).coerceAtLeast(minTick + 1)
+                val held = remember { arrayOfNulls<Layer>(1) }
+                EffectRuler(rulerTick(shown.coerceAtLeast(low)).toFloat(), 1f, minTick.toFloat(), maxTick.toFloat(), true,
+                    { held[0] = state.selected },
+                    { tick ->
+                        val value = tickSpeed(tick.roundToInt()).coerceIn(low, SPEED_UI_MAX)
+                        held[0]?.let { if (keyframed) state.setVideoSpeedAtPlayhead(value, it) else state.setVideoSpeed(steppedSpeed(value), it) }
+                    },
+                    state::endGesture,
+                    Modifier.fillMaxSize(), rulerTick(1f).toFloat(), state.settings.vibration)
+                Text(formatFixed(shown, 2) + "x", Modifier.align(Alignment.Center).clip(RoundedCornerShape(4.dp)).background(Am.Panel.copy(alpha = 0.92f)).padding(horizontal = 6.dp, vertical = 1.dp),
+                    color = Am.OnDark, fontSize = 12.sp, maxLines = 1, softWrap = false, textAlign = TextAlign.Center)
+            }
+            SpeedValue(shown, Modifier.padding(start = 8.dp).width(88.dp).height(38.dp)) {
+                state.askNumber(speedLabel, shown, "x", if (keyframed) 0f else SPEED_UI_MIN, SPEED_UI_MAX) { v ->
+                    state.selected?.let {
+                        if (keyframed) state.setVideoSpeedAtPlayhead(v.coerceIn(0f, SPEED_UI_MAX), it)
+                        else state.setVideoSpeed(v.coerceIn(SPEED_UI_MIN, SPEED_UI_MAX), it)
                         state.endGesture()
                     }
                 }
             }
         }
-        if (timed) {
-            Row(Modifier.fillMaxWidth().height(54.dp).horizontalScroll(rememberScrollState()).padding(horizontal = 15.dp), Arrangement.spacedBy(6.dp)) {
-                for (preset in customPresets) {
-                    TimeRemapPresetMiniCard(preset, onClick = { state.applyTimeRemapPreset(preset) })
+        if (timed && keyframed) {
+            Spacer(Modifier.height(6.dp))
+            Row(Modifier.padding(horizontal = 15.dp).fillMaxWidth().height(30.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
+                RampChip("< Prev", state.hasSpeedKeyframe(-1), modifier = Modifier.weight(1f)) { state.gotoSpeedKeyframe(-1) }
+                RecordingKeyframeButton(state, Modifier.size(30.dp), true, { state.toggleKeyframe() }) {
+                    PanelIcon(PanelIcons.Keyframe, Am.OnDark, size = 17.dp, description = stringResource(R.string.a11y_keyframe))
                 }
-                for (preset in AeTimeRemapPresets) {
-                    TimeRemapPresetMiniCard(preset, onClick = { state.applyTimeRemapPreset(preset) })
+                RampChip("Next >", state.hasSpeedKeyframe(1), modifier = Modifier.weight(1f)) { state.gotoSpeedKeyframe(1) }
+                RampChip("Graph", true, state.easingOpen, Modifier.weight(1f)) {
+                    if (layer.easing(SpeedRef) != null) state.easingOpen = true else state.hintEasing(layer.keyframes(SpeedRef).size)
                 }
-            }
-            Row(Modifier.fillMaxWidth().height(32.dp).horizontalScroll(rememberScrollState()).padding(horizontal = 15.dp), Arrangement.spacedBy(6.dp)) {
-                RampChip(stringResource(R.string.smooth_clip), video, layer.aiMarks.any { it.kind == AiKind.Smooth }) { state.playing = false; ai.apply(AiAction.Smooth) }
-                RampChip(stringResource(R.string.speed_reverse), video, layer.reverseMark != null) { state.playing = false; ai.apply(AiAction.Reverse) }
-                RampChip(stringResource(R.string.speed_freeze_frame), inside) { state.askNumber(secondsLabel, 2f, "", 0.1f, 30f) { state.freezeFrame(it) } }
-                RampChip(stringResource(R.string.speed_keep_pitch), layer.soundUri != null, layer.keepPitch) {
-                    state.editSelected { it.copy(node = it.node.with("keepPitch", if (it.keepPitch) null else "true")) }
-                }
+                RampChip("Presets", true, state.speedPresetsOpen, Modifier.weight(1f)) { state.speedPresetsOpen = true }
             }
         }
-    }
-
-    if (presetsSheetOpen) {
-        TimeRemapPresetsDialog(
-            layer = layer,
-            customPresets = customPresets,
-            onApply = { preset ->
-                state.applyTimeRemapPreset(preset)
-                presetsSheetOpen = false
-            },
-            onSaveCurrent = { name ->
-                val keys = layer.extractTimeRemapKeys()
-                if (keys.isNotEmpty()) {
-                    CustomTimeRemapPresetStore.save(context, name, keys)
-                    customRev++
-                }
-            },
-            onRenameCustom = { id, newName ->
-                CustomTimeRemapPresetStore.rename(context, id, newName)
-                customRev++
-            },
-            onDeleteCustom = { id ->
-                CustomTimeRemapPresetStore.delete(context, id)
-                customRev++
-            },
-            onDismiss = { presetsSheetOpen = false },
-        )
     }
 }
 
 @Composable
-private fun TimeRemapPresetMiniCard(preset: TimeRemapPreset, onClick: () -> Unit) {
-    Column(
-        Modifier
-            .width(74.dp)
-            .fillMaxHeight()
-            .clip(RoundedCornerShape(6.dp))
-            .background(Am.Field)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 6.dp, vertical = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(3.dp),
-    ) {
-        TimeRemapMiniCurve(preset, Modifier.fillMaxWidth().weight(1f))
-        Text(preset.name, color = Am.OnDark, fontSize = 9.sp, maxLines = 1, softWrap = false, textAlign = TextAlign.Center)
+private fun SpeedActionBar(state: EditorState, layer: Layer, keyframed: Boolean) {
+    val reversed = remember(layer.node) {
+        val length = (layer.endTime - layer.startTime).toDouble()
+        layer.remapped && length > 0 && VideoTiming(layer).let { it.mediaMs(0.0) > it.mediaMs(length) }
+    }
+    Row(Modifier.padding(horizontal = 15.dp).fillMaxWidth().height(30.dp), Arrangement.spacedBy(6.dp)) {
+        RampChip("REVERSE", true, reversed, Modifier.weight(1f)) { state.toggleReverse() }
+        RampChip("CONVERT", !layer.remapped, false, Modifier.weight(1f)) { state.convertTimeRemap() }
+        RampChip("RAMP", true, keyframed, Modifier.weight(1f)) { if (!keyframed) state.convertTimeRemap() }
     }
 }
 
@@ -484,7 +480,7 @@ private fun RetimeButtons(state: EditorState, usable: List<Boolean>, modifier: M
             val shape = RoundedCornerShape(topStart = if (first) 4.dp else 0.dp, bottomStart = if (first) 4.dp else 0.dp, topEnd = if (last) 4.dp else 0.dp, bottomEnd = if (last) 4.dp else 0.dp)
             val name = stringResource(RetimeNames[i])
             Box(Modifier.weight(1f).fillMaxHeight().alpha(if (usable[i]) 1f else 0.35f)
-                .clip(shape).background(Am.Button).clickable(enabled = usable[i], role = Role.Button) { state.retimeVideo(i < 2) }.semantics { contentDescription = name }, Alignment.Center) {
+                .clip(shape).background(Am.Button).clickable(enabled = usable[i], role = Role.Button) { if (i < 2) state.fitVideoStart() else state.fitVideoEnd() }.semantics { contentDescription = name }, Alignment.Center) {
                 RetimeGlyph(i, Modifier.size(23.dp))
                 HoldName(name)
             }

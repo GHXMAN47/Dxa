@@ -294,6 +294,23 @@ fun Layer.retimedVideo(start: Int, end: Int): Layer {
     return copy(node = n)
 }
 
+fun Layer.stretchedAt(startEdge: Boolean, edge: Int): Layer {
+    val oldLength = endTime - startTime
+    if (oldLength < 1) return this
+    val timing = VideoTiming(this)
+    val span = timing.mediaMs(oldLength.toDouble()) - timing.mediaMs(0.0)
+    if (!(span > 0.0)) return this
+    val shortest = ceil(span / SPEED_UI_MAX).toInt().coerceAtLeast(1)
+    val longest = (span / SPEED_UI_MIN).toInt().coerceAtLeast(shortest)
+    val limit = if (startEdge) minOf(longest, endTime.coerceAtLeast(shortest)) else longest
+    val wanted = if (startEdge) endTime - edge else edge - startTime
+    val duration = wanted.coerceIn(shortest, limit)
+    val newStart = if (startEdge) endTime - duration else startTime
+    val newEnd = if (startEdge) endTime else startTime + duration
+    if (newStart < 0 || newEnd <= newStart) return this
+    return retimedVideo(newStart, newEnd)
+}
+
 fun Layer.withVideoSpeedMap(map: XmlNode): Layer {
     val old = VideoTiming(this)
     var changed = copy(node = node.withChild("speedMap", map).with("speed", null))

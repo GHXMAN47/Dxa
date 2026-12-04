@@ -53,6 +53,7 @@ import app.absentmotion.model.FrameRef
 import app.absentmotion.model.formatFloats
 import app.absentmotion.model.shownFrame
 import app.absentmotion.model.speedable
+import app.absentmotion.model.mediaTimed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -536,7 +537,7 @@ fun LayerPanel(state: EditorState, modifier: Modifier = Modifier) {
         panel == EditorPanel.ColorFill && layer.fillType == "color" -> KeyTarget(PropRef.FillColor, formatColor(layer.fillColor))
         panel == EditorPanel.BorderShadow -> borderShadowTarget(layer)
         panel == EditorPanel.Blending -> KeyTarget(OpacityRef, "1.000000")
-        panel == EditorPanel.Speed && layer.node.child("timeRemap") != null -> KeyTarget(app.absentmotion.model.RemapRef, "0.000000")
+        panel == EditorPanel.Speed -> if (layer.node.child("timeRemap") != null) KeyTarget(app.absentmotion.model.RemapRef, "0.000000") else KeyTarget(app.absentmotion.model.SpeedRef, "1.000000")
         panel == EditorPanel.Frame && layer.picksFrames -> KeyTarget(FrameRef, formatFloats(floatArrayOf(layer.shownFrame(state.sampleMs.toDouble(), state.scene.fps).toFloat())))
         else -> null
     }
@@ -550,7 +551,6 @@ fun LayerPanel(state: EditorState, modifier: Modifier = Modifier) {
         FrameButton(PanelIcons.Back, stringResource(R.string.topbar_back), cell.tutorialTarget(if (deskLayout) "back" else null)) { state.stepBack() }
         if (target == null) {
             FrameButton(PanelIcons.Keyframe, stringResource(R.string.a11y_add_keyframe), cell.dimmed(), enabled = false)
-            FrameButton(PanelIcons.Easing, stringResource(R.string.a11y_easing), cell.dimmed(), enabled = false)
         } else {
             val linked = layer.element(target.ref)?.children?.any { it.name == "valueLink" } == true
             val onKeyframe = layer.onKeyframe(target.ref)
@@ -559,23 +559,33 @@ fun LayerPanel(state: EditorState, modifier: Modifier = Modifier) {
                 PanelIcon(if (onKeyframe) PanelIcons.KeyframeRemove else PanelIcons.Keyframe, Am.OnDark, description = description)
                 HoldName(description)
             }
-            FrameButton(PanelIcons.Easing, stringResource(R.string.a11y_easing), cell.tutorialTarget("easing"), enabled = !linked) { if (layer.easing(target.ref) != null) state.easingOpen = true else state.hintEasing(layer.keyframes(target.ref).size) }
         }
-        if (move) {
-            Box(cell) {
-                FrameButton(PanelIcons.More, stringResource(R.string.effects_more), Modifier.fillMaxSize()) { menuOpen = true }
-                Presence(menuOpen) {
-                    TransformMenu(state, shown, turn, extra = if (desk) null else { close ->
-                        if (canPivot && tab == 0) MenuRow(stringResource(R.string.a11y_tab_pivot), trailing = if (pivotMode) PanelIcons.Check else null, divider = true) { pivotMode = !pivotMode; close() }
-                        if (tab == ROTATE_TAB && (selected.kind != "camera" || state.scene.depthOrder)) {
-                            MenuRow(stringResource(R.string.transform_3d_rotation), enabled = !layer.hasTilt() && (turn?.effect ?: -1) < 0, trailing = if (state.settings.rotate3d || turn != null) PanelIcons.Check else null, divider = turn == null) { state.settings.rotate3d = !state.settings.rotate3d; close() }
-                            if (turn != null) MenuRow(stringResource(R.string.transform_free_rotate), trailing = if (state.settings.rotateFree) PanelIcons.Check else null, divider = true) { state.settings.rotateFree = !state.settings.rotateFree; close() }
-                        }
-                    }) { menuOpen = false }
-                }
-            }
+        if (panel == EditorPanel.Speed && layer.mediaTimed) {
+            FrameButton(PanelIcons.Easing, "Graph Editor", cell) { state.speedGraphOpen = true }
+            FrameButton(PanelIcons.Star, stringResource(R.string.presets), cell) { state.speedPresetsOpen = true }
         } else {
-            Spacer(cell)
+            if (target == null) {
+                FrameButton(PanelIcons.Easing, stringResource(R.string.a11y_easing), cell.dimmed(), enabled = false)
+            } else {
+                val linked = layer.element(target.ref)?.children?.any { it.name == "valueLink" } == true
+                FrameButton(PanelIcons.Easing, stringResource(R.string.a11y_easing), cell.tutorialTarget("easing"), enabled = !linked) { if (layer.easing(target.ref) != null) state.easingOpen = true else state.hintEasing(layer.keyframes(target.ref).size) }
+            }
+            if (move) {
+                Box(cell) {
+                    FrameButton(PanelIcons.More, stringResource(R.string.effects_more), Modifier.fillMaxSize()) { menuOpen = true }
+                    Presence(menuOpen) {
+                        TransformMenu(state, shown, turn, extra = if (desk) null else { close ->
+                            if (canPivot && tab == 0) MenuRow(stringResource(R.string.a11y_tab_pivot), trailing = if (pivotMode) PanelIcons.Check else null, divider = true) { pivotMode = !pivotMode; close() }
+                            if (tab == ROTATE_TAB && (selected.kind != "camera" || state.scene.depthOrder)) {
+                                MenuRow(stringResource(R.string.transform_3d_rotation), enabled = !layer.hasTilt() && (turn?.effect ?: -1) < 0, trailing = if (state.settings.rotate3d || turn != null) PanelIcons.Check else null, divider = turn == null) { state.settings.rotate3d = !state.settings.rotate3d; close() }
+                                if (turn != null) MenuRow(stringResource(R.string.transform_free_rotate), trailing = if (state.settings.rotateFree) PanelIcons.Check else null, divider = true) { state.settings.rotateFree = !state.settings.rotateFree; close() }
+                            }
+                        }) { menuOpen = false }
+                    }
+                }
+            } else {
+                Spacer(cell)
+            }
         }
     }
     val pad: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit = {

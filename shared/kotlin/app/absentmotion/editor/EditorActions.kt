@@ -82,6 +82,8 @@ fun EditorState.stepBack(): Boolean {
         MultiSelect.active -> MultiSelect.clear()
         selectedId == null -> if (inGroup) exitGroup() else return false
         easingOpen -> easingOpen = false
+        speedPresetsOpen -> speedPresetsOpen = false
+        speedGraphOpen -> speedGraphOpen = false
         panel == EditorPanel.Effects && effectIndex >= 0 -> effectIndex = -1
         panel != EditorPanel.Tools -> panel = EditorPanel.Tools
         else -> selectedId = null
@@ -96,6 +98,8 @@ fun EditorState.deselectLayer() {
     effectIndex = -1
     volumeOpen = false
     easingOpen = false
+    speedGraphOpen = false
+    speedPresetsOpen = false
     keypad = null
     keyTarget = null
 }

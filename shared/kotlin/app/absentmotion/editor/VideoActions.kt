@@ -52,7 +52,7 @@ fun EditorState.retimeVideo(start: Boolean) {
 
 fun EditorState.setVideoSpeed(value: Float, original: Layer) {
     if (selectedId != original.id || value.isNaN() || original.remapped) return
-    val speed = value.coerceIn(SLOWEST_SPEED, FASTEST_SPEED)
+    val speed = value.coerceIn(SPEED_UI_MIN, SPEED_UI_MAX)
     val changed = if (original.mediaTimed) original.withNormalSpeed(speed) else original.withLayerSpeed(speed)
     if (!scene.showsAnyFrame(changed.startTime, changed.endTime)) return
     edit("video-speed") { it.update(original.id) { changed } }
@@ -150,6 +150,61 @@ fun EditorState.freezeFrame(seconds: Float) {
     val layer = selected ?: return
     val frozen = layer.withFreezeFrame(sampleMs, (seconds * 1000).toInt().coerceIn(100, 30_000), scene.fps) ?: return
     edit { it.update(layer.id) { frozen } }
+}
+
+fun EditorState.fitVideoStart() {
+    val layer = selected ?: return
+    if (!layer.mediaTimed) return
+    restretchVideo(layer, layer.stretchedAt(startEdge = true, edge = timeMs))
+}
+
+fun EditorState.fitVideoEnd() {
+    val layer = selected ?: return
+    if (!layer.mediaTimed) return
+    restretchVideo(layer, layer.stretchedAt(startEdge = false, edge = scene.frameEnd(frame)))
+}
+
+private fun EditorState.restretchVideo(original: Layer, changed: Layer) {
+    if (changed.startTime == original.startTime && changed.endTime == original.endTime) return
+    if (!scene.showsAnyFrame(changed.startTime, changed.endTime)) return
+    edit { it.update(original.id) { changed } }
+}
+
+fun EditorState.convertTimeRemap() {
+    val layer = selected ?: return
+    if (!layer.mediaTimed || layer.remapped) return
+    val keyed = layer.node.child("speedMap")?.isKeyframed == true
+    val speed = layer.normalSpeed().coerceIn(SPEED_UI_MIN, SPEED_UI_MAX)
+    val changed = if (keyed) layer.withVideoSpeedMap(XmlNode("speedMap", mapOf("value" to formatNumber(speed))))
+        else layer.withSpeedCurve(flatCurve(speed))
+    if (!scene.showsAnyFrame(changed.startTime, changed.endTime)) return
+    edit("speed-convert") { it.update(layer.id) { changed } }
+}
+
+fun EditorState.toggleReverse() {
+    val layer = selected ?: return
+    if (!layer.mediaTimed) return
+    val length = (layer.endTime - layer.startTime).coerceAtLeast(1)
+    val remap = layer.node.child("timeRemap")
+    val changed = when {
+        remap?.get("autoReverse") == "true" -> layer.copy(node = layer.node.copy(children = layer.node.children.filterNot { it.name == "timeRemap" }))
+        remap != null -> layer.withElement(RemapRef, remap.reversedInTime())
+        else -> {
+            val timing = VideoTiming(layer)
+            val marks = layer.node.child("speedMap")?.keyframes.orEmpty().mapNotNull { it.t.toDoubleOrNull() }
+            val locals = (listOf(0.0, length.toDouble()) + marks.map { timing.localMs(it) }).distinct().sorted()
+            val keys = locals.map { local ->
+                val media = timing.mediaMs(length - local) / 1000.0
+                XmlNode("kf", mapOf(
+                    "t" to String.format(java.util.Locale.US, "%.6f", local / length),
+                    "v" to formatNumber(media.toFloat()),
+                ))
+            }
+            layer.withElement(RemapRef, XmlNode("timeRemap", mapOf("autoReverse" to "true"), keys))
+        }
+    }
+    if (!scene.showsAnyFrame(changed.startTime, changed.endTime)) return
+    edit("speed-reverse") { it.update(layer.id) { changed } }
 }
 
 fun EditorState.turnOnRemap() = editSelected { layer ->

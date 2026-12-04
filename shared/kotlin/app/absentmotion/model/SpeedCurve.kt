@@ -13,6 +13,9 @@ const val CURVE_FASTEST = 10f
 const val CURVE_GAP = 0.04f
 const val CURVE_MOST_POINTS = 10
 
+const val SPEED_UI_MIN = 0.10f
+const val SPEED_UI_MAX = 20f
+
 private const val EDGE = 0.01
 private const val MATCH = 0.01f
 

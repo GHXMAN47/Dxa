@@ -156,6 +156,9 @@ import app.absentmotion.editor.clearSelection
 import app.absentmotion.media.VideoProxies
 import app.absentmotion.model.LabelColour
 import app.absentmotion.model.Layer
+import app.absentmotion.model.VideoTiming
+import app.absentmotion.model.mediaTimed
+import app.absentmotion.model.stretchedAt
 import app.absentmotion.ai.trimmedClip
 import app.absentmotion.ai.withClip
 import app.absentmotion.model.KeyScope
@@ -649,6 +652,8 @@ internal object TimelineMath {
 
 internal data class MoveTarget(val frame: Int, val snap: Int?)
 
+private data class StretchHud(val start: Int, val end: Int, val inMs: Double, val outMs: Double, val change: Int)
+
 internal class EdgeTrim(val layer: Layer, val edge: Int, val time: Int, val limited: Boolean)
 
 private data class StripWindow(val rows: IntRange, val fromMs: Float, val toMs: Float)
@@ -679,7 +684,7 @@ private sealed interface Hit {
     data class Row(val id: Long) : Hit
 }
 
-private enum class Drag(val edit: Boolean = false) { Scrub, Scroll, Pinch, Spent, Select, TrimStart(true), TrimEnd(true), Reorder(true), Lift(true), Key(true) }
+private enum class Drag(val edit: Boolean = false) { Scrub, Scroll, Pinch, Spent, Select, TrimStart(true), TrimEnd(true), StretchStart(true), StretchEnd(true), Reorder(true), Lift(true), Key(true) }
 
 private const val KEY_MOVE = "keyframe-move"
 private const val MOVE_EDIT = "clip-move"
@@ -738,6 +743,8 @@ private class TimelineView(val state: EditorState, density: Density, private val
         private set
     var onTick: () -> Unit = {}
     var snapAt by mutableStateOf<Int?>(null)
+        private set
+    var stretchHud by mutableStateOf<StretchHud?>(null)
         private set
     private var snapTargets = emptySet<Int>()
 
@@ -1327,9 +1334,20 @@ private class TimelineView(val state: EditorState, density: Density, private val
                     lockHint = R.string.layer_timing_locked_hint
                     return Drag.Spent
                 }
-                edgeMs = (if (hit.start) layer?.startTime else layer?.endTime?.plus(1))?.toFloat() ?: 0f
+                val stretch = state.timeRemapOpen && layer != null && layer.id == state.selectedId && layer.mediaTimed
+                edgeMs = when {
+                    stretch && hit.start -> layer?.startTime?.toFloat() ?: 0f
+                    stretch -> layer?.endTime?.toFloat() ?: 0f
+                    hit.start -> layer?.startTime?.toFloat() ?: 0f
+                    else -> layer?.endTime?.plus(1)?.toFloat() ?: 0f
+                }
                 snapTargets = TimelineMath.snapTargets(state.scene, trimGroup.map { it.id }.toSet() + hit.id, state.playheadFrame)
-                if (hit.start) Drag.TrimStart else Drag.TrimEnd
+                when {
+                    stretch && hit.start -> Drag.StretchStart
+                    stretch -> Drag.StretchEnd
+                    hit.start -> Drag.TrimStart
+                    else -> Drag.TrimEnd
+                }
             }
             hit is Hit.Handle && !state.lookOnly -> {
                 dragId = hit.id
@@ -1352,6 +1370,7 @@ private class TimelineView(val state: EditorState, density: Density, private val
                 trimBy(delta.x, start = drag == Drag.TrimStart)
                 if (deskLayout) autoEdge(at.x, drag == Drag.TrimStart)
             }
+            Drag.StretchStart, Drag.StretchEnd -> stretchBy(delta.x, start = drag == Drag.StretchStart)
             Drag.Reorder -> reorderTo(at.y)
             Drag.Key -> keyBy(delta.x)
             Drag.Pinch, Drag.Spent, Drag.Lift, Drag.Select -> Unit
@@ -1363,12 +1382,17 @@ private class TimelineView(val state: EditorState, density: Density, private val
         autoStop()
         limits = emptyMap()
         snapAt = null
+        stretchHud = null
         if (drag == Drag.Lift) drop()
         if (drag == Drag.Lift) dropMove(lifted)
         if (drag == Drag.Select) endSelect()
         if (drag == Drag.Key) dropKey(lifted)
         if (drag == Drag.TrimStart || drag == Drag.TrimEnd) {
             val key = if (drag == Drag.TrimStart) "trim-start" else "trim-end"
+            if (deskLayout && !lifted) state.cancelGesture(key) else dropTrim(key)
+        }
+        if (drag == Drag.StretchStart || drag == Drag.StretchEnd) {
+            val key = if (drag == Drag.StretchStart) "stretch-start" else "stretch-end"
             if (deskLayout && !lifted) state.cancelGesture(key) else dropTrim(key)
         }
         if (drag?.edit == true) state.endGesture()
@@ -1449,6 +1473,26 @@ private class TimelineView(val state: EditorState, density: Density, private val
         if (hits.isNotEmpty() && limits.isEmpty()) onTick()
         limits = hits
         showSnap(snap.takeUnless { trims[0].limited }, trims[0].edge)
+    }
+
+    private fun stretchBy(dx: Float, start: Boolean) {
+        edgeMs += dx / timeScale().pxPerMs
+        val base = trimBase ?: return
+        val shown = state.scene
+        if (shown.layer(base.id) == null) return
+        val snap = snapNear(edgeMs)
+        val frame = (snap ?: TimelineMath.nearestFrame(edgeMs, fps)).coerceAtLeast(0)
+        val edge = if (start) shown.frameStart(frame) else shown.frameEnd(frame)
+        val changed = base.stretchedAt(start, edge)
+        if (changed.startTime == base.startTime && changed.endTime == base.endTime) return
+        state.edit(if (start) "stretch-start" else "stretch-end") { it.update(base.id) { changed } }
+        val timing = VideoTiming(changed)
+        stretchHud = StretchHud(
+            changed.startTime, changed.endTime,
+            timing.mediaMs(0.0), timing.mediaMs((changed.endTime - changed.startTime).toDouble()),
+            shown.drawnFrames(changed.startTime, changed.endTime) - shown.drawnFrames(base.startTime, base.endTime),
+        )
+        showSnap(snap, frame)
     }
 
     private var autoX: Float? = null
@@ -1983,7 +2027,7 @@ private fun DrawScope.drawTimeline(view: TimelineView, measurer: TextMeasurer, s
     val stripe = TimelineMath.frameTimeMs(2 * step, fps) * time.pxPerMs
     fun paint(row: Int, layer: Layer) {
         val rowTime = view.timeFor(layer.id, time)
-        drawRow(layer, layer.id == state.selectedId, view.shownTop(row, layer.id), rowTime, stripe, measurer, styles, if (layer.hidden) eyeOff else eye, locks.of(layer), outline, state.scene, state.frame, pictures[layer.id], view.keyFrames(layer), appear, view.keyFrame.takeIf { layer.id == view.keyId }, view.limits[layer.id], view.headerWidth, layer.id == view.hoveredId, view.hoveredKey?.takeIf { it.first == layer.id }?.second, view.otherKeyFrames(layer), state.sourcePick?.let { layer.id in it.usable }, layer.usesMissing(state.missingMedia))
+        drawRow(layer, layer.id == state.selectedId, view.shownTop(row, layer.id), rowTime, stripe, measurer, styles, if (layer.hidden) eyeOff else eye, locks.of(layer), outline, state.scene, state.frame, pictures[layer.id], view.keyFrames(layer), appear, view.keyFrame.takeIf { layer.id == view.keyId }, view.limits[layer.id], view.headerWidth, layer.id == view.hoveredId, view.hoveredKey?.takeIf { it.first == layer.id }?.second, view.otherKeyFrames(layer), state.sourcePick?.let { layer.id in it.usable }, layer.usesMissing(state.missingMedia), state.timeRemapOpen && layer.id == state.selectedId && layer.mediaTimed)
         layer.mediaFill?.takeIf { it.video }?.let { proxies[it.uri] }?.let { done ->
             drawProxyProgress(rowTime.x(layer.startTime.toFloat()), rowTime.x(layer.endTime + 1f), view.shownTop(row, layer.id), done)
         }
@@ -2029,6 +2073,36 @@ private fun DrawScope.drawTimeline(view: TimelineView, measurer: TextMeasurer, s
         for (ms in marks) drawBookmark(time.x(ms.toFloat()), outline)
         for (ms in beats) drawBookmark(time.x(ms.toFloat()), outline, BeatMarkerColor, BEAT_MARKER_ALPHA)
         drawPlayhead(time.originX, TimelineMath.timecode(state.playheadFrame, fps), measurer, styles, outline, onBookmark)
+    }
+    view.stretchHud?.let { drawStretchHud(it, state.scene, fps, measurer, styles, view.rulerH) }
+}
+
+private fun DrawScope.drawStretchHud(hud: StretchHud, scene: Scene, fps: Int, measurer: TextMeasurer, styles: TimelineStyles, rulerH: Float) {
+    fun tc(ms: Int) = TimelineMath.timecode(scene.frameAt(ms.coerceAtLeast(0)), fps)
+    val change = (if (hud.change < 0) "-" else "+") + TimelineMath.timecode(abs(hud.change), fps)
+    val rows = listOf(
+        "Start ${tc(hud.start)}" to "End ${tc(hud.end)}",
+        "Duration ${tc(hud.end - hud.start)}" to "Change $change",
+        String.format(java.util.Locale.US, "In %.2fs", hud.inMs / 1000.0) to String.format(java.util.Locale.US, "Out %.2fs", hud.outMs / 1000.0),
+    )
+    val style = styles.ruler.copy(color = Am.OnDark, fontSize = 10.sp)
+    val measured = rows.map { (a, b) -> measurer.measure(a, style) to measurer.measure(b, style) }
+    val pad = 8.dp.toPx()
+    val gap = 14.dp.toPx()
+    val left = measured.maxOf { it.first.size.width }.toFloat()
+    val right = measured.maxOf { it.second.size.width }.toFloat()
+    val line = measured.maxOf { maxOf(it.first.size.height, it.second.size.height) }.toFloat() + 3.dp.toPx()
+    val height = pad * 2 + line * rows.size
+    val width = pad * 2 + left + gap + right
+    val x = ((size.width - width) / 2f).coerceAtLeast(4.dp.toPx())
+    val y = rulerH + 4.dp.toPx()
+    drawRoundRect(Am.Panel.copy(alpha = 0.95f), Offset(x, y), Size(width, height), CornerRadius(7.dp.toPx()))
+    drawRoundRect(Am.Line, Offset(x, y), Size(width, height), CornerRadius(7.dp.toPx()), style = Stroke(0.7.dp.toPx()))
+    var top = y + pad
+    for ((first, second) in measured) {
+        drawText(first, topLeft = Offset(x + pad, top))
+        drawText(second, topLeft = Offset(x + pad + left + gap, top))
+        top += line
     }
 }
 
@@ -2110,7 +2184,7 @@ private fun DrawScope.drawLifted(view: TimelineView, measurer: TextMeasurer, sty
             val step = LiftShadowStep.toPx()
             for (i in 1..4) drawRect(Color.Black, Offset(-i * step, top - i * step + step), Size(size.width + 2 * i * step, rowH + 2 * i * step), alpha = LIFT_SHADOW_ALPHA * amount)
             drawRect(Am.TimelineBg, Offset(0f, top), Size(size.width, rowH), alpha = amount)
-            drawRow(layer, id == state.selectedId, top, view.timeFor(id, time), stripe, measurer, styles, if (layer.hidden) eyeOff else eye, locks.of(layer), outline, state.scene, state.frame, pictures[id], view.keyFrames(layer), appear, headerWidth = view.headerWidth, hovered = id == view.hoveredId, usable = state.sourcePick?.let { id in it.usable }, missing = layer.usesMissing(state.missingMedia))
+            drawRow(layer, id == state.selectedId, top, view.timeFor(id, time), stripe, measurer, styles, if (layer.hidden) eyeOff else eye, locks.of(layer), outline, state.scene, state.frame, pictures[id], view.keyFrames(layer), appear, headerWidth = view.headerWidth, hovered = id == view.hoveredId, usable = state.sourcePick?.let { id in it.usable }, missing = layer.usesMissing(state.missingMedia), stretch = state.timeRemapOpen && id == state.selectedId && layer.mediaTimed)
         }
     }
 }
@@ -2196,7 +2270,7 @@ private fun DrawScope.drawRetimeMarks(scene: Scene, time: TimeScale) {
 
 private fun DrawScope.drawRow(
     layer: Layer, selected: Boolean, top: Float, time: TimeScale, stripe: Float,
-    measurer: TextMeasurer, styles: TimelineStyles, eye: Painter, lock: Painter, outline: Path, scene: Scene, frame: Int, picture: StripPicture?, keyFrames: List<Int>, appear: Float = 1f, held: Int? = null, limit: Boolean? = null, headerWidth: Float = 0f, hovered: Boolean = false, hoverKey: Int? = null, otherKeys: List<Int> = emptyList(), usable: Boolean? = null, missing: Boolean = false,
+    measurer: TextMeasurer, styles: TimelineStyles, eye: Painter, lock: Painter, outline: Path, scene: Scene, frame: Int, picture: StripPicture?, keyFrames: List<Int>, appear: Float = 1f, held: Int? = null, limit: Boolean? = null, headerWidth: Float = 0f, hovered: Boolean = false, hoverKey: Int? = null, otherKeys: List<Int> = emptyList(), usable: Boolean? = null, missing: Boolean = false, stretch: Boolean = false,
 ) {
     val barTop = top + BarInset.toPx()
     val barBottom = top + (RowHeight - BarInset).toPx()
@@ -2221,8 +2295,8 @@ private fun DrawScope.drawRow(
         drawDeskHeader(layer, chosen, hovered, top, headerWidth, eye, lock, measurer, styles, layer.node["clippingMask"] == "true")
     } else {
         if (selected || layer.id in MultiSelect.ids) {
-            drawGrip(outline, left, barTop, barBottom, start = true, appear, limit == true)
-            drawGrip(outline, right, barTop, barBottom, start = false, appear, limit == false)
+            drawGrip(outline, left, barTop, barBottom, start = true, appear, limit == true, stretch)
+            drawGrip(outline, right, barTop, barBottom, start = false, appear, limit == false, stretch)
         } else {
             drawGrabLines(Offset(size.width - HandleInset.toPx(), centre))
         }
@@ -2394,7 +2468,7 @@ private fun DrawScope.drawLabel(label: String, measurer: TextMeasurer, left: Flo
     drawText(text, topLeft = Offset(left + inset, textTop))
 }
 
-private fun DrawScope.drawGrip(outline: Path, edge: Float, top: Float, bottom: Float, start: Boolean, appear: Float = 1f, limit: Boolean = false) {
+private fun DrawScope.drawGrip(outline: Path, edge: Float, top: Float, bottom: Float, start: Boolean, appear: Float = 1f, limit: Boolean = false, stretch: Boolean = false) {
     val width = (GripZone - GripGap * 2).toPx()
     val left = if (start) edge - GripGap.toPx() - width else edge + GripGap.toPx()
     if (left > size.width || left + width < 0) return
@@ -2409,6 +2483,20 @@ private fun DrawScope.drawGrip(outline: Path, edge: Float, top: Float, bottom: F
     drawPath(outline, if (limit) LimitColor else GripColor, alpha = appear)
 
     val centre = rect.center
+    if (stretch) {
+        val direction = if (start) -1f else 1f
+        val reach = 2.2.dp.toPx()
+        val spread = 2.9.dp.toPx()
+        val rise = 3.6.dp.toPx()
+        for (side in intArrayOf(-1, 1)) {
+            val cx = centre.x + side * spread
+            val tip = Offset(cx + direction * reach, centre.y)
+            val tail = Offset(cx - direction * reach, centre.y)
+            drawLine(Am.TimelineBg, Offset(tail.x, centre.y - rise), tip, 1.4.dp.toPx(), StrokeCap.Round, alpha = appear)
+            drawLine(Am.TimelineBg, Offset(tail.x, centre.y + rise), tip, 1.4.dp.toPx(), StrokeCap.Round, alpha = appear)
+        }
+        return
+    }
     val reach = 1.95.dp.toPx() * if (start) 1 else -1
     val rise = 4.1.dp.toPx()
     val tip = Offset(centre.x - reach, centre.y)
