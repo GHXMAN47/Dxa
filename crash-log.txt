@@ -1,0 +1,3 @@
+--------- beginning of main
+12-05 00:26:33.344 20687 20687 I VRI[TermuxActivity]@ba457f4: ViewPostIme key 0
+12-05 00:26:33.344 20687 20687 I VRI[TermuxActivity]@ba457f4: ViewPostIme key 1

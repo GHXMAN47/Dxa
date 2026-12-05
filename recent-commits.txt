@@ -1,0 +1,10 @@
+9436f93 Enable 0.5x proxy scale during playback and scrubbing while keeping paused and export at 1.0x
+3896ecc Restore 100% original CC effect shaders and keep only engine-level ping-pong safety
+819b457 Fix scrubbing zoom glitch in ping-pong path and restore exact CC look
+fc7a914 Fix non-const childShaderNames argument in SkImageFilters::RuntimeShader
+134c49b Port Nova zero-loop CC shaders, native Skia blur pyramids, and 2-surface ping-pong
+44a7696 Fix Kotlin build, pre-warm CC shaders, and collapse duplicate sharpen passes in preview
+c4162d6 Fix PresetActions Scene visibility and PreviewCache paused access
+e336a69 Fix CC preset VRAM bounds, atomic batching, and export viewport pause
+4b3b29a Fix EngineThread Layer effects access and NativeEngine proxy scale wiring
+7270fc2 Remove duplicate t declaration in effects.cpp
