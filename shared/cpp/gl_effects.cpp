@@ -81,7 +81,6 @@ uniform ivec3 uRadius;
 uniform vec3 uDentro;
 uniform vec3 uPonta;
 uniform int uEdgeMode;
-uniform int uSegLen;
 
 int mirrorIdx(int i, int n) {
     if (n <= 1) return 0;
@@ -117,18 +116,13 @@ void kahanAdd3(inout vec3 sum, inout vec3 comp, vec3 v) {
 
 void main() {
     int y = int(gl_GlobalInvocationID.x);
-    int seg = int(gl_GlobalInvocationID.y);
     if (y >= uSize.y) return;
-    int segStart = seg * uSegLen;
-    int lineLength = uSize.x;
-    if (segStart >= lineLength) return;
-    int segEnd = min(segStart + uSegLen, lineLength);
 
     int maxR = max(uRadius.r, max(uRadius.g, uRadius.b));
     vec3 sum = vec3(0.0);
     vec3 comp = vec3(0.0);
     for (int k = -maxR; k <= maxR; k++) {
-        vec3 s = fetchX(k + segStart, y);
+        vec3 s = fetchX(k, y);
         if (abs(k) <= uRadius.r) kahanAdd(sum.r, comp.r, s.r);
         if (abs(k) <= uRadius.g) kahanAdd(sum.g, comp.g, s.g);
         if (abs(k) <= uRadius.b) kahanAdd(sum.b, comp.b, s.b);
@@ -137,7 +131,48 @@ void main() {
     bool sameR = (uRadius.r == uRadius.g) && (uRadius.g == uRadius.b);
     bool hasPonta = (uPonta.r + uPonta.g + uPonta.b) > 0.0;
 
-    for (int x = segStart; x < segEnd; x++) {
+    int rMax = maxR;
+    int COMPRIMENTO = uSize.x;
+    int inicioDoMeio = rMax + 1;
+    int fimDoMeio = COMPRIMENTO - rMax - 2;
+
+    for (int x = 0; x < COMPRIMENTO; x++) {
+        if (sameR && x >= inicioDoMeio && x + 3 <= fimDoMeio) {
+            vec3 dir[4]; vec3 sa[4];
+            for (int k = 0; k < 4; k++) {
+                dir[k] = texelFetch(uSrc, ivec2(x + k + rMax + 1, y), 0).rgb;
+                sa[k]  = texelFetch(uSrc, ivec2(x + k - rMax, y), 0).rgb;
+            }
+            for (int k = 0; k < 4; k++) {
+                vec3 res = uDentro * max(sum + comp, vec3(0.0));
+                if (hasPonta) {
+                    if (sameR) {
+                        vec3 edge = sa[k] + dir[k];
+                        res += uPonta * edge;
+                    } else {
+                        if (uPonta.r > 0.0) res.r += uPonta.r * (sa[k].r + dir[k].r);
+                        if (uPonta.g > 0.0) res.g += uPonta.g * (sa[k].g + dir[k].g);
+                        if (uPonta.b > 0.0) res.b += uPonta.b * (sa[k].b + dir[k].b);
+                    }
+                }
+                imageStore(uOut, ivec2(x + k, y), vec4(res, 1.0));
+
+                if (sameR) {
+                    kahanAdd3(sum, comp, dir[k]);
+                    kahanAdd3(sum, comp, -sa[k]);
+                } else {
+                    kahanAdd(sum.r, comp.r, dir[k].r);
+                    kahanAdd(sum.r, comp.r, -sa[k].r);
+                    kahanAdd(sum.g, comp.g, dir[k].g);
+                    kahanAdd(sum.g, comp.g, -sa[k].g);
+                    kahanAdd(sum.b, comp.b, dir[k].b);
+                    kahanAdd(sum.b, comp.b, -sa[k].b);
+                }
+            }
+            x += 3;
+            continue;
+        }
+
         vec3 res = uDentro * max(sum + comp, vec3(0.0));
         if (hasPonta) {
             if (sameR) {
@@ -151,7 +186,7 @@ void main() {
         }
         imageStore(uOut, ivec2(x, y), vec4(res, 1.0));
 
-        if (x + 1 < segEnd) {
+        if (x + 1 < COMPRIMENTO) {
             if (sameR) {
                 kahanAdd3(sum, comp, fetchX(x + uRadius.r + 1, y));
                 kahanAdd3(sum, comp, -fetchX(x - uRadius.r, y));
@@ -179,7 +214,6 @@ uniform ivec3 uRadius;
 uniform vec3 uDentro;
 uniform vec3 uPonta;
 uniform int uEdgeMode;
-uniform int uSegLen;
 
 int mirrorIdx(int i, int n) {
     if (n <= 1) return 0;
@@ -215,18 +249,13 @@ void kahanAdd3(inout vec3 sum, inout vec3 comp, vec3 v) {
 
 void main() {
     int x = int(gl_GlobalInvocationID.x);
-    int seg = int(gl_GlobalInvocationID.y);
     if (x >= uSize.x) return;
-    int segStart = seg * uSegLen;
-    int lineLength = uSize.y;
-    if (segStart >= lineLength) return;
-    int segEnd = min(segStart + uSegLen, lineLength);
 
     int maxR = max(uRadius.r, max(uRadius.g, uRadius.b));
     vec3 sum = vec3(0.0);
     vec3 comp = vec3(0.0);
     for (int k = -maxR; k <= maxR; k++) {
-        vec3 s = fetchY(x, k + segStart);
+        vec3 s = fetchY(x, k);
         if (abs(k) <= uRadius.r) kahanAdd(sum.r, comp.r, s.r);
         if (abs(k) <= uRadius.g) kahanAdd(sum.g, comp.g, s.g);
         if (abs(k) <= uRadius.b) kahanAdd(sum.b, comp.b, s.b);
@@ -235,7 +264,48 @@ void main() {
     bool sameR = (uRadius.r == uRadius.g) && (uRadius.g == uRadius.b);
     bool hasPonta = (uPonta.r + uPonta.g + uPonta.b) > 0.0;
 
-    for (int y = segStart; y < segEnd; y++) {
+    int rMax = maxR;
+    int COMPRIMENTO = uSize.y;
+    int inicioDoMeio = rMax + 1;
+    int fimDoMeio = COMPRIMENTO - rMax - 2;
+
+    for (int y = 0; y < COMPRIMENTO; y++) {
+        if (sameR && y >= inicioDoMeio && y + 3 <= fimDoMeio) {
+            vec3 dir[4]; vec3 sa[4];
+            for (int k = 0; k < 4; k++) {
+                dir[k] = texelFetch(uSrc, ivec2(x, y + k + rMax + 1), 0).rgb;
+                sa[k]  = texelFetch(uSrc, ivec2(x, y + k - rMax), 0).rgb;
+            }
+            for (int k = 0; k < 4; k++) {
+                vec3 res = uDentro * max(sum + comp, vec3(0.0));
+                if (hasPonta) {
+                    if (sameR) {
+                        vec3 edge = sa[k] + dir[k];
+                        res += uPonta * edge;
+                    } else {
+                        if (uPonta.r > 0.0) res.r += uPonta.r * (sa[k].r + dir[k].r);
+                        if (uPonta.g > 0.0) res.g += uPonta.g * (sa[k].g + dir[k].g);
+                        if (uPonta.b > 0.0) res.b += uPonta.b * (sa[k].b + dir[k].b);
+                    }
+                }
+                imageStore(uOut, ivec2(x, y + k), vec4(res, 1.0));
+
+                if (sameR) {
+                    kahanAdd3(sum, comp, dir[k]);
+                    kahanAdd3(sum, comp, -sa[k]);
+                } else {
+                    kahanAdd(sum.r, comp.r, dir[k].r);
+                    kahanAdd(sum.r, comp.r, -sa[k].r);
+                    kahanAdd(sum.g, comp.g, dir[k].g);
+                    kahanAdd(sum.g, comp.g, -sa[k].g);
+                    kahanAdd(sum.b, comp.b, dir[k].b);
+                    kahanAdd(sum.b, comp.b, -sa[k].b);
+                }
+            }
+            y += 3;
+            continue;
+        }
+
         vec3 res = uDentro * max(sum + comp, vec3(0.0));
         if (hasPonta) {
             if (sameR) {
@@ -249,7 +319,7 @@ void main() {
         }
         imageStore(uOut, ivec2(x, y), vec4(res, 1.0));
 
-        if (y + 1 < segEnd) {
+        if (y + 1 < COMPRIMENTO) {
             if (sameR) {
                 kahanAdd3(sum, comp, fetchY(x, y + uRadius.r + 1));
                 kahanAdd3(sum, comp, -fetchY(x, y - uRadius.r));
@@ -641,7 +711,6 @@ struct BoxUniforms {
     GLint dentro = -1;
     GLint ponta = -1;
     GLint edgeMode = -1;
-    GLint segLen = -1;
 };
 
 struct SharpenUniforms {
@@ -812,7 +881,6 @@ struct GlEffectPool {
             u.dentro = glGetUniformLocation(p, "uDentro");
             u.ponta = glGetUniformLocation(p, "uPonta");
             u.edgeMode = glGetUniformLocation(p, "uEdgeMode");
-            u.segLen = glGetUniformLocation(p, "uSegLen");
         };
         cacheBox(progBoxH, uBoxH);
         cacheBox(progBoxV, uBoxV);
@@ -1132,7 +1200,6 @@ sk_sp<SkImage> runSGlow(GrDirectContext* grContext, const sk_sp<SkImage>& src, c
             }
         };
 
-        int lastSegLen = 0;
         auto runBoxPass = [&](GLuint prog, const BoxUniforms& u, GLuint inTex, GLuint outTex,
                               int passIdx, int axisDir) {
             int rad[3];
@@ -1149,26 +1216,13 @@ sk_sp<SkImage> runSGlow(GrDirectContext* grContext, const sk_sp<SkImage>& src, c
             glUniform1i(u.edgeMode, params.edgeMode);
             glBindImageTexture(0, outTex, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA16F);
 
-            constexpr int SEG = 64;
             int lines = axisDir == 0 ? gh : gw;
-            int size = axisDir == 0 ? gw : gh;
-            int segs = (size + SEG - 1) / SEG;
-            // Ensure enough work: if lines * segs < 8192, halve SEG down to 32
-            int adjSEG = SEG;
-            while (adjSEG >= 32 && lines * ((size + adjSEG - 1) / adjSEG) < 8192) {
-                adjSEG /= 2;
-            }
-            segs = (size + adjSEG - 1) / adjSEG;
-
             const int localX = 32;
-            const int localY = 1;
             GLuint groupsX = (GLuint)((lines + localX - 1) / localX);
-            GLuint groupsY = (GLuint)segs;
+            GLuint groupsY = 1;
 
-            glUniform1i(u.segLen, adjSEG);
             glDispatchCompute(groupsX, groupsY, 1);
             glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT | GL_TEXTURE_FETCH_BARRIER_BIT);
-            lastSegLen = adjSEG;
         };
 
         // Passes 1-3: 3 horizontal O(1) running-sum box blurs
@@ -1274,8 +1328,8 @@ sk_sp<SkImage> runSGlow(GrDirectContext* grContext, const sk_sp<SkImage>& src, c
     }
 
     if (logThisFrame) {
-        __android_log_print(ANDROID_LOG_INFO, "AMPerf", "sglow path=native_gl draft=%d redu=%d size=%dx%d segLen=%d cpu_ms=%.2f",
-                            params.draft ? 1 : 0, redu, w, h, lastSegLen, 0.0);
+        __android_log_print(ANDROID_LOG_INFO, "AMPerf", "sglow path=native_gl draft=%d redu=%d size=%dx%d cpu_ms=%.2f",
+                            params.draft ? 1 : 0, redu, w, h, 0.0);
     }
     return outImg;
 }
