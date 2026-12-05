@@ -2,11 +2,12 @@ package app.absentmotion.ui.home
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,8 +21,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -35,20 +34,19 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -56,9 +54,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.absentmotion.R
-import app.absentmotion.i18n.text
-import app.absentmotion.platform.LocalContext
-import app.absentmotion.platform.Toast
 import app.absentmotion.ui.theme.Am
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -71,7 +66,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.runCatching
 
 @Composable
-fun DiagnosticsScreen(onClose: () -> Unit) {
+internal fun DiagnosticsScreen(onClose: () -> Unit) {
     var filter by remember { mutableStateOf<DiagnosticsFilter>(DiagnosticsFilter.AMPerf) }
     var logLines by remember { mutableStateOf<List<String>>(emptyList()) }
     var crashFiles by remember { mutableStateOf<List<File>>(emptyList()) }
@@ -80,27 +75,40 @@ fun DiagnosticsScreen(onClose: () -> Unit) {
     val scope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
 
-    LaunchedEffect(Unit) {
-        refresh()
-    }
+    // Resolve context and string resources in composable scope
+    val context = LocalContext.current
+    val titleStr = stringResource(R.string.diagnostics_title)
+    val filterLabelStr = stringResource(R.string.diagnostics_filter_label)
+    val filterAmperfStr = stringResource(R.string.diagnostics_filter_amperf)
+    val filterErrorsStr = stringResource(R.string.diagnostics_filter_errors)
+    val filterAllStr = stringResource(R.string.diagnostics_filter_all)
+    val refreshStr = stringResource(R.string.diagnostics_refresh)
+    val copyAllStr = stringResource(R.string.diagnostics_copy_all)
+    val shareStr = stringResource(R.string.diagnostics_share)
+    val saveStr = stringResource(R.string.diagnostics_save)
+    val logcatStr = stringResource(R.string.diagnostics_logcat)
+    val crashFilesStr = stringResource(R.string.diagnostics_crash_files)
+    val noLogsStr = stringResource(R.string.diagnostics_no_logs)
+    val emptyCrashFilesStr = stringResource(R.string.diagnostics_empty_crash_files)
+    val copiedStr = stringResource(R.string.diagnostics_copied)
+    val actionCloseStr = stringResource(R.string.action_close)
+    val crashCopyStr = stringResource(R.string.crash_copy)
 
-    fun refresh() {
-        loading = true
-        scope.launch {
-            val lines = withContext(Dispatchers.IO) { readLogcat(filter) }
-            val files = withContext(Dispatchers.IO) { listCrashFiles() }
+    LaunchedEffect(Unit) {
+        refresh(context, scope, filter) { lines, files ->
             logLines = lines
             crashFiles = files
             loading = false
         }
     }
 
-    fun listCrashFiles(): List<File> {
-        val diagDir = File(LocalContext.current.filesDir, "diag")
-        if (!diagDir.exists()) return emptyList()
-        return diagDir.listFiles { f -> f.isFile && f.name.startsWith("crash_") && f.name.endsWith(".txt") }
-            ?.sortedByDescending { it.name }
-            ?.toList() ?: emptyList()
+    fun refresh(context: Context, scope: kotlinx.coroutines.CoroutineScope, currentFilter: DiagnosticsFilter, onResult: (List<String>, List<File>) -> Unit) {
+        loading = true
+        scope.launch {
+            val lines = withContext(Dispatchers.IO) { readLogcat(currentFilter) }
+            val files = withContext(Dispatchers.IO) { listCrashFiles(context) }
+            onResult(lines, files)
+        }
     }
 
     Column(Modifier.fillMaxSize().background(Am.HomeBg)) {
@@ -114,15 +122,15 @@ fun DiagnosticsScreen(onClose: () -> Unit) {
             contentAlignment = Alignment.CenterVertically
         ) {
             Text(
-                stringResource(R.string.diagnostics_title),
+                titleStr,
                 color = Am.HomeInk,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.SemiBold
             )
             IconButton(onClick = onClose) {
                 Icon(
-                    Close,
-                    contentDescription = stringResource(R.string.action_close),
+                    HomeIcons.Close,
+                    contentDescription = actionCloseStr,
                     tint = Am.HomeInk
                 )
             }
@@ -141,7 +149,7 @@ fun DiagnosticsScreen(onClose: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    stringResource(R.string.diagnostics_filter_label),
+                    filterLabelStr,
                     color = Am.HomeInk,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium
@@ -165,9 +173,9 @@ fun DiagnosticsScreen(onClose: () -> Unit) {
                         Spacer(Modifier.width(8.dp))
                         Text(
                             when (f) {
-                                DiagnosticsFilter.AMPerf -> stringResource(R.string.diagnostics_filter_amperf)
-                                DiagnosticsFilter.Errors -> stringResource(R.string.diagnostics_filter_errors)
-                                DiagnosticsFilter.All -> stringResource(R.string.diagnostics_filter_all)
+                                DiagnosticsFilter.AMPerf -> filterAmperfStr
+                                DiagnosticsFilter.Errors -> filterErrorsStr
+                                DiagnosticsFilter.All -> filterAllStr
                             },
                             color = Am.HomeInk,
                             fontSize = 13.sp
@@ -190,27 +198,25 @@ fun DiagnosticsScreen(onClose: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 ActionButton(
-                    label = stringResource(R.string.diagnostics_refresh),
-                    onClick = { refresh() },
+                    label = refreshStr,
+                    onClick = { refresh(context, scope, filter) { lines, files ->
+                        logLines = lines
+                        crashFiles = files
+                        loading = false
+                    } },
                     loading = loading
                 )
                 ActionButton(
-                    label = stringResource(R.string.diagnostics_copy_all),
-                    onClick = {
-                        copyAllToClipboard()
-                    }
+                    label = copyAllStr,
+                    onClick = { copyAllToClipboard(context, logLines, copiedStr) }
                 )
                 ActionButton(
-                    label = stringResource(R.string.diagnostics_share),
-                    onClick = {
-                        shareAll()
-                    }
+                    label = shareStr,
+                    onClick = { shareAll(context, logLines) }
                 )
                 ActionButton(
-                    label = stringResource(R.string.diagnostics_save),
-                    onClick = {
-                        saveToDownload()
-                    }
+                    label = saveStr,
+                    onClick = { saveToDownload(context, scope, logLines) }
                 )
             }
         }
@@ -226,7 +232,7 @@ fun DiagnosticsScreen(onClose: () -> Unit) {
         ) {
             // Logcat section
             Text(
-                stringResource(R.string.diagnostics_logcat),
+                logcatStr,
                 color = Am.HomeInk,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -250,7 +256,7 @@ fun DiagnosticsScreen(onClose: () -> Unit) {
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        stringResource(R.string.diagnostics_no_logs),
+                        noLogsStr,
                         color = Am.HomeMid,
                         fontSize = 13.sp,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -290,7 +296,7 @@ fun DiagnosticsScreen(onClose: () -> Unit) {
 
             // Crash files section
             Text(
-                stringResource(R.string.diagnostics_crash_files),
+                crashFilesStr,
                 color = Am.HomeInk,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -307,7 +313,7 @@ fun DiagnosticsScreen(onClose: () -> Unit) {
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        stringResource(R.string.diagnostics_empty_crash_files),
+                        emptyCrashFilesStr,
                         color = Am.HomeMid,
                         fontSize = 13.sp
                     )
@@ -326,7 +332,8 @@ fun DiagnosticsScreen(onClose: () -> Unit) {
                         CrashFileRow(
                             file = file,
                             onClick = { selectedCrashFile = file },
-                            onLongClick = { copyCrashFile(file) }
+                            onLongClick = { copyCrashFile(context, file, copiedStr) },
+                            dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
                         )
                     }
                 }
@@ -338,10 +345,16 @@ fun DiagnosticsScreen(onClose: () -> Unit) {
     selectedCrashFile?.let { file ->
         CrashFileDialog(
             file = file,
+            context = context,
             onDismiss = { selectedCrashFile = null },
-            onCopy = { copyCrashFile(file) },
-            onShare = { shareCrashFile(file) },
-            onSave = { saveCrashFile(file) }
+            onCopy = { copyCrashFile(context, file, copiedStr); selectedCrashFile = null },
+            onShare = { shareCrashFile(context, file); selectedCrashFile = null },
+            onSave = { saveCrashFile(context, scope, file); selectedCrashFile = null },
+            crashCopyStr = crashCopyStr,
+            shareStr = shareStr,
+            saveStr = saveStr,
+            actionCloseStr = actionCloseStr,
+            dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
         )
     }
 }
@@ -386,15 +399,15 @@ private fun ActionButton(
 private fun CrashFileRow(
     file: File,
     onClick: () -> Unit,
-    onLongClick: () -> Unit
+    onLongClick: () -> Unit,
+    dateFormat: SimpleDateFormat
 ) {
-    val date = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date(file.lastModified()))
+    val date = dateFormat.format(Date(file.lastModified()))
     Box(
         Modifier
             .fillMaxWidth()
             .background(Am.HomePanel)
             .clip(RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick)
             .padding(12.dp)
             .combinedClickable(
                 onClick = onClick,
@@ -419,11 +432,11 @@ private fun CrashFileRow(
                 fontFamily = FontFamily.Monospace
             )
         }
-        Icon(
-            ChevronRight,
-            contentDescription = null,
-            tint = Am.HomeMid,
-            modifier = Modifier.size(20.dp)
+        Text(
+            ">",
+            color = Am.HomeMid,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium
         )
     }
 }
@@ -431,107 +444,90 @@ private fun CrashFileRow(
 @Composable
 private fun CrashFileDialog(
     file: File,
+    context: Context,
     onDismiss: () -> Unit,
     onCopy: () -> Unit,
     onShare: () -> Unit,
-    onSave: () -> Unit
+    onSave: () -> Unit,
+    crashCopyStr: String,
+    shareStr: String,
+    saveStr: String,
+    actionCloseStr: String,
+    dateFormat: SimpleDateFormat
 ) {
-    val context = LocalContext.current
-    val detail by androidx.compose.runtime.produceState("", file) {
+    val date = dateFormat.format(Date(file.lastModified()))
+    val detail by produceState(initialValue = "", key1 = file) {
         value = withContext(Dispatchers.IO) {
             runCatching { file.readText() }.getOrDefault("")
         }
     }
-    val date = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date(file.lastModified()))
 
-    androidx.compose.material3.Dialog(onDismissRequest = onDismiss) {
-        androidx.compose.material3.Card(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(max = 600.dp)
-                .padding(16.dp),
-            shape = RoundedCornerShape(16.dp),
-            elevation = 8.dp,
-            colors = androidx.compose.material3.CardDefaults.cardColors(
-                containerColor = Am.Card
-            )
-        ) {
-            Column(
-                Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Row(
+                Modifier.fillMaxWidth().padding(16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                // Header
-                Row(
-                    Modifier.fillMaxWidth().padding(16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            file.name,
-                            color = Am.HomeInk,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            fontFamily = FontFamily.Monospace,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            date,
-                            color = Am.HomeMid,
-                            fontSize = 11.sp,
-                            fontFamily = FontFamily.Monospace
-                        )
-                    }
-                    IconButton(onClick = onDismiss) {
-                        Icon(
-                            Close,
-                            contentDescription = stringResource(R.string.action_close),
-                            tint = Am.HomeMid
-                        )
-                    }
-                }
-
-                // Content
-                SelectionContainer {
-                    androidx.compose.foundation.text.BasicText(
-                        text = androidx.compose.ui.text.AnnotatedString(detail),
-                        style = androidx.compose.ui.text.TextStyle(
-                            color = Am.HomeInk,
-                            fontSize = 10.sp,
-                            fontFamily = FontFamily.Monospace,
-                            lineHeight = 14.sp
-                        ),
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 16.dp, bottom = 16.dp)
-                            .verticalScroll(rememberScrollState())
-                            .selectable(),
-                        maxLines = Int.MAX_VALUE
+                Column {
+                    Text(
+                        file.name,
+                        color = Am.HomeInk,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        fontFamily = FontFamily.Monospace,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        date,
+                        color = Am.HomeMid,
+                        fontSize = 11.sp,
+                        fontFamily = FontFamily.Monospace
                     )
                 }
-
-                // Actions
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, bottom = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    OutlinedActionButton(label = stringResource(R.string.crash_copy), onClick = {
-                        onCopy()
-                        onDismiss()
-                    })
-                    OutlinedActionButton(label = stringResource(R.string.diagnostics_share), onClick = {
-                        onShare()
-                        onDismiss()
-                    })
-                    OutlinedActionButton(label = stringResource(R.string.diagnostics_save), onClick = {
-                        onSave()
-                        onDismiss()
-                    })
+                IconButton(onClick = onDismiss) {
+                    Icon(
+                        HomeIcons.Close,
+                        contentDescription = actionCloseStr,
+                        tint = Am.HomeMid
+                    )
                 }
             }
-        }
-    }
+        },
+        text = {
+            SelectionContainer {
+                androidx.compose.foundation.text.BasicText(
+                    text = androidx.compose.ui.text.AnnotatedString(detail),
+                    style = androidx.compose.ui.text.TextStyle(
+                        color = Am.HomeInk,
+                        fontSize = 10.sp,
+                        fontFamily = FontFamily.Monospace,
+                        lineHeight = 14.sp
+                    ),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 16.dp, bottom = 16.dp)
+                        .verticalScroll(rememberScrollState())
+                        .selectable(),
+                    maxLines = Int.MAX_VALUE
+                )
+            }
+        },
+        confirmButton = {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, bottom = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedActionButton(label = crashCopyStr, onClick = onCopy)
+                OutlinedActionButton(label = shareStr, onClick = onShare)
+                OutlinedActionButton(label = saveStr, onClick = onSave)
+            }
+        },
+        containerColor = Am.Card,
+        properties = androidx.compose.material3.DialogProperties(usePlatformDefaultWidth = false)
+    )
 }
 
 @Composable
@@ -556,72 +552,102 @@ enum class DiagnosticsFilter {
     All
 }
 
+// ---- Non-composable I/O helpers ----
+
 private fun readLogcat(filter: DiagnosticsFilter): List<String> {
-    return try {
-        val process = ProcessBuilder("logcat", "-d", "-v", "time", "-t", "2000").start()
+    val pid = android.os.Process.myPid()
+    val lines = mutableListOf<String>()
+    var process: Process? = null
+    try {
+        // Try with --pid first (API 28+)
+        process = if (Build.VERSION.SDK_INT >= 28) {
+            ProcessBuilder("logcat", "-d", "-v", "time", "--pid", pid.toString()).start()
+        } else {
+            ProcessBuilder("logcat", "-d", "-v", "time").start()
+        }
         val input = process.inputStream.bufferedReader()
-        val lines = mutableListOf<String>()
         var line: String?
         while (input.readLine().also { line = it } != null) {
-            lines.add(line)
+            if (line != null) lines.add(line)
         }
         process.waitFor(5, TimeUnit.SECONDS)
-        
-        val filtered = lines.filter { l ->
-            when (filter) {
-                DiagnosticsFilter.AMPerf -> l.contains("AMPerf") || l.contains("AMEngine") || l.contains("interactivePreview")
-                DiagnosticsFilter.Errors -> l.contains("AndroidRuntime") || l.contains("libc") || 
-                    l.contains("DEBUG") || l.contains("FATAL") || 
-                    l.contains(" E/") || l.contains(" F/")
-                DiagnosticsFilter.All -> true
-            }
-        }
-        filtered.take(2000)
     } catch (e: Exception) {
-        emptyList()
+        return emptyList()
+    } finally {
+        process?.destroy()
     }
+
+    // If we used --pid, we're done. Otherwise filter by PID in Kotlin.
+    val filtered: List<String>
+    if (Build.VERSION.SDK_INT >= 28) {
+        filtered = lines
+    } else {
+        val pidPattern = Regex("\\s+${pid}\\s+")
+        filtered = lines.filter { pidPattern.containsMatchIn(it) }
+    }
+
+    return filtered.filter { l ->
+        when (filter) {
+            DiagnosticsFilter.AMPerf -> l.contains("AMPerf") || l.contains("AMEngine") || l.contains("interactivePreview") || l.contains("sglow") || l.contains("ssharpen")
+            DiagnosticsFilter.Errors -> l.contains("AndroidRuntime") || l.contains("libc") ||
+                l.contains("DEBUG") || l.contains("FATAL") ||
+                l.contains(" E/") || l.contains(" F/")
+            DiagnosticsFilter.All -> true
+        }
+    }.take(2000)
 }
 
-private fun copyAllToClipboard() {
-    val context = LocalContext.current
+private fun listCrashFiles(context: Context): List<File> {
+    val diagDir = File(context.filesDir, "diag")
+    if (!diagDir.exists()) return emptyList()
+    return diagDir.listFiles { f -> f.isFile && f.name.startsWith("crash_") && f.name.endsWith(".txt") }
+        ?.sortedByDescending { it.name }
+        ?.toList() ?: emptyList()
+}
+
+private fun copyAllToClipboard(context: Context, logLines: List<String>, copiedMsg: String) {
     val allText = logLines.joinToString("\n")
     val clipboard = context.getSystemService(ClipboardManager::class.java)
     clipboard?.setPrimaryClip(ClipData.newPlainText("Diagnostics", allText))
-    Toast(stringResource(R.string.diagnostics_copied))
+    Toast.makeText(context, copiedMsg, Toast.LENGTH_SHORT).show()
 }
 
-private fun copyCrashFile(file: File) {
-    val context = LocalContext.current
+private fun copyCrashFile(context: Context, file: File, copiedMsg: String) {
     val text = runCatching { file.readText() }.getOrDefault("")
     val clipboard = context.getSystemService(ClipboardManager::class.java)
     clipboard?.setPrimaryClip(ClipData.newPlainText("Crash Log", text))
-    Toast(stringResource(R.string.diagnostics_copied))
+    Toast.makeText(context, copiedMsg, Toast.LENGTH_SHORT).show()
 }
 
-private fun shareAll() {
-    val context = LocalContext.current
+private fun shareAll(context: Context, logLines: List<String>) {
     val allText = logLines.joinToString("\n")
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
         putExtra(Intent.EXTRA_TEXT, allText)
         putExtra(Intent.EXTRA_SUBJECT, "Dxa Diagnostics - Logcat")
     }
-    context.startActivity(Intent.createChooser(intent, "Share diagnostics"))
+    try {
+        context.startActivity(Intent.createChooser(intent, "Share diagnostics"))
+    } catch (e: Exception) {
+        Toast.makeText(context, "Share failed: ${e.message}", Toast.LENGTH_SHORT).show()
+    }
 }
 
-private fun shareCrashFile(file: File) {
-    val context = LocalContext.current
+private fun shareCrashFile(context: Context, file: File) {
     val text = runCatching { file.readText() }.getOrDefault("")
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
         putExtra(Intent.EXTRA_TEXT, text)
         putExtra(Intent.EXTRA_SUBJECT, "Dxa Crash Log - ${file.name}")
     }
-    context.startActivity(Intent.createChooser(intent, "Share crash log"))
+    try {
+        context.startActivity(Intent.createChooser(intent, "Share crash log"))
+    } catch (e: Exception) {
+        Toast.makeText(context, "Share failed: ${e.message}", Toast.LENGTH_SHORT).show()
+    }
 }
 
-private fun saveToDownload() {
-    val context = LocalContext.current
+private fun saveToDownload(context: Context, scope: kotlinx.coroutines.CoroutineScope, logLines: List<String>) {
     val allText = logLines.joinToString("\n")
     val fileName = "diag_${SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())}.txt"
     
@@ -630,15 +656,14 @@ private fun saveToDownload() {
             val path = withContext(Dispatchers.IO) {
                 saveToPublicDownloads(context, fileName, allText)
             }
-            Toast(stringResource(R.string.diagnostics_saved, path))
+            Toast.makeText(context, context.getString(R.string.diagnostics_saved, path), Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
-            Toast("Failed to save: ${e.message}")
+            Toast.makeText(context, "Failed to save: ${e.message}", Toast.LENGTH_SHORT).show()
         }
     }
 }
 
-private fun saveCrashFile(file: File) {
-    val context = LocalContext.current
+private fun saveCrashFile(context: Context, scope: kotlinx.coroutines.CoroutineScope, file: File) {
     val text = runCatching { file.readText() }.getOrDefault("")
     val fileName = "crash_${file.name.removeSuffix(".txt")}.txt"
     
@@ -647,14 +672,14 @@ private fun saveCrashFile(file: File) {
             val path = withContext(Dispatchers.IO) {
                 saveToPublicDownloads(context, fileName, text)
             }
-            Toast(stringResource(R.string.diagnostics_saved, path))
+            Toast.makeText(context, context.getString(R.string.diagnostics_saved, path), Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
-            Toast("Failed to save: ${e.message}")
+            Toast.makeText(context, "Failed to save: ${e.message}", Toast.LENGTH_SHORT).show()
         }
     }
 }
 
-private suspend fun saveToPublicDownloads(context: android.content.Context, fileName: String, content: String): String = withContext(Dispatchers.IO) {
+private suspend fun saveToPublicDownloads(context: Context, fileName: String, content: String): String = withContext(Dispatchers.IO) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
         val resolver = context.contentResolver
         val values = android.content.ContentValues().apply {
@@ -662,15 +687,16 @@ private suspend fun saveToPublicDownloads(context: android.content.Context, file
             put(MediaStore.Downloads.MIME_TYPE, "text/plain")
             put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
         }
-        val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)!!
+        val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+            ?: throw IllegalStateException("Failed to create MediaStore entry")
         resolver.openOutputStream(uri).use { it?.write(content.toByteArray()) }
-        return@withContext fileName
+        fileName
     } else {
-        val downloadsDir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) 
-            ?: context.getExternalFilesDir(null) 
+        val downloadsDir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+            ?: context.getExternalFilesDir(null)
             ?: context.filesDir
         val file = File(downloadsDir, fileName)
         file.writeText(content)
-        return@withContext file.absolutePath
+        file.absolutePath
     }
 }
