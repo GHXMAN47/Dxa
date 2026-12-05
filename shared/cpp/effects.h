@@ -99,7 +99,8 @@ private:
     bool mayDiffuse(const LayerEffect& e, const Definition* d) const;
     sk_sp<SkImageFilter> chain(const Scene& scene, const Layer& layer, double timeMs, const SkRect& area, const SkRect& seen,
                                const SkRect& drawn, const SkMatrix& placed, sk_sp<SkImageFilter> content, sk_sp<SkImageFilter> below,
-                               int before = -1, int from = -1, const SkRect* window = nullptr, float sourceInset = 0) const;
+                               int before = -1, int from = -1, const SkRect* window = nullptr, float sourceInset = 0,
+                               bool interactivePreview = false, float previewProxyScale = 1.0f) const;
     bool reaches(const Layer& layer) const;
     float padOf(const Layer& layer, float t) const;
     sk_sp<SkImage> held(SkCanvas* canvas, const Scene& scene, const Layer& layer, double timeMs, const SkRect& bounds, SkIRect* taken,
