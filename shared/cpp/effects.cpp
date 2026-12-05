@@ -1,6 +1,7 @@
 #include "effects.h"
 #include "depth.h"
 #include "gl_effects.h"
+#include "platform_log.h"
 
 #include "particles.h"
 #include "pieces3d.h"
@@ -32,6 +33,8 @@
 #include <algorithm>
 #include <array>
 #include <cctype>
+#include <atomic>
+#include <chrono>
 #include <climits>
 #include <cmath>
 #include <cstring>
@@ -1601,6 +1604,7 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                 for (size_t stageIdx = 0; stageIdx < d->stages.size(); stageIdx++) {
                     const Stage& st = d->stages[stageIdx];
                     if (!st.shader) continue;
+                    const auto stageStart = std::chrono::steady_clock::now();
                     SkRuntimeShaderBuilder b(st.shader);
                     for (const SkRuntimeEffect::Uniform& u : st.shader->uniforms()) {
                         const std::string name(u.name);
@@ -1660,6 +1664,14 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                                            std::ceil(bounds.right() / ds), std::ceil(bounds.bottom() / ds))
                         : bounds;
                     out = SkImageFilters::Crop(stageCrop, std::move(out));
+                    const double stageMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - stageStart).count();
+                    static std::atomic<int> sSkslProfileCount{0};
+                    static constexpr bool kSkslProfilingEnabled = true; // profiling switch (CPU/submission timing only)
+                    const int skslFrame = sSkslProfileCount.fetch_add(1, std::memory_order_relaxed);
+                    if (kSkslProfilingEnabled && (skslFrame < 3 || (skslFrame % 10 == 0) || stageMs > 33.0)) {
+                        __android_log_print(ANDROID_LOG_INFO, "AMPerf", "sksl_stage effect=%s iter=%d pass=%zu cpu_submit_ms=%.2f target=%s ds=%.2f frame=%d%s (CPU/submission timing, not GPU)",
+                                            e.id.c_str(), iter, stageIdx, stageMs, st.target.c_str(), st.downsample, skslFrame, stageMs > 33.0 ? " slow=1" : "");
+                    }
                     if (st.target.empty()) cur = std::move(out);
                     else {
                         buffers[st.target] = out;
@@ -1888,6 +1900,13 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
 bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& layer, double timeMs, const SkRect& area, const SkMatrix& placed,
                          const std::function<void(SkCanvas*)>& source, const std::function<void(SkCanvas*)>& below, const Grab& grab,
                          const Upload& upload, float sourceInset, uint32_t mediaId, bool interactivePreview, float previewProxyScale) const {
+    static std::atomic<int> sDrawFrameCount{0};
+    static constexpr bool kInteractivePreviewLogging = true;
+    const int drawFrame = sDrawFrameCount.fetch_add(1, std::memory_order_relaxed);
+    if (kInteractivePreviewLogging && (drawFrame < 3 || (drawFrame % 30 == 0))) {
+        __android_log_print(ANDROID_LOG_INFO, "AMPerf", "interactivePreview=%d at EffectRuntime::draw", interactivePreview ? 1 : 0);
+    }
+
     tUpload = upload;
     tEffectScale = tOuter > 0 ? tOuter : 1;
     tPixel = tOuter > 0 ? tOuter : canvas->getTotalMatrix().getMinScale();
@@ -2222,6 +2241,8 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
             sk_sp<SkSurface> ping = canvas->makeSurface(surfInfo);
             sk_sp<SkSurface> pong = canvas->makeSurface(surfInfo);
             if (ping && pong) {
+                const int surfaceAllocCount = 2;
+                const size_t intermediateBytes = (size_t)pw * ph * 4 * 2;
                 const float sx = (float)pw / (float)std::max(1, origW);
                 const float sy = (float)ph / (float)std::max(1, origH);
                 const SkMatrix toPing = SkMatrix::Scale(sx, sy) *
@@ -2260,6 +2281,11 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
                         const Definition* d = find(e.id);
                         const auto* defaults = d ? &d->defaults : nullptr;
                         if (IsIdentityEffect(e, defaults, t)) continue;
+                        static std::atomic<int> sPingPongProfileCount{0};
+                        static constexpr bool kPingPongProfilingEnabled = true; // profiling switch (CPU/submission timing only)
+                        const int pingPongFrame = sPingPongProfileCount.fetch_add(1, std::memory_order_relaxed);
+                        const bool logThisFrame = kPingPongProfilingEnabled && (pingPongFrame < 3 || (pingPongFrame % 10 == 0));
+                        const auto passStart = std::chrono::steady_clock::now();
                         if (e.id == "absent.sglow") {
                             if (auto* grCtx = GrAsDirectContext(ping->recordingContext())) {
                                 gl_effects::SGlowParams gp;
@@ -2296,6 +2322,11 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
                                         std::swap(ping, pong);
                                         executed++;
                                         if (executed % 3 == 0) grCtx->flush();
+                                        const double passMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - passStart).count();
+                                        if (logThisFrame || (kPingPongProfilingEnabled && passMs > 33.0)) {
+                                            __android_log_print(ANDROID_LOG_INFO, "AMPerf", "pingpong effect=%s pass=%zu cpu_submit_ms=%.2f res=%dx%d surfs=%d est_bytes=%zu frame=%d%s (CPU/submission timing, not GPU)",
+                                                                e.id.c_str(), k, passMs, pw, ph, surfaceAllocCount, intermediateBytes, pingPongFrame, passMs > 33.0 ? " slow=1" : "");
+                                        }
                                         continue;
                                     }
                                 }
@@ -2328,6 +2359,11 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
                                             executed++;
                                             if (executed % 3 == 0) grCtx->flush();
                                         }
+                                        const double passMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - passStart).count();
+                                        if (logThisFrame || (kPingPongProfilingEnabled && passMs > 33.0)) {
+                                            __android_log_print(ANDROID_LOG_INFO, "AMPerf", "pingpong effect=%s pass=%zu cpu_submit_ms=%.2f res=%dx%d surfs=%d est_bytes=%zu frame=%d%s (CPU/submission timing, not GPU)",
+                                                                e.id.c_str(), k, passMs, pw, ph, surfaceAllocCount, intermediateBytes, pingPongFrame, passMs > 33.0 ? " slow=1" : "");
+                                        }
                                         continue;
                                     }
                                 }
@@ -2357,6 +2393,11 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
                             if (auto* ctx = GrAsDirectContext(ping->recordingContext())) {
                                 ctx->flush();
                             }
+                        }
+                        const double passMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - passStart).count();
+                        if (logThisFrame || (kPingPongProfilingEnabled && passMs > 33.0)) {
+                            __android_log_print(ANDROID_LOG_INFO, "AMPerf", "pingpong effect=%s pass=%zu cpu_submit_ms=%.2f res=%dx%d surfs=%d est_bytes=%zu frame=%d%s (CPU/submission timing, not GPU)",
+                                                e.id.c_str(), k, passMs, pw, ph, surfaceAllocCount, intermediateBytes, pingPongFrame, passMs > 33.0 ? " slow=1" : "");
                         }
                     }
                     if (sk_sp<SkImage> finalImg = ping->makeImageSnapshot()) {
@@ -2507,6 +2548,9 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
                 }
                 const SkImageInfo info = SkImageInfo::Make(pw, ph, kRGBA_8888_SkColorType, kPremul_SkAlphaType, SkColorSpace::MakeSRGB());
                 if (sk_sp<SkSurface> surface = SkSurfaces::RenderTarget(canvas->recordingContext(), skgpu::Budgeted::kYes, info)) {
+                    const auto passStart = std::chrono::steady_clock::now();
+                    const int surfaceAllocCount = 1;
+                    const size_t intermediateBytes = (size_t)pw * ph * 4;
                     SkCanvas* sc = surface->getCanvas();
                     sc->clear(SK_ColorTRANSPARENT);
                     sc->scale((float)pw / layerBounds.width(), (float)ph / layerBounds.height());
@@ -2515,6 +2559,14 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
                     if (!captured) source(sc);
                     sc->restore();
                     if (sk_sp<SkImage> outImg = surface->makeImageSnapshot()) {
+                        const double passMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - passStart).count();
+                        static std::atomic<int> sCacheMissProfileCount{0};
+                        static constexpr bool kCacheMissProfilingEnabled = true; // profiling switch (CPU/submission timing only)
+                        const int cacheFrame = sCacheMissProfileCount.fetch_add(1, std::memory_order_relaxed);
+                        if (kCacheMissProfilingEnabled && (cacheFrame < 3 || (cacheFrame % 10 == 0) || passMs > 33.0)) {
+                            __android_log_print(ANDROID_LOG_INFO, "AMPerf", "cache_miss layer=%lld cpu_submit_ms=%.2f res=%dx%d surfs=%d est_bytes=%zu frame=%d%s (CPU/submission timing, not GPU)",
+                                                (long long)layer.id, passMs, pw, ph, surfaceAllocCount, intermediateBytes, cacheFrame, passMs > 33.0 ? " slow=1" : "");
+                        }
                         {
                             std::lock_guard<std::mutex> lock(fCacheLock);
                             fEffectCache.push_front({key, outImg});

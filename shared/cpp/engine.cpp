@@ -17,6 +17,7 @@
 #include <vulkan/vulkan.h>
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cinttypes>
 #include <cmath>
@@ -1300,7 +1301,12 @@ bool EngineImpl::moshFrame(const std::string& uri, int64_t layerId, int step, AH
 
 int EngineImpl::renderScene(Target* target, double timeMs, float scale, float dx, float dy,
                             uint32_t background, int64_t selectedId, int handles, const PreviewOptions& view) {
-    return this->frame(target, 0, false, [&](SkCanvas* canvas) {
+    static std::atomic<int> sPreviewProfileFrameCount{0};
+    static constexpr bool kPreviewProfilingEnabled = true; // profiling switch (CPU/submission timing only)
+    const int previewFrame = sPreviewProfileFrameCount.fetch_add(1, std::memory_order_relaxed);
+    const bool logThisFrame = kPreviewProfilingEnabled && (previewFrame < 3 || (previewFrame % 10 == 0));
+    const auto frameStart = std::chrono::steady_clock::now();
+    const int rc = this->frame(target, 0, false, [&](SkCanvas* canvas) {
         fInteractivePreview = fActivePreview;
         const LayerEffects fx = this->layerEffects();
         SetFastShutterBlur(!fAccurateBlur);
@@ -1309,17 +1315,35 @@ int EngineImpl::renderScene(Target* target, double timeMs, float scale, float dx
         SetFastShutterBlur(false);
         fInteractivePreview = false;
     });
+    const double frameMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - frameStart).count();
+    if (logThisFrame || (kPreviewProfilingEnabled && frameMs > 33.0)) {
+        __android_log_print(ANDROID_LOG_INFO, "AMPerf", "preview_frame cpu_submit_ms=%.2f res=%dx%d proxy=%.2f interactive=%d frame=%d%s",
+                            frameMs, target ? target->width : 0, target ? target->height : 0,
+                            fPreviewProxyScale, fActivePreview ? 1 : 0, previewFrame, frameMs > 33.0 ? " slow=1" : "");
+    }
+    return rc;
 }
 
 int EngineImpl::renderFrame(Target* target, double timeMs, uint32_t background, int64_t presentTimeNs) {
     if (fScene.width <= 0 || fScene.height <= 0) return -1;
+    static std::atomic<int> sExportFrameProfileCount{0};
+    static constexpr bool kExportProfilingEnabled = true; // profiling switch (CPU/submission timing only)
+    const int exportFrame = sExportFrameProfileCount.fetch_add(1, std::memory_order_relaxed);
+    const bool logThisFrame = kExportProfilingEnabled && (exportFrame < 3 || (exportFrame % 10 == 0));
+    const auto frameStart = std::chrono::steady_clock::now();
     SetCameraView(true);
-    return this->frame(target, presentTimeNs, false, [&](SkCanvas* canvas) {
+    const int rc = this->frame(target, presentTimeNs, false, [&](SkCanvas* canvas) {
         canvas->clear(background);
         canvas->scale((float)target->width / fScene.width, (float)target->height / fScene.height);
         const LayerEffects fx = this->layerEffects();
         DrawScene(canvas, fScene, timeMs, this->pictures(), &fx);
     });
+    const double frameMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - frameStart).count();
+    if (logThisFrame || (kExportProfilingEnabled && frameMs > 33.0)) {
+        __android_log_print(ANDROID_LOG_INFO, "AMPerf", "export_frame cpu_submit_ms=%.2f res=%dx%d frame=%d%s",
+                            frameMs, target ? target->width : 0, target ? target->height : 0, exportFrame, frameMs > 33.0 ? " slow=1" : "");
+    }
+    return rc;
 }
 
 SkSurface* EngineImpl::bufferSurface(AHardwareBuffer* buffer) {
@@ -1370,9 +1394,12 @@ int EngineImpl::renderBuffer(AHardwareBuffer* buffer, double timeMs, uint32_t ba
     if (fGpuFailed) return -1000;
     if (!fGraphite && !fGanesh) return -3;
     if (fScene.width <= 0 || fScene.height <= 0) return -1;
+    const auto frameStart = std::chrono::steady_clock::now();
     if (fGraphite) this->deleteDeadTextures();
     SkSurface* surface = this->bufferSurface(buffer);
     if (!surface) return -2;
+    const int surfW = surface->width();
+    const int surfH = surface->height();
     SetCameraView(true);
     {
         SkCanvas* canvas = surface->getCanvas();
@@ -1388,6 +1415,8 @@ int EngineImpl::renderBuffer(AHardwareBuffer* buffer, double timeMs, uint32_t ba
     if (fGpuFailed) return -1000;
     if (!fGraphite) {
         fGanesh->flushAndSubmit(surface, GrSyncCpu::kYes);
+        const double frameMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - frameStart).count();
+        __android_log_print(ANDROID_LOG_INFO, "AMPerf", "export_buffer cpu_submit_ms=%.2f res=%dx%d (CPU/submission timing, not GPU)", frameMs, surfW, surfH);
         return fGanesh->abandoned() ? this->failGpu(nullptr) : 0;
     }
     auto foreign = skgpu::MutableTextureStates::MakeVulkan(VK_IMAGE_LAYOUT_GENERAL, VK_QUEUE_FAMILY_FOREIGN_EXT);
@@ -1407,6 +1436,8 @@ int EngineImpl::renderBuffer(AHardwareBuffer* buffer, double timeMs, uint32_t ba
         recording.reset();
         return this->failGpu(nullptr);
     }
+    const double frameMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - frameStart).count();
+    __android_log_print(ANDROID_LOG_INFO, "AMPerf", "export_buffer cpu_submit_ms=%.2f res=%dx%d (CPU/submission timing, not GPU)", frameMs, surfW, surfH);
     return 0;
 }
 

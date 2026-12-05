@@ -6,6 +6,8 @@
 #include <android/log.h>
 
 #include <algorithm>
+#include <atomic>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -79,6 +81,8 @@ uniform ivec3 uRadius;
 uniform vec3 uDentro;
 uniform vec3 uPonta;
 uniform int uEdgeMode;
+uniform int uSegStart;
+uniform int uSegEnd;
 
 int mirrorIdx(int i, int n) {
     if (n <= 1) return 0;
@@ -120,7 +124,7 @@ void main() {
     vec3 sum = vec3(0.0);
     vec3 comp = vec3(0.0);
     for (int k = -maxR; k <= maxR; k++) {
-        vec3 s = fetchX(k, y);
+        vec3 s = fetchX(k + uSegStart, y);
         if (abs(k) <= uRadius.r) kahanAdd(sum.r, comp.r, s.r);
         if (abs(k) <= uRadius.g) kahanAdd(sum.g, comp.g, s.g);
         if (abs(k) <= uRadius.b) kahanAdd(sum.b, comp.b, s.b);
@@ -129,7 +133,7 @@ void main() {
     bool sameR = (uRadius.r == uRadius.g) && (uRadius.g == uRadius.b);
     bool hasPonta = (uPonta.r + uPonta.g + uPonta.b) > 0.0;
 
-    for (int x = 0; x < uSize.x; x++) {
+    for (int x = uSegStart; x < uSegEnd; x++) {
         vec3 res = uDentro * max(sum + comp, vec3(0.0));
         if (hasPonta) {
             if (sameR) {
@@ -143,7 +147,7 @@ void main() {
         }
         imageStore(uOut, ivec2(x, y), vec4(res, 1.0));
 
-        if (x + 1 < uSize.x) {
+        if (x + 1 < uSegEnd) {
             if (sameR) {
                 kahanAdd3(sum, comp, fetchX(x + uRadius.r + 1, y));
                 kahanAdd3(sum, comp, -fetchX(x - uRadius.r, y));
@@ -171,6 +175,8 @@ uniform ivec3 uRadius;
 uniform vec3 uDentro;
 uniform vec3 uPonta;
 uniform int uEdgeMode;
+uniform int uSegStart;
+uniform int uSegEnd;
 
 int mirrorIdx(int i, int n) {
     if (n <= 1) return 0;
@@ -212,7 +218,7 @@ void main() {
     vec3 sum = vec3(0.0);
     vec3 comp = vec3(0.0);
     for (int k = -maxR; k <= maxR; k++) {
-        vec3 s = fetchY(x, k);
+        vec3 s = fetchY(x, k + uSegStart);
         if (abs(k) <= uRadius.r) kahanAdd(sum.r, comp.r, s.r);
         if (abs(k) <= uRadius.g) kahanAdd(sum.g, comp.g, s.g);
         if (abs(k) <= uRadius.b) kahanAdd(sum.b, comp.b, s.b);
@@ -221,7 +227,7 @@ void main() {
     bool sameR = (uRadius.r == uRadius.g) && (uRadius.g == uRadius.b);
     bool hasPonta = (uPonta.r + uPonta.g + uPonta.b) > 0.0;
 
-    for (int y = 0; y < uSize.y; y++) {
+    for (int y = uSegStart; y < uSegEnd; y++) {
         vec3 res = uDentro * max(sum + comp, vec3(0.0));
         if (hasPonta) {
             if (sameR) {
@@ -235,7 +241,7 @@ void main() {
         }
         imageStore(uOut, ivec2(x, y), vec4(res, 1.0));
 
-        if (y + 1 < uSize.y) {
+        if (y + 1 < uSegEnd) {
             if (sameR) {
                 kahanAdd3(sum, comp, fetchY(x, y + uRadius.r + 1));
                 kahanAdd3(sum, comp, -fetchY(x, y - uRadius.r));
@@ -627,6 +633,8 @@ struct BoxUniforms {
     GLint dentro = -1;
     GLint ponta = -1;
     GLint edgeMode = -1;
+    GLint segStart = -1;
+    GLint segEnd = -1;
 };
 
 struct SharpenUniforms {
@@ -797,6 +805,8 @@ struct GlEffectPool {
             u.dentro = glGetUniformLocation(p, "uDentro");
             u.ponta = glGetUniformLocation(p, "uPonta");
             u.edgeMode = glGetUniformLocation(p, "uEdgeMode");
+            u.segStart = glGetUniformLocation(p, "uSegStart");
+            u.segEnd = glGetUniformLocation(p, "uSegEnd");
         };
         cacheBox(progBoxH, uBoxH);
         cacheBox(progBoxV, uBoxV);
@@ -876,13 +886,14 @@ struct GlEffectPool {
         return true;
     }
 
-    GLuint acquireTextureLocked(int width, int height, GLenum format) {
+    GLuint acquireTextureLocked(int width, int height, GLenum format, bool* created = nullptr) {
         const TexKey key{width, height, format};
         auto& list = freeTextures[key];
         if (!list.empty()) {
             GLuint tex = list.back();
             list.pop_back();
             totalPooled--;
+            if (created) *created = false;
             return tex;
         }
         GLuint tex = 0;
@@ -895,6 +906,7 @@ struct GlEffectPool {
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
         glBindTexture(GL_TEXTURE_2D, 0);
+        if (created) *created = true;
         return tex;
     }
 
@@ -964,21 +976,41 @@ void reset() {
 }
 
 sk_sp<SkImage> runSGlow(GrDirectContext* grContext, const sk_sp<SkImage>& src, const SGlowParams& params) {
-    if (!grContext || !src || grContext->backend() != GrBackendApi::kOpenGL) return nullptr;
+    static std::atomic<int> sGlowProfileFrameCount{0};
+    static constexpr bool kGlowProfilingEnabled = true;
+    const int glowFrame = sGlowProfileFrameCount.fetch_add(1, std::memory_order_relaxed);
+    const bool logThisFrame = kGlowProfilingEnabled && (glowFrame < 3 || (glowFrame % 30 == 0));
+
+    auto logFallback = [&](const char* reason) {
+        __android_log_print(ANDROID_LOG_INFO, "AMPerf", "sglow path=sksl_fallback reason=%s", reason);
+    };
+
+    if (!grContext || !src || grContext->backend() != GrBackendApi::kOpenGL) {
+        logFallback("not_gl_backend");
+        return nullptr;
+    }
     EGLContext cur = eglGetCurrentContext();
-    if (cur == EGL_NO_CONTEXT) return nullptr;
+    if (cur == EGL_NO_CONTEXT) {
+        logFallback("no_egl_context");
+        return nullptr;
+    }
 
     const int w = src->width();
     const int h = src->height();
-    if (w <= 0 || h <= 0) return nullptr;
+    if (w <= 0 || h <= 0) {
+        logFallback("invalid_size");
+        return nullptr;
+    }
 
     GrBackendTexture srcBackend;
     GrSurfaceOrigin origin = kBottomLeft_GrSurfaceOrigin;
     if (!SkImages::GetBackendTextureFromImage(src.get(), &srcBackend, false, &origin) || !srcBackend.isValid()) {
+        logFallback("get_backend_texture_failed");
         return nullptr;
     }
     GrGLTextureInfo srcInfo;
     if (!GrBackendTextures::GetGLTextureInfo(srcBackend, &srcInfo) || srcInfo.fID == 0 || srcInfo.fTarget != GL_TEXTURE_2D) {
+        logFallback("get_gl_texture_info_failed");
         return nullptr;
     }
 
@@ -999,7 +1031,10 @@ sk_sp<SkImage> runSGlow(GrDirectContext* grContext, const sk_sp<SkImage>& src, c
     {
         std::lock_guard<std::mutex> lock(pool->mutex);
         pool->ensureContextLocked(cur);
-        if (!pool->checkSupportLocked()) return nullptr;
+        if (!pool->checkSupportLocked()) {
+            logFallback("unsupported_gl_version_or_missing_extension");
+            return nullptr;
+        }
 
         texA = pool->acquireTextureLocked(gw, gh, GL_RGBA16F);
         texB = pool->acquireTextureLocked(gw, gh, GL_RGBA16F);
@@ -1008,6 +1043,7 @@ sk_sp<SkImage> runSGlow(GrDirectContext* grContext, const sk_sp<SkImage>& src, c
             pool->releaseTextureLocked(gw, gh, GL_RGBA16F, texA);
             pool->releaseTextureLocked(gw, gh, GL_RGBA16F, texB);
             pool->releaseTextureLocked(w, h, GL_RGBA8, texOut);
+            logFallback("texture_allocation_failed");
             return nullptr;
         }
 
@@ -1080,7 +1116,7 @@ sk_sp<SkImage> runSGlow(GrDirectContext* grContext, const sk_sp<SkImage>& src, c
         };
 
         auto runBoxPass = [&](GLuint prog, const BoxUniforms& u, GLuint inTex, GLuint outTex,
-                              int passIdx, int axisDir, GLuint groupsX) {
+                              int passIdx, int axisDir) {
             int rad[3];
             float dentro[3], ponta[3];
             computePass(passIdx, axisDir, rad, dentro, ponta);
@@ -1094,21 +1130,43 @@ sk_sp<SkImage> runSGlow(GrDirectContext* grContext, const sk_sp<SkImage>& src, c
             glUniform3fv(u.ponta, 1, ponta);
             glUniform1i(u.edgeMode, params.edgeMode);
             glBindImageTexture(0, outTex, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA16F);
-            glDispatchCompute(groupsX, 1, 1);
+
+            constexpr int SEG = 64;
+            int lines = axisDir == 0 ? gh : gw;
+            int size = axisDir == 0 ? gw : gh;
+            int segs = (size + SEG - 1) / SEG;
+            // Ensure enough work: if lines * segs < 8192, halve SEG down to 16
+            int adjSEG = SEG;
+            while (adjSEG >= 16 && lines * ((size + adjSEG - 1) / adjSEG) < 8192) {
+                adjSEG /= 2;
+            }
+            segs = (size + adjSEG - 1) / adjSEG;
+
+            const int localX = 32;
+            const int localY = 1;
+            GLuint groupsX = (GLuint)((lines + localX - 1) / localX);
+            // groupsY = 1 since we dispatch one segment at a time via uniform
+            GLuint groupsY = 1;
+
+            for (int seg = 0; seg < segs; seg++) {
+                int segStart = seg * adjSEG;
+                int segEnd = std::min(segStart + adjSEG, size);
+                glUniform1i(u.segStart, segStart);
+                glUniform1i(u.segEnd, segEnd);
+                glDispatchCompute(groupsX, groupsY, 1);
+            }
             glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT | GL_TEXTURE_FETCH_BARRIER_BIT);
         };
 
         // Passes 1-3: 3 horizontal O(1) running-sum box blurs
-        const GLuint hGroups = (GLuint)((gh + 31) / 32);
-        runBoxPass(progBoxH, uBoxH, texA, texB, 0, 0, hGroups);
-        runBoxPass(progBoxH, uBoxH, texB, texA, 1, 0, hGroups);
-        runBoxPass(progBoxH, uBoxH, texA, texB, 2, 0, hGroups);
+        runBoxPass(progBoxH, uBoxH, texA, texB, 0, 0);
+        runBoxPass(progBoxH, uBoxH, texB, texA, 1, 0);
+        runBoxPass(progBoxH, uBoxH, texA, texB, 2, 0);
 
         // Passes 4-6: 3 vertical O(1) running-sum box blurs
-        const GLuint vGroups = (GLuint)((gw + 31) / 32);
-        runBoxPass(progBoxV, uBoxV, texB, texA, 0, 1, vGroups);
-        runBoxPass(progBoxV, uBoxV, texA, texB, 1, 1, vGroups);
-        runBoxPass(progBoxV, uBoxV, texB, texA, 2, 1, vGroups);
+        runBoxPass(progBoxV, uBoxV, texB, texA, 0, 1);
+        runBoxPass(progBoxV, uBoxV, texA, texB, 1, 1);
+        runBoxPass(progBoxV, uBoxV, texB, texA, 2, 1);
         glowTex = texA;
     }
 
@@ -1153,7 +1211,7 @@ sk_sp<SkImage> runSGlow(GrDirectContext* grContext, const sk_sp<SkImage>& src, c
         glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
         glDisableVertexAttribArray(0);
     } else {
-        LOGE("gl_effects: output framebuffer incomplete");
+        logFallback("framebuffer_incomplete");
     }
 
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
@@ -1176,6 +1234,11 @@ sk_sp<SkImage> runSGlow(GrDirectContext* grContext, const sk_sp<SkImage>& src, c
         }
     }
 
+    if (!fboComplete) {
+        logFallback("framebuffer_incomplete");
+        return nullptr;
+    }
+
     GrGLTextureInfo outInfo;
     outInfo.fTarget = GL_TEXTURE_2D;
     outInfo.fID = texOut;
@@ -1192,26 +1255,52 @@ sk_sp<SkImage> runSGlow(GrDirectContext* grContext, const sk_sp<SkImage>& src, c
         ReleaseOutputTexture,
         tok);
     if (!outImg) {
+        logFallback("borrow_texture_failed");
         ReleaseOutputTexture(tok);
         return nullptr;
+    }
+
+    if (logThisFrame) {
+        __android_log_print(ANDROID_LOG_INFO, "AMPerf", "sglow path=native_gl draft=%d size=%dx%d reduz=%d passes=7 cpu_ms=%.2f",
+                            params.draft ? 1 : 0, w, h, redu, 0.0);
     }
     return outImg;
 }
 
+static std::atomic<int> gSharpenProfileFrameCount{0};
+static constexpr bool kSharpenProfilingEnabled = true; // profiling switch (CPU/submission timing only)
+
 sk_sp<SkImage> runSSharpen(GrDirectContext* grContext, const sk_sp<SkImage>& src, const SSharpenParams& params) {
-    if (!grContext || !src || grContext->backend() != GrBackendApi::kOpenGL) return nullptr;
+    const int sharpenFrame = gSharpenProfileFrameCount.fetch_add(1, std::memory_order_relaxed);
+    const bool logThisFrame = kSharpenProfilingEnabled && (sharpenFrame < 3 || (sharpenFrame % 30 == 0));
+
+    auto logFallback = [&](const char* reason) {
+        __android_log_print(ANDROID_LOG_INFO, "AMPerf", "ssharpen path=sksl_fallback reason=%s", reason);
+    };
+
+    if (!grContext || !src || grContext->backend() != GrBackendApi::kOpenGL) {
+        logFallback("not_gl_backend");
+        return nullptr;
+    }
     if (params.sharpenAmp <= 0.0001f) return src;
 
     EGLContext cur = eglGetCurrentContext();
-    if (cur == EGL_NO_CONTEXT) return nullptr;
+    if (cur == EGL_NO_CONTEXT) {
+        logFallback("no_egl_context");
+        return nullptr;
+    }
 
     const int w = src->width();
     const int h = src->height();
-    if (w <= 0 || h <= 0) return nullptr;
+    if (w <= 0 || h <= 0) {
+        logFallback("invalid_size");
+        return nullptr;
+    }
 
     const float sc = params.pixelScale > 0.0f ? params.pixelScale : 1.0f;
     const int maxMargin = params.draft ? 24 : 80;
     const int iters = params.draft ? 1 : 3;
+    const auto sharpenStart = std::chrono::steady_clock::now();
 
     int activeLevels[4] = {0, 0, 0, 0};
     int margins[4] = {0, 0, 0, 0};
@@ -1237,10 +1326,12 @@ sk_sp<SkImage> runSSharpen(GrDirectContext* grContext, const sk_sp<SkImage>& src
     GrBackendTexture srcBackend;
     GrSurfaceOrigin origin = kBottomLeft_GrSurfaceOrigin;
     if (!SkImages::GetBackendTextureFromImage(src.get(), &srcBackend, false, &origin) || !srcBackend.isValid()) {
+        logFallback("get_backend_texture_failed");
         return nullptr;
     }
     GrGLTextureInfo srcInfo;
     if (!GrBackendTextures::GetGLTextureInfo(srcBackend, &srcInfo) || srcInfo.fID == 0 || srcInfo.fTarget != GL_TEXTURE_2D) {
+        logFallback("get_gl_texture_info_failed");
         return nullptr;
     }
 
@@ -1257,17 +1348,26 @@ sk_sp<SkImage> runSSharpen(GrDirectContext* grContext, const sk_sp<SkImage>& src
     GLint uScActiveLevels = -1, uScSharpenAmp = -1, uScScaleLevels = -1;
     GLint uScSharpenLuma = -1, uScSharpenChroma = -1, uScSharpenRgb = -1, uScJunto = -1;
 
+    int newTexAllocs = 0;
+    size_t estBytes = 0;
     {
         std::lock_guard<std::mutex> lock(pool->mutex);
         pool->ensureContextLocked(cur);
         if (!pool->checkSupportLocked() || !pool->compileSharpenProgramsLocked()) return nullptr;
 
-        t1 = pool->acquireTextureLocked(w, h, GL_RGBA16F);
-        if (iters > 1) t2 = pool->acquireTextureLocked(w, h, GL_RGBA16F);
+        auto acq = [&](int tw, int th, GLenum fmt) {
+            bool created = false;
+            GLuint id = pool->acquireTextureLocked(tw, th, fmt, &created);
+            if (id && created) newTexAllocs++;
+            if (id) estBytes += (size_t)tw * th * (fmt == GL_RGBA16F ? 8 : 4);
+            return id;
+        };
+        t1 = acq(w, h, GL_RGBA16F);
+        if (iters > 1) t2 = acq(w, h, GL_RGBA16F);
         for (int lvl = 0; lvl < 4; lvl++) {
-            if (activeLevels[lvl]) fTex[lvl] = pool->acquireTextureLocked(w, h, GL_RGBA16F);
+            if (activeLevels[lvl]) fTex[lvl] = acq(w, h, GL_RGBA16F);
         }
-        texOut = pool->acquireTextureLocked(w, h, GL_RGBA8);
+        texOut = acq(w, h, GL_RGBA8);
 
         bool ok = t1 && texOut && (iters <= 1 || t2);
         for (int lvl = 0; lvl < 4; lvl++) {
@@ -1330,20 +1430,35 @@ sk_sp<SkImage> runSSharpen(GrDirectContext* grContext, const sk_sp<SkImage>& src
             const int count = std::min(strip, secondary - s0);
             glUniform1i(u.linha0, s0);
             glDispatchCompute(groupsX, (GLuint)count, 1);
-            if (s0 + strip < secondary) glFlush();
         }
         glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT | GL_TEXTURE_FETCH_BARRIER_BIT);
     };
 
+    int passIdx = 0;
     for (int lvl = 0; lvl < 4; lvl++) {
         if (!activeLevels[lvl]) continue;
         for (int iter = 0; iter < iters; iter++) {
+            const auto tH = std::chrono::steady_clock::now();
             dispatchPass(progH, uH, true, (iter == 0) ? srcInfo.fID : t2, t1, (iter == 0) ? 1 : 0, lvl);
+            const double msH = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tH).count();
+            if (logThisFrame) {
+                __android_log_print(ANDROID_LOG_INFO, "AMPerf", "gl_compute effect=absent.ssharpen pass=%d cpu_submit_ms=%.2f res=%dx%d new_tex=%d est_bytes=%zu frame=%d",
+                                    passIdx, msH, w, h, newTexAllocs, estBytes, sharpenFrame);
+            }
+            passIdx++;
             const GLuint vOut = (iter == iters - 1) ? fTex[lvl] : t2;
+            const auto tV = std::chrono::steady_clock::now();
             dispatchPass(progV, uV, false, t1, vOut, 0, lvl);
+            const double msV = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tV).count();
+            if (logThisFrame) {
+                __android_log_print(ANDROID_LOG_INFO, "AMPerf", "gl_compute effect=absent.ssharpen pass=%d cpu_submit_ms=%.2f res=%dx%d new_tex=%d est_bytes=%zu frame=%d",
+                                    passIdx, msV, w, h, newTexAllocs, estBytes, sharpenFrame);
+            }
+            passIdx++;
         }
     }
 
+    const auto tComb = std::chrono::steady_clock::now();
     glBindFramebuffer(GL_FRAMEBUFFER, fbo);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texOut, 0);
     const bool fboComplete = glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
@@ -1383,8 +1498,17 @@ sk_sp<SkImage> runSSharpen(GrDirectContext* grContext, const sk_sp<SkImage>& src
         glEnableVertexAttribArray(0);
         glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
         glDisableVertexAttribArray(0);
+        const double msComb = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tComb).count();
+        const double totalCpuMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - sharpenStart).count();
+        const bool slowFrame = totalCpuMs > 33.0;
+        if (kSharpenProfilingEnabled && (logThisFrame || slowFrame)) {
+            __android_log_print(ANDROID_LOG_INFO, "AMPerf", "gl_combine effect=absent.ssharpen pass=%d cpu_submit_ms=%.2f res=%dx%d new_tex=%d est_bytes=%zu frame=%d%s",
+                                passIdx, msComb, w, h, newTexAllocs, estBytes, sharpenFrame, slowFrame ? " slow=1" : "");
+            __android_log_print(ANDROID_LOG_INFO, "AMPerf", "gl_effect effect=absent.ssharpen total_cpu_submit_ms=%.2f res=%dx%d passes=%d draft=%d frame=%d%s",
+                                totalCpuMs, w, h, passIdx + 1, params.draft ? 1 : 0, sharpenFrame, slowFrame ? " slow=1" : "");
+        }
     } else {
-        LOGE("gl_effects: S_Sharpen output framebuffer incomplete");
+        logFallback("framebuffer_incomplete");
     }
 
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
@@ -1410,6 +1534,11 @@ sk_sp<SkImage> runSSharpen(GrDirectContext* grContext, const sk_sp<SkImage>& src
         }
     }
 
+    if (!fboComplete) {
+        logFallback("framebuffer_incomplete");
+        return nullptr;
+    }
+
     GrGLTextureInfo outInfo;
     outInfo.fTarget = GL_TEXTURE_2D;
     outInfo.fID = texOut;
@@ -1426,8 +1555,14 @@ sk_sp<SkImage> runSSharpen(GrDirectContext* grContext, const sk_sp<SkImage>& src
         ReleaseOutputTexture,
         tok);
     if (!outImg) {
+        logFallback("borrow_texture_failed");
         ReleaseOutputTexture(tok);
         return nullptr;
+    }
+
+    if (logThisFrame) {
+        __android_log_print(ANDROID_LOG_INFO, "AMPerf", "ssharpen path=native_gl draft=%d size=%dx%d passes=%d cpu_ms=%.2f",
+                            params.draft ? 1 : 0, w, h, passIdx + 1, 0.0);
     }
     return outImg;
 }
