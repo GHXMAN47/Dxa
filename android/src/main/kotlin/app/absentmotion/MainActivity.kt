@@ -198,6 +198,7 @@ class MainActivity : ComponentActivity() {
         override fun openHelp() { deskSheet = DeskSheet.Help }
         override fun openAbout() { deskSheet = DeskSheet.About }
         override fun openCrashLogs() { deskSheet = DeskSheet.CrashLogs }
+        override fun openDiagnostics() { deskSheet = DeskSheet.Diagnostics }
     }
     private val deskBurger: @androidx.compose.runtime.Composable () -> Unit = {
         app.absentmotion.desk.DeskBurger(Am.TopBar.luminance() > 0.5f) { app.absentmotion.desk.deskMenus(deskMenu) }
@@ -473,6 +474,7 @@ class MainActivity : ComponentActivity() {
             DeskSheet.Help -> app.absentmotion.ui.home.HelpScreen(onClose = onClose)
             DeskSheet.About -> app.absentmotion.ui.home.AboutScreen(onClose)
             DeskSheet.CrashLogs -> app.absentmotion.ui.home.CrashLogsScreen(onClose)
+            DeskSheet.Diagnostics -> app.absentmotion.ui.home.DiagnosticsScreen(onClose)
         }
     }
 
@@ -1011,7 +1013,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch { recheckVideoThumbnails(applicationContext) }
     }
 
-    private enum class DeskSheet { Settings, Help, About, CrashLogs }
+    private enum class DeskSheet { Settings, Help, About, CrashLogs, Diagnostics }
 
     private companion object {
         val ProjectFileTypes = arrayOf("text/xml", "application/xml", "application/zip", "application/octet-stream")

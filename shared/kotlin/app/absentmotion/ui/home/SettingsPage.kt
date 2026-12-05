@@ -69,6 +69,7 @@ import app.absentmotion.library.AppSettings
 import app.absentmotion.platform.BackHandler
 import app.absentmotion.platform.LocalContext
 import app.absentmotion.ui.adaptive.AppLogo
+import app.absentmotion.ui.home.DiagnosticsScreen
 import app.absentmotion.ui.theme.Am
 import kotlinx.coroutines.delay
 
@@ -89,6 +90,7 @@ private val iconPaths = mapOf(
     "bulb" to "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z",
     "chat" to "M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z",
     "flag" to "M5 21V4M5 4h11l-2 4 2 4H5",
+    "diagnostic" to "M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 17h-2v-2h2v2zm0-4h-2V7h2v8z",
 )
 
 private val icons = HashMap<String, ImageVector>()
@@ -111,6 +113,7 @@ internal enum class SettingsSection(@StringRes val title: Int, @StringRes val su
     Language(R.string.settings_language, 0, "globe", Color(0xFFE0508F)),
     Help(R.string.settings_help, R.string.settings_summary_help, "help", Color(0xFF64748B)),
     Advanced(R.string.settings_section_advanced, R.string.settings_summary_advanced, "alert", Color(0xFFE0A100)),
+    Diagnostics(R.string.settings_section_diagnostics, R.string.settings_summary_diagnostics, "diagnostic", Color(0xFF6366F1)),
 }
 
 private val Ease = tween<Float>(280, easing = FastOutSlowInEasing)
@@ -124,12 +127,14 @@ internal fun SettingsPage(settings: AppSettings, onRestored: () -> Unit, onClose
     var demoNote by remember { mutableStateOf(false) }
     var whatsNew by remember { mutableStateOf(false) }
     var tools by remember { mutableStateOf(false) }
+    var diagnostics by remember { mutableStateOf(false) }
     val mainScroll = rememberScrollState()
-    BackHandler { if (open != null) open = null else onClose() }
+    BackHandler { if (diagnostics) diagnostics = false else if (open != null) open = null else onClose() }
     fun choose(section: SettingsSection) {
         when (section) {
             SettingsSection.Tools -> tools = true
             SettingsSection.Language -> language = true
+            SettingsSection.Diagnostics -> diagnostics = true
             else -> open = section
         }
     }
@@ -150,6 +155,7 @@ internal fun SettingsPage(settings: AppSettings, onRestored: () -> Unit, onClose
     if (help) HelpScreen { help = false }
     if (about) AboutScreen { about = false }
     if (whatsNew) CurrentWhatsNew(settings) { whatsNew = false }
+    if (diagnostics) DiagnosticsScreen { diagnostics = false }
     if (demoNote) AlertDialog(
         onDismissRequest = { demoNote = false },
         title = { Text(stringResource(R.string.demo_mode_is_on), color = Am.Navy) },
@@ -212,7 +218,7 @@ private fun Main(
             Appear(i++) { AppCard(onWhatsNew) }
             Appear(i++) { WideTile(SettingsSection.Customization, swatches = true) { onOpen(SettingsSection.Customization) } }
             listOf(SettingsSection.Editor, SettingsSection.Playback, SettingsSection.Projects, SettingsSection.Ai, SettingsSection.Backup,
-                SettingsSection.Tools, SettingsSection.Language, SettingsSection.Help).chunked(2).forEach { pair ->
+                SettingsSection.Tools, SettingsSection.Language, SettingsSection.Help, SettingsSection.Diagnostics).chunked(2).forEach { pair ->
                 Appear(i++) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         pair.forEach { section -> Tile(section, Modifier.weight(1f)) { onOpen(section) } }
@@ -316,6 +322,11 @@ private fun SupportCard() {
 }
 
 @Composable
+internal fun DiagnosticsRows() {
+    // This will be handled by the Page when Diagnostics section is selected
+}
+
+@Composable
 private fun Page(
     section: SettingsSection, settings: AppSettings, onRestored: () -> Unit, onHelp: () -> Unit, onDemoMode: (Boolean) -> Unit, onBack: () -> Unit,
 ) {
@@ -351,6 +362,7 @@ private fun Page(
                             DemoModeRow(settings, onDemoMode)
                             AiGpuRow()
                         }
+                        SettingsSection.Diagnostics -> DiagnosticsRows()
                         SettingsSection.Tools, SettingsSection.Language -> Unit
                     }
                 }

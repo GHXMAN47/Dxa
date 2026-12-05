@@ -29,6 +29,7 @@
     </queries>
 
     <application
+        android:name=".DxaApp"
         android:label="Dxa Motion"
         android:icon="@mipmap/ic_launcher"
         android:hasCode="true"

@@ -104,6 +104,7 @@ interface DeskMenuHost {
     fun openHelp()
     fun openAbout()
     fun openCrashLogs()
+    fun openDiagnostics()
 }
 
 val LocalDeskMenu = staticCompositionLocalOf<@Composable () -> Unit> { {} }
@@ -162,6 +163,7 @@ fun deskMenus(host: DeskMenuHost): List<DeskMenuItem> {
             DeskMenuItem(t(R.string.desk_menu_help)) { host.openHelp() },
             DeskMenuItem(t(R.string.desk_menu_about)) { host.openAbout() },
             DeskMenuItem(t(R.string.desk_menu_crash_logs)) { host.openCrashLogs() },
+            DeskMenuItem(t(R.string.desk_menu_diagnostics)) { host.openDiagnostics() },
         )),
     )
 }
