@@ -8,8 +8,10 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.widget.Toast
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,10 +23,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
@@ -120,7 +123,7 @@ internal fun DiagnosticsScreen(onClose: () -> Unit) {
                 .height(60.dp)
                 .padding(start = 16.dp, end = 16.dp)
                 .background(Am.HomeBg),
-            contentAlignment = Alignment.CenterVertically
+            contentAlignment = Alignment.Center
         ) {
             Text(
                 titleStr,
@@ -283,8 +286,7 @@ internal fun DiagnosticsScreen(onClose: () -> Unit) {
                                 lineHeight = 14.sp,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 1.dp)
-                                    .selectable(),
+                                    .padding(vertical = 1.dp),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -396,6 +398,7 @@ private fun ActionButton(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun CrashFileRow(
     file: File,
@@ -404,7 +407,7 @@ private fun CrashFileRow(
     dateFormat: SimpleDateFormat
 ) {
     val date = dateFormat.format(Date(file.lastModified()))
-    Box(
+    Row(
         Modifier
             .fillMaxWidth()
             .background(Am.HomePanel)
@@ -414,7 +417,7 @@ private fun CrashFileRow(
                 onClick = onClick,
                 onLongClick = onLongClick
             ),
-        contentAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
             Text(
@@ -510,8 +513,7 @@ private fun CrashFileDialog(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
-                        .verticalScroll(rememberScrollState())
-                        .selectable(),
+                        .verticalScroll(rememberScrollState()),
                     maxLines = Int.MAX_VALUE
                 )
             }
