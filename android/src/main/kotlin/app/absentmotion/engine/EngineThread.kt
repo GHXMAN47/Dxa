@@ -62,6 +62,10 @@ object EngineDebug {
     @Volatile var failStart: String? = null
     @Volatile var forceGl = false
     @Volatile var failCheck: String? = null
+
+    // Compile-time switch: set to true to force Ganesh GL backend for preview
+    // This enables native S_Glow/S_Sharpen paths on GPUs where Vulkan is preferred but broken (e.g., Mali-G68)
+    const val PREFER_GANESH_GL_PREVIEW = false
 }
 
 class EngineThread(private val background: Int, context: Context? = null, private val preferOpenGl: () -> Boolean = { false }) {

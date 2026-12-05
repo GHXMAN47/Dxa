@@ -58,6 +58,7 @@ import app.absentmotion.compat.withReimportTipShown
 import app.absentmotion.effects.readAddedEffectUri
 import app.absentmotion.editor.EditorState
 import app.absentmotion.editor.MultiSelect
+import app.absentmotion.engine.EngineDebug
 import app.absentmotion.engine.EngineThread
 import app.absentmotion.library.AppSettings
 import app.absentmotion.library.DiskThread
@@ -144,7 +145,7 @@ class MainActivity : ComponentActivity() {
     internal lateinit var store: ProjectStore
     internal lateinit var settings: AppSettings
     private lateinit var templates: TemplateStore
-    internal val engine by lazy { EngineThread(background = Am.PreviewBg.toArgb(), context = applicationContext) { settings.openGl } }
+    internal val engine by lazy { EngineThread(background = Am.PreviewBg.toArgb(), context = applicationContext) { EngineDebug.PREFER_GANESH_GL_PREVIEW || settings.openGl } }
     private val addedEffects by lazy { AddedEffectImport(applicationContext) { engine } }
     private var addedEffectsOnHome by mutableStateOf(false)
     internal var editor by mutableStateOf<EditorState?>(null)
