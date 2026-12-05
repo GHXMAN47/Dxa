@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
@@ -94,14 +95,6 @@ internal fun DiagnosticsScreen(onClose: () -> Unit) {
     val actionCloseStr = stringResource(R.string.action_close)
     val crashCopyStr = stringResource(R.string.crash_copy)
 
-    LaunchedEffect(Unit) {
-        refresh(context, scope, filter) { lines, files ->
-            logLines = lines
-            crashFiles = files
-            loading = false
-        }
-    }
-
     fun refresh(context: Context, scope: kotlinx.coroutines.CoroutineScope, currentFilter: DiagnosticsFilter, onResult: (List<String>, List<File>) -> Unit) {
         loading = true
         scope.launch {
@@ -111,13 +104,21 @@ internal fun DiagnosticsScreen(onClose: () -> Unit) {
         }
     }
 
+    LaunchedEffect(Unit) {
+        refresh(context, scope, filter) { lines, files ->
+            logLines = lines
+            crashFiles = files
+            loading = false
+        }
+    }
+
     Column(Modifier.fillMaxSize().background(Am.HomeBg)) {
         // Title bar
         Box(
             Modifier
                 .fillMaxWidth()
                 .height(60.dp)
-                .padding(horizontal = 16.dp)
+                .padding(start = 16.dp, end = 16.dp)
                 .background(Am.HomeBg),
             contentAlignment = Alignment.CenterVertically
         ) {
@@ -140,7 +141,7 @@ internal fun DiagnosticsScreen(onClose: () -> Unit) {
         Box(
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
                 .background(Am.HomeBg)
         ) {
             Row(
@@ -189,7 +190,7 @@ internal fun DiagnosticsScreen(onClose: () -> Unit) {
         Box(
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, bottom = 8.dp)
+                .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
                 .background(Am.HomeBg)
         ) {
             Row(
@@ -228,7 +229,7 @@ internal fun DiagnosticsScreen(onClose: () -> Unit) {
                 .fillMaxWidth()
                 .background(Am.HomeBg)
                 .verticalScroll(scrollState)
-                .padding(horizontal = 16.dp, bottom = 16.dp)
+                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
         ) {
             // Logcat section
             Text(
@@ -508,7 +509,7 @@ private fun CrashFileDialog(
                     ),
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 16.dp, bottom = 16.dp)
+                        .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
                         .verticalScroll(rememberScrollState())
                         .selectable(),
                     maxLines = Int.MAX_VALUE
@@ -517,7 +518,7 @@ private fun CrashFileDialog(
         },
         confirmButton = {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, bottom = 16.dp),
+                Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 OutlinedActionButton(label = crashCopyStr, onClick = onCopy)
@@ -525,8 +526,7 @@ private fun CrashFileDialog(
                 OutlinedActionButton(label = saveStr, onClick = onSave)
             }
         },
-        containerColor = Am.Card,
-        properties = androidx.compose.material3.DialogProperties(usePlatformDefaultWidth = false)
+        containerColor = Am.Card
     )
 }
 
