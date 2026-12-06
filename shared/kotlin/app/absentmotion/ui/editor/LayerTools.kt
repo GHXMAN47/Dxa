@@ -53,7 +53,6 @@ import app.absentmotion.model.FrameRef
 import app.absentmotion.model.formatFloats
 import app.absentmotion.model.shownFrame
 import app.absentmotion.model.speedable
-import app.absentmotion.model.speedable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf

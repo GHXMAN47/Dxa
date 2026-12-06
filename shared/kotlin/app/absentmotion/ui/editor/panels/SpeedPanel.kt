@@ -75,6 +75,7 @@ import app.absentmotion.model.RemapRef
 import app.absentmotion.model.SpeedRef
 import app.absentmotion.model.VideoTiming
 import app.absentmotion.model.remapped
+import app.absentmotion.model.remappedLocalMs
 import app.absentmotion.model.SLOWEST_SPEED
 import app.absentmotion.model.SPEED_UI_MAX
 import app.absentmotion.model.SPEED_UI_MIN
@@ -224,11 +225,11 @@ private fun RemapTime(state: EditorState, layer: Layer, modifier: Modifier) {
     val (seconds, longest, label) = if (video) {
         val mediaMs = timing.mediaMs(local.toDouble())
         val maxMs = (layer.mediaFill?.let { state.scene.media(it.uri)?.duration } ?: 0L) / 1_000_000.0
-        (mediaMs / 1000.0).toFloat() to maxMs.coerceAtLeast(mediaMs / 1_000_000.0).toFloat() to stringResource(R.string.remap_clip_time)
+        Triple((mediaMs / 1000.0).toFloat(), maxMs.coerceAtLeast(mediaMs / 1_000_000.0).toFloat(), stringResource(R.string.remap_clip_time))
     } else {
         val remappedMs = layer.remappedLocalMs(local.toDouble()) ?: local.toDouble()
         val maxMs = (layer.endTime - layer.startTime).toDouble()
-        (remappedMs / 1000.0).toFloat() to (maxMs / 1000.0).coerceAtLeast(remappedMs / 1_000_000.0).toFloat() to stringResource(R.string.remap_layer_time)
+        Triple((remappedMs / 1000.0).toFloat(), (maxMs / 1000.0).coerceAtLeast(remappedMs / 1_000_000.0).toFloat(), stringResource(R.string.remap_layer_time))
     }
     Column(modifier.padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
         Text(label, Modifier.padding(horizontal = 15.dp), color = Am.OnDarkDim, fontSize = 12.sp)

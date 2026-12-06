@@ -1411,6 +1411,10 @@
     <string name="a11y_extend_start">Extend the start to the playhead</string>
     <string name="a11y_extend_end">Extend the end to the playhead</string>
     <string name="a11y_move_to_playhead">Move the clip to the playhead</string>
+    <string name="a11y_move_start_to_playhead">Move layer start to playhead</string>
+    <string name="a11y_trim_start_to_playhead">Trim layer start to playhead</string>
+    <string name="a11y_trim_end_to_playhead">Trim layer end to playhead</string>
+    <string name="a11y_move_end_to_playhead">Move layer end to playhead</string>
     <string name="a11y_add_keyframe">Add keyframe</string>
     <string name="a11y_remove_keyframe">Remove keyframe</string>
     <string name="a11y_easing">Easing</string>
@@ -1656,6 +1660,7 @@
     <string name="remap_about">Pick which moment of the clip shows at each point. Add keyframes to speed it up, freeze it or play it backwards. The clip\'s sound is muted while Time Remap is on.</string>
     <string name="remap_turn_on">Turn on Time Remap</string>
     <string name="remap_clip_time">Clip time</string>
+    <string name="remap_layer_time">Layer time</string>
     <string name="remap_reverse">Reverse</string>
     <string name="remap_turn_off">Turn off</string>
     <string name="speed_curve_custom">Custom</string>
