@@ -703,9 +703,9 @@ class EngineThread(private val background: Int, context: Context? = null, privat
                     if (watchedFrames >= 0) { gpuCheck?.trying(native.openGl); closeWatchLater() }
                 }
                 val started = System.nanoTime()
-                val heavyEffects = mediaScene?.layers?.any { layer -> layer.effects.count { it["hidden"] != "true" } >= 3 } == true
-                val proxyScale = if (heavyEffects && (playing || scrubbing)) 0.5f else 1.0f
-                native.setInteractivePreview(playing || scrubbing)
+                val interactive = playing || scrubbing
+                val proxyScale = if (interactive) v.scale else 1.0f
+                native.setInteractivePreview(interactive)
                 native.setPreviewProxyScale(proxyScale)
                 if (target != 0L && native.renderScene(target, v.timeMs.toDouble(), v.scale, v.dx, v.dy, background, v.selectedId, v.handles, v) != 0) {
                     Log.e("AMEngine", "preview rendering failed")
