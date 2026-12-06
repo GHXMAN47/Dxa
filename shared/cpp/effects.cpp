@@ -1735,6 +1735,12 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
             }
             f = std::move(cur);
         } else if (d && d->shader) {
+            // Detect stextureflux draft mode for single-pass procedural noise
+            const bool isTextureFlux = e.id == "absent.stextureflux";
+            const bool fluxDraft = isTextureFlux && interactivePreview;
+            static std::atomic<int> sFluxDraftLogCount{0};
+            const int fluxLogFrame = fluxDraft ? sFluxDraftLogCount.fetch_add(1, std::memory_order_relaxed) : -1;
+            const bool logFluxDraft = fluxDraft && (fluxLogFrame < 3 || (fluxLogFrame % 30 == 0));
             SkRuntimeShaderBuilder b(d->shader);
             const std::shared_ptr<const Palette> colors = d->palette ? this->palette(e, d, t) : nullptr;
             if (colors) {
@@ -1939,9 +1945,20 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                 inputs.push_back(reach ? reach : SkImageFilters::Empty());
             }
             const float radius = d->pointwise ? 0.0f : (int)k <= lastWrap ? wrapReach : reach;
-            f = inputs.size() == 1 ? SkImageFilters::RuntimeShader(b, radius, "image", inputs[0])
-                                   : SkImageFilters::RuntimeShader(b, radius, names.data(), inputs.data(), (int)inputs.size());
-            if (cells) f = SkImageFilters::Crop(box, f);
+            sk_sp<SkImageFilter> shaderFilter = inputs.size() == 1 ? SkImageFilters::RuntimeShader(b, radius, "image", inputs[0])
+                                                                   : SkImageFilters::RuntimeShader(b, radius, names.data(), inputs.data(), (int)inputs.size());
+            if (fluxDraft) {
+                // Render at half resolution for interactive draft mode (consistent with multi-pass ds=2.0f)
+                SkRect halfBounds = SkRect::MakeLTRB(bounds.left() * 0.5f, bounds.top() * 0.5f,
+                                                     bounds.right() * 0.5f, bounds.bottom() * 0.5f);
+                shaderFilter = SkImageFilters::Crop(halfBounds, std::move(shaderFilter));
+                if (logFluxDraft) {
+                    __android_log_print(ANDROID_LOG_INFO, "AMPerf", "flux_draft interactive=%d ds=%.2f target=%dx%d",
+                                        1, 2.0f, (int)std::ceil(bounds.width() * 0.5f), (int)std::ceil(bounds.height() * 0.5f));
+                }
+            }
+            if (cells) shaderFilter = SkImageFilters::Crop(box, std::move(shaderFilter));
+            f = std::move(shaderFilter);
         } else {
             continue;
         }
@@ -2512,125 +2529,145 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
     paint.setImageFilter(finalFilter);
     if (lift < 0) {
         if (!sharp && canvas->recordingContext() && !canvas->getTotalMatrix().hasPerspective()) {
-            const int w = (int)std::ceil(layerBounds.width());
-            const int h = (int)std::ceil(layerBounds.height());
-            if (w > 0 && h > 0 && w <= 4096 && h <= 4096) {
-                float evalScale = 1.0f;
-                if (interactivePreview && activeEffects >= 3 && previewProxyScale < 0.99f) {
-                    evalScale = std::clamp(previewProxyScale, 0.25f, 1.0f);
-                    const int minEdge = std::min(w, h);
-                    if (minEdge * evalScale < 128.0f) {
-                        evalScale = std::min(1.0f, 128.0f / (float)minEdge);
-                    }
-                }
-                const int pw = std::max(1, (int)std::round(w * evalScale));
-                const int ph = std::max(1, (int)std::round(h * evalScale));
-                uint64_t hash = 14695981039346656037ULL;
-                const auto mixBytes = [&](const void* data, size_t len) {
-                    const uint8_t* bytes = static_cast<const uint8_t*>(data);
-                    for (size_t i = 0; i < len; i++) {
-                        hash ^= bytes[i];
-                        hash *= 1099511628211ULL;
-                    }
-                };
-                const auto mixFloat = [&](float v) {
-                    const float norm = (v == 0.0f) ? 0.0f : v;
-                    mixBytes(&norm, sizeof(norm));
-                };
-                const auto mixStr = [&](const std::string& s) {
-                    const size_t sz = s.size();
-                    mixBytes(&sz, sizeof(sz));
-                    if (sz > 0) mixBytes(s.data(), sz);
-                };
-                mixFloat(at.left());
-                mixFloat(at.top());
-                mixFloat(at.right());
-                mixFloat(at.bottom());
-                mixFloat(layerBounds.left());
-                mixFloat(layerBounds.top());
-                mixFloat(layerBounds.right());
-                mixFloat(layerBounds.bottom());
-                for (int i = 0; i < 9; i++) mixFloat(placed[i]);
-                mixFloat(sourceInset);
-                mixStr(layer.fillType);
-                bool anyTimed = layer.fillType != "media";
+            // Compute device-space bounds (taken) for cache clamping
+            SkDevice* device = SkCanvasPriv::TopDevice(canvas);
+            const SkMatrix toDevice = device ? device->localToDevice() : canvas->getTotalMatrix();
+            SkIRect taken = toDevice.hasPerspective() ? layerBounds.roundOut() : toDevice.mapRect(layerBounds).roundOut();
+            if (device) {
+                taken.intersect(SkIRect::MakeWH(device->width(), device->height()));
+            }
+            const int takenW = taken.width();
+            const int takenH = taken.height();
+            if (takenW > 0 && takenH > 0 && takenW <= 4096 && takenH <= 4096) {
+                // Skip caching if any active effect is timed, seesBehind, diffusing, or pieces3d
+                bool skipCache = false;
+                const bool hasDiffusing = diffusing(layer, lift, t) >= 0;
                 for (const LayerEffect& e : layer.effects) {
                     if (e.hidden || e.id == kLift || (layer.video && e.id == "absent.datamosh")) continue;
                     const Definition* d = find(e.id);
                     const auto* defaults = d ? &d->defaults : nullptr;
                     if (IsIdentityEffect(e, defaults, t)) continue;
-                    mixStr(e.id);
-                    mixBytes(&e.owner, sizeof(e.owner));
-                    mixBytes(&e.ownerStart, sizeof(e.ownerStart));
-                    for (const Property& p : e.props) {
-                        mixStr(p.name);
-                        for (int i = 0; i < 4; i++) mixFloat(p.anim.get(i, t, 0.0f));
-                    }
                     if (d && d->timed) {
                         if (e.id == "absent.stextureflux") {
-                            if (std::abs(Value(e, defaults, "morphSpeed", 0, t, 0.3f)) > 1e-6f) anyTimed = true;
+                            if (std::abs(Value(e, defaults, "morphSpeed", 0, t, 0.3f)) > 1e-6f) { skipCache = true; break; }
                         } else {
-                            anyTimed = true;
+                            skipCache = true; break;
                         }
                     }
+                    if (d && (d->backdrop || d->below)) { skipCache = true; break; } // seesBehind
+                    if (pieces3d::IsEffect(e.id)) { skipCache = true; break; }
+                    if (hasDiffusing) { skipCache = true; break; }
                 }
-                const double timedMs = anyTimed ? layer.steppedMs(timeMs) : 0.0;
-                const EffectCacheKey key{
-                    reinterpret_cast<uintptr_t>(canvas->recordingContext()),
-                    layer.id,
-                    pw,
-                    ph,
-                    mediaId,
-                    hash,
-                    timedMs,
-                };
-                sk_sp<SkImage> cached;
-                {
-                    std::lock_guard<std::mutex> lock(fCacheLock);
-                    for (auto it = fEffectCache.begin(); it != fEffectCache.end(); ++it) {
-                        if (it->key == key) {
-                            fEffectCache.splice(fEffectCache.begin(), fEffectCache, it);
-                            cached = it->image;
-                            break;
+                if (!skipCache) {
+                    float evalScale = 1.0f;
+                    if (interactivePreview && activeEffects >= 3 && previewProxyScale < 0.99f) {
+                        evalScale = std::clamp(previewProxyScale, 0.25f, 1.0f);
+                        const int minEdge = std::min(takenW, takenH);
+                        if (minEdge * evalScale < 128.0f) {
+                            evalScale = std::min(1.0f, 128.0f / (float)minEdge);
                         }
                     }
-                }
-                if (cached) {
-                    canvas->drawImageRect(cached, SkRect::MakeWH((float)pw, (float)ph), layerBounds,
-                                          SkSamplingOptions(SkFilterMode::kLinear), nullptr, SkCanvas::kFast_SrcRectConstraint);
-                    return true;
-                }
-                const SkImageInfo info = SkImageInfo::Make(pw, ph, kRGBA_8888_SkColorType, kPremul_SkAlphaType, SkColorSpace::MakeSRGB());
-                if (sk_sp<SkSurface> surface = SkSurfaces::RenderTarget(canvas->recordingContext(), skgpu::Budgeted::kYes, info)) {
-                    const auto passStart = std::chrono::steady_clock::now();
-                    const int surfaceAllocCount = 1;
-                    const size_t intermediateBytes = (size_t)pw * ph * 4;
-                    SkCanvas* sc = surface->getCanvas();
-                    sc->clear(SK_ColorTRANSPARENT);
-                    sc->scale((float)pw / layerBounds.width(), (float)ph / layerBounds.height());
-                    sc->translate(-layerBounds.left(), -layerBounds.top());
-                    sc->saveLayer(&layerBounds, &paint);
-                    if (!captured) source(sc);
-                    sc->restore();
-                    if (sk_sp<SkImage> outImg = surface->makeImageSnapshot()) {
-                        const double passMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - passStart).count();
-                        static std::atomic<int> sCacheMissProfileCount{0};
-                        static constexpr bool kCacheMissProfilingEnabled = true; // profiling switch (CPU/submission timing only)
-                        const int cacheFrame = sCacheMissProfileCount.fetch_add(1, std::memory_order_relaxed);
-                        if (kCacheMissProfilingEnabled && (cacheFrame < 3 || (cacheFrame % 10 == 0) || passMs > 33.0)) {
-                            __android_log_print(ANDROID_LOG_INFO, "AMPerf", "cache_miss layer=%lld cpu_submit_ms=%.2f res=%dx%d surfs=%d est_bytes=%zu frame=%d%s (CPU/submission timing, not GPU)",
-                                                (long long)layer.id, passMs, pw, ph, surfaceAllocCount, intermediateBytes, cacheFrame, passMs > 33.0 ? " slow=1" : "");
+                    const int pw = std::max(1, (int)std::round(takenW * evalScale));
+                    const int ph = std::max(1, (int)std::round(takenH * evalScale));
+                    uint64_t hash = 14695981039346656037ULL;
+                    const auto mixBytes = [&](const void* data, size_t len) {
+                        const uint8_t* bytes = static_cast<const uint8_t*>(data);
+                        for (size_t i = 0; i < len; i++) {
+                            hash ^= bytes[i];
+                            hash *= 1099511628211ULL;
                         }
-                        {
-                            std::lock_guard<std::mutex> lock(fCacheLock);
-                            fEffectCache.push_front({key, outImg});
-                            if (fEffectCache.size() > kMaxEffectCacheEntries) {
-                                fEffectCache.pop_back();
+                    };
+                    const auto mixFloat = [&](float v) {
+                        const float norm = (v == 0.0f) ? 0.0f : v;
+                        mixBytes(&norm, sizeof(norm));
+                    };
+                    const auto mixStr = [&](const std::string& s) {
+                        const size_t sz = s.size();
+                        mixBytes(&sz, sizeof(sz));
+                        if (sz > 0) mixBytes(s.data(), sz);
+                    };
+                    mixFloat(at.left());
+                    mixFloat(at.top());
+                    mixFloat(at.right());
+                    mixFloat(at.bottom());
+                    mixFloat(layerBounds.left());
+                    mixFloat(layerBounds.top());
+                    mixFloat(layerBounds.right());
+                    mixFloat(layerBounds.bottom());
+                    for (int i = 0; i < 9; i++) mixFloat(placed[i]);
+                    mixFloat(sourceInset);
+                    mixStr(layer.fillType);
+                    for (const LayerEffect& e : layer.effects) {
+                        if (e.hidden || e.id == kLift || (layer.video && e.id == "absent.datamosh")) continue;
+                        const Definition* d = find(e.id);
+                        const auto* defaults = d ? &d->defaults : nullptr;
+                        if (IsIdentityEffect(e, defaults, t)) continue;
+                        mixStr(e.id);
+                        mixBytes(&e.owner, sizeof(e.owner));
+                        mixBytes(&e.ownerStart, sizeof(e.ownerStart));
+                        for (const Property& p : e.props) {
+                            mixStr(p.name);
+                            for (int i = 0; i < 4; i++) mixFloat(p.anim.get(i, t, 0.0f));
+                        }
+                    }
+                    const double timedMs = 0.0; // skipCache ensures no timed effects
+                    const EffectCacheKey key{
+                        reinterpret_cast<uintptr_t>(canvas->recordingContext()),
+                        layer.id,
+                        pw,
+                        ph,
+                        mediaId,
+                        hash,
+                        timedMs,
+                    };
+                    sk_sp<SkImage> cached;
+                    {
+                        std::lock_guard<std::mutex> lock(fCacheLock);
+                        for (auto it = fEffectCache.begin(); it != fEffectCache.end(); ++it) {
+                            if (it->key == key) {
+                                fEffectCache.splice(fEffectCache.begin(), fEffectCache, it);
+                                cached = it->image;
+                                break;
                             }
                         }
-                        canvas->drawImageRect(outImg, SkRect::MakeWH((float)pw, (float)ph), layerBounds,
+                    }
+                    if (cached) {
+                        canvas->drawImageRect(cached, SkRect::MakeWH((float)pw, (float)ph), layerBounds,
                                               SkSamplingOptions(SkFilterMode::kLinear), nullptr, SkCanvas::kFast_SrcRectConstraint);
                         return true;
+                    }
+                    const SkImageInfo info = SkImageInfo::Make(pw, ph, kRGBA_8888_SkColorType, kPremul_SkAlphaType, SkColorSpace::MakeSRGB());
+                    if (sk_sp<SkSurface> surface = SkSurfaces::RenderTarget(canvas->recordingContext(), skgpu::Budgeted::kYes, info)) {
+                        const auto passStart = std::chrono::steady_clock::now();
+                        const int surfaceAllocCount = 1;
+                        const size_t intermediateBytes = (size_t)pw * ph * 4;
+                        SkCanvas* sc = surface->getCanvas();
+                        sc->clear(SK_ColorTRANSPARENT);
+                        sc->scale((float)pw / takenW, (float)ph / takenH);
+                        sc->translate(-taken.left(), -taken.top());
+                        sc->saveLayer(&layerBounds, &paint);
+                        if (!captured) source(sc);
+                        sc->restore();
+                        if (sk_sp<SkImage> outImg = surface->makeImageSnapshot()) {
+                            const double passMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - passStart).count();
+                            static std::atomic<int> sCacheMissProfileCount{0};
+                            static constexpr bool kCacheMissProfilingEnabled = true; // profiling switch (CPU/submission timing only)
+                            const int cacheFrame = sCacheMissProfileCount.fetch_add(1, std::memory_order_relaxed);
+                            if (kCacheMissProfilingEnabled && (cacheFrame < 3 || (cacheFrame % 10 == 0) || passMs > 33.0)) {
+                                __android_log_print(ANDROID_LOG_INFO, "AMPerf", "cache_miss layer=%lld cpu_submit_ms=%.2f res=%dx%d surfs=%d est_bytes=%zu frame=%d%s (CPU/submission timing, not GPU)",
+                                                    (long long)layer.id, passMs, pw, ph, surfaceAllocCount, intermediateBytes, cacheFrame, passMs > 33.0 ? " slow=1" : "");
+                            }
+                            {
+                                std::lock_guard<std::mutex> lock(fCacheLock);
+                                fEffectCache.push_front({key, outImg});
+                                if (fEffectCache.size() > kMaxEffectCacheEntries) {
+                                    fEffectCache.pop_back();
+                                }
+                            }
+                            canvas->drawImageRect(outImg, SkRect::MakeWH((float)pw, (float)ph), layerBounds,
+                                                  SkSamplingOptions(SkFilterMode::kLinear), nullptr, SkCanvas::kFast_SrcRectConstraint);
+                            return true;
+                        }
                     }
                 }
             }

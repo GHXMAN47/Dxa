@@ -105,7 +105,7 @@ private:
     float padOf(const Layer& layer, float t) const;
     sk_sp<SkImage> held(SkCanvas* canvas, const Scene& scene, const Layer& layer, double timeMs, const SkRect& bounds, SkIRect* taken,
                         SkIRect* subset, SkMatrix* fromDevice) const;
-    static constexpr size_t kMaxEffectCacheEntries = 8;
+    static constexpr size_t kMaxEffectCacheEntries = 4;
     std::map<std::string, Definition> fDefinitions;
     mutable std::mutex fHeldLock;
     mutable std::map<std::tuple<int64_t, int, int>, Held> fHeld;
