@@ -262,13 +262,14 @@ private fun TimingButtonBar(
                 bottomEnd = if (last) 4.dp else 0.dp
             )
             val isEnabled = enabled[i]
+            val contentDesc = stringResource(labels[i])
             Box(
                 Modifier.weight(1f).fillMaxHeight().alpha(if (isEnabled) 1f else 0.35f)
-                    .clip(shape).background(Am.Button).clickable(enabled = isEnabled, onClick = actions[i]).semantics { contentDescription = stringResource(labels[i]) },
+                    .clip(shape).background(Am.Button).clickable(enabled = isEnabled, onClick = actions[i]).semantics { contentDescription = contentDesc },
                 Alignment.Center
             ) {
-                PanelIcon(icons[i], Am.OnDark, size = 20.dp, description = stringResource(labels[i]))
-                HoldName(stringResource(labels[i]))
+                PanelIcon(icons[i], Am.OnDark, size = 20.dp, description = contentDesc)
+                HoldName(contentDesc)
             }
         }
     }
