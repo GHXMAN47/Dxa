@@ -25,28 +25,42 @@ private class NestedClock(private val layer: Layer, private val hostFps: Int) {
     private val room = outroStart - intro
     private val span = outro - intro
 
+    /** Apply time remapping to local layer time. Returns remapped local time in ms. */
+    private fun remapLocal(localMs: Double): Double = layer.remappedLocalMs(localMs) ?: localMs
+
+    /** Inverse of remapLocal: given a remapped local time, find the original local time. */
+    private fun unmapLocal(remappedMs: Double): Double {
+        val remap = layer.node.child("timeRemap") ?: return remappedMs
+        val spanMs = (layer.endTime - layer.startTime).toDouble().coerceAtLeast(1.0)
+        // Search for the local time that maps to this remapped time
+        return (0..400).map { spanMs * it / 400 }.minByOrNull { abs(remapLocal(it) - remappedMs) } ?: remappedMs
+    }
+
     fun hostTime(inner: Double): Double {
-        if (method == "off") return origin + inner / speed
-        if (picks || method == "blank" || inner < intro) return origin + inner
-        if (inner >= outro && outro < sceneEnd) return origin + outroStart + (inner - outro)
+        if (method == "off") return origin + unmapLocal(inner / speed)
+        if (picks || method == "blank" || inner < intro) return origin + unmapLocal(inner)
+        if (inner >= outro && outro < sceneEnd) return origin + unmapLocal(outroStart + (inner - outro))
         val into = inner - intro
-        return origin + intro + when {
+        val local = origin + intro + when {
             method == "stretch" && room > 0 && span > 0 -> into * room / span
             method == "loop-stretch" && span > 0 && room > 0 -> into * (room / nearest(room / span).coerceAtLeast(1.0)) / span
             else -> into
         }
+        return unmapLocal(local)
     }
 
     fun at(at: Double, quantize: Boolean): SceneTime {
         layer.pickedFrame(at, hostFps)?.let { return SceneTime(floor((2 * it + 1) * 500.0 / scene.fps), 0.0) }
         val local = (if (quantize) layer.steppedMs(at) else at) - origin
-        if (method == "off") return SceneTime(local * speed, speed)
-        if (method == "blank") return if (local < sceneEnd) SceneTime(if (quantize) nearest(local) else local) else SceneTime(-1.0, 0.0)
+        // Apply time remapping before retime logic
+        val remappedLocal = remapLocal(local)
+        if (method == "off") return SceneTime(remappedLocal * speed, speed)
+        if (method == "blank") return if (remappedLocal < sceneEnd) SceneTime(if (quantize) nearest(remappedLocal) else remappedLocal) else SceneTime(-1.0, 0.0)
         val mapped = when {
-            local >= outroStart -> SceneTime(outro + local - outroStart)
-            local < intro -> SceneTime(local)
+            remappedLocal >= outroStart -> SceneTime(outro + remappedLocal - outroStart)
+            remappedLocal < intro -> SceneTime(remappedLocal)
             else -> {
-                val into = local - intro
+                val into = remappedLocal - intro
                 when {
                     method == "stretch" && room > 0 -> SceneTime(intro + into * span / room, span / room)
                     method == "loop" -> SceneTime(intro + if (span > 0) into % span else 0.0, if (span > 0) 1.0 else 0.0)

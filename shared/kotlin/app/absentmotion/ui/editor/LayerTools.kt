@@ -53,7 +53,7 @@ import app.absentmotion.model.FrameRef
 import app.absentmotion.model.formatFloats
 import app.absentmotion.model.shownFrame
 import app.absentmotion.model.speedable
-import app.absentmotion.model.mediaTimed
+import app.absentmotion.model.speedable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -92,9 +92,13 @@ import app.absentmotion.editor.screenshotFrame
 import app.absentmotion.editor.canScreenshot
 import app.absentmotion.editor.openCrop
 import app.absentmotion.editor.moveClipEdges
+import app.absentmotion.editor.moveLayerEndToPlayhead
+import app.absentmotion.editor.moveLayerStartToPlayhead
 import app.absentmotion.editor.split
 import app.absentmotion.editor.stepBack
 import app.absentmotion.editor.trimEnd
+import app.absentmotion.editor.trimLayerEndToPlayhead
+import app.absentmotion.editor.trimLayerStartToPlayhead
 import app.absentmotion.editor.trimStart
 import app.absentmotion.ui.editor.panels.BlendingPanel
 import app.absentmotion.ui.editor.panels.BorderShadowPanel
@@ -179,6 +183,11 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
                 val clipEnd = still?.endTime
                 val past by remember(state, clipEnd) { derivedStateOf { clipEnd != null && state.sampleMs > clipEnd } }
                 val before by remember(state, clipStart) { derivedStateOf { clipStart != null && state.timeMs < clipStart } }
+                val inside = !before && !past && still != null
+                val canMoveStart = inside && state.scene.frameStart(state.frame) > still.startTime
+                val canTrimStart = inside && state.scene.frameStart(state.frame) < still.endTime
+                val canTrimEnd = inside && state.scene.frameEnd(state.frame) > still.startTime
+                val canMoveEnd = inside && state.scene.frameEnd(state.frame) < still.endTime
                 if (past) SmallTool(PanelIcons.TrimRight, stringResource(R.string.a11y_extend_end), Modifier.weight(1f), ToolShape.copy(topEnd = Square, bottomEnd = Square)) {
                     state.moveClipEdges(true, true)
                 }
@@ -191,6 +200,21 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
                 }
                 if (!before && !past) SmallTool(PanelIcons.TrimRight, stringResource(R.string.a11y_trim_end), Modifier.weight(1f), ToolShape.copy(topStart = Square, bottomStart = Square)) {
                     state.trimEnd()
+                }
+                // New keyframe-aware timing actions (available when playhead is inside clip)
+                if (inside) {
+                    SmallTool(PanelIcons.MoveStartToPlayhead, stringResource(R.string.a11y_move_start_to_playhead), Modifier.weight(1f), ToolShape.copy(topEnd = Square, bottomEnd = Square), enabled = canMoveStart) {
+                        state.moveLayerStartToPlayhead()
+                    }
+                    SmallTool(PanelIcons.TrimStartToPlayhead, stringResource(R.string.a11y_trim_start_to_playhead), Modifier.weight(1f), ToolShape.copy(topEnd = Square, bottomEnd = Square), enabled = canTrimStart) {
+                        state.trimLayerStartToPlayhead()
+                    }
+                    SmallTool(PanelIcons.TrimEndToPlayhead, stringResource(R.string.a11y_trim_end_to_playhead), Modifier.weight(1f), ToolShape.copy(topStart = Square, bottomStart = Square), enabled = canTrimEnd) {
+                        state.trimLayerEndToPlayhead()
+                    }
+                    SmallTool(PanelIcons.MoveEndToPlayhead, stringResource(R.string.a11y_move_end_to_playhead), Modifier.weight(1f), ToolShape.copy(topStart = Square, bottomStart = Square), enabled = canMoveEnd) {
+                        state.moveLayerEndToPlayhead()
+                    }
                 }
             }
             Spacer(Modifier.width(17.px))
@@ -557,7 +581,7 @@ fun LayerPanel(state: EditorState, modifier: Modifier = Modifier) {
                 HoldName(description)
             }
         }
-        if (panel == EditorPanel.Speed && layer.mediaTimed) {
+        if (panel == EditorPanel.Speed && layer.speedable) {
             FrameButton(PanelIcons.Easing, "Graph Editor", cell) { state.speedGraphOpen = true }
             FrameButton(PanelIcons.Star, stringResource(R.string.presets), cell) { state.speedPresetsOpen = true }
         } else {

@@ -93,6 +93,15 @@ internal object PanelIcons {
     val Textures = icon("Textures", width = 1.5f, stroke = "M6 3.5L18 3.5A2.5 2.5 0 0 1 20.5 6L20.5 18A2.5 2.5 0 0 1 18 20.5L6 20.5A2.5 2.5 0 0 1 3.5 18L3.5 6A2.5 2.5 0 0 1 6 3.5Z" +
         "M3.5 9.5L20.5 9.5M3.5 14.5L20.5 14.5M9.5 3.5L9.5 20.5M14.5 3.5L14.5 20.5")
     val Bone = icon("Bone", width = 1.6f, stroke = "M7.5 5.5A2.2 2.2 0 1 0 4.5 8.5L5.5 9.4L14.6 18.5L15.5 19.5A2.2 2.2 0 1 0 18.5 16.5A2.2 2.2 0 1 0 15.5 13.5L6.4 4.4Z")
+
+    // Move layer start to playhead: left edge with arrow pointing to playhead line
+    val MoveStartToPlayhead = icon("MoveStartToPlayhead", width = 1.7f, stroke = "M5 3L5 21M13 3L13 21M5 12L13 12M11 10L13 12L11 14M15 7L20 7A1.5 1.5 0 0 1 21.5 8.5L21.5 15.5A1.5 1.5 0 0 1 20 17L15 17A1.5 1.5 0 0 1 13.5 15.5L13.5 8.5A1.5 1.5 0 0 1 15 7Z")
+    // Trim layer start to playhead: trim from left edge to playhead line
+    val TrimStartToPlayhead = icon("TrimStartToPlayhead", width = 1.7f, stroke = "M5 3L5 21M13 3L13 21M5 12L13 12M7 9L7 15M9 9L9 15M15 7L20 7A1.5 1.5 0 0 1 21.5 8.5L21.5 15.5A1.5 1.5 0 0 1 20 17L15 17A1.5 1.5 0 0 1 13.5 15.5L13.5 8.5A1.5 1.5 0 0 1 15 7Z")
+    // Trim layer end to playhead: trim from playhead line to right edge
+    val TrimEndToPlayhead = icon("TrimEndToPlayhead", width = 1.7f, stroke = "M11 3L11 21M19 3L19 21M11 12L19 12M13 9L13 15M15 9L15 15M4 7L9 7A1.5 1.5 0 0 0 2.5 8.5L2.5 15.5A1.5 1.5 0 0 0 4 17L9 17A1.5 1.5 0 0 0 10.5 15.5L10.5 8.5A1.5 1.5 0 0 0 9 7Z")
+    // Move layer end to playhead: right edge with arrow pointing to playhead line
+    val MoveEndToPlayhead = icon("MoveEndToPlayhead", width = 1.7f, stroke = "M11 3L11 21M19 3L19 21M11 12L19 12M13 10L11 12L13 14M4 7L9 7A1.5 1.5 0 0 0 2.5 8.5L2.5 15.5A1.5 1.5 0 0 0 4 17L9 17A1.5 1.5 0 0 0 10.5 15.5L10.5 8.5A1.5 1.5 0 0 0 9 7Z")
 }
 
 private const val STAR = "M11.525 2.295A0.53 0.53 0 0 1 12.475 2.295L14.785 6.974A2.123 2.123 0 0 0 16.38 8.134L21.546 8.89A0.53 0.53 0 0 1 21.84 9.794L18.104 13.432" +

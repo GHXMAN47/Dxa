@@ -111,7 +111,8 @@ fun SpeedPanel(state: EditorState, layer: Layer, modifier: Modifier = Modifier) 
     val ai = state.aiTools
     val context = LocalContext.current
     val video = layer.mediaFill?.video == true
-    var tab by remember(layer.id) { mutableIntStateOf(if (layer.remapped && video) 2 else if (layer.node.child("speedMap")?.isKeyframed == true) 1 else 0) }
+    val speedable = layer.speedable
+    var tab by remember(layer.id) { mutableIntStateOf(if (layer.remapped && speedable) 2 else if (layer.node.child("speedMap")?.isKeyframed == true) 1 else 0) }
     var customRev by remember { mutableIntStateOf(0) }
     val customPresets = remember(customRev) { CustomTimeRemapPresetStore.list(context) }
     SideEffect { state.keyTarget = KeyTarget(SpeedRef, "1.000000") }
@@ -125,7 +126,7 @@ fun SpeedPanel(state: EditorState, layer: Layer, modifier: Modifier = Modifier) 
         EasingPanel(state, modifier)
         return
     }
-    if (!layer.mediaTimed) {
+    if (!speedable) {
         NormalSpeed(state, layer, modifier)
         return
     }
@@ -142,9 +143,9 @@ fun SpeedPanel(state: EditorState, layer: Layer, modifier: Modifier = Modifier) 
             RetimeButtons(state, usable, Modifier.fillMaxSize())
         }
         Spacer(Modifier.height(6.dp))
-        val locked = layer.remapped && video
+        val locked = layer.remapped && speedable
         if (locked && tab != 2) SideEffect { tab = 2 }
-        SpeedTabs(tab, if (video) 3 else 2, Modifier.align(Alignment.CenterHorizontally), locked) { tab = it }
+        SpeedTabs(tab, 3, Modifier.align(Alignment.CenterHorizontally), locked) { tab = it }
         Swap(tab, Modifier.fillMaxWidth().weight(1f), rise = 0.dp) {
             when (tab) {
                 1 -> CurvePresets(state, layer, Modifier.fillMaxSize()) { points ->
@@ -218,9 +219,17 @@ private fun RemapTime(state: EditorState, layer: Layer, modifier: Modifier) {
         return
     }
     val local = (state.sampleMs - layer.startTime).coerceIn(0, (layer.endTime - layer.startTime).coerceAtLeast(0))
-    val seconds = remember(layer.node, local) { (VideoTiming(layer).mediaMs(local.toDouble()) / 1000).toFloat() }
-    val longest = ((layer.mediaFill?.let { state.scene.media(it.uri)?.duration } ?: 0L) / 1_000_000f).coerceAtLeast(seconds)
-    val label = stringResource(R.string.remap_clip_time)
+    val video = layer.mediaFill?.video == true
+    val timing = VideoTiming(layer)
+    val (seconds, longest, label) = if (video) {
+        val mediaMs = timing.mediaMs(local.toDouble())
+        val maxMs = (layer.mediaFill?.let { state.scene.media(it.uri)?.duration } ?: 0L) / 1_000_000.0
+        (mediaMs / 1000.0).toFloat() to maxMs.coerceAtLeast(mediaMs / 1_000_000.0).toFloat() to stringResource(R.string.remap_clip_time)
+    } else {
+        val remappedMs = layer.remappedLocalMs(local.toDouble()) ?: local.toDouble()
+        val maxMs = (layer.endTime - layer.startTime).toDouble()
+        (remappedMs / 1000.0).toFloat() to (maxMs / 1000.0).coerceAtLeast(remappedMs / 1_000_000.0).toFloat() to stringResource(R.string.remap_layer_time)
+    }
     Column(modifier.padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
         Text(label, Modifier.padding(horizontal = 15.dp), color = Am.OnDarkDim, fontSize = 12.sp)
         Row(Modifier.padding(horizontal = 15.dp).fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {

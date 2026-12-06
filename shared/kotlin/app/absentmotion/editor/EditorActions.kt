@@ -163,6 +163,65 @@ internal fun Scene.withTrims(ids: List<Long>, frame: Int, sampleMs: Int, start: 
     return next.takeIf { changed }
 }
 
+// Move layer start edge to playhead, shifting all keyframes (one undo step)
+fun EditorState.moveLayerStartToPlayhead() {
+    val layers = chosenLayers
+    if (layers.isEmpty()) return
+    val target = scene.frameStart(frame)
+    val next = layers.fold(scene) { acc, layer ->
+        if (target == layer.startTime) return@fold acc
+        if (target < 0) return@fold acc
+        // Check if move would violate constraints (negative start, or zero/negative duration)
+        val duration = layer.endTime - layer.startTime
+        if (target + duration <= target) return@fold acc // zero/negative duration
+        val moved = acc.movedClip(layer, target, keepEnd = false)
+        acc.update(moved.id) { moved }
+    }
+    if (next.node !== scene.node) edit { next }
+}
+
+// Trim layer start to playhead, keeping keyframes at absolute times (one undo step)
+fun EditorState.trimLayerStartToPlayhead() {
+    val layers = chosenLayers
+    if (layers.isEmpty()) return
+    val next = layers.fold(scene) { acc, layer ->
+        acc.trimStartAt(layer, frame)?.let { trimmed ->
+            acc.update(trimmed.id, sampleMs) { trimmed }
+        } ?: acc
+    }
+    if (next.node !== scene.node) edit { next }
+}
+
+// Trim layer end to playhead, keeping keyframes at absolute times (one undo step)
+fun EditorState.trimLayerEndToPlayhead() {
+    val layers = chosenLayers
+    if (layers.isEmpty()) return
+    val next = layers.fold(scene) { acc, layer ->
+        acc.trimEndAt(layer, frame)?.let { trimmed ->
+            acc.update(trimmed.id, sampleMs) { trimmed }
+        } ?: acc
+    }
+    if (next.node !== scene.node) edit { next }
+}
+
+// Move layer end edge to playhead, shifting all keyframes (one undo step)
+fun EditorState.moveLayerEndToPlayhead() {
+    val layers = chosenLayers
+    if (layers.isEmpty()) return
+    val target = scene.frameEnd(frame)
+    val next = layers.fold(scene) { acc, layer ->
+        val duration = layer.endTime - layer.startTime
+        val newStart = target - duration
+        if (newStart == layer.startTime) return@fold acc
+        if (newStart < 0) return@fold acc
+        // Check if move would violate constraints (negative start, or zero/negative duration)
+        if (target <= newStart) return@fold acc // zero/negative duration
+        val moved = acc.movedClip(layer, newStart, keepEnd = true)
+        acc.update(moved.id) { moved }
+    }
+    if (next.node !== scene.node) edit { next }
+}
+
 fun EditorState.split() {
     val next = scene.withSplits(chosenLayers.map { it.id }, frame, sampleMs) ?: return
     edit { next }

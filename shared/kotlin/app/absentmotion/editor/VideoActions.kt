@@ -172,7 +172,7 @@ private fun EditorState.restretchVideo(original: Layer, changed: Layer) {
 
 fun EditorState.convertTimeRemap() {
     val layer = selected ?: return
-    if (!layer.mediaTimed || layer.remapped) return
+    if (!layer.speedable || layer.remapped) return
     val keyed = layer.node.child("speedMap")?.isKeyframed == true
     val speed = layer.normalSpeed().coerceIn(SPEED_UI_MIN, SPEED_UI_MAX)
     val changed = if (keyed) layer.withVideoSpeedMap(XmlNode("speedMap", mapOf("value" to formatNumber(speed))))
@@ -183,9 +183,10 @@ fun EditorState.convertTimeRemap() {
 
 fun EditorState.toggleReverse() {
     val layer = selected ?: return
-    if (!layer.mediaTimed) return
+    if (!layer.speedable) return
     val length = (layer.endTime - layer.startTime).coerceAtLeast(1)
     val remap = layer.node.child("timeRemap")
+    val video = layer.mediaFill?.video == true
     val changed = when {
         remap?.get("autoReverse") == "true" -> layer.copy(node = layer.node.copy(children = layer.node.children.filterNot { it.name == "timeRemap" }))
         remap != null -> layer.withElement(RemapRef, remap.reversedInTime())
@@ -194,10 +195,10 @@ fun EditorState.toggleReverse() {
             val marks = layer.node.child("speedMap")?.keyframes.orEmpty().map { it.t.toDouble() }.filter { it.isFinite() }
             val locals = (listOf(0.0, length.toDouble()) + marks.map { timing.localMs(it) }).distinct().sorted()
             val keys = locals.map { local ->
-                val media = timing.mediaMs(length - local) / 1000.0
+                val valueMs = if (video) timing.mediaMs(length - local) else (length - local)
                 XmlNode("kf", mapOf(
                     "t" to String.format(java.util.Locale.US, "%.6f", local / length),
-                    "v" to formatNumber(media.toFloat()),
+                    "v" to formatNumber((valueMs / 1000.0).toFloat()),
                 ))
             }
             layer.withElement(RemapRef, XmlNode("timeRemap", mapOf("autoReverse" to "true"), keys))
@@ -209,8 +210,11 @@ fun EditorState.toggleReverse() {
 
 fun EditorState.turnOnRemap() = editSelected { layer ->
     val timing = VideoTiming(layer)
-    val keys = listOf(0.0, (layer.endTime - layer.startTime).toDouble()).mapIndexed { i, local ->
-        XmlNode("kf", mapOf("t" to "$i", "v" to formatNumber((timing.mediaMs(local) / 1000).toFloat())))
+    val video = layer.mediaFill?.video == true
+    val length = (layer.endTime - layer.startTime).toDouble()
+    val keys = listOf(0.0, length).mapIndexed { i, local ->
+        val valueMs = if (video) timing.mediaMs(local) else local
+        XmlNode("kf", mapOf("t" to "$i", "v" to formatNumber((valueMs / 1000.0).toFloat())))
     }
     layer.withElement(RemapRef, XmlNode("timeRemap", children = keys))
 }

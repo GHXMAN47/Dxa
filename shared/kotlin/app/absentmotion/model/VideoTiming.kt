@@ -14,6 +14,15 @@ val RemapRef = PropRef(PropRef.Kind.Child, "timeRemap")
 
 val Layer.remapped: Boolean get() = node.child("timeRemap") != null
 
+/** Returns the remapped local time in milliseconds for a given local time, based on timeRemap keyframes.
+ * Works for all layer types (video, image, text, shape, group). For video layers, this is the local time
+ * that corresponds to the remapped source media time. For non-video layers, this directly remaps the local timeline. */
+fun Layer.remappedLocalMs(localMs: Double): Double? {
+    val remap = node.child("timeRemap") ?: return null
+    val span = (endTime - startTime).toDouble().coerceAtLeast(1.0)
+    return remap.valueAt((localMs / span).toFloat())?.toDoubleOrNull()?.takeIf(Double::isFinite)?.times(1000)
+}
+
 fun XmlNode.reversedInTime(): XmlNode {
     val keys = children.filter { it.name == "kf" && it["t"]?.toFloatOrNull() != null }.sortedBy { it["t"]!!.toFloat() }
     if (keys.size < 2) return this

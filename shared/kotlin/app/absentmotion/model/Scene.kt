@@ -329,10 +329,14 @@ data class Layer(val node: XmlNode, val t: Float = 0f, val snap: ClosedFloatingP
     fun activeAt(timeMs: Int): Boolean = !hidden && timeMs in startTime..endTime
 
     fun at(timeMs: Int, fps: Int): Layer {
-        val length = (endTime - startTime).coerceAtLeast(1).toFloat()
+        val length = (endTime - startTime).coerceAtLeast(1).toDouble()
+        val localMs = (timeMs - startTime).toDouble()
+        // Apply time remapping if the layer has timeRemap keyframes
+        val remappedLocalMs = remappedLocalMs(localMs) ?: localMs
+        val t = (remappedLocalMs / length).toFloat()
         val frame = frameOfMs(timeMs.toLong(), fps)
-        fun edge(f: Long) = (f * 1000 / fps - startTime - 0.5f) / length
-        return copy(t = (timeMs - startTime) / length, snap = edge(frame)..edge(frame + 1))
+        fun edge(f: Long) = (f * 1000 / fps - startTime - 0.5f) / length.toFloat()
+        return copy(t = t, snap = edge(frame)..edge(frame + 1))
     }
 
     fun timeOf(time: Float): Int = (startTime + time * (endTime - startTime)).roundToInt()
