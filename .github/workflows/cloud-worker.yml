@@ -33,6 +33,9 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Make scripts executable
+        run: chmod +x linux/*.sh
+
       - name: Install dependencies
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends \
@@ -42,7 +45,7 @@ jobs:
       - name: Build GN
         run: |
           cd ${{ github.workspace }}/tools
-          ./build_gn.sh
+          bash build_gn.sh
 
       - name: Cache Skia build
         uses: actions/cache@v4
@@ -63,7 +66,7 @@ jobs:
         if: steps.skia-cache.outputs.cache-hit != 'true'
         run: |
           cd ${{ github.workspace }}
-          ./linux/skia.sh
+          bash linux/skia.sh
 
       - name: Verify Skia artifacts
         run: |
@@ -77,6 +80,14 @@ jobs:
       ffmpeg-version: ${{ steps.version.outputs.value }}
       ffmpeg-hash: ${{ steps.hash.outputs.value }}
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Make scripts executable
+        run: chmod +x linux/*.sh
+
       - name: Install dependencies
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends \
@@ -105,20 +116,51 @@ jobs:
       - name: Download and extract FFmpeg
         if: steps.ffmpeg-cache.outputs.cache-hit != 'true'
         run: |
+          set -euo pipefail
           cd ${{ github.workspace }}
           mkdir -p ffmpeg
-          ARCH="${{ runner.arch }}"
+          # Use uname -m as primary (always lowercase on runner), fallback to RUNNER_ARCH
+          RAW_ARCH="${RUNNER_ARCH:-}"
+          UNAME_ARCH="$(uname -m)"
+          ARCH="${UNAME_ARCH:-$RAW_ARCH}"
           case "$ARCH" in
-            x86_64) FFMPEG_ARCH=linux64 ;;
-            aarch64|arm64) FFMPEG_ARCH=linuxarm64 ;;
-            *) echo "Unsupported arch: $ARCH" && exit 1 ;;
+            x86_64|amd64|x64|X64) FFMPEG_ARCH=linux64 ;;
+            aarch64|arm64|ARM64) FFMPEG_ARCH=linuxarm64 ;;
+            *)
+              echo "Unsupported arch: raw='${RAW_ARCH}' uname='${UNAME_ARCH}'" >&2
+              exit 1
+              ;;
           esac
           VERSION="${{ steps.version.outputs.value }}"
           URL="https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-${VERSION}/ffmpeg-${VERSION}-${FFMPEG_ARCH}-gpl-shared.tar.xz"
           echo "Downloading $URL"
           wget -q "$URL" -O ffmpeg.tar.xz
+          # Verify download: must be >1MB and be XZ/gzip
+          if [ ! -s ffmpeg.tar.xz ] || [ "$(stat -c%s ffmpeg.tar.xz)" -lt 1048576 ]; then
+            echo "Download too small or empty" >&2
+            head -c 200 ffmpeg.tar.xz >&2 || true
+            exit 1
+          fi
+          if ! file ffmpeg.tar.xz | grep -qE 'XZ|gzip'; then
+            echo "Download is not XZ/gzip (likely HTML 404):" >&2
+            head -c 200 ffmpeg.tar.xz >&2
+            exit 1
+          fi
           tar -xf ffmpeg.tar.xz -C ffmpeg --strip-components=1
           rm ffmpeg.tar.xz
+          # Verify extraction
+          if [ ! -x ffmpeg/bin/ffmpeg ] || [ ! -x ffmpeg/bin/ffprobe ] || [ ! -d ffmpeg/lib ]; then
+            echo "Extraction missing expected files" >&2
+            ls -la ffmpeg/ >&2
+            exit 1
+          fi
+          # Verify encoders
+          ENCODERS=$(./ffmpeg/bin/ffmpeg -hide_banner -encoders 2>/dev/null | grep -E "h264_nvenc|hevc_nvenc|libx264" || true)
+          echo "Available hardware/software encoders: ${ENCODERS:-none}"
+          if ! echo "$ENCODERS" | grep -q "libx264"; then
+            echo "ERROR: libx264 encoder not found" >&2
+            exit 1
+          fi
 
       - name: Verify FFmpeg
         run: |
@@ -136,6 +178,9 @@ jobs:
         with:
           ref: ${{ github.event.inputs.version }}
           submodules: recursive
+
+      - name: Make scripts executable
+        run: chmod +x linux/*.sh
 
       - name: Restore Skia
         uses: actions/cache@v4
@@ -180,7 +225,7 @@ jobs:
           SKIA_LIBS: ${{ github.workspace }}/linux/out
         run: |
           cd ${{ github.workspace }}
-          ./linux/build.sh
+          bash linux/build.sh
 
       - name: Build JVM distributable
         run: |

@@ -286,6 +286,7 @@ private val ValueGrey get() = Am.HomeDim
 private val Line get() = Am.HomeLine
 private val Scrim get() = Am.Scrim
 private val Alert get() = Am.HomeAccent
+private val DoneGreen get() = Am.LayerBar
 
 private const val DESK = app.absentmotion.platform.PlatformFeatures.desktop
 private val GroupGap = 18.dp
@@ -511,9 +512,9 @@ private fun CloudSettingsPanel(
         when (cloudTestState) {
             CloudTestState.Connected(health) -> {
                 Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-                    Icon(ExportIcons.CheckCircle, null, Modifier.size(18.dp), tint = Am.DoneGreen)
+                    Icon(ExportIcons.CheckCircle, null, Modifier.size(18.dp), tint = DoneGreen)
                     Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.export_cloud_gpu) + " " + health.gpu, color = Am.DoneGreen, fontSize = 13.sp)
+                    Text(stringResource(R.string.export_cloud_gpu) + " " + health.gpu, color = DoneGreen, fontSize = 13.sp)
                     Spacer(Modifier.width(8.dp))
                     Text("· " + stringResource(R.string.export_cloud_version, health.version), color = NoteGrey, fontSize = 13.sp)
                 }
@@ -2262,18 +2263,46 @@ private fun CloudFailedScreen(
     app.absentmotion.platform.ExportBars(dark = true, running = false)
     Column(Modifier.fillMaxSize().presence().enterFade(10.dp).windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.captionBar)).navigationBarsPadding()) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(R.string.export_failed_title), color = Am.Alert, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.export_failed_title), color = Alert, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(4.dp))
             Text(error, Modifier.heightIn(min = 18.dp), color = Am.OnDone.copy(alpha = 0.7f), fontSize = 13.sp, lineHeight = 18.sp, textAlign = TextAlign.Center, maxLines = 5)
         }
         Box(Modifier.weight(1f).fillMaxWidth().background(Am.Scrim)) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Icon(ExportIcons.Error, null, Modifier.size(80.dp), tint = Am.Alert.copy(alpha = 0.5f))
+                Icon(ExportIcons.Error, null, Modifier.size(80.dp), tint = Alert.copy(alpha = 0.5f))
             }
         }
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
             val pills = !app.absentmotion.platform.PlatformFeatures.desktop && app.absentmotion.ui.editor.isTablet(androidx.compose.ui.platform.LocalConfiguration.current.smallestScreenWidthDp)
             BottomButton(stringResource(R.string.ok), null, pills, primary = true, onClick = onClose)
+        }
+    }
+}
+
+@Composable
+private fun CloudProgressScreen(
+    phase: Phase.Cloud,
+    title: String,
+    onCancel: () -> Unit,
+    gpu: String? = null,
+) {
+    app.absentmotion.platform.ExportBars(dark = true, running = true)
+    Column(Modifier.fillMaxSize().presence().enterFade(10.dp).windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.captionBar)).navigationBarsPadding()) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(title, color = Navy, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            gpu?.let { Text("GPU: $it", Modifier.padding(top = 4.dp), color = NoteGrey, fontSize = 13.sp) }
+            Spacer(Modifier.height(4.dp))
+            Text("${(phase.progress * 100).toInt().coerceIn(0, 100)}%", color = Am.OnDone.copy(alpha = 0.7f), fontSize = 13.sp, lineHeight = 18.sp, textAlign = TextAlign.Center)
+        }
+        Box(Modifier.weight(1f).fillMaxWidth().background(Am.Scrim)) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                val percent = (phase.progress * 100).toInt().coerceIn(0, 100)
+                Text("$percent%", Modifier.size(120.dp), color = Navy, fontSize = 48.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            }
+        }
+        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
+            val pills = !app.absentmotion.platform.PlatformFeatures.desktop && app.absentmotion.ui.editor.isTablet(androidx.compose.ui.platform.LocalConfiguration.current.smallestScreenWidthDp)
+            BottomButton(stringResource(R.string.cancel), null, pills, primary = true, onClick = onCancel)
         }
     }
 }
@@ -2464,6 +2493,31 @@ private fun DeskExport(
                                     DeskButton(stringResource(R.string.ok), true, onDone)
                                 }
                             }
+                            is Phase.Cloud.Packaging -> CloudProgressScreen(phase, "Packaging project…", onCancel)
+                            is Phase.Cloud.Uploading -> CloudProgressScreen(phase, stringResource(R.string.export_cloud_uploading), onCancel)
+                            is Phase.Cloud.Rendering -> CloudProgressScreen(phase, stringResource(R.string.export_cloud_rendering, phase.gpu), onCancel, gpu = phase.gpu)
+                            is Phase.Cloud.Downloading -> CloudProgressScreen(phase, stringResource(R.string.export_cloud_downloading), onCancel)
+                            is Phase.Cloud.Saving -> CloudProgressScreen(phase, stringResource(R.string.export_cloud_saving), onCancel)
+                            is Phase.Cloud.Done -> Column(Modifier.fillMaxSize().padding(32.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+                                Box(Modifier.size(56.dp).clip(RoundedCornerShape(28.dp)).background(Navy), Alignment.Center) {
+                                    Icon(PanelIcons.Check, null, Modifier.size(30.dp), tint = Am.OnNavy)
+                                }
+                                Spacer(Modifier.height(16.dp))
+                                Text(stringResource(R.string.saved_to_storage), color = Navy, fontSize = 20.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                                Text(phase.result.where, Modifier.padding(top = 6.dp), color = NoteGrey, fontSize = 13.sp, lineHeight = 18.sp, textAlign = TextAlign.Center)
+                                phase.result.verification?.takeUnless { it.ok }?.let { v ->
+                                    Text(verificationLine(v, still = phase.kind == ExportKind.Frame || phase.kind == ExportKind.FrameAs).text(), Modifier.padding(top = 6.dp), color = Alert, fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 3)
+                                }
+                                phase.result.verification?.takeIf { it.ok && it.unchecked }?.let {
+                                    Text(stringResource(R.string.export_checked_unavailable), Modifier.padding(top = 6.dp), color = NoteGrey, fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 3)
+                                }
+                                Spacer(Modifier.height(24.dp))
+                                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    DeskButton(stringResource(shareLabel(phase.result.kind)), false, onShare)
+                                    DeskButton(stringResource(R.string.ok), true, onDone)
+                                }
+                            }
+                            is Phase.Cloud.Failed -> CloudFailedScreen(phase.error, onClose)
                         }
                     }
                 }
