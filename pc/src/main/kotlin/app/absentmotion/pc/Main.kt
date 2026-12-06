@@ -40,6 +40,13 @@ import androidx.compose.ui.input.key.type
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.math.roundToInt
+import app.absentmotion.export.cliExport
+import app.absentmotion.export.cliGpuInfo
+import app.absentmotion.export.ExportSettings
+import app.absentmotion.export.defaultSettings
+import app.absentmotion.export.ExportKind
+import app.absentmotion.export.Codec
+import app.absentmotion.export.Container
 
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 fun main(args: Array<String>) {
@@ -47,6 +54,12 @@ fun main(args: Array<String>) {
     System.setProperty("apple.awt.application.appearance", "system")
     app.absentmotion.ui.home.localFeed()?.let { app.absentmotion.ui.home.Updates.source = it }
     app.absentmotion.ui.home.localCommunity()?.let { app.absentmotion.library.CommunityFeed.source = it }
+    
+    // Force headless mode for export/gpu-info to avoid any AWT/Skiko window initialization
+    if (args.firstOrNull() == "--export" || args.firstOrNull() == "--gpu-info") {
+        System.setProperty("java.awt.headless", "true")
+    }
+    
     when (args.firstOrNull()) {
         "--warmup" -> { warmup(); return }
         "--scene-check" -> { sceneCheck(); return }
@@ -59,6 +72,68 @@ fun main(args: Array<String>) {
                 val scale = minOf(1.0, 1200.0 / maxOf(scene.width, scene.height))
                 ImageIO.write(engine.render(args.getOrNull(3)?.toIntOrNull() ?: 0, (scene.width * scale).roundToInt(), (scene.height * scale).roundToInt()), "png", File(args[2]))
                 println("Effects loaded: ${engine.definitions.size - engine.loadErrors.size}; failures: ${engine.loadErrors}")
+            }
+            return
+        }
+        "--gpu-info" -> {
+            cliGpuInfo()
+            return
+        }
+        "--export" -> {
+            val sceneFile = File(args.getOrNull(1) ?: error("Usage: --export <scene.xml> <output.mp4> [options]"))
+            val outputFile = File(args.getOrNull(2) ?: error("Usage: --export <scene.xml> <output.mp4> [options]"))
+            
+            // Parse optional arguments
+            var shortSide = 0
+            var fps = 0
+            var codec = "h264"
+            var quality = 0.5f
+            var container = "mp4"
+            var bitrate = 0
+            
+            var i = 3
+            while (i < args.size) {
+                when (args[i]) {
+                    "--short-side" -> { shortSide = args[++i].toInt() }
+                    "--fps" -> { fps = args[++i].toInt() }
+                    "--codec" -> { codec = args[++i] }
+                    "--quality" -> { quality = args[++i].toFloat() }
+                    "--container" -> { container = args[++i] }
+                    "--bitrate" -> { bitrate = args[++i].toInt() }
+                    else -> error("Unknown option: ${args[i]}")
+                }
+                i++
+            }
+            
+            val sceneXml = sceneFile.readText()
+            val scene = Scene.parse(sceneXml)
+            
+            // Apply defaults from scene if not specified
+            if (shortSide == 0) shortSide = defaultSettings(ExportKind.Video, scene).shortSide
+            if (fps == 0) fps = scene.fps
+            
+            val settings = ExportSettings(
+                shortSide = shortSide,
+                fps = fps,
+                codec = Codec.valueOf(codec.uppercase()),
+                quality = quality,
+                container = Container.valueOf(container.uppercase()),
+                bitrate = bitrate,
+            )
+            
+            val assetDir = DesktopPlatform.assets()
+            val repoDir = System.getProperty("am.repo")?.let(::File)
+            
+            val success = cliExport(
+                sceneXml = sceneXml,
+                sceneBase = sceneFile.parentFile!!,
+                outputPath = outputFile,
+                settings = settings,
+                assetDir = assetDir,
+                repoDir = repoDir,
+            )
+            if (!success) {
+                System.exit(1)
             }
             return
         }

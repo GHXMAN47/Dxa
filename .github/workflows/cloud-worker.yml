@@ -1,0 +1,274 @@
+name: cloud-worker
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version tag (e.g., v1.0.0 or main)
+        required: true
+        default: 'main'
+      upload:
+        description: Upload artifacts to GitHub Releases
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  id-token: write
+
+env:
+  SKIA_DIR: ${{ github.workspace }}/third_party/skia
+  SKIA_OUT: ${{ github.workspace }}/linux/out
+
+jobs:
+  build-skia:
+    name: Build Skia
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    outputs:
+      skia-hash: ${{ steps.hash.outputs.value }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends \
+            clang g++ cmake ninja-build python3 git pkg-config curl ca-certificates xz-utils file patchelf binutils \
+            libfontconfig-dev libfreetype-dev libasound2 libx11-6 libxext6 libxi6 libxrender1 libxtst6 libvulkan1 mesa-vulkan-drivers
+
+      - name: Build GN
+        run: |
+          cd ${{ github.workspace }}/tools
+          ./build_gn.sh
+
+      - name: Cache Skia build
+        uses: actions/cache@v4
+        id: skia-cache
+        with:
+          path: linux/out
+          key: skia-${{ runner.arch }}-${{ hashFiles('linux/skia.sh', 'linux/skia-args.gn') }}
+          restore-keys: |
+            skia-${{ runner.arch }}-
+
+      - name: Compute Skia hash
+        id: hash
+        if: steps.skia-cache.outputs.cache-hit != 'true'
+        run: |
+          echo "value=$(cd ${{ github.workspace }} && sha256sum linux/skia.sh linux/skia-args.gn | sha256sum | cut -d' ' -f1)" >> $GITHUB_OUTPUT
+
+      - name: Build Skia
+        if: steps.skia-cache.outputs.cache-hit != 'true'
+        run: |
+          cd ${{ github.workspace }}
+          ./linux/skia.sh
+
+      - name: Verify Skia artifacts
+        run: |
+          ls -la ${{ env.SKIA_OUT }}/libskia.a ${{ env.SKIA_OUT }}/libpathops.a
+
+  build-ffmpeg:
+    name: Build FFmpeg
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    outputs:
+      ffmpeg-version: ${{ steps.version.outputs.value }}
+      ffmpeg-hash: ${{ steps.hash.outputs.value }}
+    steps:
+      - name: Install dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends \
+            wget xz-utils file patchelf
+
+      - name: Determine FFmpeg version
+        id: version
+        run: |
+          # Use BtbN FFmpeg release (not master) for stability
+          echo "value=7.0.2" >> $GITHUB_OUTPUT
+
+      - name: Compute FFmpeg hash
+        id: hash
+        run: |
+          echo "value=$(echo -n "${{ steps.version.outputs.value }}-${{ runner.arch }}" | sha256sum | cut -d' ' -f1)" >> $GITHUB_OUTPUT
+
+      - name: Cache FFmpeg
+        uses: actions/cache@v4
+        id: ffmpeg-cache
+        with:
+          path: ${{ github.workspace }}/ffmpeg
+          key: ffmpeg-${{ steps.version.outputs.value }}-${{ runner.arch }}-${{ steps.hash.outputs.value }}
+          restore-keys: |
+            ffmpeg-${{ steps.version.outputs.value }}-${{ runner.arch }}-
+
+      - name: Download and extract FFmpeg
+        if: steps.ffmpeg-cache.outputs.cache-hit != 'true'
+        run: |
+          cd ${{ github.workspace }}
+          mkdir -p ffmpeg
+          ARCH="${{ runner.arch }}"
+          case "$ARCH" in
+            x86_64) FFMPEG_ARCH=linux64 ;;
+            aarch64|arm64) FFMPEG_ARCH=linuxarm64 ;;
+            *) echo "Unsupported arch: $ARCH" && exit 1 ;;
+          esac
+          VERSION="${{ steps.version.outputs.value }}"
+          URL="https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-${VERSION}/ffmpeg-${VERSION}-${FFMPEG_ARCH}-gpl-shared.tar.xz"
+          echo "Downloading $URL"
+          wget -q "$URL" -O ffmpeg.tar.xz
+          tar -xf ffmpeg.tar.xz -C ffmpeg --strip-components=1
+          rm ffmpeg.tar.xz
+
+      - name: Verify FFmpeg
+        run: |
+          ls -la ${{ github.workspace }}/ffmpeg/bin/ffmpeg
+          ${{ github.workspace }}/ffmpeg/bin/ffmpeg -version | head -1
+
+  build-cloud-worker:
+    name: Build Cloud Worker Tarball
+    needs: [build-skia, build-ffmpeg]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.version }}
+          submodules: recursive
+
+      - name: Restore Skia
+        uses: actions/cache@v4
+        id: skia-restore
+        with:
+          path: linux/out
+          key: skia-${{ runner.arch }}-${{ needs.build-skia.outputs.skia-hash }}
+          restore-keys: |
+            skia-${{ runner.arch }}-
+
+      - name: Restore FFmpeg
+        uses: actions/cache@v4
+        id: ffmpeg-restore
+        with:
+          path: ffmpeg
+          key: ffmpeg-${{ needs.build-ffmpeg.outputs.ffmpeg-version }}-${{ runner.arch }}-${{ needs.build-ffmpeg.outputs.ffmpeg-hash }}
+          restore-keys: |
+            ffmpeg-${{ needs.build-ffmpeg.outputs.ffmpeg-version }}-${{ runner.arch }}-
+
+      - name: Install JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends \
+            clang g++ cmake ninja-build python3 git pkg-config curl ca-certificates xz-utils file patchelf binutils \
+            libfontconfig-dev libfreetype-dev libasound2 libx11-6 libxext6 libxi6 libxrender1 libxtst6 libvulkan1 mesa-vulkan-drivers \
+            fakeroot dpkg-dev xvfb xauth fontconfig
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: wrapper
+
+      - name: Build native libraries
+        env:
+          FFMPEG_PREFIX: ${{ github.workspace }}/ffmpeg
+          SKIA_LIBS: ${{ github.workspace }}/linux/out
+        run: |
+          cd ${{ github.workspace }}
+          ./linux/build.sh
+
+      - name: Build JVM distributable
+        run: |
+          cd ${{ github.workspace }}/pc
+          ./gradlew :pc:createDistributable --no-daemon
+
+      - name: Verify distributable
+        run: |
+          ls -la ${{ github.workspace }}/pc/build/compose/binaries/main/app/AbsentMotion/
+          ls -la ${{ github.workspace }}/pc/build/compose/binaries/main/app/AbsentMotion/lib/app/resources/
+
+      - name: Create cloud worker tarball
+        env:
+          VERSION: ${{ github.event.inputs.version }}
+        run: |
+          cd ${{ github.workspace }}
+          ROOT="${{ github.workspace }}"
+          OUT="${ROOT}/cloud-worker"
+          rm -rf "$OUT"
+          mkdir -p "$OUT"
+          
+          # Copy the distributable
+          BINARIES="$ROOT/pc/build/compose/binaries/main/app/AbsentMotion"
+          APP="$OUT/AbsentMotion"
+          cp -a "$BINARIES" "$APP"
+          
+          # Copy effects and fonts from repo
+          cp -a "$ROOT/shared/resources/effects" "$APP/"
+          cp -a "$ROOT/shared/resources/fonts" "$APP/"
+          
+          # Create launcher script
+          cat > "$APP/run-export.sh" << 'EOF'
+          #!/bin/sh
+          HERE="$(dirname "$(readlink -f "$0")")"
+          
+          # Set up library paths
+          export LD_LIBRARY_PATH="$HERE/lib:$HERE/lib/app/resources:$LD_LIBRARY_PATH"
+          
+          # Force headless
+          export JAVA_AWT_HEADLESS=true
+          export JAVA_TOOL_OPTIONS="-Djava.awt.headless=true ${JAVA_TOOL_OPTIONS:-}"
+          
+          # Run the export
+          exec "$HERE/bin/AbsentMotion" --export "$@"
+          EOF
+          chmod +x "$APP/run-export.sh"
+          
+          # Create gpu-info script
+          cat > "$APP/run-gpu-info.sh" << 'EOF'
+          #!/bin/sh
+          HERE="$(dirname "$(readlink -f "$0")")"
+          export LD_LIBRARY_PATH="$HERE/lib:$HERE/lib/app/resources:$LD_LIBRARY_PATH"
+          export JAVA_AWT_HEADLESS=true
+          export JAVA_TOOL_OPTIONS="-Djava.awt.headless=true ${JAVA_TOOL_OPTIONS:-}"
+          exec "$HERE/bin/AbsentMotion" --gpu-info
+          EOF
+          chmod +x "$APP/run-gpu-info.sh"
+          
+          # Package
+          ARCH="$(uname -m)"
+          case "$ARCH" in
+            x86_64) TAR_ARCH=x86_64 ;;
+            aarch64|arm64) TAR_ARCH=arm64 ;;
+            *) echo "Unsupported arch: $ARCH" && exit 1 ;;
+          esac
+          
+          VERSION_CLEAN="${VERSION#v}"
+          TARBALL="AbsentMotion-cloud-worker-${VERSION_CLEAN}-linux-${TAR_ARCH}.tar.gz"
+          tar -C "$OUT" --owner=0 --group=0 --numeric-owner -czf "${ROOT}/${TARBALL}" AbsentMotion
+          
+          echo "TARBALL=${TARBALL}" >> $GITHUB_OUTPUT
+          echo "Created ${TARBALL}"
+          sha256sum "${ROOT}/${TARBALL}"
+          
+      - name: Upload tarball artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloud-worker-tarball
+          path: AbsentMotion-cloud-worker-*.tar.gz
+          retention-days: 30
+
+      - name: Create GitHub Release
+        if: ${{ github.event.inputs.upload == 'true' && github.event.inputs.version != 'main' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.version }}
+          name: Cloud Worker ${{ github.event.inputs.version }}
+          draft: false
+          prerelease: ${{ contains(github.event.inputs.version, '-') }}
+          files: AbsentMotion-cloud-worker-*.tar.gz
+          generate_release_notes: true
