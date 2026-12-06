@@ -1061,6 +1061,36 @@
     <string name="export_notify_done">Export finished</string>
     <string name="export_notify_failed">The export did not finish</string>
 
+    <string name="export_location_title">Where to Export</string>
+    <string name="export_location_local">On this phone</string>
+    <string name="export_location_cloud">In the cloud</string>
+    <string name="export_location_local_desc">Save to your gallery using the phone&apos;s hardware encoder</string>
+    <string name="export_location_cloud_desc">Upload to a cloud GPU via a tunnel and download the result</string>
+    <string name="export_cloud_connection">Cloud connection</string>
+    <string name="export_cloud_packaging">Packaging project…</string>
+    <string name="export_cloud_tunnel_url">Tunnel URL</string>
+    <string name="export_cloud_tunnel_hint">https://your-tunnel.trycloudflare.com</string>
+    <string name="export_cloud_pin">6-digit PIN</string>
+    <string name="export_cloud_pin_hint">123456</string>
+    <string name="export_cloud_gpu">GPU</string>
+    <string name="export_cloud_version">Version %1$s</string>
+    <string name="export_cloud_test">Test</string>
+    <string name="export_cloud_testing">Testing…</string>
+    <string name="export_cloud_connected">Connected to %1$s</string>
+    <string name="export_cloud_connection_failed">Connection failed: %1$s</string>
+    <string name="export_cloud_invalid_url">Please enter a valid tunnel URL (https://…)</string>
+    <string name="export_cloud_invalid_pin">PIN must be 6 digits</string>
+    <string name="export_cloud_no_settings">Save a tunnel URL and PIN first</string>
+    <string name="export_cloud_uploading">Uploading project…</string>
+    <string name="export_cloud_rendering">Rendering on %1$s…</string>
+    <string name="export_cloud_downloading">Downloading result…</string>
+    <string name="export_cloud_saving">Saving to gallery…</string>
+    <string name="export_cloud_job_failed">Cloud job failed: %1$s</string>
+    <string name="export_cloud_job_cancelled">Cloud job cancelled</string>
+    <string name="export_cloud_timeout">The cloud job timed out</string>
+    <string name="export_cloud_save_failed">Failed to save the downloaded file</string>
+    <string name="save">Save</string>
+
     <string name="camera_off">Off</string>
     <string name="camera_on">On</string>
     <string name="camera_auto">Auto</string>
@@ -1404,6 +1434,7 @@
     <string name="search_no_presets">No presets match “%1$s”</string>
     <string name="preset_save_failed">Could not save the preset. Free some storage space.</string>
     <string name="a11y_speed">Speed</string>
+    <string name="a11y_reset_speed">Reset speed to 1.00x</string>
     <string name="a11y_animate">Animate</string>
     <string name="a11y_trim_start">Trim start</string>
     <string name="a11y_split">Split</string>

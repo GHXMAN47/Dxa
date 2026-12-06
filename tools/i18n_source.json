@@ -43,6 +43,7 @@
  "a11y_show_layer": "Show layer",
  "a11y_solo": "Solo the selected layers",
  "a11y_speed": "Speed",
+ "a11y_reset_speed": "Reset speed to 1.00x",
  "a11y_split": "Split",
  "a11y_tab_move": "Move",
  "a11y_tab_pivot": "Pivot",

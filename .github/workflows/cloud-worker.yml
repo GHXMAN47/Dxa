@@ -47,6 +47,21 @@ jobs:
           cd ${{ github.workspace }}/tools
           bash build_gn.sh
 
+      - name: Clone Skia
+        run: |
+          set -euo pipefail
+          SKIA_DIR="${{ env.SKIA_DIR }}"
+          BRANCH=chrome/m156
+          COMMIT=95ee33d7ec7791ab9c071675710a14fe6408ae4f
+          if [ ! -d "$SKIA_DIR/.git" ]; then
+            git clone https://skia.googlesource.com/skia.git "$SKIA_DIR"
+          fi
+          cd "$SKIA_DIR"
+          git fetch origin "$BRANCH" --depth=1
+          git checkout "$COMMIT"
+          # Sync dependencies (like gn, ninja, etc.)
+          python3 tools/git-sync-deps
+
       - name: Cache Skia build
         uses: actions/cache@v4
         id: skia-cache
@@ -91,34 +106,12 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends \
-            wget xz-utils file patchelf
+            wget xz-utils file patchelf jq
 
-      - name: Determine FFmpeg version
-        id: version
-        run: |
-          # Use BtbN FFmpeg release (not master) for stability
-          echo "value=7.0.2" >> $GITHUB_OUTPUT
-
-      - name: Compute FFmpeg hash
-        id: hash
-        run: |
-          echo "value=$(echo -n "${{ steps.version.outputs.value }}-${{ runner.arch }}" | sha256sum | cut -d' ' -f1)" >> $GITHUB_OUTPUT
-
-      - name: Cache FFmpeg
-        uses: actions/cache@v4
-        id: ffmpeg-cache
-        with:
-          path: ${{ github.workspace }}/ffmpeg
-          key: ffmpeg-${{ steps.version.outputs.value }}-${{ runner.arch }}-${{ steps.hash.outputs.value }}
-          restore-keys: |
-            ffmpeg-${{ steps.version.outputs.value }}-${{ runner.arch }}-
-
-      - name: Download and extract FFmpeg
-        if: steps.ffmpeg-cache.outputs.cache-hit != 'true'
+      - name: Determine FFmpeg version and asset URL
+        id: ffmpeg-info
         run: |
           set -euo pipefail
-          cd ${{ github.workspace }}
-          mkdir -p ffmpeg
           # Use uname -m as primary (always lowercase on runner), fallback to RUNNER_ARCH
           RAW_ARCH="${RUNNER_ARCH:-}"
           UNAME_ARCH="$(uname -m)"
@@ -131,10 +124,46 @@ jobs:
               exit 1
               ;;
           esac
-          VERSION="${{ steps.version.outputs.value }}"
-          URL="https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-${VERSION}/ffmpeg-${VERSION}-${FFMPEG_ARCH}-gpl-shared.tar.xz"
-          echo "Downloading $URL"
-          wget -q "$URL" -O ffmpeg.tar.xz
+          # Query GitHub API for latest release assets
+          API_URL="https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/latest"
+          echo "Querying $API_URL"
+          ASSET_URL=$(curl -sSL "$API_URL" | jq -r ".assets[] | select(.name | test(\"ffmpeg-.*-${FFMPEG_ARCH}-gpl-shared\\.tar\\.xz$\")) | .browser_download_url" | head -1)
+          if [ -z "$ASSET_URL" ] || [ "$ASSET_URL" = "null" ]; then
+            echo "ERROR: Could not find matching asset for arch ${FFMPEG_ARCH}" >&2
+            curl -sSL "$API_URL" | jq '.assets[].name' >&2
+            exit 1
+          fi
+          # Extract version from asset name (e.g., ffmpeg-7.0.2-linux64-gpl-shared.tar.xz)
+          VERSION=$(basename "$ASSET_URL" | sed -E 's/ffmpeg-([^-]+)-.*/\1/')
+          echo "Found asset: $ASSET_URL"
+          echo "Version: $VERSION"
+          echo "asset_url=$ASSET_URL" >> $GITHUB_OUTPUT
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "arch=$FFMPEG_ARCH" >> $GITHUB_OUTPUT
+
+      - name: Compute FFmpeg hash
+        id: hash
+        run: |
+          echo "value=$(echo -n "${{ steps.ffmpeg-info.outputs.version }}-${{ steps.ffmpeg-info.outputs.arch }}" | sha256sum | cut -d' ' -f1)" >> $GITHUB_OUTPUT
+
+      - name: Cache FFmpeg
+        uses: actions/cache@v4
+        id: ffmpeg-cache
+        with:
+          path: ${{ github.workspace }}/ffmpeg
+          key: ffmpeg-${{ steps.ffmpeg-info.outputs.version }}-${{ steps.ffmpeg-info.outputs.arch }}-${{ steps.hash.outputs.value }}
+          restore-keys: |
+            ffmpeg-${{ steps.ffmpeg-info.outputs.version }}-${{ steps.ffmpeg-info.outputs.arch }}-
+
+      - name: Download and extract FFmpeg
+        if: steps.ffmpeg-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          cd ${{ github.workspace }}
+          mkdir -p ffmpeg
+          ASSET_URL="${{ steps.ffmpeg-info.outputs.asset_url }}"
+          echo "Downloading $ASSET_URL"
+          wget -q "$ASSET_URL" -O ffmpeg.tar.xz
           # Verify download: must be >1MB and be XZ/gzip
           if [ ! -s ffmpeg.tar.xz ] || [ "$(stat -c%s ffmpeg.tar.xz)" -lt 1048576 ]; then
             echo "Download too small or empty" >&2

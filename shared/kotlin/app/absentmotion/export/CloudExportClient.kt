@@ -96,12 +96,12 @@ class CloudExportClient(
         data: ByteArray,
         progress: (Float) -> Unit = {},
     ) {
-        val totalChunks = (data.size + CloudChunkSize - 1) / CloudChunkSize
+        val totalChunks = (data.size + CloudExportClient.CloudChunkSize - 1) / CloudExportClient.CloudChunkSize
         var offset = 0
         var chunkIndex = 0
 
         while (offset < data.size) {
-            val chunkSize = minOf(CloudChunkSize, data.size - offset)
+            val chunkSize = minOf(CloudExportClient.CloudChunkSize, data.size - offset)
             val chunk = data.copyOfRange(offset, offset + chunkSize)
 
             uploadChunk(jobId, chunkIndex, totalChunks, chunk)
@@ -226,14 +226,14 @@ class CloudExportClient(
     private fun readString(input: InputStream): String = input.use { it.readBytes().decodeToString(StandardCharsets.UTF_8) }
 
     private fun readError(conn: HttpURLConnection): String = runCatching { readString(conn.errorStream) }.getOrNull()?.takeIf { it.isNotBlank() } ?: conn.responseMessage ?: "Unknown error"
+
+    companion object {
+        internal const val CloudChunkSize = 32L * 1024 * 1024
+
+        suspend fun testConnection(_context: Context, tunnelUrl: String, pin: String): CloudHealth {
+            return CloudExportClient(tunnelUrl, pin).health()
+        }
+    }
 }
 
 class CloudError(message: String) : Exception(message)
-
-companion object {
-    internal const val CloudChunkSize = 32L * 1024 * 1024
-
-    suspend fun testConnection(_context: Context, tunnelUrl: String, pin: String): CloudHealth {
-        return CloudExportClient(tunnelUrl, pin).health()
-    }
-}

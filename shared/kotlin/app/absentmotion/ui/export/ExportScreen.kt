@@ -333,7 +333,7 @@ private sealed interface Phase {
             override val progressFlow = kotlinx.coroutines.flow.MutableStateFlow(0f)
             override val startedNs: Long = System.nanoTime()
         }
-        data class Done(val result: ExportResult) : Cloud {
+        data class Done(val kind: ExportKind, val result: ExportResult) : Cloud {
             override var progress by mutableFloatStateOf(1f)
             override val progressFlow = kotlinx.coroutines.flow.MutableStateFlow(1f)
             override val startedNs: Long = System.nanoTime()
@@ -1158,7 +1158,7 @@ internal fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, appSet
                     verification = null,
                 )
 
-                phase = Phase.Cloud.Done(result)
+                phase = Phase.Cloud.Done(chosen, result)
 
                 if (alsoTemplate) withContext(NonCancellable) {
                     try {
@@ -1183,7 +1183,7 @@ internal fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, appSet
                     else -> context.getString(R.string.export_cloud_job_failed, e.message ?: e.toString())
                 }
                 phase = Phase.Cloud.Failed(errorMsg)
-                failure = Failure(R.string.export_failed_title, txt(errorMsg), hint = true)
+                failure = Failure(R.string.export_failed_title, UiText(0, listOf(errorMsg)), hint = true)
             }
         }
     }
@@ -1337,6 +1337,7 @@ internal fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, appSet
                     is Phase.Cloud.Saving -> CloudRunningPanel(shown, stringResource(R.string.export_cloud_saving)) { shown.job.cancel() }
                     is Phase.Cloud.Done -> CloudDoneScreen(shown.result, { phase = Phase.Idle }) { share(context, shown.result) }
                     is Phase.Cloud.Failed -> CloudFailedScreen(shown.error, { phase = Phase.Idle })
+                    Phase.Idle -> {}
                 }
             }
         }
@@ -2018,7 +2019,7 @@ private fun BoxScope.RunningPanel(p: Phase.Running, videoSettings: ExportSetting
     var tab by remember { mutableStateOf(if (p.kind == ExportKind.Audio) 1 else 0) }
 
     val cardShape = RoundedCornerShape(24.dp)
-    Box(Modifier.align(Alignment.Center).widthIn(max = 420.dp).fillMaxWidth().clip(cardShape).background(cardBg).padding(20.dp)) {
+    Box(Modifier.widthIn(max = 420.dp).fillMaxWidth().clip(cardShape).background(cardBg).padding(20.dp)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 stringResource(p.title),
@@ -2160,7 +2161,7 @@ private fun CloudRunningPanel(
     }
 
     val cardShape = RoundedCornerShape(24.dp)
-    Box(Modifier.align(Alignment.Center).widthIn(max = 420.dp).fillMaxWidth().clip(cardShape).background(cardBg).padding(20.dp)) {
+    Box(Modifier.widthIn(max = 420.dp).fillMaxWidth().clip(cardShape).background(cardBg).padding(20.dp)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 title,
@@ -2493,7 +2494,7 @@ private fun DeskExport(
                                     DeskButton(stringResource(R.string.ok), true, onDone)
                                 }
                             }
-                            is Phase.Cloud.Packaging -> CloudProgressScreen(phase, "Packaging project…", onCancel)
+                            is Phase.Cloud.Packaging -> CloudProgressScreen(phase, stringResource(R.string.export_cloud_packaging), onCancel)
                             is Phase.Cloud.Uploading -> CloudProgressScreen(phase, stringResource(R.string.export_cloud_uploading), onCancel)
                             is Phase.Cloud.Rendering -> CloudProgressScreen(phase, stringResource(R.string.export_cloud_rendering, phase.gpu), onCancel, gpu = phase.gpu)
                             is Phase.Cloud.Downloading -> CloudProgressScreen(phase, stringResource(R.string.export_cloud_downloading), onCancel)
@@ -2513,7 +2514,7 @@ private fun DeskExport(
                                 }
                                 Spacer(Modifier.height(24.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    DeskButton(stringResource(shareLabel(phase.result.kind)), false, onShare)
+                                    DeskButton(stringResource(shareLabel(phase.kind)), false, onShare)
                                     DeskButton(stringResource(R.string.ok), true, onDone)
                                 }
                             }

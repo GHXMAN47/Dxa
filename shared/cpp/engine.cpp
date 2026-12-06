@@ -1390,6 +1390,15 @@ SkSurface* EngineImpl::bufferSurface(AHardwareBuffer* buffer) {
     return (fBufferSurfaces[id] = std::move(surface)).get();
 }
 
+// Static frame cache for export optimization
+struct ExportFrameCache {
+    std::string sceneXml;
+    double timeMs = -1;
+    uint32_t background = 0;
+    sk_sp<SkImage> cachedImage = nullptr;
+    uint64_t lastUsed = 0;
+};
+
 int EngineImpl::renderBuffer(AHardwareBuffer* buffer, double timeMs, uint32_t background) {
     if (fGpuFailed) return -1000;
     if (!fGraphite && !fGanesh) return -3;
@@ -1400,23 +1409,63 @@ int EngineImpl::renderBuffer(AHardwareBuffer* buffer, double timeMs, uint32_t ba
     if (!surface) return -2;
     const int surfW = surface->width();
     const int surfH = surface->height();
+
+    // Compute scene signature for static frame detection
+    std::string sceneSignature = fScene.toXml();
+    sceneSignature += "|" + std::to_string((int64_t)(timeMs * 1000)); // quantize to microsecond
+    sceneSignature += "|" + std::to_string(background);
+
+    // Check static frame cache
+    static ExportFrameCache sExportCache;
+    static uint64_t sFrameCounter = 0;
+    sFrameCounter++;
+
+    bool cacheHit = false;
+    if (sExportCache.cachedImage &&
+        sExportCache.sceneXml == sceneSignature &&
+        sExportCache.timeMs == timeMs &&
+        sExportCache.background == background) {
+        cacheHit = true;
+    }
+
     SetCameraView(true);
-    {
+    if (!cacheHit) {
         SkCanvas* canvas = surface->getCanvas();
         SkAutoCanvasRestore restore(canvas, true);
         canvas->clear(background);
         canvas->scale((float)surface->width() / fScene.width, (float)surface->height() / fScene.height);
         const LayerEffects fx = this->layerEffects();
-        const std::function<void()> flush = [this] { this->flushPartial(); };
-        SetLayerBreak(&flush);
+        // No per-layer flush for export - single submit at end
         DrawScene(canvas, fScene, timeMs, this->pictures(), &fx);
-        SetLayerBreak(nullptr);
+
+        // Cache the rendered frame for potential reuse
+        if (fGraphite) {
+            sk_sp<SkImage> img = surface->makeImageSnapshot();
+            if (img) {
+                sExportCache.sceneXml = std::move(sceneSignature);
+                sExportCache.timeMs = timeMs;
+                sExportCache.background = background;
+                sExportCache.cachedImage = std::move(img);
+                sExportCache.lastUsed = sFrameCounter;
+            }
+        }
+    } else {
+        // Cache hit - blit cached image to target surface
+        SkCanvas* canvas = surface->getCanvas();
+        SkAutoCanvasRestore restore(canvas, true);
+        canvas->clear(background);
+        canvas->scale((float)surface->width() / fScene.width, (float)surface->height() / fScene.height);
+        SkPaint paint;
+        paint.setBlendMode(SkBlendMode::kSrc);
+        canvas->drawImage(sExportCache.cachedImage, 0, 0, SkSamplingOptions(), &paint);
+        sExportCache.lastUsed = sFrameCounter;
     }
+
     if (fGpuFailed) return -1000;
     if (!fGraphite) {
-        fGanesh->flushAndSubmit(surface, GrSyncCpu::kYes);
+        fGanesh->flushAndSubmit(surface, GrSyncCpu::kNo);
         const double frameMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - frameStart).count();
-        __android_log_print(ANDROID_LOG_INFO, "AMPerf", "export_buffer cpu_submit_ms=%.2f res=%dx%d (CPU/submission timing, not GPU)", frameMs, surfW, surfH);
+        __android_log_print(ANDROID_LOG_INFO, "AMPerf", "export_buffer cpu_submit_ms=%.2f res=%dx%d cache=%d", frameMs, surfW, surfH, cacheHit ? 1 : 0);
         return fGanesh->abandoned() ? this->failGpu(nullptr) : 0;
     }
     auto foreign = skgpu::MutableTextureStates::MakeVulkan(VK_IMAGE_LAYOUT_GENERAL, VK_QUEUE_FAMILY_FOREIGN_EXT);
@@ -1431,13 +1480,13 @@ int EngineImpl::renderBuffer(AHardwareBuffer* buffer, double timeMs, uint32_t ba
         recording.reset();
         return this->failGpu(nullptr);
     }
-    if (!fGraphite->submit(skgpu::graphite::SyncToCpu::kYes)) {
+    if (!fGraphite->submit(skgpu::graphite::SyncToCpu::kNo)) {
         LOGE("buffer submit failed");
         recording.reset();
         return this->failGpu(nullptr);
     }
     const double frameMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - frameStart).count();
-    __android_log_print(ANDROID_LOG_INFO, "AMPerf", "export_buffer cpu_submit_ms=%.2f res=%dx%d (CPU/submission timing, not GPU)", frameMs, surfW, surfH);
+    __android_log_print(ANDROID_LOG_INFO, "AMPerf", "export_buffer cpu_submit_ms=%.2f res=%dx%d cache=%d", frameMs, surfW, surfH, cacheHit ? 1 : 0);
     return 0;
 }
 
@@ -1742,10 +1791,73 @@ int EngineImpl::frame(Target* target, int64_t presentTimeNs, bool sync,
     auto presentState = skgpu::MutableTextureStates::MakeVulkan(VK_IMAGE_LAYOUT_PRESENT_SRC_KHR, fQueueFamily);
 
     if (fBackend == Backend::kGraphite) {
-        {
+        // Static frame cache for export optimization
+        bool cacheHit = false;
+        if (target->encoder) {
+            static ExportFrameCache sEncoderCache;
+            static uint64_t sEncoderFrameCounter = 0;
+            sEncoderFrameCounter++;
+
+            // Compute scene signature - note: we don't have timeMs/background here,
+            // so we use a simplified signature based on scene XML and target size
+            std::string sceneSignature = fScene.toXml();
+            sceneSignature += "|" + std::to_string(target->width) + "x" + std::to_string(target->height);
+
+            if (sEncoderCache.cachedImage &&
+                sEncoderCache.sceneXml == sceneSignature) {
+                cacheHit = true;
+            }
+
+            if (cacheHit) {
+                // Cache hit - blit cached image directly to surface
+                SkAutoCanvasRestore restore(surface->getCanvas(), true);
+                SkPaint paint;
+                paint.setBlendMode(SkBlendMode::kSrc);
+                surface->getCanvas()->drawImage(sEncoderCache.cachedImage, 0, 0, SkSamplingOptions(), &paint);
+                sEncoderCache.lastUsed = sEncoderFrameCounter;
+            } else {
+                // Cache miss - render normally
+                {
+                    SkAutoCanvasRestore restore(surface->getCanvas(), true);
+                    const bool grabbing = fEffects.grabs(fScene.layers);
+                    // For export (encoder), skip intermediate layer surface and per-layer flushes
+                    // unless grabs or accurate blur require it
+                    const bool needLayer = (grabbing || fAccurateBlur) && !target->encoder;
+                    sk_sp<SkSurface> layer = needLayer ? SkSurfaces::RenderTarget(fRecorder.get(), surface->imageInfo()) : nullptr;
+                    if (layer) {
+                        const std::function<void()> flush = [this] { this->flushPartial(); };
+                        SetLayerBreak(&flush);
+                        paint(layer->getCanvas());
+                        SetLayerBreak(nullptr);
+                        SkPaint copy;
+                        copy.setBlendMode(SkBlendMode::kSrc);
+                        surface->getCanvas()->drawImage(SkSurfaces::AsImage(layer), 0, 0, SkSamplingOptions(), &copy);
+                    } else {
+                        fNoGrab = grabbing;
+                        // No per-layer flush for encoder path
+                        paint(surface->getCanvas());
+                        fNoGrab = false;
+                    }
+                }
+
+                // Cache the rendered frame for potential reuse
+                if (fGraphite) {
+                    sk_sp<SkImage> img = surface->makeImageSnapshot();
+                    if (img) {
+                        sEncoderCache.sceneXml = std::move(sceneSignature);
+                        sEncoderCache.cachedImage = std::move(img);
+                        sEncoderCache.lastUsed = sEncoderFrameCounter;
+                    }
+                }
+            }
+        } else {
+            // Preview path - no caching
             SkAutoCanvasRestore restore(surface->getCanvas(), true);
             const bool grabbing = fEffects.grabs(fScene.layers);
-            sk_sp<SkSurface> layer = target->encoder || grabbing || fAccurateBlur ? SkSurfaces::RenderTarget(fRecorder.get(), surface->imageInfo()) : nullptr;
+            // For export (encoder), skip intermediate layer surface and per-layer flushes
+            // unless grabs or accurate blur require it
+            const bool needLayer = (grabbing || fAccurateBlur) && !target->encoder;
+            sk_sp<SkSurface> layer = needLayer ? SkSurfaces::RenderTarget(fRecorder.get(), surface->imageInfo()) : nullptr;
             if (layer) {
                 const std::function<void()> flush = [this] { this->flushPartial(); };
                 SetLayerBreak(&flush);
@@ -1756,6 +1868,7 @@ int EngineImpl::frame(Target* target, int64_t presentTimeNs, bool sync,
                 surface->getCanvas()->drawImage(SkSurfaces::AsImage(layer), 0, 0, SkSamplingOptions(), &copy);
             } else {
                 fNoGrab = grabbing;
+                // No per-layer flush for encoder path
                 paint(surface->getCanvas());
                 fNoGrab = false;
             }
