@@ -107,6 +107,10 @@ import app.absentmotion.ai.AiAction
 import app.absentmotion.ai.AiKind
 import app.absentmotion.ai.AiTools
 import app.absentmotion.ai.aiMarks
+import app.absentmotion.editor.moveLayerStartToPlayhead
+import app.absentmotion.editor.moveLayerEndToPlayhead
+import app.absentmotion.editor.trimLayerStartToPlayhead
+import app.absentmotion.editor.trimLayerEndToPlayhead
 
 @Composable
 fun SpeedPanel(state: EditorState, layer: Layer, modifier: Modifier = Modifier) {
@@ -114,7 +118,10 @@ fun SpeedPanel(state: EditorState, layer: Layer, modifier: Modifier = Modifier) 
     val context = LocalContext.current
     val video = layer.mediaFill?.video == true
     val speedable = layer.speedable
-    var tab by remember(layer.id) { mutableIntStateOf(if (layer.remapped && speedable) 2 else if (layer.node.child("speedMap")?.isKeyframed == true) 1 else 0) }
+    val timed = layer.mediaTimed
+    val keyframed = layer.node.child("speedMap")?.isKeyframed == true
+    val remapped = layer.remapped
+    var tab by remember(layer.id) { mutableIntStateOf(if (remapped && speedable) 2 else if (keyframed) 1 else 0) }
     var customRev by remember { mutableIntStateOf(0) }
     val customPresets = remember(customRev) { CustomTimeRemapPresetStore.list(context) }
     SideEffect { state.keyTarget = KeyTarget(SpeedRef, "1.000000") }
@@ -128,38 +135,60 @@ fun SpeedPanel(state: EditorState, layer: Layer, modifier: Modifier = Modifier) 
         EasingPanel(state, modifier)
         return
     }
-    if (!speedable) {
-        NormalSpeed(state, layer, modifier)
-        return
-    }
     BackHandler(state.speedGraphOpen) { state.speedGraphOpen = false }
     if (state.speedGraphOpen) {
         val curve = layer.speedCurve() ?: flatCurve(layer.normalSpeed().coerceIn(SPEED_UI_MIN, SPEED_UI_MAX))
         SpeedCurveEditor(state, layer, ai, curve, { state.speedGraphOpen = false }, modifier)
         return
     }
-    val usable = listOf(state.sampleMs < layer.startTime, state.sampleMs in (layer.startTime + 1) until layer.endTime,
-        state.sampleMs in (layer.startTime + 1) until layer.endTime, state.sampleMs > layer.endTime)
+
+    // For non-speedable layers (Image, Shape, Adjustment, etc.), we still show NormalSpeed tab for duration scaling
+    // but hide the Curve/Remap tabs
+    val showTabs = speedable || timed
+
+    // Usable states for the 4 timing buttons
+    val playheadMs = state.sampleMs
+    val layerStart = layer.startTime
+    val layerEnd = layer.endTime
+    val layerDuration = layerEnd - layerStart
+    val minDuration = 1
+    val canMoveStart = playheadMs != layerStart && playheadMs >= 0
+    val canTrimStart = playheadMs < layerEnd - minDuration && playheadMs > layerStart
+    val canTrimEnd = playheadMs > layerStart + minDuration && playheadMs < layerEnd
+    val canMoveEnd = playheadMs != layerEnd
+
+    val usable = listOf(state.sampleMs < layerStart, state.sampleMs in (layerStart + 1) until layerEnd,
+        state.sampleMs in (layerStart + 1) until layerEnd, state.sampleMs > layerEnd)
+
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.padding(start = 15.dp, end = 15.dp, top = 8.dp).fillMaxWidth().height(30.dp)) {
             RetimeButtons(state, usable, Modifier.fillMaxSize())
         }
         Spacer(Modifier.height(6.dp))
-        val locked = layer.remapped && speedable
-        if (locked && tab != 2) SideEffect { tab = 2 }
-        SpeedTabs(tab, 3, Modifier.align(Alignment.CenterHorizontally), locked) { tab = it }
-        Swap(tab, Modifier.fillMaxWidth().weight(1f), rise = 0.dp) {
-            when (tab) {
-                1 -> CurvePresets(state, layer, Modifier.fillMaxSize()) { points ->
-                    state.applySpeedCurve(points)
-                    state.speedGraphOpen = true
+        if (showTabs) {
+            val locked = remapped && speedable
+            if (locked && tab != 2) SideEffect { tab = 2 }
+            SpeedTabs(tab, 3, Modifier.align(Alignment.CenterHorizontally), locked) { tab = it }
+            Swap(tab, Modifier.fillMaxWidth().weight(1f), rise = 0.dp) {
+                when (tab) {
+                    1 -> CurvePresets(state, layer, Modifier.fillMaxSize()) { points ->
+                        state.applySpeedCurve(points)
+                        state.speedGraphOpen = true
+                    }
+                    2 -> RemapTime(state, layer, Modifier.fillMaxSize())
+                    else -> NormalSpeed(state, layer, Modifier.fillMaxSize())
                 }
-                2 -> RemapTime(state, layer, Modifier.fillMaxSize())
-                else -> NormalSpeed(state, layer, Modifier.fillMaxSize())
             }
+        } else {
+            // For non-speedable layers, just show NormalSpeed
+            NormalSpeed(state, layer, Modifier.fillMaxSize())
         }
         Spacer(Modifier.height(6.dp))
-        SpeedActionBar(state, layer, ai, layer.node.child("speedMap")?.isKeyframed == true)
+        SpeedActionBar(state, layer, ai, keyframed)
+        Spacer(Modifier.height(6.dp))
+
+        // AMZ-Style 4 Timing Buttons (available on ALL layers including Image, Shape, Text, Adjustment)
+        TimingButtonBar(state, layer, playheadMs, canMoveStart, canTrimStart, canTrimEnd, canMoveEnd)
         Spacer(Modifier.height(6.dp))
     }
     if (state.speedPresetsOpen) {
@@ -189,6 +218,60 @@ fun SpeedPanel(state: EditorState, layer: Layer, modifier: Modifier = Modifier) 
         )
     }
     AiSmoothDialog(ai, state.scene)
+}
+
+// 4 AMZ-Style Timing Buttons at bottom of SpeedPanel
+@Composable
+private fun TimingButtonBar(
+    state: EditorState,
+    layer: Layer,
+    playheadMs: Int,
+    canMoveStart: Boolean,
+    canTrimStart: Boolean,
+    canTrimEnd: Boolean,
+    canMoveEnd: Boolean
+) {
+    val icons = listOf(
+        PanelIcons.MoveStartToPlayhead,
+        PanelIcons.TrimStartToPlayhead,
+        PanelIcons.TrimEndToPlayhead,
+        PanelIcons.MoveEndToPlayhead
+    )
+    val labels = listOf(
+        R.string.a11y_move_start_to_playhead,
+        R.string.a11y_trim_start_to_playhead,
+        R.string.a11y_trim_end_to_playhead,
+        R.string.a11y_move_end_to_playhead
+    )
+    val enabled = listOf(canMoveStart, canTrimStart, canTrimEnd, canMoveEnd)
+    val actions = listOf(
+        { state.moveLayerStartToPlayhead() },
+        { state.trimLayerStartToPlayhead() },
+        { state.trimLayerEndToPlayhead() },
+        { state.moveLayerEndToPlayhead() }
+    )
+
+    Row(Modifier.padding(horizontal = 15.dp).fillMaxWidth().height(36.dp), Arrangement.spacedBy(4.dp)) {
+        for (i in 0..3) {
+            val first = i == 0
+            val last = i == 3
+            val shape = RoundedCornerShape(
+                topStart = if (first) 4.dp else 0.dp,
+                bottomStart = if (first) 4.dp else 0.dp,
+                topEnd = if (last) 4.dp else 0.dp,
+                bottomEnd = if (last) 4.dp else 0.dp
+            )
+            val isEnabled = enabled[i]
+            Box(
+                Modifier.weight(1f).fillMaxHeight().alpha(if (isEnabled) 1f else 0.35f)
+                    .clip(shape).background(Am.Button).clickable(enabled = isEnabled, onClick = actions[i]).semantics { contentDescription = stringResource(labels[i]) },
+                Alignment.Center
+            ) {
+                PanelIcon(icons[i], Am.OnDark, size = 20.dp, description = stringResource(labels[i]))
+                HoldName(stringResource(labels[i]))
+            }
+        }
+    }
 }
 
 @Composable
