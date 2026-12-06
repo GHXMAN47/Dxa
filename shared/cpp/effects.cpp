@@ -2467,7 +2467,7 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
                         qc->save();
                         qc->concat(fromDevice);
                         qc->drawImageRect(srcImg, SkRect::MakeWH((float)pw, (float)ph), SkRect::Make(taken),
-                                          SkSamplingOptions(SkFilterMode::kLinear), nullptr, SkCanvas::kFast_SrcRectConstraint);
+                                          SkSamplingOptions(SkFilterMode::kLinear), nullptr, SkCanvas::kStrict_SrcRectConstraint);
                         qc->restore();
                         qc->restore();
                         qc->restore();
@@ -2484,13 +2484,17 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
                                                 e.id.c_str(), k, passMs, pw, ph, surfaceAllocCount, intermediateBytes, pingPongFrame, passMs > 33.0 ? " slow=1" : "");
                         }
                     }
+                    // Ensure all pending draws on ping surface are flushed before snapshot
+                    if (auto* grCtx = GrAsDirectContext(ping->recordingContext())) {
+                        grCtx->flush();
+                    }
                     if (sk_sp<SkImage> finalImg = ping->makeImageSnapshot()) {
                         SkPaint outPaint;
                         if (lift >= 0) outPaint.setBlendMode(masked && !spill ? SkBlendMode::kSrcOver : SkBlendMode::kSrc);
                         canvas->save();
                         canvas->concat(fromDevice);
                         canvas->drawImageRect(finalImg, SkRect::MakeWH((float)pw, (float)ph), SkRect::Make(taken),
-                                              SkSamplingOptions(SkFilterMode::kLinear), &outPaint, SkCanvas::kFast_SrcRectConstraint);
+                                              SkSamplingOptions(SkFilterMode::kLinear), &outPaint, SkCanvas::kStrict_SrcRectConstraint);
                         canvas->restore();
                         return true;
                     }
@@ -2647,7 +2651,7 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
                     }
                     if (cached) {
                         canvas->drawImageRect(cached, SkRect::MakeWH((float)pw, (float)ph), layerBounds,
-                                              SkSamplingOptions(SkFilterMode::kLinear), nullptr, SkCanvas::kFast_SrcRectConstraint);
+                                              SkSamplingOptions(SkFilterMode::kLinear), nullptr, SkCanvas::kStrict_SrcRectConstraint);
                         return true;
                     }
                     const SkImageInfo info = SkImageInfo::Make(pw, ph, kRGBA_8888_SkColorType, kPremul_SkAlphaType, SkColorSpace::MakeSRGB());
@@ -2679,7 +2683,7 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
                                 }
                             }
                             canvas->drawImageRect(outImg, SkRect::MakeWH((float)pw, (float)ph), layerBounds,
-                                                  SkSamplingOptions(SkFilterMode::kLinear), nullptr, SkCanvas::kFast_SrcRectConstraint);
+                                                  SkSamplingOptions(SkFilterMode::kLinear), nullptr, SkCanvas::kStrict_SrcRectConstraint);
                             return true;
                         }
                     }

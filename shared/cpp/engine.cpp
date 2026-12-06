@@ -996,7 +996,7 @@ sk_sp<SkImage> EngineImpl::copyFrame(AHardwareBuffer* buffer, bool opaque, int c
     }
     if (fit < 1) {
         surface->getCanvas()->drawImageRect(imported, SkRect::Make(bounds), SkRect::MakeIWH(info.width(), info.height()),
-                                            SkSamplingOptions(SkFilterMode::kLinear), &paint, SkCanvas::kFast_SrcRectConstraint);
+                                            SkSamplingOptions(SkFilterMode::kLinear), &paint, SkCanvas::kStrict_SrcRectConstraint);
     } else {
         surface->getCanvas()->drawImage(imported, -bounds.left(), -bounds.top(), SkSamplingOptions(), &paint);
     }
@@ -1314,7 +1314,6 @@ int EngineImpl::renderScene(Target* target, double timeMs, float scale, float dx
         RenderPreview(canvas, target->width, target->height, fScene, timeMs, scale, dx, dy, background,
                       selectedId, handles, view, fCameraView, this->pictures(), fx);
         SetFastShutterBlur(false);
-        fInteractivePreview = false;
     });
     const double frameMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - frameStart).count();
     if (logThisFrame || (kPreviewProfilingEnabled && frameMs > 33.0)) {

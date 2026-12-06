@@ -111,7 +111,7 @@ class EngineThread(private val background: Int, context: Context? = null, privat
         if (rapid) {
             scrubbing = true
             handler.removeCallbacks(settleScrubRender)
-            handler.postDelayed(settleScrubRender, 100L)
+            handler.postDelayed(settleScrubRender, 500L)
         }
     }
     private val effectCatalog = MutableStateFlow(EffectCatalog(message = AppText.get(R.string.engine_loading_effects)))
