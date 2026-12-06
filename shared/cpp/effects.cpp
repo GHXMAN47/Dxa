@@ -1538,13 +1538,26 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                                           bool interactivePreview, float previewProxyScale) const {
     const float t = layer.localTime(timeMs), seconds = (float)((layer.steppedMs(timeMs) - layer.startTime) / 1000.0);
     const float reach = std::max({(float)scene.width, (float)scene.height, seen.width(), seen.height()});
-    const SkRect bounds = seen.makeOffset(-area.left(), -area.top()).makeOutset(before >= 0 ? reach : 0, before >= 0 ? reach : 0);
+    // Apply proxy scale at the top level for interactive preview - this reduces per-layer effect render target size
+    const float effectiveProxyScale = (interactivePreview && previewProxyScale < 0.99f) ? std::clamp(previewProxyScale, 0.25f, 1.0f) : 1.0f;
+    SkRect bounds = seen.makeOffset(-area.left(), -area.top()).makeOutset(before >= 0 ? reach : 0, before >= 0 ? reach : 0);
+    if (effectiveProxyScale < 1.0f) {
+        bounds = SkRect::MakeLTRB(bounds.left() * effectiveProxyScale, bounds.top() * effectiveProxyScale,
+                                   bounds.right() * effectiveProxyScale, bounds.bottom() * effectiveProxyScale);
+    }
+    // Scale window to match proxy-scaled bounds
+    SkRect scaledWindow = SkRect::MakeEmpty();
+    if (window && effectiveProxyScale < 1.0f) {
+        scaledWindow = SkRect::MakeLTRB(window->left() * effectiveProxyScale, window->top() * effectiveProxyScale,
+                                         window->right() * effectiveProxyScale, window->bottom() * effectiveProxyScale);
+    }
+    const SkRect* effectiveWindow = (window && effectiveProxyScale < 1.0f) ? &scaledWindow : window;
     int lastWrap = -1;
-    for (size_t k = 0; window && k < layer.effects.size(); k++) {
+    for (size_t k = 0; effectiveWindow && k < layer.effects.size(); k++) {
         if (!layer.effects[k].hidden && WrapsLayer(layer.effects[k].id)) lastWrap = (int)k;
     }
-    const float wrapReach = window ? std::max({reach, window->right() - bounds.left(), bounds.right() - window->left(), window->bottom() - bounds.top(),
-                                               bounds.bottom() - window->top()}) : reach;
+    const float wrapReach = effectiveWindow ? std::max({reach, effectiveWindow->right() - bounds.left(), bounds.right() - effectiveWindow->left(), effectiveWindow->bottom() - bounds.top(),
+                                               bounds.bottom() - effectiveWindow->top()}) : reach;
     std::optional<SkRect> shape;
     size_t at = 0, shapeAt = 0;
     const auto own = [&]() -> const SkRect& {
@@ -1962,7 +1975,7 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
         } else {
             continue;
         }
-        f = SkImageFilters::Crop((int)k < lastWrap ? *window : bounds, f);
+        f = SkImageFilters::Crop((int)k < lastWrap ? *effectiveWindow : bounds, f);
         any = true;
     }
     return any ? f->makeWithLocalMatrix(SkMatrix::Translate(area.left(), area.top())) : nullptr;
@@ -2619,6 +2632,7 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
                         mediaId,
                         hash,
                         timedMs,
+                        evalScale,
                     };
                     sk_sp<SkImage> cached;
                     {

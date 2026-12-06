@@ -56,6 +56,7 @@ private:
         uint32_t mediaId = 0;
         uint64_t paramsHash = 0;
         double timedMs = 0.0;
+        float proxyScale = 1.0f;
         bool operator==(const EffectCacheKey& o) const = default;
     };
     struct EffectCacheEntry {
