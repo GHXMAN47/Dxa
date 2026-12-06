@@ -598,7 +598,7 @@ internal suspend fun writeProjectPackage(
     progress(1f)
 }
 
-private fun checkAddedEffectBundleSize(bytes: Long) {
+internal fun checkAddedEffectBundleSize(bytes: Long) {
     if (bytes > AddedEffectBundleLimit) {
         throw ExportError(txt(R.string.export_package_too_large, (AddedEffectBundleLimit shr 20).toString()))
     }

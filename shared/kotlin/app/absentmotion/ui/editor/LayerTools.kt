@@ -90,15 +90,10 @@ import kotlinx.coroutines.launch
 import app.absentmotion.editor.screenshotFrame
 import app.absentmotion.editor.canScreenshot
 import app.absentmotion.editor.openCrop
-import app.absentmotion.editor.moveClipEdges
-import app.absentmotion.editor.moveLayerEndToPlayhead
-import app.absentmotion.editor.moveLayerStartToPlayhead
 import app.absentmotion.editor.split
 import app.absentmotion.editor.stepBack
-import app.absentmotion.editor.trimEnd
 import app.absentmotion.editor.trimLayerEndToPlayhead
 import app.absentmotion.editor.trimLayerStartToPlayhead
-import app.absentmotion.editor.trimStart
 import app.absentmotion.ui.editor.panels.BlendingPanel
 import app.absentmotion.ui.editor.panels.BorderShadowPanel
 import app.absentmotion.ui.editor.panels.CameraPanel
@@ -175,53 +170,20 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
     }
     Column(modifier.background(Am.Panel).deskVerticalScroll().padding(start = 62.px, top = 42.px, end = 62.px)) {
         Row(Modifier.fillMaxWidth().height(107.px)) {
-            // Enable Speed/Timing button for ALL layers (Image, Shape, Text, Adjustment, Video, Audio, Group)
-            SmallTool(PanelIcons.Speed, stringResource(R.string.a11y_speed), Modifier.width(183.px), ToolShape, enabled = still != null) { state.panel = EditorPanel.Speed }
-            Spacer(Modifier.width(17.px))
-            Row(Modifier.weight(1f).fillMaxHeight(), Arrangement.spacedBy(3.px)) {
-                val clipStart = still?.startTime
-                val clipEnd = still?.endTime
-                val past by remember(state, clipEnd) { derivedStateOf { clipEnd != null && state.sampleMs > clipEnd } }
-                val before by remember(state, clipStart) { derivedStateOf { clipStart != null && state.timeMs < clipStart } }
-                val inside = !before && !past && still != null
-                val canMoveStart = inside && state.scene.frameStart(state.frame) > still.startTime
-                val canTrimStart = inside && state.scene.frameStart(state.frame) < still.endTime
-                val canTrimEnd = inside && state.scene.frameEnd(state.frame) > still.startTime
-                val canMoveEnd = inside && state.scene.frameEnd(state.frame) < still.endTime
-                if (past) SmallTool(PanelIcons.TrimRight, stringResource(R.string.a11y_extend_end), Modifier.weight(1f), ToolShape.copy(topEnd = Square, bottomEnd = Square)) {
-                    state.moveClipEdges(true, true)
-                }
-                if (!past) SmallTool(PanelIcons.TrimLeft, stringResource(if (before) R.string.a11y_extend_start else R.string.a11y_trim_start), Modifier.weight(1f), ToolShape.copy(topEnd = Square, bottomEnd = Square)) {
-                    if (before) state.moveClipEdges(false, true) else state.trimStart()
-                }
-                val middle = if (past || before) ToolShape.copy(topStart = Square, bottomStart = Square) else RoundedCornerShape(0.dp)
-                SmallTool(if (past) ChromeIcons.SkipForward else if (before) ChromeIcons.SkipBack else PanelIcons.Split, stringResource(if (past || before) R.string.a11y_move_to_playhead else R.string.a11y_split), Modifier.weight(1f).tutorialTarget("tool_split"), middle) {
-                    if (past || before) state.moveClipEdges(past, false) else state.split()
-                }
-                if (!before && !past) SmallTool(PanelIcons.TrimRight, stringResource(R.string.a11y_trim_end), Modifier.weight(1f), ToolShape.copy(topStart = Square, bottomStart = Square)) {
-                    state.trimEnd()
-                }
-                // New keyframe-aware timing actions (available when playhead is inside clip)
-                if (inside) {
-                    SmallTool(PanelIcons.MoveStartToPlayhead, stringResource(R.string.a11y_move_start_to_playhead), Modifier.weight(1f), ToolShape.copy(topEnd = Square, bottomEnd = Square), enabled = canMoveStart) {
-                        state.moveLayerStartToPlayhead()
-                    }
-                    SmallTool(PanelIcons.TrimStartToPlayhead, stringResource(R.string.a11y_trim_start_to_playhead), Modifier.weight(1f), ToolShape.copy(topEnd = Square, bottomEnd = Square), enabled = canTrimStart) {
-                        state.trimLayerStartToPlayhead()
-                    }
-                    SmallTool(PanelIcons.TrimEndToPlayhead, stringResource(R.string.a11y_trim_end_to_playhead), Modifier.weight(1f), ToolShape.copy(topStart = Square, bottomStart = Square), enabled = canTrimEnd) {
-                        state.trimLayerEndToPlayhead()
-                    }
-                    SmallTool(PanelIcons.MoveEndToPlayhead, stringResource(R.string.a11y_move_end_to_playhead), Modifier.weight(1f), ToolShape.copy(topStart = Square, bottomStart = Square), enabled = canMoveEnd) {
-                        state.moveLayerEndToPlayhead()
-                    }
-                }
-            }
-            Spacer(Modifier.width(17.px))
+            // 5 clean, evenly spaced buttons matching AMZ top action bar
+            // 1. Speed / Time Remapping (enabled for ALL layers)
+            SmallTool(PanelIcons.Speed, stringResource(R.string.a11y_speed), Modifier.weight(1f).fillMaxHeight(), ToolShape, enabled = still != null) { state.panel = EditorPanel.Speed }
+            // 2. Trim Left to Playhead
+            SmallTool(PanelIcons.TrimLeft, stringResource(R.string.a11y_trim_start), Modifier.weight(1f).fillMaxHeight(), ToolShape, enabled = still != null) { still?.let { state.trimLayerStartToPlayhead() } }
+            // 3. Split at Playhead
+            SmallTool(PanelIcons.Split, stringResource(R.string.a11y_split), Modifier.weight(1f).fillMaxHeight(), ToolShape, enabled = still != null) { still?.let { state.split() } }
+            // 4. Trim Right to Playhead
+            SmallTool(PanelIcons.TrimRight, stringResource(R.string.a11y_trim_end), Modifier.weight(1f).fillMaxHeight(), ToolShape, enabled = still != null) { still?.let { state.trimLayerEndToPlayhead() } }
+            // 5. Audio / Volume (muted/dimmed when layer has no audio)
             val sound = still?.let { it.kind == "audio" || it.mediaFill?.video == true } == true
             val silent by remember(state) { derivedStateOf { (state.selected?.gain ?: 1f) <= 0f } }
             val muted = !sound || silent
-            SmallTool(if (muted) PanelIcons.AudioMuted else AudioIcons.Speaker, stringResource(R.string.volume_volume), Modifier.width(183.px).tutorialTarget("tool_volume"), ToolShape,
+            SmallTool(if (muted) PanelIcons.AudioMuted else AudioIcons.Speaker, stringResource(R.string.volume_volume), Modifier.weight(1f).fillMaxHeight().tutorialTarget("tool_volume"), ToolShape,
                 enabled = sound, iconSize = if (muted) 24.dp else 32.dp) { state.volumeOpen = true }
         }
         Spacer(Modifier.height(28.px))

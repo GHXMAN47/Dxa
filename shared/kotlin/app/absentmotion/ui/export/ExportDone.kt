@@ -85,7 +85,7 @@ internal fun shareLabel(kind: ExportKind) = when (kind) {
 }
 
 @Composable
-private fun BottomButton(label: String, icon: ImageVector?, pill: Boolean, primary: Boolean, enabled: Boolean = true, dim: Boolean = !enabled, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun BottomButton(label: String, icon: ImageVector?, pill: Boolean, primary: Boolean, enabled: Boolean = true, dim: Boolean = !enabled, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val content = if (pill && primary) Am.OnAccent else Am.OnDone
     Row(
         (if (!pill) modifier.fillMaxWidth().height(57.dp).clip(RoundedCornerShape(5.dp)).background(Am.DoneButton)

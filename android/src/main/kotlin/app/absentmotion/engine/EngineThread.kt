@@ -612,6 +612,16 @@ class EngineThread(private val background: Int, context: Context? = null, privat
         return serial
     }
 
+    fun setScrubbing(isScrubbing: Boolean) {
+        if (scrubbing == isScrubbing) return
+        scrubbing = isScrubbing
+        if (!isScrubbing) {
+            handler.removeCallbacks(settleScrubRender)
+            mediaScene?.let { videos?.update(it, view?.timeMs ?: 0, playing, false) }
+        }
+        requestRender()
+    }
+
     fun restart() {
         handler.post {
             if (closed) return@post

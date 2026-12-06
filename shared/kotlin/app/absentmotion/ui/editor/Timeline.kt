@@ -1355,6 +1355,7 @@ private class TimelineView(val state: EditorState, density: Density, private val
             }
             abs(moved.x) > abs(moved.y) -> {
                 state.playing = false
+                state.engine.setScrubbing(true)
                 Drag.Scrub
             }
             else -> Drag.Scroll
@@ -1396,6 +1397,7 @@ private class TimelineView(val state: EditorState, density: Density, private val
             if (deskLayout && !lifted) state.cancelGesture(key) else dropTrim(key)
         }
         if (drag?.edit == true) state.endGesture()
+        if (drag == Drag.Scrub) state.engine.setScrubbing(false)
         motion = scope.launch {
             if (drag == Drag.Scroll) launch { fling(velocity.y, ::scrollBy) }
             if (drag == Drag.Scrub) fling(velocity.x) { state.frame == scrubFrame && scrubBy(it) }
@@ -1857,7 +1859,10 @@ private suspend fun PointerInputScope.desktopTimelineGestures(view: TimelineView
                     resizing -> view.resizeHeader(at.x)
                     drag == Drag.Lift -> view.liftDrag(at, true)
                     drag != null -> drag?.let { view.dragBy(it, at - previous, at) }
-                    hit == Hit.Ruler || hit == Hit.Readout && moved -> view.seek(at.x)
+                    hit == Hit.Ruler || hit == Hit.Readout && moved -> {
+                        if (!scrubbing) { state.engine.setScrubbing(true); scrubbing = true }
+                        view.seek(at.x)
+                    }
                     moved && (hit == Hit.Empty || hit is Hit.Row) -> {
                         rubbering = true
                         view.rubberTo(at)
@@ -1866,6 +1871,7 @@ private suspend fun PointerInputScope.desktopTimelineGestures(view: TimelineView
                 previous = at
                 change.consume()
             } else {
+                if (scrubbing) { state.engine.setScrubbing(false); scrubbing = false }
                 if (!moved && !resizing && !rubbering) when (val h = hit) {
                     is Hit.Bar -> {
                         if (plain && MultiSelect.active) { MultiSelect.clear(); view.state.selectedId = h.id; view.state.panel = EditorPanel.Tools }
@@ -1926,6 +1932,7 @@ private suspend fun PointerInputScope.timelineGestures(view: TimelineView, onLon
     var last: PointerInputChange? = null
     var finger = down.position
     var second: PointerId? = null
+    var scrubbing = false
     val dismissing = view.dismissZone(down.position)
     val holdable = !view.state.lookOnly && !dismissing &&
         (hit is Hit.Eye || hit is Hit.Lock || hit is Hit.Locked || hit is Hit.Header || hit is Hit.Row || hit is Hit.Key || hit is Hit.Bar ||
@@ -2008,6 +2015,7 @@ private suspend fun PointerInputScope.timelineGestures(view: TimelineView, onLon
         if (lifted && (drag == null && !held || drag == Drag.Lift && hit is Hit.Bar && !view.liftMoved)) {
             if (dismissing) view.dismissAddMenu() else view.tap(hit, down.position.x)
         }
+        if (scrubbing) view.state.engine.setScrubbing(false)
         view.endDrag(drag, if (lifted) tracker.calculateVelocity() else Velocity.Zero, lifted)
     }
 }

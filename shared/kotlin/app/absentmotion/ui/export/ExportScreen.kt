@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.wrapContentSize
@@ -87,12 +88,14 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -177,6 +180,10 @@ import app.absentmotion.export.codecFailed
 import app.absentmotion.export.ExportRun
 import app.absentmotion.export.NotifyAsk
 import app.absentmotion.export.imageProblem
+import app.absentmotion.export.CloudPrefs
+import app.absentmotion.export.CloudExportClient
+import app.absentmotion.export.CloudHealth
+import app.absentmotion.export.packageSceneForCloud
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import app.absentmotion.export.withSquare
@@ -295,11 +302,239 @@ private sealed interface Phase {
         val progressFlow = kotlinx.coroutines.flow.MutableStateFlow(0f)
     }
     class Done(val kind: ExportKind, val result: ExportResult, val staged: app.absentmotion.export.StagedExport? = null, val saved: Boolean = false) : Phase
+    sealed interface Cloud : Phase {
+        var progress: Float
+        val progressFlow: kotlinx.coroutines.flow.MutableStateFlow<Float>
+        val startedNs: Long
+
+        data class Packaging(val job: Job, val clock: ExportClock) : Cloud {
+            override var progress by mutableFloatStateOf(0f)
+            override val progressFlow = kotlinx.coroutines.flow.MutableStateFlow(0f)
+            override val startedNs: Long = System.nanoTime()
+        }
+        data class Uploading(val job: Job, val clock: ExportClock, val jobId: String) : Cloud {
+            override var progress by mutableFloatStateOf(0f)
+            override val progressFlow = kotlinx.coroutines.flow.MutableStateFlow(0f)
+            override val startedNs: Long = System.nanoTime()
+        }
+        data class Rendering(val job: Job, val clock: ExportClock, val jobId: String, val gpu: String) : Cloud {
+            override var progress by mutableFloatStateOf(0f)
+            override val progressFlow = kotlinx.coroutines.flow.MutableStateFlow(0f)
+            override val startedNs: Long = System.nanoTime()
+        }
+        data class Downloading(val job: Job, val clock: ExportClock, val jobId: String) : Cloud {
+            override var progress by mutableFloatStateOf(0f)
+            override val progressFlow = kotlinx.coroutines.flow.MutableStateFlow(0f)
+            override val startedNs: Long = System.nanoTime()
+        }
+        data class Saving(val job: Job, val clock: ExportClock) : Cloud {
+            override var progress by mutableFloatStateOf(0f)
+            override val progressFlow = kotlinx.coroutines.flow.MutableStateFlow(0f)
+            override val startedNs: Long = System.nanoTime()
+        }
+        data class Done(val result: ExportResult) : Cloud {
+            override var progress by mutableFloatStateOf(1f)
+            override val progressFlow = kotlinx.coroutines.flow.MutableStateFlow(1f)
+            override val startedNs: Long = System.nanoTime()
+        }
+        data class Failed(val error: String) : Cloud {
+            override var progress by mutableFloatStateOf(0f)
+            override val progressFlow = kotlinx.coroutines.flow.MutableStateFlow(0f)
+            override val startedNs: Long = System.nanoTime()
+        }
+    }
 }
 
 internal object SavedTemplates { var revision by androidx.compose.runtime.mutableIntStateOf(0) }
 
+private enum class ExportLocation { Local, Cloud }
+
+private enum class CloudTestState { Idle, Testing, Connected(CloudHealth), Failed(String) }
+
 private class Failure(@StringRes val title: Int, val text: UiText, val action: UiText? = null, val proceed: (() -> Unit)? = null, val hint: Boolean = false, val detail: String? = null)
+
+@Composable
+fun ExportLocationSelector(
+    exportLocation: ExportLocation,
+    onLocationChange: (ExportLocation) -> Unit,
+    cloudTunnelUrl: String,
+    onTunnelUrlChange: (String) -> Unit,
+    cloudPin: String,
+    onPinChange: (String) -> Unit,
+    cloudTestState: CloudTestState,
+    onTestClick: () -> Unit,
+    onSaveClick: () -> Unit,
+) {
+    Column(Modifier.fillMaxWidth().background(Am.Card).padding(15.dp)) {
+        Text(stringResource(R.string.export_location_title), color = Navy, fontSize = 16.sp, fontWeight = FontWeight.Bold, Modifier.padding(bottom = 12.dp))
+
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            LocationCard(
+                title = stringResource(R.string.export_location_local),
+                description = stringResource(R.string.export_location_local_desc),
+                icon = ExportIcons.Phone,
+                selected = exportLocation == ExportLocation.Local,
+                onClick = { onLocationChange(ExportLocation.Local) },
+            )
+            LocationCard(
+                title = stringResource(R.string.export_location_cloud),
+                description = stringResource(R.string.export_location_cloud_desc),
+                icon = ExportIcons.Cloud,
+                selected = exportLocation == ExportLocation.Cloud,
+                onClick = { onLocationChange(ExportLocation.Cloud) },
+            )
+        }
+
+        if (exportLocation == ExportLocation.Cloud) {
+            Box(Modifier.fillMaxWidth().height(1.dp).background(Line).padding(vertical = 16.dp))
+            CloudSettingsPanel(
+                cloudTunnelUrl = cloudTunnelUrl,
+                onTunnelUrlChange = onTunnelUrlChange,
+                cloudPin = cloudPin,
+                onPinChange = onPinChange,
+                cloudTestState = cloudTestState,
+                onTestClick = onTestClick,
+                onSaveClick = onSaveClick,
+            )
+        }
+    }
+}
+
+@Composable
+private fun LocationCard(
+    title: String,
+    description: String,
+    icon: ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Box(
+        Modifier
+            .weight(1f)
+            .fillMaxWidth()
+            .heightIn(min = 100.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(if (selected) Am.HomeAccent.copy(alpha = 0.12f) else Am.SheetBg)
+            .border(if (selected) 2.dp else 1.dp, if (selected) Am.HomeAccent else Line)
+            .clickable(onClick = onClick)
+            .padding(16.dp),
+        contentAlignment = Alignment.TopStart,
+    ) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start) {
+            Icon(icon, null, Modifier.size(28.dp), tint = if (selected) Am.HomeAccent else Navy)
+            Spacer(Modifier.height(12.dp))
+            Text(title, color = Navy, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            Spacer(Modifier.height(4.dp))
+            Text(description, color = NoteGrey, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+private fun CloudSettingsPanel(
+    cloudTunnelUrl: String,
+    onTunnelUrlChange: (String) -> Unit,
+    cloudPin: String,
+    onPinChange: (String) -> Unit,
+    cloudTestState: CloudTestState,
+    onTestClick: () -> Unit,
+    onSaveClick: () -> Unit,
+) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(R.string.export_cloud_connection), color = Navy, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+
+        OutlinedTextField(
+            value = cloudTunnelUrl,
+            onValueChange = onTunnelUrlChange,
+            label = { Text(stringResource(R.string.export_cloud_tunnel_url), color = NoteGrey) },
+            placeholder = { Text(stringResource(R.string.export_cloud_tunnel_hint), color = NoteGrey.copy(alpha = 0.6f)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+            modifier = Modifier.fillMaxWidth(),
+            colors = TextFieldDefaults.textFieldColors(
+                containerColor = Am.SheetBg,
+                focusedContainerColor = Am.SheetBg,
+                unfocusedContainerColor = Am.SheetBg,
+                textColor = Navy,
+                placeholderColor = NoteGrey.copy(alpha = 0.6f),
+                labelColor = NoteGrey,
+                focusedLabelColor = Navy,
+                cursorColor = Navy,
+                disabledColor = NoteGrey.copy(alpha = 0.38f),
+                errorColor = Alert,
+                focusedErrorColor = Alert,
+                backgroundColor = Am.SheetBg,
+            ),
+            shape = RoundedCornerShape(8.dp),
+        )
+
+        OutlinedTextField(
+            value = cloudPin,
+            onValueChange = onPinChange,
+            label = { Text(stringResource(R.string.export_cloud_pin), color = NoteGrey) },
+            placeholder = { Text(stringResource(R.string.export_cloud_pin_hint), color = NoteGrey.copy(alpha = 0.6f)) },
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.fillMaxWidth(),
+            colors = TextFieldDefaults.textFieldColors(
+                containerColor = Am.SheetBg,
+                focusedContainerColor = Am.SheetBg,
+                unfocusedContainerColor = Am.SheetBg,
+                textColor = Navy,
+                placeholderColor = NoteGrey.copy(alpha = 0.6f),
+                labelColor = NoteGrey,
+                focusedLabelColor = Navy,
+                cursorColor = Navy,
+                disabledColor = NoteGrey.copy(alpha = 0.38f),
+                errorColor = Alert,
+                focusedErrorColor = Alert,
+                backgroundColor = Am.SheetBg,
+            ),
+            shape = RoundedCornerShape(8.dp),
+        )
+
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.weight(1f).fillMaxWidth().height(48.dp).clip(RoundedCornerShape(8.dp)).background(Am.SheetBg).clickable(onClick = onTestClick)) {
+                when (cloudTestState) {
+                    CloudTestState.Idle -> CenterText(stringResource(R.string.export_cloud_test), Navy)
+                    CloudTestState.Testing -> CenterText(stringResource(R.string.export_cloud_testing), NoteGrey)
+                    CloudTestState.Connected(health) -> CenterText(stringResource(R.string.export_cloud_connected, health.gpu), Am.DoneGreen)
+                    CloudTestState.Failed(error) -> CenterText(stringResource(R.string.export_cloud_connection_failed, error), Alert)
+                }
+            }
+            Box(Modifier.width(120.dp).height(48.dp).clip(RoundedCornerShape(8.dp)).background(Am.HomeAccent).clickable(onClick = onSaveClick)) {
+                CenterText(stringResource(R.string.save), Am.OnAccent, FontWeight.Medium)
+            }
+        }
+
+        when (cloudTestState) {
+            CloudTestState.Connected(health) -> {
+                Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                    Icon(ExportIcons.CheckCircle, null, Modifier.size(18.dp), tint = Am.DoneGreen)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.export_cloud_gpu) + " " + health.gpu, color = Am.DoneGreen, fontSize = 13.sp)
+                    Spacer(Modifier.width(8.dp))
+                    Text("· " + stringResource(R.string.export_cloud_version, health.version), color = NoteGrey, fontSize = 13.sp)
+                }
+            }
+            CloudTestState.Failed(error) -> {
+                Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                    Icon(ExportIcons.Error, null, Modifier.size(18.dp), tint = Alert)
+                    Spacer(Modifier.width(8.dp))
+                    Text(error, color = Alert, fontSize = 13.sp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CenterText(text: String, color: Color, weight: FontWeight = FontWeight.Normal) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(text, color = color, fontSize = 15.sp, fontWeight = weight, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
 
 @Composable
 internal fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, appSettings: app.absentmotion.library.AppSettings, fromProjectList: Boolean, outdated: Outdated? = null, preset: PresetShare? = null, onClose: () -> Unit) {
@@ -346,6 +581,13 @@ internal fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, appSet
     page?.let { if (it in FormatKinds) lastPage = it }
     if (phase !is Phase.Idle) lastPhase = phase
     var note by remember { mutableStateOf<UiText?>(null) }
+
+    val cloudPrefs = remember { CloudPrefs(context) }
+    val cloudSettings = remember { mutableStateOf(cloudPrefs.load()) }
+    var exportLocation by remember { mutableStateOf(ExportLocation.Local) }
+    var cloudTestState by remember { mutableStateOf<CloudTestState>(CloudTestState.Idle) }
+    var cloudTunnelUrl by remember { mutableStateOf(cloudSettings.value.tunnelUrl) }
+    var cloudPin by remember { mutableStateOf(cloudSettings.value.pin) }
     DisposableEffect(engine) {
         engine.holdVideo()
         onDispose { engine.releaseVideo() }
@@ -533,6 +775,13 @@ internal fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, appSet
             failure = Failure(R.string.export_failed_title, txt(R.string.desk_export_busy))
             return
         }
+
+        // Cloud export path
+        if (exportLocation == ExportLocation.Cloud) {
+            startCloudExport(ignoreMissing, aiReady)
+            return
+        }
+
         if ((kind == ExportKind.Video || kind == ExportKind.Audio) && report == null && !reportTried) {
             reportTried = true
             checking = true
@@ -735,6 +984,209 @@ internal fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, appSet
         if (background && !ExportRun.running) phase = Phase.Idle
     }
 
+    fun startCloudExport(ignoreMissing: Boolean = false, aiReady: Boolean = false) {
+        if (cloudTunnelUrl.isBlank() || cloudPin.isBlank()) {
+            failure = Failure(R.string.export_failed_title, txt(R.string.export_cloud_no_settings))
+            return
+        }
+        if (!cloudTunnelUrl.startsWith("https://")) {
+            failure = Failure(R.string.export_failed_title, txt(R.string.export_cloud_invalid_url))
+            return
+        }
+        if (cloudPin.length != 6 || !cloudPin.all { it.isDigit() }) {
+            failure = Failure(R.string.export_failed_title, txt(R.string.export_cloud_invalid_pin))
+            return
+        }
+
+        val s = settings.getValue(kind)
+        val aiLevel = s.interpolationLevel.takeIf { s.interpolation == FrameInterpolation.Ai && kind in SmoothedKinds }
+        if (kind == ExportKind.Package) community?.problem(scene, app.absentmotion.library.MediaAccess.forApp(context),
+            if (includeAddedEffects) AddedEffectStore(context.filesDir).bundleBytes(scene) else 0L)?.let {
+            failure = Failure(R.string.export_failed_title, it)
+            return
+        }
+        if (scene.layers.isEmpty() && kind != ExportKind.Xml && kind != ExportKind.Package) {
+            failure = Failure(R.string.export_failed_title, txt(R.string.export_failed_empty))
+            return
+        }
+        if (kind == ExportKind.Audio && !hasAudio) {
+            failure = Failure(R.string.export_nothing_title, NoSound)
+            return
+        }
+        val fresh = check(s)
+        if (kind == ExportKind.Video && fresh is Support.Unsupported && !fresh.risky) {
+            val fix = betterChoice(s, fresh, check)
+            failure = Failure(R.string.export_not_supported_title, codecWarning(s, fresh) ?: txt(R.string.export_block_unsupported), fix?.let { suggestionLabel(s, it) },
+                fix?.let { { settings[ExportKind.Video] = it } })
+            return
+        }
+        if (kind == ExportKind.Audio) caps.checkAudioOnly(s)?.let {
+            failure = Failure(R.string.export_not_supported_title, it)
+            return
+        }
+        val risks = exportRisks(kind, s, fresh)
+        unlock.pending(risks).takeIf { it.isNotEmpty() }?.let {
+            risk = RiskAsk(it) { unlock.confirm(it); startCloudExport(ignoreMissing, aiReady) }
+            return
+        }
+        if (aiLevel != null && !aiReady && !AiSmooth.installed(context, aiLevel)) {
+            failure = Failure(R.string.ai_smooth_download_title, txt(R.string.ai_smooth_download_text, formatBytes(AiSmooth.downloadBytes(aiLevel))),
+                txt(R.string.ai_download_and_start), proceed = { startCloudExport(ignoreMissing, true) })
+            return
+        }
+        val fetching = aiLevel?.takeIf { !AiSmooth.installed(context, it) }
+        val needed = room + (fetching?.let(AiSmooth::downloadBytes) ?: 0L)
+        free = freeSpace()
+        if (kind != ExportKind.Gif && storageStatus(needed, free) is StorageStatus.NotEnough) {
+            failure = Failure(R.string.export_storage_title, (storageStatus(needed, free) as StorageStatus.NotEnough).message)
+            return
+        }
+        val chosen = kind
+        val estimated = rawEstimate
+        val learnKey = sizeKey
+        val modelled = modelMs
+        val ratio = ratioKey(chosen, s)
+        persist()
+        val alsoTemplate = asTemplate && page != ExportKind.FrameAs
+        val name = exportName.next(chosen)
+        val planned = timeMs
+        note = null
+
+        Log.i("AMExport", "start cloud ${chosen.name.lowercase()} estimated ${timeMs ?: -1} ms")
+
+        // Stage 1: Package the scene
+        val packagingJob = app.absentmotion.platform.exportScope(scope).launch {
+            try {
+                var exported = scene
+                if (chosen != ExportKind.Xml) {
+                    val missing = withContext(Dispatchers.IO) {
+                        scene.node.mediaUris().filter { uri ->
+                            try { context.contentResolver.openAssetFileDescriptor(app.absentmotion.platform.Uri.parse(uri), "r")?.close() == null } catch (e: Exception) { true }
+                        }
+                    }
+                    if (missing.isNotEmpty() && !ignoreMissing) {
+                        val names = missing.map { scene.media(it)?.filename?.ifEmpty { null } ?: it }
+                        failure = Failure(R.string.export_missing_title, txt(R.string.export_missing_text, names.joinToString("\n")), txt(R.string.export_anyway), proceed = { startCloudExport(true, aiReady) })
+                        phase = Phase.Idle
+                        return@launch
+                    }
+                    if (chosen != ExportKind.Package) exported = scene.withMissing(missing.toSet())
+                }
+
+                phase = Phase.Cloud.Packaging(coroutineContext.job, ExportClock(planned))
+                val packagingPhase = phase as Phase.Cloud.Packaging
+
+                val access = app.absentmotion.library.MediaAccess.forApp(context)
+                val cloudPackage = packageSceneForCloud(
+                    context = context,
+                    scene = exported,
+                    access = access,
+                    includeAddedEffects = includeAddedEffects,
+                    progress = { packagingPhase.progress = it; packagingPhase.progressFlow.value = it },
+                )
+
+                // Save cloud settings
+                cloudPrefs.save(cloudSettings.value.copy(tunnelUrl = cloudTunnelUrl, pin = cloudPin, lastKnownGpu = ""))
+
+                // Stage 2: Upload to cloud
+                val client = CloudExportClient(cloudTunnelUrl, cloudPin)
+                val jobCreated = client.createJob(cloudPackage.zipBytes.size.toLong(), scene.title)
+
+                phase = Phase.Cloud.Uploading(coroutineContext.job, ExportClock(planned), jobCreated.id)
+                val uploadingPhase = phase as Phase.Cloud.Uploading
+
+                client.uploadChunks(jobCreated.id, cloudPackage.zipBytes) { uploadedProgress ->
+                    uploadingPhase.progress = uploadedProgress * 0.5f
+                    uploadingPhase.progressFlow.value = uploadingPhase.progress
+                }
+
+                // Stage 3: Start rendering and poll
+                phase = Phase.Cloud.Rendering(coroutineContext.job, ExportClock(planned), jobCreated.id, "Cloud GPU")
+                val renderingPhase = phase as Phase.Cloud.Rendering
+
+                client.startJob(jobCreated.id)
+
+                var lastPollProgress = 0f
+                var jobStatus = client.pollJob(jobCreated.id)
+                while (jobStatus.state != "completed" && jobStatus.state != "failed") {
+                    if (!coroutineContext.isActive) throw CancellationException("Cloud export cancelled")
+                    jobStatus = client.pollJob(jobCreated.id)
+                    if (jobStatus.progress > 0f) {
+                        renderingPhase.progress = jobStatus.progress * 0.5f + 0.5f
+                        renderingPhase.progressFlow.value = renderingPhase.progress
+                    }
+                    delay(1500)
+                }
+
+                if (jobStatus.state == "failed") {
+                    throw Exception(jobStatus.error ?: "Cloud job failed")
+                }
+
+                val downloadUrl = jobStatus.downloadUrl ?: throw Exception("No download URL from cloud job")
+
+                // Stage 4: Download result
+                phase = Phase.Cloud.Downloading(coroutineContext.job, ExportClock(planned), jobCreated.id)
+                val downloadingPhase = phase as Phase.Cloud.Downloading
+
+                val downloadedBytes = client.downloadResult(jobCreated.id, downloadUrl) { downloadProgress ->
+                    downloadingPhase.progress = downloadProgress
+                    downloadingPhase.progressFlow.value = downloadingPhase.progress
+                }
+
+                // Stage 5: Save to gallery
+                phase = Phase.Cloud.Saving(coroutineContext.job, ExportClock(planned))
+
+                val mediaStore = MediaStoreExport(context.applicationContext)
+                val folder = if (chosen == ExportKind.Video || chosen == ExportKind.Gif) "Movies" else "Pictures"
+                val staged = app.absentmotion.export.StagedExport(
+                    uri = java.io.File(context.cacheDir, "cloud_${name}.mp4").toString(),
+                    mime = "video/mp4",
+                )
+                val (uri, target) = withContext(Dispatchers.IO) {
+                    // Write downloaded bytes to temp file first
+                    val tempFile = java.io.File(context.cacheDir, "cloud_download_${name}.mp4")
+                    tempFile.writeBytes(downloadedBytes)
+                    app.absentmotion.export.savedIn(videos.takeIf { chosen == ExportKind.Video || chosen == ExportKind.Gif }, mediaStore) { app.absentmotion.export.StagedExports.save(context, staged.copy(uri = tempFile.toString()), it) }
+                }
+                val where = target.location("$folder/${app.absentmotion.export.AppFolder}")
+
+                val result = ExportResult(
+                    uris = listOf(uri),
+                    mime = "video/mp4",
+                    where = where,
+                    verification = null,
+                )
+
+                phase = Phase.Cloud.Done(result)
+
+                if (alsoTemplate) withContext(NonCancellable) {
+                    try {
+                        TemplateStore(context).add(scene, scene.frameStart(frame), engine)
+                        SavedTemplates.revision++
+                    } catch (e: Exception) {
+                        Log.w("AMExport", "could not store the template", e)
+                        app.absentmotion.platform.Toast.makeText(context, context.getString(R.string.export_template_failed), app.absentmotion.platform.Toast.LENGTH_LONG).show()
+                    }
+                }
+
+                app.absentmotion.platform.Toast.makeText(context, context.getString(R.string.compress_saved_to, where), app.absentmotion.platform.Toast.LENGTH_SHORT).show()
+
+            } catch (e: CancellationException) {
+                phase = Phase.Idle
+                throw e
+            } catch (e: Throwable) {
+                Log.e("AMExport", "cloud export failed", e)
+                val errorMsg = when {
+                    e is java.net.SocketTimeoutException -> context.getString(R.string.export_cloud_timeout)
+                    e is java.io.IOException -> context.getString(R.string.export_cloud_connection_failed, e.message ?: e.toString())
+                    else -> context.getString(R.string.export_cloud_job_failed, e.message ?: e.toString())
+                }
+                phase = Phase.Cloud.Failed(errorMsg)
+                failure = Failure(R.string.export_failed_title, txt(errorMsg), hint = true)
+            }
+        }
+    }
+
     val info: @Composable () -> Unit = { InfoBlock(free, estimate, timeMs, calculating, storage) }
     val naming: @Composable (ExportKind) -> Unit = { FileNameField(exportName, it) }
     val card = !DESK && app.absentmotion.ui.editor.isTablet(androidx.compose.ui.platform.LocalConfiguration.current.smallestScreenWidthDp)
@@ -775,7 +1227,7 @@ internal fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, appSet
         scene, frame, fromProjectList, engine, if (framing) listOf(ExportKind.FrameAs) else kinds, kind, { if (it == ExportKind.FrameAs) { beforeFrame = kind; page = it }; kind = it }, hasAudio, settings, check, hasEncoder, bitrateFits, explain, { help = true }, exportName,
         warning, support is Support.SlowSoftwareOnly, better?.let { suggestionLabel(video, it) }, ::useBetter, { acknowledged = warning },
         free, estimate, timeMs, calculating, storage, blocked, asTemplate, { asTemplate = it }, { templateInfo = true }, { BundleFields(scene, engine, appSettings, community, preset, includeAddedEffects = includeAddedEffects, onIncludeAddedEffects = { includeAddedEffects = it }) { community = it } },
-        phase, heat.level, note, { (phase as? Phase.Running)?.job?.cancel() }, { phase = Phase.Idle }, { (phase as? Phase.Done)?.let { share(context, it) } }, ::start,
+        phase, heat.level, note, { (phase as? Phase.Running)?.job?.cancel() }, { phase = Phase.Idle }, { (phase as? Phase.Done)?.let { share(context, it.result) } }, ::start,
         if (framing) closeFrame else onClose, stringResource(if (preset != null) R.string.preset_share else if (framing) R.string.export_kind_frame_as else R.string.export_title),
         preset?.let { { modifier -> PresetStill(scene, engine, modifier) } },
     ) else Box(
@@ -787,6 +1239,32 @@ internal fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, appSet
         else Column(Modifier.align(Alignment.TopCenter).widthIn(max = if (twoPane) Dp.Infinity else SheetMaxWidth).fillMaxSize()) {
             TitleBar(stringResource(R.string.export_title), ExportIcons.Close, stringResource(R.string.cancel)) { (phase as? Phase.Running)?.job?.cancel(); onClose() }
             if (!twoPane) info()
+            ExportLocationSelector(
+                exportLocation = exportLocation,
+                onLocationChange = { exportLocation = it },
+                cloudTunnelUrl = cloudTunnelUrl,
+                onTunnelUrlChange = { cloudTunnelUrl = it },
+                cloudPin = cloudPin,
+                onPinChange = { cloudPin = it },
+                cloudTestState = cloudTestState,
+                onTestClick = {
+                    cloudTestState = CloudTestState.Testing
+                    scope.launch {
+                        try {
+                            val health = CloudExportClient.testConnection(context, cloudTunnelUrl, cloudPin)
+                            cloudTestState = CloudTestState.Connected(health)
+                            cloudSettings.value = cloudSettings.value.copy(lastKnownGpu = health.gpu)
+                        } catch (e: Exception) {
+                            cloudTestState = CloudTestState.Failed(e.message ?: e.toString())
+                        }
+                    }
+                },
+                onSaveClick = {
+                    cloudPrefs.save(cloudSettings.value.copy(tunnelUrl = cloudTunnelUrl, pin = cloudPin))
+                    cloudSettings.value = cloudSettings.value.copy(tunnelUrl = cloudTunnelUrl, pin = cloudPin)
+                    app.absentmotion.platform.Toast.makeText(context, context.getString(R.string.compress_saved), app.absentmotion.platform.Toast.LENGTH_SHORT).show()
+                },
+            )
             val kindCards: @Composable ColumnScope.() -> Unit = {
                 kinds.forEachIndexed { i, k ->
                     val s = settings.getValue(k)
@@ -846,10 +1324,19 @@ internal fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, appSet
 
         Presence(phase !is Phase.Idle) {
             val shown = lastPhase
-            val background = animatedColor(if (shown is Phase.Done) Am.DoneBg else Scrim)
+            val background = animatedColor(if (shown is Phase.Done || shown is Phase.Cloud.Done) Am.DoneBg else Scrim)
             Box(Modifier.fillMaxSize().presenceScrim(background).pointerInput(Unit) {}, contentAlignment = Alignment.Center) {
-                if (shown is Phase.Running) RunningPanel(shown, settings.getValue(ExportKind.Video), settings.getValue(ExportKind.Audio), scene, settings.getValue(shown.kind)) { shown.job.cancel() }
-                else if (shown is Phase.Done) DoneScreen(shown.kind, shown.result, { phase = Phase.Idle }, staged = shown.staged != null, saving = saving, saved = shown.saved, onSave = { saveStaged(shown) }) { share(context, shown) }
+                when (shown) {
+                    is Phase.Running -> RunningPanel(shown, settings.getValue(ExportKind.Video), settings.getValue(ExportKind.Audio), scene, settings.getValue(shown.kind)) { shown.job.cancel() }
+                    is Phase.Done -> DoneScreen(shown.kind, shown.result, { phase = Phase.Idle }, staged = shown.staged != null, saving = saving, saved = shown.saved, onSave = { saveStaged(shown) }) { share(context, shown.result) }
+                    is Phase.Cloud.Packaging -> CloudRunningPanel(shown, stringResource(R.string.export_cloud_uploading)) { shown.job.cancel() }
+                    is Phase.Cloud.Uploading -> CloudRunningPanel(shown, stringResource(R.string.export_cloud_uploading)) { shown.job.cancel() }
+                    is Phase.Cloud.Rendering -> CloudRunningPanel(shown, stringResource(R.string.export_cloud_rendering, shown.gpu)) { shown.job.cancel() }
+                    is Phase.Cloud.Downloading -> CloudRunningPanel(shown, stringResource(R.string.export_cloud_downloading)) { shown.job.cancel() }
+                    is Phase.Cloud.Saving -> CloudRunningPanel(shown, stringResource(R.string.export_cloud_saving)) { shown.job.cancel() }
+                    is Phase.Cloud.Done -> CloudDoneScreen(shown.result, { phase = Phase.Idle }) { share(context, shown.result) }
+                    is Phase.Cloud.Failed -> CloudFailedScreen(shown.error, { phase = Phase.Idle })
+                }
             }
         }
     }
@@ -1648,6 +2135,149 @@ private fun runningTitle(kind: ExportKind): Int = when (kind) {
     else -> R.string.export_running
 }
 
+@Composable
+private fun CloudRunningPanel(
+    phase: Phase.Cloud,
+    title: String,
+    onCancel: () -> Unit,
+) {
+    val cardBg = Color(0xFF1C1E22)
+    val trackBg = Color(0xFF2C2F36)
+    val green = Color(0xFF00E676)
+    val previewBg = Color(0xFF0A0B0D)
+    val cancelBg = Color(0xFF32363E)
+    val warningColor = Color(0xFFFFC107)
+
+    val liveProgress by phase.progressFlow.collectAsState()
+    val progress = maxOf(phase.progress, liveProgress).coerceIn(0f, 1f)
+
+    val elapsedMs by produceState(0L, phase) {
+        while (true) {
+            value = ((System.nanoTime() - phase.startedNs) / 1_000_000L).coerceAtLeast(0L)
+            delay(200)
+        }
+    }
+
+    val cardShape = RoundedCornerShape(24.dp)
+    Box(Modifier.align(Alignment.Center).widthIn(max = 420.dp).fillMaxWidth().clip(cardShape).background(cardBg).padding(20.dp)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                title,
+                color = Color.White,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text("${(progress * 100).toInt().coerceIn(0, 100)}%", color = green, fontSize = 48.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(16.dp))
+
+            Box(Modifier.fillMaxWidth().height(120.dp).clip(RoundedCornerShape(16.dp)).background(previewBg), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    CircularProgressIndicator(
+                        progress = progress,
+                        modifier = Modifier.size(48.dp),
+                        strokeWidth = 4.dp,
+                        color = green,
+                        trackColor = trackBg,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text("Frame ${(progress * 100).toInt()}", color = Color(0xFF8A8F98), fontSize = 13.sp)
+                }
+            }
+
+            Spacer(Modifier.height(16.dp))
+            Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(trackBg)) {
+                Box(Modifier.fillMaxWidth(progress).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(green))
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth()) {
+                Text("Elapsed: %02d:%02d".format(Locale.ROOT, elapsedMs / 60000, (elapsedMs / 1000) % 60), Modifier.weight(1f), color = Color(0xFF8A8F98), fontSize = 12.sp)
+                Text("Speed: Cloud GPU", Modifier.weight(1f), color = green, fontSize = 12.sp, textAlign = TextAlign.Center)
+                Text("Remaining: ~%02d:%02d".format(Locale.ROOT, 0, 0), Modifier.weight(1f), color = Color(0xFF8A8F98), fontSize = 12.sp, textAlign = TextAlign.End)
+            }
+
+            Spacer(Modifier.height(16.dp))
+            Row(Modifier.clip(RoundedCornerShape(20.dp)).background(trackBg).padding(4.dp)) {
+                Spacer(Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(10.dp))
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(trackBg).padding(14.dp)) {
+                KeyValue("Status", title)
+                KeyValue("Mode", "Cloud GPU")
+            }
+
+            Spacer(Modifier.height(16.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                Icon(ExportIcons.Warning, null, tint = warningColor, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Please do not leave Dxa or lock your screen while export is in progress.", color = Color(0xFF8A8F98), fontSize = 12.sp, textAlign = TextAlign.Center)
+            }
+            Spacer(Modifier.height(16.dp))
+            Box(Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(14.dp)).background(cancelBg).clickable(onClick = onCancel), contentAlignment = Alignment.Center) {
+                Text("Cancel", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            }
+        }
+    }
+}
+
+@Composable
+private fun CloudDoneScreen(
+    result: ExportResult,
+    onClose: () -> Unit,
+    onShare: () -> Unit,
+) {
+    app.absentmotion.platform.ExportBars(dark = true, running = false)
+    Column(Modifier.fillMaxSize().presence().enterFade(10.dp).windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.captionBar)).navigationBarsPadding()) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(R.string.saved_to_storage), color = Am.OnDone, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(4.dp))
+            Text(result.where, Modifier.heightIn(min = 18.dp), color = Am.OnDone.copy(alpha = 0.7f), fontSize = 13.sp, lineHeight = 18.sp, textAlign = TextAlign.Center)
+            result.verification?.takeUnless { it.ok }?.let { v ->
+                Text(
+                    verificationLine(v, still = false).text(), Modifier.padding(top = 2.dp),
+                    color = Am.OnDoneAccent,
+                    fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 3,
+                )
+            }
+        }
+        Box(Modifier.weight(1f).fillMaxWidth().background(Am.Scrim)) {
+            app.absentmotion.platform.ExportMediaPreview(ExportKind.Video, result.uris)
+        }
+        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
+            val pills = !app.absentmotion.platform.PlatformFeatures.desktop && app.absentmotion.ui.editor.isTablet(androidx.compose.ui.platform.LocalConfiguration.current.smallestScreenWidthDp)
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                BottomButton(stringResource(R.string.export_share_video), ExportIcons.Share, pills, primary = true, modifier = Modifier.weight(1f), onClick = onShare)
+            }
+            BottomButton(stringResource(R.string.ok), null, pills, primary = false, onClick = onClose)
+        }
+    }
+}
+
+@Composable
+private fun CloudFailedScreen(
+    error: String,
+    onClose: () -> Unit,
+) {
+    app.absentmotion.platform.ExportBars(dark = true, running = false)
+    Column(Modifier.fillMaxSize().presence().enterFade(10.dp).windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.captionBar)).navigationBarsPadding()) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(R.string.export_failed_title), color = Am.Alert, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(4.dp))
+            Text(error, Modifier.heightIn(min = 18.dp), color = Am.OnDone.copy(alpha = 0.7f), fontSize = 13.sp, lineHeight = 18.sp, textAlign = TextAlign.Center, maxLines = 5)
+        }
+        Box(Modifier.weight(1f).fillMaxWidth().background(Am.Scrim)) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Icon(ExportIcons.Error, null, Modifier.size(80.dp), tint = Am.Alert.copy(alpha = 0.5f))
+            }
+        }
+        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
+            val pills = !app.absentmotion.platform.PlatformFeatures.desktop && app.absentmotion.ui.editor.isTablet(androidx.compose.ui.platform.LocalConfiguration.current.smallestScreenWidthDp)
+            BottomButton(stringResource(R.string.ok), null, pills, primary = true, onClick = onClose)
+        }
+    }
+}
+
 private val StagedKinds = setOf(ExportKind.Video, ExportKind.Gif, ExportKind.Frame, ExportKind.FrameAs)
 
 private val BackgroundKinds = setOf(ExportKind.Video, ExportKind.Audio, ExportKind.Gif, ExportKind.Sequence, ExportKind.Package)
@@ -1682,8 +2312,8 @@ private fun rememberNotifyAsk(): NotifyAsk {
     return ask
 }
 
-private fun share(context: app.absentmotion.platform.Context, done: Phase.Done) {
-    app.absentmotion.platform.shareExport(context, done.result)
+private fun share(context: app.absentmotion.platform.Context, result: ExportResult) {
+    app.absentmotion.platform.shareExport(context, result)
 }
 
 

@@ -102,6 +102,9 @@ internal object PanelIcons {
     val TrimEndToPlayhead = icon("TrimEndToPlayhead", width = 1.7f, stroke = "M11 3L11 21M19 3L19 21M11 12L19 12M13 9L13 15M15 9L15 15M4 7L9 7A1.5 1.5 0 0 0 2.5 8.5L2.5 15.5A1.5 1.5 0 0 0 4 17L9 17A1.5 1.5 0 0 0 10.5 15.5L10.5 8.5A1.5 1.5 0 0 0 9 7Z")
     // Move layer end to playhead: right edge with arrow pointing to playhead line
     val MoveEndToPlayhead = icon("MoveEndToPlayhead", width = 1.7f, stroke = "M11 3L11 21M19 3L19 21M11 12L19 12M13 10L11 12L13 14M4 7L9 7A1.5 1.5 0 0 0 2.5 8.5L2.5 15.5A1.5 1.5 0 0 0 4 17L9 17A1.5 1.5 0 0 0 10.5 15.5L10.5 8.5A1.5 1.5 0 0 0 9 7Z")
+
+    // Reset speed (circular counter-clockwise arrow)
+    val RotateCcw = icon("RotateCcw", width = 1.7f, stroke = "M3 12A9 9 0 0 1 12 3M12 3L8 7M12 3L8 3")
 }
 
 private const val STAR = "M11.525 2.295A0.53 0.53 0 0 1 12.475 2.295L14.785 6.974A2.123 2.123 0 0 0 16.38 8.134L21.546 8.89A0.53 0.53 0 0 1 21.84 9.794L18.104 13.432" +
