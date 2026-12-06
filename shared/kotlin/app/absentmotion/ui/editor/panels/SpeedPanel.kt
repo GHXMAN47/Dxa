@@ -86,6 +86,7 @@ import app.absentmotion.model.layerSpeed
 import app.absentmotion.model.mediaTimed
 import app.absentmotion.model.rulerTick
 import app.absentmotion.model.speedCurve
+import app.absentmotion.model.speedable
 import app.absentmotion.model.steppedSpeed
 import app.absentmotion.model.tickSpeed
 import app.absentmotion.platform.BackHandler
