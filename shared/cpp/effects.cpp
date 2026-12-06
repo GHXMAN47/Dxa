@@ -2560,7 +2560,7 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
                 }
                 if (!skipCache) {
                     float evalScale = 1.0f;
-                    if (interactivePreview && activeEffects >= 3 && previewProxyScale < 0.99f) {
+                    if (interactivePreview && previewProxyScale < 0.99f) {
                         evalScale = std::clamp(previewProxyScale, 0.25f, 1.0f);
                         const int minEdge = std::min(takenW, takenH);
                         if (minEdge * evalScale < 128.0f) {

@@ -285,6 +285,7 @@ private:
     bool fActivePreview = false;
     bool fInteractivePreview = false;
     float fPreviewProxyScale = 1.0f;
+    static constexpr bool kPlaybackProxyEnabled = true;
     std::vector<VkSemaphore> fFailedSemaphores;
     std::vector<VkSemaphore> fSpareSemaphores;
 
@@ -302,7 +303,7 @@ private:
         fx.upload = [this](const sk_sp<SkImage>& image, bool mipmapped) { return this->upload(image, mipmapped); };
         fx.past = [this](const std::string& uri, int64_t id, int copy, float gain) { return fTrails.at(uri, id, copy, gain); };
         const bool interactive = fInteractivePreview;
-        const float proxyScale = fInteractivePreview ? fPreviewProxyScale : 1.0f;
+        const float proxyScale = (kPlaybackProxyEnabled && fInteractivePreview) ? fPreviewProxyScale : 1.0f;
         fx.draw = [this, interactive, proxyScale](SkCanvas* canvas, const Scene& scene, const Layer& layer, double time, const SkRect& area, const SkMatrix& placed,
                          const std::function<void(SkCanvas*)>& source, const std::function<void(SkCanvas*)>& below) {
             const sk_sp<SkImage> pic = layer.fillType == "media" ? this->picture(layer.mediaUri, layer.id) : nullptr;
