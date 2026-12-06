@@ -110,6 +110,8 @@ jobs:
 
       - name: Determine FFmpeg version and asset URL
         id: ffmpeg-info
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           # Use uname -m as primary (always lowercase on runner), fallback to RUNNER_ARCH
@@ -124,18 +126,20 @@ jobs:
               exit 1
               ;;
           esac
-          # Query GitHub API for latest release assets
-          API_URL="https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/latest"
-          echo "Querying $API_URL"
-          ASSET_URL=$(curl -sSL "$API_URL" | jq -r ".assets[] | select(.name | test(\"ffmpeg-.*-${FFMPEG_ARCH}-gpl-shared\\.tar\\.xz$\")) | .browser_download_url" | head -1)
-          if [ -z "$ASSET_URL" ] || [ "$ASSET_URL" = "null" ]; then
-            echo "ERROR: Could not find matching asset for arch ${FFMPEG_ARCH}" >&2
-            curl -sSL "$API_URL" | jq '.assets[].name' >&2
+          # Query GitHub API for latest release assets using gh (avoids jq escaping issues)
+          echo "Querying FFmpeg assets for arch: ${FFMPEG_ARCH}"
+          ASSET=$(gh api repos/BtbN/FFmpeg-Builds/releases/tags/latest --jq '.assets[].name' \
+            | grep -E "^ffmpeg-n[0-9.]+-latest-${FFMPEG_ARCH}-gpl-shared-[0-9.]+[.]tar[.]xz$" | sort -V | tail -n 1)
+          if [ -z "$ASSET" ]; then
+            echo "ERROR: Could not find matching FFmpeg asset for arch ${FFMPEG_ARCH}" >&2
+            echo "Full asset list:" >&2
+            gh api repos/BtbN/FFmpeg-Builds/releases/tags/latest --jq '.assets[].name' >&2
             exit 1
           fi
-          # Extract version from asset name (e.g., ffmpeg-7.0.2-linux64-gpl-shared.tar.xz)
-          VERSION=$(basename "$ASSET_URL" | sed -E 's/ffmpeg-([^-]+)-.*/\1/')
-          echo "Found asset: $ASSET_URL"
+          # Extract version from asset name (e.g., ffmpeg-n7.0.2-latest-linux64-gpl-shared-7.0.2.tar.xz)
+          VERSION=$(echo "$ASSET" | sed -E 's/ffmpeg-n([^-]+)-.*/\1/')
+          ASSET_URL="https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/$ASSET"
+          echo "Found asset: $ASSET"
           echo "Version: $VERSION"
           echo "asset_url=$ASSET_URL" >> $GITHUB_OUTPUT
           echo "version=$VERSION" >> $GITHUB_OUTPUT

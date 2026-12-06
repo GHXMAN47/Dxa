@@ -205,7 +205,9 @@ public:
     std::string timing(Target* target) override;
     bool setScene(const std::string& xml, std::string* error, bool keepHeld) override {
         if (!keepHeld) fEffects.forgetHeld();
-        return ParseScene(xml, &fScene, error);
+        bool ok = ParseScene(xml, &fScene, error);
+        if (ok) fScene.revision++;
+        return ok;
     }
     std::string loadEffect(const std::string& xml) override { return fEffects.load(xml); }
     void forgetHeld() override { fEffects.forgetHeld(); }
@@ -1411,7 +1413,7 @@ int EngineImpl::renderBuffer(AHardwareBuffer* buffer, double timeMs, uint32_t ba
     const int surfH = surface->height();
 
     // Compute scene signature for static frame detection
-    std::string sceneSignature = fScene.toXml();
+    std::string sceneSignature = std::to_string(fScene.revision);
     sceneSignature += "|" + std::to_string((int64_t)(timeMs * 1000)); // quantize to microsecond
     sceneSignature += "|" + std::to_string(background);
 
@@ -1799,8 +1801,8 @@ int EngineImpl::frame(Target* target, int64_t presentTimeNs, bool sync,
             sEncoderFrameCounter++;
 
             // Compute scene signature - note: we don't have timeMs/background here,
-            // so we use a simplified signature based on scene XML and target size
-            std::string sceneSignature = fScene.toXml();
+            // so we use a simplified signature based on scene revision and target size
+            std::string sceneSignature = std::to_string(fScene.revision);
             sceneSignature += "|" + std::to_string(target->width) + "x" + std::to_string(target->height);
 
             if (sEncoderCache.cachedImage &&

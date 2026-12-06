@@ -754,6 +754,7 @@ internal fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, appSet
     BackHandler {
         when (phase) {
             is Phase.Running -> if (!DESK) (phase as? Phase.Running)?.job?.cancel() else if ((phase as? Phase.Running)?.kind in BackgroundKinds) onClose()
+            is Phase.Cloud -> (phase as? Phase.Cloud)?.job?.cancel()
             is Phase.Done -> phase = Phase.Idle
             Phase.Idle -> when {
                 audioPage -> audioPage = false

@@ -309,6 +309,7 @@ struct Scene {
     std::vector<Layer> layers;
     std::map<std::string, int> mediaOrientation;
     std::vector<double> beats;
+    uint64_t revision = 0;
 
     const Layer* layer(int64_t id) const;
 };
