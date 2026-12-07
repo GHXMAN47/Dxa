@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -33,7 +36,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -72,10 +74,8 @@ import app.absentmotion.model.SPEED_UI_MAX
 import app.absentmotion.model.SPEED_UI_MIN
 import app.absentmotion.model.flatCurve
 import app.absentmotion.model.mediaTimed
-import app.absentmotion.model.rulerTick
 import app.absentmotion.model.speedable
 import app.absentmotion.model.steppedSpeed
-import app.absentmotion.model.tickSpeed
 import app.absentmotion.platform.BackHandler
 import app.absentmotion.platform.LocalContext
 import app.absentmotion.ui.editor.PanelIcons
@@ -197,41 +197,83 @@ fun SpeedPanel(state: EditorState, layer: Layer, modifier: Modifier = Modifier) 
             }
             val shown = currentSpeed.coerceIn(if (keyframed) 0f else SPEED_UI_MIN, SPEED_UI_MAX)
             val low = if (keyframed) SLOWEST_SPEED else SPEED_UI_MIN
-            val minTick = rulerTick(low)
-            val maxTick = rulerTick(SPEED_UI_MAX).coerceAtLeast(minTick + 1)
+            val high = SPEED_UI_MAX
 
-            Row(Modifier.padding(horizontal = 15.dp).fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
-                // Tortoise icon (left)
-                Box(Modifier.size(24.dp).padding(end = 8.dp), Alignment.Center) {
-                    PanelIcon(PanelIcons.Turtle, Am.OnDarkDim, size = 20.dp)
+            Column(Modifier.padding(horizontal = 15.dp).fillMaxWidth()) {
+                // Centered speed text above slider (double-tap to reset)
+                val speedText = formatFixed(shown, 2) + "x"
+                val resetSpeed = { state.selected?.let { layer ->
+                    if (keyframed) state.setVideoSpeedAtPlayhead(1f, layer)
+                    else state.setVideoSpeed(1f, layer)
+                    state.endGesture()
+                } }
+                val resetSpeedDesc = stringResource(R.string.a11y_speed)
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(28.dp)
+                        .then(androidx.compose.foundation.typeOnDoubleTap(onType = resetSpeed))
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(Am.Panel.copy(alpha = 0.92f))
+                        .padding(horizontal = 6.dp, vertical = 1.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(speedText, color = Am.OnDark, fontSize = 12.sp, maxLines = 1, softWrap = false, textAlign = TextAlign.Center)
                 }
-                // Speed ruler/slider
-                Box(Modifier.weight(1f).fillMaxHeight(), Alignment.Center) {
+                Spacer(Modifier.height(4.dp))
+                // Slider row: Tortoise | Slider | Hare
+                Row(Modifier.fillMaxWidth().height(40.dp), verticalAlignment = Alignment.CenterVertically) {
+                    // Tortoise icon (left)
+                    Box(Modifier.size(24.dp).padding(end = 8.dp), Alignment.Center) {
+                        PanelIcon(PanelIcons.Turtle, Am.OnDarkDim, size = 20.dp)
+                    }
+                    // Material3 Slider
+                    val sliderPosition = remember { mutableStateOf(shown) }
                     val held = remember { arrayOfNulls<Layer>(1) }
-                    EffectRuler(rulerTick(shown.coerceAtLeast(low)).toFloat(), 1f, minTick.toFloat(), maxTick.toFloat(), true,
-                        { held[0] = state.selected },
-                        { tick ->
-                            val value = tickSpeed(tick.roundToInt()).coerceIn(low, SPEED_UI_MAX)
-                            held[0]?.let { if (keyframed) state.setVideoSpeedAtPlayhead(value, it) else state.setVideoSpeed(steppedSpeed(value), it) }
+                    Slider(
+                        modifier = Modifier.weight(1f).fillMaxHeight().padding(horizontal = 4.dp),
+                        value = sliderPosition.value.coerceIn(low, high),
+                        onValueChange = { v ->
+                            sliderPosition.value = v
+                            held[0]?.let { layer ->
+                                if (keyframed) state.setVideoSpeedAtPlayhead(v.coerceIn(low, high), layer)
+                                else state.setVideoSpeed(steppedSpeed(v).coerceIn(low, high), layer)
+                            }
                         },
-                        state::endGesture,
-                        Modifier.fillMaxSize(), rulerTick(1f).toFloat(), state.settings.vibration)
-                    Text(formatFixed(shown, 2) + "x", Modifier.align(Alignment.Center).clip(RoundedCornerShape(4.dp)).background(Am.Panel.copy(alpha = 0.92f)).padding(horizontal = 6.dp, vertical = 1.dp),
-                        color = Am.OnDark, fontSize = 12.sp, maxLines = 1, softWrap = false, textAlign = TextAlign.Center)
-                }
-                // Speed value input
-                SpeedValue(shown, Modifier.padding(start = 8.dp).width(88.dp).height(38.dp)) {
-                    state.askNumber(stringResource(R.string.a11y_speed), shown, "x", if (keyframed) 0f else SPEED_UI_MIN, SPEED_UI_MAX) { v ->
-                        state.selected?.let {
-                            if (keyframed) state.setVideoSpeedAtPlayhead(v.coerceIn(0f, SPEED_UI_MAX), it)
-                            else state.setVideoSpeed(v.coerceIn(SPEED_UI_MIN, SPEED_UI_MAX), it)
-                            state.endGesture()
+                        onValueChangeFinished = { state.endGesture() },
+                        valueRange = low..high,
+                        steps = ((high - low) / 0.01).roundToInt().coerceAtLeast(1),
+                        colors = SliderDefaults.colors(
+                            thumbColor = Am.OnDark,
+                            activeTrackColor = Am.Accent,
+                            inactiveTrackColor = Am.OnDark.copy(alpha = 0.2f),
+                            disabledThumbColor = Am.OnDark.copy(alpha = 0.35f),
+                            disabledActiveTrackColor = Am.Accent.copy(alpha = 0.35f),
+                            disabledInactiveTrackColor = Am.OnDark.copy(alpha = 0.1f)
+                        )
+                    ) { _, _ -> }
+                    // Speed value input
+                    SpeedValue(shown, Modifier.padding(start = 8.dp).width(88.dp).height(38.dp)) {
+                        state.askNumber(stringResource(R.string.a11y_speed), shown, "x", if (keyframed) 0f else SPEED_UI_MIN, SPEED_UI_MAX) { v ->
+                            state.selected?.let {
+                                if (keyframed) state.setVideoSpeedAtPlayhead(v.coerceIn(0f, SPEED_UI_MAX), it)
+                                else state.setVideoSpeed(v.coerceIn(SPEED_UI_MIN, SPEED_UI_MAX), it)
+                                state.endGesture()
+                            }
                         }
                     }
-                }
-                // Hare icon (right)
-                Box(Modifier.size(24.dp).padding(start = 8.dp), Alignment.Center) {
-                    PanelIcon(PanelIcons.Rabbit, Am.OnDarkDim, size = 20.dp)
+                    // Hare icon (right) - tap to reset to 1.00x
+                    Box(
+                        Modifier
+                            .size(24.dp)
+                            .padding(start = 8.dp)
+                            .clickable(onClick = resetSpeed)
+                            .semantics { contentDescription = resetSpeedDesc },
+                        Alignment.Center
+                    ) {
+                        PanelIcon(PanelIcons.Rabbit, Am.OnDarkDim, size = 20.dp)
+                        HoldName(resetSpeedDesc)
+                    }
                 }
             }
         } else {
