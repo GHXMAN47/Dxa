@@ -1536,22 +1536,12 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                                           const SkRect& drawn, const SkMatrix& placed, sk_sp<SkImageFilter> content,
                                           sk_sp<SkImageFilter> below, int before, int from, const SkRect* window, float sourceInset,
                                           bool interactivePreview, float previewProxyScale) const {
+    (void)interactivePreview;
+    (void)previewProxyScale;
     const float t = layer.localTime(timeMs), seconds = (float)((layer.steppedMs(timeMs) - layer.startTime) / 1000.0);
     const float reach = std::max({(float)scene.width, (float)scene.height, seen.width(), seen.height()});
-    // Apply proxy scale at the top level for interactive preview - this reduces per-layer effect render target size
-    const float effectiveProxyScale = (interactivePreview && previewProxyScale < 0.99f) ? std::clamp(previewProxyScale, 0.25f, 1.0f) : 1.0f;
-    SkRect bounds = seen.makeOffset(-area.left(), -area.top()).makeOutset(before >= 0 ? reach : 0, before >= 0 ? reach : 0);
-    if (effectiveProxyScale < 1.0f) {
-        bounds = SkRect::MakeLTRB(bounds.left() * effectiveProxyScale, bounds.top() * effectiveProxyScale,
-                                   bounds.right() * effectiveProxyScale, bounds.bottom() * effectiveProxyScale);
-    }
-    // Scale window to match proxy-scaled bounds
-    SkRect scaledWindow = SkRect::MakeEmpty();
-    if (window && effectiveProxyScale < 1.0f) {
-        scaledWindow = SkRect::MakeLTRB(window->left() * effectiveProxyScale, window->top() * effectiveProxyScale,
-                                         window->right() * effectiveProxyScale, window->bottom() * effectiveProxyScale);
-    }
-    const SkRect* effectiveWindow = (window && effectiveProxyScale < 1.0f) ? &scaledWindow : window;
+    const SkRect bounds = seen.makeOffset(-area.left(), -area.top()).makeOutset(before >= 0 ? reach : 0, before >= 0 ? reach : 0);
+    const SkRect* effectiveWindow = window;
     int lastWrap = -1;
     for (size_t k = 0; effectiveWindow && k < layer.effects.size(); k++) {
         if (!layer.effects[k].hidden && WrapsLayer(layer.effects[k].id)) lastWrap = (int)k;
@@ -1612,36 +1602,6 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                                               std::hypot(bounds.left(), bounds.bottom()), std::hypot(bounds.right(), bounds.top())});
             const float stageReach = std::max(reach + std::hypot(bounds.centerX(), bounds.centerY()), maxCorner + 64.0f);
             sk_sp<SkImageFilter> cur = f;
-            // Detect ssharpen draft mode for per-level downsampling
-            const bool isSSharpen = e.id == "absent.ssharpen";
-            const bool ssharpenDraft = isSSharpen && interactivePreview;
-            static std::atomic<int> sSSharpenDraftLogCount{0};
-            const int ssharpenLogFrame = ssharpenDraft ? sSSharpenDraftLogCount.fetch_add(1, std::memory_order_relaxed) : -1;
-            const bool logSSharpenDraft = ssharpenDraft && (ssharpenLogFrame < 3 || (ssharpenLogFrame % 30 == 0));
-            int levelsHalf = 0;
-            if (ssharpenDraft) {
-                // SSHARPEN stages: 0=tinyH, 1=f0, 2=smallH, 3=f1, 4=mediumH, 5=f2, 6=largeH, 7=f3, 8=combine
-                // Medium (4,5) and Large (6,7) levels use half resolution
-                levelsHalf = 4;
-            }
-            // Detect unsharpmaskae draft mode: stage 0 (horizontal blur) at half resolution
-            const bool isUnsharpMaskAE = e.id == "absent.unsharpmaskae";
-            const bool unsharpDraft = isUnsharpMaskAE && interactivePreview;
-            static std::atomic<int> sUnsharpDraftLogCount{0};
-            const int unsharpLogFrame = unsharpDraft ? sUnsharpDraftLogCount.fetch_add(1, std::memory_order_relaxed) : -1;
-            const bool logUnsharpDraft = unsharpDraft && (unsharpLogFrame < 3 || (unsharpLogFrame % 30 == 0));
-            int unsharpLevelsHalf = 0;
-            if (unsharpDraft) {
-                // unsharpmaskae stages: 0=bh (horizontal blur), 1=combine (vertical blur + unsharp)
-                // Only stage 0 (horizontal blur) uses half resolution
-                unsharpLevelsHalf = 1;
-            }
-            // Detect stextureflux draft mode: single stage reads source for combine, keep full resolution
-            const bool isTextureFlux = e.id == "absent.stextureflux";
-            const bool fluxDraft = isTextureFlux && interactivePreview;
-            static std::atomic<int> sFluxDraftLogCount{0};
-            const int fluxLogFrame = fluxDraft ? sFluxDraftLogCount.fetch_add(1, std::memory_order_relaxed) : -1;
-            const bool logFluxDraft = fluxDraft && (fluxLogFrame < 3 || (fluxLogFrame % 30 == 0));
             for (int iter = 0; iter < iterCount; iter++) {
                 std::map<std::string, sk_sp<SkImageFilter>> buffers;
                 sk_sp<SkImageFilter> iterIn = cur;
@@ -1702,16 +1662,7 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                     sk_sp<SkImageFilter> out = names.empty()
                         ? SkImageFilters::Shader(b.makeShader())
                         : SkImageFilters::RuntimeShader(b, stageReach, names.data(), inputs.data(), (int)inputs.size());
-                    // Apply per-level downsampling for ssharpen draft mode
-                    float ds = st.downsample > 0.0f ? st.downsample : 1.0f;
-                    if (ssharpenDraft && (stageIdx >= 4 && stageIdx <= 7)) {
-                        // Medium (4,5) and Large (6,7) blur levels: use half resolution
-                        ds = 2.0f;
-                    } else if (unsharpDraft && stageIdx == 0) {
-                        // unsharpmaskae stage 0 (horizontal blur, target="bh"): use half resolution
-                        ds = 2.0f;
-                    }
-                    // fluxDraft: single stage reads source for combine, keep full resolution (ds=1.0f)
+                    const float ds = st.downsample > 0.0f ? st.downsample : 1.0f;
                     const SkRect stageCrop = ds > 1.001f
                         ? SkRect::MakeLTRB(std::floor(bounds.left() / ds), std::floor(bounds.top() / ds),
                                            std::ceil(bounds.right() / ds), std::ceil(bounds.bottom() / ds))
@@ -1732,28 +1683,8 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                     }
                 }
             }
-            if (logSSharpenDraft) {
-                __android_log_print(ANDROID_LOG_INFO, "AMPerf", "ssharpen_draft interactive=%d levels_half=%d target=%dx%d cpu_ms=%.2f",
-                                    1, levelsHalf, (int)std::ceil(bounds.width()), (int)std::ceil(bounds.height()), 0.0);
-            }
-            if (logUnsharpDraft) {
-                const int targetW = unsharpLevelsHalf > 0 ? (int)std::ceil(bounds.width() * 0.5f) : (int)std::ceil(bounds.width());
-                const int targetH = unsharpLevelsHalf > 0 ? (int)std::ceil(bounds.height() * 0.5f) : (int)std::ceil(bounds.height());
-                __android_log_print(ANDROID_LOG_INFO, "AMPerf", "unsharp_draft interactive=%d ds=%.2f target=%dx%d",
-                                    1, unsharpLevelsHalf > 0 ? 0.5f : 1.0f, targetW, targetH);
-            }
-            if (logFluxDraft) {
-                __android_log_print(ANDROID_LOG_INFO, "AMPerf", "flux_draft interactive=%d ds=%.2f target=%dx%d",
-                                    1, 1.0f, (int)std::ceil(bounds.width()), (int)std::ceil(bounds.height()));
-            }
             f = std::move(cur);
         } else if (d && d->shader) {
-            // Detect stextureflux draft mode for single-pass procedural noise
-            const bool isTextureFlux = e.id == "absent.stextureflux";
-            const bool fluxDraft = isTextureFlux && interactivePreview;
-            static std::atomic<int> sFluxDraftLogCount{0};
-            const int fluxLogFrame = fluxDraft ? sFluxDraftLogCount.fetch_add(1, std::memory_order_relaxed) : -1;
-            const bool logFluxDraft = fluxDraft && (fluxLogFrame < 3 || (fluxLogFrame % 30 == 0));
             SkRuntimeShaderBuilder b(d->shader);
             const std::shared_ptr<const Palette> colors = d->palette ? this->palette(e, d, t) : nullptr;
             if (colors) {
@@ -1960,16 +1891,6 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
             const float radius = d->pointwise ? 0.0f : (int)k <= lastWrap ? wrapReach : reach;
             sk_sp<SkImageFilter> shaderFilter = inputs.size() == 1 ? SkImageFilters::RuntimeShader(b, radius, "image", inputs[0])
                                                                    : SkImageFilters::RuntimeShader(b, radius, names.data(), inputs.data(), (int)inputs.size());
-            if (fluxDraft) {
-                // Render at half resolution for interactive draft mode (consistent with multi-pass ds=2.0f)
-                SkRect halfBounds = SkRect::MakeLTRB(bounds.left() * 0.5f, bounds.top() * 0.5f,
-                                                     bounds.right() * 0.5f, bounds.bottom() * 0.5f);
-                shaderFilter = SkImageFilters::Crop(halfBounds, std::move(shaderFilter));
-                if (logFluxDraft) {
-                    __android_log_print(ANDROID_LOG_INFO, "AMPerf", "flux_draft interactive=%d ds=%.2f target=%dx%d",
-                                        1, 2.0f, (int)std::ceil(bounds.width() * 0.5f), (int)std::ceil(bounds.height() * 0.5f));
-                }
-            }
             if (cells) shaderFilter = SkImageFilters::Crop(box, std::move(shaderFilter));
             f = std::move(shaderFilter);
         } else {
@@ -2492,11 +2413,8 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
                         SkPaint outPaint;
                         if (lift >= 0) outPaint.setBlendMode(masked && !spill ? SkBlendMode::kSrcOver : SkBlendMode::kSrc);
                         canvas->save();
-                        // Map proxy space -> device space: Translate(taken) * Scale(1/sx, 1/sy)
-                        SkMatrix proxyToDevice = SkMatrix::Translate(taken.left(), taken.top()) *
-                                                 SkMatrix::Scale(1.0f / sx, 1.0f / sy);
-                        canvas->concat(proxyToDevice);
-                        canvas->drawImageRect(finalImg, SkRect::MakeWH((float)pw, (float)ph), SkRect::MakeWH((float)pw, (float)ph),
+                        canvas->concat(fromDevice);
+                        canvas->drawImageRect(finalImg, SkRect::MakeWH((float)pw, (float)ph), SkRect::Make(taken),
                                               SkSamplingOptions(SkFilterMode::kLinear), &outPaint, SkCanvas::kStrict_SrcRectConstraint);
                         canvas->restore();
                         return true;
@@ -2615,6 +2533,7 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
                     mixFloat(layerBounds.right());
                     mixFloat(layerBounds.bottom());
                     for (int i = 0; i < 9; i++) mixFloat(placed[i]);
+                    for (int i = 0; i < 9; i++) mixFloat(toDevice[i]);
                     mixFloat(sourceInset);
                     mixStr(layer.fillType);
                     for (const LayerEffect& e : layer.effects) {
@@ -2673,8 +2592,12 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
                         const size_t intermediateBytes = (size_t)pw * ph * 4;
                         SkCanvas* sc = surface->getCanvas();
                         sc->clear(SK_ColorTRANSPARENT);
-                        sc->scale((float)pw / takenW, (float)ph / takenH);
-                        sc->translate(-taken.left(), -taken.top());
+                        const float sx = (float)pw / (float)takenW;
+                        const float sy = (float)ph / (float)takenH;
+                        const SkMatrix toSurf = SkMatrix::Scale(sx, sy) *
+                                                SkMatrix::Translate(-(float)taken.left(), -(float)taken.top()) *
+                                                toDevice;
+                        sc->setMatrix(toSurf);
                         sc->saveLayer(&layerBounds, &paint);
                         if (!captured) source(sc);
                         sc->restore();

@@ -51,6 +51,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.text.font.FontWeight
+import app.absentmotion.ai.AiAction
+import app.absentmotion.ai.AiKind
+import app.absentmotion.ai.AiTools
+import app.absentmotion.ai.aiMarks
 import app.absentmotion.editor.EditorState
 import app.absentmotion.editor.KeyTarget
 import app.absentmotion.editor.applySpeedCurve
@@ -170,7 +174,7 @@ fun SpeedPanel(state: EditorState, layer: Layer, modifier: Modifier = Modifier) 
                 Modifier.padding(start = 15.dp, end = 15.dp, top = 8.dp).fillMaxWidth()
             )
             NormalSpeed(state, layer, Modifier.fillMaxWidth().weight(1f))
-            SpeedActionBar(state, layer, keyframed) { if (showTabs) tab = 1 }
+            SpeedActionBar(state, layer, keyframed, ai) { if (showTabs) tab = 1 }
             Spacer(Modifier.height(8.dp))
         }
     }
@@ -388,12 +392,14 @@ private fun NormalSpeed(state: EditorState, layer: Layer, modifier: Modifier) {
 }
 
 @Composable
-private fun SpeedActionBar(state: EditorState, layer: Layer, keyframed: Boolean, onOpenCurve: () -> Unit) {
+private fun SpeedActionBar(state: EditorState, layer: Layer, keyframed: Boolean, ai: AiTools, onOpenCurve: () -> Unit) {
+    val smoothActive = remember(layer.node) { layer.aiMarks.any { it.kind == AiKind.Smooth } }
     val reversed = remember(layer.node) {
         val length = (layer.endTime - layer.startTime).toDouble()
         layer.remapped && length > 0 && VideoTiming(layer).let { it.mediaMs(0.0) > it.mediaMs(length) }
     }
     Row(Modifier.padding(horizontal = 15.dp).fillMaxWidth().height(32.dp), Arrangement.spacedBy(6.dp)) {
+        RampChip("SMOOTH", true, smoothActive, Modifier.weight(1f)) { state.playing = false; ai.apply(AiAction.Smooth) }
         RampChip("REVERSE", true, reversed, Modifier.weight(1f)) { state.toggleReverse() }
         RampChip("CONVERT", !layer.remapped, false, Modifier.weight(1f)) { state.convertTimeRemap() }
         RampChip("RAMP", true, keyframed, Modifier.weight(1f)) { if (!keyframed) state.convertTimeRemap() else onOpenCurve() }
