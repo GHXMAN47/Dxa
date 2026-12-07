@@ -97,6 +97,8 @@ import app.absentmotion.editor.unmapVector
 import app.absentmotion.model.Pt
 import app.absentmotion.platform.Matrix
 import app.absentmotion.engine.PreviewView
+import app.absentmotion.library.PreviewQuality
+import app.absentmotion.model.effects
 import app.absentmotion.model.withGradient
 import app.absentmotion.model.cameraGesture
 import app.absentmotion.model.gradient
@@ -149,8 +151,13 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier, reserveEnd: Dp = 
     val viewZoom = if (fixedView) 1f else state.canvasZoom
     val viewPan = if (fixedView) Offset.Zero else state.canvasPan
     val (scale, dx, dy) = previewFrame(size.width.toFloat(), size.height.toFloat(), with(LocalDensity.current) { reserveEnd.toPx() }, scene.width.toFloat(), scene.height.toFloat(), viewZoom, viewPan)
-    val divisor = state.settings.previewQuality.divisor
+    val previewQuality = state.settings.previewQuality
+    val divisor = previewQuality.divisor
     val quality = 1f / divisor
+    val heavyScene = remember(scene) { scene.layers.any { !it.hidden && it.effects.count { e -> !e.hidden } >= 3 } }
+    val autoProxyScale = if (previewQuality == PreviewQuality.Auto && state.playing) {
+        if (heavyScene) 0.35f else 0.5f
+    } else 1f
     val selection = if (MultiSelect.ids.isNotEmpty()) MultiSelect.ids.toList() else listOfNotNull(state.selectedId)
     val refPx = if (LocalWide.current) LocalDensity.current.density * PhoneWidth.value / 1080f else 0f
 
@@ -178,7 +185,7 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier, reserveEnd: Dp = 
         0, scale * quality, dx * quality, dy * quality, shownId, handles,
         pixels = state.pixelMode, divisor = divisor, gridSpacing = if (state.gridMode) state.gridSpacing.toFloat() else 0f,
         solo = state.soloMode, soloIds = selection, camera = state.cameraMode, guides = state.snapGuides, refPx = refPx * quality,
-        accurateBlur = state.settings.fullMotionBlur || blurSettled,
+        accurateBlur = state.settings.fullMotionBlur || blurSettled, proxyScale = autoProxyScale,
     ) else null
     val cacheMatch by remember(state, mediaRevision) { derivedStateOf { cacheMatches(state, mediaRevision) } }
     val cacheUsable = cacheMatch && app.absentmotion.editor.cacheFrameSize(scene.width, scene.height, scale, divisor).first <= (PreviewCache.player?.width ?: 0) * 1.25f

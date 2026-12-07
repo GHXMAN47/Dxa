@@ -3096,4 +3096,5 @@
     <string name="matte_contrast">Contrast</string>
     <string name="matte_decontaminate">Decontaminate</string>
     <string name="matte_reset">Reset</string>
+    <string name="settings_preview_auto">Auto</string>
 </resources>

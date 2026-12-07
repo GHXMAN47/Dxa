@@ -2214,13 +2214,163 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
             }
         }
     }
-    if (!seesBehind && !bent && !capture && (activeEffects >= 3 || hasNativeGlEffect)) {
+    const bool usePingPong = !seesBehind && !bent && !capture && (activeEffects >= 3 || hasNativeGlEffect);
+    bool hasCacheKey = false;
+    EffectCacheKey effectCacheKey{};
+    SkIRect cacheTaken = SkIRect::MakeEmpty();
+    SkMatrix cacheToDevice = SkMatrix::I();
+    SkMatrix cacheFromDevice = SkMatrix::I();
+    int cachePw = 0;
+    int cachePh = 0;
+    float cacheEvalScale = 1.0f;
+
+    if (lift < 0 && !seesBehind && !bent && !capture && !sharp && canvas->recordingContext() && !canvas->getTotalMatrix().hasPerspective()) {
+        SkDevice* device = SkCanvasPriv::TopDevice(canvas);
+        cacheToDevice = device ? device->localToDevice() : canvas->getTotalMatrix();
+        cacheTaken = cacheToDevice.hasPerspective() ? layerBounds.roundOut() : cacheToDevice.mapRect(layerBounds).roundOut();
+        if (device) {
+            cacheTaken.intersect(SkIRect::MakeWH(device->width(), device->height()));
+        }
+        const int takenW = cacheTaken.width();
+        const int takenH = cacheTaken.height();
+        if (takenW > 0 && takenH > 0 && takenW <= 4096 && takenH <= 4096 && cacheToDevice.invert(&cacheFromDevice)) {
+            bool skipCache = layer.video || (layer.children && !layer.children->empty()) || layer.keyedPoints;
+            if (!skipCache && diffusing(layer, lift, t) >= 0) {
+                skipCache = true;
+            }
+            for (const LayerEffect& e : layer.effects) {
+                if (skipCache) break;
+                if (e.hidden || e.id == kLift || (layer.video && e.id == "absent.datamosh")) continue;
+                const Definition* d = find(e.id);
+                const auto* defaults = d ? &d->defaults : nullptr;
+                if (IsIdentityEffect(e, defaults, t)) continue;
+                if (d && (d->timed || d->backdrop || d->below)) {
+                    skipCache = true;
+                    break;
+                }
+                if (pieces3d::IsEffect(e.id) || TextEffect(e.id) || DrawingEffect(e.id) || ParticleEffect(e.id)) {
+                    skipCache = true;
+                    break;
+                }
+                if (e.id == kPuppet && PuppetNumber(e, "sway", t, 0, 0, 1) >= 0.5f && PuppetNumber(e, "swayAmount", t, 15, 0, 500) > 0.0f) {
+                    skipCache = true;
+                    break;
+                }
+            }
+            if (!skipCache) {
+                if (interactivePreview && previewProxyScale < 0.99f) {
+                    cacheEvalScale = std::clamp(previewProxyScale, 0.25f, 1.0f);
+                    const int minEdge = std::min(takenW, takenH);
+                    if (minEdge * cacheEvalScale < 128.0f) {
+                        cacheEvalScale = std::min(1.0f, 128.0f / (float)minEdge);
+                    }
+                }
+                if (usePingPong) {
+                    constexpr int kMaxPingPongEdge = 2048;
+                    const int curMax = std::max(takenW, takenH);
+                    if (curMax > 0 && curMax * cacheEvalScale > kMaxPingPongEdge) {
+                        cacheEvalScale = (float)kMaxPingPongEdge / (float)curMax;
+                    }
+                }
+                cachePw = std::max(1, (int)std::round(takenW * cacheEvalScale));
+                cachePh = std::max(1, (int)std::round(takenH * cacheEvalScale));
+                uint64_t hash = 14695981039346656037ULL;
+                const auto mixBytes = [&](const void* data, size_t len) {
+                    const uint8_t* bytes = static_cast<const uint8_t*>(data);
+                    for (size_t i = 0; i < len; i++) {
+                        hash ^= bytes[i];
+                        hash *= 1099511628211ULL;
+                    }
+                };
+                const auto mixFloat = [&](float v) {
+                    const float norm = (v == 0.0f) ? 0.0f : v;
+                    mixBytes(&norm, sizeof(norm));
+                };
+                const auto mixStr = [&](const std::string& s) {
+                    const size_t sz = s.size();
+                    mixBytes(&sz, sizeof(sz));
+                    if (sz > 0) mixBytes(s.data(), sz);
+                };
+                mixFloat(at.left());
+                mixFloat(at.top());
+                mixFloat(at.right());
+                mixFloat(at.bottom());
+                mixFloat(layerBounds.left());
+                mixFloat(layerBounds.top());
+                mixFloat(layerBounds.right());
+                mixFloat(layerBounds.bottom());
+                for (int i = 0; i < 9; i++) mixFloat(placed[i]);
+                for (int i = 0; i < 9; i++) mixFloat(cacheToDevice[i]);
+                mixFloat(sourceInset);
+                mixStr(layer.fillType);
+                mixFloat(layer.opacity.get(0, t, 1.0f));
+                for (int i = 0; i < 4; i++) mixFloat(layer.fillColor.get(i, t, 0.0f));
+                mixBytes(&layer.stroke.present, sizeof(layer.stroke.present));
+                if (layer.stroke.present) {
+                    for (int i = 0; i < 4; i++) mixFloat(layer.stroke.color.get(i, t, 0.0f));
+                    mixFloat(layer.stroke.size.get(0, t, 0.0f));
+                }
+                mixBytes(&layer.shadow.enabled, sizeof(layer.shadow.enabled));
+                if (layer.shadow.enabled) {
+                    for (int i = 0; i < 4; i++) mixFloat(layer.shadow.color.get(i, t, 0.0f));
+                    mixFloat(layer.shadow.size.get(0, t, 0.0f));
+                    mixFloat(layer.shadow.opacity.get(0, t, 0.0f));
+                    for (int i = 0; i < 2; i++) mixFloat(layer.shadow.offset.get(i, t, 0.0f));
+                }
+                for (const LayerEffect& e : layer.effects) {
+                    if (e.hidden || e.id == kLift || (layer.video && e.id == "absent.datamosh")) continue;
+                    const Definition* d = find(e.id);
+                    const auto* defaults = d ? &d->defaults : nullptr;
+                    if (IsIdentityEffect(e, defaults, t)) continue;
+                    mixStr(e.id);
+                    mixBytes(&e.owner, sizeof(e.owner));
+                    mixBytes(&e.ownerStart, sizeof(e.ownerStart));
+                    for (const Property& p : e.props) {
+                        mixStr(p.name);
+                        for (int i = 0; i < 4; i++) mixFloat(p.anim.get(i, t, 0.0f));
+                    }
+                }
+                effectCacheKey = EffectCacheKey{
+                    reinterpret_cast<uintptr_t>(canvas->recordingContext()),
+                    layer.id,
+                    cachePw,
+                    cachePh,
+                    mediaId,
+                    hash,
+                    0.0,
+                    cacheEvalScale,
+                };
+                hasCacheKey = true;
+                sk_sp<SkImage> cached;
+                {
+                    std::lock_guard<std::mutex> lock(fCacheLock);
+                    for (auto it = fEffectCache.begin(); it != fEffectCache.end(); ++it) {
+                        if (it->key == effectCacheKey) {
+                            fEffectCache.splice(fEffectCache.begin(), fEffectCache, it);
+                            cached = it->image;
+                            break;
+                        }
+                    }
+                }
+                if (cached) {
+                    canvas->save();
+                    canvas->concat(cacheFromDevice);
+                    canvas->drawImageRect(cached, SkRect::MakeWH((float)cachePw, (float)cachePh), SkRect::Make(cacheTaken),
+                                          SkSamplingOptions(SkFilterMode::kLinear), nullptr, SkCanvas::kStrict_SrcRectConstraint);
+                    canvas->restore();
+                    return true;
+                }
+            }
+        }
+    }
+
+    if (usePingPong) {
         const SkRect workBounds = lift < 0 ? layerBounds : bounds;
         SkDevice* device = SkCanvasPriv::TopDevice(canvas);
         const SkMatrix toDevice = device ? device->localToDevice() : canvas->getTotalMatrix();
         SkMatrix fromDevice;
         SkIRect taken = toDevice.hasPerspective() ? workBounds.roundOut() : toDevice.mapRect(workBounds).roundOut();
-        if (device && lift >= 0) {
+        if (device) {
             taken.intersect(SkIRect::MakeWH(device->width(), device->height()));
         }
         const bool canMap = !taken.isEmpty() && toDevice.invert(&fromDevice);
@@ -2240,8 +2390,8 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
             if (curMax > 0 && curMax * downScale > kMaxPingPongEdge) {
                 downScale = (float)kMaxPingPongEdge / (float)curMax;
             }
-            const int pw = std::max(1, (int)std::round(origW * downScale));
-            const int ph = std::max(1, (int)std::round(origH * downScale));
+            const int pw = hasCacheKey ? cachePw : std::max(1, (int)std::round(origW * downScale));
+            const int ph = hasCacheKey ? cachePh : std::max(1, (int)std::round(origH * downScale));
             const SkImageInfo surfInfo = SkImageInfo::Make(pw, ph, kRGBA_8888_SkColorType, kPremul_SkAlphaType, SkColorSpace::MakeSRGB());
             sk_sp<SkSurface> ping = canvas->makeSurface(surfInfo);
             sk_sp<SkSurface> pong = canvas->makeSurface(surfInfo);
@@ -2410,6 +2560,13 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
                         grCtx->flush();
                     }
                     if (sk_sp<SkImage> finalImg = ping->makeImageSnapshot()) {
+                        if (hasCacheKey) {
+                            std::lock_guard<std::mutex> lock(fCacheLock);
+                            fEffectCache.push_front({effectCacheKey, finalImg});
+                            if (fEffectCache.size() > kMaxEffectCacheEntries) {
+                                fEffectCache.pop_back();
+                            }
+                        }
                         SkPaint outPaint;
                         if (lift >= 0) outPaint.setBlendMode(masked && !spill ? SkBlendMode::kSrcOver : SkBlendMode::kSrc);
                         canvas->save();
@@ -2466,171 +2623,45 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
     SkPaint paint;
     paint.setImageFilter(finalFilter);
     if (lift < 0) {
-        if (!sharp && canvas->recordingContext() && !canvas->getTotalMatrix().hasPerspective()) {
-            // Compute device-space bounds (taken) for cache clamping
-            SkDevice* device = SkCanvasPriv::TopDevice(canvas);
-            const SkMatrix toDevice = device ? device->localToDevice() : canvas->getTotalMatrix();
-            SkIRect taken = toDevice.hasPerspective() ? layerBounds.roundOut() : toDevice.mapRect(layerBounds).roundOut();
-            if (device) {
-                taken.intersect(SkIRect::MakeWH(device->width(), device->height()));
-            }
-            const int takenW = taken.width();
-            const int takenH = taken.height();
-            if (takenW > 0 && takenH > 0 && takenW <= 4096 && takenH <= 4096) {
-                // Skip caching if any active effect is timed, seesBehind, diffusing, or pieces3d
-                bool skipCache = false;
-                const bool hasDiffusing = diffusing(layer, lift, t) >= 0;
-                for (const LayerEffect& e : layer.effects) {
-                    if (e.hidden || e.id == kLift || (layer.video && e.id == "absent.datamosh")) continue;
-                    const Definition* d = find(e.id);
-                    const auto* defaults = d ? &d->defaults : nullptr;
-                    if (IsIdentityEffect(e, defaults, t)) continue;
-                    if (d && d->timed) {
-                        if (e.id == "absent.stextureflux") {
-                            if (std::abs(Value(e, defaults, "morphSpeed", 0, t, 0.3f)) > 1e-6f) { skipCache = true; break; }
-                        } else {
-                            skipCache = true; break;
-                        }
+        if (hasCacheKey) {
+            const SkImageInfo info = SkImageInfo::Make(cachePw, cachePh, kRGBA_8888_SkColorType, kPremul_SkAlphaType, SkColorSpace::MakeSRGB());
+            if (sk_sp<SkSurface> surface = SkSurfaces::RenderTarget(canvas->recordingContext(), skgpu::Budgeted::kYes, info)) {
+                const auto passStart = std::chrono::steady_clock::now();
+                const int surfaceAllocCount = 1;
+                const size_t intermediateBytes = (size_t)cachePw * cachePh * 4;
+                SkCanvas* sc = surface->getCanvas();
+                sc->clear(SK_ColorTRANSPARENT);
+                const float sx = (float)cachePw / (float)cacheTaken.width();
+                const float sy = (float)cachePh / (float)cacheTaken.height();
+                const SkMatrix toSurf = SkMatrix::Scale(sx, sy) *
+                                        SkMatrix::Translate(-(float)cacheTaken.left(), -(float)cacheTaken.top()) *
+                                        cacheToDevice;
+                sc->setMatrix(toSurf);
+                sc->saveLayer(&layerBounds, &paint);
+                if (!captured) source(sc);
+                sc->restore();
+                if (sk_sp<SkImage> outImg = surface->makeImageSnapshot()) {
+                    const double passMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - passStart).count();
+                    static std::atomic<int> sCacheMissProfileCount{0};
+                    static constexpr bool kCacheMissProfilingEnabled = true; // profiling switch (CPU/submission timing only)
+                    const int cacheFrame = sCacheMissProfileCount.fetch_add(1, std::memory_order_relaxed);
+                    if (kCacheMissProfilingEnabled && (cacheFrame < 3 || (cacheFrame % 10 == 0) || passMs > 33.0)) {
+                        __android_log_print(ANDROID_LOG_INFO, "AMPerf", "cache_miss layer=%lld cpu_submit_ms=%.2f res=%dx%d surfs=%d est_bytes=%zu frame=%d%s (CPU/submission timing, not GPU)",
+                                            (long long)layer.id, passMs, cachePw, cachePh, surfaceAllocCount, intermediateBytes, cacheFrame, passMs > 33.0 ? " slow=1" : "");
                     }
-                    if (d && (d->backdrop || d->below)) { skipCache = true; break; } // seesBehind
-                    if (pieces3d::IsEffect(e.id)) { skipCache = true; break; }
-                    if (hasDiffusing) { skipCache = true; break; }
-                }
-                if (!skipCache) {
-                    float evalScale = 1.0f;
-                    if (interactivePreview && previewProxyScale < 0.99f) {
-                        evalScale = std::clamp(previewProxyScale, 0.25f, 1.0f);
-                        const int minEdge = std::min(takenW, takenH);
-                        if (minEdge * evalScale < 128.0f) {
-                            evalScale = std::min(1.0f, 128.0f / (float)minEdge);
-                        }
-                    }
-                    const int pw = std::max(1, (int)std::round(takenW * evalScale));
-                    const int ph = std::max(1, (int)std::round(takenH * evalScale));
-                    uint64_t hash = 14695981039346656037ULL;
-                    const auto mixBytes = [&](const void* data, size_t len) {
-                        const uint8_t* bytes = static_cast<const uint8_t*>(data);
-                        for (size_t i = 0; i < len; i++) {
-                            hash ^= bytes[i];
-                            hash *= 1099511628211ULL;
-                        }
-                    };
-                    const auto mixFloat = [&](float v) {
-                        const float norm = (v == 0.0f) ? 0.0f : v;
-                        mixBytes(&norm, sizeof(norm));
-                    };
-                    const auto mixStr = [&](const std::string& s) {
-                        const size_t sz = s.size();
-                        mixBytes(&sz, sizeof(sz));
-                        if (sz > 0) mixBytes(s.data(), sz);
-                    };
-                    mixFloat(at.left());
-                    mixFloat(at.top());
-                    mixFloat(at.right());
-                    mixFloat(at.bottom());
-                    mixFloat(layerBounds.left());
-                    mixFloat(layerBounds.top());
-                    mixFloat(layerBounds.right());
-                    mixFloat(layerBounds.bottom());
-                    for (int i = 0; i < 9; i++) mixFloat(placed[i]);
-                    for (int i = 0; i < 9; i++) mixFloat(toDevice[i]);
-                    mixFloat(sourceInset);
-                    mixStr(layer.fillType);
-                    for (const LayerEffect& e : layer.effects) {
-                        if (e.hidden || e.id == kLift || (layer.video && e.id == "absent.datamosh")) continue;
-                        const Definition* d = find(e.id);
-                        const auto* defaults = d ? &d->defaults : nullptr;
-                        if (IsIdentityEffect(e, defaults, t)) continue;
-                        mixStr(e.id);
-                        mixBytes(&e.owner, sizeof(e.owner));
-                        mixBytes(&e.ownerStart, sizeof(e.ownerStart));
-                        for (const Property& p : e.props) {
-                            mixStr(p.name);
-                            for (int i = 0; i < 4; i++) mixFloat(p.anim.get(i, t, 0.0f));
-                        }
-                    }
-                    const double timedMs = 0.0; // skipCache ensures no timed effects
-                    const EffectCacheKey key{
-                        reinterpret_cast<uintptr_t>(canvas->recordingContext()),
-                        layer.id,
-                        pw,
-                        ph,
-                        mediaId,
-                        hash,
-                        timedMs,
-                        evalScale,
-                    };
-                    sk_sp<SkImage> cached;
                     {
                         std::lock_guard<std::mutex> lock(fCacheLock);
-                        for (auto it = fEffectCache.begin(); it != fEffectCache.end(); ++it) {
-                            if (it->key == key) {
-                                fEffectCache.splice(fEffectCache.begin(), fEffectCache, it);
-                                cached = it->image;
-                                break;
-                            }
+                        fEffectCache.push_front({effectCacheKey, outImg});
+                        if (fEffectCache.size() > kMaxEffectCacheEntries) {
+                            fEffectCache.pop_back();
                         }
                     }
-                    if (cached) {
-                        SkMatrix fromDevice;
-                        if (toDevice.invert(&fromDevice)) {
-                            canvas->save();
-                            canvas->concat(fromDevice);
-                            canvas->drawImageRect(cached, SkRect::MakeWH((float)pw, (float)ph), SkRect::Make(taken),
-                                                  SkSamplingOptions(SkFilterMode::kLinear), nullptr, SkCanvas::kStrict_SrcRectConstraint);
-                            canvas->restore();
-                        } else {
-                            canvas->drawImageRect(cached, SkRect::MakeWH((float)pw, (float)ph), layerBounds,
-                                                  SkSamplingOptions(SkFilterMode::kLinear), nullptr, SkCanvas::kStrict_SrcRectConstraint);
-                        }
-                        return true;
-                    }
-                    const SkImageInfo info = SkImageInfo::Make(pw, ph, kRGBA_8888_SkColorType, kPremul_SkAlphaType, SkColorSpace::MakeSRGB());
-                    if (sk_sp<SkSurface> surface = SkSurfaces::RenderTarget(canvas->recordingContext(), skgpu::Budgeted::kYes, info)) {
-                        const auto passStart = std::chrono::steady_clock::now();
-                        const int surfaceAllocCount = 1;
-                        const size_t intermediateBytes = (size_t)pw * ph * 4;
-                        SkCanvas* sc = surface->getCanvas();
-                        sc->clear(SK_ColorTRANSPARENT);
-                        const float sx = (float)pw / (float)takenW;
-                        const float sy = (float)ph / (float)takenH;
-                        const SkMatrix toSurf = SkMatrix::Scale(sx, sy) *
-                                                SkMatrix::Translate(-(float)taken.left(), -(float)taken.top()) *
-                                                toDevice;
-                        sc->setMatrix(toSurf);
-                        sc->saveLayer(&layerBounds, &paint);
-                        if (!captured) source(sc);
-                        sc->restore();
-                        if (sk_sp<SkImage> outImg = surface->makeImageSnapshot()) {
-                            const double passMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - passStart).count();
-                            static std::atomic<int> sCacheMissProfileCount{0};
-                            static constexpr bool kCacheMissProfilingEnabled = true; // profiling switch (CPU/submission timing only)
-                            const int cacheFrame = sCacheMissProfileCount.fetch_add(1, std::memory_order_relaxed);
-                            if (kCacheMissProfilingEnabled && (cacheFrame < 3 || (cacheFrame % 10 == 0) || passMs > 33.0)) {
-                                __android_log_print(ANDROID_LOG_INFO, "AMPerf", "cache_miss layer=%lld cpu_submit_ms=%.2f res=%dx%d surfs=%d est_bytes=%zu frame=%d%s (CPU/submission timing, not GPU)",
-                                                    (long long)layer.id, passMs, pw, ph, surfaceAllocCount, intermediateBytes, cacheFrame, passMs > 33.0 ? " slow=1" : "");
-                            }
-                            {
-                                std::lock_guard<std::mutex> lock(fCacheLock);
-                                fEffectCache.push_front({key, outImg});
-                                if (fEffectCache.size() > kMaxEffectCacheEntries) {
-                                    fEffectCache.pop_back();
-                                }
-                            }
-                            SkMatrix fromDevice;
-                            if (toDevice.invert(&fromDevice)) {
-                                canvas->save();
-                                canvas->concat(fromDevice);
-                                canvas->drawImageRect(outImg, SkRect::MakeWH((float)pw, (float)ph), SkRect::Make(taken),
-                                                      SkSamplingOptions(SkFilterMode::kLinear), nullptr, SkCanvas::kStrict_SrcRectConstraint);
-                                canvas->restore();
-                            } else {
-                                canvas->drawImageRect(outImg, SkRect::MakeWH((float)pw, (float)ph), layerBounds,
-                                                      SkSamplingOptions(SkFilterMode::kLinear), nullptr, SkCanvas::kStrict_SrcRectConstraint);
-                            }
-                            return true;
-                        }
-                    }
+                    canvas->save();
+                    canvas->concat(cacheFromDevice);
+                    canvas->drawImageRect(outImg, SkRect::MakeWH((float)cachePw, (float)cachePh), SkRect::Make(cacheTaken),
+                                          SkSamplingOptions(SkFilterMode::kLinear), nullptr, SkCanvas::kStrict_SrcRectConstraint);
+                    canvas->restore();
+                    return true;
                 }
             }
         }
