@@ -154,7 +154,7 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier, reserveEnd: Dp = 
     val previewQuality = state.settings.previewQuality
     val divisor = previewQuality.divisor
     val quality = 1f / divisor
-    val heavyScene = remember(scene) { scene.layers.any { !it.hidden && it.effects.count { e -> !e.hidden } >= 3 } }
+    val heavyScene = remember(scene) { scene.layers.any { !it["hidden"] == "true" && it.effects.count { e -> !e["hidden"] == "true" } >= 3 } }
     val autoProxyScale = if (previewQuality == PreviewQuality.Auto && state.playing) {
         if (heavyScene) 0.35f else 0.5f
     } else 1f
