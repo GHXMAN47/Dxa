@@ -1,0 +1,61 @@
+{
+ "id": "novatojiparticlesdissolve",
+ "name": "particles Dissolve (Nova)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "Granular particle dissolve with 3D travel.",
+ "params": [
+  {
+   "id": "progress",
+   "label": "Dissolve Progress",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "density",
+   "label": "Particle Density",
+   "type": "float",
+   "default": 400.0,
+   "min": 20.0,
+   "max": 400.0,
+   "step": 1.0
+  },
+  {
+   "id": "p_size",
+   "label": "Particle Size",
+   "type": "float",
+   "default": 1.35,
+   "min": 0.5,
+   "max": 10.0,
+   "step": 0.05
+  },
+  {
+   "id": "zDist",
+   "label": "Z Travel Distance",
+   "type": "float",
+   "default": 1.4,
+   "min": -5.0,
+   "max": 5.0,
+   "step": 0.05
+  },
+  {
+   "id": "scatter",
+   "label": "Scatter Amount",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.05
+  }
+ ],
+ "novaId": "com.alightcreative.effects.granular_dissolve",
+ "novaSourceSha256": "aceaa9be7dcf17643ae5f9bdab22856ddb1cc9e161bdefce1fdd5c8df291a37d",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float progress;\nuniform float density;\nuniform float p_size;\nuniform float zDist;\nuniform float scatter;\n\nfloat3 hash3 (float2 p ){\nfloat3 q = float3 (dot (p ,float2 (127.1 ,311.7 )),dot (p ,float2 (269.5 ,183.3 )),dot (p ,float2 (419.2 ,371.9 )));\nreturn fract (sin (q )* 43758.5453 );\n}\nfloat gradientNoise (float2 p ){\nfloat2 i = floor (p );\nfloat2 f = fract (p );\nfloat2 u = f * f * (3.0 - 2.0 * f );\nfloat n = mix (mix (dot (- 1.0 + 2.0 * hash3 (i ).xy ,f - float2 (0.0 ,0.0 )),dot (- 1.0 + 2.0 * hash3 (i + float2 (1.0 ,0.0 )).xy ,f - float2 (1.0 ,0.0 )),u .x ),mix (dot (- 1.0 + 2.0 * hash3 (i + float2 (0.0 ,1.0 )).xy ,f - float2 (0.0 ,1.0 )),dot (- 1.0 + 2.0 * hash3 (i + float2 (1.0 ,1.0 )).xy ,f - float2 (1.0 ,1.0 )),u .x ),u .y );\nreturn 0.5 + 0.5 * n ;\n}\nfloat fbm (float2 p ){\nfloat v = 0.0 ;\nfloat amp = 0.5 ;\nfloat freq = 1.0 ;\nfor (int i = 0 ;\ni < 4 ;\ni ++ ){\nv += amp * gradientNoise (p * freq );\nfreq *= 2.0 ;\namp *= 0.5 ;\n}\nreturn v ;\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 iResolution = size ;\nfloat2 fragCoord = (coord / max(size, float2(1.0))) * iResolution ;\nfloat2 uv = fragCoord / iResolution ;\nfloat aspect = iResolution .x / iResolution .y ;\nfloat noiseScale = 3.0 ;\nfloat dissolveMap = fbm (uv * float2 (aspect ,1.0 )* noiseScale + 10.0 );\nfloat t = progress * 1.6 ;\nfloat solidAlpha = smoothstep (t - 0.05 ,t + 0.05 ,dissolveMap );\nfloat3 finalColor = float3 (0.0 );\nif (solidAlpha > 0.001 ){\nfloat3 imgCol = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ;\nfinalColor = imgCol * solidAlpha ;\n}\nfloat gridDim = density ;\nfloat2 dims = float2 (gridDim * aspect ,gridDim );\nfloat2 cellSize = 1.0 / dims ;\nfloat2 id = floor (uv * dims );\nint range = 2 ;\nfor (int y = - 2 ;\ny <= 2 ;\ny ++ ){\nfor (int x = - 2 ;\nx <= 2 ;\nx ++ ){\nfloat2 offset = float2 (float (x ),float (y ));\nfloat2 neighborID = id + offset ;\nfloat2 origin = (neighborID + 0.5 )* cellSize ;\nfloat3 rnd = hash3 (neighborID );\nfloat pThreshold = fbm (origin * float2 (aspect ,1.0 )* noiseScale + 10.0 );\nif (t < pThreshold ){\ncontinue ;\n}\nfloat age = t - pThreshold ;\nfloat z = 1.0 + (age * zDist );\nif (z < 0.05 ){\ncontinue ;\n}\nif (z > 1.0 && solidAlpha > 0.5 ){\ncontinue ;\n}\nfloat2 flow = float2 (gradientNoise (neighborID * 0.1 + age ),gradientNoise (neighborID * 0.1 + age + 100.0 ))- 0.5 ;\nfloat2 jitter = rnd .xy - 0.5 ;\nfloat2 posOffset = (flow * 0.8 + jitter * 0.2 )* scatter * age ;\nfloat2 worldPos = (origin - 0.5 )* aspect ;\nworldPos += posOffset ;\nfloat2 projectedPos = worldPos / z ;\nprojectedPos .x /= aspect ;\nfloat2 screenPos = projectedPos + 0.5 ;\nfloat2 diff = uv - screenPos ;\ndiff .x *= aspect ;\nfloat dist = length (diff );\nfloat pSize = p_size * (0.8 + 0.4 * rnd .z );\nfloat radius = (0.5 * pSize )/ density / z ;\nfloat alpha = 1.0 - smoothstep (radius * 0.5 ,radius ,dist );\nif (alpha > 0.0 ){\nfloat3 pCol = float4(unpremul(image.eval(clamp((origin) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ;\nfloat distFade = 1.0 ;\nif (z > 1.0 ){\ndistFade = 1.0 / (1.0 + age * 2.0 );\n}\nelse {\ndistFade = smoothstep (0.05 ,0.3 ,z );\n}\nalpha *= distFade ;\nfinalColor = mix (finalColor ,pCol ,alpha );\n}\n}\n}\n{ float4 _nova_out = clamp(float4 (finalColor ,1.0 ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "also": [
+  "distort"
+ ],
+ "thumbnail": "thumb/novatojiparticlesdissolve.webp"
+}

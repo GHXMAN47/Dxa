@@ -1,0 +1,40 @@
+{
+ "id": "novacapcutmoody",
+ "name": "Moody (CapCut)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "Moody, muted teal-green look with lifted blacks.",
+ "params": [
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "lift",
+   "label": "Lift dos pretos",
+   "type": "float",
+   "default": 0.08,
+   "min": 0.0,
+   "max": 0.3,
+   "step": 0.01
+  },
+  {
+   "id": "desat",
+   "label": "Dessaturação",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.capcut.moody",
+ "novaSourceSha256": "289850cf33ca885f604c268b41857478d069953a3f48e7b7d0393cc8ca67f7c6",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float intensity;\nuniform float lift;\nuniform float desat;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 src = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat3 rgb = src .rgb ;\nrgb = rgb + float3 (0.0 ,0.02 ,0.03 )* (lift / 0.08 );\nrgb = pow (rgb ,float3 (1.15 ,1.05 ,0.95 ));\nfloat y = dot (rgb ,float3 (0.299 ,0.587 ,0.114 ));\nfloat3 moodyTint = mix (float3 (0.20 ,0.32 ,0.30 ),float3 (0.95 ,0.98 ,1.00 ),smoothstep (0.1 ,0.9 ,y ));\nfloat3 graded = rgb * moodyTint * 1.1 ;\nfloat3 gray = float3 (dot (graded ,float3 (0.299 ,0.587 ,0.114 )));\ngraded = mix (graded ,gray ,desat );\n{ float4 _nova_out = clamp(float4 (mix (src .rgb ,graded ,intensity ),src .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novacapcutmoody.webp"
+}

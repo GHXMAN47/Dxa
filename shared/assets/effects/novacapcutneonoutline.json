@@ -1,0 +1,40 @@
+{
+ "id": "novacapcutneonoutline",
+ "name": "Neon Outline (CapCut)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "Edge-only neon outline over black.",
+ "params": [
+  {
+   "id": "neonColor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ff30fff5"
+  },
+  {
+   "id": "strength",
+   "label": "Força",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.05
+  },
+  {
+   "id": "bg",
+   "label": "Fundo",
+   "type": "float",
+   "default": 0.05,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.capcut.neon.outline",
+ "novaSourceSha256": "a303938c7c2f373bd9eec60723ca47af8bcf224bc5105095c0970ba47e7290de",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float4 neonColor;\nuniform float strength;\nuniform float bg;\n\nfloat luma (float3 c ){\nreturn dot (c ,float3 (0.299 ,0.587 ,0.114 ));\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat2 ts = (1.0 / max(size, float2(1.0))) ;\nfloat c = luma (float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb );\nfloat l = luma (float4(unpremul(image.eval(clamp((uv + ts * float2 (- 1 ,0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb );\nfloat r = luma (float4(unpremul(image.eval(clamp((uv + ts * float2 (1 ,0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb );\nfloat t = luma (float4(unpremul(image.eval(clamp((uv + ts * float2 (0 ,- 1 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb );\nfloat b = luma (float4(unpremul(image.eval(clamp((uv + ts * float2 (0 ,1 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb );\nfloat edge = clamp ((abs (r - l )+ abs (b - t ))* strength ,0.0 ,1.0 );\nfloat3 col = float3 (bg )+ neonColor .rgb * edge * 1.5 ;\n{ float4 _nova_out = clamp(float4 (col ,float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "also": [
+  "drawing"
+ ],
+ "thumbnail": "thumb/novacapcutneonoutline.webp"
+}

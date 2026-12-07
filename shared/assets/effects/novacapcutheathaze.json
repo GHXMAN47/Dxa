@@ -1,0 +1,40 @@
+{
+ "id": "novacapcutheathaze",
+ "name": "Heat Haze (CapCut)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "Hot-air shimmer over the image.",
+ "params": [
+  {
+   "id": "amount",
+   "label": "Força",
+   "type": "float",
+   "default": 0.008,
+   "min": 0.0,
+   "max": 0.03,
+   "step": 0.0005
+  },
+  {
+   "id": "frequency",
+   "label": "Frequência",
+   "type": "float",
+   "default": 25.0,
+   "min": 1.0,
+   "max": 80.0,
+   "step": 0.5
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 2.5,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.1
+  }
+ ],
+ "novaId": "nova.effect.capcut.heat.haze",
+ "novaSourceSha256": "709ab26e256ef28f05104437d7c4bee116280851df7a9eae4e0f79e402da3497",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float amount;\nuniform float frequency;\nuniform float speed;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat w = sin (uv .y * frequency + time * speed )* sin (uv .x * frequency * 0.5 - time * speed * 0.7 );\nuv .x += w * amount ;\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((clamp (uv ,0.0 ,1.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novacapcutheathaze.webp"
+}

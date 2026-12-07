@@ -19,6 +19,7 @@ from typing import Any
 TOOLS_DIR = Path(__file__).resolve().parent
 DEFAULT_REPO = TOOLS_DIR.parent
 DEFAULT_SOURCE = Path("/sdcard/MT2/extracted/assets/effects")
+CONVERTER_VERSION = 2
 
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
@@ -76,8 +77,8 @@ SKSL_BUILTINS = {
     "rgb", "rgba", "xyz", "xyzw", "xy", "xz", "yz", "xw", "yw", "zw",
     "x", "y", "z", "w", "r", "g", "b", "a", "rg", "ra", "ba", "gb",
     "xxx", "yyy", "zzz", "www", "xyz", "rgb", "bgr", "xxxx",
-    "coord", "image", "size", "time", "visible", "layer",
-    "_nova_out", "_nova_uv", "_nova_premul",
+    "coord", "image", "size", "time", "visible", "layer", "pixel",
+    "_nova_out", "_nova_uv", "_nova_premul", "_nova_pass",
 }
 
 UNSUPPORTED_IDENTIFIERS = {
@@ -89,26 +90,31 @@ UNSUPPORTED_IDENTIFIERS = {
     "atomicExchange", "atomicCompSwap", "shared", "layout", "buffer",
     "struct", "gl_Position", "gl_TexCoord",
     "samplerCube", "sampler3D", "isampler2D", "usampler2D",
-    "texelFetch", "texelFetchOffset", "textureSize",
+    "texelFetchOffset",
     "textureGrad", "textureLod", "textureOffset",
     "bitfieldExtract", "bitfieldInsert", "findLSB", "findMSB",
     "packUnorm4x8", "unpackUnorm4x8",
-    "ivec2", "ivec3", "ivec4", "bvec2", "bvec3", "bvec4",
-    "mat2", "mat3", "mat4",
 }
 
-UNSUPPORTED_AC_TOKENS = {
-    "acLayerToScreen", "acLayerNorm", "acEscalaDePixel", "acEntradaDePe",
-    "acDeltaNivel", "acLayerCenter", "acCamadaParaTela", "acProporcaoDoNode",
-    "acLayerCenterNorm", "acRascunho", "acCamada", "acFrameDuration",
-    "acDirParaUv", "acIterationCount", "acPreviewSize", "acParaTela",
-    "acLayerNormAm", "acPivoDoAm", "acScreenToLayer", "acTela",
+SUPPORTED_AC_TOKENS = {
+    "acScreenNorm", "acResolution", "acScreenSize", "acTexelSize",
+    "acTime", "acAspect", "acLayerSize", "acTamanhoDaCamada",
+    "acEscalaDePixel", "acPass",
 }
 
 GLSL_TYPE_MAP = {
     "vec2": "float2",
     "vec3": "float3",
     "vec4": "float4",
+    "ivec2": "int2",
+    "ivec3": "int3",
+    "ivec4": "int4",
+    "bvec2": "bool2",
+    "bvec3": "bool3",
+    "bvec4": "bool4",
+    "mat2": "float2x2",
+    "mat3": "float3x3",
+    "mat4": "float4x4",
 }
 
 TOKEN_SPEC = [
@@ -239,6 +245,46 @@ def map_also_categories(root: ET.Element) -> list[str]:
     return also
 
 
+def strip_nova_prefix(text: str) -> str:
+    s = (text or "").strip()
+    low = s.lower()
+    for pref in (
+        "com.alightcreative.effects.",
+        "com.alightcreative.",
+        "alightcreative.effects.",
+        "nova.effect.",
+        "nv.effect.",
+        "gm.custom.",
+    ):
+        if low.startswith(pref):
+            return s[len(pref):]
+    return s
+
+
+def strip_thumb_prefixes(text: str) -> str:
+    s = strip_nova_prefix(text).lower().strip()
+    changed = True
+    while changed:
+        changed = False
+        for pref in (
+            "ultramotion.", "ultramotion-",
+            "capcut.", "capcut-",
+            "blurrr.", "blurrr-",
+            "blurr.", "blurr-",
+            "sapphire.", "sapphire-",
+            "boris.", "boris-",
+            "ae.", "ae-", "rg.", "rg-", "bcc.", "bcc-",
+            "nv.", "nv-", "gm.", "gm-", "um.", "um-",
+            "am.", "am-", "cc.", "cc-", "uni.", "uni-",
+            "tc.", "tc-", "vc.", "vc-", "toji.", "toji-",
+            "s.", "s-",
+        ):
+            if s.startswith(pref):
+                s = s[len(pref):]
+                changed = True
+    return s
+
+
 def build_thumb_inventory(source_dir: Path) -> list[dict[str, Any]]:
     dirs = [
         ("prontas", source_dir / "prontas", 3),
@@ -258,8 +304,26 @@ def build_thumb_inventory(source_dir: Path) -> list[dict[str, Any]]:
                     "prio": prio,
                     "stem": p.stem,
                     "norm": normalize_text(p.stem),
+                    "norm_no_nova": normalize_text(strip_nova_prefix(p.stem)),
+                    "norm_stripped": normalize_text(strip_thumb_prefixes(p.stem)),
                 })
     return items
+
+
+def extract_thumb_hint(root: ET.Element) -> str:
+    for attr in ("thumb", "preview"):
+        val = (root.attrib.get(attr) or "").strip()
+        if val:
+            return val
+    for el in root.findall(".//preview"):
+        for attr in ("thumb", "src", "file", "image", "preview", "icon"):
+            val = (el.attrib.get(attr) or "").strip()
+            if val:
+                return val
+        txt = (el.text or "").strip()
+        if txt:
+            return txt
+    return ""
 
 
 def match_thumbnail(
@@ -270,31 +334,50 @@ def match_thumbnail(
     inventory: list[dict[str, Any]],
 ) -> tuple[str | None, str, int, bool]:
     id_suffix = nova_id.split(".")[-1] if nova_id else ""
+    clean_name = re.sub(r"\s*\([^)]*\)\s*$", "", name or "")
     norm_stem = normalize_text(xml_stem)
+    norm_id_full = normalize_text(nova_id)
+    norm_id_no_nova = normalize_text(strip_nova_prefix(nova_id))
     norm_id = normalize_text(id_suffix)
-    norm_name = normalize_text(name)
+    norm_name = normalize_text(clean_name)
     norm_attr = normalize_text(Path(thumb_attr).stem) if thumb_attr else ""
+
+    stripped_cands = {
+        normalize_text(strip_thumb_prefixes(v))
+        for v in (xml_stem, nova_id, clean_name, Path(thumb_attr).stem if thumb_attr else "")
+        if v
+    } - {""}
 
     scored: list[tuple[int, int, str, str]] = []
     for item in inventory:
         ist = item["stem"]
         inorm = item["norm"]
+        ino_nova = item["norm_no_nova"]
+        istrip = item["norm_stripped"]
         score = 0
         method = ""
         if ist.lower() == xml_stem.lower():
             score, method = 100, "exact_xml_stem"
+        elif nova_id and ist.lower() == nova_id.lower():
+            score, method = 95, "exact_nova_id"
         elif id_suffix and ist.lower() == id_suffix.lower():
             score, method = 90, "exact_nova_id_suffix"
         elif thumb_attr and ist.lower() == Path(thumb_attr).stem.lower():
             score, method = 85, "exact_thumb_attr"
-        elif norm_name and inorm == norm_name:
-            score, method = 75, "exact_normalized_name"
-        elif norm_stem and inorm == norm_stem:
-            score, method = 70, "normalized_stem"
-        elif norm_id and inorm == norm_id:
-            score, method = 65, "normalized_id_suffix"
-        elif norm_attr and inorm == norm_attr:
-            score, method = 65, "normalized_thumb_attr"
+        elif norm_id_full and inorm == norm_id_full:
+            score, method = 82, "normalized_nova_id"
+        elif norm_id_no_nova and (ino_nova == norm_id_no_nova or inorm == norm_id_no_nova):
+            score, method = 80, "normalized_id_no_nova"
+        elif norm_stem and (inorm == norm_stem or ino_nova == norm_stem):
+            score, method = 78, "normalized_stem"
+        elif norm_name and (inorm == norm_name or ino_nova == norm_name):
+            score, method = 75, "normalized_name"
+        elif norm_attr and (inorm == norm_attr or ino_nova == norm_attr):
+            score, method = 72, "normalized_thumb_attr"
+        elif norm_id and (inorm == norm_id or ino_nova == norm_id):
+            score, method = 70, "normalized_id_suffix"
+        elif istrip and istrip in stripped_cands:
+            score, method = 65, "normalized_stripped_alias"
         if score >= 65:
             scored.append((score, item["prio"], item["path"], method))
 
@@ -330,16 +413,33 @@ def convert_glsl_to_sksl(
     code: str,
     param_map: dict[str, str],
     dxa_params: list[dict[str, Any]],
-    input_sampler: str,
+    content_samplers: set[str],
+    empty_samplers: set[str] | None = None,
+    xyz_params: dict[str, tuple[str, str, str]] | None = None,
     is_final_pass: bool = True,
     extra_samplers: set[str] | None = None,
-) -> tuple[str | None, str | None]:
+    pass_index: int | None = None,
+) -> tuple[str | None, str | None, list[str]]:
     """Conservatively validate and convert a Nova GLSL shader to Dxa SkSL."""
+    empty_samplers = empty_samplers or set()
+    xyz_params = xyz_params or {}
     extra_samplers = extra_samplers or set()
+    caps_used: list[str] = []
+    if len(content_samplers) == 0:
+        caps_used.append("zero_or_multi_content")
+    elif len(content_samplers) > 1:
+        caps_used.append("zero_or_multi_content")
+    if empty_samplers:
+        caps_used.append("src_empty_procedural")
+    if xyz_params:
+        caps_used.append("type_builtin_xyz")
+    if pass_index is not None:
+        caps_used.append("multipass_graph")
+
     try:
         tokens = tokenize_glsl(code)
     except ValueError as e:
-        return None, str(e)
+        return None, str(e), caps_used
 
     # Check preprocessor lines
     for kind, val in tokens:
@@ -347,22 +447,25 @@ def convert_glsl_to_sksl(
             stripped = val.strip()
             if stripped.startswith("#version"):
                 continue
-            return None, "unsupported_preprocessor"
+            return None, "unsupported_preprocessor", caps_used
         if kind == "STRING":
-            return None, "unsupported_string_literal"
+            return None, "unsupported_string_literal", caps_used
         if kind == "NUMBER" and val[-1] in {"u", "U"}:
-            return None, "uint_usage"
+            return None, "uint_usage", caps_used
         if kind == "OP" and val in {"&", "|", "^", "~", "<<", ">>", "&=", "|=", "^=", "<<=", ">>="}:
-            return None, "bitwise_operation"
+            return None, "bitwise_operation", caps_used
         if kind == "IDENT":
+            if val in {"mat2", "mat3", "mat4", "bvec2", "bvec3", "bvec4", "ivec2", "ivec3", "ivec4", "acEscalaDePixel"}:
+                if "type_builtin_xyz" not in caps_used:
+                    caps_used.append("type_builtin_xyz")
             if val in UNSUPPORTED_IDENTIFIERS:
-                if val in {"texelFetch", "textureSize", "texelFetchOffset", "textureGrad", "textureLod", "textureOffset"}:
-                    return None, "unsupported_texture_call"
+                if val in {"texelFetchOffset", "textureGrad", "textureLod", "textureOffset"}:
+                    return None, "unsupported_texture_call", caps_used
                 if val in {"uint", "uvec2", "uvec3", "uvec4"}:
-                    return None, "uint_usage"
-                return None, f"unsupported_identifier:{val}"
-            if val in UNSUPPORTED_AC_TOKENS:
-                return None, f"unsupported_builtin:{val}"
+                    return None, "uint_usage", caps_used
+                return None, f"unsupported_identifier:{val}", caps_used
+            if val.startswith("ac") and len(val) > 2 and val[2].isupper() and val not in SUPPORTED_AC_TOKENS:
+                return None, f"unsupported_builtin:{val}", caps_used
 
     # Strip #version and precision statements, collect top-level declarations
     filtered: list[tuple[str, str]] = []
@@ -380,57 +483,109 @@ def convert_glsl_to_sksl(
         filtered.append((kind, val))
         i += 1
 
-    # Check top-level structure: reject mutable globals, functions taking sampler2D, and verify main
+    # Top-level structure analysis + safe mutable-global handling
     depth = 0
+    pdepth_top = 0
     has_main = False
     declared_funcs: set[str] = set()
     declared_consts: set[str] = set()
     declared_locals: set[str] = set()
+    # Map global_name -> (decl_start_idx, decl_end_idx_excl, type_tok, init_tokens)
+    top_globals: dict[str, tuple[int, int, str, list[tuple[str, str]]]] = {}
     used_time = False
     used_layer = False
+    used_pixel = False
     has_frag_color = False
+    all_type_names = {
+        "void", "float", "vec2", "vec3", "vec4",
+        "int", "ivec2", "ivec3", "ivec4",
+        "bool", "bvec2", "bvec3", "bvec4",
+        "mat2", "mat3", "mat4",
+        "float2", "float3", "float4",
+        "int2", "int3", "int4",
+        "bool2", "bool3", "bool4",
+        "float2x2", "float3x3", "float4x4",
+    }
 
+    # First pass: collect functions, consts, top-level globals, and locals
     i = 0
+    current_func: str | None = None
+    refs_in_helpers: set[str] = set()
+    mutated_globals: set[str] = set()
     while i < len(filtered):
         kind, val = filtered[i]
         if val == "{":
             depth += 1
         elif val == "}":
             depth = max(0, depth - 1)
-        elif depth == 0:
+            if depth == 0:
+                current_func = None
+        elif val == "(":
+            pdepth_top += 1
+        elif val == ")":
+            pdepth_top = max(0, pdepth_top - 1)
+        elif depth == 0 and pdepth_top == 0:
             if kind == "IDENT" and val == "uniform":
-                # Skip existing uniform declaration; we emit canonical Dxa uniforms
                 while i < len(filtered) and filtered[i] != ("PUNCT", ";"):
                     i += 1
                 i += 1
                 continue
             if kind == "IDENT" and val == "const":
-                # const TYPE NAME = ...;
                 if i + 2 < len(filtered) and filtered[i + 2][0] == "IDENT":
                     declared_consts.add(filtered[i + 2][1])
-            elif kind == "IDENT" and val in {"void", "float", "vec2", "vec3", "vec4", "int", "bool", "float2", "float3", "float4"}:
+                while i < len(filtered) and filtered[i] != ("PUNCT", ";"):
+                    i += 1
+                i += 1
+                continue
+            if kind == "IDENT" and val in all_type_names:
                 if i + 1 < len(filtered) and filtered[i + 1][0] == "IDENT":
                     fname = filtered[i + 1][1]
                     if i + 2 < len(filtered) and filtered[i + 2] == ("PUNCT", "("):
                         declared_funcs.add(fname)
+                        current_func = fname
                         if fname == "main":
                             has_main = True
-                        # Check function params for sampler2D
                         j = i + 3
-                        while j < len(filtered) and filtered[j] != ("PUNCT", ")"):
-                            if filtered[j][0] == "IDENT" and filtered[j][1] in {"sampler2D", "shader"}:
-                                return None, "unsupported_sampler_param"
-                            if filtered[j][0] == "IDENT":
+                        fpdepth = 1
+                        while j < len(filtered) and fpdepth > 0:
+                            if filtered[j] == ("PUNCT", "("):
+                                fpdepth += 1
+                            elif filtered[j] == ("PUNCT", ")"):
+                                fpdepth -= 1
+                                if fpdepth == 0:
+                                    break
+                            elif filtered[j][0] == "IDENT" and filtered[j][1] in {"sampler2D", "shader"}:
+                                return None, "unsupported_sampler_param", caps_used
+                            elif filtered[j][0] == "IDENT" and filtered[j][1] not in all_type_names:
                                 declared_locals.add(filtered[j][1])
                             j += 1
                     else:
-                        return None, "mutable_global"
-        else:
-            # Inside function body: check for-loop bounds and local var declarations
+                        # Top-level global variable declaration: TYPE NAME [= init] ;
+                        if val == "void":
+                            return None, "mutable_global", caps_used
+                        j = i + 2
+                        while j < len(filtered) and filtered[j] != ("PUNCT", ";"):
+                            if filtered[j] == ("PUNCT", "[") or filtered[j] == ("PUNCT", ","):
+                                return None, "mutable_global", caps_used
+                            j += 1
+                        if j >= len(filtered):
+                            return None, "mutable_global", caps_used
+                        init_toks = filtered[i + 3:j] if (i + 2 < j and filtered[i + 2] == ("OP", "=")) else []
+                        if not init_toks and i + 2 != j:
+                            return None, "mutable_global", caps_used
+                        top_globals[fname] = (i, j + 1, val, init_toks)
+                        i = j + 1
+                        continue
+        elif depth > 0:
+            if current_func and current_func != "main" and kind == "IDENT":
+                if val in xyz_params:
+                    return None, "unsupported_xyz_in_helper", caps_used
+                refs_in_helpers.add(val)
+            if kind == "IDENT" and i + 1 < len(filtered) and filtered[i + 1][0] == "OP" and filtered[i + 1][1] in {"=", "+=", "-=", "*=", "/=", "++", "--"}:
+                mutated_globals.add(val)
             if kind == "IDENT" and val == "for":
-                # Expect for ( init ; cond ; step )
                 if i + 1 >= len(filtered) or filtered[i + 1] != ("PUNCT", "("):
-                    return None, "dynamic_loop"
+                    return None, "dynamic_loop", caps_used
                 j = i + 2
                 semi = 0
                 cond_tokens: list[tuple[str, str]] = []
@@ -449,13 +604,11 @@ def convert_glsl_to_sksl(
                         cond_tokens.append((tk, tv))
                     j += 1
                 if semi != 2 or not cond_tokens:
-                    return None, "dynamic_loop"
-                # Condition must only reference loop var, operators, numbers, or consts
+                    return None, "dynamic_loop", caps_used
                 for ck, cv in cond_tokens:
                     if ck == "IDENT" and cv in param_map:
-                        return None, "dynamic_loop"
-            if kind == "IDENT" and val in {"float", "vec2", "vec3", "vec4", "int", "bool", "float2", "float3", "float4"}:
-                # Collect local variable names in simple declarations
+                        return None, "dynamic_loop", caps_used
+            if kind == "IDENT" and val in all_type_names:
                 j = i + 1
                 while j < len(filtered) and filtered[j] not in {("PUNCT", ";"), ("PUNCT", ")")}:
                     if filtered[j][0] == "IDENT" and (j == i + 1 or filtered[j - 1] == ("PUNCT", ",")):
@@ -463,18 +616,38 @@ def convert_glsl_to_sksl(
                     j += 1
         i += 1
 
+    # Classify top-level globals: const promotion or hoist into main
+    promote_const: set[str] = set()
+    hoist_to_main: list[tuple[str, str, list[tuple[str, str]]]] = []
+    skip_ranges: list[tuple[int, int]] = []
+    if top_globals:
+        caps_used.append("mutable_global_rewrite")
+    for gname, (gstart, gend, gtype, ginit) in top_globals.items():
+        if gname not in mutated_globals and ginit and all(
+            (tk in {"NUMBER", "OP", "PUNCT"} or (tk == "IDENT" and (tv in declared_consts or tv in GLSL_TYPE_MAP or tv in SKSL_BUILTINS or tv in all_type_names)))
+            for tk, tv in ginit
+        ):
+            promote_const.add(gname)
+            declared_consts.add(gname)
+        elif gname not in refs_in_helpers and gname not in param_map:
+            hoist_to_main.append((gtype, gname, ginit))
+            skip_ranges.append((gstart, gend))
+            declared_locals.add(gname)
+        else:
+            return None, "mutable_global", caps_used
+
     if not has_main:
-        return None, "missing_main"
+        return None, "missing_main", caps_used
 
     # Reject if fragColor.rgb / gl_FragColor.rgb component assignment is used
     for idx in range(len(filtered) - 2):
         if filtered[idx][0] == "IDENT" and filtered[idx][1] in {"fragColor", "gl_FragColor"}:
             has_frag_color = True
             if filtered[idx + 1] == ("PUNCT", "."):
-                return None, "unsupported_partial_output_write"
+                return None, "unsupported_partial_output_write", caps_used
 
     if not has_frag_color:
-        return None, "missing_output_assignment"
+        return None, "missing_output_assignment", caps_used
 
     # Rewrite tokens into SkSL
     out_parts: list[str] = []
@@ -484,7 +657,21 @@ def convert_glsl_to_sksl(
     main_guard_emitted = False
 
     while i < len(filtered):
+        # Skip globals hoisted into main
+        skipped_global = False
+        for s_start, s_end in skip_ranges:
+            if s_start <= i < s_end:
+                i = s_end
+                skipped_global = True
+                break
+        if skipped_global:
+            continue
+
         kind, val = filtered[i]
+
+        # Emit const for promoted globals
+        if depth == 0 and kind == "IDENT" and i + 1 < len(filtered) and filtered[i + 1][0] == "IDENT" and filtered[i + 1][1] in promote_const:
+            out_parts.append("const ")
 
         # Skip top-level uniform declarations (we emit Dxa uniforms at the top)
         if depth == 0 and kind == "IDENT" and val == "uniform":
@@ -509,6 +696,24 @@ def convert_glsl_to_sksl(
                     "        return half4(0.0);\n"
                     "    }\n"
                 )
+                for xname, (xid, yid, zid) in xyz_params.items():
+                    out_parts.append(f"    float3 {xname} = float3({xid}, {yid}, {zid});\n")
+                    declared_locals.add(xname)
+                for htype, hname, hinit in hoist_to_main:
+                    sk_type = GLSL_TYPE_MAP.get(htype, htype)
+                    if hinit:
+                        hinit_str, herr = _convert_expr_tokens(hinit, param_map, content_samplers, empty_samplers, extra_samplers)
+                        if herr:
+                            return None, herr, caps_used
+                        if "time" in hinit_str:
+                            used_time = True
+                        if "layer" in hinit_str:
+                            used_layer = True
+                        if "pixel" in hinit_str:
+                            used_pixel = True
+                        out_parts.append(f"    {sk_type} {hname} = {hinit_str};\n")
+                    else:
+                        out_parts.append(f"    {sk_type} {hname};\n")
                 main_guard_emitted = True
             i += 1
             continue
@@ -521,9 +726,8 @@ def convert_glsl_to_sksl(
             i += 1
             continue
 
-        # Rewrite texture(sampler, uv) / texture2D(sampler, uv)
-        if kind == "IDENT" and val in {"texture", "texture2D"} and i + 1 < len(filtered) and filtered[i + 1] == ("PUNCT", "("):
-            # Extract arguments: sampler, uv_expr
+        # Rewrite textureSize(sampler, 0) -> int2(size)
+        if kind == "IDENT" and val == "textureSize" and i + 1 < len(filtered) and filtered[i + 1] == ("PUNCT", "("):
             j = i + 2
             pdepth = 1
             args: list[list[tuple[str, str]]] = [[]]
@@ -543,21 +747,104 @@ def convert_glsl_to_sksl(
                     args[-1].append((tk, tv))
                 j += 1
             if len(args) != 2 or len(args[0]) != 1 or args[0][0][0] != "IDENT":
-                return None, "unsupported_texture_call"
+                return None, "unsupported_texture_call", caps_used
             samp = args[0][0][1]
-            if samp == input_sampler:
+            if samp in empty_samplers:
+                return None, "unsupported_empty_texture_size", caps_used
+            if samp not in content_samplers and samp not in extra_samplers:
+                return None, f"unresolved_sampler:{samp}", caps_used
+            out_parts.append("int2(size)")
+            i = j + 1
+            continue
+
+        # Rewrite texelFetch(sampler, coordExpr, 0)
+        if kind == "IDENT" and val == "texelFetch" and i + 1 < len(filtered) and filtered[i + 1] == ("PUNCT", "("):
+            j = i + 2
+            pdepth = 1
+            args = [[]]
+            while j < len(filtered) and pdepth > 0:
+                tk, tv = filtered[j]
+                if tv == "(":
+                    pdepth += 1
+                    args[-1].append((tk, tv))
+                elif tv == ")":
+                    pdepth -= 1
+                    if pdepth == 0:
+                        break
+                    args[-1].append((tk, tv))
+                elif tv == "," and pdepth == 1:
+                    args.append([])
+                else:
+                    args[-1].append((tk, tv))
+                j += 1
+            if len(args) != 3 or len(args[0]) != 1 or args[0][0][0] != "IDENT":
+                return None, "unsupported_texture_call", caps_used
+            samp = args[0][0][1]
+            if samp in empty_samplers:
+                return None, "unsupported_empty_texel_fetch", caps_used
+            dxa_samp = "image" if samp in content_samplers else (samp if samp in extra_samplers else "")
+            if not dxa_samp:
+                return None, f"unresolved_sampler:{samp}", caps_used
+            coord_converted, err = _convert_expr_tokens(args[1], param_map, content_samplers, empty_samplers, extra_samplers)
+            if err:
+                return None, err, caps_used
+            if "time" in coord_converted:
+                used_time = True
+            if "layer" in coord_converted:
+                used_layer = True
+            if "pixel" in coord_converted:
+                used_pixel = True
+            out_parts.append(
+                f"float4(unpremul({dxa_samp}.eval(clamp(float2({coord_converted}) + 0.5, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))))"
+            )
+            i = j + 1
+            continue
+
+        # Rewrite texture(sampler, uv) / texture2D(sampler, uv) / texture2DCv(sampler.texture, uv)
+        if kind == "IDENT" and val in {"texture", "texture2D", "texture2DCv"} and i + 1 < len(filtered) and filtered[i + 1] == ("PUNCT", "("):
+            j = i + 2
+            pdepth = 1
+            args = [[]]
+            while j < len(filtered) and pdepth > 0:
+                tk, tv = filtered[j]
+                if tv == "(":
+                    pdepth += 1
+                    args[-1].append((tk, tv))
+                elif tv == ")":
+                    pdepth -= 1
+                    if pdepth == 0:
+                        break
+                    args[-1].append((tk, tv))
+                elif tv == "," and pdepth == 1:
+                    args.append([])
+                else:
+                    args[-1].append((tk, tv))
+                j += 1
+            s_arg = args[0] if args else []
+            if len(s_arg) == 3 and s_arg[0][0] == "IDENT" and s_arg[1] == ("PUNCT", ".") and s_arg[2] == ("IDENT", "texture"):
+                s_arg = [s_arg[0]]
+            if len(args) != 2 or len(s_arg) != 1 or s_arg[0][0] != "IDENT":
+                return None, "unsupported_texture_call", caps_used
+            samp = s_arg[0][1]
+            if samp in empty_samplers:
+                out_parts.append("float4(0.0)")
+                i = j + 1
+                continue
+            if samp in content_samplers:
                 dxa_samp = "image"
             elif samp in extra_samplers:
                 dxa_samp = samp
             else:
-                return None, f"unresolved_sampler:{samp}"
-            uv_converted, err = _convert_expr_tokens(args[1], param_map, input_sampler, extra_samplers)
+                return None, f"unresolved_sampler:{samp}", caps_used
+            uv_converted, err = _convert_expr_tokens(args[1], param_map, content_samplers, empty_samplers, extra_samplers)
             if err:
-                return None, err
+                return None, err, caps_used
             if "time" in uv_converted:
                 used_time = True
             if "layer" in uv_converted:
                 used_layer = True
+            if "pixel" in uv_converted:
+                used_pixel = True
             out_parts.append(
                 f"float4(unpremul({dxa_samp}.eval(clamp(({uv_converted}) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))))"
             )
@@ -567,19 +854,21 @@ def convert_glsl_to_sksl(
         # Rewrite fragColor = expr; / gl_FragColor = expr;
         if kind == "IDENT" and val in {"fragColor", "gl_FragColor"}:
             if i + 1 >= len(filtered) or filtered[i + 1] != ("OP", "="):
-                return None, "unsupported_output_usage"
+                return None, "unsupported_output_usage", caps_used
             j = i + 2
             expr_tokens: list[tuple[str, str]] = []
             while j < len(filtered) and filtered[j] != ("PUNCT", ";"):
                 expr_tokens.append(filtered[j])
                 j += 1
-            expr_str, err = _convert_expr_tokens(expr_tokens, param_map, input_sampler, extra_samplers)
+            expr_str, err = _convert_expr_tokens(expr_tokens, param_map, content_samplers, empty_samplers, extra_samplers)
             if err:
-                return None, err
+                return None, err, caps_used
             if "time" in expr_str:
                 used_time = True
             if "layer" in expr_str:
                 used_layer = True
+            if "pixel" in expr_str:
+                used_pixel = True
             out_parts.append(
                 f"{{ float4 _nova_out = clamp({expr_str}, 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}"
             )
@@ -593,11 +882,13 @@ def convert_glsl_to_sksl(
             continue
 
         # Normal token mapping
-        mapped, t_flag, l_flag = _map_single_token(kind, val, param_map, input_sampler, extra_samplers)
+        mapped, t_flag, l_flag, px_flag = _map_single_token(kind, val, param_map, content_samplers, extra_samplers)
         if t_flag:
             used_time = True
         if l_flag:
             used_layer = True
+        if px_flag:
+            used_pixel = True
         out_parts.append(mapped)
         if val == ";":
             out_parts.append("\n")
@@ -629,7 +920,7 @@ def convert_glsl_to_sksl(
         if idx > 0 and body_tokens[idx - 1] == ("PUNCT", "."):
             continue
         if tv not in known_idents:
-            return None, f"unresolved_identifier:{tv}"
+            return None, f"unresolved_identifier:{tv}", caps_used
 
     # Build uniform header
     header_lines = [
@@ -645,6 +936,10 @@ def convert_glsl_to_sksl(
         header_lines.append("uniform float time;")
     if used_layer:
         header_lines.append("uniform float2 layer;")
+    if used_pixel:
+        header_lines.append("uniform float pixel;")
+    if pass_index is not None:
+        header_lines.append(f"const int _nova_pass = {pass_index};")
 
     type_for_param = {
         "float": "float",
@@ -660,57 +955,63 @@ def convert_glsl_to_sksl(
         header_lines.append(f"uniform {ptype} {pid};")
 
     full_sksl = "\n".join(header_lines) + "\n\n" + body
-    return full_sksl, None
+    return full_sksl, None, caps_used
 
 
 def _map_single_token(
     kind: str,
     val: str,
     param_map: dict[str, str],
-    input_sampler: str,
+    content_samplers: set[str],
     extra_samplers: set[str],
-) -> tuple[str, bool, bool]:
+) -> tuple[str, bool, bool, bool]:
     used_time = False
     used_layer = False
+    used_pixel = False
     if kind == "NUMBER":
         if val.endswith(("f", "F")):
             val = val[:-1]
-        return val, False, False
+        return val, False, False, False
     if kind == "IDENT":
         if val in GLSL_TYPE_MAP:
-            return GLSL_TYPE_MAP[val], False, False
+            return GLSL_TYPE_MAP[val], False, False, False
         if val == "acScreenNorm" or val == "vTexCoord":
-            return "(coord / max(size, float2(1.0)))", False, False
+            return "(coord / max(size, float2(1.0)))", False, False, False
         if val in {"acResolution", "acScreenSize", "uResolution"}:
-            return "size", False, False
+            return "size", False, False, False
         if val == "acTexelSize":
-            return "(1.0 / max(size, float2(1.0)))", False, False
+            return "(1.0 / max(size, float2(1.0)))", False, False, False
         if val in {"acTime", "uTime"}:
-            return "time", True, False
+            return "time", True, False, False
         if val == "acAspect":
-            return "(size.x / max(size.y, 1.0))", False, False
+            return "(size.x / max(size.y, 1.0))", False, False, False
         if val in {"acLayerSize", "acTamanhoDaCamada"}:
-            return "layer", False, True
+            return "layer", False, True, False
+        if val == "acEscalaDePixel":
+            return "pixel", False, False, True
+        if val == "acPass":
+            return "_nova_pass", False, False, False
         if val == "gl_FragCoord":
-            return "float4(coord, 0.0, 1.0)", False, False
-        if val == input_sampler:
-            return "image", False, False
+            return "float4(coord, 0.0, 1.0)", False, False, False
+        if val in content_samplers:
+            return "image", False, False, False
         if val in param_map:
-            return param_map[val], False, False
-    return val, used_time, used_layer
+            return param_map[val], False, False, False
+    return val, used_time, used_layer, used_pixel
 
 
 def _convert_expr_tokens(
     expr_tokens: list[tuple[str, str]],
     param_map: dict[str, str],
-    input_sampler: str,
+    content_samplers: set[str],
+    empty_samplers: set[str],
     extra_samplers: set[str],
 ) -> tuple[str, str | None]:
     parts: list[str] = []
     i = 0
     while i < len(expr_tokens):
         tk, tv = expr_tokens[i]
-        if tk == "IDENT" and tv in {"texture", "texture2D"} and i + 1 < len(expr_tokens) and expr_tokens[i + 1] == ("PUNCT", "("):
+        if tk == "IDENT" and tv == "textureSize" and i + 1 < len(expr_tokens) and expr_tokens[i + 1] == ("PUNCT", "("):
             j = i + 2
             pdepth = 1
             args: list[list[tuple[str, str]]] = [[]]
@@ -732,10 +1033,81 @@ def _convert_expr_tokens(
             if len(args) != 2 or len(args[0]) != 1 or args[0][0][0] != "IDENT":
                 return "", "unsupported_texture_call"
             samp = args[0][0][1]
-            dxa_samp = "image" if samp == input_sampler else (samp if samp in extra_samplers else "")
+            if samp in empty_samplers:
+                return "", "unsupported_empty_texture_size"
+            if samp not in content_samplers and samp not in extra_samplers:
+                return "", f"unresolved_sampler:{samp}"
+            parts.append("int2(size)")
+            i = j + 1
+            continue
+        if tk == "IDENT" and tv == "texelFetch" and i + 1 < len(expr_tokens) and expr_tokens[i + 1] == ("PUNCT", "("):
+            j = i + 2
+            pdepth = 1
+            args = [[]]
+            while j < len(expr_tokens) and pdepth > 0:
+                atk, atv = expr_tokens[j]
+                if atv == "(":
+                    pdepth += 1
+                    args[-1].append((atk, atv))
+                elif atv == ")":
+                    pdepth -= 1
+                    if pdepth == 0:
+                        break
+                    args[-1].append((atk, atv))
+                elif atv == "," and pdepth == 1:
+                    args.append([])
+                else:
+                    args[-1].append((atk, atv))
+                j += 1
+            if len(args) != 3 or len(args[0]) != 1 or args[0][0][0] != "IDENT":
+                return "", "unsupported_texture_call"
+            samp = args[0][0][1]
+            if samp in empty_samplers:
+                return "", "unsupported_empty_texel_fetch"
+            dxa_samp = "image" if samp in content_samplers else (samp if samp in extra_samplers else "")
             if not dxa_samp:
                 return "", f"unresolved_sampler:{samp}"
-            uv_str, err = _convert_expr_tokens(args[1], param_map, input_sampler, extra_samplers)
+            coord_str, err = _convert_expr_tokens(args[1], param_map, content_samplers, empty_samplers, extra_samplers)
+            if err:
+                return "", err
+            parts.append(
+                f"float4(unpremul({dxa_samp}.eval(clamp(float2({coord_str}) + 0.5, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))))"
+            )
+            i = j + 1
+            continue
+        if tk == "IDENT" and tv in {"texture", "texture2D", "texture2DCv"} and i + 1 < len(expr_tokens) and expr_tokens[i + 1] == ("PUNCT", "("):
+            j = i + 2
+            pdepth = 1
+            args = [[]]
+            while j < len(expr_tokens) and pdepth > 0:
+                atk, atv = expr_tokens[j]
+                if atv == "(":
+                    pdepth += 1
+                    args[-1].append((atk, atv))
+                elif atv == ")":
+                    pdepth -= 1
+                    if pdepth == 0:
+                        break
+                    args[-1].append((atk, atv))
+                elif atv == "," and pdepth == 1:
+                    args.append([])
+                else:
+                    args[-1].append((atk, atv))
+                j += 1
+            s_arg = args[0] if args else []
+            if len(s_arg) == 3 and s_arg[0][0] == "IDENT" and s_arg[1] == ("PUNCT", ".") and s_arg[2] == ("IDENT", "texture"):
+                s_arg = [s_arg[0]]
+            if len(args) != 2 or len(s_arg) != 1 or s_arg[0][0] != "IDENT":
+                return "", "unsupported_texture_call"
+            samp = s_arg[0][1]
+            if samp in empty_samplers:
+                parts.append("float4(0.0)")
+                i = j + 1
+                continue
+            dxa_samp = "image" if samp in content_samplers else (samp if samp in extra_samplers else "")
+            if not dxa_samp:
+                return "", f"unresolved_sampler:{samp}"
+            uv_str, err = _convert_expr_tokens(args[1], param_map, content_samplers, empty_samplers, extra_samplers)
             if err:
                 return "", err
             parts.append(
@@ -743,7 +1115,7 @@ def _convert_expr_tokens(
             )
             i = j + 1
             continue
-        mapped, _, _ = _map_single_token(tk, tv, param_map, input_sampler, extra_samplers)
+        mapped, _, _, _ = _map_single_token(tk, tv, param_map, content_samplers, extra_samplers)
         parts.append(mapped)
         if tk in {"IDENT", "NUMBER", "OP"}:
             parts.append(" ")
@@ -809,10 +1181,12 @@ def evaluate_xml(
         "status": "unsupported",
         "reason": "",
         "thumbnail_source": None,
+        "thumbnail_status": "missing",
         "thumbnail_match_method": "none",
         "thumbnail_match_score": 0,
         "pass_count": 0,
         "conversion_class": "unsupported",
+        "capabilities_used": [],
     }
 
     try:
@@ -880,17 +1254,36 @@ def evaluate_xml(
         base_entry["reason"] = "internal_or_deprecated"
         return base_entry, None
     if root.find("iterations") is not None or root.find("shutter") is not None:
-        base_entry["reason"] = "unsupported_iterations_or_shutter"
+        base_entry["reason"] = "multipass_iteration_unsupported"
         return base_entry, None
 
     passes_el = root.find("passes")
     pass_els = passes_el.findall("pass") if passes_el is not None else []
     base_entry["pass_count"] = len(pass_els) if pass_els else 1
 
-    # Conservative: multi-pass with <passes> only if linear single-pass or simple unsupported check
+    # Validate linear multi-pass <passes> if present
+    pass_targets: list[str] = []
     if pass_els:
-        base_entry["reason"] = "unsupported_multi_pass_graph"
-        return base_entry, None
+        for idx, ps in enumerate(pass_els):
+            if ps.attrib.get("skipIfZero") or (ps.text or "").strip():
+                base_entry["reason"] = "multipass_multi_input_unsupported"
+                return base_entry, None
+            tgt = (ps.attrib.get("target") or "").strip()
+            if "," in tgt:
+                base_entry["reason"] = "multipass_multi_input_unsupported"
+                return base_entry, None
+            if idx < len(pass_els) - 1 and not tgt:
+                base_entry["reason"] = "multipass_missing_target"
+                return base_entry, None
+            if idx == len(pass_els) - 1 and tgt:
+                base_entry["reason"] = "multipass_ambiguous_final"
+                return base_entry, None
+            pass_targets.append(tgt)
+        # Ensure no duplicate buffer targets (no cyclic ping-pong overwrite)
+        non_empty_targets = [t for t in pass_targets if t]
+        if len(non_empty_targets) != len(set(non_empty_targets)):
+            base_entry["reason"] = "multipass_cycle"
+            return base_entry, None
 
     shader_el = root.find("shader")
     if shader_el is None or not (shader_el.text or "").strip():
@@ -904,6 +1297,9 @@ def evaluate_xml(
     param_map: dict[str, str] = {}
     used_ids: set[str] = set()
     content_samplers: list[str] = []
+    empty_samplers: set[str] = set()
+    xyz_params: dict[str, tuple[str, str, str]] = {}
+    buffer_scales: dict[str, float] = {}
 
     if params_el is not None:
         for child in params_el:
@@ -916,20 +1312,38 @@ def evaluate_xml(
                 return base_entry, None
 
             if tag == "texture":
-                src = child.attrib.get("src", "").strip()
+                src = child.attrib.get("src", "").strip() or child.attrib.get("srcType", "").strip()
                 if src == "content":
                     content_samplers.append(pid_raw)
+                    continue
+                if src in {"empty", ""}:
+                    empty_samplers.add(pid_raw)
                     continue
                 if src == "layer":
                     base_entry["reason"] = "external_layer_input"
                     return base_entry, None
                 if src == "history":
-                    base_entry["reason"] = "temporal_feedback"
+                    base_entry["reason"] = "multipass_feedback"
                     return base_entry, None
                 if src == "buffer":
-                    base_entry["reason"] = "unsupported_multi_pass_graph"
-                    return base_entry, None
-                base_entry["reason"] = f"unsupported_texture_src:{src or 'empty'}"
+                    if not pass_els:
+                        base_entry["reason"] = "multipass_missing_target"
+                        return base_entry, None
+                    if child.attrib.get("margin"):
+                        base_entry["reason"] = "multipass_resolution_semantics"
+                        return base_entry, None
+                    sc_raw = child.attrib.get("scale", "1.0").strip()
+                    try:
+                        sc = float(sc_raw)
+                    except Exception:
+                        base_entry["reason"] = "multipass_resolution_semantics"
+                        return base_entry, None
+                    if sc not in {1.0, 0.5, 0.25}:
+                        base_entry["reason"] = "multipass_resolution_semantics"
+                        return base_entry, None
+                    buffer_scales[pid_raw] = 1.0 / sc
+                    continue
+                base_entry["reason"] = f"unsupported_texture_src:{src}"
                 return base_entry, None
 
             if pid_raw in param_map:
@@ -1023,52 +1437,120 @@ def evaluate_xml(
                     "type": "switch",
                     "default": bval,
                 })
+            elif tag == "xyz":
+                raw_def = (child.attrib.get("default") or "0,0,0").split(",")
+                if len(raw_def) != 3:
+                    base_entry["reason"] = f"invalid_xyz_default:{pid_raw}"
+                    return base_entry, None
+                try:
+                    dx, dy, dz = (float(raw_def[0]), float(raw_def[1]), float(raw_def[2]))
+                    vmin = float(child.attrib.get("min", "-10000.0"))
+                    vmax = float(child.attrib.get("max", "10000.0"))
+                    step = float(child.attrib.get("step", "0.1"))
+                except Exception:
+                    base_entry["reason"] = f"invalid_xyz_param:{pid_raw}"
+                    return base_entry, None
+                if step <= 0 or vmin > vmax or any(v < vmin or v > vmax for v in (dx, dy, dz)):
+                    base_entry["reason"] = f"invalid_xyz_range:{pid_raw}"
+                    return base_entry, None
+                xid = sanitize_ident(f"{pid}_x", used_ids)
+                yid = sanitize_ident(f"{pid}_y", used_ids)
+                zid = sanitize_ident(f"{pid}_z", used_ids)
+                xyz_params[pid] = (xid, yid, zid)
+                for comp_id, comp_label, comp_def in ((xid, f"{label} X", dx), (yid, f"{label} Y", dy), (zid, f"{label} Z", dz)):
+                    dxa_params.append({
+                        "id": comp_id,
+                        "label": comp_label,
+                        "type": "float",
+                        "default": comp_def,
+                        "min": vmin,
+                        "max": vmax,
+                        "step": step,
+                    })
             else:
                 base_entry["reason"] = f"unsupported_param:{tag}"
                 return base_entry, None
 
-    if len(content_samplers) != 1:
-        base_entry["reason"] = "unsupported_content_sampler_count"
-        return base_entry, None
+    stages: list[dict[str, Any]] = []
+    sksl: str | None = None
+    caps_used: list[str] = []
+    content_set = set(content_samplers)
+    if pass_els:
+        if any(t and t not in buffer_scales for t in pass_targets):
+            base_entry["reason"] = "multipass_missing_target"
+            return base_entry, None
+        written_buffers: set[str] = set()
+        for pidx, tgt in enumerate(pass_targets):
+            st_sksl, err, st_caps = convert_glsl_to_sksl(
+                shader_el.text or "",
+                param_map=param_map,
+                dxa_params=dxa_params,
+                content_samplers=content_set,
+                empty_samplers=empty_samplers,
+                xyz_params=xyz_params,
+                is_final_pass=(pidx == len(pass_targets) - 1),
+                extra_samplers=set(written_buffers),
+                pass_index=pidx,
+            )
+            if err or not st_sksl:
+                base_entry["reason"] = "multipass_stage_lint_error" if "lint" in (err or "") else (err or "conversion_failed")
+                return base_entry, None
+            for c in st_caps:
+                if c not in caps_used:
+                    caps_used.append(c)
+            ds = buffer_scales.get(tgt, 1.0) if tgt else 1.0
+            stages.append({"target": tgt, "downsample": ds, "sksl": st_sksl})
+            if tgt:
+                written_buffers.add(tgt)
+    else:
+        sksl, err, caps_used = convert_glsl_to_sksl(
+            shader_el.text or "",
+            param_map=param_map,
+            dxa_params=dxa_params,
+            content_samplers=content_set,
+            empty_samplers=empty_samplers,
+            xyz_params=xyz_params,
+        )
+        if err or not sksl:
+            base_entry["reason"] = err or "conversion_failed"
+            return base_entry, None
 
-    sksl, err = convert_glsl_to_sksl(
-        shader_el.text or "",
-        param_map=param_map,
-        dxa_params=dxa_params,
-        input_sampler=content_samplers[0],
-    )
-    if err or not sksl:
-        base_entry["reason"] = err or "conversion_failed"
-        return base_entry, None
-
-    # Thumbnail matching
+    # Thumbnail matching (optional: missing or ambiguous does NOT block conversion)
     thumb_src, match_method, match_score, is_ambiguous = match_thumbnail(
-        stem, nova_id, source_name, root.attrib.get("thumb", ""), inventory
+        stem, nova_id, source_name, extract_thumb_hint(root), inventory
     )
     base_entry["thumbnail_source"] = thumb_src
     base_entry["thumbnail_match_method"] = match_method
     base_entry["thumbnail_match_score"] = match_score
     if is_ambiguous:
-        base_entry["status"] = "ambiguous-thumbnail"
-        base_entry["reason"] = "ambiguous_thumbnail"
-        return base_entry, None
-    if not thumb_src:
-        base_entry["status"] = "unsupported"
-        base_entry["reason"] = "missing_thumbnail"
-        return base_entry, None
+        base_entry["thumbnail_status"] = "ambiguous"
+        base_entry["thumbnail_source"] = None
+        if "optional_thumbnail" not in caps_used:
+            caps_used.append("optional_thumbnail")
+    elif not thumb_src:
+        base_entry["thumbnail_status"] = "missing"
+        if "optional_thumbnail" not in caps_used:
+            caps_used.append("optional_thumbnail")
+    else:
+        base_entry["thumbnail_status"] = "matched"
 
     # Build candidate Dxa JSON and stage for real effect_lint.py check
-    candidate = {
+    candidate: dict[str, Any] = {
         "id": proposed_key,
         "name": display_name,
         "category": "custom",
         "suite": suite,
         "description": desc,
         "params": dxa_params,
-        "sksl": sksl,
         "novaId": nova_id,
         "novaSourceSha256": sha256,
     }
+    if stages:
+        candidate["stages"] = stages
+    else:
+        candidate["sksl"] = sksl
+    if base_entry["thumbnail_status"] == "matched":
+        candidate["thumbnail"] = f"thumb/{proposed_key}.webp"
     also = map_also_categories(root)
     if also:
         candidate["also"] = also
@@ -1088,7 +1570,8 @@ def evaluate_xml(
 
     base_entry["status"] = "convertible"
     base_entry["reason"] = ""
-    base_entry["conversion_class"] = "single_pass"
+    base_entry["conversion_class"] = "multi_pass" if stages else "single_pass"
+    base_entry["capabilities_used"] = sorted(caps_used)
     return base_entry, reloaded
 
 
@@ -1154,6 +1637,61 @@ def install_thumbnail(src: Path, dest_webp: Path) -> None:
     subprocess.run(["cwebp", "-quiet", str(src), "-o", str(dest_webp)], check=True)
 
 
+def update_imported_thumbnails(repo: Path, source_dir: Path, inventory: list[dict[str, Any]]) -> int:
+    fx_dir = repo / "shared/assets/effects"
+    thumb_dir = fx_dir / "thumb"
+
+    sha_to_xml: dict[str, Path] = {}
+    id_to_xml: dict[str, Path] = {}
+    for xp in sorted(source_dir.glob("*.xml")):
+        try:
+            sha = hashlib.sha256(xp.read_bytes()).hexdigest()
+            sha_to_xml[sha] = xp
+            root = ET.parse(xp).getroot()
+            nid = (root.attrib.get("id") or "").strip()
+            if nid:
+                id_to_xml[nid] = xp
+        except Exception:
+            continue
+
+    updated = 0
+    with_webp = 0
+    nova_files = sorted(fx_dir.glob("nova*.json"))
+    for jf in nova_files:
+        data = json.loads(jf.read_text(encoding="utf-8"))
+        key = data.get("id") or jf.stem
+        target_thumb = thumb_dir / f"{key}.webp"
+        xp = sha_to_xml.get(data.get("novaSourceSha256", "")) or id_to_xml.get(data.get("novaId", ""))
+        xml_stem = xp.stem if xp else key
+        thumb_hint = ""
+        if xp is not None:
+            try:
+                thumb_hint = extract_thumb_hint(ET.parse(xp).getroot())
+            except Exception:
+                thumb_hint = ""
+
+        thumb_src, _, _, is_ambiguous = match_thumbnail(
+            xml_stem,
+            data.get("novaId", ""),
+            data.get("name", ""),
+            thumb_hint,
+            inventory,
+        )
+        if not is_ambiguous and thumb_src:
+            if not target_thumb.is_file():
+                install_thumbnail(Path(thumb_src), target_thumb)
+        if target_thumb.is_file():
+            with_webp += 1
+            rel_thumb = f"thumb/{key}.webp"
+            if data.get("thumbnail") != rel_thumb:
+                data["thumbnail"] = rel_thumb
+                jf.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+                updated += 1
+
+    print(f"Updated {updated} nova*.json files; {with_webp}/{len(nova_files)} imported effects now have .webp thumbnails.")
+    return 0
+
+
 def run_import(args: argparse.Namespace) -> int:
     repo = Path(args.repo).resolve()
     source_dir = Path(args.source).resolve()
@@ -1164,13 +1702,16 @@ def run_import(args: argparse.Namespace) -> int:
         print(f"error: invalid source {source_dir}", file=sys.stderr)
         return 2
 
+    inventory = build_thumb_inventory(source_dir)
+    if args.update_thumbnails:
+        return update_imported_thumbnails(repo, source_dir, inventory)
+
     manifest_path = repo / "tools/nova_import_manifest.json"
     skip_path = repo / "tools/nova_skipped.txt"
     tmp_dir = repo / "tools/.nova_import_tmp"
 
     index_keys, existing_keys, norm_names, token_names, recorded_nova_ids = load_existing_dxa_index(repo)
     standard_uniforms = effect_lint.compute_standard_uniforms(repo / "shared/assets/effects")
-    inventory = build_thumb_inventory(source_dir)
     xml_files = sorted(source_dir.glob("*.xml"))
 
     need_scan = args.rebuild_manifest or args.dry_run or not manifest_path.is_file()
@@ -1198,6 +1739,7 @@ def run_import(args: argparse.Namespace) -> int:
                 shutil.rmtree(tmp_dir, ignore_errors=True)
 
         manifest_obj = {
+            "converter_version": CONVERTER_VERSION,
             "source_dir": str(source_dir),
             "total_source_files": len(xml_files),
             "entries": entries,
@@ -1266,7 +1808,8 @@ def run_import(args: argparse.Namespace) -> int:
             if cand is None:
                 continue
 
-            install_thumbnail(Path(entry["thumbnail_source"]), target_thumb)
+            if entry.get("thumbnail_status") == "matched" and entry.get("thumbnail_source"):
+                install_thumbnail(Path(entry["thumbnail_source"]), target_thumb)
             target_json.write_text(json.dumps(cand, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
             if key not in current_index:
                 current_index.append(key)
@@ -1287,6 +1830,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     p.add_argument("--batch-size", type=int, default=8, help="Number of convertible effects per batch")
     p.add_argument("--batch", type=int, default=1, help="1-based batch number")
     p.add_argument("--all", action="store_true", help="Import all convertible effects")
+    p.add_argument("--update-thumbnails", action="store_true", help="Update thumbnails for already-imported nova*.json effects without altering shaders")
     p.add_argument("--source", default=str(DEFAULT_SOURCE), help="Source XML directory")
     p.add_argument("--repo", default=str(DEFAULT_REPO), help="Target Dxa repository root")
     args = p.parse_args(argv)

@@ -1,0 +1,58 @@
+{
+ "id": "novagmblockglitch",
+ "name": "Block Glitch (Nova)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "Random horizontal slabs get shifted and tinted. Animate the seed for a stutter.",
+ "params": [
+  {
+   "id": "rows",
+   "label": "Slabs",
+   "type": "float",
+   "default": 24.0,
+   "min": 4.0,
+   "max": 120.0,
+   "step": 1.0
+  },
+  {
+   "id": "amount",
+   "label": "Shift Amount",
+   "type": "float",
+   "default": 0.05,
+   "min": 0.0,
+   "max": 0.4,
+   "step": 0.001
+  },
+  {
+   "id": "chance",
+   "label": "Glitch Chance",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 8.0,
+   "min": 0.0,
+   "max": 40.0,
+   "step": 0.5
+  },
+  {
+   "id": "tint",
+   "label": "Tint Amount",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "gm.custom.block_glitch",
+ "novaSourceSha256": "65a4345510035247519119d7142249d55729248d1dcf22bb082744dd86117888",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float rows;\nuniform float amount;\nuniform float chance;\nuniform float speed;\nuniform float tint;\n\nfloat gmHash (float2 p ){\nreturn fract (sin (dot (p ,float2 (127.1 ,311.7 )))* 43758.5453123 );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat t = floor (time * speed );\nfloat row = floor (uv .y * rows );\nfloat r1 = gmHash (float2 (row ,t ));\nfloat r2 = gmHash (float2 (row * 3.7 ,t + 5.1 ));\nfloat active = step (1.0 - chance ,r1 );\nuv .x += (r2 - 0.5 )* 2.0 * amount * active ;\nfloat4 src = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat a = src .a ;\nfloat3 c = src .rgb / max (a ,1e-4 );\nc = mix (c ,c * float3 (1.4 ,0.8 ,1.2 ),active * tint );\n{ float4 _nova_out = clamp(float4 (clamp (c ,0.0 ,1.0 )* a ,a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novagmblockglitch.webp"
+}

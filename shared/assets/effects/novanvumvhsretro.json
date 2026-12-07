@@ -1,0 +1,58 @@
+{
+ "id": "novanvumvhsretro",
+ "name": "VHS Retro (Node Video)",
+ "category": "custom",
+ "suite": "Node Video",
+ "description": "Analog VHS look with scanlines, chroma shift, warp, and grain.",
+ "params": [
+  {
+   "id": "chroma",
+   "label": "Chroma Shift",
+   "type": "float",
+   "default": 6.0,
+   "min": 0.0,
+   "max": 40.0,
+   "step": 0.5
+  },
+  {
+   "id": "warp",
+   "label": "Warp",
+   "type": "float",
+   "default": 0.012,
+   "min": 0.0,
+   "max": 0.1,
+   "step": 0.001
+  },
+  {
+   "id": "scanAmount",
+   "label": "Scanlines",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "grain",
+   "label": "Grão",
+   "type": "float",
+   "default": 0.15,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.05
+  }
+ ],
+ "novaId": "nova.effect.um-vhs-retro",
+ "novaSourceSha256": "1c5bff03e0e1e3dc706b2ded52ab20e8691d1ad26c90198feee6ce869bb5d3cd",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float chroma;\nuniform float warp;\nuniform float scanAmount;\nuniform float grain;\nuniform float speed;\n\nfloat hash (float2 p ){\nreturn fract (sin (dot (p ,float2 (12.9898 ,78.233 )))* 43758.5453 );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat t = time * speed ;\nfloat w = sin (uv .y * 80.0 + t * 3.0 )* warp + sin (uv .y * 12.0 - t )* warp * 0.5 ;\nfloat2 uvW = float2 (uv .x + w ,uv .y );\nfloat dx = chroma / size .x ;\nfloat r = float4(unpremul(image.eval(clamp((uvW + float2 (dx ,0.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).r ;\nfloat4 g = float4(unpremul(image.eval(clamp((uvW) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat b = float4(unpremul(image.eval(clamp((uvW - float2 (dx ,0.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).b ;\nfloat3 col = float3 (r ,g .g ,b );\nfloat sl = 1.0 - scanAmount * 0.5 * (0.5 + 0.5 * sin (uv .y * size .y * 3.14159 ));\ncol *= sl ;\nfloat n = hash (uv * size + fract (t ));\ncol += (n - 0.5 )* grain ;\nfloat L = dot (col ,float3 (0.2126 ,0.7152 ,0.0722 ));\ncol = mix (float3 (L ),col ,0.85 );\n{ float4 _nova_out = clamp(float4 (clamp (col ,0.0 ,1.0 ),g .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novanvumvhsretro.webp"
+}

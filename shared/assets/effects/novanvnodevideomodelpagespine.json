@@ -1,0 +1,18 @@
+{
+ "id": "novanvnodevideomodelpagespine",
+ "name": "Model Page Spine (NV)",
+ "category": "custom",
+ "suite": "Node Video",
+ "description": "NodeVideo effect 'NodeVideo/Model_page_spine', decompiled do bundle .unity3d.",
+ "params": [
+  {
+   "id": "_spine_color",
+   "label": "Spine Color",
+   "type": "color",
+   "default": "#ffffffff"
+  }
+ ],
+ "novaId": "nv.effect.nodevideo-model-page-spine",
+ "novaSourceSha256": "55850bd160fa89835406834e20653d3982000eff111607b90fceb8964864abfc",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float4 _spine_color;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n{ float4 _nova_out = clamp(_spine_color, 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }return half4(0.0);}\n"
+}

@@ -1,0 +1,58 @@
+{
+ "id": "novanvblurrrecho",
+ "name": "Echo (Blurrr)",
+ "category": "custom",
+ "suite": "Node Video",
+ "description": "Offset fading copies — ghost trail.",
+ "params": [
+  {
+   "id": "count",
+   "label": "Cópias",
+   "type": "float",
+   "default": 6.0,
+   "min": 1.0,
+   "max": 20.0,
+   "step": 1.0
+  },
+  {
+   "id": "deslocamento",
+   "label": "Deslocamento",
+   "type": "float",
+   "default": 0.012,
+   "min": 0.0,
+   "max": 0.1,
+   "step": 0.001
+  },
+  {
+   "id": "angle",
+   "label": "Ângulo",
+   "type": "angle",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "decay",
+   "label": "Esmaecimento",
+   "type": "float",
+   "default": 0.7,
+   "min": 0.1,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.blurrr.echo",
+ "novaSourceSha256": "139d30860171817be4b508420070cbfc816973ab062bdd51a2ba741ffdf50f27",
+ "stages": [
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass = 0;\nuniform float count;\nuniform float deslocamento;\nuniform float angle;\nuniform float decay;\n\nconst float PI = 3.14159265 ;\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 o = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nint n = clamp (int (count ),1 ,20 );\nfloat a = angle * PI / 180.0 ;\nfloat2 d = float2 (cos (a ),sin (a ));\nd .x /= max ((size.x / max(size.y, 1.0)) ,1e-4 );\nfloat4 soma = o ;\nfloat peso = 1.0 ;\nfloat w = 1.0 ;\nfor (int i = 1 ;\ni <= 20 ;\ni ++ ){\nif (i > n )break ;\nw *= decay ;\nfloat2 uv = (coord / max(size, float2(1.0))) - d * deslocamento * float (i );\nsoma += float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))))* w ;\npeso += w ;\n}\n{ float4 _nova_out = clamp(soma / peso, 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+  }
+ ],
+ "also": [
+  "blur"
+ ],
+ "thumbnail": "thumb/novanvblurrrecho.webp"
+}

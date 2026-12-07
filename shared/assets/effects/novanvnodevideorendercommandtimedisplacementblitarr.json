@@ -1,0 +1,21 @@
+{
+ "id": "novanvnodevideorendercommandtimedisplacementblitarr",
+ "name": "Rendercommand  Time Displacement Blit Arr (NV)",
+ "category": "custom",
+ "suite": "Node Video",
+ "description": "NodeVideo effect 'NodeVideo/RenderCommand__time_displacement_blit_arr', decompiled do bundle .unity3d.",
+ "params": [
+  {
+   "id": "_src_idx",
+   "label": "Src Idx",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nv.effect.nodevideo-rendercommand-time-displacement-blit-arr",
+ "novaSourceSha256": "9e8fc8c5ec8f33e390312c6220960f6e631b1ce25a544e59b3097c26569e8641",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _src_idx;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float3 u_xlat0;\nu_xlat0 .z = float (_src_idx );\nu_xlat0 .xy = (coord / max(size, float2(1.0))) .xy ;\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((u_xlat0 .xyz) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }return half4(0.0);}\n"
+}

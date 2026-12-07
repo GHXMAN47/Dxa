@@ -1,0 +1,49 @@
+{
+ "id": "novaumheatmapthermal",
+ "name": "Thermal Heatmap (Ultra Motion)",
+ "category": "custom",
+ "suite": "Ultra Motion",
+ "description": "Luma colored from black through the rainbow to white — thermal vision.",
+ "params": [
+  {
+   "id": "gamma",
+   "label": "Gama",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.2,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "brightness",
+   "label": "Brilho",
+   "type": "float",
+   "default": 0.0,
+   "min": -0.5,
+   "max": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "blend",
+   "label": "Mistura",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.ultramotion.heatmapthermal",
+ "novaSourceSha256": "9344e1a10d22946a3abe07243506d077b8a140423060f51a662e1c83b9ee1fde",
+ "stages": [
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass = 0;\nuniform float gamma;\nuniform float brightness;\nuniform float blend;\n\nconst float3 LUMA = float3 (0.2126 ,0.7152 ,0.0722 );\nfloat3 termico (float t ){\nt = clamp (t ,0.0 ,1.0 );\nfloat3 preto = float3 (0.0 ,0.0 ,0.05 );\nfloat3 roxo = float3 (0.25 ,0.0 ,0.5 );\nfloat3 azul = float3 (0.0 ,0.3 ,0.8 );\nfloat3 verde = float3 (0.0 ,0.8 ,0.2 );\nfloat3 amar = float3 (1.0 ,0.9 ,0.0 );\nfloat3 laran = float3 (1.0 ,0.45 ,0.0 );\nfloat3 verm = float3 (1.0 ,0.1 ,0.1 );\nfloat3 branco = float3 (1.0 );\nif (t < 0.15 )return mix (preto ,roxo ,t / 0.15 );\nif (t < 0.30 )return mix (roxo ,azul ,(t - 0.15 )/ 0.15 );\nif (t < 0.50 )return mix (azul ,verde ,(t - 0.30 )/ 0.20 );\nif (t < 0.65 )return mix (verde ,amar ,(t - 0.50 )/ 0.15 );\nif (t < 0.80 )return mix (amar ,laran ,(t - 0.65 )/ 0.15 );\nif (t < 0.92 )return mix (laran ,verm ,(t - 0.80 )/ 0.12 );\nreturn mix (verm ,branco ,(t - 0.92 )/ 0.08 );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 c = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat l = clamp (dot (c .rgb ,LUMA )+ brightness ,0.0 ,1.0 );\nl = pow (l ,gamma );\nfloat3 cor = termico (l );\n{ float4 _nova_out = clamp(float4 (mix (c .rgb ,cor ,blend ),c .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+  }
+ ],
+ "also": [
+  "color"
+ ],
+ "thumbnail": "thumb/novaumheatmapthermal.webp"
+}

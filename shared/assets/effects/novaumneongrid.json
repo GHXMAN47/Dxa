@@ -1,0 +1,49 @@
+{
+ "id": "novaumneongrid",
+ "name": "Neon Grid (Ultra Motion)",
+ "category": "custom",
+ "suite": "Ultra Motion",
+ "description": "Retro neon grid with perspective.",
+ "params": [
+  {
+   "id": "density",
+   "label": "Densidade",
+   "type": "float",
+   "default": 20.0,
+   "min": 4.0,
+   "max": 60.0,
+   "step": 1.0
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.5,
+   "min": -3.0,
+   "max": 3.0,
+   "step": 0.05
+  },
+  {
+   "id": "thick",
+   "label": "Espessura",
+   "type": "float",
+   "default": 0.02,
+   "min": 0.002,
+   "max": 0.1,
+   "step": 0.001
+  },
+  {
+   "id": "color",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffff00cc"
+  }
+ ],
+ "novaId": "nova.effect.ultramotion.neon_grid",
+ "novaSourceSha256": "317af1a521b188fac6427c5d4cb27c1cd5d40bc66d158a16a59a5ad2f1844876",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float density;\nuniform float speed;\nuniform float thick;\nuniform float4 color;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat4 src = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat2 g = uv ;\ng .y = pow (g .y ,2.0 );\ng .y += time * speed * 0.1 ;\nfloat2 f = fract (g * density );\nfloat line = smoothstep (thick ,0.0 ,min (f .x ,1.0 - f .x ));\nline = max (line ,smoothstep (thick ,0.0 ,min (f .y ,1.0 - f .y )));\nfloat3 col = src .rgb + color .rgb * color .a * line * 0.9 ;\n{ float4 _nova_out = clamp(float4 (col ,max (src .a ,line )), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "also": [
+  "procedural"
+ ],
+ "thumbnail": "thumb/novaumneongrid.webp"
+}

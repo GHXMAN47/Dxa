@@ -1,0 +1,52 @@
+{
+ "id": "novacapcutcyberpunk",
+ "name": "Cyberpunk (CapCut)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "CapCut-style teal and orange cinematic grade.",
+ "params": [
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "tealShift",
+   "label": "Azul nos escuros",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "orangeShift",
+   "label": "Laranja na pele",
+   "type": "float",
+   "default": 0.4,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "contrast",
+   "label": "Contraste",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.capcut.cyberpunk",
+ "novaSourceSha256": "e599ffb03401ea808d3abe46b35689884fd916105d3c19eef28678a5e9101d79",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float intensity;\nuniform float tealShift;\nuniform float orangeShift;\nuniform float contrast;\n\nfloat3 curvaS (float3 c ,float amount ){\nreturn mix (c ,smoothstep (0.0 ,1.0 ,c ),amount );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 src = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat3 rgb = src .rgb ;\nfloat y = dot (rgb ,float3 (0.299 ,0.587 ,0.114 ));\nfloat skin = smoothstep (0.35 ,0.75 ,y )* step (0.0 ,rgb .r - rgb .b );\nfloat shadow = 1.0 - smoothstep (0.0 ,0.5 ,y );\nfloat3 orange = float3 (1.08 ,0.72 ,0.42 );\nfloat3 teal = float3 (0.35 ,0.78 ,0.95 );\nfloat3 graded = rgb ;\ngraded = mix (graded ,graded * orange ,skin * orangeShift );\ngraded = mix (graded ,graded * teal ,shadow * tealShift );\ngraded = curvaS (graded ,contrast );\n{ float4 _nova_out = clamp(float4 (mix (rgb ,graded ,intensity ),src .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "also": [
+  "color"
+ ],
+ "thumbnail": "thumb/novacapcutcyberpunk.webp"
+}

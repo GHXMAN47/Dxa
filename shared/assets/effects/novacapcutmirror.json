@@ -28,5 +28,6 @@
  ],
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float axis;\nuniform float split;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat2 mirrored = uv ;\nif (axis == 0 ){\nmirrored .x = (uv .x < split )? uv .x : 2.0 * split - uv .x ;\n}\nelse if (axis == 1 ){\nmirrored .y = (uv .y < split )? uv .y : 2.0 * split - uv .y ;\n}\nelse {\nmirrored .x = (uv .x < split )? uv .x : 2.0 * split - uv .x ;\nmirrored .y = (uv .y < split )? uv .y : 2.0 * split - uv .y ;\n}\nmirrored = clamp (mirrored ,0.0 ,1.0 );\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((mirrored) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
  "novaId": "nova.effect.capcut.mirror",
- "novaSourceSha256": "0bc6e614a0d5ba2a2acc329d8ab68f08ae37aa7c9007b129545c73265f860418"
+ "novaSourceSha256": "0bc6e614a0d5ba2a2acc329d8ab68f08ae37aa7c9007b129545c73265f860418",
+ "thumbnail": "thumb/novacapcutmirror.webp"
 }

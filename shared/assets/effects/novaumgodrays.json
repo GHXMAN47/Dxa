@@ -1,0 +1,79 @@
+{
+ "id": "novaumgodrays",
+ "name": "God Rays (Ultra Motion)",
+ "category": "custom",
+ "suite": "Ultra Motion",
+ "description": "Volumetric light — rays bursting from a bright point.",
+ "params": [
+  {
+   "id": "density",
+   "label": "Densidade",
+   "type": "float",
+   "default": 0.9,
+   "min": 0.0,
+   "max": 1.5,
+   "step": 0.01
+  },
+  {
+   "id": "decay",
+   "label": "Decaimento",
+   "type": "float",
+   "default": 0.95,
+   "min": 0.5,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "weight",
+   "label": "Peso",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "exposure",
+   "label": "Exposição",
+   "type": "float",
+   "default": 0.4,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.02
+  },
+  {
+   "id": "threshold",
+   "label": "Limiar",
+   "type": "float",
+   "default": 0.6,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "source",
+   "label": "Fonte",
+   "type": "point",
+   "default": [
+    0.5,
+    0.3
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.ultramotion.godrays",
+ "novaSourceSha256": "bdbb3a64e302b5c3ce48b1aa143375c853b17d1b1834423ffbc79b820cdf11e7",
+ "stages": [
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass = 0;\nuniform float density;\nuniform float decay;\nuniform float weight;\nuniform float exposure;\nuniform float threshold;\nuniform float2 source;\n\nconst float3 LUMA = float3 (0.2126 ,0.7152 ,0.0722 );\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 orig = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat2 delta = ((coord / max(size, float2(1.0))) - source )/ 64.0 * density ;\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat illum = 1.0 ;\nfloat3 soma = float3 (0.0 );\nfor (int i = 0 ;\ni < 64 ;\ni ++ ){\nuv -= delta ;\nfloat3 c = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ;\nfloat l = dot (c ,LUMA );\nfloat k = smoothstep (threshold ,threshold + 0.15 ,l );\nsoma += c * k * illum * weight ;\nillum *= decay ;\n}\n{ float4 _nova_out = clamp(float4 (orig .rgb + soma * exposure ,orig .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+  }
+ ],
+ "also": [
+  "drawing"
+ ],
+ "thumbnail": "thumb/novaumgodrays.webp"
+}

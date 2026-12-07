@@ -1,0 +1,58 @@
+{
+ "id": "novaumbevellightsweep",
+ "name": "Bevel + Light Sweep (Ultra Motion)",
+ "category": "custom",
+ "suite": "Ultra Motion",
+ "description": "Soft bevel on edges + light sweep across the layer.",
+ "params": [
+  {
+   "id": "radius",
+   "label": "Raio Bisel",
+   "type": "float",
+   "default": 0.01,
+   "min": 0.002,
+   "max": 0.04,
+   "step": 0.0005
+  },
+  {
+   "id": "bevel",
+   "label": "Intensidade Bisel",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.5,
+   "step": 0.01
+  },
+  {
+   "id": "sweep",
+   "label": "Sweep",
+   "type": "float",
+   "default": 0.4,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "width",
+   "label": "Largura Faixa",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.02,
+   "max": 0.4,
+   "step": 0.005
+  }
+ ],
+ "novaId": "nova.effect.ultramotion.bevel_light_sweep",
+ "novaSourceSha256": "2ef2306de204db17a8d008435099b1f7d447676ee40f5b689276df71be8332b0",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float radius;\nuniform float bevel;\nuniform float sweep;\nuniform float speed;\nuniform float width;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat4 src = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat a = src .a ;\nfloat left = float4(unpremul(image.eval(clamp((uv + float2 (- radius ,0.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).a ;\nfloat right = float4(unpremul(image.eval(clamp((uv + float2 (radius ,0.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).a ;\nfloat up = float4(unpremul(image.eval(clamp((uv + float2 (0.0 ,- radius )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).a ;\nfloat down = float4(unpremul(image.eval(clamp((uv + float2 (0.0 ,radius )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).a ;\nfloat2 g = float2 (right - left ,down - up );\nfloat2 L = normalize (float2 (- 1.0 ,- 1.0 ));\nfloat ndl = clamp (dot (normalize (g + float2 (0.0001 )),L ),0.0 ,1.0 );\nfloat3 col = src .rgb + float3 (ndl )* bevel * a ;\nfloat pos = fract (time * speed );\nfloat q = (uv .x - pos )/ width ;\nfloat band = exp (- q * q * 4.0 );\ncol += float3 (1.0 )* band * sweep * a ;\n{ float4 _nova_out = clamp(float4 (col ,src .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novaumbevellightsweep.webp"
+}

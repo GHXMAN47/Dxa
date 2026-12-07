@@ -1,0 +1,40 @@
+{
+ "id": "novaumntscsignal",
+ "name": "NTSC Signal (Ultra Motion)",
+ "category": "custom",
+ "suite": "Ultra Motion",
+ "description": "Chroma bleed and scanlines mimicking analog NTSC signal.",
+ "params": [
+  {
+   "id": "bleed",
+   "label": "Sangria",
+   "type": "float",
+   "default": 0.015,
+   "min": 0.0,
+   "max": 0.05,
+   "step": 0.0005
+  },
+  {
+   "id": "scan",
+   "label": "Scanline",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "hum",
+   "label": "Zumbido",
+   "type": "float",
+   "default": 0.03,
+   "min": 0.0,
+   "max": 0.2,
+   "step": 0.001
+  }
+ ],
+ "novaId": "nova.effect.ultramotion.ntsc_signal",
+ "novaSourceSha256": "1fb1934cbeebc83bb015a427c5e4132f89d1108ef623deacbd03a7189aa9543d",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float bleed;\nuniform float scan;\nuniform float hum;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat hum_ = sin (uv .y * 1500.0 + time * 60.0 )* hum ;\nuv .x += hum_ ;\nfloat3 r = float4(unpremul(image.eval(clamp((uv + float2 (bleed ,0.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ;\nfloat3 g = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ;\nfloat3 b = float4(unpremul(image.eval(clamp((uv - float2 (bleed ,0.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ;\nfloat3 col = float3 (r .r ,g .g ,b .b );\nfloat scanL = 0.5 + 0.5 * sin (uv .y * size .y * 3.14159 );\ncol *= 1.0 - scan * (1.0 - scanL );\n{ float4 _nova_out = clamp(float4 (col ,float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novaumntscsignal.webp"
+}

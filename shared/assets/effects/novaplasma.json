@@ -1,0 +1,49 @@
+{
+ "id": "novaplasma",
+ "name": "Plasma (Nova)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "Liquid colors from summed sines across directions, animated.",
+ "params": [
+  {
+   "id": "scale",
+   "label": "Escala",
+   "type": "float",
+   "default": 6.0,
+   "min": 1.0,
+   "max": 40.0,
+   "step": 0.5
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.05
+  },
+  {
+   "id": "colorShift",
+   "label": "Deslocamento de cor",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "blend",
+   "label": "Sobre a imagem",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.plasma",
+ "novaSourceSha256": "537782a4942a91b3bec28236ad35eee35e45db4519745eda69b041312869be5e",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float scale;\nuniform float speed;\nuniform float colorShift;\nuniform float blend;\n\nconst float3 DEFASAGEM = float3 (0.0 ,2.094395 ,4.188790 );\nfloat3 arcoIris (float fase ){\nreturn 0.5 + 0.5 * cos (6.2831853 * fase + DEFASAGEM );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 original = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat2 p = float2 ((coord / max(size, float2(1.0))) .x * (size.x / max(size.y, 1.0)) ,(coord / max(size, float2(1.0))) .y )* scale ;\nfloat t = time * speed ;\nfloat campo = sin (p .x + t )+ sin (p .y + t * 1.3 )+ sin ((p .x + p .y )* 0.7 + t * 0.9 )+ sin (length (p - scale * 0.5 )+ t * 1.5 );\nfloat fase = campo * 0.125 + 0.5 + colorShift ;\nfloat3 plasma = arcoIris (fase );\nfloat3 cor = mix (original .rgb ,plasma ,blend );\n{ float4 _nova_out = clamp(float4 (cor ,original .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novaplasma.webp"
+}

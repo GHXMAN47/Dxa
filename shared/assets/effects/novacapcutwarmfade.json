@@ -1,0 +1,22 @@
+{
+ "id": "novacapcutwarmfade",
+ "name": "Warm Fade (CapCut)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "Warm fade with lifted blacks.",
+ "params": [
+  {
+   "id": "fade",
+   "label": "Fade",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 0.6,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.capcut.warm.fade",
+ "novaSourceSha256": "91b71a5e92930b31f1f57fe1b9ffa9a72422777a34f8b8459c4eb90df6b6b119",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float fade;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 src = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat3 col = src .rgb * (1.0 - fade )+ float3 (0.18 ,0.12 ,0.05 )* fade ;\ncol .r += 0.04 * fade ;\ncol .g += 0.02 * fade ;\n{ float4 _nova_out = clamp(float4 (col ,src .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novacapcutwarmfade.webp"
+}

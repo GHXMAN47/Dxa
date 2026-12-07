@@ -1,0 +1,85 @@
+{
+ "id": "novaradiowaves",
+ "name": "Radio Waves (Nova)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "Concentric rings that emerge from a point and spread outward.",
+ "params": [
+  {
+   "id": "centerAt",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "count",
+   "label": "Quantidade",
+   "type": "float",
+   "default": 5.0,
+   "min": 1.0,
+   "max": 12.0,
+   "step": 1.0
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.6,
+   "min": 0.05,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "spacing",
+   "label": "Intervalo",
+   "type": "float",
+   "default": 0.6,
+   "min": 0.05,
+   "max": 3.0,
+   "step": 0.05
+  },
+  {
+   "id": "thickness",
+   "label": "Espessura",
+   "type": "float",
+   "default": 0.004,
+   "min": 0.001,
+   "max": 0.05,
+   "step": 0.001
+  },
+  {
+   "id": "ringColor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffb3e6ff"
+  },
+  {
+   "id": "glow",
+   "label": "Halo",
+   "type": "float",
+   "default": 1.2,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.05
+  },
+  {
+   "id": "fade",
+   "label": "Desvanecer",
+   "type": "float",
+   "default": 0.9,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.05
+  }
+ ],
+ "novaId": "nova.effect.radio-waves",
+ "novaSourceSha256": "d3cb798e147af9a6b2145f9bbfac06f3d1ef81cce3ac83264aa3d8fed58a0e56",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float2 centerAt;\nuniform float count;\nuniform float speed;\nuniform float spacing;\nuniform float thickness;\nuniform float4 ringColor;\nuniform float glow;\nuniform float fade;\n\nconst int MAXIMO_DE_ANEIS = 12 ;\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 original = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat2 p = ((coord / max(size, float2(1.0))) - centerAt )* float2 ((size.x / max(size.y, 1.0)) ,1.0 );\nfloat d = length (p );\nfloat duracao = spacing * float (count );\nint quantos = clamp (int (count + 0.5 ),1 ,MAXIMO_DE_ANEIS );\nfloat melhorMiolo = 0.0 ;\nfloat melhorHalo = 0.0 ;\nfor (int k = 0 ;\nk < MAXIMO_DE_ANEIS ;\nk ++ ){\nif (k >= quantos )break ;\nfloat fase = time / max (duracao ,1e-4 )+ float (k )/ float (quantos );\nfloat idade = fract (fase )* duracao ;\nfloat raio = idade * speed ;\nfloat velhice = idade / max (duracao ,1e-4 );\nfloat opacidade = pow (1.0 - clamp (velhice ,0.0 ,1.0 ),max (fade ,1e-4 ));\nfloat esp = thickness * (1.0 - 0.4 * velhice );\nfloat distanciaAoAnel = abs (d - raio );\nfloat miolo = (1.0 - smoothstep (0.0 ,esp ,distanciaAoAnel ))* opacidade ;\nfloat halo = exp (- distanciaAoAnel / max (esp * 7.0 ,1e-5 ))* glow * opacidade ;\nmelhorMiolo = max (melhorMiolo ,miolo );\nmelhorHalo = max (melhorHalo ,halo );\n}\nfloat3 cor = ringColor .rgb * (melhorMiolo + melhorHalo );\nfloat alfa = clamp (max (melhorMiolo ,melhorHalo * 0.7 ),0.0 ,1.0 )* ringColor .a ;\nfloat4 desenhado = float4 (cor ,alfa );\nfloat saidaAlfa = desenhado .a + original .a * (1.0 - desenhado .a );\nfloat3 saidaCor = saidaAlfa > 0.0 ? (desenhado .rgb * desenhado .a + original .rgb * original .a * (1.0 - desenhado .a ))/ saidaAlfa : float3 (0.0 );\n{ float4 _nova_out = clamp(float4 (saidaCor ,saidaAlfa ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novaradiowaves.webp"
+}

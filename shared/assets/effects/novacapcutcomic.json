@@ -1,0 +1,34 @@
+{
+ "id": "novacapcutcomic",
+ "name": "Comic (CapCut)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "Posterize with comic-book outline.",
+ "params": [
+  {
+   "id": "levels",
+   "label": "Níveis",
+   "type": "float",
+   "default": 5.0,
+   "min": 2.0,
+   "max": 10.0,
+   "step": 1.0
+  },
+  {
+   "id": "edge",
+   "label": "Contorno",
+   "type": "float",
+   "default": 0.8,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.capcut.comic",
+ "novaSourceSha256": "87191a2e7e35b8291da0ff3c866be70ffe8c8b859235929eeac80a682f55fb12",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float levels;\nuniform float edge;\n\nfloat luma (float3 c ){\nreturn dot (c ,float3 (0.299 ,0.587 ,0.114 ));\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat4 src = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat2 ts = (1.0 / max(size, float2(1.0))) ;\nfloat tl = luma (float4(unpremul(image.eval(clamp((uv + ts * float2 (- 1 ,- 1 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb );\nfloat t = luma (float4(unpremul(image.eval(clamp((uv + ts * float2 (0 ,- 1 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb );\nfloat tr = luma (float4(unpremul(image.eval(clamp((uv + ts * float2 (1 ,- 1 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb );\nfloat l = luma (float4(unpremul(image.eval(clamp((uv + ts * float2 (- 1 ,0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb );\nfloat r = luma (float4(unpremul(image.eval(clamp((uv + ts * float2 (1 ,0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb );\nfloat bl = luma (float4(unpremul(image.eval(clamp((uv + ts * float2 (- 1 ,1 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb );\nfloat b = luma (float4(unpremul(image.eval(clamp((uv + ts * float2 (0 ,1 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb );\nfloat br = luma (float4(unpremul(image.eval(clamp((uv + ts * float2 (1 ,1 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb );\nfloat gx = - tl - 2.0 * l - bl + tr + 2.0 * r + br ;\nfloat gy = - tl - 2.0 * t - tr + bl + 2.0 * b + br ;\nfloat g = clamp (sqrt (gx * gx + gy * gy )* edge ,0.0 ,1.0 );\nfloat3 post = floor (src .rgb * levels )/ levels ;\nfloat3 col = mix (post ,float3 (0.0 ),g );\n{ float4 _nova_out = clamp(float4 (col ,src .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "also": [
+  "drawing"
+ ],
+ "thumbnail": "thumb/novacapcutcomic.webp"
+}

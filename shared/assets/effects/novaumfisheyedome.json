@@ -1,0 +1,46 @@
+{
+ "id": "novaumfisheyedome",
+ "name": "Fisheye Dome (Ultra Motion)",
+ "category": "custom",
+ "suite": "Ultra Motion",
+ "description": "Spherical mapping — scene wrapped on a dome.",
+ "params": [
+  {
+   "id": "fov",
+   "label": "Abertura",
+   "type": "float",
+   "default": 1.2,
+   "min": 0.3,
+   "max": 2.5,
+   "step": 0.02
+  },
+  {
+   "id": "zoom",
+   "label": "Zoom",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.3,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "black",
+   "label": "Fora = preto",
+   "type": "switch",
+   "default": true
+  }
+ ],
+ "novaId": "nova.effect.ultramotion.fisheyedome",
+ "novaSourceSha256": "881adf06ea6ece4a2233bebc2922681a499182d972659e96db5d57d8fe6f67bb",
+ "stages": [
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass = 0;\nuniform float fov;\nuniform float zoom;\nuniform float black;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat aOrig = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).a ;\nfloat2 p = ((coord / max(size, float2(1.0))) - 0.5 )* 2.0 ;\np .x *= (size.x / max(size.y, 1.0)) ;\nfloat r = length (p );\nif (r > 1.0 ){\nif (black ){\n{ float4 _nova_out = clamp(float4 (0.0 ,0.0 ,0.0 ,aOrig ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }return half4(0.0);}\nelse {\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }return half4(0.0);}\n}\nfloat theta = r * fov ;\nfloat2 dir = (r > 1e-5 )? p / r : float2 (0.0 );\nfloat2 q = dir * tan (theta )/ zoom ;\nq .x /= (size.x / max(size.y, 1.0)) ;\nq = q * 0.5 + 0.5 ;\nif (q .x < 0.0 || q .x > 1.0 || q .y < 0.0 || q .y > 1.0 ){\nif (black ){\n{ float4 _nova_out = clamp(float4 (0.0 ,0.0 ,0.0 ,aOrig ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }return half4(0.0);}\n}\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((clamp (q ,0.0 ,1.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+  }
+ ],
+ "also": [
+  "distort"
+ ],
+ "thumbnail": "thumb/novaumfisheyedome.webp"
+}

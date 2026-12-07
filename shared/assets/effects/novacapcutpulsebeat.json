@@ -1,0 +1,39 @@
+{
+ "id": "novacapcutpulsebeat",
+ "name": "Pulse Beat (CapCut)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "BPM-synced zoom and brightness pulse.",
+ "params": [
+  {
+   "id": "bpm",
+   "label": "BPM",
+   "type": "float",
+   "default": 120.0,
+   "min": 40.0,
+   "max": 200.0,
+   "step": 1.0
+  },
+  {
+   "id": "zoom",
+   "label": "Zoom",
+   "type": "float",
+   "default": 0.08,
+   "min": 0.0,
+   "max": 0.3,
+   "step": 0.005
+  },
+  {
+   "id": "flash",
+   "label": "Brilho",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.0,
+   "max": 0.6,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.capcut.pulse.beat",
+ "novaSourceSha256": "e9202d30909e78df97e39b7dcfa42858bf8cd446776993180f3fd2564a182bf0",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float bpm;\nuniform float zoom;\nuniform float flash;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat t = fract (time * (bpm / 60.0 ));\nfloat beat = pow (1.0 - t ,4.0 );\nfloat scale = 1.0 + zoom * beat ;\nfloat2 uv = ((coord / max(size, float2(1.0))) - 0.5 )/ scale + 0.5 ;\nfloat4 src = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat3 col = src .rgb + beat * flash ;\n{ float4 _nova_out = clamp(float4 (col ,src .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+}

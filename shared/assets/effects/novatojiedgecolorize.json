@@ -1,0 +1,94 @@
+{
+ "id": "novatojiedgecolorize",
+ "name": "Edge Colorize (Nova)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "Pre-blur + Sobel edge detection with directional colorization and rotation.",
+ "params": [
+  {
+   "id": "edgeSmooth",
+   "label": "Edge Smooth",
+   "type": "float",
+   "default": 2.5,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "subpixelSmooth",
+   "label": "Subpixel Smooth",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "edgeThreshold",
+   "label": "Edge Threshold",
+   "type": "float",
+   "default": 0.05,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "brightness",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "rotateColors",
+   "label": "Rotate Colors",
+   "type": "float",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 0.1
+  },
+  {
+   "id": "bgColor",
+   "label": "Background",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "colTop",
+   "label": "Top",
+   "type": "color",
+   "default": "#ffffd060"
+  },
+  {
+   "id": "colRight",
+   "label": "Right",
+   "type": "color",
+   "default": "#ff1a66ff"
+  },
+  {
+   "id": "colBottom",
+   "label": "Bottom",
+   "type": "color",
+   "default": "#ff78909c"
+  },
+  {
+   "id": "colLeft",
+   "label": "Left",
+   "type": "color",
+   "default": "#ffff1a1a"
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  }
+ ],
+ "novaId": "com.alightcreative.effects.edge_colorize_directional",
+ "novaSourceSha256": "7d9a3a713448c1a7a8f45172f1e43dfbddcc30336a58c616549e1bc6313428c8",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float edgeSmooth;\nuniform float subpixelSmooth;\nuniform float edgeThreshold;\nuniform float brightness;\nuniform float rotateColors;\nuniform float4 bgColor;\nuniform float4 colTop;\nuniform float4 colRight;\nuniform float4 colBottom;\nuniform float4 colLeft;\nuniform float opacity;\n\nfloat luminance (float3 c ){\nreturn dot (c ,float3 (0.2126 ,0.7152 ,0.0722 ));\n}\nfloat3 sampleSrc (float2 uv ){\nreturn float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ;\n}\nfloat getBlurredLuminance (float2 uv ,float2 texel ,float radius ){\nconst float3x3 k = float3x3 (1.0 ,2.0 ,1.0 ,2.0 ,4.0 ,2.0 ,1.0 ,2.0 ,1.0 );\nconst float w = 16.0 ;\nfloat acc = 0.0 ;\nfor (int j = - 1 ;\nj <= 1 ;\n++ j ){\nfor (int i = - 1 ;\ni <= 1 ;\n++ i ){\nfloat2 off = float2 (float (i ),float (j ))* texel * radius ;\nfloat3 c = sampleSrc (uv + off );\nacc += luminance (c )* k [j + 1 ][i + 1 ];\n}\n}\nreturn acc / w ;\n}\nvoid sobelOnBlur (float2 uv ,float2 texel ,float radius ,out float gx ,out float gy ){\nfloat lum [9 ];\nint idx = 0 ;\nfor (int j = - 1 ;\nj <= 1 ;\n++ j ){\nfor (int i = - 1 ;\ni <= 1 ;\n++ i ){\nfloat2 off = float2 (float (i ),float (j ))* texel ;\nlum [idx ++ ]= getBlurredLuminance (uv + off ,texel ,radius );\n}\n}\nconst float3x3 sx = float3x3 (- 1.0 ,0.0 ,1.0 ,- 2.0 ,0.0 ,2.0 ,- 1.0 ,0.0 ,1.0 );\nconst float3x3 sy = float3x3 (- 1.0 ,- 2.0 ,- 1.0 ,0.0 ,0.0 ,0.0 ,1.0 ,2.0 ,1.0 );\ngx = 0.0 ;\ngy = 0.0 ;\nfor (int j2 = 0 ;\nj2 < 3 ;\n++ j2 ){\nfor (int i2 = 0 ;\ni2 < 3 ;\n++ i2 ){\nfloat L = lum [j2 * 3 + i2 ];\ngx += L * sx [i2 ][j2 ];\ngy += L * sy [i2 ][j2 ];\n}\n}\n}\nfloat2 rotate (float2 v ,float a ){\nfloat s = sin (a ),c = cos (a );\nreturn float2x2 (c ,- s ,s ,c )* v ;\n}\nfloat3 directionalColor (float2 grad ,float mag ,float th ,float angle ){\nif (mag <= th )return bgColor .rgb ;\nfloat2 g = grad / max (1e-6 ,mag );\nfloat2 up = rotate (float2 (0.0 ,- 1.0 ),angle );\nfloat2 right = rotate (float2 (1.0 ,0.0 ),angle );\nfloat2 down = rotate (float2 (0.0 ,1.0 ),angle );\nfloat2 left = rotate (float2 (- 1.0 ,0.0 ),angle );\nfloat e = 3.0 ;\nfloat wUp = pow (max (0.0 ,dot (g ,up )),e );\nfloat wRight = pow (max (0.0 ,dot (g ,right )),e );\nfloat wDown = pow (max (0.0 ,dot (g ,down )),e );\nfloat wLeft = pow (max (0.0 ,dot (g ,left )),e );\nfloat wSum = max (1e-6 ,wUp + wRight + wDown + wLeft );\nfloat3 mixCol = (colTop .rgb * wUp + colRight .rgb * wRight + colBottom .rgb * wDown + colLeft .rgb * wLeft )/ wSum ;\nreturn mixCol * mag * brightness ;\n}\nfloat3 evalEdgeColor (float2 uv ,float2 texel ){\nfloat4 src4 = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat3 baseCol = bgColor .rgb ;\nfloat gx ,gy ;\nsobelOnBlur (uv ,texel ,edgeSmooth ,gx ,gy );\nfloat mag = length (float2 (gx ,gy ));\nfloat th = edgeThreshold ;\nif (subpixelSmooth ){\nfloat soft = smoothstep (th - 0.02 ,th + 0.02 ,mag );\nfloat ang = radians (rotateColors );\nfloat3 col = directionalColor (float2 (gx ,gy ),max (th ,mag * soft ),th ,ang );\nreturn mix (baseCol ,col ,soft );\n}\nelse {\nfloat ang = radians (rotateColors );\nfloat3 col = directionalColor (float2 (gx ,gy ),mag ,th ,ang );\nfloat mask = step (th ,mag );\nreturn mix (baseCol ,col ,mask );\n}\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 res = size ;\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat2 texel = 1.0 / res ;\nfloat3 color ;\nif (subpixelSmooth ){\nfloat2 o = 0.5 * texel ;\nfloat3 c0 = evalEdgeColor (uv + float2 (- o .x ,- o .y ),texel );\nfloat3 c1 = evalEdgeColor (uv + float2 (o .x ,- o .y ),texel );\nfloat3 c2 = evalEdgeColor (uv + float2 (- o .x ,o .y ),texel );\nfloat3 c3 = evalEdgeColor (uv + float2 (o .x ,o .y ),texel );\ncolor = (c0 + c1 + c2 + c3 )* 0.25 ;\n}\nelse {\ncolor = evalEdgeColor (uv ,texel );\n}\nfloat4 src4m = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat aOut = src4m .a * opacity ;\n{ float4 _nova_out = clamp(float4 (color ,1.0 )* aOut, 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novatojiedgecolorize.webp"
+}

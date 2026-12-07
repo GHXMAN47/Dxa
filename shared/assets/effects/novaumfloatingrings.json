@@ -1,0 +1,61 @@
+{
+ "id": "novaumfloatingrings",
+ "name": "Floating Rings (Ultra Motion)",
+ "category": "custom",
+ "suite": "Ultra Motion",
+ "description": "Concentric rings pulsing from the center.",
+ "params": [
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "count",
+   "label": "Anéis",
+   "type": "float",
+   "default": 8.0,
+   "min": 1.0,
+   "max": 40.0,
+   "step": 1.0
+  },
+  {
+   "id": "thick",
+   "label": "Espessura",
+   "type": "float",
+   "default": 0.02,
+   "min": 0.002,
+   "max": 0.1,
+   "step": 0.001
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.5,
+   "min": -4.0,
+   "max": 4.0,
+   "step": 0.05
+  },
+  {
+   "id": "color",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ff80e0ff"
+  }
+ ],
+ "novaId": "nova.effect.ultramotion.floating_rings",
+ "novaSourceSha256": "7ab44123145da6fdadd2bb31acb4d23527e0d1bdb44a747957c6de036b4b8ce5",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float2 center;\nuniform float count;\nuniform float thick;\nuniform float speed;\nuniform float4 color;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat4 src = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat r = length (uv - center );\nfloat f = fract (r * count - time * speed );\nfloat ring = smoothstep (thick ,0.0 ,abs (f - 0.5 ));\nfloat3 col = src .rgb + color .rgb * color .a * ring * 0.8 ;\n{ float4 _nova_out = clamp(float4 (col ,max (src .a ,ring )), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "also": [
+  "procedural"
+ ],
+ "thumbnail": "thumb/novaumfloatingrings.webp"
+}

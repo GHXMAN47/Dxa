@@ -1,0 +1,57 @@
+{
+ "id": "novanvblurrrpulse",
+ "name": "Pulse (Blurrr)",
+ "category": "custom",
+ "suite": "Node Video",
+ "description": "Zoom pulsing on the layer's time — steady beat.",
+ "params": [
+  {
+   "id": "amount",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 0.04,
+   "min": 0.0,
+   "max": 0.3,
+   "step": 0.01
+  },
+  {
+   "id": "rate",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.1,
+   "max": 12.0,
+   "step": 0.01
+  },
+  {
+   "id": "samples",
+   "label": "Amostras",
+   "type": "float",
+   "default": 14.0,
+   "min": 4.0,
+   "max": 32.0,
+   "step": 1.0
+  },
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.blurrr.pulse",
+ "novaSourceSha256": "ba0c38cd1a6b1d1492fd4cbd0a17ddc97b6d78805b4eb37708662ba6dbf1075a",
+ "stages": [
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nconst int _nova_pass = 0;\nuniform float amount;\nuniform float rate;\nuniform float samples;\nuniform float2 center;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nint n = clamp (int (samples ),4 ,32 );\nfloat pulso = 0.5 + 0.5 * sin (time * rate * 6.2831853 );\nfloat s = amount * pulso ;\nif (s <= 0.0 ){\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }return half4(0.0);}\nfloat2 p = (coord / max(size, float2(1.0))) - center ;\nfloat4 soma = float4 (0.0 );\nfor (int i = 0 ;\ni <= 32 ;\ni ++ ){\nif (i > n )break ;\nfloat t = float (i )/ float (n );\nfloat2 u = center + p * (1.0 - s * t );\nsoma += float4(unpremul(image.eval(clamp((u) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\n}\n{ float4 _nova_out = clamp(soma / float (n + 1 ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+  }
+ ]
+}

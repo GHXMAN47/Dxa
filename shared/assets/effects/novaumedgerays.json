@@ -1,0 +1,55 @@
+{
+ "id": "novaumedgerays",
+ "name": "Edge Rays (Ultra Motion)",
+ "category": "custom",
+ "suite": "Ultra Motion",
+ "description": "Light rays spreading from bright edges of the image.",
+ "params": [
+  {
+   "id": "reach",
+   "label": "Alcance",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "threshold",
+   "label": "Limiar",
+   "type": "float",
+   "default": 0.6,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.05
+  },
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.ultramotion.edge_rays",
+ "novaSourceSha256": "f388c2c64bee16b126402083bb7ac5e3cd629e1a600016fbc77e4b7700dc00c5",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float reach;\nuniform float threshold;\nuniform float intensity;\nuniform float2 center;\n\nconst float3 LUMA = float3 (0.2126 ,0.7152 ,0.0722 );\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat4 src = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat2 dir = uv - center ;\nfloat3 acc = float3 (0.0 );\nconst int N = 32 ;\nfor (int i = 0 ;\ni < N ;\ni ++ ){\nfloat t = float (i )/ float (N - 1 );\nfloat2 s = center + dir * (1.0 - t * reach );\nfloat3 c = float4(unpremul(image.eval(clamp((s) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ;\nfloat g = smoothstep (threshold ,1.0 ,dot (c ,LUMA ));\nacc += c * g * (1.0 - t );\n}\nacc /= float (N );\n{ float4 _nova_out = clamp(float4 (src .rgb + acc * intensity ,src .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "also": [
+  "drawing"
+ ],
+ "thumbnail": "thumb/novaumedgerays.webp"
+}

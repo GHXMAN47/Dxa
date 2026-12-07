@@ -1,0 +1,30 @@
+{
+ "id": "novacapcuttemperature",
+ "name": "Temperature (CapCut)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "Warms or cools the color balance.",
+ "params": [
+  {
+   "id": "temp",
+   "label": "Temperatura",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "tint",
+   "label": "Verde/Magenta",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.capcut.temperature",
+ "novaSourceSha256": "af8290be4e97491b74943953056843ef17737b2a76338876f07cc85a9bb1a83a",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float temp;\nuniform float tint;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 src = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat3 col = src .rgb ;\ncol .r += temp * 0.15 ;\ncol .b -= temp * 0.15 ;\ncol .g += tint * 0.15 ;\ncol .rb -= tint * 0.075 ;\n{ float4 _nova_out = clamp(float4 (clamp (col ,0.0 ,1.0 ),src .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+}

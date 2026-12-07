@@ -1,0 +1,52 @@
+{
+ "id": "novatojirgbcurvesgamma",
+ "name": "RGB Curves (Nova)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "Adjust individual RGB gamma curves and master contrast.",
+ "params": [
+  {
+   "id": "redGamma",
+   "label": "Red Gamma",
+   "type": "float",
+   "default": 0.98,
+   "min": 0.2,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "greenGamma",
+   "label": "Green Gamma",
+   "type": "float",
+   "default": 1.07,
+   "min": 0.2,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "blueGamma",
+   "label": "Blue Gamma",
+   "type": "float",
+   "default": 1.1,
+   "min": 0.2,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "masterContrast",
+   "label": "Master Contrast",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "com.alightcreative.effects.rgb_curves_gamma",
+ "novaSourceSha256": "c7128000630872979775258c660a43233d8823644273e808500fcea4c41ebdd7",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float redGamma;\nuniform float greenGamma;\nuniform float blueGamma;\nuniform float masterContrast;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 texColor = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat3 col = texColor .rgb ;\ncol .r = pow (max (col .r ,0.0 ),redGamma );\ncol .g = pow (max (col .g ,0.0 ),greenGamma );\ncol .b = pow (max (col .b ,0.0 ),blueGamma );\ncol = (col - 0.5 )* masterContrast + 0.5 ;\ncol = clamp (col ,0.0 ,1.0 );\n{ float4 _nova_out = clamp(float4 (col ,texColor .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "also": [
+  "color"
+ ],
+ "thumbnail": "thumb/novatojirgbcurvesgamma.webp"
+}

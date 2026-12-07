@@ -1,0 +1,52 @@
+{
+ "id": "novanvblurrrchromaticab",
+ "name": "Chromatic Aberration (Blurrr)",
+ "category": "custom",
+ "suite": "Node Video",
+ "description": "Color fringing at the edges, stronger away from center.",
+ "params": [
+  {
+   "id": "strength",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 0.02,
+   "min": 0.0,
+   "max": 0.15,
+   "step": 0.001
+  },
+  {
+   "id": "power",
+   "label": "Queda",
+   "type": "float",
+   "default": 2.0,
+   "min": 1.0,
+   "max": 5.0,
+   "step": 0.1
+  },
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.blurrr.chromab",
+ "novaSourceSha256": "4f0f7dcb8669339cb845bb961f4e874f5b40e0f704f18a6f74d32881f964a31b",
+ "stages": [
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass = 0;\nuniform float strength;\nuniform float power;\nuniform float2 center;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 p = (coord / max(size, float2(1.0))) - center ;\nfloat r = length (p );\nfloat k = pow (r ,power )* strength ;\nfloat2 dir = (r > 1e-5 )? p / r : float2 (0.0 );\nfloat cr = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) + dir * k * 1.0) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).r ;\nfloat cg = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) + dir * k * 0.5) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).g ;\nfloat cb = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) + dir * k * 0.0) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).b ;\nfloat a = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).a ;\n{ float4 _nova_out = clamp(float4 (cr ,cg ,cb ,a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+  }
+ ],
+ "also": [
+  "blur"
+ ],
+ "thumbnail": "thumb/novanvblurrrchromaticab.webp"
+}

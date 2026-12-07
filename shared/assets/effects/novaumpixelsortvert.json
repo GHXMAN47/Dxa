@@ -1,0 +1,46 @@
+{
+ "id": "novaumpixelsortvert",
+ "name": "Vertical Pixel Sort (Ultra Motion)",
+ "category": "custom",
+ "suite": "Ultra Motion",
+ "description": "Vertical slip on bright areas — melted strips.",
+ "params": [
+  {
+   "id": "threshold",
+   "label": "Limiar",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "maxLen",
+   "label": "Alcance",
+   "type": "float",
+   "default": 0.15,
+   "min": 0.0,
+   "max": 0.5,
+   "step": 0.005
+  },
+  {
+   "id": "downward",
+   "label": "Para baixo",
+   "type": "float",
+   "default": 1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.1
+  }
+ ],
+ "novaId": "nova.effect.ultramotion.pixelsortvert",
+ "novaSourceSha256": "0e5e5aceaff0f53a01e6968a6b408e1fe0f00b6b6570f9315c187eabd3d4cf18",
+ "stages": [
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass = 0;\nuniform float threshold;\nuniform float maxLen;\nuniform float downward;\n\nconst float3 LUMA = float3 (0.2126 ,0.7152 ,0.0722 );\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat4 cor = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat l = dot (cor .rgb ,LUMA );\nif (l < threshold ){\n{ float4 _nova_out = clamp(cor, 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }return half4(0.0);}\nfloat passo = (1.0 / max(size, float2(1.0))) .y ;\nfloat dir = sign (downward );\nif (dir == 0.0 )dir = 1.0 ;\nfloat andar = 0.0 ;\nfloat4 melhor = cor ;\nfor (int i = 1 ;\ni <= 128 ;\ni ++ ){\nfloat t = float (i )* passo * 2.0 ;\nif (t > maxLen )break ;\nfloat2 u = uv + float2 (0.0 ,dir * t );\nif (u .y < 0.0 || u .y > 1.0 )break ;\nfloat4 c = float4(unpremul(image.eval(clamp((u) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat ll = dot (c .rgb ,LUMA );\nif (ll < threshold )break ;\nmelhor = c ;\nandar = t ;\n}\nfloat k = smoothstep (0.0 ,maxLen * 0.1 ,andar );\n{ float4 _nova_out = clamp(mix (cor ,melhor ,k * abs (downward )), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+  }
+ ],
+ "thumbnail": "thumb/novaumpixelsortvert.webp"
+}

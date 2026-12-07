@@ -17,5 +17,6 @@
  ],
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float p_size;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 grid = float2 (p_size ,p_size * size .y / size .x );\nfloat2 uv = (floor ((coord / max(size, float2(1.0))) * grid )+ 0.5 )/ grid ;\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
  "novaId": "nova.effect.capcut.pixelate",
- "novaSourceSha256": "a0ac6a7fdaa8d39bc030c53283bf70dfede9871f91438257dc0467739c35c6bd"
+ "novaSourceSha256": "a0ac6a7fdaa8d39bc030c53283bf70dfede9871f91438257dc0467739c35c6bd",
+ "thumbnail": "thumb/novacapcutpixelate.webp"
 }

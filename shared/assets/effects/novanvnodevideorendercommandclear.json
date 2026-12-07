@@ -1,0 +1,11 @@
+{
+ "id": "novanvnodevideorendercommandclear",
+ "name": "Rendercommand  Clear (NV)",
+ "category": "custom",
+ "suite": "Node Video",
+ "description": "NodeVideo effect 'NodeVideo/RenderCommand__clear', decompiled do bundle .unity3d.",
+ "params": [],
+ "novaId": "nv.effect.nodevideo-rendercommand-clear",
+ "novaSourceSha256": "e99676b83f4d127d9452d8326d47176aa44ebb739753b3a4f58ba594e7c9ad8c",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n{ float4 _nova_out = clamp(float4 (0.0 ,0.0 ,0.0 ,0.0 ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }return half4(0.0);}\n"
+}

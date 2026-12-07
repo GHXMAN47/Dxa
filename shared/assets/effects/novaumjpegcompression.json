@@ -1,0 +1,40 @@
+{
+ "id": "novaumjpegcompression",
+ "name": "JPEG Compression (Ultra Motion)",
+ "category": "custom",
+ "suite": "Ultra Motion",
+ "description": "Mimics 8×8 block artifacts and JPEG banding.",
+ "params": [
+  {
+   "id": "blockSize",
+   "label": "Bloco",
+   "type": "float",
+   "default": 8.0,
+   "min": 4.0,
+   "max": 40.0,
+   "step": 1.0
+  },
+  {
+   "id": "posterize",
+   "label": "Posterize",
+   "type": "float",
+   "default": 12.0,
+   "min": 2.0,
+   "max": 32.0,
+   "step": 1.0
+  },
+  {
+   "id": "bleed",
+   "label": "Sangria",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.ultramotion.jpeg_compression",
+ "novaSourceSha256": "793f9c328aa6080ee3b06c422174aa2fde8439a3b2ab377cc2cb68ee66b337a2",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float blockSize;\nuniform float posterize;\nuniform float bleed;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat2 cell = floor (uv * size / blockSize )* blockSize / size ;\nfloat2 center = cell + blockSize * 0.5 / size ;\nfloat3 c = float4(unpremul(image.eval(clamp((center) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ;\nfloat3 n = float4(unpremul(image.eval(clamp((center + float2 (blockSize / size .x ,0.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ;\nc = mix (c ,(c + n )* 0.5 ,bleed );\nc = floor (c * posterize )/ posterize ;\n{ float4 _nova_out = clamp(float4 (c ,float4(unpremul(image.eval(clamp((center) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novaumjpegcompression.webp"
+}

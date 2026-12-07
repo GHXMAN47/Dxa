@@ -1,0 +1,61 @@
+{
+ "id": "novaumzoomblurtrails",
+ "name": "Zoom Blur Trails (Ultra Motion)",
+ "category": "custom",
+ "suite": "Ultra Motion",
+ "description": "Zoom with spaced echoes — stepped trail.",
+ "params": [
+  {
+   "id": "strength",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 0.08,
+   "min": 0.0,
+   "max": 0.4,
+   "step": 0.002
+  },
+  {
+   "id": "echoes",
+   "label": "Ecos",
+   "type": "float",
+   "default": 6.0,
+   "min": 2.0,
+   "max": 16.0,
+   "step": 1.0
+  },
+  {
+   "id": "fade",
+   "label": "Perda",
+   "type": "float",
+   "default": 0.65,
+   "min": 0.1,
+   "max": 0.95,
+   "step": 0.01
+  },
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.ultramotion.zoomblurtrails",
+ "novaSourceSha256": "1d276fc36e207309392987ec91c469e338c549531bc98f8f98657b0dec95df9a",
+ "stages": [
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass = 0;\nuniform float strength;\nuniform float echoes;\nuniform float fade;\nuniform float2 center;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nif (strength <= 0.0 ){\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }return half4(0.0);}\nint n = clamp (int (echoes ),2 ,16 );\nfloat2 p = (coord / max(size, float2(1.0))) - center ;\nfloat4 soma = float4 (0.0 );\nfloat pesoTot = 0.0 ;\nfloat w = 1.0 ;\nfor (int i = 0 ;\ni <= 16 ;\ni ++ ){\nif (i >= n )break ;\nfloat t = float (i )/ float (n );\nfloat2 u = center + p * (1.0 - strength * t );\nsoma += float4(unpremul(image.eval(clamp((u) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))))* w ;\npesoTot += w ;\nw *= fade ;\n}\n{ float4 _nova_out = clamp(soma / max (pesoTot ,1e-4 ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+  }
+ ],
+ "also": [
+  "blur"
+ ],
+ "thumbnail": "thumb/novaumzoomblurtrails.webp"
+}

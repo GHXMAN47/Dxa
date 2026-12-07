@@ -1,0 +1,64 @@
+{
+ "id": "novaumlightleak",
+ "name": "Light Leak (Ultra Motion)",
+ "category": "custom",
+ "suite": "Ultra Motion",
+ "description": "Colored gradient leaking from a corner — old film.",
+ "params": [
+  {
+   "id": "angle",
+   "label": "Direção",
+   "type": "float",
+   "default": 35.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "softness",
+   "label": "Suavidade",
+   "type": "float",
+   "default": 0.6,
+   "min": 0.05,
+   "max": 1.5,
+   "step": 0.01
+  },
+  {
+   "id": "drift",
+   "label": "Movimento",
+   "type": "float",
+   "default": 0.05,
+   "min": 0.0,
+   "max": 0.5,
+   "step": 0.005
+  },
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 0.7,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.02
+  },
+  {
+   "id": "tint",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffff5a1a"
+  }
+ ],
+ "novaId": "nova.effect.ultramotion.lightleak",
+ "novaSourceSha256": "b01872a3e8a9cf581ec53292c98dee2c98aab03304651e83b44ed101784c64e1",
+ "stages": [
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nconst int _nova_pass = 0;\nuniform float angle;\nuniform float softness;\nuniform float drift;\nuniform float intensity;\nuniform float4 tint;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 orig = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat a = radians (angle );\nfloat2 n = float2 (cos (a ),sin (a ));\nfloat t = dot ((coord / max(size, float2(1.0))) - 0.5 ,n )+ 0.5 + sin (time )* drift ;\nfloat leak = smoothstep (1.0 - softness ,1.0 + softness * 0.2 ,t );\nfloat3 cor = orig .rgb + tint .rgb * leak * intensity * tint .a ;\ncor = mix (cor ,1.0 - (1.0 - cor )* (1.0 - tint .rgb * tint .a ),leak * 0.5 );\n{ float4 _nova_out = clamp(float4 (cor ,orig .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+  }
+ ],
+ "also": [
+  "drawing"
+ ],
+ "thumbnail": "thumb/novaumlightleak.webp"
+}

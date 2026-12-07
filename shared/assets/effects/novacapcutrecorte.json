@@ -1,0 +1,75 @@
+{
+ "id": "novacapcutrecorte",
+ "name": "Crop (CapCut)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "Crops the layer to a rectangle and rotates the image inside it, like CapCut's Crop.",
+ "params": [
+  {
+   "id": "x0",
+   "label": "Esquerda",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "y0",
+   "label": "Topo",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "x1",
+   "label": "Direita",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "y1",
+   "label": "Base",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "caixaX",
+   "label": "Meia largura da mídia",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.001,
+   "max": 4.0,
+   "step": 0.001
+  },
+  {
+   "id": "caixaY",
+   "label": "Meia altura da mídia",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.001,
+   "max": 4.0,
+   "step": 0.001
+  },
+  {
+   "id": "giro",
+   "label": "Girar",
+   "type": "float",
+   "default": 0.0,
+   "min": -45.0,
+   "max": 45.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nova.effect.capcut.recorte",
+ "novaSourceSha256": "b0a431f51dd7ed20a69ce07c7062f0ec97b871f19ed8b7dcfb59404f26e7caf3",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float x0;\nuniform float y0;\nuniform float x1;\nuniform float y1;\nuniform float caixaX;\nuniform float caixaY;\nuniform float giro;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat2 caixa = float2 (caixaX ,caixaY );\nfloat2 inicio = float2 (0.5 )- caixa ;\nfloat2 r0 = inicio + float2 (min (x0 ,x1 ),min (y0 ,y1 ))* 2.0 * caixa ;\nfloat2 r1 = inicio + float2 (max (x0 ,x1 ),max (y0 ,y1 ))* 2.0 * caixa ;\nif (uv .x < r0 .x || uv .y < r0 .y || uv .x > r1 .x || uv .y > r1 .y ){\n{ float4 _nova_out = clamp(float4 (0.0 ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }return half4(0.0);}\nfloat4 cor ;\nif (giro == 0.0 ){\ncor = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\n}\nelse {\nfloat2 meio = (r0 + r1 )* 0.5 ;\nfloat2 tam = (r1 - r0 )* size ;\nfloat a = radians (giro );\nfloat c = cos (a );\nfloat s = sin (a );\nfloat cobre = abs (c )+ abs (s )* max (tam .x / max (tam .y ,1.0 ),tam .y / max (tam .x ,1.0 ));\nfloat2 d = (uv - meio )* size / cobre ;\nfloat2 girado = float2 (c * d .x + s * d .y ,- s * d .x + c * d .y );\ncor = float4(unpremul(image.eval(clamp((meio + girado / size) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\n}\n{ float4 _nova_out = clamp(cor, 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+}

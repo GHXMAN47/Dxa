@@ -17,5 +17,6 @@
  ],
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float p_size;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat2 p = uv * float2 ((size.x / max(size.y, 1.0)) ,1.0 )* p_size ;\nfloat2 a = float2 (1.0 ,1.732 );\nfloat2 h = a * 0.5 ;\nfloat2 i = (floor (p / a )+ 0.5 )* a ;\nfloat2 j = (floor ((p - h )/ a )+ 0.5 )* a + h ;\nfloat2 pick = (distance (p ,i )< distance (p ,j ))? i : j ;\nfloat2 cell = pick / p_size / float2 ((size.x / max(size.y, 1.0)) ,1.0 );\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((clamp (cell ,0.0 ,1.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
  "novaId": "nova.effect.capcut.hex.pixelate",
- "novaSourceSha256": "752b9301472adf4b37415573fdc6a58f0916774d32e4820879e7057459660edf"
+ "novaSourceSha256": "752b9301472adf4b37415573fdc6a58f0916774d32e4820879e7057459660edf",
+ "thumbnail": "thumb/novacapcuthexpixelate.webp"
 }

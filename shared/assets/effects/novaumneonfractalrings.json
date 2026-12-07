@@ -1,0 +1,49 @@
+{
+ "id": "novaumneonfractalrings",
+ "name": "Neon Fractal Rings (Ultra Motion)",
+ "category": "custom",
+ "suite": "Ultra Motion",
+ "description": "Fractal neon rings — vibrant kaleidoscopic pattern.",
+ "params": [
+  {
+   "id": "depth",
+   "label": "Profundidade",
+   "type": "float",
+   "default": 4.0,
+   "min": 1.0,
+   "max": 8.0,
+   "step": 1.0
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "glow",
+   "label": "Brilho",
+   "type": "float",
+   "default": 1.2,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.05
+  },
+  {
+   "id": "hue",
+   "label": "Matiz",
+   "type": "color",
+   "default": "#ffff40ff"
+  }
+ ],
+ "novaId": "nova.effect.ultramotion.neon_fractal_rings",
+ "novaSourceSha256": "4fcb2bd063d05026e0c39d755e13c7cd570ebe0be6ccc608b6b11d9c52f80d39",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float depth;\nuniform float speed;\nuniform float glow;\nuniform float4 hue;\n\nfloat3 hsv2rgb (float3 c ){\nfloat4 K = float4 (1.0 ,2.0 / 3.0 ,1.0 / 3.0 ,3.0 );\nfloat3 p = abs (fract (c .xxx + K .xyz )* 6.0 - K .www );\nreturn c .z * mix (K .xxx ,clamp (p - K .xxx ,0.0 ,1.0 ),c .y );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) - 0.5 ;\nfloat4 src = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat t = time * speed ;\nfloat3 acc = float3 (0.0 );\nint d = int (depth );\nfor (int i = 0 ;\ni < 8 ;\ni ++ ){\nif (i >= d )break ;\nfloat fi = float (i + 1 );\nfloat r = length (uv )* fi * 4.0 + t * fi ;\nfloat ring = abs (sin (r ));\nring = pow (ring ,32.0 );\nacc += hsv2rgb (float3 (fract (r * 0.1 + t ),0.9 ,1.0 ))* ring / fi ;\n}\nfloat3 col = src .rgb + acc * hue .rgb * hue .a * glow ;\n{ float4 _nova_out = clamp(float4 (col ,src .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "also": [
+  "procedural"
+ ],
+ "thumbnail": "thumb/novaumneonfractalrings.webp"
+}

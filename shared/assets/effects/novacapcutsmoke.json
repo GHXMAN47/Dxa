@@ -1,0 +1,37 @@
+{
+ "id": "novacapcutsmoke",
+ "name": "Smoke (CapCut)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "Rising smoke from fBm noise.",
+ "params": [
+  {
+   "id": "density",
+   "label": "Densidade",
+   "type": "float",
+   "default": 0.6,
+   "min": 0.0,
+   "max": 1.5,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.05
+  },
+  {
+   "id": "smokeColor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffdddddd"
+  }
+ ],
+ "novaId": "nova.effect.capcut.smoke",
+ "novaSourceSha256": "0168b3d0c458fbc2cda593640d90ac41f493c6e34f2f55cb00375e65d81215d5",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float density;\nuniform float speed;\nuniform float4 smokeColor;\n\nfloat hash (float2 p ){\nreturn fract (sin (dot (p ,float2 (12.9898 ,78.233 )))* 43758.5453 );\n}\nfloat noise (float2 p ){\nfloat2 i = floor (p );\nfloat2 f = fract (p );\nf = f * f * (3.0 - 2.0 * f );\nreturn mix (mix (hash (i ),hash (i + float2 (1 ,0 )),f .x ),mix (hash (i + float2 (0 ,1 )),hash (i + float2 (1 ,1 )),f .x ),f .y );\n}\nfloat fbm (float2 p ){\nfloat v = 0.0 ;\nfloat a = 0.5 ;\nfor (int i = 0 ;\ni < 5 ;\ni ++ ){\nv += a * noise (p );\np *= 2.0 ;\na *= 0.5 ;\n}\nreturn v ;\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat4 src = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat2 p = uv * float2 (3.0 ,2.0 );\np .y -= time * speed ;\nfloat f = fbm (p + fbm (p * 1.5 ));\nfloat smoke = smoothstep (0.35 ,0.8 ,f )* density * (1.0 - uv .y * 0.5 );\nfloat3 col = mix (src .rgb ,smokeColor .rgb ,smoke );\n{ float4 _nova_out = clamp(float4 (col ,src .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novacapcutsmoke.webp"
+}

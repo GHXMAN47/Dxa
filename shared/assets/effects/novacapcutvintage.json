@@ -1,0 +1,31 @@
+{
+ "id": "novacapcutvintage",
+ "name": "Vintage (CapCut)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "Faded sepia with yellow vignette.",
+ "params": [
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "fade",
+   "label": "Desbotamento",
+   "type": "float",
+   "default": 0.4,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.capcut.vintage",
+ "novaSourceSha256": "e031b31e55e0b3201b1450fe9ccc53d39359e07b189ee6367a44e13eea704acf",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float intensity;\nuniform float fade;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 src = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat3 rgb = src .rgb ;\nfloat gray = dot (rgb ,float3 (0.299 ,0.587 ,0.114 ));\nfloat3 sepia = float3 (gray )* float3 (1.15 ,0.95 ,0.70 );\nfloat3 mixed = mix (rgb ,sepia ,0.65 );\nmixed = mixed + float3 (0.08 ,0.05 ,0.0 )* fade ;\nmixed = mix (mixed ,float3 (0.70 ,0.60 ,0.45 ),fade * 0.25 );\nfloat2 c = ((coord / max(size, float2(1.0))) - 0.5 )* float2 ((size.x / max(size.y, 1.0)) ,1.0 )* 2.0 ;\nfloat d = length (c );\nfloat vig = 1.0 - smoothstep (0.6 ,1.3 ,d )* 0.4 ;\nmixed *= vig ;\n{ float4 _nova_out = clamp(float4 (mix (rgb ,mixed ,intensity ),src .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novacapcutvintage.webp"
+}

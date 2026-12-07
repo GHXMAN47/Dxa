@@ -1,0 +1,46 @@
+{
+ "id": "novacapcutzoomburst",
+ "name": "Zoom Burst (CapCut)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "Radial zoom-burst blur.",
+ "params": [
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "strength",
+   "label": "Força",
+   "type": "float",
+   "default": 0.15,
+   "min": 0.0,
+   "max": 0.6,
+   "step": 0.005
+  },
+  {
+   "id": "samples",
+   "label": "Qualidade",
+   "type": "float",
+   "default": 20.0,
+   "min": 4.0,
+   "max": 48.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nova.effect.capcut.zoom.burst",
+ "novaSourceSha256": "0993251120d03718597ffe8d77a18d645187926ea509fcfea87050aca008524a",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 center;\nuniform float strength;\nuniform float samples;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat2 d = uv - center ;\nint n = int (samples );\nfloat4 acc = float4 (0.0 );\nfor (int i = 0 ;\ni < 48 ;\ni ++ ){\nif (i >= n )break ;\nfloat t = float (i )/ float (n );\nfloat s = 1.0 - strength * t ;\nacc += float4(unpremul(image.eval(clamp((center + d * s) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\n}\n{ float4 _nova_out = clamp(acc / float (n ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "also": [
+  "blur"
+ ],
+ "thumbnail": "thumb/novacapcutzoomburst.webp"
+}

@@ -1,0 +1,55 @@
+{
+ "id": "novablurrexplosion",
+ "name": "Explosion (Blurrr)",
+ "category": "custom",
+ "suite": "Blurr",
+ "description": "Radial zoom with flash and shake — cinematic impact.",
+ "params": [
+  {
+   "id": "power",
+   "label": "Força",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "shake",
+   "label": "Tremor",
+   "type": "float",
+   "default": 0.02,
+   "min": 0.0,
+   "max": 0.1,
+   "step": 0.001
+  },
+  {
+   "id": "flash",
+   "label": "Clarão",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.blurr.explosion",
+ "novaSourceSha256": "c1f672d80ffe1435f1798fe78bfeb116fc6f4833cdecaf02fc5441962373b416",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float power;\nuniform float shake;\nuniform float flash;\nuniform float2 center;\n\nfloat h12 (float2 p ){\nreturn fract (sin (dot (p ,float2 (12.9898 ,78.233 )))* 43758.5453 );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat2 jitter = (float2 (h12 (float2 (time ,1.1 )),h12 (float2 (time ,2.3 )))- 0.5 )* shake ;\nfloat2 dir = uv - center ;\nconst int N = 8 ;\nfloat3 acc = float3 (0.0 );\nfor (int i = 0 ;\ni < N ;\ni ++ ){\nfloat t = float (i )/ float (N - 1 );\nfloat2 s = center + dir * (1.0 - t * power );\nacc += float4(unpremul(image.eval(clamp((s + jitter) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ;\n}\nacc /= float (N );\nacc += flash * (1.0 - length (dir ))* float3 (1.0 ,0.9 ,0.7 );\n{ float4 _nova_out = clamp(float4 (acc ,float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "also": [
+  "distort"
+ ],
+ "thumbnail": "thumb/novablurrexplosion.webp"
+}

@@ -1,0 +1,115 @@
+{
+ "id": "novatojieyesplitbend",
+ "name": "Split (Nova)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "Eye-shaped split with bend; animating open/close. Inside area is black; outside shows layer.",
+ "params": [
+  {
+   "id": "pointA",
+   "label": "Point A",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "pointB",
+   "label": "Point B",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "split",
+   "label": "Split",
+   "type": "float",
+   "default": 54.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 0.5
+  },
+  {
+   "id": "sharpness",
+   "label": "Sharpness",
+   "type": "float",
+   "default": 8.8,
+   "min": 0.5,
+   "max": 32.0,
+   "step": 0.1
+  },
+  {
+   "id": "bendFactor",
+   "label": "Bend",
+   "type": "float",
+   "default": 0.1,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "tipSharpness",
+   "label": "Tip Sharpness",
+   "type": "float",
+   "default": 2.5,
+   "min": 0.5,
+   "max": 10.0,
+   "step": 0.05
+  },
+  {
+   "id": "lobePower",
+   "label": "Lobe Power",
+   "type": "float",
+   "default": 1.2,
+   "min": 0.5,
+   "max": 4.0,
+   "step": 0.05
+  },
+  {
+   "id": "upperScale",
+   "label": "Upper Scale",
+   "type": "float",
+   "default": 1.15,
+   "min": 0.5,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "lowerScale",
+   "label": "Lower Scale",
+   "type": "float",
+   "default": 0.85,
+   "min": 0.5,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "invertInside",
+   "label": "Invert Inside/Outside",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "com.alightcreative.effects.eye_split_bend",
+ "novaSourceSha256": "ee69fbc9cfa0d57163a6e0e8d9fd5489ea3a1c373dfb96da0aab12650f02d085",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 pointA;\nuniform float2 pointB;\nuniform float split;\nuniform float sharpness;\nuniform float bendFactor;\nuniform float tipSharpness;\nuniform float lobePower;\nuniform float upperScale;\nuniform float lowerScale;\nuniform float invertInside;\nuniform float alpha;\n\nfloat2 perp (float2 v ){\nreturn float2 (- v .y ,v .x );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat4 src = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat2 Auv = pointA / size ;\nfloat2 Buv = pointB / size ;\nfloat2 Muv = (Auv + Buv )* 0.5 ;\nfloat2 dir = normalize (Buv - Auv );\nfloat2 nrm = perp (dir );\nfloat halfLen = max (length (Buv - Auv )* 0.5 ,1e-6 );\nfloat2 p = uv - Muv ;\nfloat x = dot (p ,dir );\nfloat y = dot (p ,nrm );\nfloat xN = x / halfLen ;\nfloat splitUV = (split / max (size .y ,1.0 ));\nfloat xAbs = abs (xN );\nfloat base = pow (max (0.0 ,1.0 - pow (xAbs ,tipSharpness )),sharpness );\nbase = pow (base ,lobePower );\nfloat topBoundary = splitUV * upperScale * base ;\nfloat bottomBoundary = splitUV * lowerScale * base ;\nfloat vertical_bend = bendFactor * (0.25 - (xN * xN ));\nfloat yRel = y - vertical_bend ;\nbool inside = (yRel <= topBoundary )&& (yRel >= - bottomBoundary );\nfloat4 transparent = float4 (0.0 ,0.0 ,0.0 ,0.0 );\nfloat4 outCol = (invertInside ? (inside ? src : transparent ): (inside ? transparent : src ));\nfloat aSrc = src .a * alpha ;\n{ float4 _nova_out = clamp(outCol * aSrc, 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novatojieyesplitbend.webp"
+}

@@ -1,0 +1,31 @@
+{
+ "id": "novacapcutsnow",
+ "name": "Snow Fall (CapCut)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "Falling snow in layers.",
+ "params": [
+  {
+   "id": "density",
+   "label": "Densidade",
+   "type": "float",
+   "default": 0.7,
+   "min": 0.0,
+   "max": 1.5,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.capcut.snow",
+ "novaSourceSha256": "844db4ceaff58d790ee8dd87cb29b4117aa85c7196efc7290e1c3332f86539d3",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float density;\nuniform float speed;\n\nfloat hash (float2 p ){\nreturn fract (sin (dot (p ,float2 (12.9898 ,78.233 )))* 43758.5453 );\n}\nfloat snoise (float2 p ){\nfloat2 i = floor (p );\nfloat2 f = fract (p );\nf = f * f * (3.0 - 2.0 * f );\nreturn mix (mix (hash (i ),hash (i + float2 (1 ,0 )),f .x ),mix (hash (i + float2 (0 ,1 )),hash (i + float2 (1 ,1 )),f .x ),f .y );\n}\nfloat layer (float2 uv ,float t ,float scale ){\nuv *= scale ;\nuv .y -= t ;\nuv .x += sin (uv .y * 0.5 + t )* 0.3 ;\nfloat2 i = floor (uv );\nfloat2 f = fract (uv );\nfloat r = hash (i );\nfloat d = distance (f ,float2 (hash (i + 1.0 )* 0.7 + 0.15 ,hash (i + 2.0 )* 0.5 + 0.25 ));\nreturn smoothstep (0.05 ,0.0 ,d )* step (0.75 ,r );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 src = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat2 uv = (coord / max(size, float2(1.0))) * float2 ((size.x / max(size.y, 1.0)) ,1.0 );\nfloat t = time * speed ;\nfloat snow = layer (uv ,t * 1.5 ,20.0 )+ layer (uv ,t * 2.5 ,30.0 )* 0.8 + layer (uv ,t * 3.5 ,50.0 )* 0.6 ;\nsnow *= density ;\nfloat3 col = src .rgb + float3 (snow );\n{ float4 _nova_out = clamp(float4 (col ,src .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novacapcutsnow.webp"
+}

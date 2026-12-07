@@ -1,0 +1,49 @@
+{
+ "id": "novaumluminancefog",
+ "name": "Luminance Fog (Ultra Motion)",
+ "category": "custom",
+ "suite": "Ultra Motion",
+ "description": "Fog applied stronger on darker areas — atmosphere.",
+ "params": [
+  {
+   "id": "color",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffb0c0d0"
+  },
+  {
+   "id": "density",
+   "label": "Densidade",
+   "type": "float",
+   "default": 0.4,
+   "min": 0.0,
+   "max": 1.5,
+   "step": 0.01
+  },
+  {
+   "id": "low",
+   "label": "Base",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "high",
+   "label": "Topo",
+   "type": "float",
+   "default": 0.7,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.ultramotion.luminance_fog",
+ "novaSourceSha256": "a67159af42216c6ff2f8e8946674afa1be7a75c7217c47040c6f954f08c73fcb",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float4 color;\nuniform float density;\nuniform float low;\nuniform float high;\n\nconst float3 LUMA = float3 (0.2126 ,0.7152 ,0.0722 );\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 src = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat l = dot (src .rgb ,LUMA );\nfloat fog = 1.0 - smoothstep (low ,high ,l );\nfloat3 col = mix (src .rgb ,color .rgb * color .a ,fog * density );\n{ float4 _nova_out = clamp(float4 (col ,src .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "also": [
+  "color"
+ ],
+ "thumbnail": "thumb/novaumluminancefog.webp"
+}

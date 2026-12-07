@@ -1,0 +1,79 @@
+{
+ "id": "novatojicirclewipe",
+ "name": "Wipe Circle (Nova)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "Circular wipe mask with adjustable size, width, height, and feather.",
+ "params": [
+  {
+   "id": "p_size",
+   "label": "Circle Size",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "width",
+   "label": "Width",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "height",
+   "label": "Height",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0.05,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 0.01
+  },
+  {
+   "id": "centerX",
+   "label": "Center X",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "centerY",
+   "label": "Center Y",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "invert",
+   "label": "Invert Mask",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "novaId": "com.alightcreative.effects.wipecircle",
+ "novaSourceSha256": "98d94df0618d2d5a8ba010103c11e2dba708f3ab24df13598bb4d0ec58f69f45",
+ "stages": [
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass = 0;\nuniform float p_size;\nuniform float width;\nuniform float height;\nuniform float feather;\nuniform float centerX;\nuniform float centerY;\nuniform float invert;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat2 center = float2 (centerX ,centerY );\nfloat2 radii = float2 (width ,height )* p_size ;\nfloat2 d = (uv - center )/ max (radii ,float2 (1e-5 ));\nfloat dist = length (d );\nfloat edge = smoothstep (1.0 ,1.0 - feather ,dist );\nif (invert )edge = 1.0 - edge ;\nfloat4 tex = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\n{ float4 _nova_out = clamp(float4 (tex .rgb * edge ,tex .a * edge ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+  }
+ ],
+ "thumbnail": "thumb/novatojicirclewipe.webp"
+}

@@ -1,0 +1,58 @@
+{
+ "id": "novaglitch",
+ "name": "Digital Glitch (Nova)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "Block displacement, channel shift and scan tearing.",
+ "params": [
+  {
+   "id": "amount",
+   "label": "Deslocamento",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "blockCount",
+   "label": "Quantidade de fatias",
+   "type": "float",
+   "default": 24.0,
+   "min": 2.0,
+   "max": 120.0,
+   "step": 1.0
+  },
+  {
+   "id": "density",
+   "label": "Fatias afetadas",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "rate",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 12.0,
+   "min": 0.5,
+   "max": 60.0,
+   "step": 0.5
+  },
+  {
+   "id": "separation",
+   "label": "Separação de cor",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 8.0,
+   "step": 0.05
+  }
+ ],
+ "novaId": "nova.effect.glitch",
+ "novaSourceSha256": "7cb8898abfb5c3074f96d084bd05ca13cf3e8e5447f49296e4c8437daaada86b",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float amount;\nuniform float blockCount;\nuniform float density;\nuniform float rate;\nuniform float separation;\n\nfloat hash (float n ){\nreturn fract (sin (n * 12.9898 )* 43758.5453 );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat rows = max (blockCount ,1.0 );\nfloat row = floor ((coord / max(size, float2(1.0))) .y * rows );\nfloat tick = floor (time * max (rate ,0.01 ));\nfloat seed = hash (row * 1.7 + tick * 17.3 );\nfloat glitching = step (1.0 - density ,seed );\nfloat shift = (hash (seed * 7.13 )- 0.5 )* amount * 0.2 * glitching ;\nfloat2 uv = clamp ((coord / max(size, float2(1.0))) + float2 (shift ,0.0 ),0.0 ,1.0 );\nfloat split = separation * 0.004 * glitching ;\nfloat4 result ;\nresult .r = float4(unpremul(image.eval(clamp((clamp (uv + float2 (split ,0.0 ),0.0 ,1.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).r ;\nresult .g = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).g ;\nresult .b = float4(unpremul(image.eval(clamp((clamp (uv - float2 (split ,0.0 ),0.0 ,1.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).b ;\nresult .a = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).a ;\n{ float4 _nova_out = clamp(result, 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novaglitch.webp"
+}

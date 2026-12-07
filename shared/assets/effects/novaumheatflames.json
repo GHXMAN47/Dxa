@@ -1,0 +1,49 @@
+{
+ "id": "novaumheatflames",
+ "name": "Heat Flames (Ultra Motion)",
+ "category": "custom",
+ "suite": "Ultra Motion",
+ "description": "Procedural flames rising from the bottom of the layer.",
+ "params": [
+  {
+   "id": "height",
+   "label": "Altura",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.1,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "turbulence",
+   "label": "Turbulência",
+   "type": "float",
+   "default": 2.5,
+   "min": 0.0,
+   "max": 8.0,
+   "step": 0.1
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 1.5,
+   "min": 0.0,
+   "max": 6.0,
+   "step": 0.05
+  },
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.5,
+   "step": 0.05
+  }
+ ],
+ "novaId": "nova.effect.ultramotion.heat_flames",
+ "novaSourceSha256": "87566f625da385275618c94ca2dfd429f62b1afd18893aaec0d333ef8f689c5d",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float height;\nuniform float turbulence;\nuniform float speed;\nuniform float intensity;\n\nfloat h12 (float2 p ){\nreturn fract (sin (dot (p ,float2 (12.9898 ,78.233 )))* 43758.5453 );\n}\nfloat vnoise (float2 p ){\nfloat2 i = floor (p );\nfloat2 f = fract (p );\nfloat2 u = f * f * (3.0 - 2.0 * f );\nreturn mix (mix (h12 (i ),h12 (i + float2 (1 ,0 )),u .x ),mix (h12 (i + float2 (0 ,1 )),h12 (i + float2 (1 ,1 )),u .x ),u .y );\n}\nfloat fbm (float2 p ){\nfloat v = 0.0 ;\nfloat a = 0.5 ;\nfor (int i = 0 ;\ni < 5 ;\ni ++ ){\nv += a * vnoise (p );\np *= 2.0 ;\na *= 0.5 ;\n}\nreturn v ;\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat4 src = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat t = time * speed ;\nfloat2 p = float2 (uv .x * turbulence ,(1.0 - uv .y )* turbulence - t );\nfloat n = fbm (p );\nfloat mask = smoothstep (1.0 ,1.0 - height ,uv .y );\nfloat flame = smoothstep (0.35 ,0.8 ,n )* mask * intensity ;\nfloat3 fire = mix (float3 (0.4 ,0.0 ,0.0 ),float3 (1.0 ,0.8 ,0.2 ),flame );\nfloat3 col = src .rgb + fire * flame ;\n{ float4 _nova_out = clamp(float4 (col ,src .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novaumheatflames.webp"
+}

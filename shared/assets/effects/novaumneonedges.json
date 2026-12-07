@@ -1,0 +1,58 @@
+{
+ "id": "novaumneonedges",
+ "name": "Neon Edges (Ultra Motion)",
+ "category": "custom",
+ "suite": "Ultra Motion",
+ "description": "Colored Sobel with glow — fluorescent outlines.",
+ "params": [
+  {
+   "id": "sens",
+   "label": "Sensibilidade",
+   "type": "float",
+   "default": 4.0,
+   "min": 0.5,
+   "max": 12.0,
+   "step": 0.1
+  },
+  {
+   "id": "thickness",
+   "label": "Espessura",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.5,
+   "max": 4.0,
+   "step": 0.1
+  },
+  {
+   "id": "inner",
+   "label": "Núcleo",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "outer",
+   "label": "Halo",
+   "type": "color",
+   "default": "#ff2898ff"
+  },
+  {
+   "id": "dark",
+   "label": "Fundo escuro",
+   "type": "switch",
+   "default": true
+  }
+ ],
+ "novaId": "nova.effect.ultramotion.neonedges",
+ "novaSourceSha256": "8018c1f12959cb3dd9da4e2914d31893e991af95ccfaf9420bc8c3d7aa23dcb7",
+ "stages": [
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass = 0;\nuniform float sens;\nuniform float thickness;\nuniform float4 inner;\nuniform float4 outer;\nuniform float dark;\n\nconst float3 LUMA = float3 (0.2126 ,0.7152 ,0.0722 );\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 t = (1.0 / max(size, float2(1.0))) * thickness ;\nfloat tl = dot (float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) + float2 (- t .x ,- t .y )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ,LUMA );\nfloat tc = dot (float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) + float2 (0.0 ,- t .y )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ,LUMA );\nfloat tr = dot (float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) + float2 (t .x ,- t .y )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ,LUMA );\nfloat ml = dot (float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) + float2 (- t .x ,0.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ,LUMA );\nfloat mr = dot (float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) + float2 (t .x ,0.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ,LUMA );\nfloat bl = dot (float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) + float2 (- t .x ,t .y )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ,LUMA );\nfloat bc = dot (float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) + float2 (0.0 ,t .y )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ,LUMA );\nfloat br = dot (float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) + float2 (t .x ,t .y )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ,LUMA );\nfloat gx = - tl - 2.0 * ml - bl + tr + 2.0 * mr + br ;\nfloat gy = - tl - 2.0 * tc - tr + bl + 2.0 * bc + br ;\nfloat g = clamp (sqrt (gx * gx + gy * gy )* sens ,0.0 ,1.0 );\nfloat halo = clamp (sqrt (gx * gx + gy * gy )* sens * 0.4 ,0.0 ,1.0 );\nfloat4 orig = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat3 fundo = dark ? float3 (0.0 ): orig .rgb ;\nfloat3 cor = fundo + outer .rgb * outer .a * halo + inner .rgb * inner .a * g ;\n{ float4 _nova_out = clamp(float4 (cor ,orig .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+  }
+ ],
+ "also": [
+  "drawing"
+ ],
+ "thumbnail": "thumb/novaumneonedges.webp"
+}

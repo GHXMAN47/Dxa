@@ -1,0 +1,52 @@
+{
+ "id": "novahuesaturation",
+ "name": "Hue and Saturation (Nova)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "Hue, saturation, vibrance and lightness.",
+ "params": [
+  {
+   "id": "hue",
+   "label": "Matiz",
+   "type": "float",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 1.0
+  },
+  {
+   "id": "saturation",
+   "label": "Saturação",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "vibrance",
+   "label": "Vibração",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "lightness",
+   "label": "Luminosidade",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.huesat",
+ "novaSourceSha256": "8a958bc568c1f90b8668f0133d1ca7253e6c4d9a3c8f440a0cb0a77dfc20b334",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float hue;\nuniform float saturation;\nuniform float vibrance;\nuniform float lightness;\n\nfloat3 rgb2hsv (float3 c ){\nfloat4 K = float4 (0.0 ,- 1.0 / 3.0 ,2.0 / 3.0 ,- 1.0 );\nfloat4 p = mix (float4 (c .bg ,K .wz ),float4 (c .gb ,K .xy ),step (c .b ,c .g ));\nfloat4 q = mix (float4 (p .xyw ,c .r ),float4 (c .r ,p .yzx ),step (p .x ,c .r ));\nfloat d = q .x - min (q .w ,q .y );\nconst float EPS = 1.0e-10 ;\nreturn float3 (abs (q .z + (q .w - q .y )/ (6.0 * d + EPS )),d / (q .x + EPS ),q .x );\n}\nfloat3 hsv2rgb (float3 c ){\nfloat4 K = float4 (1.0 ,2.0 / 3.0 ,1.0 / 3.0 ,3.0 );\nfloat3 p = abs (fract (c .xxx + K .xyz )* 6.0 - K .www );\nreturn c .z * mix (K .xxx ,clamp (p - K .xxx ,0.0 ,1.0 ),c .y );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 color = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat3 hsv = rgb2hsv (color .rgb );\nhsv .x = fract (hsv .x + hue / 360.0 );\nfloat boost = vibrance * (1.0 - hsv .y );\nhsv .y = clamp (hsv .y * (1.0 + saturation )+ boost ,0.0 ,1.0 );\nhsv .z = clamp (hsv .z + lightness ,0.0 ,1.0 );\n{ float4 _nova_out = clamp(float4 (hsv2rgb (hsv ),color .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "also": [
+  "color"
+ ],
+ "thumbnail": "thumb/novahuesaturation.webp"
+}

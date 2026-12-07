@@ -1,0 +1,22 @@
+{
+ "id": "novacapcutxray",
+ "name": "X-Ray (CapCut)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "Blue-cyan negative with edge glow.",
+ "params": [
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.capcut.xray",
+ "novaSourceSha256": "2963e038d04959185f7ee1a3e76d39fa83c1a67ced3b2c4b450c9d4d59943294",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float intensity;\n\nfloat luma (float3 c ){\nreturn dot (c ,float3 (0.299 ,0.587 ,0.114 ));\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat4 src = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat2 ts = (1.0 / max(size, float2(1.0))) ;\nfloat c = luma (float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb );\nfloat l = luma (float4(unpremul(image.eval(clamp((uv + ts * float2 (- 1 ,0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb );\nfloat r = luma (float4(unpremul(image.eval(clamp((uv + ts * float2 (1 ,0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb );\nfloat t = luma (float4(unpremul(image.eval(clamp((uv + ts * float2 (0 ,- 1 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb );\nfloat b = luma (float4(unpremul(image.eval(clamp((uv + ts * float2 (0 ,1 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb );\nfloat edge = abs (r - l )+ abs (b - t );\nfloat neg = 1.0 - c ;\nfloat3 col = float3 (neg * 0.3 ,neg * 0.75 ,neg * 1.1 )+ float3 (0.2 ,0.9 ,1.1 )* edge * 2.0 ;\n{ float4 _nova_out = clamp(float4 (mix (src .rgb ,col ,intensity ),src .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novacapcutxray.webp"
+}

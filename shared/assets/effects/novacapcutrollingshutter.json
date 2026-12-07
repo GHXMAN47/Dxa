@@ -1,0 +1,31 @@
+{
+ "id": "novacapcutrollingshutter",
+ "name": "Rolling Shutter (CapCut)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "Animated rolling-shutter skew.",
+ "params": [
+  {
+   "id": "skew",
+   "label": "Inclinação",
+   "type": "float",
+   "default": 0.04,
+   "min": 0.0,
+   "max": 0.2,
+   "step": 0.001
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 1.5,
+   "min": 0.0,
+   "max": 6.0,
+   "step": 0.05
+  }
+ ],
+ "novaId": "nova.effect.capcut.rolling.shutter",
+ "novaSourceSha256": "41e8df0504e80aa2ee39e833a774783069049cbdd66f62113c3292437b363878",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float skew;\nuniform float speed;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat phase = sin (time * speed );\nuv .x += (uv .y - 0.5 )* skew * phase ;\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((clamp (uv ,0.0 ,1.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novacapcutrollingshutter.webp"
+}

@@ -1,0 +1,58 @@
+{
+ "id": "novanvumsaber",
+ "name": "Saber (Ultra)",
+ "category": "custom",
+ "suite": "Node Video",
+ "description": "Neon glow along the luminous edges of the layer.",
+ "params": [
+  {
+   "id": "color",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ff66ccff"
+  },
+  {
+   "id": "threshold",
+   "label": "Limiar",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "width",
+   "label": "Largura",
+   "type": "float",
+   "default": 12.0,
+   "min": 1.0,
+   "max": 60.0,
+   "step": 0.5
+  },
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 2.5,
+   "min": 0.0,
+   "max": 8.0,
+   "step": 0.05
+  },
+  {
+   "id": "softness",
+   "label": "Suavidade",
+   "type": "float",
+   "default": 0.6,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.um-saber",
+ "novaSourceSha256": "ad9541960098507fc8b060f12d59ac83d975865f0b8e327352976992c283fe18",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float4 color;\nuniform float threshold;\nuniform float width;\nuniform float intensity;\nuniform float softness;\n\nfloat luma (float3 c ){\nreturn dot (c ,float3 (0.2126 ,0.7152 ,0.0722 ));\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat4 base = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat cx = 1.0 / size .x ;\nfloat cy = 1.0 / size .y ;\nfloat L0 = luma (base .rgb )* base .a ;\nfloat glow = 0.0 ;\nfloat r = width ;\nfor (int i = - 3 ;\ni <= 3 ;\ni ++ ){\nfor (int j = - 3 ;\nj <= 3 ;\nj ++ ){\nif (i == 0 && j == 0 )continue ;\nfloat2 o = float2 (float (i ),float (j ))* r / 3.0 ;\nfloat4 s = float4(unpremul(image.eval(clamp((uv + float2 (o .x * cx ,o .y * cy )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat ls = luma (s .rgb )* s .a ;\nfloat edge = max (0.0 ,ls - threshold );\nfloat dist = length (o );\nfloat w = exp (- dist * dist / (r * r * (0.2 + softness )));\nglow += edge * w ;\n}\n}\nglow = clamp (glow * intensity / 24.0 ,0.0 ,4.0 );\nfloat3 outRgb = base .rgb + color .rgb * glow ;\n{ float4 _nova_out = clamp(float4 (outRgb ,max (base .a ,min (1.0 ,glow ))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "also": [
+  "drawing"
+ ],
+ "thumbnail": "thumb/novanvumsaber.webp"
+}

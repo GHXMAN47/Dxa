@@ -1,0 +1,49 @@
+{
+ "id": "novablurrdragglitch",
+ "name": "Drag Glitch (Blurrr)",
+ "category": "custom",
+ "suite": "Blurr",
+ "description": "Horizontal dragged blocks with RGB slit — soft datamosh.",
+ "params": [
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "blockSize",
+   "label": "Tamanho",
+   "type": "float",
+   "default": 24.0,
+   "min": 2.0,
+   "max": 80.0,
+   "step": 1.0
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.6,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.05
+  },
+  {
+   "id": "rgbSplit",
+   "label": "Fenda RGB",
+   "type": "float",
+   "default": 0.01,
+   "min": 0.0,
+   "max": 0.08,
+   "step": 0.001
+  }
+ ],
+ "novaId": "nova.effect.blurr.drag_glitch",
+ "novaSourceSha256": "f059cccf4bf4123e5de1008d94277769e7c97c60b232bd84ea9ff8927ebe908c",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float intensity;\nuniform float blockSize;\nuniform float speed;\nuniform float rgbSplit;\n\nfloat h11 (float x ){\nreturn fract (sin (x * 437.113 )* 23421.631 );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat row = floor (uv .y * blockSize );\nfloat t = floor (time * speed * 10.0 );\nfloat drag = (h11 (row + t )- 0.5 )* intensity * 0.3 ;\nfloat ativo = step (0.6 ,h11 (row * 1.3 + t * 2.1 ));\nfloat2 s = float2 (uv .x + drag * ativo ,uv .y );\nfloat r = float4(unpremul(image.eval(clamp((s + float2 (rgbSplit ,0.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).r ;\nfloat g = float4(unpremul(image.eval(clamp((s) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).g ;\nfloat b = float4(unpremul(image.eval(clamp((s - float2 (rgbSplit ,0.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).b ;\nfloat a = float4(unpremul(image.eval(clamp((s) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).a ;\n{ float4 _nova_out = clamp(float4 (r ,g ,b ,a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novablurrdragglitch.webp"
+}

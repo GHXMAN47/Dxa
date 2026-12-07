@@ -1,0 +1,121 @@
+{
+ "id": "novatojicolorama",
+ "name": "colorama (Nova)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "Procedural animated Perlin/fractal noise with HSV colorization.",
+ "params": [
+  {
+   "id": "octaves",
+   "label": "Octaves",
+   "type": "float",
+   "default": 3.0,
+   "min": 1.0,
+   "max": 8.0,
+   "step": 1.0
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.05,
+   "max": 20.0,
+   "step": 0.01
+  },
+  {
+   "id": "lacunarity",
+   "label": "Lacunarity",
+   "type": "float",
+   "default": 2.0,
+   "min": 1.0,
+   "max": 4.0,
+   "step": 0.01
+  },
+  {
+   "id": "gain",
+   "label": "Gain",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "timeSpeed",
+   "label": "Time Speed",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 0.01
+  },
+  {
+   "id": "colorizeHSV",
+   "label": "HSV Colorize",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "hueScale",
+   "label": "Hue Scale",
+   "type": "float",
+   "default": 10.0,
+   "min": 0.0,
+   "max": 50.0,
+   "step": 0.1
+  },
+  {
+   "id": "saturation",
+   "label": "Saturation",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "value",
+   "label": "Value",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "blend",
+   "label": "Blend with Source",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "com.alightcreative.effects.procedural_perlin_hsv_noise",
+ "novaSourceSha256": "83f98bcd835e8eb27a5e007cec70c2c315e39e7a41156d41b89b25295d0e86c0",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float octaves;\nuniform float scale;\nuniform float lacunarity;\nuniform float gain;\nuniform float timeSpeed;\nuniform float seed;\nuniform float colorizeHSV;\nuniform float hueScale;\nuniform float saturation;\nuniform float value;\nuniform float blend;\nuniform float alpha;\n\nfloat hash11 (float n ){\nreturn fract (sin (n )* 43758.5453123 );\n}\nfloat hash21 (float2 p ){\nreturn fract (sin (dot (p ,float2 (127.1 ,311.7 )))* 43758.5453123 );\n}\nfloat hash31 (float3 p ){\nreturn fract (sin (dot (p ,float3 (127.1 ,311.7 ,74.7 )))* 43758.5453123 );\n}\nfloat2 randVec2 (float2 p ){\nfloat a = hash21 (p )* 6.28318530718 ;\nreturn float2 (cos (a ),sin (a ));\n}\nfloat3 randVec3 (float3 p ){\nfloat a = hash31 (p );\nfloat b = hash31 (p + 17.17 );\nfloat theta = a * 6.28318530718 ;\nfloat phi = acos (1.0 - 2.0 * b );\nreturn float3 (sin (phi )* cos (theta ),sin (phi )* sin (theta ),cos (phi ));\n}\nfloat2 smooth2 (float2 x ){\nreturn x * x * x * ((6.0 * x - 15.0 )* x + 10.0 );\n}\nfloat3 smooth3 (float3 x ){\nreturn x * x * x * ((6.0 * x - 15.0 )* x + 10.0 );\n}\nfloat perlin2 (float2 p ){\nfloat2 ip = floor (p );\nfloat2 f = fract (p );\nfloat2 u = smooth2 (f );\nfloat2 g00 = randVec2 (ip );\nfloat2 g10 = randVec2 (ip + float2 (1.0 ,0.0 ));\nfloat2 g01 = randVec2 (ip + float2 (0.0 ,1.0 ));\nfloat2 g11 = randVec2 (ip + float2 (1.0 ,1.0 ));\nfloat n00 = dot (g00 ,f );\nfloat n10 = dot (g10 ,f - float2 (1.0 ,0.0 ));\nfloat n01 = dot (g01 ,f - float2 (0.0 ,1.0 ));\nfloat n11 = dot (g11 ,f - float2 (1.0 ,1.0 ));\nfloat nx0 = mix (n00 ,n10 ,u .x );\nfloat nx1 = mix (n01 ,n11 ,u .x );\nfloat nxy = mix (nx0 ,nx1 ,u .y );\nreturn nxy * 1.41421356 * 0.5 + 0.5 ;\n}\nfloat perlin3 (float3 p ){\nfloat3 ip = floor (p );\nfloat3 f = fract (p );\nfloat3 u = smooth3 (f );\nfloat3 g000 = randVec3 (ip );\nfloat3 g100 = randVec3 (ip + float3 (1.0 ,0.0 ,0.0 ));\nfloat3 g010 = randVec3 (ip + float3 (0.0 ,1.0 ,0.0 ));\nfloat3 g110 = randVec3 (ip + float3 (1.0 ,1.0 ,0.0 ));\nfloat3 g001 = randVec3 (ip + float3 (0.0 ,0.0 ,1.0 ));\nfloat3 g101 = randVec3 (ip + float3 (1.0 ,0.0 ,1.0 ));\nfloat3 g011 = randVec3 (ip + float3 (0.0 ,1.0 ,1.0 ));\nfloat3 g111 = randVec3 (ip + float3 (1.0 ,1.0 ,1.0 ));\nfloat n000 = dot (g000 ,f );\nfloat n100 = dot (g100 ,f - float3 (1.0 ,0.0 ,0.0 ));\nfloat n010 = dot (g010 ,f - float3 (0.0 ,1.0 ,0.0 ));\nfloat n110 = dot (g110 ,f - float3 (1.0 ,1.0 ,0.0 ));\nfloat n001 = dot (g001 ,f - float3 (0.0 ,0.0 ,1.0 ));\nfloat n101 = dot (g101 ,f - float3 (1.0 ,0.0 ,1.0 ));\nfloat n011 = dot (g011 ,f - float3 (0.0 ,1.0 ,1.0 ));\nfloat n111 = dot (g111 ,f - float3 (1.0 ,1.0 ,1.0 ));\nfloat nx00 = mix (n000 ,n100 ,u .x );\nfloat nx10 = mix (n010 ,n110 ,u .x );\nfloat nx01 = mix (n001 ,n101 ,u .x );\nfloat nx11 = mix (n011 ,n111 ,u .x );\nfloat nxy0 = mix (nx00 ,nx10 ,u .y );\nfloat nxy1 = mix (nx01 ,nx11 ,u .y );\nfloat nxyz = mix (nxy0 ,nxy1 ,u .z );\nreturn nxyz * 1.154700538 * 0.5 + 0.5 ;\n}\nfloat fbm2 (float2 p ,int oct ){\nfloat sum = 0.0 ;\nfloat amp = 1.0 ;\nfloat tot = 0.0 ;\nfloat freq = 1.0 ;\nfor (int i = 0 ;\ni < 8 ;\ni ++ ){\nif (i >= oct )break ;\nsum += perlin2 (p * freq )* amp ;\ntot += amp ;\nfreq *= lacunarity ;\namp *= gain ;\n}\nreturn sum / max (tot ,1e-6 );\n}\nfloat fbm3 (float3 p ,int oct ){\nfloat sum = 0.0 ;\nfloat amp = 1.0 ;\nfloat tot = 0.0 ;\nfloat freq = 1.0 ;\nfor (int i = 0 ;\ni < 8 ;\ni ++ ){\nif (i >= oct )break ;\nsum += perlin3 (p * freq )* amp ;\ntot += amp ;\nfreq *= lacunarity ;\namp *= gain ;\n}\nreturn sum / max (tot ,1e-6 );\n}\nfloat3 hsv2rgb (float3 c ){\nfloat4 K = float4 (1.0 ,2.0 / 3.0 ,1.0 / 3.0 ,3.0 );\nfloat3 p = abs (fract (c .xxx + K .xyz )* 6.0 - K .www );\nreturn c .z * mix (K .xxx ,clamp (p - K .xxx ,0.0 ,1.0 ),c .y );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nuv .x *= size .x / size .y ;\nint oct = int (clamp (float (octaves ),1.0 ,8.0 ));\nfloat t = time * timeSpeed ;\nfloat3 p3 = float3 (uv * scale + seed ,t );\nfloat n = fbm3 (p3 ,oct );\nfloat3 col ;\nif (colorizeHSV ){\ncol = hsv2rgb (float3 (n * hueScale ,clamp (saturation ,0.0 ,1.0 ),value ));\n}\nelse {\ncol = float3 (n );\n}\nfloat4 src = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat3 outRGB = mix (src .rgb ,col ,clamp (blend ,0.0 ,1.0 ));\nfloat a = src .a * alpha ;\n{ float4 _nova_out = clamp(float4 (outRGB ,1.0 )* a, 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "also": [
+  "procedural"
+ ],
+ "thumbnail": "thumb/novatojicolorama.webp"
+}

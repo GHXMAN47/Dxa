@@ -1,0 +1,45 @@
+{
+ "id": "novacapcutfog",
+ "name": "Fog (CapCut)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "Static grey fog overlay with vertical bias.",
+ "params": [
+  {
+   "id": "density",
+   "label": "Densidade",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "fogColor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffdedede"
+  },
+  {
+   "id": "height",
+   "label": "Altura",
+   "type": "float",
+   "default": 0.5,
+   "min": -0.5,
+   "max": 1.5,
+   "step": 0.01
+  },
+  {
+   "id": "softness",
+   "label": "Suavidade",
+   "type": "float",
+   "default": 0.45,
+   "min": 0.05,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.capcut.fog",
+ "novaSourceSha256": "41b7d8188477709ff8a187e6df17f3c85a8e5540a9c7e1e11e81376f828da4b1",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float density;\nuniform float4 fogColor;\nuniform float height;\nuniform float softness;\n\nfloat hash (float2 p ){\nreturn fract (sin (dot (p ,float2 (127.1 ,311.7 )))* 43758.5453 );\n}\nfloat vnoise (float2 p ){\nfloat2 i = floor (p );\nfloat2 f = fract (p );\nfloat2 u = f * f * (3.0 - 2.0 * f );\nfloat a = hash (i );\nfloat b = hash (i + float2 (1.0 ,0.0 ));\nfloat c = hash (i + float2 (0.0 ,1.0 ));\nfloat d = hash (i + float2 (1.0 ,1.0 ));\nreturn mix (mix (a ,b ,u .x ),mix (c ,d ,u .x ),u .y );\n}\nfloat fbm (float2 p ){\nreturn vnoise (p )* 0.5 + vnoise (p * 2.0 )* 0.25 + vnoise (p * 4.0 )* 0.125 ;\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat4 c = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat n = fbm (uv * 4.0 );\nfloat band = smoothstep (height - softness ,height + softness ,1.0 - uv .y );\nfloat a = clamp (n * band * density ,0.0 ,1.0 );\n{ float4 _nova_out = clamp(float4 (mix (c .rgb ,fogColor .rgb ,a ),c .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+}
