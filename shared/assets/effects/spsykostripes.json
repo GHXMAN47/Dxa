@@ -1,0 +1,24 @@
+{
+ "id": "spsykostripes",
+ "name": "S_PsykoStripes",
+ "category": "custom",
+ "suite": "Sapphire",
+ "also": ["procedural"],
+ "description": "Psychedelic RGB color stripes that bend and warp with the luminance of the source image.",
+ "params": [
+  { "id": "stripeDir", "label": "Stripe Dir", "type": "angle", "default": -45.0, "min": -360.0, "max": 360.0, "step": 1.0 },
+  { "id": "stripeMag", "label": "Stripe Mag", "type": "float", "default": 0.5, "min": 0.0, "max": 5.0, "step": 0.05 },
+  { "id": "sourceScale", "label": "Source Scale", "type": "float", "default": 1.0, "min": 0.0, "max": 10.0, "step": 0.05 },
+  { "id": "freqColors", "label": "Freq Colors", "type": "float", "default": 3.0, "min": 0.1, "max": 20.0, "step": 0.1 },
+  { "id": "freqRed", "label": "Freq Red", "type": "float", "default": 1.0, "min": 0.0, "max": 5.0, "step": 0.05 },
+  { "id": "freqGreen", "label": "Freq Green", "type": "float", "default": 1.1, "min": 0.0, "max": 5.0, "step": 0.05 },
+  { "id": "freqBlue", "label": "Freq Blue", "type": "float", "default": 1.2, "min": 0.0, "max": 5.0, "step": 0.05 },
+  { "id": "phaseStart", "label": "Phase Start", "type": "float", "default": 0.5, "min": -1.0, "max": 1.0, "step": 0.01 },
+  { "id": "phaseSpeed", "label": "Phase Speed", "type": "float", "default": 1.0, "min": -10.0, "max": 10.0, "step": 0.05 },
+  { "id": "brightness", "label": "Brightness", "type": "float", "default": 1.0, "min": 0.0, "max": 5.0, "step": 0.05 },
+  { "id": "color", "label": "Color", "type": "color", "default": "#ffffffff" },
+  { "id": "saturation", "label": "Saturation", "type": "float", "default": 1.0, "min": 0.0, "max": 5.0, "step": 0.05 },
+  { "id": "mixWithSource", "label": "Mix With Source", "type": "float", "default": 0.0, "min": 0.0, "max": 1.0, "step": 0.01 }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float4 visible;\nuniform float stripeDir;\nuniform float stripeMag;\nuniform float sourceScale;\nuniform float freqColors;\nuniform float freqRed;\nuniform float freqGreen;\nuniform float freqBlue;\nuniform float phaseStart;\nuniform float phaseSpeed;\nuniform float brightness;\nlayout(color) uniform half4 color;\nuniform float saturation;\nuniform float mixWithSource;\n\nhalf4 main(float2 coord) {\n    float2 sz = max(size, float2(1.0));\n    if (coord.x < visible.x || coord.y < visible.y || coord.x >= visible.z || coord.y >= visible.w) return half4(0.0);\n    float2 lo = visible.xy + 0.5;\n    float2 hi = max(lo, visible.zw - 0.5);\n    half4 src = unpremul(image.eval(clamp(coord, lo, hi)));\n    float bw = sourceScale * dot(float3(src.rgb), float3(0.3125, 0.5, 0.1875));\n    float2 xy = (coord / sz) * 2.0 - 1.0;\n    xy.y = -xy.y * (sz.y / sz.x);\n    float a = radians(-stripeDir);\n    float2 grad = float2(cos(a), sin(a)) * stripeMag;\n    float ph = phaseStart + phaseSpeed * time;\n    float3 arg = freqColors * float3(freqRed, freqGreen, freqBlue) * (bw + dot(xy, grad) - ph) * 6.283185;\n    float3 pic = (0.5 + 0.5 * sin(arg)) * brightness * float3(color.rgb);\n    float l = dot(pic, float3(0.3125, 0.5, 0.1875));\n    pic = clamp(float3(l) + (pic - float3(l)) * saturation, 0.0, 1.0);\n    float3 outRgb = mix(pic, float3(src.rgb), clamp(mixWithSource, 0.0, 1.0));\n    return half4(half3(outRgb * float(src.a)), src.a);\n}"
+}

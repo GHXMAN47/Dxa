@@ -1,0 +1,15 @@
+{
+ "id": "mblookswarmcool",
+ "name": "Looks: Warm/Cool",
+ "category": "custom",
+ "suite": "Red Giant",
+ "also": ["color"],
+ "description": "Magic Bullet Looks' Warm/Cool tool: shifts color temperature, tint and exposure in linear light.",
+ "params": [
+  { "id": "warmCool", "label": "Warm/Cool", "type": "float", "default": 0.0, "min": -1.0, "max": 1.0, "step": 0.005 },
+  { "id": "tint", "label": "Tint", "type": "float", "default": 0.0, "min": -1.0, "max": 1.0, "step": 0.005 },
+  { "id": "exposure", "label": "Exposure Compensation", "type": "float", "default": 0.0, "min": -5.0, "max": 5.0, "step": 0.01 },
+  { "id": "mix", "label": "Mix", "type": "float", "default": 100.0, "min": 0.0, "max": 100.0, "step": 1.0, "percent": true }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float4 visible;\nuniform float warmCool;\nuniform float tint;\nuniform float exposure;\nuniform float mix;\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.y < visible.y || coord.x >= visible.z || coord.y >= visible.w) return half4(0.0);\n    float2 lo = visible.xy + 0.5;\n    float2 hi = max(lo, visible.zw - 0.5);\n    half4 src = unpremul(image.eval(clamp(coord, lo, hi)));\n    float3 orig = float3(src.rgb);\n    float3 lin = pow(max(orig, float3(0.0)), float3(2.2));\n    float e = exp2(exposure);\n    float3 gains = float3(e * exp2(-tint) * exp2(-warmCool), e * exp2(tint), e * exp2(warmCool));\n    float3 graded = pow(clamp(lin * gains, 0.0, 1.0), float3(1.0 / 2.2));\n    float3 outRgb = mix(orig, graded, clamp(mix * 0.01, 0.0, 1.0));\n    return half4(half3(outRgb) * src.a, src.a);\n}"
+}

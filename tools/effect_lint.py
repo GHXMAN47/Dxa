@@ -129,8 +129,8 @@ def lint(path, problems, standard):
                 here(f"preset {preset.get('name')!r}: unknown parameter {pid}")
 
 
-def main():
-    files = [p for p in sorted(PACK.glob("*.json")) if p.name not in SKIP]
+def compute_standard_uniforms(pack_dir=PACK):
+    files = [p for p in sorted(pack_dir.glob("*.json")) if p.name not in SKIP]
     counts = Counter()
     for path in files:
         effect = json.loads(path.read_text())
@@ -138,7 +138,20 @@ def main():
             for shader in effect_shaders(effect):
                 for kind, name in UNIFORM.findall(shader):
                     counts[name] += 1
-    standard = RESERVED | {name for name, n in counts.items() if n >= 20}
+    return RESERVED | {name for name, n in counts.items() if n >= 20}
+
+
+def lint_effect_file(path, standard=None):
+    if standard is None:
+        standard = compute_standard_uniforms(PACK)
+    problems = []
+    lint(Path(path), problems, standard)
+    return [f"{key}: {message}" for severity, key, message in problems if severity == "error"]
+
+
+def main():
+    files = [p for p in sorted(PACK.glob("*.json")) if p.name not in SKIP]
+    standard = compute_standard_uniforms(PACK)
     problems = []
     for path in files:
         lint(path, problems, standard)
@@ -153,4 +166,5 @@ def main():
     sys.exit(1 if errors else 0)
 
 
-main()
+if __name__ == "__main__":
+    main()

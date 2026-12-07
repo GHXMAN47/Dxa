@@ -1,0 +1,15 @@
+{
+ "id": "blurrvenetianblinds",
+ "name": "Venetian Blinds (Blurr)",
+ "category": "custom",
+ "suite": "Blurr",
+ "also": ["stylize"],
+ "description": "Blind-style horizontal or vertical bands revealing the layer with feathered edges.",
+ "params": [
+  { "id": "progress", "label": "Progress", "type": "float", "default": 0.5, "min": 0.0, "max": 1.0, "step": 0.01 },
+  { "id": "count", "label": "Blinds Count", "type": "float", "default": 12.0, "min": 2.0, "max": 40.0, "step": 1.0 },
+  { "id": "feather", "label": "Feather", "type": "float", "default": 0.1, "min": 0.0, "max": 0.5, "step": 0.01 },
+  { "id": "axis", "label": "Direction", "type": "choice", "default": 0, "options": ["Horizontal", "Vertical"] }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float4 visible;\nuniform float progress;\nuniform float count;\nuniform float feather;\nuniform float axis;\n\nhalf4 main(float2 coord) {\n    float2 sz = max(size, float2(1.0));\n    if (coord.x < visible.x || coord.y < visible.y || coord.x >= visible.z || coord.y >= visible.w) return half4(0.0);\n    float2 lo = visible.xy + 0.5;\n    float2 hi = max(lo, visible.zw - 0.5);\n    half4 src = image.eval(clamp(coord, lo, hi));\n    float2 uv = coord / sz;\n    float t = axis < 0.5 ? uv.y : uv.x;\n    float f = fract(t * count);\n    float edge = 1.0 - clamp(progress, 0.0, 1.0);\n    float fw = max(feather, 1e-4);\n    float mask = smoothstep(edge - fw, edge + fw, f);\n    return half4(src.rgb * half(mask), src.a * half(mask));\n}"
+}

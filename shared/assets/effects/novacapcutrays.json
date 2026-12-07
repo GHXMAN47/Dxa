@@ -1,0 +1,48 @@
+{
+ "id": "novacapcutrays",
+ "name": "Rays (CapCut)",
+ "category": "custom",
+ "suite": "Nova",
+ "description": "Radial light rays over the image.",
+ "params": [
+  {
+   "id": "origin",
+   "label": "Origem",
+   "type": "point",
+   "default": [
+    0.5,
+    0.3
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "strength",
+   "label": "Força",
+   "type": "float",
+   "default": 0.8,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "decay",
+   "label": "Decay",
+   "type": "float",
+   "default": 0.95,
+   "min": 0.6,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "rayColor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffffeebb"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 origin;\nuniform float strength;\nuniform float decay;\nuniform float4 rayColor;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat4 src = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat2 delta = (uv - origin )/ 32.0 ;\nfloat2 samp = uv ;\nfloat illum = 1.0 ;\nfloat3 acc = float3 (0.0 );\nfor (int i = 0 ;\ni < 32 ;\ni ++ ){\nsamp -= delta ;\nfloat4 s = float4(unpremul(image.eval(clamp((samp) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat y = dot (s .rgb ,float3 (0.299 ,0.587 ,0.114 ));\nfloat thresh = smoothstep (0.65 ,1.0 ,y );\nacc += thresh * illum * rayColor .rgb ;\nillum *= decay ;\n}\nacc /= 32.0 ;\nacc *= strength ;\nfloat3 col = src .rgb + acc ;\n{ float4 _nova_out = clamp(float4 (col ,src .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "novaId": "nova.effect.capcut.rays",
+ "novaSourceSha256": "bfef6fbf06b927ff9fcf00b43ddff205face8d727543b5aa866e28217605c433"
+}

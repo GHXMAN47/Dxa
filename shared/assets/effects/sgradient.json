@@ -1,0 +1,20 @@
+{
+ "id": "sgradient",
+ "name": "S_Gradient",
+ "category": "custom",
+ "suite": "Sapphire",
+ "also": ["procedural"],
+ "description": "Two-point linear or smooth-curve color gradient with dither noise and blend modes.",
+ "params": [
+  { "id": "start", "label": "Start XY", "type": "point", "default": [0.5, 0.1], "min": -1.0, "max": 2.0 },
+  { "id": "end", "label": "End XY", "type": "point", "default": [0.5, 0.9], "min": -1.0, "max": 2.0 },
+  { "id": "startColor", "label": "Start Color", "type": "color", "default": "#ffffffff" },
+  { "id": "endColor", "label": "End Color", "type": "color", "default": "#ff000000" },
+  { "id": "swapColors", "label": "Swap Colors", "type": "switch", "default": false },
+  { "id": "brightness", "label": "Brightness", "type": "float", "default": 1.0, "min": 0.0, "max": 5.0, "step": 0.05 },
+  { "id": "addNoise", "label": "Add Noise", "type": "float", "default": 0.0, "min": 0.0, "max": 64.0, "step": 0.5 },
+  { "id": "smoothCurve", "label": "Smooth Curve", "type": "float", "default": 0.0, "min": 0.0, "max": 1.0, "step": 0.01 },
+  { "id": "combine", "label": "Combine", "type": "choice", "default": 0, "options": ["Grad Only", "Multiply", "Add", "Screen", "Overlay"] }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float4 visible;\nuniform float2 start;\nuniform float2 end;\nlayout(color) uniform half4 startColor;\nlayout(color) uniform half4 endColor;\nuniform float swapColors;\nuniform float brightness;\nuniform float addNoise;\nuniform float smoothCurve;\nuniform float combine;\n\nfloat hash12(float2 p) {\n    float3 p3 = fract(float3(p.xyx) * 0.1031);\n    p3 += dot(p3, p3.yzx + 33.33);\n    return fract((p3.x + p3.y) * p3.z);\n}\n\nhalf4 main(float2 coord) {\n    float2 sz = max(size, float2(1.0));\n    if (coord.x < visible.x || coord.y < visible.y || coord.x >= visible.z || coord.y >= visible.w) return half4(0.0);\n    float2 lo = visible.xy + 0.5;\n    float2 hi = max(lo, visible.zw - 0.5);\n    half4 orig = image.eval(clamp(coord, lo, hi));\n    float2 uv = coord / sz;\n    float2 seg = end - start;\n    float len2 = max(dot(seg, seg), 1e-5);\n    float lin = dot(uv - start, seg) / len2;\n    float sm = 0.5 * (1.0 - cos(3.14159265 * clamp(lin, 0.0, 1.0)));\n    float g = mix(lin, sm, clamp(smoothCurve, 0.0, 1.0));\n    float dither = (hash12(coord) - 0.5) * (addNoise / 255.0);\n    g = clamp(g + dither, 0.0, 1.0);\n    float3 c0 = swapColors > 0.5 ? float3(endColor.rgb) : float3(startColor.rgb);\n    float3 c1 = swapColors > 0.5 ? float3(startColor.rgb) : float3(endColor.rgb);\n    float3 grad = clamp(mix(c0, c1, g) * brightness, 0.0, 1.0);\n    float3 src = float3(orig.rgb);\n    float3 outRgb;\n    if (combine < 0.5) {\n        outRgb = grad * float(orig.a);\n    } else if (combine < 1.5) {\n        outRgb = src * grad;\n    } else if (combine < 2.5) {\n        outRgb = clamp(src + grad * float(orig.a), 0.0, 1.0);\n    } else if (combine < 3.5) {\n        outRgb = 1.0 - (1.0 - clamp(src, 0.0, 1.0)) * (1.0 - grad * float(orig.a));\n    } else {\n        outRgb = mix(2.0 * src * grad, 1.0 - 2.0 * (1.0 - src) * (1.0 - grad), step(0.5, src));\n    }\n    return half4(half3(clamp(outRgb, 0.0, 1.0)), orig.a);\n}"
+}

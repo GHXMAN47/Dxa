@@ -1,0 +1,14 @@
+{
+ "id": "nvmanga",
+ "name": "Manga (NV)",
+ "category": "custom",
+ "suite": "Node Video",
+ "also": ["stylize"],
+ "description": "Black-and-white manga ink stylization with screentone shading and crisp outlines.",
+ "params": [
+  { "id": "intensity", "label": "Intensity", "type": "float", "default": 2.0, "min": 0.0, "max": 6.0, "step": 0.1 },
+  { "id": "screentone", "label": "Screentone", "type": "float", "default": 50.0, "min": 0.0, "max": 100.0, "step": 1.0, "percent": true },
+  { "id": "mix", "label": "Mix", "type": "float", "default": 100.0, "min": 0.0, "max": 100.0, "step": 1.0, "percent": true }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float4 visible;\nuniform float intensity;\nuniform float screentone;\nuniform float mix;\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.y < visible.y || coord.x >= visible.z || coord.y >= visible.w) return half4(0.0);\n    float2 lo = visible.xy + 0.5;\n    float2 hi = max(lo, visible.zw - 0.5);\n    half4 orig = image.eval(clamp(coord, lo, hi));\n    float3 cL = float3(image.eval(clamp(coord - float2(1.5, 0.0), lo, hi)).rgb);\n    float3 cR = float3(image.eval(clamp(coord + float2(1.5, 0.0), lo, hi)).rgb);\n    float3 cU = float3(image.eval(clamp(coord - float2(0.0, 1.5), lo, hi)).rgb);\n    float3 cD = float3(image.eval(clamp(coord + float2(0.0, 1.5), lo, hi)).rgb);\n    float edge = clamp((length(cR - cL) + length(cD - cU)) * intensity * 1.4, 0.0, 1.0);\n    float lum = dot(float3(orig.rgb), float3(0.299, 0.587, 0.114));\n    float dotGrid = 0.5 + 0.5 * sin(coord.x * 1.2) * sin(coord.y * 1.2);\n    float tone = lum > 0.65 ? 1.0 : (lum > 0.32 ? mix(0.45, step(0.45, dotGrid), screentone * 0.01) : 0.0);\n    float ink = clamp(tone * (1.0 - edge), 0.0, 1.0);\n    float3 outRgb = mix(float3(orig.rgb), float3(ink) * float(orig.a), clamp(mix * 0.01, 0.0, 1.0));\n    return half4(half3(outRgb), orig.a);\n}"
+}

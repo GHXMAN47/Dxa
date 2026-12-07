@@ -1,0 +1,33 @@
+{
+ "id": "shotspots",
+ "name": "S_Hotspots",
+ "category": "custom",
+ "suite": "Sapphire",
+ "also": ["stylize"],
+ "pad": "blurInput+8",
+ "description": "Isolates bright areas above a threshold while preserving their original colors.",
+ "params": [
+  { "id": "brightness", "label": "Brightness", "type": "float", "default": 1.0, "min": 0.0, "max": 5.0, "step": 0.05 },
+  { "id": "threshold", "label": "Threshold", "type": "float", "default": 70.0, "min": 0.0, "max": 100.0, "step": 1.0, "percent": true },
+  { "id": "saturation", "label": "Saturation", "type": "float", "default": 1.0, "min": 0.0, "max": 3.0, "step": 0.05 },
+  { "id": "blurInput", "label": "Blur Input", "type": "float", "default": 0.0, "min": 0.0, "max": 40.0, "step": 0.5 },
+  { "id": "thresholdColor", "label": "Threshold Add Color", "type": "color", "default": "#ff000000" }
+ ],
+ "stages": [
+  {
+   "target": "blurH",
+   "downsample": 2.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float blurInput;\n\nhalf4 main(float2 coord) {\n    float2 dsMin = visible.xy * 0.5;\n    float2 dsMax = visible.zw * 0.5;\n    if (coord.x < dsMin.x || coord.y < dsMin.y || coord.x >= dsMax.x || coord.y >= dsMax.y) return half4(0.0);\n    float2 lo = visible.xy + 0.5;\n    float2 hi = max(lo, visible.zw - 0.5);\n    if (blurInput < 0.5) return image.eval(clamp(coord * 2.0, lo, hi));\n    float sigma = max(blurInput * 0.25, 0.5);\n    float stepPx = max(1.0, sigma * 2.2 / 4.0);\n    half4 sum = half4(0.0);\n    float wSum = 0.0;\n    for (int i = -4; i <= 4; i++) {\n        float d = float(i) * stepPx;\n        float w = exp(-0.5 * d * d / (sigma * sigma));\n        sum += image.eval(clamp(float2(coord.x + d, coord.y) * 2.0, lo, hi)) * half(w);\n        wSum += w;\n    }\n    return sum / half(max(wSum, 1e-5));\n}"
+  },
+  {
+   "target": "blurV",
+   "downsample": 2.0,
+   "sksl": "uniform shader blurH;\nuniform float2 size;\nuniform float4 visible;\nuniform float blurInput;\n\nhalf4 main(float2 coord) {\n    float2 dsMin = visible.xy * 0.5;\n    float2 dsMax = visible.zw * 0.5;\n    if (coord.x < dsMin.x || coord.y < dsMin.y || coord.x >= dsMax.x || coord.y >= dsMax.y) return half4(0.0);\n    float2 lo = dsMin + 0.5;\n    float2 hi = max(lo, dsMax - 0.5);\n    if (blurInput < 0.5) return blurH.eval(clamp(coord, lo, hi));\n    float sigma = max(blurInput * 0.25, 0.5);\n    float stepPx = max(1.0, sigma * 2.2 / 4.0);\n    half4 sum = half4(0.0);\n    float wSum = 0.0;\n    for (int i = -4; i <= 4; i++) {\n        float d = float(i) * stepPx;\n        float w = exp(-0.5 * d * d / (sigma * sigma));\n        sum += blurH.eval(clamp(float2(coord.x, coord.y + d), lo, hi)) * half(w);\n        wSum += w;\n    }\n    return sum / half(max(wSum, 1e-5));\n}"
+  },
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader blurV;\nuniform float2 size;\nuniform float4 visible;\nuniform float brightness;\nuniform float threshold;\nuniform float saturation;\nlayout(color) uniform half4 thresholdColor;\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.y < visible.y || coord.x >= visible.z || coord.y >= visible.w) return half4(0.0);\n    float2 dsLo = visible.xy * 0.5 + 0.5;\n    float2 dsHi = max(dsLo, visible.zw * 0.5 - 0.5);\n    half4 src = blurV.eval(clamp(coord * 0.5, dsLo, dsHi));\n    float3 c = float3(src.rgb);\n    float3 th = clamp(float3(threshold * 0.01) + float3(thresholdColor.rgb), 0.0, 0.99);\n    float sumC = max(c.r, 0.0) + max(c.g, 0.0) + max(c.b, 0.0);\n    float sumOver = max(c.r - th.r, 0.0) + max(c.g - th.g, 0.0) + max(c.b - th.b, 0.0);\n    float factor = (sumC > 1e-5 && sumOver > 0.0) ? (sumOver / sumC) : 0.0;\n    float b = brightness / max(0.01, 1.0 - min(th.r, min(th.g, th.b)));\n    float3 hot = c * factor * b;\n    float l = (5.0 * hot.r + 8.0 * hot.g + 3.0 * hot.b) / 16.0;\n    float3 outRgb = clamp(float3(l) + (hot - float3(l)) * saturation, 0.0, 1.0);\n    return half4(half3(outRgb * float(src.a)), src.a);\n}"
+  }
+ ]
+}

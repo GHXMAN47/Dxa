@@ -1,0 +1,17 @@
+{
+ "id": "gmcrt",
+ "name": "CRT Screen (GM)",
+ "category": "custom",
+ "suite": "Gold Motion",
+ "also": ["stylize"],
+ "pad": "curvature*30+8",
+ "description": "CRT monitor curvature, aperture-grille mask, scanlines and soft edge vignette.",
+ "params": [
+  { "id": "curvature", "label": "Curvature", "type": "float", "default": 0.15, "min": 0.0, "max": 1.0, "step": 0.01 },
+  { "id": "mask", "label": "Aperture Mask", "type": "float", "default": 0.3, "min": 0.0, "max": 1.0, "step": 0.01 },
+  { "id": "scan", "label": "Scanlines", "type": "float", "default": 0.25, "min": 0.0, "max": 1.0, "step": 0.01 },
+  { "id": "edge", "label": "Edge Falloff", "type": "float", "default": 0.2, "min": 0.0, "max": 1.0, "step": 0.01 },
+  { "id": "mixAmt", "label": "Effect Strength", "type": "float", "default": 1.0, "min": 0.0, "max": 1.0, "step": 0.01 }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float4 visible;\nuniform float curvature;\nuniform float mask;\nuniform float scan;\nuniform float edge;\nuniform float mixAmt;\n\nhalf4 main(float2 coord) {\n    float2 sz = max(size, float2(1.0));\n    if (coord.x < visible.x || coord.y < visible.y || coord.x >= visible.z || coord.y >= visible.w) return half4(0.0);\n    float2 lo = visible.xy + 0.5;\n    float2 hi = max(lo, visible.zw - 0.5);\n    float2 c = (coord / sz) * 2.0 - 1.0;\n    float r2 = dot(c, c);\n    float2 uv = (c * (1.0 + curvature * r2 * mixAmt)) * 0.5 + 0.5;\n    half4 src = unpremul(image.eval(clamp(uv * sz, lo, hi)));\n    float mMask = 1.0 - mask * (0.5 + 0.5 * sin(uv.x * sz.x * 2.1));\n    float sMask = 1.0 - scan * (0.5 + 0.5 * sin(uv.y * sz.y * 1.5));\n    float vig = 1.0 - edge * smoothstep(0.4, 1.4, r2);\n    float3 col = float3(src.rgb) * mix(1.0, mMask * sMask * vig, clamp(mixAmt, 0.0, 1.0));\n    return half4(half3(col) * src.a, src.a);\n}"
+}

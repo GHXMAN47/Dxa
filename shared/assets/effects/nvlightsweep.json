@@ -1,0 +1,18 @@
+{
+ "id": "nvlightsweep",
+ "name": "Light Sweep (NV)",
+ "category": "custom",
+ "suite": "Node Video",
+ "also": ["stylize"],
+ "description": "Angled specular light band sweeping across the layer with edge highlight.",
+ "params": [
+  { "id": "center", "label": "Center", "type": "point", "default": [0.5, 0.5], "min": -0.5, "max": 1.5 },
+  { "id": "angle", "label": "Angle", "type": "angle", "default": -45.0, "min": -360.0, "max": 360.0, "step": 1.0 },
+  { "id": "width", "label": "Width", "type": "float", "default": 0.18, "min": 0.01, "max": 1.0, "step": 0.01 },
+  { "id": "hardness", "label": "Hardness", "type": "float", "default": 2.0, "min": 0.2, "max": 5.0, "step": 0.1 },
+  { "id": "intensity", "label": "Intensity", "type": "float", "default": 1.0, "min": 0.0, "max": 3.0, "step": 0.05 },
+  { "id": "tint", "label": "Light Color", "type": "color", "default": "#ffffffff" },
+  { "id": "blendMode", "label": "Blend Mode", "type": "choice", "default": 0, "options": ["Add", "Screen", "Multiply"] }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float4 visible;\nuniform float2 center;\nuniform float angle;\nuniform float width;\nuniform float hardness;\nuniform float intensity;\nlayout(color) uniform half4 tint;\nuniform float blendMode;\n\nhalf4 main(float2 coord) {\n    float2 sz = max(size, float2(1.0));\n    if (coord.x < visible.x || coord.y < visible.y || coord.x >= visible.z || coord.y >= visible.w) return half4(0.0);\n    float2 lo = visible.xy + 0.5;\n    float2 hi = max(lo, visible.zw - 0.5);\n    half4 src = image.eval(clamp(coord, lo, hi));\n    float2 uv = (coord / sz - center) * float2(sz.x / sz.y, 1.0);\n    float a = radians(angle);\n    float dist = abs(uv.x * cos(a) + uv.y * sin(a));\n    float band = pow(clamp(1.0 - dist / max(width, 0.01), 0.0, 1.0), hardness) * intensity;\n    float3 light = float3(tint.rgb) * band * float(src.a);\n    float3 c = float3(src.rgb);\n    float3 outRgb;\n    if (blendMode < 0.5) {\n        outRgb = clamp(c + light, 0.0, 1.0);\n    } else if (blendMode < 1.5) {\n        outRgb = 1.0 - (1.0 - clamp(c, 0.0, 1.0)) * (1.0 - clamp(light, 0.0, 1.0));\n    } else {\n        outRgb = c * mix(float3(1.0), float3(tint.rgb), clamp(band, 0.0, 1.0));\n    }\n    return half4(half3(outRgb), src.a);\n}"
+}

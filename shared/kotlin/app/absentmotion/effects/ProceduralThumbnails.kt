@@ -20,6 +20,10 @@ private val proceduralKeys = setOf(
     "bcclightwrap", "bccmagicsharp", "bccraysring", "bccraystextured", "bccrippledissolve", "bccripple", "bccrain",
     "bleed", "blobtrackerv2", "pedg", "deepglowpro", "colorista", "mblookscolorista", "edgesoftness", "mblooksedgesoftness", "hazeflare", "mblookshazeflare", "mblookshuesaturation",
     "sblurmocurves", "sdropshadow", "sglow", "sshake", "ssharpen", "stextureflux", "stextureplasma", "unichromab", "unsharpmaskae", "saberae1", "texttransformpro", "ransomnote",
+    "uniwobblewarp", "unichromdisplace", "unilcdpixels", "unistipple", "uniedgeglow", "mblooks2strip",
+    "mblooksmojoii", "mblookswarmcool", "mblooksautoshoulder", "mblooksnegbleach", "mblooksspotexposure", "mblooksrangedsat", "tcshine", "tcstarglow",
+    "bccfastfilmglow", "bccdamagedtv", "bccchromafan", "bcclightleaks",
+    "aefractalnoise", "aeliquify",
 )
 
 fun proceduralEffectThumbnail(path: String?): android.graphics.drawable.BitmapDrawable? {
@@ -48,6 +52,26 @@ fun proceduralEffectThumbnail(path: String?): android.graphics.drawable.BitmapDr
         "aelumetri" -> renderMagicBulletLooks(pixels)
         "bccraysring", "bccraystextured" -> renderTextureLoops(pixels)
         "bccripple", "bccrippledissolve" -> renderTextureCells(pixels)
+        "uniwobblewarp" -> renderUniWobbleWarp(pixels)
+        "unichromdisplace" -> renderUniChromDisplace(pixels)
+        "unilcdpixels" -> renderUniLcdPixels(pixels)
+        "unistipple" -> renderUniStipple(pixels)
+        "uniedgeglow" -> renderUniEdgeGlow(pixels)
+        "mblooks2strip" -> renderMbLooks2Strip(pixels)
+        "mblooksmojoii" -> renderMbLooksMojoII(pixels)
+        "mblookswarmcool" -> renderMbLooksWarmCool(pixels)
+        "mblooksautoshoulder" -> renderMbLooksAutoShoulder(pixels)
+        "mblooksnegbleach" -> renderMbLooksNegBleach(pixels)
+        "mblooksspotexposure" -> renderMbLooksSpotExposure(pixels)
+        "mblooksrangedsat" -> renderMbLooksRangedSat(pixels)
+        "tcshine" -> renderTcShine(pixels)
+        "tcstarglow" -> renderTcStarglow(pixels)
+        "bccfastfilmglow" -> renderBccFastFilmGlow(pixels)
+        "bccdamagedtv" -> renderBccDamagedTv(pixels)
+        "bccchromafan" -> renderBccChromaFan(pixels)
+        "bcclightleaks" -> renderBccLightLeaks(pixels)
+        "aefractalnoise" -> renderAeFractalNoise(pixels)
+        "aeliquify" -> renderAeLiquify(pixels)
         else -> renderCustom(pixels)
     }
     val bitmap = Bitmap.createBitmap(THUMB_SIZE, THUMB_SIZE, Bitmap.Config.ARGB_8888)
@@ -389,4 +413,313 @@ private fun renderRansomNote(pixels: IntArray) {
     }
     bmp.getPixels(pixels, 0, THUMB_SIZE, 0, 0, THUMB_SIZE, THUMB_SIZE)
     bmp.recycle()
+}
+
+private fun renderUniWobbleWarp(pixels: IntArray) {
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val fx = x / (THUMB_SIZE - 1f)
+        val fy = y / (THUMB_SIZE - 1f)
+        val wx = fx + 0.08f * sin(fy * 12f) + 0.03f * sin(fy * 25f)
+        val wy = fy + 0.08f * cos(fx * 12f) + 0.03f * cos(fx * 22f)
+        val gx = (floor(wx * 6f).toInt() and 1)
+        val gy = (floor(wy * 6f).toInt() and 1)
+        val check = (gx xor gy) == 0
+        val bg = mix(0xFF14182E.toInt(), 0xFF1F2B4D.toInt(), fy)
+        val fg = mix(0xFF5CE1E6.toInt(), 0xFF7C6CFF.toInt(), fx)
+        pixels[idx(x, y)] = if (check) fg else bg
+    }
+}
+
+private fun renderUniChromDisplace(pixels: IntArray) {
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val fx = x / (THUMB_SIZE - 1f) - 0.5f
+        val fy = y / (THUMB_SIZE - 1f) - 0.5f
+        val rDist = sqrt((fx - 0.06f) * (fx - 0.06f) + fy * fy)
+        val gDist = sqrt(fx * fx + fy * fy)
+        val bDist = sqrt((fx + 0.06f) * (fx + 0.06f) + fy * fy)
+        val r = (1f - ((rDist - 0.22f) / 0.06f).coerceIn(0f, 1f))
+        val g = (1f - ((gDist - 0.22f) / 0.06f).coerceIn(0f, 1f))
+        val b = (1f - ((bDist - 0.22f) / 0.06f).coerceIn(0f, 1f))
+        val ri = (18 + (r * 237f)).toInt().coerceIn(0, 255)
+        val gi = (20 + (g * 235f)).toInt().coerceIn(0, 255)
+        val bi = (34 + (b * 221f)).toInt().coerceIn(0, 255)
+        pixels[idx(x, y)] = (0xFF shl 24) or (ri shl 16) or (gi shl 8) or bi
+    }
+}
+
+private fun renderUniLcdPixels(pixels: IntArray) {
+    val cell = 12
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val cx = (x / cell) * cell + cell / 2f
+        val cy = (y / cell) * cell + cell / 2f
+        val fx = cx / THUMB_SIZE
+        val fy = cy / THUMB_SIZE
+        val sub = (x % cell) / (cell / 3)
+        val rowGap = if (y % cell == 0 || y % cell == cell - 1) 0.25f else 1f
+        val colGap = if ((x % (cell / 3)) == 0) 0.45f else 1f
+        val gain = rowGap * colGap
+        val baseR = (0.25f + 0.75f * fx) * gain
+        val baseG = (0.35f + 0.65f * (1f - fy)) * gain
+        val baseB = (0.4f + 0.6f * fy) * gain
+        val r = if (sub == 0) (baseR * 255f).toInt().coerceIn(0, 255) else 12
+        val g = if (sub == 1) (baseG * 255f).toInt().coerceIn(0, 255) else 12
+        val b = if (sub == 2) (baseB * 255f).toInt().coerceIn(0, 255) else 12
+        pixels[idx(x, y)] = (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+    }
+}
+
+private fun renderUniStipple(pixels: IntArray) {
+    val step = 12
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val gx = x / step
+        val gy = y / step
+        val jx = sin(gx * 12.9898f + gy * 78.233f) * 2.4f
+        val jy = cos(gx * 39.346f + gy * 11.135f) * 2.4f
+        val cx = gx * step + step * 0.5f + jx
+        val cy = gy * step + step * 0.5f + jy
+        val luma = (x / (THUMB_SIZE - 1f)) * 0.65f + (y / (THUMB_SIZE - 1f)) * 0.35f
+        val radius = sqrt((1f - luma).coerceIn(0f, 1f)) * step * 0.48f
+        val d = sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)) - radius
+        val ink = (1f - (d / 1.5f).coerceIn(0f, 1f))
+        pixels[idx(x, y)] = mix(0xFFF3EFE6.toInt(), 0xFF17171B.toInt(), ink)
+    }
+}
+
+private fun renderUniEdgeGlow(pixels: IntArray) {
+    val cx = (THUMB_SIZE - 1) * 0.5f
+    val cy = (THUMB_SIZE - 1) * 0.5f
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val dx = abs(x - cx) / 42f
+        val dy = abs(y - cy) / 42f
+        val box = max(dx, dy)
+        val edge = abs(box - 1f)
+        val glow = exp(-edge * edge * 28f)
+        val core = if (edge < 0.06f) 1f else 0f
+        val bg = mix(0xFF0A0B12.toInt(), 0xFF16131E.toInt(), y / (THUMB_SIZE - 1f))
+        val amber = 0xFFFFB400.toInt()
+        val hot = 0xFFFFF2B2.toInt()
+        val c1 = mix(bg, amber, glow)
+        pixels[idx(x, y)] = mix(c1, hot, core * 0.85f)
+    }
+}
+
+private fun renderMbLooks2Strip(pixels: IntArray) {
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val fx = x / (THUMB_SIZE - 1f)
+        val fy = y / (THUMB_SIZE - 1f)
+        val split = fx - fy * 0.35f
+        val redSide = 0xFFE63946.toInt()
+        val cyanSide = 0xFF2EC4B6.toInt()
+        val t = ((split - 0.15f) / 0.35f).coerceIn(0f, 1f)
+        val base = mix(redSide, cyanSide, t)
+        val shade = 0.55f + 0.45f * sin(fy * 3.14159f)
+        pixels[idx(x, y)] = mix(0xFF121619.toInt(), base, shade)
+    }
+}
+
+private fun renderMbLooksMojoII(pixels: IntArray) {
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val fx = x / (THUMB_SIZE - 1f)
+        val fy = y / (THUMB_SIZE - 1f)
+        val dx = fx - 0.5f
+        val dy = fy - 0.5f
+        val d = sqrt(dx * dx + dy * dy)
+        val warm = (1f - (d / 0.45f).coerceIn(0f, 1f))
+        val coolShadow = mix(0xFF0C1E2E.toInt(), 0xFF1A425E.toInt(), fy)
+        val warmMid = mix(0xFFDF8B4C.toInt(), 0xFFF7C588.toInt(), fx)
+        pixels[idx(x, y)] = mix(coolShadow, warmMid, warm * 0.9f)
+    }
+}
+
+private fun renderMbLooksWarmCool(pixels: IntArray) {
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val fx = x / (THUMB_SIZE - 1f)
+        val fy = y / (THUMB_SIZE - 1f)
+        val warm = mix(0xFFFF8C42.toInt(), 0xFFFFD166.toInt(), fy)
+        val cool = mix(0xFF1D4E89.toInt(), 0xFF5BC0EB.toInt(), fy)
+        val t = ((fx - 0.42f) / 0.16f).coerceIn(0f, 1f)
+        pixels[idx(x, y)] = mix(warm, cool, t)
+    }
+}
+
+private fun renderMbLooksAutoShoulder(pixels: IntArray) {
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val fx = x / (THUMB_SIZE - 1f)
+        val fy = 1f - y / (THUMB_SIZE - 1f)
+        val curve = (1f - exp(-fx * 3.2f)) / (1f - exp(-3.2f))
+        val dist = abs(fy - curve)
+        val line = (1f - (dist / 0.035f).coerceIn(0f, 1f))
+        val bg = mix(0xFF10131C.toInt(), 0xFF1D2230.toInt(), fx)
+        pixels[idx(x, y)] = mix(bg, 0xFFFFD275.toInt(), line)
+    }
+}
+
+private fun renderMbLooksNegBleach(pixels: IntArray) {
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val fx = x / (THUMB_SIZE - 1f)
+        val fy = y / (THUMB_SIZE - 1f)
+        val lum = 0.5f + 0.5f * sin(fx * 5f + fy * 3f)
+        val highContrast = ((lum - 0.5f) * 2.2f + 0.5f).coerceIn(0f, 1f)
+        val silver = mix(0xFF0E1014.toInt(), 0xFFD9DEE6.toInt(), highContrast)
+        val mutedTint = mix(0xFF2B2D35.toInt(), 0xFFC2B8A3.toInt(), highContrast)
+        pixels[idx(x, y)] = mix(silver, mutedTint, 0.35f)
+    }
+}
+
+private fun renderMbLooksSpotExposure(pixels: IntArray) {
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val dx = x / (THUMB_SIZE - 1f) - 0.5f
+        val dy = y / (THUMB_SIZE - 1f) - 0.5f
+        val d = sqrt(dx * dx * 0.8f + dy * dy * 1.2f)
+        val spot = (1f - ((d - 0.12f) / 0.34f).coerceIn(0f, 1f))
+        pixels[idx(x, y)] = mix(0xFF0E1118.toInt(), 0xFFFFE5B4.toInt(), spot * spot)
+    }
+}
+
+private fun renderMbLooksRangedSat(pixels: IntArray) {
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val fx = x / (THUMB_SIZE - 1f)
+        val fy = y / (THUMB_SIZE - 1f)
+        val band = when {
+            fy < 0.33f -> mix(0xFF141824.toInt(), 0xFF2D7DD2.toInt(), fx)
+            fy < 0.66f -> mix(0xFF555B66.toInt(), 0xFF9EA5B0.toInt(), fx)
+            else -> mix(0xFFD9A441.toInt(), 0xFFFF595E.toInt(), fx)
+        }
+        pixels[idx(x, y)] = band
+    }
+}
+
+private fun renderTcShine(pixels: IntArray) {
+    val sx = 0.38f
+    val sy = 0.35f
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val fx = x / (THUMB_SIZE - 1f)
+        val fy = y / (THUMB_SIZE - 1f)
+        val dx = fx - sx
+        val dy = fy - sy
+        val dist = sqrt(dx * dx + dy * dy)
+        val ang = atan2(dy, dx)
+        val ray = (0.5f + 0.5f * sin(ang * 14f)) * (0.55f + 0.45f * cos(ang * 7f))
+        val falloff = exp(-dist * 2.4f)
+        val glow = (ray * falloff * 1.25f + exp(-dist * 7f)).coerceIn(0f, 1f)
+        val bg = 0xFF0A0D18.toInt()
+        val gold = 0xFFFFAE38.toInt()
+        val white = 0xFFFFF8E8.toInt()
+        val c1 = mix(bg, gold, glow)
+        pixels[idx(x, y)] = mix(c1, white, (glow - 0.55f).coerceIn(0f, 1f) * 2.2f)
+    }
+}
+
+private fun renderTcStarglow(pixels: IntArray) {
+    val cx = 0.5f
+    val cy = 0.5f
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val dx = x / (THUMB_SIZE - 1f) - cx
+        val dy = y / (THUMB_SIZE - 1f) - cy
+        val d = sqrt(dx * dx + dy * dy)
+        val axis = exp(-abs(dx) * 28f) * exp(-abs(dy) * 3f) + exp(-abs(dy) * 28f) * exp(-abs(dx) * 3f)
+        val d1 = (dx + dy) * 0.7071f
+        val d2 = (dx - dy) * 0.7071f
+        val diag = exp(-abs(d1) * 32f) * exp(-abs(d2) * 4f) + exp(-abs(d2) * 32f) * exp(-abs(d1) * 4f)
+        val core = exp(-d * 10f)
+        val star = (axis + diag * 0.8f + core).coerceIn(0f, 1f)
+        val bg = 0xFF090A14.toInt()
+        val cyan = 0xFF4CC9F0.toInt()
+        val warm = 0xFFFFD166.toInt()
+        val c1 = mix(bg, mix(cyan, warm, core), star)
+        pixels[idx(x, y)] = mix(c1, 0xFFFFFFFF.toInt(), (star - 0.65f).coerceIn(0f, 1f) * 2.5f)
+    }
+}
+
+private fun renderBccFastFilmGlow(pixels: IntArray) {
+    val cx = 0.5f
+    val cy = 0.45f
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val dx = x / (THUMB_SIZE - 1f) - cx
+        val dy = y / (THUMB_SIZE - 1f) - cy
+        val d = sqrt(dx * dx + dy * dy)
+        val bloom = exp(-d * d * 12f)
+        val core = exp(-d * d * 55f)
+        val bg = mix(0xFF0E0B12.toInt(), 0xFF231820.toInt(), y / (THUMB_SIZE - 1f))
+        val warm = 0xFFFF9E44.toInt()
+        val hot = 0xFFFFF1D0.toInt()
+        val c1 = mix(bg, warm, bloom)
+        pixels[idx(x, y)] = mix(c1, hot, core)
+    }
+}
+
+private fun renderBccDamagedTv(pixels: IntArray) {
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val fx = x / (THUMB_SIZE - 1f)
+        val band = if ((y / 14) % 5 == 2) 0.12f else 0f
+        val scan = if (y % 4 < 2) 0.7f else 1f
+        val barX = (fx + band - 0.5f)
+        val r = if (abs(barX - 0.04f) < 0.18f) 230 else 30
+        val g = if (abs(barX) < 0.18f) 225 else 35
+        val b = if (abs(barX + 0.04f) < 0.18f) 245 else 48
+        val staticNoise = (((sin(x * 12.9898f + y * 78.233f) * 43758.5f) % 1f) * 25f).toInt()
+        val ri = ((r * scan).toInt() + staticNoise).coerceIn(0, 255)
+        val gi = ((g * scan).toInt() + staticNoise).coerceIn(0, 255)
+        val bi = ((b * scan).toInt() + staticNoise).coerceIn(0, 255)
+        pixels[idx(x, y)] = (0xFF shl 24) or (ri shl 16) or (gi shl 8) or bi
+    }
+}
+
+private fun renderBccChromaFan(pixels: IntArray) {
+    val cx = 0.65f
+    val cy = 0.35f
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val dx = x / (THUMB_SIZE - 1f) - cx
+        val dy = y / (THUMB_SIZE - 1f) - cy
+        val r = sqrt(dx * dx + dy * dy)
+        val ang = atan2(dy, dx)
+        val fan = ((0.5f + 0.5f * cos(ang * 10f)) * exp(-abs(r - 0.28f) * 14f)).coerceIn(0f, 1f)
+        val hoop = exp(-abs(r - 0.42f) * 28f)
+        val bg = 0xFF0A0914.toInt()
+        val c1 = mix(bg, 0xFFDF4FB7.toInt(), fan)
+        pixels[idx(x, y)] = mix(c1, 0xFF4CC9F0.toInt(), hoop * 0.85f)
+    }
+}
+
+private fun renderBccLightLeaks(pixels: IntArray) {
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val fx = x / (THUMB_SIZE - 1f)
+        val fy = y / (THUMB_SIZE - 1f)
+        val d1 = sqrt((fx - 0.2f) * (fx - 0.2f) + (fy - 0.4f) * (fy - 0.4f))
+        val d2 = sqrt((fx - 0.75f) * (fx - 0.75f) + (fy - 0.65f) * (fy - 0.65f))
+        val w1 = exp(-d1 * d1 * 6f)
+        val w2 = exp(-d2 * d2 * 8f)
+        val bg = 0xFF120C14.toInt()
+        val c1 = mix(bg, 0xFFFF6B2B.toInt(), w1)
+        pixels[idx(x, y)] = mix(c1, 0xFFFFD166.toInt(), w2 * 0.85f)
+    }
+}
+
+private fun renderAeFractalNoise(pixels: IntArray) {
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val fx = x / (THUMB_SIZE - 1f) * 6f
+        val fy = y / (THUMB_SIZE - 1f) * 6f
+        val v1 = sin(fx + cos(fy * 1.3f)) * 0.5f + 0.5f
+        val v2 = sin(fx * 2.1f - sin(fy * 2.4f)) * 0.5f + 0.5f
+        val v = (v1 * 0.65f + v2 * 0.35f).coerceIn(0f, 1f)
+        pixels[idx(x, y)] = mix(0xFF10141C.toInt(), 0xFFE6ECF5.toInt(), v)
+    }
+}
+
+private fun renderAeLiquify(pixels: IntArray) {
+    val cx = 0.5f
+    val cy = 0.5f
+    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
+        val dx = x / (THUMB_SIZE - 1f) - cx
+        val dy = y / (THUMB_SIZE - 1f) - cy
+        val r = sqrt(dx * dx + dy * dy)
+        val ang = atan2(dy, dx) + exp(-r * 4.5f) * 2.8f
+        val sx = cos(ang) * r
+        val sy = sin(ang) * r
+        val gx = floor((sx + 0.5f) * 6f).toInt() and 1
+        val gy = floor((sy + 0.5f) * 6f).toInt() and 1
+        val bg = 0xFF15192B.toInt()
+        val fg = 0xFF64DFDF.toInt()
+        pixels[idx(x, y)] = if ((gx xor gy) == 0) fg else bg
+    }
 }

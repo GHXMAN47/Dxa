@@ -1,0 +1,19 @@
+{
+ "id": "bccchromafan",
+ "name": "BCC Chroma Fan & Hoop",
+ "category": "custom",
+ "suite": "Boris FX",
+ "also": ["procedural"],
+ "description": "Chromatic fan and hoop lens flare elements aligned along a light-to-pivot axis.",
+ "params": [
+  { "id": "lightPos", "label": "Light Position", "type": "point", "default": [0.78, 0.32], "min": -0.5, "max": 1.5 },
+  { "id": "pivot", "label": "Pivot", "type": "point", "default": [0.5, 0.5], "min": -0.5, "max": 1.5 },
+  { "id": "globalIntensity", "label": "Global Intensity", "type": "float", "default": 90.0, "min": 0.0, "max": 300.0, "step": 1.0 },
+  { "id": "globalScale", "label": "Global Scale", "type": "float", "default": 0.65, "min": 0.05, "max": 3.0, "step": 0.05 },
+  { "id": "flareColor", "label": "Flare Color", "type": "color", "default": "#ffdf4fb7" },
+  { "id": "fanIntensity", "label": "Fan Intensity", "type": "float", "default": 55.0, "min": 0.0, "max": 200.0, "step": 1.0 },
+  { "id": "hoopIntensity", "label": "Hoop Intensity", "type": "float", "default": 40.0, "min": 0.0, "max": 200.0, "step": 1.0 },
+  { "id": "mix", "label": "Mix", "type": "float", "default": 100.0, "min": 0.0, "max": 100.0, "step": 1.0, "percent": true }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float4 visible;\nuniform float2 lightPos;\nuniform float2 pivot;\nuniform float globalIntensity;\nuniform float globalScale;\nlayout(color) uniform half4 flareColor;\nuniform float fanIntensity;\nuniform float hoopIntensity;\nuniform float mix;\n\nhalf4 main(float2 coord) {\n    float2 sz = max(size, float2(1.0));\n    if (coord.x < visible.x || coord.y < visible.y || coord.x >= visible.z || coord.y >= visible.w) return half4(0.0);\n    float2 lo = visible.xy + 0.5;\n    float2 hi = max(lo, visible.zw - 0.5);\n    half4 orig = image.eval(clamp(coord, lo, hi));\n    float aspect = sz.x / sz.y;\n    float2 uv = coord / sz;\n    float2 lp = lightPos;\n    float2 pv = pivot;\n    float2 axis = lp - pv;\n    float baseAng = atan(axis.y, axis.x * aspect);\n    float2 dFan = float2((uv.x - lp.x) * aspect, uv.y - lp.y) / max(globalScale, 0.05);\n    float rFan = length(dFan);\n    float angFan = atan(dFan.y, dFan.x) - baseAng;\n    float rays = pow(max(0.5 + 0.5 * cos(angFan * 12.0), 0.0), 3.0);\n    float fanEnv = exp(-abs(rFan - 0.28) * 14.0) * smoothstep(0.95, 0.2, abs(angFan));\n    float3 fanRgb = float3(rays * fanEnv * 1.1, rays * exp(-abs(rFan - 0.25) * 14.0), rays * exp(-abs(rFan - 0.22) * 14.0));\n    float2 hoopCenter = lp - axis * 0.45;\n    float2 dHoop = float2((uv.x - hoopCenter.x) * aspect, uv.y - hoopCenter.y) / max(globalScale, 0.05);\n    float rHoop = length(dHoop);\n    float3 hoopRing = float3(exp(-abs(rHoop - 0.34) * 32.0), exp(-abs(rHoop - 0.31) * 32.0), exp(-abs(rHoop - 0.28) * 32.0));\n    float gi = globalIntensity * 0.01;\n    float3 flare = (fanRgb * (fanIntensity * 0.01) + hoopRing * (hoopIntensity * 0.01)) * float3(flareColor.rgb) * gi;\n    float3 screened = 1.0 - (1.0 - clamp(float3(orig.rgb), 0.0, 1.0)) * (1.0 - clamp(flare, 0.0, 1.0));\n    float3 outRgb = mix(float3(orig.rgb), screened, clamp(mix * 0.01, 0.0, 1.0));\n    return half4(half3(outRgb), orig.a);\n}"
+}

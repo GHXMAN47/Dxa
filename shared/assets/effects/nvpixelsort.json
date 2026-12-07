@@ -1,0 +1,16 @@
+{
+ "id": "nvpixelsort",
+ "name": "Pixel Sort (NV)",
+ "category": "custom",
+ "suite": "Node Video",
+ "also": ["distort"],
+ "pad": "streakLength*80+16",
+ "description": "Stylized directional pixel-sorting streak approximation driven by a luminance threshold.",
+ "params": [
+  { "id": "threshold", "label": "Threshold", "type": "float", "default": 0.45, "min": 0.0, "max": 1.0, "step": 0.01 },
+  { "id": "angle", "label": "Angle", "type": "angle", "default": 90.0, "min": -360.0, "max": 360.0, "step": 1.0 },
+  { "id": "streakLength", "label": "Streak Length", "type": "float", "default": 0.4, "min": 0.0, "max": 1.5, "step": 0.02 },
+  { "id": "mix", "label": "Mix", "type": "float", "default": 100.0, "min": 0.0, "max": 100.0, "step": 1.0, "percent": true }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float4 visible;\nuniform float threshold;\nuniform float angle;\nuniform float streakLength;\nuniform float mix;\n\nhalf4 main(float2 coord) {\n    float2 sz = max(size, float2(1.0));\n    if (coord.x < visible.x || coord.y < visible.y || coord.x >= visible.z || coord.y >= visible.w) return half4(0.0);\n    float2 lo = visible.xy + 0.5;\n    float2 hi = max(lo, visible.zw - 0.5);\n    half4 orig = image.eval(clamp(coord, lo, hi));\n    float a = radians(angle);\n    float2 dir = float2(cos(a), sin(a));\n    float maxDist = streakLength * max(sz.x, sz.y) * 0.18;\n    float3 bestCol = float3(orig.rgb);\n    float bestLum = dot(bestCol, float3(0.3333));\n    for (int i = 1; i <= 8; i++) {\n        float fi = float(i) / 8.0;\n        float3 s = float3(image.eval(clamp(coord - dir * (fi * maxDist), lo, hi)).rgb);\n        float lum = dot(s, float3(0.3333));\n        if (lum >= threshold && lum > bestLum) {\n            bestLum = lum;\n            bestCol = s;\n        }\n    }\n    float3 sorted = bestLum >= threshold ? bestCol : float3(orig.rgb);\n    float3 outRgb = mix(float3(orig.rgb), sorted, clamp(mix * 0.01, 0.0, 1.0));\n    return half4(half3(outRgb), orig.a);\n}"
+}

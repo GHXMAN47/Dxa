@@ -1,0 +1,44 @@
+{
+ "id": "uniholomatrix",
+ "name": "Holomatrix (Universe)",
+ "category": "custom",
+ "suite": "Red Giant",
+ "also": ["stylize"],
+ "pad": "glowRadius+24",
+ "description": "Sci-fi hologram effect with tritone colorization, scanlines, RGB separation, static noise and glow.",
+ "params": [
+  { "id": "colorizePct", "label": "Colorize %", "type": "float", "default": 100.0, "min": 0.0, "max": 100.0, "step": 1.0, "percent": true },
+  { "id": "colorHighlights", "label": "Highlights Color", "type": "color", "default": "#ff91c8ff" },
+  { "id": "colorMidtones", "label": "Midtones Color", "type": "color", "default": "#ff468bd2" },
+  { "id": "colorShadows", "label": "Shadows Color", "type": "color", "default": "#ff000000" },
+  { "id": "scanLines", "label": "Scanlines", "type": "float", "default": 45.0, "min": 0.0, "max": 100.0, "step": 1.0, "percent": true },
+  { "id": "scanDensity", "label": "Scanline Density", "type": "float", "default": 160.0, "min": 20.0, "max": 400.0, "step": 2.0 },
+  { "id": "colorSep", "label": "Color Separation", "type": "float", "default": 4.0, "min": 0.0, "max": 30.0, "step": 0.5 },
+  { "id": "staticAmt", "label": "Static", "type": "float", "default": 18.0, "min": 0.0, "max": 100.0, "step": 1.0, "percent": true },
+  { "id": "glowRadius", "label": "Glow Radius", "type": "float", "default": 16.0, "min": 0.0, "max": 80.0, "step": 1.0 },
+  { "id": "glowIntensity", "label": "Glow Intensity", "type": "float", "default": 1.0, "min": 0.0, "max": 5.0, "step": 0.1 },
+  { "id": "mix", "label": "Mix", "type": "float", "default": 100.0, "min": 0.0, "max": 100.0, "step": 1.0, "percent": true }
+ ],
+ "stages": [
+  {
+   "target": "holoBase",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float4 visible;\nuniform float colorizePct;\nlayout(color) uniform half4 colorHighlights;\nlayout(color) uniform half4 colorMidtones;\nlayout(color) uniform half4 colorShadows;\nuniform float colorSep;\n\nfloat hash12(float2 p) {\n    float3 p3 = fract(float3(p.xyx) * 0.1031);\n    p3 += dot(p3, p3.yzx + 33.33);\n    return fract((p3.x + p3.y) * p3.z);\n}\n\nhalf4 main(float2 coord) {\n    float2 sz = max(size, float2(1.0));\n    if (coord.x < visible.x || coord.y < visible.y || coord.x >= visible.z || coord.y >= visible.w) return half4(0.0);\n    float2 lo = visible.xy + 0.5;\n    float2 hi = max(lo, visible.zw - 0.5);\n    float qTime = floor(time * 10.0);\n    float row = floor(coord.y / 6.0);\n    float glitchShift = (hash12(float2(row, qTime)) > 0.94) ? (hash12(float2(row + 19.0, qTime)) - 0.5) * colorSep * 4.0 : 0.0;\n    float2 baseCoord = coord + float2(glitchShift, 0.0);\n    half4 sR = image.eval(clamp(baseCoord + float2(colorSep, 0.0), lo, hi));\n    half4 sG = image.eval(clamp(baseCoord, lo, hi));\n    half4 sB = image.eval(clamp(baseCoord - float2(colorSep, 0.0), lo, hi));\n    float3 rgb = float3(float(sR.r), float(sG.g), float(sB.b));\n    float a = max(float(sG.a), max(float(sR.a), float(sB.a)) * 0.6);\n    float luma = clamp(dot(rgb, float3(0.2126, 0.7152, 0.0722)), 0.0, 1.0);\n    float3 tri = luma < 0.5\n        ? mix(float3(colorShadows.rgb), float3(colorMidtones.rgb), luma * 2.0)\n        : mix(float3(colorMidtones.rgb), float3(colorHighlights.rgb), (luma - 0.5) * 2.0);\n    float3 col = mix(rgb, tri, clamp(colorizePct * 0.01, 0.0, 1.0));\n    return half4(half3(clamp(col, 0.0, 1.0)), half(clamp(a, 0.0, 1.0)));\n}"
+  },
+  {
+   "target": "glowH",
+   "downsample": 2.0,
+   "sksl": "uniform shader holoBase;\nuniform float2 size;\nuniform float4 visible;\nuniform float glowRadius;\n\nhalf4 main(float2 coord) {\n    float2 dsMin = visible.xy * 0.5;\n    float2 dsMax = visible.zw * 0.5;\n    if (coord.x < dsMin.x || coord.y < dsMin.y || coord.x >= dsMax.x || coord.y >= dsMax.y) return half4(0.0);\n    float sigma = max(glowRadius * 0.25, 0.5);\n    float stepPx = max(1.0, sigma * 2.4 / 5.0);\n    half4 sum = half4(0.0);\n    float wSum = 0.0;\n    float2 lo = dsMin + 0.5;\n    float2 hi = max(lo, dsMax - 0.5);\n    for (int i = -5; i <= 5; i++) {\n        float d = float(i) * stepPx;\n        float w = exp(-0.5 * d * d / (sigma * sigma));\n        half4 c = holoBase.eval(clamp(float2(coord.x + d, coord.y) * 2.0, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)));\n        sum += max(c - half4(0.35), half4(0.0)) * half(w);\n        wSum += w;\n    }\n    return sum / half(max(wSum, 1e-5));\n}"
+  },
+  {
+   "target": "glowV",
+   "downsample": 2.0,
+   "sksl": "uniform shader glowH;\nuniform float2 size;\nuniform float4 visible;\nuniform float glowRadius;\n\nhalf4 main(float2 coord) {\n    float2 dsMin = visible.xy * 0.5;\n    float2 dsMax = visible.zw * 0.5;\n    if (coord.x < dsMin.x || coord.y < dsMin.y || coord.x >= dsMax.x || coord.y >= dsMax.y) return half4(0.0);\n    float sigma = max(glowRadius * 0.25, 0.5);\n    float stepPx = max(1.0, sigma * 2.4 / 5.0);\n    half4 sum = half4(0.0);\n    float wSum = 0.0;\n    float2 lo = dsMin + 0.5;\n    float2 hi = max(lo, dsMax - 0.5);\n    for (int i = -5; i <= 5; i++) {\n        float d = float(i) * stepPx;\n        float w = exp(-0.5 * d * d / (sigma * sigma));\n        sum += glowH.eval(clamp(float2(coord.x, coord.y + d), lo, hi)) * half(w);\n        wSum += w;\n    }\n    return sum / half(max(wSum, 1e-5));\n}"
+  },
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader holoBase;\nuniform shader glowV;\nuniform float2 size;\nuniform float time;\nuniform float4 visible;\nuniform float scanLines;\nuniform float scanDensity;\nuniform float staticAmt;\nuniform float glowIntensity;\nuniform float mix;\n\nfloat hash12(float2 p) {\n    float3 p3 = fract(float3(p.xyx) * 0.1031);\n    p3 += dot(p3, p3.yzx + 33.33);\n    return fract((p3.x + p3.y) * p3.z);\n}\n\nhalf4 main(float2 coord) {\n    float2 sz = max(size, float2(1.0));\n    if (coord.x < visible.x || coord.y < visible.y || coord.x >= visible.z || coord.y >= visible.w) return half4(0.0);\n    float2 lo = visible.xy + 0.5;\n    float2 hi = max(lo, visible.zw - 0.5);\n    half4 orig = image.eval(clamp(coord, lo, hi));\n    half4 base = holoBase.eval(clamp(coord, lo, hi));\n    float2 dsLo = visible.xy * 0.5 + 0.5;\n    float2 dsHi = max(dsLo, visible.zw * 0.5 - 0.5);\n    half4 gl = glowV.eval(clamp(coord * 0.5, dsLo, dsHi));\n    float3 rgb = float3(base.rgb) + float3(gl.rgb) * glowIntensity * 1.6;\n    float qTime = floor(time * 10.0);\n    float uvY = coord.y / sz.y;\n    float scanWave = 0.5 + 0.5 * sin(uvY * scanDensity * 6.283185 + time * 4.0);\n    float scanMask = mix(1.0, 0.35 + 0.65 * scanWave, clamp(scanLines * 0.01, 0.0, 1.0));\n    float band = hash12(float2(floor(coord.y / 14.0), qTime));\n    float bandBoost = band > 0.85 ? 1.25 : 1.0;\n    float grain = (hash12(floor(coord * 0.5) + qTime * 17.0) - 0.5) * (staticAmt * 0.008);\n    rgb = clamp(rgb * scanMask * bandBoost + grain, 0.0, 1.0);\n    half outA = max(base.a, half(clamp(float(gl.a) * glowIntensity, 0.0, 1.0)));\n    half4 holo = half4(half3(rgb * float(outA)), outA);\n    return mix(orig, holo, half(clamp(mix * 0.01, 0.0, 1.0)));\n}"
+  }
+ ]
+}

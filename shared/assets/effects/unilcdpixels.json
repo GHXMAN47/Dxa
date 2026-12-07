@@ -1,0 +1,14 @@
+{
+ "id": "unilcdpixels",
+ "name": "LCD Pixels (Universe)",
+ "category": "custom",
+ "suite": "Red Giant",
+ "also": ["stylize"],
+ "description": "Red, green and blue subpixel grid that simulates a close-up LCD display.",
+ "params": [
+  { "id": "cellSize", "label": "Size", "type": "float", "default": 8.0, "min": 3.0, "max": 40.0, "step": 0.5 },
+  { "id": "amount", "label": "Amount", "type": "float", "default": 0.8, "min": 0.0, "max": 1.0, "step": 0.01 },
+  { "id": "softness", "label": "Softness", "type": "float", "default": 0.2, "min": 0.0, "max": 0.5, "step": 0.01 }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float4 visible;\nuniform float cellSize;\nuniform float amount;\nuniform float softness;\n\nhalf4 main(float2 coord) {\n    float2 sz = max(size, float2(1.0));\n    if (coord.x < visible.x || coord.y < visible.y || coord.x >= visible.z || coord.y >= visible.w) return half4(0.0);\n    float2 lo = visible.xy + 0.5;\n    float2 hi = max(lo, visible.zw - 0.5);\n    float cs = max(cellSize, 3.0);\n    float2 cell = floor(coord / cs);\n    float2 cellCoord = clamp((cell + 0.5) * cs, lo, hi);\n    half4 sampleCol = image.eval(cellCoord);\n    half4 orig = image.eval(clamp(coord, lo, hi));\n    float2 f = fract(coord / cs);\n    float sub = floor(f.x * 3.0);\n    float3 mask = float3(sub < 0.5 ? 1.0 : 0.0, (sub >= 0.5 && sub < 1.5) ? 1.0 : 0.0, sub >= 1.5 ? 1.0 : 0.0);\n    float fx = fract(f.x * 3.0);\n    float s = max(softness, 1e-4);\n    float edgeX = smoothstep(0.0, s, fx) * smoothstep(0.0, s, 1.0 - fx);\n    float edgeY = smoothstep(0.0, s, f.y) * smoothstep(0.0, s, 1.0 - f.y);\n    float3 lcd = float3(sampleCol.rgb) * mask * 3.0 * edgeX * edgeY;\n    float3 outRgb = mix(float3(orig.rgb), lcd, clamp(amount, 0.0, 1.0));\n    return half4(half3(clamp(outRgb, 0.0, 1.0)), sampleCol.a);\n}"
+}

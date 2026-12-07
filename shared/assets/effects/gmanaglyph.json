@@ -1,0 +1,15 @@
+{
+ "id": "gmanaglyph",
+ "name": "Anaglyph 3D (GM)",
+ "category": "custom",
+ "suite": "Gold Motion",
+ "also": ["stylize"],
+ "pad": "depth*500+8",
+ "description": "Red-cyan stereoscopic 3D channel separation driven by pixel luminance.",
+ "params": [
+  { "id": "depth", "label": "Depth", "type": "float", "default": 0.012, "min": 0.0, "max": 0.06, "step": 0.001 },
+  { "id": "swap", "label": "Swap Eyes", "type": "switch", "default": false },
+  { "id": "mixAmt", "label": "Effect Strength", "type": "float", "default": 1.0, "min": 0.0, "max": 1.0, "step": 0.01 }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float4 visible;\nuniform float depth;\nuniform float swap;\nuniform float mixAmt;\n\nhalf4 main(float2 coord) {\n    float2 sz = max(size, float2(1.0));\n    if (coord.x < visible.x || coord.y < visible.y || coord.x >= visible.z || coord.y >= visible.w) return half4(0.0);\n    float2 lo = visible.xy + 0.5;\n    float2 hi = max(lo, visible.zw - 0.5);\n    half4 src = unpremul(image.eval(clamp(coord, lo, hi)));\n    float l = dot(float3(src.rgb), float3(0.2126, 0.7152, 0.0722));\n    float o = depth * (l - 0.5) * 2.0 * mixAmt * sz.x;\n    if (swap > 0.5) o = -o;\n    half r = unpremul(image.eval(clamp(coord + float2(o, 0.0), lo, hi))).r;\n    half4 right = unpremul(image.eval(clamp(coord - float2(o, 0.0), lo, hi)));\n    return half4(half3(r, right.g, right.b) * src.a, src.a);\n}"
+}

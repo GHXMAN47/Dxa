@@ -1,0 +1,17 @@
+{
+ "id": "unistipple",
+ "name": "Stipple (Universe)",
+ "category": "custom",
+ "suite": "Red Giant",
+ "also": ["stylize"],
+ "description": "Jittered ink dots that grow in darker areas of the image.",
+ "params": [
+  { "id": "dotSize", "label": "Size", "type": "float", "default": 7.0, "min": 3.0, "max": 30.0, "step": 0.5 },
+  { "id": "amount", "label": "Jitter", "type": "float", "default": 0.35, "min": 0.0, "max": 0.5, "step": 0.01 },
+  { "id": "softness", "label": "Softness", "type": "float", "default": 0.15, "min": 0.0, "max": 0.5, "step": 0.01 },
+  { "id": "dotColor", "label": "Dot Color", "type": "color", "default": "#ff000000" },
+  { "id": "bgColor", "label": "Background Color", "type": "color", "default": "#ffffffff" },
+  { "id": "mix", "label": "Mix", "type": "float", "default": 100.0, "min": 0.0, "max": 100.0, "step": 1.0, "percent": true }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float4 visible;\nuniform float dotSize;\nuniform float amount;\nuniform float softness;\nlayout(color) uniform half4 dotColor;\nlayout(color) uniform half4 bgColor;\nuniform float mix;\n\nfloat2 hash22(float2 p) {\n    float2 q = float2(dot(p, float2(127.1, 311.7)), dot(p, float2(269.5, 183.3)));\n    return fract(sin(q) * 43758.5453);\n}\n\nhalf4 main(float2 coord) {\n    float2 sz = max(size, float2(1.0));\n    if (coord.x < visible.x || coord.y < visible.y || coord.x >= visible.z || coord.y >= visible.w) return half4(0.0);\n    float2 lo = visible.xy + 0.5;\n    float2 hi = max(lo, visible.zw - 0.5);\n    float ds = max(dotSize, 3.0);\n    float2 id = floor(coord / ds);\n    float best = 1e5;\n    for (int j = -1; j <= 1; j++) {\n        for (int i = -1; i <= 1; i++) {\n            float2 c = id + float2(float(i), float(j));\n            float2 center = (c + 0.5 + (hash22(c) - 0.5) * amount * 2.0) * ds;\n            half4 s = unpremul(image.eval(clamp(center, lo, hi)));\n            float luma = dot(float3(s.rgb), float3(0.2126, 0.7152, 0.0722));\n            float radius = sqrt(max(1.0 - luma, 0.0)) * ds * 0.55;\n            float d = distance(coord, center) - radius;\n            if (d < best) best = d;\n        }\n    }\n    float softPx = max(softness * ds, 0.5);\n    float pt = 1.0 - smoothstep(-softPx, softPx, best);\n    half4 orig = image.eval(clamp(coord, lo, hi));\n    float3 stippled = mix(float3(bgColor.rgb), float3(dotColor.rgb), pt) * float(orig.a);\n    float3 outRgb = mix(float3(orig.rgb), stippled, clamp(mix * 0.01, 0.0, 1.0));\n    return half4(half3(outRgb), orig.a);\n}"
+}

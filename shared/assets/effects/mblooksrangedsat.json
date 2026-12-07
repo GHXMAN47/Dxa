@@ -1,0 +1,19 @@
+{
+ "id": "mblooksrangedsat",
+ "name": "Looks: Ranged Saturation",
+ "category": "custom",
+ "suite": "Red Giant",
+ "also": ["color"],
+ "description": "Magic Bullet Looks' Ranged Saturation tool: independent saturation controls for shadows, midtones and highlights.",
+ "params": [
+  { "id": "shadowSat", "label": "Shadow Saturation", "type": "float", "default": 128.0, "min": 0.0, "max": 200.0, "step": 0.5 },
+  { "id": "midtoneSat", "label": "Midtone Saturation", "type": "float", "default": 68.0, "min": 0.0, "max": 200.0, "step": 0.5 },
+  { "id": "highlightSat", "label": "Highlight Saturation", "type": "float", "default": 118.0, "min": 0.0, "max": 200.0, "step": 0.5 },
+  { "id": "shadowRange", "label": "Shadow Range", "type": "float", "default": 0.3, "min": 0.01, "max": 0.99, "step": 0.01 },
+  { "id": "midtoneRange", "label": "Midtone Range", "type": "float", "default": 0.5, "min": 0.01, "max": 0.99, "step": 0.01 },
+  { "id": "highlightRange", "label": "Highlight Range", "type": "float", "default": 0.7, "min": 0.01, "max": 0.99, "step": 0.01 },
+  { "id": "exposure", "label": "Exposure Compensation", "type": "float", "default": 0.0, "min": -5.0, "max": 5.0, "step": 0.01 },
+  { "id": "mix", "label": "Mix", "type": "float", "default": 100.0, "min": 0.0, "max": 100.0, "step": 1.0, "percent": true }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float4 visible;\nuniform float shadowSat;\nuniform float midtoneSat;\nuniform float highlightSat;\nuniform float shadowRange;\nuniform float midtoneRange;\nuniform float highlightRange;\nuniform float exposure;\nuniform float mix;\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.y < visible.y || coord.x >= visible.z || coord.y >= visible.w) return half4(0.0);\n    float2 lo = visible.xy + 0.5;\n    float2 hi = max(lo, visible.zw - 0.5);\n    half4 src = unpremul(image.eval(clamp(coord, lo, hi)));\n    float3 orig = float3(src.rgb);\n    float3 lin = pow(max(orig, float3(0.0)), float3(2.2));\n    float luma = dot(lin, float3(0.2126, 0.7152, 0.0722));\n    float wSh = clamp((shadowRange - luma) / max(shadowRange, 0.01), 0.0, 1.0);\n    float wHi = clamp((luma - highlightRange) / max(1.0 - highlightRange, 0.01), 0.0, 1.0);\n    float wMd = clamp(1.0 - abs(luma - midtoneRange) * 2.5, 0.0, 1.0);\n    float sat = 1.0 + (shadowSat * 0.01 - 1.0) * wSh + (midtoneSat * 0.01 - 1.0) * wMd + (highlightSat * 0.01 - 1.0) * wHi;\n    float3 gradedLin = max(float3(luma) + (lin - float3(luma)) * max(sat, 0.0), float3(0.0)) * exp2(exposure);\n    float3 graded = pow(clamp(gradedLin, 0.0, 1.0), float3(1.0 / 2.2));\n    float3 outRgb = mix(orig, graded, clamp(mix * 0.01, 0.0, 1.0));\n    return half4(half3(outRgb) * src.a, src.a);\n}"
+}

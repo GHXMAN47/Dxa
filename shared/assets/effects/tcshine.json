@@ -1,0 +1,38 @@
+{
+ "id": "tcshine",
+ "name": "Shine (Trapcode)",
+ "category": "custom",
+ "suite": "Red Giant",
+ "also": ["stylize"],
+ "pad": "rayLength*12+24",
+ "description": "Volumetric light rays streaming from bright areas of the image toward a source point.",
+ "params": [
+  { "id": "center", "label": "Source Point", "type": "point", "default": [0.5, 0.4], "min": -1.0, "max": 2.0 },
+  { "id": "rayLength", "label": "Ray Length", "type": "float", "default": 5.0, "min": 0.0, "max": 10.0, "step": 0.1 },
+  { "id": "boostLight", "label": "Boost Light", "type": "float", "default": 10.0, "min": 0.0, "max": 50.0, "step": 0.5 },
+  { "id": "threshold", "label": "Threshold", "type": "float", "default": 30.0, "min": 0.0, "max": 100.0, "step": 1.0, "percent": true },
+  { "id": "thresholdSoft", "label": "Threshold Softness", "type": "float", "default": 15.0, "min": 1.0, "max": 100.0, "step": 1.0, "percent": true },
+  { "id": "colorize", "label": "Colorize", "type": "choice", "default": 0, "options": ["None", "One Color", "Three Colors"] },
+  { "id": "highlightsColor", "label": "Highlights Color", "type": "color", "default": "#ffffffff" },
+  { "id": "midtonesColor", "label": "Midtones Color", "type": "color", "default": "#ffffc864" },
+  { "id": "shadowsColor", "label": "Shadows Color", "type": "color", "default": "#ffff4000" },
+  { "id": "transferMode", "label": "Transfer Mode", "type": "choice", "default": 0, "options": ["Add", "Screen", "Lighten", "Rays Only"] }
+ ],
+ "stages": [
+  {
+   "target": "preBuf",
+   "downsample": 2.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float threshold;\nuniform float thresholdSoft;\n\nhalf4 main(float2 coord) {\n    float2 fullCoord = coord * 2.0;\n    if (fullCoord.x < visible.x || fullCoord.y < visible.y || fullCoord.x >= visible.z || fullCoord.y >= visible.w) return half4(0.0);\n    float2 lo = visible.xy + 0.5;\n    float2 hi = max(lo, visible.zw - 0.5);\n    half4 s = image.eval(clamp(fullCoord, lo, hi));\n    float t = clamp(threshold * 0.01, 0.0, 1.0);\n    float soft = max(thresholdSoft * 0.01, 0.01);\n    float lum = dot(float3(s.rgb), float3(0.299, 0.587, 0.114));\n    float k = smoothstep(t, min(t + soft, 1.0), lum);\n    return half4(s.rgb * half(k), s.a);\n}"
+  },
+  {
+   "target": "raysBuf",
+   "downsample": 2.0,
+   "sksl": "uniform shader preBuf;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 center;\nuniform float rayLength;\nuniform float boostLight;\n\nhalf4 main(float2 coord) {\n    float2 dsMin = visible.xy * 0.5;\n    float2 dsMax = visible.zw * 0.5;\n    if (coord.x < dsMin.x || coord.y < dsMin.y || coord.x >= dsMax.x || coord.y >= dsMax.y) return half4(0.0);\n    float2 dsSz = max(size * 0.5, float2(1.0));\n    float2 srcPt = center * dsSz;\n    float frac = clamp(rayLength * 0.09, 0.0, 0.95);\n    float2 delta = (srcPt - coord) * frac;\n    float2 lo = dsMin + 0.5;\n    float2 hi = max(lo, dsMax - 0.5);\n    float3 sum = float3(0.0);\n    float wSum = 0.0;\n    for (int i = 0; i < 12; i++) {\n        float fi = float(i) / 11.0;\n        float w = 1.0 - fi * 0.7;\n        float2 sc = clamp(coord + delta * fi, lo, hi);\n        sum += float3(preBuf.eval(sc).rgb) * w;\n        wSum += w;\n    }\n    float3 rays = (sum / max(wSum, 1e-4)) * (boostLight * 0.18);\n    return half4(half3(clamp(rays, 0.0, 4.0)), half(clamp(max(rays.r, max(rays.g, rays.b)), 0.0, 1.0)));\n}"
+  },
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader raysBuf;\nuniform float2 size;\nuniform float4 visible;\nuniform float colorize;\nlayout(color) uniform half4 highlightsColor;\nlayout(color) uniform half4 midtonesColor;\nlayout(color) uniform half4 shadowsColor;\nuniform float transferMode;\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.y < visible.y || coord.x >= visible.z || coord.y >= visible.w) return half4(0.0);\n    float2 lo = visible.xy + 0.5;\n    float2 hi = max(lo, visible.zw - 0.5);\n    half4 orig = image.eval(clamp(coord, lo, hi));\n    float2 dsLo = visible.xy * 0.5 + 0.5;\n    float2 dsHi = max(dsLo, visible.zw * 0.5 - 0.5);\n    half4 rSample = raysBuf.eval(clamp(coord * 0.5, dsLo, dsHi));\n    float3 r = float3(rSample.rgb);\n    float rLum = clamp(dot(r, float3(0.299, 0.587, 0.114)), 0.0, 1.0);\n    if (colorize > 0.5 && colorize < 1.5) {\n        r = float3(highlightsColor.rgb) * rLum * 1.4;\n    } else if (colorize >= 1.5) {\n        float3 grad = rLum < 0.5\n            ? mix(float3(shadowsColor.rgb), float3(midtonesColor.rgb), rLum * 2.0)\n            : mix(float3(midtonesColor.rgb), float3(highlightsColor.rgb), (rLum - 0.5) * 2.0);\n        r = grad * rLum * 1.6;\n    }\n    float3 srcRgb = float3(orig.rgb);\n    float3 outRgb;\n    if (transferMode < 0.5) {\n        outRgb = clamp(srcRgb + r, 0.0, 1.0);\n    } else if (transferMode < 1.5) {\n        outRgb = 1.0 - (1.0 - clamp(srcRgb, 0.0, 1.0)) * (1.0 - clamp(r, 0.0, 1.0));\n    } else if (transferMode < 2.5) {\n        outRgb = max(srcRgb, clamp(r, 0.0, 1.0));\n    } else {\n        outRgb = clamp(r, 0.0, 1.0);\n    }\n    half outA = transferMode >= 2.5 ? half(clamp(rLum, 0.0, 1.0)) : max(orig.a, half(clamp(rLum, 0.0, 1.0)));\n    return half4(half3(outRgb), outA);\n}"
+  }
+ ]
+}

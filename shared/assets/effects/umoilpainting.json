@@ -1,0 +1,14 @@
+{
+ "id": "umoilpainting",
+ "name": "Oil Painting (UM)",
+ "category": "custom",
+ "suite": "Ultra Motion",
+ "also": ["stylize"],
+ "pad": "radius*2+4",
+ "description": "Simplified Kuwahara oil-paint filter producing smooth directional brush strokes.",
+ "params": [
+  { "id": "radius", "label": "Brush Radius", "type": "float", "default": 4.0, "min": 1.0, "max": 12.0, "step": 0.5 },
+  { "id": "mix", "label": "Mix", "type": "float", "default": 100.0, "min": 0.0, "max": 100.0, "step": 1.0, "percent": true }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float4 visible;\nuniform float radius;\nuniform float mix;\n\nfloat3 quadMean(float2 coord, float2 dir, float r, float2 lo, float2 hi, out float varOut) {\n    float3 s0 = float3(image.eval(clamp(coord + dir * r * 0.35, lo, hi)).rgb);\n    float3 s1 = float3(image.eval(clamp(coord + dir * r * 0.70, lo, hi)).rgb);\n    float3 s2 = float3(image.eval(clamp(coord + float2(dir.x, dir.y * 0.4) * r, lo, hi)).rgb);\n    float3 s3 = float3(image.eval(clamp(coord + float2(dir.x * 0.4, dir.y) * r, lo, hi)).rgb);\n    float3 m = (s0 + s1 + s2 + s3) * 0.25;\n    float3 v = ((s0 - m) * (s0 - m) + (s1 - m) * (s1 - m) + (s2 - m) * (s2 - m) + (s3 - m) * (s3 - m)) * 0.25;\n    varOut = v.r + v.g + v.b;\n    return m;\n}\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.y < visible.y || coord.x >= visible.z || coord.y >= visible.w) return half4(0.0);\n    float2 lo = visible.xy + 0.5;\n    float2 hi = max(lo, visible.zw - 0.5);\n    half4 orig = image.eval(clamp(coord, lo, hi));\n    float v0; float v1; float v2; float v3;\n    float3 m0 = quadMean(coord, float2(-1.0, -1.0), radius, lo, hi, v0);\n    float3 m1 = quadMean(coord, float2(1.0, -1.0), radius, lo, hi, v1);\n    float3 m2 = quadMean(coord, float2(-1.0, 1.0), radius, lo, hi, v2);\n    float3 m3 = quadMean(coord, float2(1.0, 1.0), radius, lo, hi, v3);\n    float3 best = m0; float bestV = v0;\n    if (v1 < bestV) { bestV = v1; best = m1; }\n    if (v2 < bestV) { bestV = v2; best = m2; }\n    if (v3 < bestV) { best = m3; }\n    float3 outRgb = mix(float3(orig.rgb), best, clamp(mix * 0.01, 0.0, 1.0));\n    return half4(half3(outRgb), orig.a);\n}"
+}

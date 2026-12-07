@@ -1,0 +1,16 @@
+{
+ "id": "blurrdragglitch",
+ "name": "Drag Glitch (Blurr)",
+ "category": "custom",
+ "suite": "Blurr",
+ "also": ["distort"],
+ "pad": "intensity*60+rgbSplit*500+12",
+ "description": "Horizontal dragged glitch blocks with RGB slit separation.",
+ "params": [
+  { "id": "intensity", "label": "Intensity", "type": "float", "default": 0.5, "min": 0.0, "max": 1.0, "step": 0.01 },
+  { "id": "blockSize", "label": "Block Density", "type": "float", "default": 24.0, "min": 2.0, "max": 80.0, "step": 1.0 },
+  { "id": "speed", "label": "Speed", "type": "float", "default": 0.6, "min": 0.0, "max": 4.0, "step": 0.05 },
+  { "id": "rgbSplit", "label": "RGB Slit", "type": "float", "default": 0.01, "min": 0.0, "max": 0.08, "step": 0.002 }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float4 visible;\nuniform float intensity;\nuniform float blockSize;\nuniform float speed;\nuniform float rgbSplit;\n\nfloat hash1(float x) {\n    return fract(sin(x * 437.113) * 23421.631);\n}\n\nhalf4 main(float2 coord) {\n    float2 sz = max(size, float2(1.0));\n    if (coord.x < visible.x || coord.y < visible.y || coord.x >= visible.z || coord.y >= visible.w) return half4(0.0);\n    float2 lo = visible.xy + 0.5;\n    float2 hi = max(lo, visible.zw - 0.5);\n    float row = floor((coord.y / sz.y) * blockSize);\n    float t = floor(time * speed * 10.0);\n    float drag = (hash1(row + t) - 0.5) * intensity * 0.3 * sz.x;\n    float active = step(0.6, hash1(row * 1.3 + t * 2.1));\n    float2 s = float2(coord.x + drag * active, coord.y);\n    float sp = rgbSplit * sz.x;\n    half r = image.eval(clamp(s + float2(sp, 0.0), lo, hi)).r;\n    half4 g = image.eval(clamp(s, lo, hi));\n    half b = image.eval(clamp(s - float2(sp, 0.0), lo, hi)).b;\n    return half4(r, g.g, b, g.a);\n}"
+}

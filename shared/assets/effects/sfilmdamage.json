@@ -1,0 +1,20 @@
+{
+ "id": "sfilmdamage",
+ "name": "S_FilmDamage",
+ "category": "custom",
+ "suite": "Sapphire",
+ "also": ["stylize"],
+ "pad": "shakeAmp*20+8",
+ "description": "Deterministic vintage film emulation with grain, color tint, gate shake, flicker, scratches and vignette.",
+ "params": [
+  { "id": "grainAmp", "label": "Grain Amount", "type": "float", "default": 25.0, "min": 0.0, "max": 100.0, "step": 1.0, "percent": true },
+  { "id": "saturation", "label": "Saturation", "type": "float", "default": 85.0, "min": 0.0, "max": 200.0, "step": 1.0 },
+  { "id": "tintColor", "label": "Film Tint", "type": "color", "default": "#fff2e0c4" },
+  { "id": "shakeAmp", "label": "Gate Shake", "type": "float", "default": 0.25, "min": 0.0, "max": 2.0, "step": 0.05 },
+  { "id": "flickerAmp", "label": "Flicker", "type": "float", "default": 15.0, "min": 0.0, "max": 100.0, "step": 1.0, "percent": true },
+  { "id": "scratches", "label": "Scratches", "type": "float", "default": 30.0, "min": 0.0, "max": 100.0, "step": 1.0, "percent": true },
+  { "id": "vignette", "label": "Vignette", "type": "float", "default": 35.0, "min": 0.0, "max": 100.0, "step": 1.0, "percent": true },
+  { "id": "mix", "label": "Mix", "type": "float", "default": 100.0, "min": 0.0, "max": 100.0, "step": 1.0, "percent": true }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float4 visible;\nuniform float grainAmp;\nuniform float saturation;\nlayout(color) uniform half4 tintColor;\nuniform float shakeAmp;\nuniform float flickerAmp;\nuniform float scratches;\nuniform float vignette;\nuniform float mix;\n\nfloat hash12(float2 p) {\n    float3 p3 = fract(float3(p.xyx) * 0.1031);\n    p3 += dot(p3, p3.yzx + 33.33);\n    return fract((p3.x + p3.y) * p3.z);\n}\n\nhalf4 main(float2 coord) {\n    float2 sz = max(size, float2(1.0));\n    if (coord.x < visible.x || coord.y < visible.y || coord.x >= visible.z || coord.y >= visible.w) return half4(0.0);\n    float2 lo = visible.xy + 0.5;\n    float2 hi = max(lo, visible.zw - 0.5);\n    half4 orig = image.eval(clamp(coord, lo, hi));\n    float qTime = floor(time * 24.0);\n    float dy = (hash12(float2(qTime, 11.3)) - 0.5) * shakeAmp * 16.0;\n    float dx = (hash12(float2(qTime, 29.7)) - 0.5) * shakeAmp * 6.0;\n    half4 shaken = unpremul(image.eval(clamp(coord + float2(dx, dy), lo, hi)));\n    float3 c = float3(shaken.rgb);\n    float l = (5.0 * c.r + 8.0 * c.g + 3.0 * c.b) / 16.0;\n    c = clamp(float3(l) + (c - float3(l)) * (saturation * 0.01), 0.0, 1.0) * float3(tintColor.rgb);\n    float grain = (hash12(floor(coord) + qTime * 7.0) - 0.5) * (grainAmp * 0.004);\n    c += grain;\n    float flick = 1.0 + (hash12(float2(qTime, 5.1)) - 0.5) * (flickerAmp * 0.004);\n    c *= flick;\n    float lineHit = step(0.996 - scratches * 0.00012, hash12(float2(floor(coord.x * 0.5), qTime * 2.0)));\n    float scratchDark = 1.0 - lineHit * 0.55;\n    c *= scratchDark;\n    float2 uv = coord / sz - 0.5;\n    float vDist = dot(uv, uv) * 2.2;\n    float vig = 1.0 - clamp(vDist * (vignette * 0.01), 0.0, 0.85);\n    c = clamp(c * vig, 0.0, 1.0);\n    float3 outRgb = mix(float3(orig.rgb), c * float(orig.a), clamp(mix * 0.01, 0.0, 1.0));\n    return half4(half3(outRgb), orig.a);\n}"
+}
