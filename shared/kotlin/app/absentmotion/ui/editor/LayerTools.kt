@@ -90,14 +90,14 @@ import kotlinx.coroutines.launch
 import app.absentmotion.editor.screenshotFrame
 import app.absentmotion.editor.canScreenshot
 import app.absentmotion.editor.openCrop
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.addPathNodes
 import app.absentmotion.editor.moveClipEdges
-import app.absentmotion.editor.moveLayerEndToPlayhead
-import app.absentmotion.editor.moveLayerStartToPlayhead
 import app.absentmotion.editor.split
 import app.absentmotion.editor.stepBack
 import app.absentmotion.editor.trimEnd
-import app.absentmotion.editor.trimLayerEndToPlayhead
-import app.absentmotion.editor.trimLayerStartToPlayhead
 import app.absentmotion.editor.trimStart
 import app.absentmotion.ui.editor.panels.BlendingPanel
 import app.absentmotion.ui.editor.panels.BorderShadowPanel
@@ -155,6 +155,18 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 
+private val AmzSplitIcon: ImageVector by lazy {
+    ImageVector.Builder("AmzSplit", 24.dp, 24.dp, 24f, 24f).apply {
+        addPath(
+            addPathNodes("M3 7L8 7L8 17L3 17M12 2.5L12 21.5M21 7L16 7L16 17L21 17"),
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 1.7f,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        )
+    }.build()
+}
+
 @Composable
 fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean = false) {
     val still = state.selectedId?.let { state.scene.layer(it) }
@@ -175,43 +187,34 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
     }
     Column(modifier.background(Am.Panel).deskVerticalScroll().padding(start = 62.px, top = 42.px, end = 62.px)) {
         Row(Modifier.fillMaxWidth().height(107.px)) {
-            // 5-button top action bar: evenly spaced
+            // Enable Speed/Timing button for ALL layers (Image, Shape, Text, Adjustment, Video, Audio, Group)
+            SmallTool(PanelIcons.Speed, stringResource(R.string.a11y_speed), Modifier.width(183.px), ToolShape, enabled = still != null) { state.panel = EditorPanel.Speed }
+            Spacer(Modifier.width(17.px))
+            Row(Modifier.weight(1f).fillMaxHeight(), Arrangement.spacedBy(3.px)) {
+                val clipStart = still?.startTime
+                val clipEnd = still?.endTime
+                val past by remember(state, clipEnd) { derivedStateOf { clipEnd != null && state.sampleMs > clipEnd } }
+                val before by remember(state, clipStart) { derivedStateOf { clipStart != null && state.timeMs < clipStart } }
+                if (past) SmallTool(PanelIcons.TrimRight, stringResource(R.string.a11y_extend_end), Modifier.weight(1f), ToolShape.copy(topEnd = Square, bottomEnd = Square)) {
+                    state.moveClipEdges(true, true)
+                }
+                if (!past) SmallTool(PanelIcons.TrimLeft, stringResource(if (before) R.string.a11y_extend_start else R.string.a11y_trim_start), Modifier.weight(1f), ToolShape.copy(topEnd = Square, bottomEnd = Square)) {
+                    if (before) state.moveClipEdges(false, true) else state.trimStart()
+                }
+                val middle = if (past || before) ToolShape.copy(topStart = Square, bottomStart = Square) else RoundedCornerShape(0.dp)
+                SmallTool(if (past) ChromeIcons.SkipForward else if (before) ChromeIcons.SkipBack else AmzSplitIcon, stringResource(if (past || before) R.string.a11y_move_to_playhead else R.string.a11y_split), Modifier.weight(1f).tutorialTarget("tool_split"), middle) {
+                    if (past || before) state.moveClipEdges(past, false) else state.split()
+                }
+                if (!before && !past) SmallTool(PanelIcons.TrimRight, stringResource(R.string.a11y_trim_end), Modifier.weight(1f), ToolShape.copy(topStart = Square, bottomStart = Square)) {
+                    state.trimEnd()
+                }
+            }
+            Spacer(Modifier.width(17.px))
             val sound = still?.let { it.kind == "audio" || it.mediaFill?.video == true } == true
             val silent by remember(state) { derivedStateOf { (state.selected?.gain ?: 1f) <= 0f } }
             val muted = !sound || silent
-            val insideClip = still != null && state.sampleMs >= still.startTime && state.sampleMs <= still.endTime
-            val canTrimLeft = insideClip && state.sampleMs > still.startTime
-            val canTrimRight = insideClip && state.sampleMs < still.endTime
-            val canSplit = insideClip
-
-            // 1. Speed / Time Remapping
-            SmallTool(PanelIcons.Speed, stringResource(R.string.a11y_speed), Modifier.weight(1f), ToolShape, enabled = still != null) { state.panel = EditorPanel.Speed }
-
-            // 2. Trim Left to Playhead — dashed left bracket + solid playhead + solid right bracket
-            SmallTool(
-                PanelIcons.TrimLeftToPlayhead, stringResource(R.string.a11y_trim_start_to_playhead),
-                Modifier.weight(1f), ToolShape, enabled = canTrimLeft
-            ) { state.trimLayerStartToPlayhead() }
-
-            // 3. Split at Playhead — solid left bracket + solid center cut + solid right bracket
-            SmallTool(
-                PanelIcons.SplitAtPlayhead, stringResource(R.string.a11y_split),
-                Modifier.weight(1f).tutorialTarget("tool_split"), ToolShape, enabled = canSplit
-            ) { state.split() }
-
-            // 4. Trim Right to Playhead — solid left bracket + solid playhead + dashed right bracket
-            SmallTool(
-                PanelIcons.TrimRightToPlayhead, stringResource(R.string.a11y_trim_end_to_playhead),
-                Modifier.weight(1f), ToolShape, enabled = canTrimRight
-            ) { state.trimLayerEndToPlayhead() }
-
-            // 5. Audio / Volume
-            SmallTool(
-                if (muted) PanelIcons.AudioMuted else AudioIcons.Speaker,
-                stringResource(R.string.volume_volume),
-                Modifier.weight(1f).tutorialTarget("tool_volume"), ToolShape,
-                enabled = sound, iconSize = if (muted) 24.dp else 32.dp
-            ) { state.volumeOpen = true }
+            SmallTool(if (muted) PanelIcons.AudioMuted else AudioIcons.Speaker, stringResource(R.string.volume_volume), Modifier.width(183.px).tutorialTarget("tool_volume"), ToolShape,
+                enabled = sound, iconSize = if (muted) 24.dp else 32.dp) { state.volumeOpen = true }
         }
         Spacer(Modifier.height(28.px))
         val kind = still?.kind
@@ -848,5 +851,3 @@ private fun KeyCap(modifier: Modifier, color: Color, onClick: () -> Unit, conten
 private fun KeyText(text: String) {
     Text(text, color = Am.OnDark, fontSize = 21.5.sp, maxLines = 1, softWrap = false)
 }
-}
-
