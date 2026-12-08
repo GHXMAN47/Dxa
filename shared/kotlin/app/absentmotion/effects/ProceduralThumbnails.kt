@@ -55,7 +55,7 @@ private data class ThumbStyle(
 )
 
 private fun mixHash(x: Long): Long {
-    var z = (x + 0x9E3779B97F4A7C15L)
+    var z = (x + (-7046029254386353131L))
     z = (z xor (z ushr 30)) * -0x40A7B892E31B1A47L
     z = (z xor (z ushr 27)) * -0x6B2FB644ECACEE11L
     return z xor (z ushr 31)
