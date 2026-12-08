@@ -15,6 +15,512 @@ UNIFORM_TYPES = {"float": {"float"}, "angle": {"float"}, "choice": {"float"}, "s
 RESERVED = {"image", "size", "time", "screen", "layer", "fromLayer", "toLayer", "duration", "cycles", "orient", "paletteSize", "paletteSpread", "swatches",
             "beat", "beatTime", "beatIndex", "glyphCount", "glyphColumns", "glyphCell", "visible", "pixel", "sourceInset"}
 
+# --- Strict Skia ES2 static validator ---
+_SKSL_TOKEN_RE = re.compile(
+    r"//[^\n]*|/\*[\s\S]*?\*/"
+    r"|(?P<PREPROC>\#[^\n]*)"
+    r"|(?P<NUMBER>(?:\d+\.\d*|\.\d+|\d+)(?:[eE][+-]?\d+)?[fFuU]?)"
+    r"|(?P<IDENT>[A-Za-z_][A-Za-z0-9_]*)"
+    r"|(?P<OP><<=|>>=|&&|\|\||\^\^|<=|>=|==|!=|\+\+|--|<<|>>|[+\-*/%&|^~!<>?=:])"
+    r"|(?P<PUNCT>[(){}\[\],.;])"
+)
+
+_ES2_RESERVED_WORDS = {
+    "sample", "input", "output", "filter", "texture", "fixed", "precision",
+    "lowp", "mediump", "highp", "flat", "smooth", "noperspective",
+    "while", "do", "switch", "case", "default", "goto", "asm", "class",
+    "union", "enum", "typedef", "template", "this", "packed", "inline",
+    "noinline", "volatile", "public", "static", "extern", "external",
+    "interface", "long", "short", "double", "unsigned", "superp", "sizeof",
+    "cast", "namespace", "using", "uint", "uvec2", "uvec3", "uvec4",
+    "floatBitsToUint", "uintBitsToFloat", "intBitsToFloat", "floatBitsToInt",
+    "trunc", "roundEven", "determinant", "inverse",
+}
+
+_SKSL_TYPES = {
+    "void", "bool", "int", "float", "half",
+    "vec2", "vec3", "vec4", "float2", "float3", "float4", "half2", "half3", "half4",
+    "ivec2", "ivec3", "ivec4", "int2", "int3", "int4",
+    "bvec2", "bvec3", "bvec4", "bool2", "bool3", "bool4",
+    "mat2", "mat3", "mat4", "float2x2", "float3x3", "float4x4", "half2x2", "half3x3", "half4x4",
+    "shader", "colorFilter", "blender",
+}
+
+_INT_TYPES = {"int", "int2", "int3", "int4", "ivec2", "ivec3", "ivec4"}
+_FLOAT_SCALAR_TYPES = {"float", "half"}
+_FLOAT_VEC_TYPES = {"float2", "float3", "float4", "vec2", "vec3", "vec4", "half2", "half3", "half4"}
+_FLOAT_TYPES = _FLOAT_SCALAR_TYPES | _FLOAT_VEC_TYPES
+
+_ES2_FLOAT_ONLY_BUILTINS = {
+    "abs", "sign", "floor", "ceil", "fract", "mod",
+    "pow", "sqrt", "inversesqrt", "sin", "cos", "tan", "asin", "acos", "atan",
+    "exp", "log", "exp2", "log2", "radians", "degrees",
+    "length", "distance", "dot", "normalize", "cross", "reflect", "refract", "faceforward",
+    "mix", "step", "smoothstep",
+}
+
+_ES2_MINMAX_BUILTINS = {"min", "max", "clamp"}
+
+_SKSL_BUILTIN_RETURNS = {
+    **{fn: "float" for fn in _ES2_FLOAT_ONLY_BUILTINS},
+    **{fn: "float" for fn in _ES2_MINMAX_BUILTINS},
+    "unpremul": "half4",
+    "premul": "half4",
+    "saturate": "float",
+    "any": "bool",
+    "all": "bool",
+    "lessThan": "bool2",
+    "lessThanEqual": "bool2",
+    "greaterThan": "bool2",
+    "greaterThanEqual": "bool2",
+    "equal": "bool2",
+    "notEqual": "bool2",
+}
+
+
+def _tokenize_sksl(code: str):
+    toks = []
+    for m in _SKSL_TOKEN_RE.finditer(code):
+        g = m.lastgroup
+        if g is not None:
+            toks.append((g, m.group()))
+    return toks
+
+
+def _split_paren_args(toks, lparen_idx):
+    args = []
+    cur = []
+    depth = 1
+    i = lparen_idx + 1
+    while i < len(toks) and depth > 0:
+        tk, tv = toks[i]
+        if tv == "(":
+            depth += 1
+            cur.append((tk, tv))
+        elif tv == ")":
+            depth -= 1
+            if depth > 0:
+                cur.append((tk, tv))
+            else:
+                if cur or args:
+                    args.append(cur)
+                return args, i
+        elif tv == "," and depth == 1:
+            args.append(cur)
+            cur = []
+        else:
+            cur.append((tk, tv))
+        i += 1
+    return None
+
+
+def _base_scalar(t: str | None) -> str | None:
+    if t is None:
+        return None
+    if t in _INT_TYPES:
+        return "int"
+    if t in _FLOAT_TYPES:
+        return "float"
+    if t in ("bool", "bool2", "bool3", "bool4", "bvec2", "bvec3", "bvec4"):
+        return "bool"
+    return t
+
+
+def _vec_dim(t: str | None) -> int:
+    if not t:
+        return 1
+    if t[-1] in "234" and not t.startswith("float2x"):
+        return int(t[-1])
+    return 1
+
+
+def _infer_expr_type(expr, env, funcs):
+    if not expr:
+        return None
+    if len(expr) == 1:
+        tk, tv = expr[0]
+        if tk == "NUMBER":
+            return "int" if ("." not in tv and "e" not in tv.lower()) else "float"
+        if tk == "IDENT":
+            if tv in ("true", "false"):
+                return "bool"
+            return env.get(tv)
+    # Strip outer parens
+    if expr[0][1] == "(" and expr[-1][1] == ")":
+        d = 0
+        wrapped = True
+        for k, (_, tv) in enumerate(expr):
+            if tv == "(":
+                d += 1
+            elif tv == ")":
+                d -= 1
+            if d == 0 and k < len(expr) - 1:
+                wrapped = False
+                break
+        if wrapped:
+            return _infer_expr_type(expr[1:-1], env, funcs)
+    # Unary
+    if expr[0][0] == "OP" and expr[0][1] in ("-", "+", "!", "~"):
+        sub = _infer_expr_type(expr[1:], env, funcs)
+        return "bool" if expr[0][1] == "!" else sub
+    # Call
+    if len(expr) >= 3 and expr[0][0] == "IDENT" and expr[1][1] == "(":
+        parsed = _split_paren_args(expr, 1)
+        if parsed and parsed[1] == len(expr) - 1:
+            fn = expr[0][1]
+            if fn in _SKSL_TYPES:
+                return fn
+            if fn in funcs:
+                return funcs[fn]
+            if fn in _SKSL_BUILTIN_RETURNS:
+                args, _ = parsed
+                if args:
+                    a0 = _infer_expr_type(args[0], env, funcs)
+                    if a0 is not None and fn not in ("dot", "length", "distance", "any", "all"):
+                        return a0
+                return _SKSL_BUILTIN_RETURNS[fn]
+    # Swizzle / field access at top level
+    if len(expr) >= 3 and expr[-2] == ("PUNCT", ".") and expr[-1][0] == "IDENT":
+        swiz = expr[-1][1]
+        base = _infer_expr_type(expr[:-2], env, funcs)
+        if base in ("shader",):
+            return None
+        bs = _base_scalar(base)
+        if bs in ("float", "int", "bool") and all(ch in "xyzwrgba" for ch in swiz):
+            if len(swiz) == 1:
+                return bs
+            if 2 <= len(swiz) <= 4:
+                return f"{bs}{len(swiz)}"
+    # shader.eval(...)
+    if len(expr) >= 5 and expr[0][0] == "IDENT" and expr[1] == ("PUNCT", ".") and expr[2] == ("IDENT", "eval") and expr[3] == ("PUNCT", "("):
+        parsed = _split_paren_args(expr, 3)
+        if parsed and parsed[1] == len(expr) - 1:
+            return "half4"
+    # Ternary ? : at depth 0
+    d = 0
+    q_idx = -1
+    c_idx = -1
+    t_depth = 0
+    for k, (tk, tv) in enumerate(expr):
+        if tv in ("(", "["):
+            d += 1
+        elif tv in (")", "]"):
+            d -= 1
+        elif d == 0 and tk == "OP":
+            if tv == "?":
+                if t_depth == 0:
+                    q_idx = k
+                t_depth += 1
+            elif tv == ":":
+                t_depth -= 1
+                if t_depth == 0 and q_idx >= 0:
+                    c_idx = k
+                    break
+    if q_idx > 0 and c_idx > q_idx:
+        tt = _infer_expr_type(expr[q_idx + 1 : c_idx], env, funcs)
+        ft = _infer_expr_type(expr[c_idx + 1 :], env, funcs)
+        return tt or ft
+
+    # Binary op at depth 0
+    best_idx = -1
+    best_prec = 99
+    prec_map = {
+        "||": 2, "&&": 3,
+        "==": 4, "!=": 4, "<": 5, "<=": 5, ">": 5, ">=": 5,
+        "+": 6, "-": 6, "*": 7, "/": 7, "%": 7,
+    }
+    d = 0
+    for k, (tk, tv) in enumerate(expr):
+        if tv in ("(", "["):
+            d += 1
+        elif tv in (")", "]"):
+            d -= 1
+        elif d == 0 and tk == "OP" and tv in prec_map:
+            if k == 0 and tv in ("+", "-"):
+                continue
+            p = prec_map[tv]
+            if p <= best_prec:
+                best_prec = p
+                best_idx = k
+    if best_idx > 0:
+        op = expr[best_idx][1]
+        if op in ("==", "!=", "<", "<=", ">", ">=", "&&", "||"):
+            return "bool"
+        lt = _infer_expr_type(expr[:best_idx], env, funcs)
+        rt = _infer_expr_type(expr[best_idx + 1:], env, funcs)
+        if lt == rt:
+            return lt
+        if lt and rt:
+            # vector * scalar -> vector
+            if _base_scalar(lt) == _base_scalar(rt):
+                return lt if _vec_dim(lt) >= _vec_dim(rt) else rt
+        return lt or rt
+    return None
+
+
+def check_sksl_es2(shader: str, label: str, here):
+    toks = _tokenize_sksl(shader)
+    if not toks:
+        here(f"{label}: empty shader")
+        return
+
+    # 1. Preprocessor & reserved words
+    for i, (tk, tv) in enumerate(toks):
+        if tk == "PREPROC":
+            here(f"{label}: preprocessor directive not allowed in SkSL ES2 ({tv[:24]})")
+        elif tk == "IDENT" and tv in _ES2_RESERVED_WORDS:
+            here(f"{label}: reserved SkSL ES2 keyword {tv!r}")
+
+    # 2. Top-level structure: uniforms, consts, mutable globals, const arrays, function decls
+    uniforms = {}
+    env = {}
+    const_ints = set()
+    funcs = {}  # name -> return type
+    has_main = False
+    i = 0
+    while i < len(toks):
+        tk, tv = toks[i]
+        if tv == "{":
+            # skip stray block
+            d = 1
+            i += 1
+            while i < len(toks) and d > 0:
+                if toks[i][1] == "{": d += 1
+                elif toks[i][1] == "}": d -= 1
+                i += 1
+            continue
+        if tk == "IDENT" and tv == "layout":
+            semi = i + 1
+            while semi < len(toks) and toks[semi][1] != ";":
+                semi += 1
+            for k in range(i, semi - 2):
+                if toks[k][1] == "uniform" and k + 2 < semi:
+                    utype, uname = toks[k + 1][1], toks[k + 2][1]
+                    if uname in uniforms:
+                        here(f"{label}: duplicate uniform {uname!r}")
+                    uniforms[uname] = utype
+                    env[uname] = utype
+            i = semi + 1
+            continue
+        if tk == "IDENT" and tv == "uniform":
+            semi = i + 1
+            while semi < len(toks) and toks[semi][1] != ";":
+                semi += 1
+            if semi - i >= 3:
+                utype, uname = toks[i + 1][1], toks[i + 2][1]
+                if uname in uniforms:
+                    here(f"{label}: duplicate uniform {uname!r}")
+                uniforms[uname] = utype
+                env[uname] = utype
+            i = semi + 1
+            continue
+        if tk == "IDENT" and tv == "const":
+            semi = i + 1
+            while semi < len(toks) and toks[semi][1] != ";":
+                semi += 1
+            if i + 3 < semi and toks[i + 3][1] == "[":
+                here(f"{label}: const array {toks[i + 2][1]!r} is not supported in Skia ES2")
+            if i + 2 < semi:
+                ctype, cname = toks[i + 1][1], toks[i + 2][1]
+                env[cname] = ctype
+                if ctype == "int":
+                    const_ints.add(cname)
+            i = semi + 1
+            continue
+        if tk == "IDENT" and tv in _SKSL_TYPES and i + 2 < len(toks) and toks[i + 1][0] == "IDENT":
+            rtype, fname = tv, toks[i + 1][1]
+            if toks[i + 2][1] == "(":
+                parsed = _split_paren_args(toks, i + 2)
+                if not parsed:
+                    here(f"{label}: malformed parameter list for {fname}")
+                    break
+                _, close_p = parsed
+                funcs[fname] = rtype
+                if fname == "main" and rtype == "half4":
+                    has_main = True
+                if close_p + 1 < len(toks) and toks[close_p + 1][1] == ";":
+                    i = close_p + 2
+                    continue
+                if close_p + 1 < len(toks) and toks[close_p + 1][1] == "{":
+                    # skip function body in top-level pass
+                    d = 1
+                    j = close_p + 2
+                    while j < len(toks) and d > 0:
+                        if toks[j][1] == "{": d += 1
+                        elif toks[j][1] == "}": d -= 1
+                        j += 1
+                    i = j
+                    continue
+            else:
+                semi = i + 1
+                while semi < len(toks) and toks[semi][1] != ";":
+                    semi += 1
+                here(f"{label}: mutable global {rtype} {fname} is not supported in Skia ES2")
+                i = semi + 1
+                continue
+        i += 1
+
+    if not has_main:
+        here(f"{label}: missing half4 main(float2 ...) entry point")
+
+    # 3. Walk function bodies with scoped symbol tables
+    cur_env = dict(env)
+    env_snapshots = []
+    defined_so_far = set()
+    current_ret_type = None
+    brace_depth = 0
+    i = 0
+    while i < len(toks):
+        tk, tv = toks[i]
+        # Track top-level function definitions for forward-declaration & return-type checking
+        if brace_depth == 0 and tk == "IDENT" and tv in _SKSL_TYPES and i + 2 < len(toks) and toks[i + 1][0] == "IDENT" and toks[i + 2][1] == "(":
+            rtype, fname = tv, toks[i + 1][1]
+            parsed = _split_paren_args(toks, i + 2)
+            if parsed:
+                args, close_p = parsed
+                defined_so_far.add(fname)
+                if close_p + 1 < len(toks) and toks[close_p + 1][1] == "{":
+                    current_ret_type = rtype
+                    env_snapshots.append(dict(cur_env))
+                    for a in args:
+                        if len(a) >= 2 and a[0][1] in _SKSL_TYPES and a[1][0] == "IDENT":
+                            cur_env[a[1][1]] = a[0][1]
+                    brace_depth = 1
+                    i = close_p + 2
+                    continue
+                elif close_p + 1 < len(toks) and toks[close_p + 1][1] == ";":
+                    i = close_p + 2
+                    continue
+
+        if tv == "{":
+            brace_depth += 1
+            env_snapshots.append(dict(cur_env))
+        elif tv == "}":
+            brace_depth = max(0, brace_depth - 1)
+            if env_snapshots:
+                cur_env = env_snapshots.pop()
+            if brace_depth == 0:
+                current_ret_type = None
+
+        # Check `for` loop headers
+        elif brace_depth > 0 and tk == "IDENT" and tv == "for" and i + 1 < len(toks) and toks[i + 1][1] == "(":
+            parsed = _split_paren_args(toks, i + 1)
+            if parsed:
+                _, close_p = parsed
+                inner = toks[i + 2 : close_p]
+                parts = []
+                cur = []
+                for t in inner:
+                    if t[1] == ";":
+                        parts.append(cur)
+                        cur = []
+                    else:
+                        cur.append(t)
+                parts.append(cur)
+                if len(parts) == 3:
+                    init_t, cond_t, _ = parts
+                    loop_var = None
+                    if len(init_t) >= 2 and init_t[0][1] in ("int", "float") and init_t[1][0] == "IDENT":
+                        loop_var = init_t[1][1]
+                        cur_env[loop_var] = init_t[0][1]
+                    for ctk, ctv in cond_t:
+                        if ctk == "IDENT" and ctv != loop_var and ctv not in const_ints:
+                            here(f"{label}: non-constant for-loop bound {ctv!r} in Skia ES2")
+                            break
+
+        # Local variable declarations (check implicit int <-> float)
+        elif brace_depth > 0 and tk == "IDENT" and tv in _SKSL_TYPES and i + 1 < len(toks) and toks[i + 1][0] == "IDENT":
+            if not (i + 2 < len(toks) and toks[i + 2][1] == "("):
+                vtype = tv
+                j = i + 1
+                pdepth = 0
+                while j < len(toks):
+                    if toks[j][0] == "IDENT" and pdepth == 0:
+                        vname = toks[j][1]
+                        cur_env[vname] = vtype
+                        if j + 1 < len(toks) and toks[j + 1][1] == "=":
+                            k = j + 2
+                            rhs = []
+                            d2 = 0
+                            while k < len(toks):
+                                if toks[k][1] in ("(", "["): d2 += 1
+                                elif toks[k][1] in (")", "]"): d2 -= 1
+                                elif d2 == 0 and toks[k][1] in (",", ";"): break
+                                rhs.append(toks[k])
+                                k += 1
+                            rt = _infer_expr_type(rhs, cur_env, funcs)
+                            if _base_scalar(vtype) == "int" and _base_scalar(rt) == "float":
+                                here(f"{label}: implicit float-to-int in `{vtype} {vname} = ...`")
+                            elif _base_scalar(vtype) == "float" and _base_scalar(rt) == "int":
+                                # Only flag non-literal int expressions or variables (SkSL allows `float x = 0;`? Actually flag vars)
+                                if not (len(rhs) == 1 and rhs[0][0] == "NUMBER"):
+                                    here(f"{label}: implicit int-to-float in `{vtype} {vname} = ...`")
+                            j = k
+                            if j < len(toks) and toks[j][1] == ";":
+                                break
+                            j += 1
+                            continue
+                    if toks[j][1] in ("(", "["): pdepth += 1
+                    elif toks[j][1] in (")", "]"): pdepth -= 1
+                    elif pdepth == 0 and toks[j][1] == ";": break
+                    j += 1
+
+        # Built-in calls and user function order
+        elif brace_depth > 0 and tk == "IDENT" and i + 1 < len(toks) and toks[i + 1][1] == "(":
+            # skip method calls like image.eval(...)
+            if i > 0 and toks[i - 1] == ("PUNCT", "."):
+                i += 1
+                continue
+            if tv in funcs and tv not in defined_so_far:
+                here(f"{label}: function {tv!r} called before declaration/definition")
+            parsed = _split_paren_args(toks, i + 1)
+            if parsed:
+                args, _ = parsed
+                if tv in _ES2_FLOAT_ONLY_BUILTINS:
+                    for a in args:
+                        at = _infer_expr_type(a, cur_env, funcs)
+                        if at in _INT_TYPES:
+                            here(f"{label}: ES2 float-only built-in {tv}() called with {at}")
+                elif tv in _ES2_MINMAX_BUILTINS and len(args) >= 2:
+                    arg_types = [_infer_expr_type(a, cur_env, funcs) for a in args]
+                    bases = {_base_scalar(t) for t in arg_types if t is not None}
+                    if "int" in bases and "float" in bases:
+                        here(f"{label}: {tv}() called with mixed int and float arguments")
+
+        # Array indexing
+        elif brace_depth > 0 and tk == "IDENT" and i + 1 < len(toks) and toks[i + 1][1] == "[":
+            prev_is_type = i > 0 and toks[i - 1][0] == "IDENT" and toks[i - 1][1] in _SKSL_TYPES
+            if not prev_is_type:
+                j = i + 2
+                d = 1
+                inner = []
+                while j < len(toks) and d > 0:
+                    if toks[j][1] == "[": d += 1
+                    elif toks[j][1] == "]": d -= 1
+                    if d > 0: inner.append(toks[j])
+                    j += 1
+                is_const = all((t[0] == "NUMBER" or (t[0] == "IDENT" and t[1] in const_ints) or t[0] == "OP" or t[1] in "()") for t in inner)
+                if not is_const:
+                    here(f"{label}: non-constant array index in `{tv}[{' '.join(x[1] for x in inner)}]`")
+
+        # Return type mismatch (int in float func or float in int func)
+        elif brace_depth > 0 and tk == "IDENT" and tv == "return" and current_ret_type is not None:
+            j = i + 1
+            ret_expr = []
+            while j < len(toks) and toks[j][1] != ";":
+                ret_expr.append(toks[j])
+                j += 1
+            if ret_expr:
+                rt = _infer_expr_type(ret_expr, cur_env, funcs)
+                if _base_scalar(current_ret_type) == "int" and _base_scalar(rt) == "float":
+                    here(f"{label}: float expression returned from int function")
+                elif _base_scalar(current_ret_type) == "float" and _base_scalar(rt) == "int":
+                    if not (len(ret_expr) == 1 and ret_expr[0][0] == "NUMBER"):
+                        here(f"{label}: int expression returned from float function")
+
+        i += 1
+
+
 
 def check_uniforms(shaders, params, ids, standard, here):
     uniforms = {}
@@ -110,6 +616,7 @@ def lint(path, problems, standard):
         here("no shader and not native")
     elif sksl:
         check_uniforms([sksl], params, ids, standard, here)
+        check_sksl_es2(sksl, "sksl", here)
     else:
         if not isinstance(stages, list) or not stages:
             here("no shader and not native")
@@ -121,6 +628,7 @@ def lint(path, problems, standard):
                     here(f"stage {idx}: no sksl")
                 else:
                     stage_shaders.append(st_sksl)
+                    check_sksl_es2(st_sksl, f"stage {idx}", here)
             if stage_shaders:
                 check_uniforms(stage_shaders, params, ids, standard, here)
     for preset in effect.get("presets", []):

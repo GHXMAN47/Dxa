@@ -1,0 +1,151 @@
+{
+ "id": "novatojiflip3",
+ "name": "Flip Layer (Alight Motion)",
+ "category": "3d",
+ "suite": "Alight Motion",
+ "description": "Applies Flip 2 to the layer.",
+ "params": [
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.1
+  },
+  {
+   "id": "axis",
+   "label": "Axis",
+   "type": "angle",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "pivot",
+   "label": "Pivot",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "crop",
+   "label": "Crop",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 2.0,
+   "step": 0.001
+  },
+  {
+   "id": "zdist",
+   "label": "Distance",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.001
+  },
+  {
+   "id": "solid",
+   "label": "Solid",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "solidColor",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffdd4455"
+  },
+  {
+   "id": "thickness",
+   "label": "Thickness",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "enableLight",
+   "label": "Lighting Enable",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "lightIntensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "lightColor",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "shine",
+   "label": "Shine",
+   "type": "float",
+   "default": 0.8,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "spec",
+   "label": "Specularity",
+   "type": "float",
+   "default": 30.0,
+   "min": 1.0,
+   "max": 150.0,
+   "step": 0.5
+  },
+  {
+   "id": "ambient",
+   "label": "Ambient",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "lightDir",
+   "label": "Direction",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "lightDepth",
+   "label": "Elevation",
+   "type": "float",
+   "default": -100.0,
+   "min": -100.0,
+   "max": 800.0,
+   "step": 0.5
+  }
+ ],
+ "novaId": "com.alightcreative.effects.flip3",
+ "novaSourceSha256": "ce4bfdf2a63cc6c14e0311ed26a6405d6824eefbb116ab5606950ee20e5c50a4",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float angle;\nuniform float axis;\nuniform float2 pivot;\nuniform float crop;\nuniform float zdist;\nuniform float solid;\nuniform half4 solidColor;\nuniform float thickness;\nuniform float enableLight;\nuniform float lightIntensity;\nuniform half4 lightColor;\nuniform float shine;\nuniform float spec;\nuniform float ambient;\nuniform float2 lightDir;\nuniform float lightDepth;\nfloat4 iBox(in float3 ro, in float3 rd, in float4x4 txx, in float4x4 txi, in float3 rad);\n float sBox(in float3 ro, in float3 rd, in float4x4 txx, in float3 rad);\n float4x4 rotationAxisAngle(float3 v, float angle);\n float4x4 translate(float x, float y, float z);\n float4x4 translate(float3 v);\n float4x4 _nova_mat_inverse(in float4x4 m);\n float4 iBox(in float3 ro, in float3 rd, in float4x4 txx, in float4x4 txi, in float3 rad){\nfloat3 rdd=(txx*float4(rd, 0.0)).xyz;\nfloat3 roo=(txx*float4(ro, 1.0)).xyz;\nfloat3 m=1.0/rdd;\nfloat3 n=m*roo;\nfloat3 k=abs(m)*rad;\nfloat3 t1=-n-k;\nfloat3 t2=-n+k;\nfloat tN=max(max(t1.x, t1.y), t1.z);\nfloat tF=min(min(t2.x, t2.y), t2.z);\nif(tN>tF||tF<0.0)return float4(-1.0);\nfloat3 nor=-sign(rdd)*step(t1.yzx, t1.xyz)*step(t1.zxy, t1.xyz);\nnor=(txi*float4(nor, 0.0)).xyz;\nreturn float4(tN, nor);\n}\nfloat sBox(in float3 ro, in float3 rd, in float4x4 txx, in float3 rad){\nfloat3 rdd=(txx*float4(rd, 0.0)).xyz;\nfloat3 roo=(txx*float4(ro, 1.0)).xyz;\nfloat3 m=1.0/rdd;\nfloat3 n=m*roo;\nfloat3 k=abs(m)*rad;\nfloat3 t1=-n-k;\nfloat3 t2=-n+k;\nfloat tN=max(max(t1.x, t1.y), t1.z);\nfloat tF=min(min(t2.x, t2.y), t2.z);\nif(tN>tF||tF<0.0)return-1.0;\nreturn tN;\n}\nfloat4x4 rotationAxisAngle(float3 v, float angle){\nfloat s=sin(angle);\nfloat c=cos(angle);\nfloat ic=1.0-c;\nreturn float4x4(v.x*v.x*ic+c, v.y*v.x*ic-s*v.z, v.z*v.x*ic+s*v.y, 0.0, v.x*v.y*ic+s*v.z, v.y*v.y*ic+c, v.z*v.y*ic-s*v.x, 0.0, v.x*v.z*ic-s*v.y, v.y*v.z*ic+s*v.x, v.z*v.z*ic+c, 0.0, 0.0, 0.0, 0.0, 1.0);\n}\nfloat4x4 translate(float x, float y, float z){\nreturn float4x4(1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, x, y, z, 1.0);\n}\nfloat4x4 translate(float3 v){\nreturn float4x4(1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, v.x, v.y, v.z, 1.0);\n}\nfloat4x4 _nova_mat_inverse(in float4x4 m){\nreturn float4x4(m[0][0], m[1][0], m[2][0], 0.0, m[0][1], m[1][1], m[2][1], 0.0, m[0][2], m[1][2], m[2][2], 0.0,-dot(m[0].xyz, m[3].xyz),-dot(m[1].xyz, m[3].xyz),-dot(m[2].xyz, m[3].xyz), 1.0);\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nfloat2 st=(coord/max(size, float2(1.0)));\nst-=0.5;\nfloat width width;\nfloat height height;\nif(layer.x>layer.y){\nwidth=layer.x/layer.y;\nheight=1.0;\nst.x*=layer.x/layer.y;\n}\nelse{\nheight=layer.y/layer.x;\nwidth=1.0;\nst.y*=layer.y/layer.x;\n}\nfloat depth=solid?max(0.00001, thickness/10.0):0.00001;\nfloat2 p=st;\nfloat3 ro=float3(0.0, 0.0, 2.0);\nfloat3 ta=float3(0.0, 0.0, 0.0);\nfloat3 ww=normalize(ta-ro);\nfloat3 uu=normalize(cross(ww, float3(0.0, 1.0, 0.0)));\nfloat3 vv=normalize(cross(uu, ww));\nfloat3 rd=normalize(p.x*uu+p.y*vv+2.0*ww);\nfloat axisRad=axis*3.14159/180.0;\nfloat2x2 rotAxis=float2x2(cos(axisRad),-sin(axisRad), sin(axisRad), cos(axisRad));\nfloat3 adjPivot=float3(pivot.x/200.0*width,-pivot.y/200.0*height, 0.0);\nfloat2 axisVec=float2(0.0, 1.0)*rotAxis;\nfloat4x4 orient=rotationAxisAngle(float3(axisVec, 0.0), angle*3.14159/180.0);\nfloat4x4 tra=translate(0.0, 0.0,-zdist);\nfloat4x4 txi=tra*translate(adjPivot)*orient*translate(-adjPivot);\nfloat4x4 txx=_nova_mat_inverse(txi);\nfloat tmin=10000.0;\nfloat3 nor=float3(0.0);\nfloat3 pos=float3(0.0);\nfloat3 box=float3(width/2., height/2., depth/2.);\nfloat4 res=iBox(ro, rd, txx, txi, box);\nif(res.x>0.0&&res.x<tmin){\ntmin=res.x;\nnor=res.yzw;\n}\nif(tmin<100.0){\nfloat3 lightPos=normalize((txx*float4(lightDir.x/2.0,-lightDir.y/2.0,-lightDepth*2.0, 0.0)).xyz);\npos=ro+tmin*rd;\nfloat occ=1.0;\nfloat3 opos=(txx*float4(pos, 1.0)).xyz;\nfloat3 onor=(txx*float4(nor, 0.0)).xyz;\nfloat4 texColor=abs(onor.z)*float4(unpremul(image.eval(clamp(((float4(mod(crop*0.5*opos.xy/box.xy+0.5, 1.0), 0., 1.)*float4x4(1.0)).xy)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nocc=0.6+0.4*nor.y;\nfloat4 result=texColor;\nif(solid){\nresult=solidColor*(1.-result.a)+result;\n}\nif(enableLight){\nfloat l=clamp(dot(onor, normalize(lightPos)), 0.0, 1.0);\nfloat3 tc=result.rgb;\nfloat3 surface=tc*ambient+tc*lightColor.rgb*l*(1.-ambient);\nsurface*=lightIntensity;\nfloat s=pow(l, spec);\nsurface=mix(surface*(1.-shine*0.1), float3(1.), shine*s);\nresult.rgb=surface;\n}\noutColor=result;\n}\nelse{\noutColor=float4(0.);\n}\nfloat4 _nova_out=clamp(float4(outColor), 0.0, 1.0);\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n",
+ "thumbnail": "thumb/novatojiflip3.webp"
+}

@@ -3097,4 +3097,10 @@
     <string name="matte_decontaminate">Decontaminate</string>
     <string name="matte_reset">Reset</string>
     <string name="settings_preview_auto">Auto</string>
+    <string name="import_nova_preset">Import .nova Preset</string>
+    <string name="import_nova_preset_applied">Applied %1$d effect(s) to layer</string>
+    <string name="import_nova_preset_applied_skipped">Applied %1$d effect(s) (%2$d skipped)</string>
+    <string name="import_nova_preset_none">No matching effects found in preset</string>
+    <string name="import_nova_preset_failed">Could not read .nova preset file</string>
+    <string name="import_nova_preset_no_layer">Select a layer first</string>
 </resources>

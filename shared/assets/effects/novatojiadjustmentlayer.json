@@ -7,6 +7,6 @@
  "params": [],
  "novaId": "com.alightcreative.effects.adjustment_layer",
  "novaSourceSha256": "ea3a75daee5c5d0c0f14f896e64e2bae6efb8129bd69db8dcb40ad1e499aa2e8",
- "sksl": "uniform shader below;\nuniform float2 size;\nuniform float4 visible;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x >= visible.z || coord.y < visible.y || coord.y >= visible.w) {\n        return half4(0.0);\n    }\nfloat4 bg = float4(unpremul(below.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\n{ float4 _nova_out = clamp(bg, 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "sksl": "uniform shader below;\nuniform float2 size;\nuniform float4 visible;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 bg=float4(unpremul(below.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\n{\nfloat4 _nova_out=clamp(bg, 0.0, 1.0);\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
  "thumbnail": "thumb/novatojiadjustmentlayer.webp"
 }

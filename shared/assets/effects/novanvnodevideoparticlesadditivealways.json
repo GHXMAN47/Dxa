@@ -7,5 +7,5 @@
  "params": [],
  "novaId": "nv.effect.nodevideo-particles-additive-always",
  "novaSourceSha256": "6e027a5d699ec95595b7e7f22982618bc9afe912be98cf13c876ceea28236f79",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x >= visible.z || coord.y < visible.y || coord.y >= visible.w) {\n        return half4(0.0);\n    }\n    float4 u_xlat0;\nu_xlat0 = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) .xy) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\n{ float4 _nova_out = clamp(u_xlat0 * half4(1.0), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }return half4(0.0);}\n"
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 u_xlat0 u_xlat0;\nu_xlat0=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))).xy)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\n{\nfloat4 _nova_out=clamp(u_xlat0*half4(1.0), 0.0, 1.0);\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\nreturn half4(0.0);\n}\n"
 }

@@ -1,22 +1,22 @@
 Nova XML -> Dxa Scan & Skip Summary
 Total XML files: 1997
 Parsed successfully: 1997
-Convertible: 1557
-Existing/duplicate: 74
-Unsupported/other skipped: 366
+Convertible: 1520
+Existing/duplicate: 62
+Unsupported/other skipped: 415
 Malformed: 0
-Single-pass convertible: 1236
-Multi-pass convertible: 321
+Single-pass convertible: 1215
+Multi-pass convertible: 305
 Compute pixel-parallel convertible (XML): 0
-Convertible with matched thumbnail: 1244
-Convertible without thumbnail: 313
+Convertible with matched thumbnail: 1215
+Convertible without thumbnail: 305
 Standalone .comp compute shaders scanned: 23
 
 Counts by skip reason:
-  internal_or_deprecated: 151
+  internal_or_deprecated: 154
   cpu_or_script_stage: 30
   mutable_global: 21
-  unresolved_identifier:rx: 16
+  unresolved_identifier:rx: 18
   multipass_missing_subeffect: 6
   cpu_or_kotlin_stage:text: 4
   duplicate_suite_name:novatojiskexnxxssswirl: 4
@@ -44,8 +44,6 @@ Counts by skip reason:
   duplicate_suite_name:novaamblockdissolve: 2
   duplicate_suite_name:novaamcolorize: 2
   duplicate_suite_name:novaamflicker: 2
-  duplicate_suite_name:novaamfliplayer: 2
-  duplicate_suite_name:novaamfractalridges: 2
   duplicate_suite_name:novaampinchbulge: 2
   duplicate_suite_name:novaampulseopacity: 2
   duplicate_suite_name:novaampulsesize: 2
@@ -90,28 +88,20 @@ Counts by skip reason:
   cpu_or_kotlin_stage:unichromab: 1
   cpu_or_kotlin_stage:univhs: 1
   cpu_or_kotlin_stage:vector: 1
-  duplicate_suite_name:novaambox: 1
   duplicate_suite_name:novaamcontourgradient: 1
   duplicate_suite_name:novaamcontourlines: 1
   duplicate_suite_name:novaamcopybackground: 1
-  duplicate_suite_name:novaamedgeglow: 1
   duplicate_suite_name:novaamexposure: 1
   duplicate_suite_name:novaamfade: 1
   duplicate_suite_name:novaamfeather: 1
-  duplicate_suite_name:novaamfillbehind: 1
   duplicate_suite_name:novaamfliplegacy: 1
-  duplicate_suite_name:novaamglowscan: 1
   duplicate_suite_name:novaamgrunge: 1
-  duplicate_suite_name:novaamhotcolor: 1
-  duplicate_suite_name:novaamhotcolor2legacy: 1
   duplicate_suite_name:novaamhueshift: 1
   duplicate_suite_name:novaamlinearstreaks: 1
   duplicate_suite_name:novaamradialrays: 1
   duplicate_suite_name:novaamreplacecolor: 1
-  duplicate_suite_name:novaamring: 1
   duplicate_suite_name:novaamscaleassist: 1
   duplicate_suite_name:novaamshakeparts: 1
-  duplicate_suite_name:novaamsharpen: 1
   duplicate_suite_name:novaamsmoothedges: 1
   duplicate_suite_name:novaamsolidcolor: 1
   duplicate_suite_name:novaamstripes: 1
@@ -132,6 +122,50 @@ Counts by skip reason:
   duplicate_suite_name:novatojiskexnxxvrcombinednew: 1
   invalid_param_range:bleed: 1
   invalid_xyz_param:rotDeg: 1
+  lint_error:novaaedisplacementmap: sksl: non-constant array index in `p[i]`: 1
+  lint_error:novaaemedian: sksl: non-constant array index in `v[j]`: 1
+  lint_error:novaambox: sksl: non-constant array index in `sobra[i]`: 1
+  lint_error:novaamedgeglow: stage 0: non-constant array index in `sobra[i]`: 1
+  lint_error:novaamfillbehind: stage 0: non-constant array index in `sobra[i]`: 1
+  lint_error:novaamfliplayer2legacy: sksl: non-constant array index in `sobra[i]`: 1
+  lint_error:novaamfliplayer: sksl: non-constant array index in `sobra[i]`: 1
+  lint_error:novaamfractalridges: sksl: non-constant array index in `sobra[i]`: 1
+  lint_error:novaamfractalridgeslegacy: sksl: non-constant array index in `sobra[i]`: 1
+  lint_error:novaamglowscan: stage 0: non-constant array index in `r[i]`: 1
+  lint_error:novaamhotcolor2legacy: stage 0: non-constant array index in `sobra[i]`: 1
+  lint_error:novaamhotcolor: stage 0: non-constant array index in `sobra[i]`: 1
+  lint_error:novaamlongshadow: sksl: non-constant array index in `sobra[i]`: 1
+  lint_error:novaamlongshadowlegacy: sksl: non-constant array index in `sobra[i]`: 1
+  lint_error:novaamring: sksl: non-constant array index in `sobra[i]`: 1
+  lint_error:novaamsharpen: stage 0: non-constant array index in `sobra[i]`: 1
+  lint_error:novaamunsharpmask: stage 0: non-constant array index in `sobra[i]`: 1
+  lint_error:novabcccrossglitch: stage 0: non-constant array index in `r[k]`: 1
+  lint_error:novabccglint: stage 0: non-constant array index in `c[ch]`: 1
+  lint_error:novabcclightleaks: stage 0: non-constant array index in `mt[i]`: 1
+  lint_error:novabcclightwrap: stage 0: non-constant array index in `d[i]`: 1
+  lint_error:novabccraystextured: stage 0: non-constant array index in `d[i]`: 1
+  lint_error:novacclightburst: sksl: non-constant array index in `o[i]`: 1
+  lint_error:novadeepglow: stage 0: non-constant array index in `s[j]`: 1
+  lint_error:novanvblurrrradialchroma: stage 0: non-constant array index in `rgb[k]`: 1
+  lint_error:novanvblurrrspinchroma: stage 0: non-constant array index in `rgb[k]`: 1
+  lint_error:novanvnodevideorendercommandpixelsort: stage 0: non-constant array index in `k[j]`: 1
+  lint_error:novasapphireduotone: sksl: non-constant array index in `c0[k]`: 1
+  lint_error:novasapphirefilmdamage: stage 0: non-constant array index in `o[c]`: 1
+  lint_error:novasapphirehuesatbright: sksl: non-constant array index in `cor[k]`: 1
+  lint_error:novasapphireparallaxstrips: sksl: non-constant array index in `perm[k]`: 1
+  lint_error:novasapphiretexturemoire: sksl: non-constant array index in `tex[i]`: 1
+  lint_error:novasapphiretint: sksl: non-constant array index in `luz[k]`: 1
+  lint_error:novatoji3zozaur2: sksl: non-constant for-loop bound 'MAX_IT' in Skia ES2: 1
+  lint_error:novatojiedgecolorize: sksl: non-constant array index in `k[j + 1]`: 1
+  lint_error:novatojilightning: smooth: parameter with no uniform in the shader (it does nothing): 1
+  lint_error:novatojimagnifybackground: sample: parameter with no uniform in the shader (it does nothing): 1
+  lint_error:novatojinoisetunnelblue: sksl: non-constant for-loop bound 'MAX_OCT' in Skia ES2: 1
+  lint_error:novatojipalettemap: sksl: non-constant array index in `c[i]`: 1
+  lint_error:novatojiskexnxxmoney: sksl: non-constant array index in `datosPatron[kNumPatrones]`: 1
+  lint_error:novatojisplitcubesraymarch: sksl: non-constant for-loop bound 'MAX_IT' in Skia ES2: 1
+  lint_error:novatojitransform: sample: parameter with no uniform in the shader (it does nothing): 1
+  lint_error:novatwitch: stage 0: non-constant array index in `soma[c]`: 1
+  lint_error:novaumchromaticglow: stage 0: non-constant array index in `soma[canal]`: 1
   multipass_missing_target: 1
   unresolved_identifier:DISTRIBUTION_BIAS: 1
   unresolved_identifier:_ProjectionParams: 1
@@ -351,8 +385,6 @@ Skipped entries (grouped by reason, then source_path):
 [duplicate_suite_name:novaamblockdissolve] (2)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-checkerdissolve.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-checkerdissolve2.xml
-[duplicate_suite_name:novaambox] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-s3d-box.xml
 [duplicate_suite_name:novaamcolorize] (2)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-colorize.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-colortint.xml
@@ -362,35 +394,19 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-contour.xml
 [duplicate_suite_name:novaamcopybackground] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-lift.xml
-[duplicate_suite_name:novaamedgeglow] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-edgeglow.xml
 [duplicate_suite_name:novaamexposure] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-exposure.xml
 [duplicate_suite_name:novaamfade] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-fade.xml
 [duplicate_suite_name:novaamfeather] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-feather.xml
-[duplicate_suite_name:novaamfillbehind] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-fillbehind.xml
 [duplicate_suite_name:novaamflicker] (2)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-flicker.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-flicker2.xml
-[duplicate_suite_name:novaamfliplayer] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-flip2.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-flip3.xml
 [duplicate_suite_name:novaamfliplegacy] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-flip.xml
-[duplicate_suite_name:novaamfractalridges] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-ridges.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-ridges2.xml
-[duplicate_suite_name:novaamglowscan] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-glowscan.xml
 [duplicate_suite_name:novaamgrunge] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-grunge.xml
-[duplicate_suite_name:novaamhotcolor] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-colorhot.xml
-[duplicate_suite_name:novaamhotcolor2legacy] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-colorhot2.xml
 [duplicate_suite_name:novaamhueshift] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-hueshift.xml
 [duplicate_suite_name:novaamlinearstreaks] (1)
@@ -416,14 +432,10 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-radial_rays.xml
 [duplicate_suite_name:novaamreplacecolor] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-replacecolor.xml
-[duplicate_suite_name:novaamring] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-s3d-ring.xml
 [duplicate_suite_name:novaamscaleassist] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-scaleassist.xml
 [duplicate_suite_name:novaamshakeparts] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-shake-parts.xml
-[duplicate_suite_name:novaamsharpen] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-sharpen.xml
 [duplicate_suite_name:novaamsmoothedges] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-smoothedges.xml
 [duplicate_suite_name:novaamsolidcolor] (1)
@@ -468,7 +480,7 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-swirl4.xml
 [duplicate_suite_name:novatojiskexnxxvrcombinednew] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-vr-combined.xml
-[internal_or_deprecated] (151)
+[internal_or_deprecated] (154)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-bcc_blur_h.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-bcc_blur_v.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-blend-color-burn.xml
@@ -504,6 +516,7 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-clouds.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-clouds2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-coloradj.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-colorhot2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-colortune.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-cube.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-difference-matte.xml
@@ -514,6 +527,7 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-facemotion.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-fastboxblur.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-findedges-edgeglow.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-flip2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-fractalwarp.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-fractalwarp2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-fractalwarp3.xml
@@ -547,6 +561,7 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-radialshadow.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-rays_edge_detect.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-rays_generate.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-ridges.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-s3d-heart.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-s3d-triprism.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-shadow.xml
@@ -624,6 +639,94 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-ink_splash.xml
 [invalid_xyz_param:rotDeg] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-startunnel.xml
+[lint_error:novaaedisplacementmap: sksl: non-constant array index in `p[i]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-displacement-map.xml
+[lint_error:novaaemedian: sksl: non-constant array index in `v[j]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-median.xml
+[lint_error:novaambox: sksl: non-constant array index in `sobra[i]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-box.xml
+[lint_error:novaamedgeglow: stage 0: non-constant array index in `sobra[i]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-edge-glow.xml
+[lint_error:novaamfillbehind: stage 0: non-constant array index in `sobra[i]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-fill-behind.xml
+[lint_error:novaamfliplayer2legacy: sksl: non-constant array index in `sobra[i]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-flip-layer2-legacy.xml
+[lint_error:novaamfliplayer: sksl: non-constant array index in `sobra[i]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-flip-layer.xml
+[lint_error:novaamfractalridges: sksl: non-constant array index in `sobra[i]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-fractal-ridges.xml
+[lint_error:novaamfractalridgeslegacy: sksl: non-constant array index in `sobra[i]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-fractal-ridges-legacy.xml
+[lint_error:novaamglowscan: stage 0: non-constant array index in `r[i]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-glow-scan.xml
+[lint_error:novaamhotcolor2legacy: stage 0: non-constant array index in `sobra[i]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-hot-color2-legacy.xml
+[lint_error:novaamhotcolor: stage 0: non-constant array index in `sobra[i]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-hot-color.xml
+[lint_error:novaamlongshadow: sksl: non-constant array index in `sobra[i]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-long-shadow.xml
+[lint_error:novaamlongshadowlegacy: sksl: non-constant array index in `sobra[i]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-long-shadow-legacy.xml
+[lint_error:novaamring: sksl: non-constant array index in `sobra[i]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-ring.xml
+[lint_error:novaamsharpen: stage 0: non-constant array index in `sobra[i]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-sharpen.xml
+[lint_error:novaamunsharpmask: stage 0: non-constant array index in `sobra[i]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-unsharp-mask.xml
+[lint_error:novabcccrossglitch: stage 0: non-constant array index in `r[k]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-cross-glitch.xml
+[lint_error:novabccglint: stage 0: non-constant array index in `c[ch]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-glint.xml
+[lint_error:novabcclightleaks: stage 0: non-constant array index in `mt[i]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-light-leaks.xml
+[lint_error:novabcclightwrap: stage 0: non-constant array index in `d[i]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-light-wrap.xml
+[lint_error:novabccraystextured: stage 0: non-constant array index in `d[i]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-rays-textured.xml
+[lint_error:novacclightburst: sksl: non-constant array index in `o[i]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/cc-light-burst.xml
+[lint_error:novadeepglow: stage 0: non-constant array index in `s[j]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/deep-glow.xml
+[lint_error:novanvblurrrradialchroma: stage 0: non-constant array index in `rgb[k]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-radial-chroma.xml
+[lint_error:novanvblurrrspinchroma: stage 0: non-constant array index in `rgb[k]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-spin-chroma.xml
+[lint_error:novanvnodevideorendercommandpixelsort: stage 0: non-constant array index in `k[j]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-pixel-sort.xml
+[lint_error:novasapphireduotone: sksl: non-constant array index in `c0[k]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-duo-tone.xml
+[lint_error:novasapphirefilmdamage: stage 0: non-constant array index in `o[c]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-film-damage.xml
+[lint_error:novasapphirehuesatbright: sksl: non-constant array index in `cor[k]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-hue-sat-bright.xml
+[lint_error:novasapphireparallaxstrips: sksl: non-constant array index in `perm[k]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-parallax-strips.xml
+[lint_error:novasapphiretexturemoire: sksl: non-constant array index in `tex[i]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-texture-moire.xml
+[lint_error:novasapphiretint: sksl: non-constant array index in `luz[k]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-tint.xml
+[lint_error:novatoji3zozaur2: sksl: non-constant for-loop bound 'MAX_IT' in Skia ES2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-3zozaur2.xml
+[lint_error:novatojiedgecolorize: sksl: non-constant array index in `k[j + 1]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-edgecolorize.xml
+[lint_error:novatojilightning: smooth: parameter with no uniform in the shader (it does nothing)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-lightning.xml
+[lint_error:novatojimagnifybackground: sample: parameter with no uniform in the shader (it does nothing)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-magnify-background.xml
+[lint_error:novatojinoisetunnelblue: sksl: non-constant for-loop bound 'MAX_OCT' in Skia ES2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-noisetunnelblue.xml
+[lint_error:novatojipalettemap: sksl: non-constant array index in `c[i]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-palette-map.xml
+[lint_error:novatojiskexnxxmoney: sksl: non-constant array index in `datosPatron[kNumPatrones]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxmoney.xml
+[lint_error:novatojisplitcubesraymarch: sksl: non-constant for-loop bound 'MAX_IT' in Skia ES2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-split-cubes-raymarch.xml
+[lint_error:novatojitransform: sample: parameter with no uniform in the shader (it does nothing)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-transform.xml
+[lint_error:novatwitch: stage 0: non-constant array index in `soma[c]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/novatwitch.xml
+[lint_error:novaumchromaticglow: stage 0: non-constant array index in `soma[canal]`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/um-chromatic-glow.xml
 [multipass_iteration_unsupported] (3)
   /storage/emulated/0/MT2/extracted/assets/effects/minimax.xml
   /storage/emulated/0/MT2/extracted/assets/effects/sapphire-blur-mo-curves.xml
@@ -717,9 +820,10 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/bcc-ripple-dissolve.xml
 [unresolved_identifier:rpOnda] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/bcc-ripple.xml
-[unresolved_identifier:rx] (16)
+[unresolved_identifier:rx] (18)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-3dcubeskybox.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-cube2.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-s3d-box.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-s3d-cylinder.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-s3d-ellipsoid.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-s3d-extrude.xml
@@ -728,6 +832,7 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-s3d-octahedron.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-s3d-plus.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-s3d-pyramid.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-s3d-ring.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-s3d-starpoly.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-s3d-starprism.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-s3d-torus.xml

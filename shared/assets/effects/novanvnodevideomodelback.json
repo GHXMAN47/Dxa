@@ -7,5 +7,5 @@
  "params": [],
  "novaId": "nv.effect.nodevideo-model-back",
  "novaSourceSha256": "92825259a3f440c5fcf224fbb5d2b92ed379732bc2f3c699cf2bbcc95f034ab1",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x >= visible.z || coord.y < visible.y || coord.y >= visible.w) {\n        return half4(0.0);\n    }\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) .xy) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }return half4(0.0);}\n"
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\n{\nfloat4 _nova_out=clamp(float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))).xy)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))), 0.0, 1.0);\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\nreturn half4(0.0);\n}\n"
 }

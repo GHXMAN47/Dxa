@@ -118,9 +118,12 @@ import app.absentmotion.audio.audioEffects
 import app.absentmotion.audio.fits
 import app.absentmotion.audio.withAudioEffects
 import app.absentmotion.audio.withVoicePreset
+import app.absentmotion.compat.parseNovaPresetEffects
 import app.absentmotion.editor.EditorPanel
 import app.absentmotion.editor.EditorState
 import app.absentmotion.editor.addEffectToChosen
+import app.absentmotion.platform.ActivityResultContracts
+import app.absentmotion.platform.rememberLauncherForActivityResult
 import app.absentmotion.effects.AddedEffectCategory
 import app.absentmotion.effects.EffectCatalog
 import app.absentmotion.effects.EffectDefinition
@@ -243,6 +246,47 @@ fun EffectBrowser(state: EditorState) {
         BrowserBody(state, pickFile)
         AddedEffectDialogs(importer, pickFile = pickFile)
     }
+}
+
+@Composable
+internal fun rememberNovaPresetLauncher(
+    state: EditorState,
+    catalog: EffectCatalog,
+    onApplied: () -> Unit = {},
+): () -> Unit {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val targetLayer = state.selected
+        if (targetLayer == null) {
+            Toast.makeText(context, context.getString(R.string.import_nova_preset_no_layer), Toast.LENGTH_SHORT).show()
+            return@rememberLauncherForActivityResult
+        }
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@runCatching null
+                    parseNovaPresetEffects(context, bytes, catalog, targetLayer, state.scene.width.toFloat(), state.scene.height.toFloat())
+                }.getOrNull()
+            }
+            when {
+                result == null -> Toast.makeText(context, context.getString(R.string.import_nova_preset_failed), Toast.LENGTH_SHORT).show()
+                result.matched == 0 -> Toast.makeText(context, context.getString(R.string.import_nova_preset_none), Toast.LENGTH_SHORT).show()
+                else -> {
+                    state.editSelected { current -> result.effects.fold(current) { acc, eff -> acc.addEffect(eff) } }
+                    val msg = if (result.skipped > 0) {
+                        context.getString(R.string.import_nova_preset_applied_skipped, result.matched, result.skipped)
+                    } else {
+                        context.getString(R.string.import_nova_preset_applied, result.matched)
+                    }
+                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                    onApplied()
+                }
+            }
+        }
+    }
+    return { picker.launch(arrayOf("*/*")) }
 }
 
 @Composable
@@ -553,6 +597,8 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
     }
 
     val twoPane = LocalAdaptiveSpace.current?.wide == true
+    val importNovaLabel = stringResource(R.string.import_nova_preset)
+    val launchNovaImport = rememberNovaPresetLauncher(state, catalog) { close() }
 
     Column(Modifier.fillMaxSize().background(BrowserBg).systemBarsPadding().then(if (deskLayout) Modifier.focusRequester(rootFocus).onKeyEvent(::browserKey).focusable() else Modifier)) {
         helpPage?.let { hPage -> HelpScreen(hPage) { helpPage = null } }
@@ -561,10 +607,13 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                 if (stepping) DeskIcon(ChromeIcons.Back, stringResource(R.string.topbar_back), action = ::back)
                 val deskTitle = if (searching) "$browserTitle  ${results.size} / $totalCatalogCount" else heading
                 Text(deskTitle, Modifier.weight(1f).padding(start = if (stepping) 4.dp else 12.dp, end = 12.dp), color = Am.OnDark, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (!isAudioMode) SearchField(query, {
-                    query = it
-                    if (it.isNotEmpty() && !searching) { state.effectDetail = null; detail = null; searching = true } else if (it.isEmpty() && searching) searching = false
-                }, Modifier.width(260.dp).height(36.dp), hint = stringResource(R.string.home_search), background = Am.Panel)
+                if (!isAudioMode) {
+                    DeskIcon(HomeIcons.Download, importNovaLabel) { launchNovaImport() }
+                    SearchField(query, {
+                        query = it
+                        if (it.isNotEmpty() && !searching) { state.effectDetail = null; detail = null; searching = true } else if (it.isEmpty() && searching) searching = false
+                    }, Modifier.width(260.dp).height(36.dp), hint = stringResource(R.string.home_search), background = Am.Panel)
+                }
                 DeskIcon(ChromeIcons.Close, deskShortcut(R.string.action_close, "Esc")) { close() }
             }
         } else {
@@ -593,10 +642,13 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                     Text(heading, Modifier.weight(1f), color = Am.OnDark, fontSize = 17.sp, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 if (isAudioMode) Spacer(Modifier.size(44.dp))
-                else BrowserButton(EffectIcons.Search, stringResource(R.string.home_search)) {
-                    state.effectDetail = null
-                    detail = null
-                    searching = true
+                else {
+                    BrowserButton(HomeIcons.Download, importNovaLabel) { launchNovaImport() }
+                    BrowserButton(EffectIcons.Search, stringResource(R.string.home_search)) {
+                        state.effectDetail = null
+                        detail = null
+                        searching = true
+                    }
                 }
             }
         }

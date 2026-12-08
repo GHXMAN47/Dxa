@@ -39,7 +39,7 @@
   {
    "target": "",
    "downsample": 1.0,
-   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nconst int _nova_pass = 0;\nuniform float amount;\nuniform float frequency;\nuniform float speed;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x >= visible.z || coord.y < visible.y || coord.y >= visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat t = time * speed ;\nfloat2 d = float2 (sin (uv .y * frequency + t )+ 0.5 * sin (uv .y * frequency * 2.3 - t * 1.3 ),cos (uv .x * frequency + t * 0.9 )+ 0.5 * cos (uv .x * frequency * 1.9 + t * 1.1 ))* amount ;\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((clamp (uv + d ,0.0 ,1.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nconst int _nova_pass=0;\nuniform float amount;\nuniform float frequency;\nuniform float speed;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat t=time*speed;\nfloat2 d=float2(sin(uv.y*frequency+t)+0.5*sin(uv.y*frequency*2.3-t*1.3), cos(uv.x*frequency+t*0.9)+0.5*cos(uv.x*frequency*1.9+t*1.1))*amount;\n{\nfloat4 _nova_out=clamp(float4(unpremul(image.eval(clamp((clamp(uv+d, 0.0, 1.0))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))), 0.0, 1.0);\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n"
   }
  ]
 }

@@ -29,6 +29,6 @@
  ],
  "novaId": "nova.effect.capcut.zoom.out",
  "novaSourceSha256": "ff52bd2927b02e1294c6ed85028f9ccd5977de0282a27fabb962d8ed34070055",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float2 focus;\nuniform float speed;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x >= visible.z || coord.y < visible.y || coord.y >= visible.w) {\n        return half4(0.0);\n    }\nfloat scale = 1.0 / (1.0 + time * speed );\nfloat2 uv = ((coord / max(size, float2(1.0))) - focus )/ scale + focus ;\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((clamp (uv ,0.0 ,1.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float2 focus;\nuniform float speed;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat scale=1.0/(1.0+time*speed);\nfloat2 uv=((coord/max(size, float2(1.0)))-focus)/scale+focus;\n{\nfloat4 _nova_out=clamp(float4(unpremul(image.eval(clamp((clamp(uv, 0.0, 1.0))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))), 0.0, 1.0);\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
  "thumbnail": "thumb/novacapcutzoomout.webp"
 }

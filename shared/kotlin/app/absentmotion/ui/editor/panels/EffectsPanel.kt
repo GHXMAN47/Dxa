@@ -67,6 +67,7 @@ import app.absentmotion.ui.editor.effects.AiMarkRowGap
 import app.absentmotion.ui.editor.effects.AiMarkRowHeight
 import app.absentmotion.ui.editor.effects.EffectIcons
 import app.absentmotion.ui.editor.effects.AddedEffectBadge
+import app.absentmotion.ui.editor.effects.rememberNovaPresetLauncher
 import app.absentmotion.ui.theme.Am
 import app.absentmotion.ui.theme.Presence
 import androidx.compose.ui.res.stringResource
@@ -102,6 +103,8 @@ internal fun EffectsPanel(state: EditorState, modifier: Modifier) {
     LaunchedEffect(definition) { active = definition?.params?.firstOrNull { it.id == active?.id } }
     var menu by remember { mutableStateOf(false) }
     var choosing by remember { mutableStateOf(false) }
+    val importNovaLabel = stringResource(R.string.import_nova_preset)
+    val launchNovaImport = rememberNovaPresetLauncher(state, catalog)
     val usable = instance != null && definition?.available == true
     var pin by remember(layer.id, index) { mutableStateOf<String?>(null) }
     var adding by remember(layer.id, index) { mutableStateOf(false) }
@@ -162,6 +165,10 @@ internal fun EffectsPanel(state: EditorState, modifier: Modifier) {
                         MenuRow(stringResource(if (EffectClipboard.effects.size == 1) R.string.effects_paste_effect else R.string.effects_paste_effects), enabled = EffectClipboard.effects.isNotEmpty(), divider = true) {
                             state.editSelected { EffectClipboard.effects.fold(it) { next, effect -> next.addEffect(effect) } }
                             menu = false
+                        }
+                        MenuRow(importNovaLabel) {
+                            menu = false
+                            launchNovaImport()
                         }
                     }
                 }

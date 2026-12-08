@@ -35,6 +35,6 @@
  ],
  "novaId": "com.alightcreative.effects.rgb-gamma",
  "novaSourceSha256": "83ba868ec390abcad46a597ff477606b7e6c1f019920a52d2f967dcce04a8b88",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float redGamma;\nuniform float greenGamma;\nuniform float blueGamma;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x >= visible.z || coord.y < visible.y || coord.y >= visible.w) {\n        return half4(0.0);\n    }\nfloat4 texColor = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\ntexColor .rgb = pow (texColor .rgb ,float3 (1.0 / redGamma ,1.0 / greenGamma ,1.0 / blueGamma ));\n{ float4 _nova_out = clamp(texColor, 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float redGamma;\nuniform float greenGamma;\nuniform float blueGamma;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 texColor=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\ntexColor.rgb=pow(texColor.rgb, float3(1.0/redGamma, 1.0/greenGamma, 1.0/blueGamma));\n{\nfloat4 _nova_out=clamp(texColor, 0.0, 1.0);\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
  "thumbnail": "thumb/novatojirgbgamma.webp"
 }
