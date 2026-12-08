@@ -1,0 +1,43 @@
+{
+ "id": "novatojipinchbulge2",
+ "name": "Pinchbulge (Alight Motion)",
+ "category": "distort",
+ "suite": "Alight Motion",
+ "description": "Applies Pinchbulge to the layer.",
+ "params": [
+  {
+   "id": "centerPoint",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": -0.9,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 2.5,
+   "step": 0.005
+  }
+ ],
+ "novaId": "com.alightcreative.effects.pinchbulge2",
+ "novaSourceSha256": "54d0f2af68d758498415906150c8c59165a8c538399702b6854716f01b20ff40",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 centerPoint;\nuniform float strength;\nuniform float radius;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 UV=(coord/max(size, float2(1.0)));\nfloat2 center=((coord/max(size, float2(1.0)))-0.5)-(centerPoint/1000.*float2(-1., 1.));\nUV-=center;\nUV.x*=size.x/size.y;\nfloat dist=length(UV);\nif(dist<radius){\nfloat p=dist/radius;\nif(strength>0.){\nUV*=mix(1.0, smoothstep(0.0, radius/dist, p), strength*0.75);\n}\nelse{\nUV*=mix(1.0, pow(p, 1.0+strength*0.75)*radius/dist, 1.0-p);\n}\n}\nUV.x/=size.x/size.y;\nUV+=center;\n{\nfloat4 _nova_out=clamp(float4(unpremul(image.eval(clamp((UV)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))), 0.0, 1.0);\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
+ "thumbnail": "thumb/novatojipinchbulge2.webp"
+}

@@ -2703,4 +2703,183 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
     return true;
 }
 
+namespace {
+
+bool SkipJsonWs(const std::string& s, size_t& i) {
+    while (i < s.size() && (s[i] == ' ' || s[i] == '\t' || s[i] == '\r' || s[i] == '\n')) i++;
+    return i < s.size();
+}
+
+bool ParseJsonString(const std::string& s, size_t& i, std::string* out) {
+    if (i >= s.size() || s[i] != '"') return false;
+    i++;
+    out->clear();
+    while (i < s.size()) {
+        char c = s[i++];
+        if (c == '"') return true;
+        if (c == '\\' && i < s.size()) {
+            char e = s[i++];
+            switch (e) {
+                case '"': out->push_back('"'); break;
+                case '\\': out->push_back('\\'); break;
+                case '/': out->push_back('/'); break;
+                case 'b': out->push_back('\b'); break;
+                case 'f': out->push_back('\f'); break;
+                case 'n': out->push_back('\n'); break;
+                case 'r': out->push_back('\r'); break;
+                case 't': out->push_back('\t'); break;
+                case 'u': {
+                    if (i + 4 <= s.size()) {
+                        unsigned int cp = 0;
+                        for (int k = 0; k < 4; k++) {
+                            char h = s[i + k];
+                            cp <<= 4;
+                            if (h >= '0' && h <= '9') cp |= (unsigned int)(h - '0');
+                            else if (h >= 'a' && h <= 'f') cp |= (unsigned int)(h - 'a' + 10);
+                            else if (h >= 'A' && h <= 'F') cp |= (unsigned int)(h - 'A' + 10);
+                        }
+                        i += 4;
+                        if (cp < 0x80) out->push_back((char)cp);
+                        else if (cp < 0x800) {
+                            out->push_back((char)(0xC0 | (cp >> 6)));
+                            out->push_back((char)(0x80 | (cp & 0x3F)));
+                        } else {
+                            out->push_back((char)(0xE0 | (cp >> 12)));
+                            out->push_back((char)(0x80 | ((cp >> 6) & 0x3F)));
+                            out->push_back((char)(0x80 | (cp & 0x3F)));
+                        }
+                    }
+                    break;
+                }
+                default: out->push_back(e); break;
+            }
+        } else {
+            out->push_back(c);
+        }
+    }
+    return false;
+}
+
+void SkipJsonValue(const std::string& s, size_t& i) {
+    if (!SkipJsonWs(s, i)) return;
+    if (s[i] == '"') {
+        std::string tmp;
+        ParseJsonString(s, i, &tmp);
+        return;
+    }
+    if (s[i] == '{' || s[i] == '[') {
+        char open = s[i], close = (open == '{') ? '}' : ']';
+        int depth = 1;
+        i++;
+        while (i < s.size() && depth > 0) {
+            if (s[i] == '"') {
+                std::string tmp;
+                ParseJsonString(s, i, &tmp);
+                continue;
+            }
+            if (s[i] == open) depth++;
+            else if (s[i] == close) depth--;
+            i++;
+        }
+        return;
+    }
+    while (i < s.size() && s[i] != ',' && s[i] != '}' && s[i] != ']') i++;
+}
+
+} // namespace
+
+std::string AuditAllShaders(const std::string& jsonList) {
+    int total = 0, passed = 0, failed = 0;
+    std::vector<std::string> errors;
+    size_t i = 0;
+    if (!SkipJsonWs(jsonList, i) || jsonList[i] != '[') {
+        return "Shader Audit: 0 tested, 0 passed, 0 failed";
+    }
+    i++;
+    while (SkipJsonWs(jsonList, i)) {
+        if (jsonList[i] == ']') break;
+        if (jsonList[i] == ',') { i++; continue; }
+        if (jsonList[i] != '{') { SkipJsonValue(jsonList, i); continue; }
+        i++;
+        std::string id;
+        std::string singleSksl;
+        std::vector<std::string> stageSksls;
+        while (SkipJsonWs(jsonList, i)) {
+            if (jsonList[i] == '}') { i++; break; }
+            if (jsonList[i] == ',') { i++; continue; }
+            std::string key;
+            if (!ParseJsonString(jsonList, i, &key)) break;
+            if (!SkipJsonWs(jsonList, i) || jsonList[i] != ':') break;
+            i++;
+            if (!SkipJsonWs(jsonList, i)) break;
+            if (key == "id" && jsonList[i] == '"') {
+                ParseJsonString(jsonList, i, &id);
+            } else if (key == "sksl" && jsonList[i] == '"') {
+                ParseJsonString(jsonList, i, &singleSksl);
+            } else if (key == "stages" && jsonList[i] == '[') {
+                i++;
+                while (SkipJsonWs(jsonList, i)) {
+                    if (jsonList[i] == ']') { i++; break; }
+                    if (jsonList[i] == ',') { i++; continue; }
+                    if (jsonList[i] == '"') {
+                        std::string st;
+                        ParseJsonString(jsonList, i, &st);
+                        if (!st.empty()) stageSksls.push_back(std::move(st));
+                    } else if (jsonList[i] == '{') {
+                        i++;
+                        std::string st;
+                        while (SkipJsonWs(jsonList, i)) {
+                            if (jsonList[i] == '}') { i++; break; }
+                            if (jsonList[i] == ',') { i++; continue; }
+                            std::string skey;
+                            if (!ParseJsonString(jsonList, i, &skey)) break;
+                            if (!SkipJsonWs(jsonList, i) || jsonList[i] != ':') break;
+                            i++;
+                            if (skey == "sksl" && SkipJsonWs(jsonList, i) && jsonList[i] == '"') {
+                                ParseJsonString(jsonList, i, &st);
+                            } else {
+                                SkipJsonValue(jsonList, i);
+                            }
+                        }
+                        if (!st.empty()) stageSksls.push_back(std::move(st));
+                    } else {
+                        SkipJsonValue(jsonList, i);
+                    }
+                }
+            } else {
+                SkipJsonValue(jsonList, i);
+            }
+        }
+        if (stageSksls.empty() && !singleSksl.empty()) {
+            stageSksls.push_back(std::move(singleSksl));
+        }
+        if (stageSksls.empty()) continue;
+        total++;
+        std::string errLine;
+        for (size_t sIdx = 0; sIdx < stageSksls.size(); sIdx++) {
+            auto result = SkRuntimeEffect::MakeForShader(SkString(stageSksls[sIdx]));
+            if (!result.effect) {
+                std::string text = result.errorText.c_str();
+                const size_t nl = text.find('\n');
+                if (nl != std::string::npos) text.resize(nl);
+                errLine = (id.empty() ? std::string("unknown") : id) + ": " + text;
+                break;
+            }
+        }
+        if (errLine.empty()) {
+            passed++;
+        } else {
+            failed++;
+            if (errors.size() < 100) errors.push_back(std::move(errLine));
+        }
+    }
+    std::string out = "Shader Audit: " + std::to_string(total) + " tested, " +
+                      std::to_string(passed) + " passed, " + std::to_string(failed) + " failed";
+    for (const auto& e : errors) {
+        out.push_back('\n');
+        out += e;
+    }
+    return out;
+}
+
 }

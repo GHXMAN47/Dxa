@@ -1,0 +1,116 @@
+{
+ "id": "novatojihalftonedots2",
+ "name": "Bcc Halftone (Boris FX)",
+ "category": "procedural",
+ "suite": "Boris FX",
+ "description": "Dot screen with animated light controlling dot size.",
+ "params": [
+  {
+   "id": "dotsMode",
+   "label": "Dots",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Black",
+    "White"
+   ]
+  },
+  {
+   "id": "dotsFrequency",
+   "label": "Dots Frequency",
+   "type": "float",
+   "default": 45.0,
+   "min": 0.5,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "dotsAngle",
+   "label": "Dots Angle",
+   "type": "float",
+   "default": 33.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 0.1
+  },
+  {
+   "id": "dotsRelWidth",
+   "label": "Dots Rel Width",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "dotsSharpness",
+   "label": "Dots Sharpness",
+   "type": "float",
+   "default": 4.0,
+   "min": 0.0,
+   "max": 20.0,
+   "step": 0.1
+  },
+  {
+   "id": "dotsLighten",
+   "label": "Dots Lighten",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "smoothSource",
+   "label": "Smooth Source",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "color1",
+   "label": "Color1",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "color0",
+   "label": "Color0",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "shiftX",
+   "label": "Dots Shift X",
+   "type": "float",
+   "default": 0.0,
+   "min": -500.0,
+   "max": 500.0,
+   "step": 0.1
+  },
+  {
+   "id": "shiftY",
+   "label": "Dots Shift Y",
+   "type": "float",
+   "default": 0.0,
+   "min": -500.0,
+   "max": 500.0,
+   "step": 0.1
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "com.alightcreative.effects.halftone_lightdots",
+ "novaSourceSha256": "6655a1acfc78f9565698cf41faac3b85f51deaf1d759b632bdd6dd1b4f0500bd",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float dotsMode;\nuniform float dotsFrequency;\nuniform float dotsAngle;\nuniform float dotsRelWidth;\nuniform float dotsSharpness;\nuniform float dotsLighten;\nuniform float smoothSource;\nuniform half4 color1;\nuniform half4 color0;\nuniform float shiftX;\nuniform float shiftY;\nuniform float alpha;\nfloat2 getTexSize();\n float greyScale(float3 c);\n float2x2 rot(float a);\n float smoothLum(float2 uv);\n float2 getTexSize(){\nreturn size;\n}\nconst float3 LUMA=float3(0.2126, 0.7152, 0.0722);\nfloat greyScale(float3 c){\nreturn dot(c, LUMA);\n}\nfloat2x2 rot(float a){\nfloat s=sin(a), c=cos(a);\nreturn float2x2(c,-s, s, c);\n}\nfloat smoothLum(float2 uv){\nif(smoothSource<=0.0)return greyScale(float4(unpremul(image.eval(clamp((uv)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb);\nfloat2 texel=1.0/getTexSize();\nfloat r=clamp(smoothSource, 0.0, 2.0);\nfloat2 o=texel*r;\nfloat acc=0.0;\nfloat w=0.0;\nfor(int j=-1;j<=1;j++){\nfor(int i=-1;i<=1;i++){\nfloat ww=(i==0&&j==0)?2.0:1.0;\nacc+=greyScale(float4(unpremul(image.eval(clamp((uv+float2(float(i), float(j))*o)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb)*ww;\nw+=ww;\n}\n}\nreturn acc/max(w, 1.0);\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat4 src=float4(unpremul(image.eval(clamp((uv)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat lum=smoothLum(uv);\nfloat ang=radians(dotsAngle);\nfloat2 shiftPx=float2(shiftX,-shiftY);\nfloat2 uvShift=uv+shiftPx/size;\nfloat2 p=(uvShift-0.5)*size;\nfloat2 s=rot(ang)*p;\nfloat2 st=s/max(size.y, 1.0);\nfloat freq=max(dotsFrequency, 0.0001);\nfloat2 grid=st*freq;\nfloat2 f=fract(grid)-0.5;\nf.x*=dotsRelWidth;\nfloat dist=length(f);\nfloat rLuma=clamp(1.0-lum+dotsLighten, 0.0, 1.0);\nfloat radius=0.5*rLuma;\nfloat edge=0.01/max(dotsSharpness, 0.0001);\nfloat dotMask=1.0-smoothstep(radius-edge, radius+edge, dist);\nif(dotsMode==1)dotMask=1.0-dotMask;\nfloat3 c0=color0.rgb;\nfloat3 c1=color1.rgb;\nfloat3 halftone=mix(c1, c0, dotMask);\nfloat a=src.a*alpha;\n{\nfloat4 _nova_out=clamp(float4(halftone, 1.0)*a, 0.0, 1.0);\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
+ "thumbnail": "thumb/novatojihalftonedots2.webp"
+}

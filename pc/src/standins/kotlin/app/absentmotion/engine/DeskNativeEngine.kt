@@ -79,6 +79,10 @@ class NativeEngine(backend: Backend = Backend.GANESH) : AutoCloseable {
     fun previewStill(timeMs: Double, width: Int, height: Int, accurateBlur: Boolean): ByteArray? = DesktopNative.still(handle, timeMs, width, height, accurateBlur)
     fun shapeIcon(xml: String, size: Int, color: Int): ByteArray? = DesktopNative.shapeIcon(handle, xml, size, color)
 
+    companion object {
+        fun auditAllShaders(jsonList: String): String = DesktopNative.auditAllShaders(jsonList)
+    }
+
     override fun close() {
         if (handle != 0L) DesktopNative.destroy(handle)
         handle = 0

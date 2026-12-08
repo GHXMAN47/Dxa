@@ -4,8 +4,19 @@
  "category": "stylize",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/RenderCommand__clear', decompiled do bundle .unity3d.",
- "params": [],
+ "params": [
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  }
+ ],
  "novaId": "nv.effect.nodevideo-rendercommand-clear",
  "novaSourceSha256": "e99676b83f4d127d9452d8326d47176aa44ebb739753b3a4f58ba594e7c9ad8c",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\n{\nfloat4 _nova_out=clamp(float4(0.0, 0.0, 0.0, 0.0), 0.0, 1.0);\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\nreturn half4(0.0);\n}\n"
+ "sksl": "uniform float intensity;\nuniform shader image;\nuniform float2 size;\nuniform float4 visible;\nhalf4 _nova_fx_main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\n{\nfloat4 _nova_out=clamp(float4(0.0, 0.0, 0.0, 0.0), 0.0, 1.0);\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\nreturn half4(0.0);\n}\n\nhalf4 main(float2 coord) {\n    half4 _base = image.eval(coord);\n    half4 _fx = _nova_fx_main(coord);\n    _fx = mix(_base, _fx, clamp((intensity - 0.000000) / 1.000000, 0.0, 1.0));\n    return _fx;\n}\n"
 }

@@ -207,6 +207,28 @@ private const val FolderCategoryMin = 24
 
 private val AnimatedTransforms = setOf("location", "rotation", "scale", "tilt", "skew")
 
+private fun buildShaderAuditJsonList(definitions: List<EffectDefinition>): String {
+    val arr = org.json.JSONArray()
+    for (def in definitions) {
+        if (def.native) continue
+        val obj = org.json.JSONObject()
+        obj.put("id", def.key)
+        if (!def.sksl.isNullOrBlank()) {
+            obj.put("sksl", def.sksl)
+        } else if (def.stages.isNotEmpty()) {
+            val stArr = org.json.JSONArray()
+            for (st in def.stages) {
+                stArr.put(org.json.JSONObject().put("sksl", st.sksl))
+            }
+            obj.put("stages", stArr)
+        } else {
+            continue
+        }
+        arr.put(obj)
+    }
+    return arr.toString()
+}
+
 private fun Layer.effectTargetKind(): EffectTargetKind {
     val media = mediaFill
     return when {
@@ -598,7 +620,23 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
 
     val twoPane = LocalAdaptiveSpace.current?.wide == true
     val importNovaLabel = stringResource(R.string.import_nova_preset)
+    val moreLabel = stringResource(R.string.structure_more_actions)
     val launchNovaImport = rememberNovaPresetLauncher(state, catalog) { close() }
+    val auditScope = rememberCoroutineScope()
+    @Suppress("DEPRECATION")
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    var headerMenuOpen by remember { mutableStateOf(false) }
+    val runShaderAudit: () -> Unit = {
+        headerMenuOpen = false
+        auditScope.launch {
+            val report = withContext(Dispatchers.Default) {
+                app.absentmotion.engine.NativeEngine.auditAllShaders(buildShaderAuditJsonList(catalog.definitions))
+            }
+            clipboard.setText(androidx.compose.ui.text.AnnotatedString(report))
+            val summary = report.lineSequence().firstOrNull() ?: "Shader Audit copied"
+            Toast.makeText(context, summary, Toast.LENGTH_SHORT).show()
+        }
+    }
 
     Column(Modifier.fillMaxSize().background(BrowserBg).systemBarsPadding().then(if (deskLayout) Modifier.focusRequester(rootFocus).onKeyEvent(::browserKey).focusable() else Modifier)) {
         helpPage?.let { hPage -> HelpScreen(hPage) { helpPage = null } }
@@ -609,6 +647,14 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                 Text(deskTitle, Modifier.weight(1f).padding(start = if (stepping) 4.dp else 12.dp, end = 12.dp), color = Am.OnDark, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (!isAudioMode) {
                     DeskIcon(HomeIcons.Download, importNovaLabel) { launchNovaImport() }
+                    Box {
+                        DeskIcon(PanelIcons.More, moreLabel) { headerMenuOpen = true }
+                        Presence(headerMenuOpen) {
+                            MenuPopup(DropOrRise, { headerMenuOpen = false }, TransformOrigin(1f, 0f)) {
+                                MenuRow("Copy Shader Audit") { runShaderAudit() }
+                            }
+                        }
+                    }
                     SearchField(query, {
                         query = it
                         if (it.isNotEmpty() && !searching) { state.effectDetail = null; detail = null; searching = true } else if (it.isEmpty() && searching) searching = false
@@ -644,6 +690,14 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                 if (isAudioMode) Spacer(Modifier.size(44.dp))
                 else {
                     BrowserButton(HomeIcons.Download, importNovaLabel) { launchNovaImport() }
+                    Box {
+                        BrowserButton(PanelIcons.More, moreLabel) { headerMenuOpen = true }
+                        Presence(headerMenuOpen) {
+                            MenuPopup(DropOrRise, { headerMenuOpen = false }, TransformOrigin(1f, 0f)) {
+                                MenuRow("Copy Shader Audit") { runShaderAudit() }
+                            }
+                        }
+                    }
                     BrowserButton(EffectIcons.Search, stringResource(R.string.home_search)) {
                         state.effectDetail = null
                         detail = null

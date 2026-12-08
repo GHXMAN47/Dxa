@@ -72,6 +72,7 @@ data class TextAnimator(
     val rotation: FloatArray? = null,
     val opacity: Float? = null,
     val fillColor: Int? = null,
+    val colorAmount: Float? = null,
     val strokeColor: Int? = null,
     val strokeWidth: Float? = null,
     val trackingAmount: Float? = null,
@@ -100,6 +101,7 @@ data class TextAnimator(
             rotation.contentEquals(other.rotation) &&
             opacity == other.opacity &&
             fillColor == other.fillColor &&
+            colorAmount == other.colorAmount &&
             strokeColor == other.strokeColor &&
             strokeWidth == other.strokeWidth &&
             trackingAmount == other.trackingAmount &&
@@ -125,6 +127,7 @@ data class TextAnimator(
         result = 31 * result + (rotation?.contentHashCode() ?: 0)
         result = 31 * result + (opacity?.hashCode() ?: 0)
         result = 31 * result + (fillColor?.hashCode() ?: 0)
+        result = 31 * result + (colorAmount?.hashCode() ?: 0)
         result = 31 * result + (strokeColor?.hashCode() ?: 0)
         result = 31 * result + (strokeWidth?.hashCode() ?: 0)
         result = 31 * result + (trackingAmount?.hashCode() ?: 0)
@@ -248,6 +251,7 @@ private fun XmlNode.toTextAnimator(): TextAnimator {
         rotation = floats("rotation"),
         opacity = float("opacity"),
         fillColor = color("fillColor"),
+        colorAmount = float("colorAmount"),
         strokeColor = color("strokeColor"),
         strokeWidth = float("strokeWidth"),
         trackingAmount = float("trackingAmount"),
@@ -315,6 +319,7 @@ private fun TextAnimator.toXmlNode(): XmlNode {
         rotation?.let { add(valueNode("rotation", floatList(it))) }
         opacity?.let { add(valueNode("opacity", startStr(it))) }
         fillColor?.let { add(valueNode("fillColor", formatColor(it or 0xFF000000.toInt()))) }
+        colorAmount?.let { add(valueNode("colorAmount", startStr(it))) }
         strokeColor?.let { add(valueNode("strokeColor", formatColor(it or 0xFF000000.toInt()))) }
         strokeWidth?.let { add(valueNode("strokeWidth", startStr(it))) }
         trackingAmount?.let { add(valueNode("trackingAmount", startStr(it))) }
@@ -373,6 +378,54 @@ val TextPresets: List<TextPreset> = listOf(
     TextPreset("Multi-Line", "Typewriter", TextAnimator(
         rangeSelector = RangeSelector(start = 0f, end = 100f, offset = -100f, shape = TextAnimatorShape.Square),
         opacity = 0f,
+    ), offsetKeyframes = listOf(
+        Keyframe(0f, "-100"),
+        Keyframe(0.85f, "100"),
+    )),
+    TextPreset("Animate In", "Fade Up By Character", TextAnimator(
+        rangeSelector = RangeSelector(start = 0f, end = 100f, offset = -100f, shape = TextAnimatorShape.RampUp),
+        position = floatArrayOf(0f, 36f, 0f),
+        opacity = 0f,
+    ), offsetKeyframes = listOf(
+        Keyframe(0f, "-100"),
+        Keyframe(0.75f, "100", "cubicBezier 0 0 0.58 1"),
+    )),
+    TextPreset("Organic", "Pop & Bounce", TextAnimator(
+        rangeSelector = RangeSelector(start = 0f, end = 100f, offset = -100f, shape = TextAnimatorShape.Round),
+        scale = floatArrayOf(0f, 0f, 1f),
+        opacity = 0f,
+    ), offsetKeyframes = listOf(
+        Keyframe(0f, "-100"),
+        Keyframe(0.80f, "100", "cubicBezier 0.22 1 0.36 1"),
+    )),
+    TextPreset("Organic", "Wave", TextAnimator(
+        rangeSelector = RangeSelector(start = 0f, end = 40f, offset = -40f, shape = TextAnimatorShape.Smooth),
+        position = floatArrayOf(0f, -24f, 0f),
+    ), offsetKeyframes = listOf(
+        Keyframe(0f, "-40"),
+        Keyframe(1.0f, "100"),
+    )),
+    TextPreset("Animate In", "Slide In By Word", TextAnimator(
+        rangeSelector = RangeSelector(start = 0f, end = 100f, offset = -100f, basedOn = TextAnimatorBasedOn.Words, shape = TextAnimatorShape.RampUp),
+        position = floatArrayOf(-80f, 0f, 0f),
+        opacity = 0f,
+    ), offsetKeyframes = listOf(
+        Keyframe(0f, "-100"),
+        Keyframe(0.75f, "100", "cubicBezier 0 0 0.58 1"),
+    )),
+    TextPreset("Animate In", "Tracking Expand", TextAnimator(
+        rangeSelector = RangeSelector(start = 0f, end = 100f, offset = -100f, shape = TextAnimatorShape.RampUp),
+        trackingAmount = 18f,
+        opacity = 0f,
+    ), offsetKeyframes = listOf(
+        Keyframe(0f, "-100"),
+        Keyframe(0.75f, "100", "cubicBezier 0 0 0.58 1"),
+    )),
+    TextPreset("Organic", "Random Jitter", TextAnimator(
+        rangeSelector = RangeSelector(start = 0f, end = 100f, offset = 0f, randomizeOrder = true),
+        position = floatArrayOf(12f, 12f, 0f),
+        rotation = floatArrayOf(0f, 0f, 12f),
+        wigglySelectors = listOf(WigglySelector(wigglesPerSecond = 8f, maxAmount = 100f, minAmount = -100f)),
     )),
     TextPreset("Animate Out", "Opacity Flicker Out", TextAnimator(
         rangeSelector = RangeSelector(start = 0f, end = 100f, offset = 0f),

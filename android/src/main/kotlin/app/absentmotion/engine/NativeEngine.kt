@@ -141,6 +141,8 @@ class NativeEngine(internal val backend: Backend) : AutoCloseable {
             if (dir.isDirectory || dir.mkdirs()) nativeSetPipelineDir(dir.absolutePath)
         }
 
+        fun auditAllShaders(jsonList: String): String = nativeAuditAllShaders(jsonList.toByteArray())
+
         @JvmStatic private external fun nativeCreate(backend: Int): Long
         @JvmStatic private external fun nativeShapeOutline(scene: ByteArray, t: Float, rounded: Boolean): String?
         @JvmStatic private external fun nativeSetPipelineDir(dir: String)
@@ -152,6 +154,7 @@ class NativeEngine(internal val backend: Backend) : AutoCloseable {
         @JvmStatic private external fun nativeTiming(engine: Long, target: Long): String
         @JvmStatic private external fun nativeSetScene(engine: Long, xml: ByteArray, keepHeld: Boolean): String?
         @JvmStatic private external fun nativeLoadEffect(engine: Long, xml: ByteArray): String
+        @JvmStatic private external fun nativeAuditAllShaders(jsonList: ByteArray): String
         @JvmStatic private external fun nativeForgetHeld(engine: Long)
         @JvmStatic private external fun nativeMaxPictureSize(engine: Long): Int
         @JvmStatic private external fun nativeSetPicture(engine: Long, uri: ByteArray, layerId: Long,

@@ -78,7 +78,7 @@ struct TextAnimatorData {
     std::vector<RangeSelectorData> rangeSelectors;
     std::vector<WigglySelectorData> wigglySelectors;
     Anim anchorPoint, position, scale, skew, skewAxis, rotation, opacity;
-    Anim fillColor, strokeColor, strokeWidth, tracking, characterOffset, blurX, blurY;
+    Anim fillColor, colorAmount, strokeColor, strokeWidth, tracking, characterOffset, blurX, blurY;
     Anim flickerAmount, flickerSpeed, characterValue;
     int characterRange = 0;
     int characterAlignment = 0;
@@ -614,16 +614,30 @@ std::shared_ptr<TextLayout> ParseText(const XmlNode& n) {
         return ParseAnimNode(&node);
     };
     for (const auto& child : n.children) {
-        if (child->name != "textAnimator") continue;
+        if (child->name != "textAnimator" && child->name != "animator") continue;
         TextAnimatorData a;
+        auto nodeStr = [](const XmlNode* node, const char* key, const char* fallback) -> std::string {
+            if (!node) return fallback;
+            if (const XmlNode* sub = node->child(key)) {
+                if (const char* v = sub->attr("value")) return v;
+            }
+            return attr(*node, key, fallback);
+        };
+        auto nodeNum = [](const XmlNode* node, const char* key, float fallback) -> float {
+            if (!node) return fallback;
+            if (const XmlNode* sub = node->child(key)) {
+                if (const char* v = sub->attr("value")) return strtof(v, nullptr);
+            }
+            return number(*node, key, fallback);
+        };
         auto parseRangeNode = [&](const XmlNode* node) {
             RangeSelectorData r;
-            const std::string bo = node ? attr(*node, "basedOn", "Characters") : "Characters";
+            const std::string bo = nodeStr(node, "basedOn", "Characters");
             if (bo == "Words") r.basedOn = 1;
             else if (bo == "Lines") r.basedOn = 2;
             else if (bo == "CharactersExcludingSpaces") r.basedOn = 3;
             else r.basedOn = 0;
-            const std::string sh = node ? attr(*node, "shape", "Square") : "Square";
+            const std::string sh = nodeStr(node, "shape", "Square");
             if (sh == "RampUp") r.shape = 1;
             else if (sh == "RampDown") r.shape = 2;
             else if (sh == "Triangle") r.shape = 3;
@@ -631,11 +645,11 @@ std::shared_ptr<TextLayout> ParseText(const XmlNode& n) {
             else if (sh == "Smooth") r.shape = 5;
             else r.shape = 0;
             if (node) {
-                r.combineMode = parseCombineMode(attr(*node, "mode", "Intersect"));
-                r.easeHigh = number(*node, "easeHigh", 0);
-                r.easeLow = number(*node, "easeLow", 0);
-                r.randomizeOrder = attr(*node, "randomizeOrder") == "true";
-                r.randomSeed = (int)number(*node, "randomSeed", 0);
+                r.combineMode = parseCombineMode(nodeStr(node, "mode", "Intersect"));
+                r.easeHigh = nodeNum(node, "easeHigh", 0);
+                r.easeLow = nodeNum(node, "easeLow", 0);
+                r.randomizeOrder = nodeStr(node, "randomizeOrder", "false") == "true";
+                r.randomSeed = (int)nodeNum(node, "randomSeed", 0);
             }
             auto rangeLeaf = [&](const char* key) {
                 if (const XmlNode* sub = node ? node->child(key) : nullptr) return ParseAnimNode(sub);
@@ -712,6 +726,7 @@ std::shared_ptr<TextLayout> ParseText(const XmlNode& n) {
         a.rotation = own("rotation");
         a.opacity = own("opacity");
         a.fillColor = color("fillColor");
+        a.colorAmount = own("colorAmount");
         a.strokeColor = color("strokeColor");
         a.strokeWidth = own("strokeWidth");
         a.tracking = own("trackingAmount");
@@ -2274,9 +2289,12 @@ void ApplyTextAnimators(const Layer& l, float t, const std::string& shown, const
             const float wClamped = std::clamp(w, 0.0f, 1.0f);
             if (!a.opacity.empty()) g.alpha *= std::max(0.0f, 1.0f + (a.opacity.get(0, t, 1) - 1.0f) * wClamped);
             if (!a.fillColor.empty() && wClamped > 0.001f) {
-                const SkColor4f color = AnimColor(a.fillColor, t, {0, 0, 0, 0});
-                const SkColor4f tint = {color.fR, color.fG, color.fB, std::clamp(color.fA * wClamped, 0.0f, 1.0f)};
-                g.tint = Blend(g.tint.fA > 0 ? g.tint : SkColor4f{0, 0, 0, 0}, tint);
+                const float colorAmt = a.colorAmount.empty() ? 1.0f : std::clamp(a.colorAmount.get(0, t, 100.0f) / 100.0f, 0.0f, 1.0f);
+                if (colorAmt > 0.001f) {
+                    const SkColor4f color = AnimColor(a.fillColor, t, {0, 0, 0, 0});
+                    const SkColor4f tint = {color.fR, color.fG, color.fB, std::clamp(color.fA * colorAmt * wClamped, 0.0f, 1.0f)};
+                    g.tint = Blend(g.tint.fA > 0 ? g.tint : SkColor4f{0, 0, 0, 0}, tint);
+                }
             }
             if (!a.strokeColor.empty() || !a.strokeWidth.empty()) {
                 const SkColor4f color = AnimColor(a.strokeColor, t, {0, 0, 0, 1});

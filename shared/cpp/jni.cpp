@@ -106,6 +106,12 @@ JNIEXPORT jstring JNICALL JNI_FN(nativeLoadEffect)(JNIEnv* env, jclass, jlong en
     return env->NewStringUTF(engineOf(engine)->loadEffect(text).c_str());
 }
 
+JNIEXPORT jstring JNICALL JNI_FN(nativeAuditAllShaders)(JNIEnv* env, jclass, jbyteArray jsonList) {
+    std::string text((size_t)env->GetArrayLength(jsonList), '\0');
+    env->GetByteArrayRegion(jsonList, 0, (jsize)text.size(), reinterpret_cast<jbyte*>(text.data()));
+    return env->NewStringUTF(am::AuditAllShaders(text).c_str());
+}
+
 JNIEXPORT void JNICALL JNI_FN(nativeForgetHeld)(JNIEnv*, jclass, jlong engine) {
     engineOf(engine)->forgetHeld();
 }

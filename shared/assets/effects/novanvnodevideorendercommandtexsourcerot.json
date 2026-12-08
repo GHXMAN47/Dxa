@@ -4,8 +4,19 @@
  "category": "stylize",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/RenderCommand_tex_source_rot', decompiled do bundle .unity3d.",
- "params": [],
+ "params": [
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  }
+ ],
  "novaId": "nv.effect.nodevideo-rendercommand-tex-source-rot",
  "novaSourceSha256": "ba403a9fb21af6defe8e095093490f8ecc1a5c22a12ebef93c8c25786d2ba694",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 u_xlat0 u_xlat0;\nfloat3 u_xlat1 u_xlat1;\nbool3 u_xlatb1 u_xlatb1;\nu_xlat0=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))).xy)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nu_xlatb1.xy=greaterThanEqual((coord/max(size, float2(1.0))).xyxx, float4(0.0, 0.0, 0.0, 0.0)).xy;\nu_xlat1.x=u_xlatb1.x?float(1.0):0.0;\nu_xlat1.y=u_xlatb1.y?float(1.0):0.0;\n;\nu_xlat0=u_xlat0*u_xlat1.xxxx;\nu_xlat1.xz=(-(coord/max(size, float2(1.0))).xy)+float2(1.0, 1.0);\nu_xlatb1.xz=greaterThanEqual(u_xlat1.xxzx, float4(0.0, 0.0, 0.0, 0.0)).xz;\nu_xlat1.x=u_xlatb1.x?float(1.0):0.0;\nu_xlat1.z=u_xlatb1.z?float(1.0):0.0;\n;\nu_xlat0=u_xlat0*u_xlat1.xxxx;\nu_xlat0=u_xlat1.yyyy*u_xlat0;\n{\nfloat4 _nova_out=clamp(u_xlat1.zzzz*u_xlat0, 0.0, 1.0);\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\nreturn half4(0.0);\n}\n"
+ "sksl": "uniform float intensity;\nuniform shader image;\nuniform float2 size;\nuniform float4 visible;\nhalf4 _nova_fx_main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 u_xlat0 u_xlat0;\nfloat3 u_xlat1 u_xlat1;\nbool3 u_xlatb1 u_xlatb1;\nu_xlat0=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))).xy)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nu_xlatb1.xy=greaterThanEqual((coord/max(size, float2(1.0))).xyxx, float4(0.0, 0.0, 0.0, 0.0)).xy;\nu_xlat1.x=u_xlatb1.x?float(1.0):0.0;\nu_xlat1.y=u_xlatb1.y?float(1.0):0.0;\n;\nu_xlat0=u_xlat0*u_xlat1.xxxx;\nu_xlat1.xz=(-(coord/max(size, float2(1.0))).xy)+float2(1.0, 1.0);\nu_xlatb1.xz=greaterThanEqual(u_xlat1.xxzx, float4(0.0, 0.0, 0.0, 0.0)).xz;\nu_xlat1.x=u_xlatb1.x?float(1.0):0.0;\nu_xlat1.z=u_xlatb1.z?float(1.0):0.0;\n;\nu_xlat0=u_xlat0*u_xlat1.xxxx;\nu_xlat0=u_xlat1.yyyy*u_xlat0;\n{\nfloat4 _nova_out=clamp(u_xlat1.zzzz*u_xlat0, 0.0, 1.0);\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\nreturn half4(0.0);\n}\n\nhalf4 main(float2 coord) {\n    half4 _base = image.eval(coord);\n    half4 _fx = _nova_fx_main(coord);\n    _fx = mix(_base, _fx, clamp((intensity - 0.000000) / 1.000000, 0.0, 1.0));\n    return _fx;\n}\n"
 }

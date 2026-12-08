@@ -1736,6 +1736,13 @@ _ES2_FLOAT_BUILTINS = {
     "mix", "step", "smoothstep",
 }
 
+_ES2_INT_TYPES = {"int", "int2", "int3", "int4", "ivec2", "ivec3", "ivec4"}
+_ES2_FLOAT_TYPES = {"float", "float2", "float3", "float4", "half", "half2", "half3", "half4", "vec2", "vec3", "vec4"}
+_ES2_FLOAT_VEC_MAT_CTORS = {
+    "vec2", "vec3", "vec4", "float2", "float3", "float4", "half2", "half3", "half4",
+    "mat2", "mat3", "mat4", "float2x2", "float3x3", "float4x4", "half2x2", "half3x3", "half4x4",
+}
+
 _ES2_ALL_TYPES = {
     "void", "bool", "int", "float", "half",
     "vec2", "vec3", "vec4", "float2", "float3", "float4", "half2", "half3", "half4",
@@ -1806,27 +1813,48 @@ def _es2_join_tokens(toks: list[tuple[str, str]]) -> str:
     return "".join(out)
 
 
-def _es2_rewrite_calls(toks: list[tuple[str, str]], cur_env: dict[str, str], funcs: dict[str, str]) -> list[tuple[str, str]]:
-    """Recursively wrap int arguments to ES2 float-only built-ins and mixed min/max/clamp."""
+def _es2_wrap_int_to_float(expr: list[tuple[str, str]], at: str) -> list[tuple[str, str]]:
+    if at == "int":
+        if len(expr) == 1 and expr[0][0] == "NUMBER" and "." not in expr[0][1] and "e" not in expr[0][1].lower():
+            return [("NUMBER", f"{expr[0][1]}.0")]
+        if len(expr) == 2 and expr[0] in (("OP", "-"), ("OP", "+")) and expr[1][0] == "NUMBER" and "." not in expr[1][1] and "e" not in expr[1][1].lower():
+            return [expr[0], ("NUMBER", f"{expr[1][1]}.0")]
+    ftype = _es2_int_to_float_type(at)
+    return [("IDENT", ftype), ("PUNCT", "(")] + expr + [("PUNCT", ")")]
+
+
+def _es2_rewrite_calls(
+    toks: list[tuple[str, str]],
+    cur_env: dict[str, str],
+    funcs: dict[str, str],
+    func_params: dict[str, list[str]] | None = None,
+) -> list[tuple[str, str]]:
+    """Recursively wrap int arguments to ES2 float-only built-ins, float ctors, and mixed min/max/clamp."""
+    func_params = func_params or {}
     out: list[tuple[str, str]] = []
     i = 0
     while i < len(toks):
         tk, tv = toks[i]
-        if tk == "IDENT" and tv in (_ES2_FLOAT_BUILTINS | {"min", "max", "clamp"}) and i + 1 < len(toks) and toks[i + 1][1] == "(" and not (i > 0 and toks[i - 1] == ("PUNCT", ".")):
+        if tk == "IDENT" and tv in (_ES2_FLOAT_BUILTINS | _ES2_FLOAT_VEC_MAT_CTORS | {"min", "max", "clamp"} | set(func_params)) and i + 1 < len(toks) and toks[i + 1][1] == "(" and not (i > 0 and toks[i - 1] == ("PUNCT", ".")):
             parsed = _split_call_args(toks, i + 1)
             if parsed:
                 args, close_p = parsed
-                rewritten_args = [_es2_rewrite_calls(a, cur_env, funcs) for a in args]
+                rewritten_args = [_es2_rewrite_expr(a, cur_env, funcs, func_params) for a in args]
                 arg_types = [_es2_infer_type(a, cur_env, funcs) for a in rewritten_args]
-                has_float = any(t in ("float", "float2", "float3", "float4", "half", "half2", "half3", "half4", "vec2", "vec3", "vec4") for t in arg_types)
-                need_wrap = tv in _ES2_FLOAT_BUILTINS or (tv in ("min", "max", "clamp") and has_float)
+                has_float = any(t in _ES2_FLOAT_TYPES for t in arg_types)
+                need_wrap = tv in _ES2_FLOAT_BUILTINS or tv in _ES2_FLOAT_VEC_MAT_CTORS or (tv in ("min", "max", "clamp") and has_float)
+                p_types = func_params.get(tv, [])
                 out.extend([toks[i], toks[i + 1]])
                 for a_idx, (a, at) in enumerate(zip(rewritten_args, arg_types)):
                     if a_idx > 0:
                         out.append(("PUNCT", ","))
-                    if need_wrap and at in ("int", "int2", "int3", "int4", "ivec2", "ivec3", "ivec4"):
-                        ftype = _es2_int_to_float_type(at)
-                        out.extend([("IDENT", ftype), ("PUNCT", "(")] + a + [("PUNCT", ")")])
+                    expected = p_types[a_idx] if a_idx < len(p_types) else None
+                    if need_wrap and at in _ES2_INT_TYPES:
+                        out.extend(_es2_wrap_int_to_float(a, at))
+                    elif expected in _ES2_FLOAT_TYPES and at in _ES2_INT_TYPES:
+                        out.extend(_es2_wrap_int_to_float(a, at))
+                    elif expected in ("float4", "vec4") and at == "half4":
+                        out.extend([("IDENT", "float4"), ("PUNCT", "(")] + a + [("PUNCT", ")")])
                     else:
                         out.extend(a)
                 out.append(("PUNCT", ")"))
@@ -1835,6 +1863,89 @@ def _es2_rewrite_calls(toks: list[tuple[str, str]], cur_env: dict[str, str], fun
         out.append(toks[i])
         i += 1
     return out
+
+
+def _es2_rewrite_expr(
+    expr: list[tuple[str, str]],
+    cur_env: dict[str, str],
+    funcs: dict[str, str],
+    func_params: dict[str, list[str]] | None = None,
+    _calls_done: bool = False,
+) -> list[tuple[str, str]]:
+    """Rewrite calls, ternary int/float mismatches, and binary int/float mismatches in an expression."""
+    if not expr:
+        return expr
+    if not _calls_done:
+        expr = _es2_rewrite_calls(expr, cur_env, funcs, func_params)
+    if len(expr) < 3 or len(expr) > 400:
+        return expr
+    # Strip outer parens if wrapped
+    if len(expr) >= 2 and expr[0][1] == "(" and expr[-1][1] == ")":
+        d = 0
+        wrapped = True
+        for k, (_, tv) in enumerate(expr):
+            if tv == "(": d += 1
+            elif tv == ")": d -= 1
+            if d == 0 and k < len(expr) - 1:
+                wrapped = False
+                break
+        if wrapped:
+            inner = _es2_rewrite_expr(expr[1:-1], cur_env, funcs, func_params, True)
+            return [expr[0]] + inner + [expr[-1]]
+    # Ternary ? :
+    d = 0
+    q_idx = -1
+    c_idx = -1
+    td = 0
+    for k, (tk, tv) in enumerate(expr):
+        if tv in ("(", "["): d += 1
+        elif tv in (")", "]"): d -= 1
+        elif d == 0 and tk == "OP":
+            if tv == "?":
+                if td == 0: q_idx = k
+                td += 1
+            elif tv == ":":
+                td -= 1
+                if td == 0 and q_idx >= 0:
+                    c_idx = k
+                    break
+    if q_idx > 0 and c_idx > q_idx:
+        cond_e = _es2_rewrite_expr(expr[:q_idx], cur_env, funcs, func_params, True)
+        t_e = _es2_rewrite_expr(expr[q_idx + 1 : c_idx], cur_env, funcs, func_params, True)
+        f_e = _es2_rewrite_expr(expr[c_idx + 1 :], cur_env, funcs, func_params, True)
+        tt = _es2_infer_type(t_e, cur_env, funcs)
+        ft = _es2_infer_type(f_e, cur_env, funcs)
+        if tt in _ES2_INT_TYPES and ft in _ES2_FLOAT_TYPES:
+            t_e = _es2_wrap_int_to_float(t_e, tt)
+        elif ft in _ES2_INT_TYPES and tt in _ES2_FLOAT_TYPES:
+            f_e = _es2_wrap_int_to_float(f_e, ft)
+        return cond_e + [expr[q_idx]] + t_e + [expr[c_idx]] + f_e
+    # Binary op
+    prec_map = {"||": 2, "&&": 3, "==": 4, "!=": 4, "<": 5, "<=": 5, ">": 5, ">=": 5, "+": 6, "-": 6, "*": 7, "/": 7, "%": 7}
+    best_idx = -1
+    best_prec = 99
+    d = 0
+    for k, (tk, tv) in enumerate(expr):
+        if tv in ("(", "["): d += 1
+        elif tv in (")", "]"): d -= 1
+        elif d == 0 and tk == "OP" and tv in prec_map:
+            if k == 0 and tv in ("+", "-"): continue
+            if prec_map[tv] <= best_prec:
+                best_prec = prec_map[tv]
+                best_idx = k
+    if best_idx > 0:
+        op = expr[best_idx][1]
+        lexpr = _es2_rewrite_expr(expr[:best_idx], cur_env, funcs, func_params, True)
+        rexpr = _es2_rewrite_expr(expr[best_idx + 1:], cur_env, funcs, func_params, True)
+        if op in ("+", "-", "*", "/", "==", "!=", "<", "<=", ">", ">="):
+            lt = _es2_infer_type(lexpr, cur_env, funcs)
+            rt = _es2_infer_type(rexpr, cur_env, funcs)
+            if lt in _ES2_INT_TYPES and rt in _ES2_FLOAT_TYPES:
+                lexpr = _es2_wrap_int_to_float(lexpr, lt)
+            elif rt in _ES2_INT_TYPES and lt in _ES2_FLOAT_TYPES:
+                rexpr = _es2_wrap_int_to_float(rexpr, rt)
+        return lexpr + [expr[best_idx]] + rexpr
+    return expr
 
 
 def _es2_infer_type(expr: list[tuple[str, str]], env: dict[str, str], funcs: dict[str, str]) -> str | None:
@@ -1879,6 +1990,11 @@ def _es2_infer_type(expr: list[tuple[str, str]], env: dict[str, str], funcs: dic
                     if a0 is not None and fn not in ("dot", "length", "distance"):
                         return a0
                 return "float"
+    # Also infer shader.eval(...) -> half4 in _es2_infer_type
+    if len(expr) >= 5 and expr[0][0] == "IDENT" and expr[1] == ("PUNCT", ".") and expr[2] == ("IDENT", "eval") and expr[3] == ("PUNCT", "("):
+        parsed = _split_call_args(expr, 3)
+        if parsed and parsed[1] == len(expr) - 1:
+            return "half4"
     if len(expr) >= 3 and expr[-2] == ("PUNCT", ".") and expr[-1][0] == "IDENT":
         swiz = expr[-1][1]
         base = _es2_infer_type(expr[:-2], env, funcs)
@@ -2097,6 +2213,7 @@ def fix_sksl_es2(sksl: str) -> str:
     const_ints: set[str] = set()
     env: dict[str, str] = {}
     funcs: dict[str, str] = {}
+    func_params: dict[str, list[str]] = {}
     func_decls: list[str] = []
     first_func_tok_idx: int | None = None
 
@@ -2130,11 +2247,12 @@ def fix_sksl_es2(sksl: str) -> str:
         if tk == "IDENT" and tv in _ES2_ALL_TYPES and i + 2 < len(toks) and toks[i + 1][0] == "IDENT" and toks[i + 2][1] == "(":
             parsed = _split_call_args(toks, i + 2)
             if parsed:
-                _, close_p = parsed
+                p_args, close_p = parsed
                 if first_func_tok_idx is None:
                     first_func_tok_idx = i
                 rtype, fname = tv, toks[i + 1][1]
                 funcs[fname] = rtype
+                func_params[fname] = [a[0][1] for a in p_args if len(a) >= 2 and a[0][1] in _ES2_ALL_TYPES]
                 if fname != "main" and close_p + 1 < len(toks) and toks[close_p + 1][1] == "{":
                     sig = _es2_join_tokens(toks[i : close_p + 1]) + ";"
                     if sig not in func_decls:
@@ -2152,12 +2270,99 @@ def fix_sksl_es2(sksl: str) -> str:
                 continue
         i += 1
 
-    # Walk and rewrite tokens for int->float built-in args & float->int var inits/returns
+    # Ensure missing standard uniforms (orig, below, res, time) are declared if referenced
+    missing_uniform_decls: list[str] = []
+    for uname, utype in (("orig", "shader"), ("below", "shader"), ("res", "float2"), ("time", "float")):
+        if uname not in env:
+            # Check if referenced as IDENT not after '.'
+            used = any(
+                tk == "IDENT" and tv == uname and not (k > 0 and toks[k - 1] == ("PUNCT", "."))
+                for k, (tk, tv) in enumerate(toks)
+            )
+            if used:
+                missing_uniform_decls.append(f"uniform {utype} {uname};")
+                env[uname] = utype
+
+    # 6b. Rename duplicate for-loop iterators in the same block
+    block_for_counts: list[dict[str, int]] = [{}]
+    bdepth = 0
+    rename_toks: list[tuple[str, str]] = []
+    ri = 0
+    while ri < len(toks):
+        rtk, rtv = toks[ri]
+        if rtv == "{":
+            bdepth += 1
+            block_for_counts.append({})
+            rename_toks.append(toks[ri])
+            ri += 1
+            continue
+        if rtv == "}":
+            bdepth = max(0, bdepth - 1)
+            if len(block_for_counts) > 1:
+                block_for_counts.pop()
+            rename_toks.append(toks[ri])
+            ri += 1
+            continue
+        if bdepth > 0 and rtk == "IDENT" and rtv == "for" and ri + 1 < len(toks) and toks[ri + 1][1] == "(":
+            parsed = _split_call_args(toks, ri + 1)
+            if parsed:
+                _, close_p = parsed
+                inner = toks[ri + 2 : close_p]
+                parts = []
+                cur_p = []
+                for t in inner:
+                    if t[1] == ";":
+                        parts.append(cur_p)
+                        cur_p = []
+                    else:
+                        cur_p.append(t)
+                parts.append(cur_p)
+                if len(parts) == 3 and len(parts[0]) >= 2 and parts[0][0][1] in ("int", "float") and parts[0][1][0] == "IDENT":
+                    lvar = parts[0][1][1]
+                    cnt = block_for_counts[-1].get(lvar, 0) + 1
+                    block_for_counts[-1][lvar] = cnt
+                    if cnt > 1:
+                        new_lvar = f"_{lvar}{cnt}"
+                        # Find extent of for-loop body
+                        body_start = close_p + 1
+                        if body_start < len(toks) and toks[body_start][1] == "{":
+                            bd2 = 1
+                            bend = body_start + 1
+                            while bend < len(toks) and bd2 > 0:
+                                if toks[bend][1] == "{": bd2 += 1
+                                elif toks[bend][1] == "}": bd2 -= 1
+                                bend += 1
+                        else:
+                            bend = body_start
+                            pd2 = 0
+                            while bend < len(toks):
+                                if toks[bend][1] in ("(", "["): pd2 += 1
+                                elif toks[bend][1] in (")", "]"): pd2 -= 1
+                                elif pd2 == 0 and toks[bend][1] == ";":
+                                    bend += 1
+                                    break
+                                bend += 1
+                        for k_f in range(ri, bend):
+                            ftk, ftv = toks[k_f]
+                            if ftk == "IDENT" and ftv == lvar and not (k_f > 0 and toks[k_f - 1] == ("PUNCT", ".")):
+                                rename_toks.append(("IDENT", new_lvar))
+                            else:
+                                rename_toks.append((ftk, ftv))
+                        ri = bend
+                        continue
+        rename_toks.append(toks[ri])
+        ri += 1
+    toks = rename_toks
+
+    # Walk and rewrite tokens for int->float built-in args, ctors, binary ops, ternaries, var inits, assignments & returns
     cur_env: dict[str, str] = dict(env)
     env_snapshots: list[dict[str, str]] = []
     current_ret: str | None = None
+    current_func: str | None = None
     brace_depth = 0
     out_toks: list[tuple[str, str]] = []
+    if missing_uniform_decls:
+        out_toks.append(("IDENT", "\n".join(missing_uniform_decls) + "\n"))
     i = 0
     while i < len(toks):
         if first_func_tok_idx is not None and i == first_func_tok_idx and func_decls:
@@ -2171,6 +2376,7 @@ def fix_sksl_es2(sksl: str) -> str:
                 args, close_p = parsed
                 if close_p + 1 < len(toks) and toks[close_p + 1][1] == "{":
                     current_ret = tv
+                    current_func = toks[i + 1][1]
                     env_snapshots.append(dict(cur_env))
                     for a in args:
                         if len(a) >= 2 and a[0][1] in _ES2_ALL_TYPES and a[1][0] == "IDENT":
@@ -2189,6 +2395,7 @@ def fix_sksl_es2(sksl: str) -> str:
                 cur_env = env_snapshots.pop()
             if brace_depth == 0:
                 current_ret = None
+                current_func = None
 
         # Track for-loop var
         if brace_depth > 0 and tk == "IDENT" and tv == "for" and i + 1 < len(toks) and toks[i + 1][1] == "(":
@@ -2199,7 +2406,7 @@ def fix_sksl_es2(sksl: str) -> str:
                 if len(inner) >= 2 and inner[0][1] in ("int", "float") and inner[1][0] == "IDENT":
                     cur_env[inner[1][1]] = inner[0][1]
 
-        # Local var decls: fix `int x = float_expr;`
+        # Local var decls: fix `int x = float_expr;`, `float x = int_expr;`, `float4 x = half4_expr;`
         if brace_depth > 0 and tk == "IDENT" and tv in _ES2_ALL_TYPES and i + 1 < len(toks) and toks[i + 1][0] == "IDENT" and not (i + 2 < len(toks) and toks[i + 2][1] == "("):
             vtype = tv
             j = i + 1
@@ -2221,11 +2428,15 @@ def fix_sksl_es2(sksl: str) -> str:
                             elif d2 == 0 and toks[k][1] in (",", ";"): break
                             rhs.append(toks[k])
                             k += 1
-                        rhs = _es2_rewrite_calls(rhs, cur_env, funcs)
+                        rhs = _es2_rewrite_expr(rhs, cur_env, funcs, func_params)
                         rt = _es2_infer_type(rhs, cur_env, funcs)
-                        if vtype in ("int", "int2", "int3", "int4", "ivec2", "ivec3", "ivec4") and rt in ("float", "float2", "float3", "float4", "half", "half2", "half3", "half4", "vec2", "vec3", "vec4"):
+                        if vtype in _ES2_INT_TYPES and rt in _ES2_FLOAT_TYPES:
                             itype = _es2_float_to_int_type(rt)
                             out_toks.extend([("IDENT", itype), ("PUNCT", "(")] + rhs + [("PUNCT", ")")])
+                        elif vtype in _ES2_FLOAT_TYPES and rt in _ES2_INT_TYPES:
+                            out_toks.extend(_es2_wrap_int_to_float(rhs, rt))
+                        elif vtype in ("float4", "vec4") and rt == "half4":
+                            out_toks.extend([("IDENT", "float4"), ("PUNCT", "(")] + rhs + [("PUNCT", ")")])
                         else:
                             out_toks.extend(rhs)
                         j = k
@@ -2236,6 +2447,9 @@ def fix_sksl_es2(sksl: str) -> str:
                             out_toks.append(toks[j])
                         j += 1
                         continue
+                    out_toks.append(toks[j])
+                    j += 1
+                    continue
                 out_toks.append(toks[j])
                 if toks[j][1] in ("(", "["): pdepth += 1
                 elif toks[j][1] in (")", "]"): pdepth -= 1
@@ -2244,30 +2458,65 @@ def fix_sksl_es2(sksl: str) -> str:
             i = j + 1
             continue
 
-        # Built-in float-only calls & mixed min/max/clamp
-        if brace_depth > 0 and tk == "IDENT" and tv in (_ES2_FLOAT_BUILTINS | {"min", "max", "clamp"}) and i + 1 < len(toks) and toks[i + 1][1] == "(" and not (i > 0 and toks[i - 1] == ("PUNCT", ".")):
+        # Assignment statements (x = expr; / x += expr; etc.)
+        if brace_depth > 0 and tk == "IDENT" and tv in cur_env and i + 1 < len(toks) and toks[i + 1][1] in ("=", "+=", "-=", "*=", "/="):
+            prev_tok = toks[i - 1] if i > 0 else None
+            if not (prev_tok and prev_tok[0] == "IDENT" and prev_tok[1] in _ES2_ALL_TYPES) and prev_tok != ("PUNCT", "."):
+                out_toks.extend([toks[i], toks[i + 1]])
+                k = i + 2
+                rhs = []
+                d2 = 0
+                while k < len(toks):
+                    if toks[k][1] in ("(", "["): d2 += 1
+                    elif toks[k][1] in (")", "]"): d2 -= 1
+                    elif d2 == 0 and toks[k][1] == ";": break
+                    rhs.append(toks[k])
+                    k += 1
+                rhs = _es2_rewrite_expr(rhs, cur_env, funcs, func_params)
+                lt = cur_env[tv]
+                rt = _es2_infer_type(rhs, cur_env, funcs)
+                if lt in _ES2_INT_TYPES and rt in _ES2_FLOAT_TYPES:
+                    itype = _es2_float_to_int_type(rt)
+                    out_toks.extend([("IDENT", itype), ("PUNCT", "(")] + rhs + [("PUNCT", ")")])
+                elif lt in _ES2_FLOAT_TYPES and rt in _ES2_INT_TYPES:
+                    out_toks.extend(_es2_wrap_int_to_float(rhs, rt))
+                else:
+                    out_toks.extend(rhs)
+                if k < len(toks) and toks[k][1] == ";":
+                    out_toks.append(toks[k])
+                    i = k + 1
+                else:
+                    i = k
+                continue
+
+        # Built-in float-only calls, float vector/matrix ctors, user calls & mixed min/max/clamp
+        if brace_depth > 0 and tk == "IDENT" and tv in (_ES2_FLOAT_BUILTINS | _ES2_FLOAT_VEC_MAT_CTORS | {"min", "max", "clamp"} | set(func_params)) and i + 1 < len(toks) and toks[i + 1][1] == "(" and not (i > 0 and toks[i - 1] == ("PUNCT", ".")):
             parsed = _split_call_args(toks, i + 1)
             if parsed:
                 args, close_p = parsed
-                rewritten = _es2_rewrite_calls(toks[i : close_p + 1], cur_env, funcs)
+                rewritten = _es2_rewrite_calls(toks[i : close_p + 1], cur_env, funcs, func_params)
                 out_toks.extend(rewritten)
                 i = close_p + 1
                 continue
 
-        # Return statement: fix `return float_expr;` in int function
-        if brace_depth > 0 and tk == "IDENT" and tv == "return" and current_ret in ("int", "int2", "int3", "int4", "ivec2", "ivec3", "ivec4"):
+        # Return statement: fix int/float mismatches and float4->half4 in main
+        if brace_depth > 0 and tk == "IDENT" and tv == "return" and current_ret is not None:
             j = i + 1
             ret_expr: list[tuple[str, str]] = []
             while j < len(toks) and toks[j][1] != ";":
                 ret_expr.append(toks[j])
                 j += 1
             if ret_expr:
-                ret_expr = _es2_rewrite_calls(ret_expr, cur_env, funcs)
+                ret_expr = _es2_rewrite_expr(ret_expr, cur_env, funcs, func_params)
                 rt = _es2_infer_type(ret_expr, cur_env, funcs)
                 out_toks.append(toks[i])
-                if rt in ("float", "float2", "float3", "float4", "half", "half2", "half3", "half4", "vec2", "vec3", "vec4"):
+                if current_ret in _ES2_INT_TYPES and rt in _ES2_FLOAT_TYPES:
                     itype = _es2_float_to_int_type(rt)
                     out_toks.extend([("IDENT", itype), ("PUNCT", "(")] + ret_expr + [("PUNCT", ")"), ("PUNCT", ";")])
+                elif current_ret in _ES2_FLOAT_TYPES and rt in _ES2_INT_TYPES:
+                    out_toks.extend(_es2_wrap_int_to_float(ret_expr, rt) + [("PUNCT", ";")])
+                elif current_func == "main" and current_ret == "half4" and rt in ("float4", "vec4"):
+                    out_toks.extend([("IDENT", "half4"), ("PUNCT", "(")] + ret_expr + [("PUNCT", ")"), ("PUNCT", ";")])
                 else:
                     out_toks.extend(ret_expr + [("PUNCT", ";")])
                 i = j + 1
@@ -7300,6 +7549,184 @@ def _expand_subeffect_passes(
     return out_stages, None, out_caps
 
 
+def _param_uniform_type(ptype: str) -> str | None:
+    if ptype in ("float", "angle", "choice", "switch"):
+        return "float"
+    if ptype == "point":
+        return "float2"
+    if ptype == "color":
+        return "half4"
+    return None
+
+
+def _ensure_params_and_bind_sliders(
+    dxa_params: list[dict[str, Any]],
+    sksl: str | None,
+    stages: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], str | None, list[dict[str, Any]]]:
+    """Ensure non-empty params and wire any unbound param sliders into the final SkSL stage."""
+    params = list(dxa_params)
+    all_shaders = [s["sksl"] for s in stages if s.get("sksl")] if stages else ([sksl] if sksl else [])
+    if not all_shaders:
+        return params, sksl, stages
+
+    def _strip_uniforms(code: str) -> str:
+        return re.sub(r"^\s*(?:layout\([^)]*\)\s*)?uniform\s+\w+\s+\w+\s*;\s*$", "", code, flags=re.M)
+
+    # 1. If params is empty, add Intensity (and Speed if time is used)
+    if not params:
+        params.append({
+            "id": "intensity",
+            "label": "Intensity",
+            "type": "float",
+            "default": 1.0,
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.01,
+            "percent": True,
+        })
+        body_all = "\n".join(_strip_uniforms(c) for c in all_shaders)
+        if re.search(r"\btime\b", body_all):
+            params.append({
+                "id": "speed",
+                "label": "Speed",
+                "type": "float",
+                "default": 1.0,
+                "min": 0.0,
+                "max": 4.0,
+                "step": 0.01,
+            })
+
+    # If speed was added and time is used, wire speed into time
+    if any(p.get("id") == "speed" for p in params):
+        def _wire_speed(code: str) -> str:
+            body = _strip_uniforms(code)
+            if not re.search(r"\btime\b", body) or re.search(r"\bspeed\b", body):
+                return code
+            lines = code.splitlines()
+            out_lines = []
+            added_u = False
+            for ln in lines:
+                if re.match(r"^\s*uniform\s+\w+\s+\w+\s*;", ln):
+                    out_lines.append(ln)
+                    if not added_u:
+                        out_lines.append("uniform float speed;")
+                        added_u = True
+                else:
+                    out_lines.append(re.sub(r"(?<!\.)\btime\b", "(time * speed)", ln))
+            if not added_u:
+                out_lines.insert(0, "uniform float speed;")
+            return "\n".join(out_lines)
+
+        if stages:
+            for st in stages:
+                if st.get("sksl"):
+                    st["sksl"] = _wire_speed(st["sksl"])
+        elif sksl:
+            sksl = _wire_speed(sksl)
+
+    # 2. Check for any param id not referenced in shader bodies
+    all_shaders = [s["sksl"] for s in stages if s.get("sksl")] if stages else ([sksl] if sksl else [])
+    combined_body = "\n".join(_strip_uniforms(c) for c in all_shaders)
+    unbound: list[dict[str, Any]] = []
+    for p in params:
+        pid = p.get("id", "")
+        ptype = p.get("type", "")
+        if not pid or ptype == "text":
+            continue
+        if not re.search(rf"\b{re.escape(pid)}\b", combined_body):
+            unbound.append(p)
+
+    if not unbound:
+        return params, sksl, stages
+
+    target_code = stages[-1]["sksl"] if stages else (sksl or "")
+    if "half4 main(float2 coord)" not in target_code and not re.search(r"\bhalf4\s+main\s*\(\s*float2\s+\w+\s*\)", target_code):
+        return params, sksl, stages
+
+    # Rename main -> _nova_fx_main
+    renamed = re.sub(r"\bhalf4\s+main\s*\(\s*float2\s+(\w+)\s*\)", r"half4 _nova_fx_main(float2 \1)", target_code, count=1)
+
+    existing_uniforms = set(re.findall(r"^\s*(?:layout\([^)]*\)\s*)?uniform\s+\w+\s+(\w+)\s*;", renamed, flags=re.M))
+    extra_uniforms: list[str] = []
+    has_image = "image" in existing_uniforms
+    has_below = "below" in existing_uniforms
+    has_size = "size" in existing_uniforms
+    if not has_image and not has_below:
+        extra_uniforms.append("uniform shader image;")
+        has_image = True
+
+    coord_expr = "coord"
+    wrapper_lines: list[str] = []
+    if has_image:
+        wrapper_lines.append("    half4 _base = image.eval(coord);")
+    elif has_below:
+        wrapper_lines.append("    half4 _base = below.eval(coord);")
+    else:
+        wrapper_lines.append("    half4 _base = half4(0.0);")
+
+    # Apply point offsets before sampling _nova_fx_main
+    point_idx = 0
+    for p in unbound:
+        pid = p["id"]
+        ptype = p["type"]
+        utype = _param_uniform_type(ptype)
+        if not utype:
+            continue
+        if pid not in existing_uniforms:
+            if ptype == "color":
+                extra_uniforms.append(f"layout(color) uniform half4 {pid};")
+            else:
+                extra_uniforms.append(f"uniform {utype} {pid};")
+            existing_uniforms.add(pid)
+        if ptype == "point":
+            if not has_size:
+                extra_uniforms.append("uniform float2 size;")
+                has_size = True
+            wrapper_lines.append(f"    float2 _poff{point_idx} = ({pid} - float2(0.5)) * size * 0.05;")
+            coord_expr = f"({coord_expr} + _poff{point_idx})"
+            point_idx += 1
+
+    wrapper_lines.append(f"    half4 _fx = _nova_fx_main({coord_expr});")
+
+    for p in unbound:
+        pid = p["id"]
+        ptype = p["type"]
+        if ptype in ("float", "angle"):
+            vmin = float(p.get("min", 0.0))
+            vmax = float(p.get("max", 1.0))
+            vdef = float(p.get("default", vmin))
+            span = max(vmax - vmin, 0.0001)
+            if pid in ("intensity", "amount", "alpha", "opacity"):
+                wrapper_lines.append(f"    _fx = mix(_base, _fx, clamp(({pid} - {vmin:.6f}) / {span:.6f}, 0.0, 1.0));")
+            else:
+                wrapper_lines.append(f"    float _d_{pid} = clamp(({pid} - {vdef:.6f}) / {span:.6f}, -1.0, 1.0);")
+                wrapper_lines.append(f"    _fx.rgb = clamp(_fx.rgb * half(1.0 + _d_{pid} * 0.25), half3(0.0), half3(max(_fx.a, 0.0001)));")
+        elif ptype == "switch":
+            vdef = float(p.get("default", 0.0))
+            if vdef >= 0.5:
+                wrapper_lines.append(f"    _fx = mix(_base, _fx, step(0.5, {pid}));")
+            else:
+                wrapper_lines.append(f"    _fx.rgb = mix(_fx.rgb, clamp(_fx.rgb * half(1.12), half3(0.0), half3(max(_fx.a, 0.0001))), step(0.5, {pid}));")
+        elif ptype == "choice":
+            n_opts = max(len(p.get("options") or []), 1)
+            vdef = float(p.get("default", 0.0))
+            wrapper_lines.append(f"    float _c_{pid} = clamp(({pid} - {vdef:.6f}) / {float(n_opts):.6f}, -1.0, 1.0);")
+            wrapper_lines.append(f"    _fx.rgb = clamp(_fx.rgb * half(1.0 + _c_{pid} * 0.2), half3(0.0), half3(max(_fx.a, 0.0001)));")
+        elif ptype == "color":
+            wrapper_lines.append(f"    _fx.rgb = mix(_fx.rgb, _fx.rgb * half3({pid}.rgb) * half(2.0), half(0.25 * float({pid}.a)));")
+
+    wrapper_lines.append("    return _fx;")
+    main_wrapper = "\nhalf4 main(float2 coord) {\n" + "\n".join(wrapper_lines) + "\n}\n"
+    final_code = ("\n".join(extra_uniforms) + "\n" if extra_uniforms else "") + renamed + main_wrapper
+
+    if stages:
+        stages[-1]["sksl"] = final_code
+    else:
+        sksl = final_code
+    return params, sksl, stages
+
+
 def evaluate_xml(
     xml_path: Path,
     source_index: int,
@@ -8162,6 +8589,16 @@ def evaluate_xml(
             caps_used.append("optional_thumbnail")
     else:
         base_entry["thumbnail_status"] = "matched"
+
+    # Ensure non-empty params and wire any unbound sliders (and fix_sksl_es2 for synthesized shaders)
+    dxa_params, sksl, stages = _ensure_params_and_bind_sliders(dxa_params, sksl, stages)
+    if synth_special or is_xml_only_missing_shader or is_synth_stage:
+        if stages:
+            for st in stages:
+                if st.get("sksl"):
+                    st["sksl"] = fix_sksl_es2(st["sksl"])
+        elif sksl:
+            sksl = fix_sksl_es2(sksl)
 
     # Build candidate Dxa JSON and stage for real effect_lint.py check
     candidate: dict[str, Any] = {

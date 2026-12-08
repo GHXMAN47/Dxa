@@ -1,20 +1,20 @@
 Nova XML -> Dxa Scan & Skip Summary
 Total XML files: 1997
 Parsed successfully: 1997
-Convertible: 1520
-Existing/duplicate: 62
-Unsupported/other skipped: 415
+Convertible: 1336
+Existing/duplicate: 49
+Unsupported/other skipped: 612
 Malformed: 0
-Single-pass convertible: 1215
-Multi-pass convertible: 305
+Single-pass convertible: 1124
+Multi-pass convertible: 212
 Compute pixel-parallel convertible (XML): 0
-Convertible with matched thumbnail: 1215
-Convertible without thumbnail: 305
+Convertible with matched thumbnail: 1073
+Convertible without thumbnail: 263
 Standalone .comp compute shaders scanned: 23
 
 Counts by skip reason:
-  internal_or_deprecated: 154
-  cpu_or_script_stage: 30
+  internal_or_deprecated: 156
+  cpu_or_script_stage: 31
   mutable_global: 21
   unresolved_identifier:rx: 18
   multipass_missing_subeffect: 6
@@ -44,7 +44,6 @@ Counts by skip reason:
   duplicate_suite_name:novaamblockdissolve: 2
   duplicate_suite_name:novaamcolorize: 2
   duplicate_suite_name:novaamflicker: 2
-  duplicate_suite_name:novaampinchbulge: 2
   duplicate_suite_name:novaampulseopacity: 2
   duplicate_suite_name:novaampulsesize: 2
   duplicate_suite_name:novaamswing: 2
@@ -90,27 +89,16 @@ Counts by skip reason:
   cpu_or_kotlin_stage:vector: 1
   duplicate_suite_name:novaamcontourgradient: 1
   duplicate_suite_name:novaamcontourlines: 1
-  duplicate_suite_name:novaamcopybackground: 1
   duplicate_suite_name:novaamexposure: 1
   duplicate_suite_name:novaamfade: 1
-  duplicate_suite_name:novaamfeather: 1
-  duplicate_suite_name:novaamfliplegacy: 1
-  duplicate_suite_name:novaamgrunge: 1
   duplicate_suite_name:novaamhueshift: 1
-  duplicate_suite_name:novaamlinearstreaks: 1
   duplicate_suite_name:novaamradialrays: 1
-  duplicate_suite_name:novaamreplacecolor: 1
   duplicate_suite_name:novaamscaleassist: 1
   duplicate_suite_name:novaamshakeparts: 1
-  duplicate_suite_name:novaamsmoothedges: 1
   duplicate_suite_name:novaamsolidcolor: 1
   duplicate_suite_name:novaamstripes: 1
-  duplicate_suite_name:novabcchalftone: 1
-  duplicate_suite_name:novabcclensblur: 1
   duplicate_suite_name:novanvumdeepbloom: 1
   duplicate_suite_name:novanvumedgeoutline: 1
-  duplicate_suite_name:novasapphireglow: 1
-  duplicate_suite_name:novasapphireglowaura: 1
   duplicate_suite_name:novasigsignal: 1
   duplicate_suite_name:novatcparticular: 1
   duplicate_suite_name:novatojiboxblur3: 1
@@ -122,50 +110,243 @@ Counts by skip reason:
   duplicate_suite_name:novatojiskexnxxvrcombinednew: 1
   invalid_param_range:bleed: 1
   invalid_xyz_param:rotDeg: 1
-  lint_error:novaaedisplacementmap: sksl: non-constant array index in `p[i]`: 1
+  lint_error:novaae4colorgradient: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaaeanglecontrol: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaaecheckboxcontrol: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaaecolorcontrol: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaaedisplacementmap: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaaefill: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaaeinvert: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaaelevels: sksl: float vector/matrix constructor float2() called with int2: 1
   lint_error:novaaemedian: sksl: non-constant array index in `v[j]`: 1
-  lint_error:novaambox: sksl: non-constant array index in `sobra[i]`: 1
-  lint_error:novaamedgeglow: stage 0: non-constant array index in `sobra[i]`: 1
-  lint_error:novaamfillbehind: stage 0: non-constant array index in `sobra[i]`: 1
-  lint_error:novaamfliplayer2legacy: sksl: non-constant array index in `sobra[i]`: 1
-  lint_error:novaamfliplayer: sksl: non-constant array index in `sobra[i]`: 1
-  lint_error:novaamfractalridges: sksl: non-constant array index in `sobra[i]`: 1
-  lint_error:novaamfractalridgeslegacy: sksl: non-constant array index in `sobra[i]`: 1
-  lint_error:novaamglowscan: stage 0: non-constant array index in `r[i]`: 1
-  lint_error:novaamhotcolor2legacy: stage 0: non-constant array index in `sobra[i]`: 1
-  lint_error:novaamhotcolor: stage 0: non-constant array index in `sobra[i]`: 1
-  lint_error:novaamlongshadow: sksl: non-constant array index in `sobra[i]`: 1
-  lint_error:novaamlongshadowlegacy: sksl: non-constant array index in `sobra[i]`: 1
-  lint_error:novaamring: sksl: non-constant array index in `sobra[i]`: 1
-  lint_error:novaamsharpen: stage 0: non-constant array index in `sobra[i]`: 1
-  lint_error:novaamunsharpmask: stage 0: non-constant array index in `sobra[i]`: 1
-  lint_error:novabcccrossglitch: stage 0: non-constant array index in `r[k]`: 1
-  lint_error:novabccglint: stage 0: non-constant array index in `c[ch]`: 1
-  lint_error:novabcclightleaks: stage 0: non-constant array index in `mt[i]`: 1
-  lint_error:novabcclightwrap: stage 0: non-constant array index in `d[i]`: 1
+  lint_error:novaaenoise: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaaeopticscompensation: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaaepointcontrol: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaaeradialblur: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaaeslidercontrol: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaaetextevo: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaaetritone: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaaetwirl: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaaeupscale: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaaevibrance: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaaewavewarp: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaaeyyramp: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaambox: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaamcopybackground: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaamdisplacementmap: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaamdisplacementmaplegacy: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaamedgeglow: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaamfeather: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaamfillbehind: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaamfliplayer2legacy: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novaamfliplayer: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novaamfliplegacy: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novaamfractalridges: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaamfractalridgeslegacy: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaamgaussianblur: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaamglowscan: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaamgrunge: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaamhotcolor2legacy: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaamhotcolor: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaamlinearstreaks: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaamlongshadow: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaamlongshadowlegacy: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaampinchbulge: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaamreplacecolor: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novaamring: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaamsharpen: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaamsmoothedges: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaamtunnel: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaamturbulentdisplace2legacy: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaamturbulentdisplace: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaamturbulentdisplacelegacy: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaamunsharpmask: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaanimeshadow: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaao: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaasciiart: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novabandfill: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novabccchromafan: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novabcccrossglitch: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novabccdamagedtv: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novabccdropshadow: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novabccglint: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novabcchalftone: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novabcclensblur: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novabcclightleaks: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novabcclightwrap: stage 0: float vector/matrix constructor float4() called with int4: 1
+  lint_error:novabccmagicsharp: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novabccprism: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novabccpyramidblur: stage 0: float vector/matrix constructor float2() called with int2: 1
   lint_error:novabccraystextured: stage 0: non-constant array index in `d[i]`: 1
-  lint_error:novacclightburst: sksl: non-constant array index in `o[i]`: 1
-  lint_error:novadeepglow: stage 0: non-constant array index in `s[j]`: 1
+  lint_error:novableed: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novacapcutcrosshatch: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novacapcutedgedetect: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novacapcutliquidchrome: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novacapcutmosaic: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novacapcutneonsign: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novacapcutoldfilm: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novacccomposite: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novaccjaws: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novacclightburst: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaccplastic: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novacelshade: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novachromaticbloom: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novacosmico: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novacsvignette: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novadatamosh: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novadeepglow: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novadeepglowae: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novadisplace: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novahalation: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaheatdistortion: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novahologram: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaholomatrix: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novainnerborder: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novalayerstyles: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novalightning: stage 1: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novalightrays: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novalightwrap: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novalookchillcc2: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novalookdarkcc2: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novalookdarkcc: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novalookhypecc2: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novalookpurplecc: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novamosaic: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaneonoutline: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanodebend: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanodecrossblur: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanodedirectionalblur: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanodedisplacementmap: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanodefillcolor: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanodegaussianblur: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanodemanga: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanodemirror: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanodepinchbulge: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanodepolarcoordinates: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanoderayblur: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanodespinblur: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanodetwirl: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanodetwist: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanvblurrrpixelate: uniform res has no parameter and is not a standard input (always 0): 1
   lint_error:novanvblurrrradialchroma: stage 0: non-constant array index in `rgb[k]`: 1
   lint_error:novanvblurrrspinchroma: stage 0: non-constant array index in `rgb[k]`: 1
+  lint_error:novanvnodevideoassetstoreoldtv: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanvnodevideoassetstoreripple: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanvnodevideoassetstoresaberedge: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanvnodevideoassetstoresoftglow: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanvnodevideoassetstoreunsharpmask: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanvnodevideoassetstorevhs: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanvnodevideoeffect8bit: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanvnodevideoeffectblurbokeh: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanvnodevideoeffectblurlensblur: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanvnodevideoeffectgrain: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanvnodevideoeffectlayerstyleglass: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanvnodevideoeffectlayerstyles2: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanvnodevideoeffectlayerstyles: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanvnodevideoeffectnoisegraindenoise: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanvnodevideoeffectstylizebrick: sksl: float vector/matrix constructor float4() called with int4: 1
+  lint_error:novanvnodevideoeffectstylizeglowold: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanvnodevideofillassetstoreglowingrays: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanvnodevideofillassetstoregrid: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanvnodevideoraytracingcrystalsphere: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanvnodevideoraytracingglasscube: sksl: float vector/matrix constructor float3() called with int3: 1
+  lint_error:novanvnodevideoraytracingphone: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanvnodevideorendercommanddilate: sksl: float vector/matrix constructor float2() called with int2: 1
   lint_error:novanvnodevideorendercommandpixelsort: stage 0: non-constant array index in `k[j]`: 1
+  lint_error:novaoffset: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaoilpaint: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novapaintstrokes: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novapalette8bit: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novapointillism: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaraiosdivinos: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphireautopaint: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphiredissolveluma: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphiredissolveshake: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphiredistortchroma: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphiredropshadow: stage 0: float vector/matrix constructor float2() called with int2: 1
   lint_error:novasapphireduotone: sksl: non-constant array index in `c0[k]`: 1
-  lint_error:novasapphirefilmdamage: stage 0: non-constant array index in `o[c]`: 1
+  lint_error:novasapphireedgecolorize: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphireedgedetect: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphireedgerays: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphireemboss: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphireembossshiny: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphireetching: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphirefilmdamage: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphireflicker: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphireglow: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphireglowaura: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphiregradient: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphiregradientmulti: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphiregrain: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphirehalftone: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphirehalftonecolor: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphirehotspots: stage 0: float vector/matrix constructor float2() called with int2: 1
   lint_error:novasapphirehuesatbright: sksl: non-constant array index in `cor[k]`: 1
-  lint_error:novasapphireparallaxstrips: sksl: non-constant array index in `perm[k]`: 1
-  lint_error:novasapphiretexturemoire: sksl: non-constant array index in `tex[i]`: 1
+  lint_error:novasapphireinvert: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphiremosaic: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphireparallaxstrips: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphirepsykostripes: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphirequadtone: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphirerays: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphirescanlines: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphireshake: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphiresharpen: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphirestretchframeedges: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphiretextureflux: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphiretextureloops: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphiretexturemoire: sksl: float vector/matrix constructor float2() called with int2: 1
   lint_error:novasapphiretint: sksl: non-constant array index in `luz[k]`: 1
+  lint_error:novasapphireultraglow: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphirevignette: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphirewarpchroma: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphirewipecircle: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphirewipeline: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasapphirezglow: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novasglint: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novashadowstudio: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novashockring: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novatcstarglow: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novatextbox2: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novatiltshift: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novatoji3neuralactivity: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novatoji3orbitgradientscreen: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novatoji3wipechecker: uniform res has no parameter and is not a standard input (always 0): 1
   lint_error:novatoji3zozaur2: sksl: non-constant for-loop bound 'MAX_IT' in Skia ES2: 1
-  lint_error:novatojiedgecolorize: sksl: non-constant array index in `k[j + 1]`: 1
-  lint_error:novatojilightning: smooth: parameter with no uniform in the shader (it does nothing): 1
-  lint_error:novatojimagnifybackground: sample: parameter with no uniform in the shader (it does nothing): 1
+  lint_error:novatojibccled: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novatojiburningtexturefade2: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novatojichromaticvortexblur: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novatojicrossfadenoisewipe: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novatojiedgecolorize: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novatojifbmtimedisplacefade: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novatojiflip3: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novatojilightning: uniform _nv_smooth has no parameter and is not a standard input (always 0): 1
+  lint_error:novatojimagnifybackground: uniform _nv_sample has no parameter and is not a standard input (always 0): 1
+  lint_error:novatojimetalballs: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novatojimonitorontable: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novatojimysterybook: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novatojinewhalf: uniform res has no parameter and is not a standard input (always 0): 1
   lint_error:novatojinoisetunnelblue: sksl: non-constant for-loop bound 'MAX_OCT' in Skia ES2: 1
   lint_error:novatojipalettemap: sksl: non-constant array index in `c[i]`: 1
+  lint_error:novatojipsykostripes: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novatojirippledisto: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novatojiscanlines: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novatojishatterbreak: uniform res has no parameter and is not a standard input (always 0): 1
   lint_error:novatojiskexnxxmoney: sksl: non-constant array index in `datosPatron[kNumPatrones]`: 1
+  lint_error:novatojiskexnxxnewtrails: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novatojiskexnxxpointunnel: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novatojiskexnxxvhstape: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novatojiskexnxxvoronoi3: uniform res has no parameter and is not a standard input (always 0): 1
   lint_error:novatojisplitcubesraymarch: sksl: non-constant for-loop bound 'MAX_IT' in Skia ES2: 1
-  lint_error:novatojitransform: sample: parameter with no uniform in the shader (it does nothing): 1
-  lint_error:novatwitch: stage 0: non-constant array index in `soma[c]`: 1
+  lint_error:novatojissharpen: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novatojitransform: uniform _nv_sample has no parameter and is not a standard input (always 0): 1
+  lint_error:novatojivortexblur: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novatojiwarpednoisefield: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novatonecraft: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novatwitch: stage 0: float vector/matrix constructor float2() called with int2: 1
   lint_error:novaumchromaticglow: stage 0: non-constant array index in `soma[canal]`: 1
+  lint_error:novauniedgeglow: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaunsharpmask: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novavegassharpen: sksl: float vector/matrix constructor float2() called with int2: 1
   multipass_missing_target: 1
   unresolved_identifier:DISTRIBUTION_BIAS: 1
   unresolved_identifier:_ProjectionParams: 1
@@ -190,6 +371,7 @@ Counts by skip reason:
   unsupported_preprocessor: 1
   unsupported_texture_src:filmconvert-grain: 1
   unsupported_texture_src:resource/bumpmap_a.png: 1
+  unsupported_texture_src:resource/grunge_a.png: 1
   unsupported_texture_src:textures/LUT/R.png: 1
   unsupported_texture_src:textures/code.png: 1
   unsupported_texture_src:textures/cubemaps.png: 1
@@ -342,7 +524,7 @@ Skipped entries (grouped by reason, then source_path):
 [cpu_or_kotlin_stage:widetime] (2)
   /storage/emulated/0/MT2/extracted/assets/effects/cc-force-motion-blur.xml
   /storage/emulated/0/MT2/extracted/assets/effects/cc-wide-time.xml
-[cpu_or_script_stage] (30)
+[cpu_or_script_stage] (31)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-3D_Particles_Beta.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-Sparks.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-T_sharpen.xml
@@ -357,6 +539,7 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-morph-path.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-motionblur4.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-randomdisplace.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-replacecolor.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-s3d-hollowbox.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-s_dissolveshake.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-s_shake.xml
@@ -392,25 +575,15 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-contour-grad.xml
 [duplicate_suite_name:novaamcontourlines] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-contour.xml
-[duplicate_suite_name:novaamcopybackground] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-lift.xml
 [duplicate_suite_name:novaamexposure] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-exposure.xml
 [duplicate_suite_name:novaamfade] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-fade.xml
-[duplicate_suite_name:novaamfeather] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-feather.xml
 [duplicate_suite_name:novaamflicker] (2)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-flicker.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-flicker2.xml
-[duplicate_suite_name:novaamfliplegacy] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-flip.xml
-[duplicate_suite_name:novaamgrunge] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-grunge.xml
 [duplicate_suite_name:novaamhueshift] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-hueshift.xml
-[duplicate_suite_name:novaamlinearstreaks] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-streaks-linear.xml
 [duplicate_suite_name:novaammovealongpath] (3)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-move-along-path.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-move-along-path2.xml
@@ -419,9 +592,6 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-oscillate.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-oscillate2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-oscillate3.xml
-[duplicate_suite_name:novaampinchbulge] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-pinchbulge.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-pinchbulge2.xml
 [duplicate_suite_name:novaampulseopacity] (2)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-pulse-opacity.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-pulse_opacity2.xml
@@ -430,14 +600,10 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-pulsate2.xml
 [duplicate_suite_name:novaamradialrays] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-radial_rays.xml
-[duplicate_suite_name:novaamreplacecolor] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-replacecolor.xml
 [duplicate_suite_name:novaamscaleassist] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-scaleassist.xml
 [duplicate_suite_name:novaamshakeparts] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-shake-parts.xml
-[duplicate_suite_name:novaamsmoothedges] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-smoothedges.xml
 [duplicate_suite_name:novaamsolidcolor] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-solidcolor.xml
 [duplicate_suite_name:novaamstripes] (1)
@@ -445,18 +611,10 @@ Skipped entries (grouped by reason, then source_path):
 [duplicate_suite_name:novaamswing] (2)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-swing.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-swing2.xml
-[duplicate_suite_name:novabcchalftone] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-halftone_dots2.xml
-[duplicate_suite_name:novabcclensblur] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxlensblurobs.xml
 [duplicate_suite_name:novanvumdeepbloom] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/um-deep-bloom.xml
 [duplicate_suite_name:novanvumedgeoutline] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/um-edge-outline.xml
-[duplicate_suite_name:novasapphireglow] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-s_glow.xml
-[duplicate_suite_name:novasapphireglowaura] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-s_glow_aura.xml
 [duplicate_suite_name:novasigsignal] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/signal.xml
 [duplicate_suite_name:novatcparticular] (1)
@@ -480,7 +638,7 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-swirl4.xml
 [duplicate_suite_name:novatojiskexnxxvrcombinednew] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-vr-combined.xml
-[internal_or_deprecated] (154)
+[internal_or_deprecated] (156)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-bcc_blur_h.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-bcc_blur_v.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-blend-color-burn.xml
@@ -527,6 +685,7 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-facemotion.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-fastboxblur.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-findedges-edgeglow.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-flip.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-flip2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-fractalwarp.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-fractalwarp2.xml
@@ -557,6 +716,7 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-outline-basic.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-outline.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-perlindisplace.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-pinchbulge.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-pixelate.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-radialshadow.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-rays_edge_detect.xml
@@ -639,94 +799,480 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-ink_splash.xml
 [invalid_xyz_param:rotDeg] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-startunnel.xml
-[lint_error:novaaedisplacementmap: sksl: non-constant array index in `p[i]`] (1)
+[lint_error:novaae4colorgradient: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-4-color-gradient.xml
+[lint_error:novaaeanglecontrol: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-angle-control.xml
+[lint_error:novaaecheckboxcontrol: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-checkbox-control.xml
+[lint_error:novaaecolorcontrol: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-color-control.xml
+[lint_error:novaaedisplacementmap: sksl: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/ae-displacement-map.xml
+[lint_error:novaaefill: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-fill.xml
+[lint_error:novaaeinvert: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-invert.xml
+[lint_error:novaaelevels: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-levels.xml
 [lint_error:novaaemedian: sksl: non-constant array index in `v[j]`] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/ae-median.xml
-[lint_error:novaambox: sksl: non-constant array index in `sobra[i]`] (1)
+[lint_error:novaaenoise: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-noise.xml
+[lint_error:novaaeopticscompensation: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-optics-compensation.xml
+[lint_error:novaaepointcontrol: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-point-control.xml
+[lint_error:novaaeradialblur: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-radial-blur.xml
+[lint_error:novaaeslidercontrol: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-slider-control.xml
+[lint_error:novaaetextevo: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-textevo.xml
+[lint_error:novaaetritone: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-tritone.xml
+[lint_error:novaaetwirl: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-twirl.xml
+[lint_error:novaaeupscale: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-upscale.xml
+[lint_error:novaaevibrance: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-vibrance.xml
+[lint_error:novaaewavewarp: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-wave-warp.xml
+[lint_error:novaaeyyramp: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-yy-ramp.xml
+[lint_error:novaambox: sksl: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/am-box.xml
-[lint_error:novaamedgeglow: stage 0: non-constant array index in `sobra[i]`] (1)
+[lint_error:novaamcopybackground: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-copy-background.xml
+[lint_error:novaamdisplacementmap: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-displacement-map.xml
+[lint_error:novaamdisplacementmaplegacy: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-displacement-map-legacy.xml
+[lint_error:novaamedgeglow: stage 0: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/am-edge-glow.xml
-[lint_error:novaamfillbehind: stage 0: non-constant array index in `sobra[i]`] (1)
+[lint_error:novaamfeather: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-feather.xml
+[lint_error:novaamfillbehind: stage 0: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/am-fill-behind.xml
-[lint_error:novaamfliplayer2legacy: sksl: non-constant array index in `sobra[i]`] (1)
+[lint_error:novaamfliplayer2legacy: uniform res has no parameter and is not a standard input (always 0)] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/am-flip-layer2-legacy.xml
-[lint_error:novaamfliplayer: sksl: non-constant array index in `sobra[i]`] (1)
+[lint_error:novaamfliplayer: uniform res has no parameter and is not a standard input (always 0)] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/am-flip-layer.xml
-[lint_error:novaamfractalridges: sksl: non-constant array index in `sobra[i]`] (1)
+[lint_error:novaamfliplegacy: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-flip-legacy.xml
+[lint_error:novaamfractalridges: sksl: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/am-fractal-ridges.xml
-[lint_error:novaamfractalridgeslegacy: sksl: non-constant array index in `sobra[i]`] (1)
+[lint_error:novaamfractalridgeslegacy: sksl: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/am-fractal-ridges-legacy.xml
-[lint_error:novaamglowscan: stage 0: non-constant array index in `r[i]`] (1)
+[lint_error:novaamgaussianblur: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-gaussian-blur.xml
+[lint_error:novaamglowscan: stage 0: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/am-glow-scan.xml
-[lint_error:novaamhotcolor2legacy: stage 0: non-constant array index in `sobra[i]`] (1)
+[lint_error:novaamgrunge: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-grunge.xml
+[lint_error:novaamhotcolor2legacy: stage 0: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/am-hot-color2-legacy.xml
-[lint_error:novaamhotcolor: stage 0: non-constant array index in `sobra[i]`] (1)
+[lint_error:novaamhotcolor: stage 0: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/am-hot-color.xml
-[lint_error:novaamlongshadow: sksl: non-constant array index in `sobra[i]`] (1)
+[lint_error:novaamlinearstreaks: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-linear-streaks.xml
+[lint_error:novaamlongshadow: sksl: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/am-long-shadow.xml
-[lint_error:novaamlongshadowlegacy: sksl: non-constant array index in `sobra[i]`] (1)
+[lint_error:novaamlongshadowlegacy: sksl: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/am-long-shadow-legacy.xml
-[lint_error:novaamring: sksl: non-constant array index in `sobra[i]`] (1)
+[lint_error:novaampinchbulge: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-pinch-bulge.xml
+[lint_error:novaamreplacecolor: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-replace-color.xml
+[lint_error:novaamring: sksl: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/am-ring.xml
-[lint_error:novaamsharpen: stage 0: non-constant array index in `sobra[i]`] (1)
+[lint_error:novaamsharpen: stage 0: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/am-sharpen.xml
-[lint_error:novaamunsharpmask: stage 0: non-constant array index in `sobra[i]`] (1)
+[lint_error:novaamsmoothedges: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-smooth-edges.xml
+[lint_error:novaamtunnel: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-tunnel.xml
+[lint_error:novaamturbulentdisplace2legacy: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-turbulent-displace2-legacy.xml
+[lint_error:novaamturbulentdisplace: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-turbulent-displace.xml
+[lint_error:novaamturbulentdisplacelegacy: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-turbulent-displace-legacy.xml
+[lint_error:novaamunsharpmask: stage 0: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/am-unsharp-mask.xml
-[lint_error:novabcccrossglitch: stage 0: non-constant array index in `r[k]`] (1)
+[lint_error:novaanimeshadow: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/anime-shadow.xml
+[lint_error:novaao: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ao.xml
+[lint_error:novaasciiart: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ascii-art.xml
+[lint_error:novabandfill: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/bandfill.xml
+[lint_error:novabccchromafan: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-chroma-fan.xml
+[lint_error:novabcccrossglitch: stage 0: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/bcc-cross-glitch.xml
-[lint_error:novabccglint: stage 0: non-constant array index in `c[ch]`] (1)
+[lint_error:novabccdamagedtv: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-damaged-tv.xml
+[lint_error:novabccdropshadow: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-drop-shadow.xml
+[lint_error:novabccglint: stage 0: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/bcc-glint.xml
-[lint_error:novabcclightleaks: stage 0: non-constant array index in `mt[i]`] (1)
+[lint_error:novabcchalftone: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-halftone.xml
+[lint_error:novabcclensblur: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-lens-blur.xml
+[lint_error:novabcclightleaks: stage 0: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/bcc-light-leaks.xml
-[lint_error:novabcclightwrap: stage 0: non-constant array index in `d[i]`] (1)
+[lint_error:novabcclightwrap: stage 0: float vector/matrix constructor float4() called with int4] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/bcc-light-wrap.xml
+[lint_error:novabccmagicsharp: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-magic-sharp.xml
+[lint_error:novabccprism: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-prism.xml
+[lint_error:novabccpyramidblur: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-pyramid-blur.xml
 [lint_error:novabccraystextured: stage 0: non-constant array index in `d[i]`] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/bcc-rays-textured.xml
-[lint_error:novacclightburst: sksl: non-constant array index in `o[i]`] (1)
+[lint_error:novableed: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/bleed.xml
+[lint_error:novacapcutcrosshatch: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/capcut-crosshatch.xml
+[lint_error:novacapcutedgedetect: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/capcut-edge-detect.xml
+[lint_error:novacapcutliquidchrome: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/capcut-liquid-chrome.xml
+[lint_error:novacapcutmosaic: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/capcut-mosaic.xml
+[lint_error:novacapcutneonsign: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/capcut-neon-sign.xml
+[lint_error:novacapcutoldfilm: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/capcut-old-film.xml
+[lint_error:novacccomposite: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/cc-composite.xml
+[lint_error:novaccjaws: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/cc-jaws.xml
+[lint_error:novacclightburst: sksl: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/cc-light-burst.xml
-[lint_error:novadeepglow: stage 0: non-constant array index in `s[j]`] (1)
+[lint_error:novaccplastic: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/cc-plastic.xml
+[lint_error:novacelshade: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/cel-shade.xml
+[lint_error:novachromaticbloom: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/chromatic-bloom.xml
+[lint_error:novacosmico: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/cosmico.xml
+[lint_error:novacsvignette: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/cs-vignette.xml
+[lint_error:novadatamosh: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/datamosh.xml
+[lint_error:novadeepglow: stage 0: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/deep-glow.xml
+[lint_error:novadeepglowae: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/deep-glow-ae.xml
+[lint_error:novadisplace: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/displace.xml
+[lint_error:novahalation: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/halation.xml
+[lint_error:novaheatdistortion: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/heat-distortion.xml
+[lint_error:novahologram: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/hologram.xml
+[lint_error:novaholomatrix: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/holomatrix.xml
+[lint_error:novainnerborder: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/inner-border.xml
+[lint_error:novalayerstyles: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/layer-styles.xml
+[lint_error:novalightning: stage 1: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/lightning.xml
+[lint_error:novalightrays: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/light-rays.xml
+[lint_error:novalightwrap: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/light-wrap.xml
+[lint_error:novalookchillcc2: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/look-chill-cc-2.xml
+[lint_error:novalookdarkcc2: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/look-dark-cc-2.xml
+[lint_error:novalookdarkcc: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/look-dark-cc.xml
+[lint_error:novalookhypecc2: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/look-hype-cc-2.xml
+[lint_error:novalookpurplecc: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/look-purple-cc.xml
+[lint_error:novamosaic: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/mosaic.xml
+[lint_error:novaneonoutline: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/neon-outline.xml
+[lint_error:novanodebend: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/node-bend.xml
+[lint_error:novanodecrossblur: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/node-cross-blur.xml
+[lint_error:novanodedirectionalblur: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/node-directional-blur.xml
+[lint_error:novanodedisplacementmap: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/node-displacement-map.xml
+[lint_error:novanodefillcolor: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/node-fill-color.xml
+[lint_error:novanodegaussianblur: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/node-gaussian-blur.xml
+[lint_error:novanodemanga: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/node-manga.xml
+[lint_error:novanodemirror: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/node-mirror.xml
+[lint_error:novanodepinchbulge: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/node-pinch-bulge.xml
+[lint_error:novanodepolarcoordinates: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/node-polar-coordinates.xml
+[lint_error:novanoderayblur: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/node-ray-blur.xml
+[lint_error:novanodespinblur: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/node-spin-blur.xml
+[lint_error:novanodetwirl: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/node-twirl.xml
+[lint_error:novanodetwist: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/node-twist.xml
+[lint_error:novanvblurrrpixelate: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-pixelate.xml
 [lint_error:novanvblurrrradialchroma: stage 0: non-constant array index in `rgb[k]`] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-radial-chroma.xml
 [lint_error:novanvblurrrspinchroma: stage 0: non-constant array index in `rgb[k]`] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-spin-chroma.xml
+[lint_error:novanvnodevideoassetstoreoldtv: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-old-tv.xml
+[lint_error:novanvnodevideoassetstoreripple: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-ripple.xml
+[lint_error:novanvnodevideoassetstoresaberedge: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-saber-edge.xml
+[lint_error:novanvnodevideoassetstoresoftglow: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-soft-glow.xml
+[lint_error:novanvnodevideoassetstoreunsharpmask: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-unsharp-mask.xml
+[lint_error:novanvnodevideoassetstorevhs: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-vhs.xml
+[lint_error:novanvnodevideoeffect8bit: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-8bit.xml
+[lint_error:novanvnodevideoeffectblurbokeh: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-blur-bokeh.xml
+[lint_error:novanvnodevideoeffectblurlensblur: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-blur-lensblur.xml
+[lint_error:novanvnodevideoeffectgrain: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-grain.xml
+[lint_error:novanvnodevideoeffectlayerstyleglass: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-layer-style-glass.xml
+[lint_error:novanvnodevideoeffectlayerstyles2: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-layer-styles2.xml
+[lint_error:novanvnodevideoeffectlayerstyles: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-layer-styles.xml
+[lint_error:novanvnodevideoeffectnoisegraindenoise: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-noise-grain-denoise.xml
+[lint_error:novanvnodevideoeffectstylizebrick: sksl: float vector/matrix constructor float4() called with int4] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-stylize-brick.xml
+[lint_error:novanvnodevideoeffectstylizeglowold: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-stylize-glowold.xml
+[lint_error:novanvnodevideofillassetstoreglowingrays: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-fill-assetstore-glowing-rays.xml
+[lint_error:novanvnodevideofillassetstoregrid: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-fill-assetstore-grid.xml
+[lint_error:novanvnodevideoraytracingcrystalsphere: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-raytracing-crystal-sphere.xml
+[lint_error:novanvnodevideoraytracingglasscube: sksl: float vector/matrix constructor float3() called with int3] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-raytracing-glass-cube.xml
+[lint_error:novanvnodevideoraytracingphone: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-raytracing-phone.xml
+[lint_error:novanvnodevideorendercommanddilate: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-dilate.xml
 [lint_error:novanvnodevideorendercommandpixelsort: stage 0: non-constant array index in `k[j]`] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-pixel-sort.xml
+[lint_error:novaoffset: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/offset.xml
+[lint_error:novaoilpaint: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/oil-paint.xml
+[lint_error:novapaintstrokes: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/paint-strokes.xml
+[lint_error:novapalette8bit: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/palette-8bit.xml
+[lint_error:novapointillism: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/pointillism.xml
+[lint_error:novaraiosdivinos: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/raios-divinos.xml
+[lint_error:novasapphireautopaint: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-auto-paint.xml
+[lint_error:novasapphiredissolveluma: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-dissolve-luma.xml
+[lint_error:novasapphiredissolveshake: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-dissolve-shake.xml
+[lint_error:novasapphiredistortchroma: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-distort-chroma.xml
+[lint_error:novasapphiredropshadow: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-drop-shadow.xml
 [lint_error:novasapphireduotone: sksl: non-constant array index in `c0[k]`] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/sapphire-duo-tone.xml
-[lint_error:novasapphirefilmdamage: stage 0: non-constant array index in `o[c]`] (1)
+[lint_error:novasapphireedgecolorize: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-edge-colorize.xml
+[lint_error:novasapphireedgedetect: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-edge-detect.xml
+[lint_error:novasapphireedgerays: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-edge-rays.xml
+[lint_error:novasapphireemboss: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-emboss.xml
+[lint_error:novasapphireembossshiny: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-emboss-shiny.xml
+[lint_error:novasapphireetching: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-etching.xml
+[lint_error:novasapphirefilmdamage: stage 0: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/sapphire-film-damage.xml
+[lint_error:novasapphireflicker: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-flicker.xml
+[lint_error:novasapphireglow: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-glow.xml
+[lint_error:novasapphireglowaura: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-glow-aura.xml
+[lint_error:novasapphiregradient: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-gradient.xml
+[lint_error:novasapphiregradientmulti: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-gradient-multi.xml
+[lint_error:novasapphiregrain: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-grain.xml
+[lint_error:novasapphirehalftone: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-half-tone.xml
+[lint_error:novasapphirehalftonecolor: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-half-tone-color.xml
+[lint_error:novasapphirehotspots: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-hotspots.xml
 [lint_error:novasapphirehuesatbright: sksl: non-constant array index in `cor[k]`] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/sapphire-hue-sat-bright.xml
-[lint_error:novasapphireparallaxstrips: sksl: non-constant array index in `perm[k]`] (1)
+[lint_error:novasapphireinvert: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-invert.xml
+[lint_error:novasapphiremosaic: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-mosaic.xml
+[lint_error:novasapphireparallaxstrips: sksl: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/sapphire-parallax-strips.xml
-[lint_error:novasapphiretexturemoire: sksl: non-constant array index in `tex[i]`] (1)
+[lint_error:novasapphirepsykostripes: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-psyko-stripes.xml
+[lint_error:novasapphirequadtone: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-quad-tone.xml
+[lint_error:novasapphirerays: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-rays.xml
+[lint_error:novasapphirescanlines: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-scan-lines.xml
+[lint_error:novasapphireshake: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-shake.xml
+[lint_error:novasapphiresharpen: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-sharpen.xml
+[lint_error:novasapphirestretchframeedges: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-stretch-frame-edges.xml
+[lint_error:novasapphiretextureflux: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-texture-flux.xml
+[lint_error:novasapphiretextureloops: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-texture-loops.xml
+[lint_error:novasapphiretexturemoire: sksl: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/sapphire-texture-moire.xml
 [lint_error:novasapphiretint: sksl: non-constant array index in `luz[k]`] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/sapphire-tint.xml
+[lint_error:novasapphireultraglow: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-ultra-glow.xml
+[lint_error:novasapphirevignette: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-vignette.xml
+[lint_error:novasapphirewarpchroma: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-warp-chroma.xml
+[lint_error:novasapphirewipecircle: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-wipe-circle.xml
+[lint_error:novasapphirewipeline: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-wipe-line.xml
+[lint_error:novasapphirezglow: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-z-glow.xml
+[lint_error:novasglint: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sglint.xml
+[lint_error:novashadowstudio: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/shadowstudio.xml
+[lint_error:novashockring: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/shockring.xml
+[lint_error:novatcstarglow: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/tc-starglow.xml
+[lint_error:novatextbox2: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/textbox2.xml
+[lint_error:novatiltshift: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/tilt-shift.xml
+[lint_error:novatoji3neuralactivity: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-3neural_activity.xml
+[lint_error:novatoji3orbitgradientscreen: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-3orbit_gradient_screen.xml
+[lint_error:novatoji3wipechecker: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-3wipechecker.xml
 [lint_error:novatoji3zozaur2: sksl: non-constant for-loop bound 'MAX_IT' in Skia ES2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-3zozaur2.xml
-[lint_error:novatojiedgecolorize: sksl: non-constant array index in `k[j + 1]`] (1)
+[lint_error:novatojibccled: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-bcc_led.xml
+[lint_error:novatojiburningtexturefade2: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-burning_texture_fade2.xml
+[lint_error:novatojichromaticvortexblur: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-chromatic-vortexblur.xml
+[lint_error:novatojicrossfadenoisewipe: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-crossfade_noise_wipe.xml
+[lint_error:novatojiedgecolorize: uniform res has no parameter and is not a standard input (always 0)] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-edgecolorize.xml
-[lint_error:novatojilightning: smooth: parameter with no uniform in the shader (it does nothing)] (1)
+[lint_error:novatojifbmtimedisplacefade: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-fbm_time_displace_fade.xml
+[lint_error:novatojiflip3: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-flip3.xml
+[lint_error:novatojilightning: uniform _nv_smooth has no parameter and is not a standard input (always 0)] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-lightning.xml
-[lint_error:novatojimagnifybackground: sample: parameter with no uniform in the shader (it does nothing)] (1)
+[lint_error:novatojimagnifybackground: uniform _nv_sample has no parameter and is not a standard input (always 0)] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-magnify-background.xml
+[lint_error:novatojimetalballs: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-metalballs.xml
+[lint_error:novatojimonitorontable: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-monitor_on_table.xml
+[lint_error:novatojimysterybook: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-mystery_book.xml
+[lint_error:novatojinewhalf: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-newhalf.xml
 [lint_error:novatojinoisetunnelblue: sksl: non-constant for-loop bound 'MAX_OCT' in Skia ES2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-noisetunnelblue.xml
 [lint_error:novatojipalettemap: sksl: non-constant array index in `c[i]`] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-palette-map.xml
+[lint_error:novatojipsykostripes: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-psykostripes.xml
+[lint_error:novatojirippledisto: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-rippledisto.xml
+[lint_error:novatojiscanlines: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-scanlines.xml
+[lint_error:novatojishatterbreak: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-shatter_break.xml
 [lint_error:novatojiskexnxxmoney: sksl: non-constant array index in `datosPatron[kNumPatrones]`] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxmoney.xml
+[lint_error:novatojiskexnxxnewtrails: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxnewtrails.xml
+[lint_error:novatojiskexnxxpointunnel: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxpointunnel.xml
+[lint_error:novatojiskexnxxvhstape: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxvhstape.xml
+[lint_error:novatojiskexnxxvoronoi3: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxvoronoi3.xml
 [lint_error:novatojisplitcubesraymarch: sksl: non-constant for-loop bound 'MAX_IT' in Skia ES2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-split-cubes-raymarch.xml
-[lint_error:novatojitransform: sample: parameter with no uniform in the shader (it does nothing)] (1)
+[lint_error:novatojissharpen: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-s_sharpen.xml
+[lint_error:novatojitransform: uniform _nv_sample has no parameter and is not a standard input (always 0)] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-transform.xml
-[lint_error:novatwitch: stage 0: non-constant array index in `soma[c]`] (1)
+[lint_error:novatojivortexblur: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-vortexblur.xml
+[lint_error:novatojiwarpednoisefield: uniform res has no parameter and is not a standard input (always 0)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-warped_noise_field.xml
+[lint_error:novatonecraft: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/tonecraft.xml
+[lint_error:novatwitch: stage 0: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/novatwitch.xml
 [lint_error:novaumchromaticglow: stage 0: non-constant array index in `soma[canal]`] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/um-chromatic-glow.xml
+[lint_error:novauniedgeglow: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/uni-edge-glow.xml
+[lint_error:novaunsharpmask: stage 0: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/unsharp-mask.xml
+[lint_error:novavegassharpen: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/vegas-sharpen.xml
 [multipass_iteration_unsupported] (3)
   /storage/emulated/0/MT2/extracted/assets/effects/minimax.xml
   /storage/emulated/0/MT2/extracted/assets/effects/sapphire-blur-mo-curves.xml
@@ -896,6 +1442,8 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/filmconvert-nitrate.xml
 [unsupported_texture_src:resource/bumpmap_a.png] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-bumpmap2.xml
+[unsupported_texture_src:resource/grunge_a.png] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-grunge.xml
 [unsupported_texture_src:spectrum] (3)
   /storage/emulated/0/MT2/extracted/assets/effects/ae-audio-spectrum.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-fill-audiovisualization-neon-room.xml

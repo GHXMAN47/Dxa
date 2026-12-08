@@ -246,6 +246,9 @@ JNIEXPORT void JNICALL JNI(destroy)(JNIEnv*, jobject, jlong h) {
 JNIEXPORT jstring JNICALL JNI(loadEffect)(JNIEnv* e, jobject, jlong h, jstring xml) {
     return e->NewStringUTF(ptr(h)->runtime.load(str(e, xml)).c_str());
 }
+JNIEXPORT jstring JNICALL JNI(auditAllShaders)(JNIEnv* e, jobject, jstring jsonList) {
+    return e->NewStringUTF(am::AuditAllShaders(str(e, jsonList)).c_str());
+}
 JNIEXPORT jstring JNICALL JNI(setScene)(JNIEnv* e, jobject, jlong h, jstring xml, jboolean keepHeld) {
     am::Scene next;
     std::string error;

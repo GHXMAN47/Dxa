@@ -404,5 +404,6 @@ void NoteOrientedEffect(const std::string& id, bool oriented = true);
 bool WorldView();
 bool InsideGroup();
 bool EffectOwnerMatrix(int64_t owner, double timeMs, SkMatrix* matrix);
+std::string AuditAllShaders(const std::string& jsonList);
 
 }

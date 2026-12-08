@@ -196,6 +196,7 @@ object TextPresetStore {
                 a.rotation?.let { put("rotation", floatsToJson(it)) }
                 a.opacity?.let { put("opacity", it.toDouble()) }
                 a.fillColor?.let { put("fillColor", it) }
+                a.colorAmount?.let { put("colorAmount", it.toDouble()) }
                 a.strokeColor?.let { put("strokeColor", it) }
                 a.strokeWidth?.let { put("strokeWidth", it.toDouble()) }
                 a.trackingAmount?.let { put("trackingAmount", it.toDouble()) }
@@ -262,6 +263,7 @@ object TextPresetStore {
             rotation = aObj?.optJSONArray("rotation")?.let(::jsonToFloats) ?: baseA.rotation,
             opacity = if (aObj != null && aObj.has("opacity")) aObj.getDouble("opacity").toFloat() else baseA.opacity,
             fillColor = if (aObj != null && aObj.has("fillColor")) aObj.getInt("fillColor") else baseA.fillColor,
+            colorAmount = if (aObj != null && aObj.has("colorAmount")) aObj.getDouble("colorAmount").toFloat() else baseA.colorAmount,
             strokeColor = if (aObj != null && aObj.has("strokeColor")) aObj.getInt("strokeColor") else baseA.strokeColor,
             strokeWidth = if (aObj != null && aObj.has("strokeWidth")) aObj.getDouble("strokeWidth").toFloat() else baseA.strokeWidth,
             trackingAmount = if (aObj != null && aObj.has("trackingAmount")) aObj.getDouble("trackingAmount").toFloat() else baseA.trackingAmount,

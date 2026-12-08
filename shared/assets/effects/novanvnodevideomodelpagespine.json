@@ -14,5 +14,5 @@
  ],
  "novaId": "nv.effect.nodevideo-model-page-spine",
  "novaSourceSha256": "55850bd160fa89835406834e20653d3982000eff111607b90fceb8964864abfc",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform half4 _spine_color;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\n{\nfloat4 _nova_out=clamp(_spine_color, 0.0, 1.0);\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\nreturn half4(0.0);\n}\n"
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform half4 _spine_color;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\n{\nfloat4 _nova_out=float4(clamp(_spine_color, 0.0, 1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\nreturn half4(0.0);\n}\n"
 }

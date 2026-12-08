@@ -1,0 +1,258 @@
+{
+  "id": "ransomnote",
+  "name": "Ransom Note",
+  "category": "text",
+  "suite": "Nova",
+  "since": "3.0.0",
+  "native": true,
+  "description": "Turns text into a magazine-cutout ransom note with randomized paper tiles, tilt and scale jitter, torn edges, paper grain, corner tape, drop shadows, and stop-motion animation.",
+  "params": [
+    {
+      "id": "component",
+      "label": "Unit",
+      "type": "choice",
+      "default": 0,
+      "options": [
+        "Letters",
+        "Words"
+      ]
+    },
+    {
+      "id": "palette",
+      "label": "Paper & Ink Palette",
+      "type": "choice",
+      "default": 0,
+      "options": [
+        "Tabloid",
+        "Punk Zine",
+        "Noir Press",
+        "Pastel Cutout",
+        "Neon Print",
+        "Kraft Paper"
+      ]
+    },
+    {
+      "id": "tileShape",
+      "label": "Cutout Shape",
+      "type": "choice",
+      "default": 1,
+      "options": [
+        "Rectangle",
+        "Torn",
+        "Notched",
+        "Pill"
+      ]
+    },
+    {
+      "id": "tilePadding",
+      "label": "Cutout Size",
+      "type": "float",
+      "default": 12.0,
+      "min": 2.0,
+      "max": 40.0,
+      "step": 0.5,
+      "pixels": true
+    },
+    {
+      "id": "tiltAmount",
+      "label": "Tilt Jitter",
+      "type": "angle",
+      "default": 11.0,
+      "min": 0.0,
+      "max": 35.0,
+      "step": 0.5
+    },
+    {
+      "id": "sizeJitter",
+      "label": "Scale Jitter",
+      "type": "float",
+      "default": 18.0,
+      "min": 0.0,
+      "max": 50.0,
+      "step": 1.0
+    },
+    {
+      "id": "posJitter",
+      "label": "Position Jitter",
+      "type": "float",
+      "default": 10.0,
+      "min": 0.0,
+      "max": 40.0,
+      "step": 0.5
+    },
+    {
+      "id": "spacing",
+      "label": "Spacing",
+      "type": "float",
+      "default": 6.0,
+      "min": -10.0,
+      "max": 50.0,
+      "step": 0.5
+    },
+    {
+      "id": "tornEdges",
+      "label": "Torn Edges",
+      "type": "float",
+      "default": 55.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 1.0,
+      "percent": true
+    },
+    {
+      "id": "paperTexture",
+      "label": "Paper Grain",
+      "type": "float",
+      "default": 45.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 1.0,
+      "percent": true
+    },
+    {
+      "id": "borderStroke",
+      "label": "Border Stroke",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 8.0,
+      "step": 0.25
+    },
+    {
+      "id": "shadow",
+      "label": "Shadow",
+      "type": "float",
+      "default": 55.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 1.0,
+      "percent": true
+    },
+    {
+      "id": "mixFonts",
+      "label": "Mix Font Styles",
+      "type": "switch",
+      "default": true
+    },
+    {
+      "id": "randomCase",
+      "label": "Random Case",
+      "type": "switch",
+      "default": true
+    },
+    {
+      "id": "tapeOverlay",
+      "label": "Corner Tape",
+      "type": "switch",
+      "default": false
+    },
+    {
+      "id": "seed",
+      "label": "Seed",
+      "type": "float",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 1000.0,
+      "step": 1.0
+    },
+    {
+      "id": "animateMode",
+      "label": "Animate",
+      "type": "choice",
+      "default": 1,
+      "options": [
+        "Static",
+        "Color & Shape",
+        "Full Typography"
+      ]
+    },
+    {
+      "id": "stopMotionFps",
+      "label": "Stop-Motion FPS",
+      "type": "float",
+      "default": 6.0,
+      "min": 0.0,
+      "max": 24.0,
+      "step": 0.5
+    },
+    {
+      "id": "revealMode",
+      "label": "Reveal Mode",
+      "type": "choice",
+      "default": 0,
+      "options": [
+        "All Visible",
+        "Pop In",
+        "Slide In",
+        "Fade In"
+      ]
+    },
+    {
+      "id": "revealOrder",
+      "label": "Reveal Order",
+      "type": "choice",
+      "default": 0,
+      "options": [
+        "Left to Right",
+        "Random",
+        "Center Out"
+      ]
+    },
+    {
+      "id": "revealProgress",
+      "label": "Reveal Progress",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 1.0,
+      "percent": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Tabloid Collage",
+      "params": {
+        "palette": 0,
+        "tileShape": 1,
+        "tiltAmount": 12.0,
+        "sizeJitter": 20.0,
+        "tornEdges": 60.0,
+        "shadow": 60.0
+      }
+    },
+    {
+      "name": "Punk Zine",
+      "params": {
+        "palette": 1,
+        "tileShape": 2,
+        "tiltAmount": 18.0,
+        "sizeJitter": 26.0,
+        "borderStroke": 2.0,
+        "tapeOverlay": true
+      }
+    },
+    {
+      "name": "Noir Headlines",
+      "params": {
+        "palette": 2,
+        "tileShape": 0,
+        "tiltAmount": 6.0,
+        "sizeJitter": 12.0,
+        "paperTexture": 70.0,
+        "shadow": 75.0
+      }
+    },
+    {
+      "name": "Scrapbook Tape",
+      "params": {
+        "palette": 3,
+        "tileShape": 1,
+        "tiltAmount": 14.0,
+        "tapeOverlay": true,
+        "shadow": 45.0,
+        "stopMotionFps": 4.0
+      }
+    }
+  ]
+}
