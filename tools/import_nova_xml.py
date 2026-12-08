@@ -7,10 +7,12 @@ import argparse
 import collections
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import unicodedata
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -19,7 +21,7 @@ from typing import Any
 TOOLS_DIR = Path(__file__).resolve().parent
 DEFAULT_REPO = TOOLS_DIR.parent
 DEFAULT_SOURCE = Path("/sdcard/MT2/extracted/assets/effects")
-CONVERTER_VERSION = 2
+CONVERTER_VERSION = 3
 
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
@@ -79,6 +81,55 @@ SKSL_BUILTINS = {
     "xxx", "yyy", "zzz", "www", "xyz", "rgb", "bgr", "xxxx",
     "coord", "image", "size", "time", "visible", "layer", "pixel",
     "_nova_out", "_nova_uv", "_nova_premul", "_nova_pass",
+    "_nova_sample_image",
+}
+
+COMPUTE_SHARED_BARRIER_EXACT = {
+    "shared",
+    "barrier",
+    "memoryBarrier",
+    "memoryBarrierImage",
+    "memoryBarrierBuffer",
+    "memoryBarrierShared",
+    "memoryBarrierAtomicCounter",
+    "groupMemoryBarrier",
+}
+
+COMPUTE_SHARED_BARRIER_PREFIXES = (
+    "atomic",
+    "imageAtomic",
+    "gl_LocalInvocation",
+    "gl_WorkGroup",
+    "subgroup",
+    "gl_Subgroup",
+)
+
+COMPUTE_IMAGE_FORMATS = {
+    "rgba8", "rgba16f", "rgba32f",
+    "r8", "rg8", "r16f", "rg16f", "r32f", "rg32f",
+}
+
+COMPUTE_BITOPS = {"&", "|", "^", "~", "<<", ">>", "&=", "|=", "^=", "<<=", ">>="}
+
+COMPUTE_UINT_IDENTS = {
+    "uint", "uvec2", "uvec3", "uvec4",
+    "uimage2D", "usampler2D",
+    "floatBitsToUint", "uintBitsToFloat", "intBitsToFloat", "floatBitsToInt",
+}
+
+COMPUTE_BITOP_IDENTS = {
+    "bitfieldExtract", "bitfieldInsert", "findLSB", "findMSB",
+    "packUnorm4x8", "unpackUnorm4x8",
+}
+
+COMPUTE_UNSUPPORTED_IDENTS = {
+    "discard", "while", "do", "switch", "case", "default",
+    "trunc", "roundEven", "determinant", "inverse",
+    "dFdx", "dFdy", "fwidth",
+    "texelFetchOffset", "textureGrad", "textureLod", "textureOffset",
+    "samplerCube", "sampler3D", "isampler2D", "iimage2D",
+    "buffer", "coherent", "volatile", "restrict",
+    "gl_NumWorkGroups", "gl_Position", "gl_TexCoord", "struct",
 }
 
 UNSUPPORTED_IDENTIFIERS = {
@@ -118,9 +169,9 @@ GLSL_TYPE_MAP = {
 }
 
 TOKEN_SPEC = [
-    ("PREPROC", r"^[ \t]*#[^\n]*"),
     ("COMMENT_LINE", r"//[^\n]*"),
     ("COMMENT_BLOCK", r"/\*[\s\S]*?\*/"),
+    ("PREPROC", r"[ \t]*#[^\n]*"),
     ("STRING", r'"(?:\\.|[^"\\])*"'),
     ("NUMBER", r"(?:\d+\.\d*|\.\d+|\d+)(?:[eE][+-]?\d+)?[uUfF]?"),
     ("IDENT", r"[A-Za-z_][A-Za-z0-9_]*"),
@@ -129,6 +180,19 @@ TOKEN_SPEC = [
     ("WS", r"\s+"),
 ]
 TOKEN_RE = re.compile("|".join(f"(?P<{name}>{pat})" for name, pat in TOKEN_SPEC), re.M)
+
+
+def atomic_write_text(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(content)
+        os.replace(tmp_path, path)
+    except BaseException:
+        tmp_path.unlink(missing_ok=True)
+        raise
 
 
 def normalize_text(text: str) -> str:
@@ -402,11 +466,1450 @@ def tokenize_glsl(code: str) -> list[tuple[str, str]]:
             raise ValueError(f"unexpected_char:{code[pos]!r}")
         kind = m.lastgroup or ""
         val = m.group(kind)
+        if kind == "PREPROC":
+            line_start = code.rfind("\n", 0, pos) + 1
+            if code[line_start:pos].strip():
+                raise ValueError("unexpected_char:'#'")
         pos = m.end()
         if kind in {"WS", "COMMENT_LINE", "COMMENT_BLOCK"}:
             continue
         tokens.append((kind, val))
     return tokens
+
+
+def _split_call_args(tokens: list[tuple[str, str]], open_paren_idx: int) -> tuple[list[list[tuple[str, str]]], int] | None:
+    """Split call arguments starting at the '(' token index; returns (args, close_paren_idx) or None."""
+    if open_paren_idx >= len(tokens) or tokens[open_paren_idx] != ("PUNCT", "("):
+        return None
+    j = open_paren_idx + 1
+    pdepth = 1
+    args: list[list[tuple[str, str]]] = [[]]
+    while j < len(tokens) and pdepth > 0:
+        tk, tv = tokens[j]
+        if tv == "(":
+            pdepth += 1
+            args[-1].append((tk, tv))
+        elif tv == ")":
+            pdepth -= 1
+            if pdepth == 0:
+                return args, j
+            args[-1].append((tk, tv))
+        elif tv == "," and pdepth == 1:
+            args.append([])
+        else:
+            args[-1].append((tk, tv))
+        j += 1
+    return None
+
+
+def _default_compute_diag() -> dict[str, Any]:
+    return {
+        "is_compute": False,
+        "compute_pass_count": 0,
+        "local_size": None,
+        "output_image": None,
+        "input_images": [],
+        "current_pixel_write_proven": False,
+        "shared_memory_used": False,
+        "barrier_used": False,
+        "atomic_used": False,
+        "unsupported_compute_builtins": [],
+        "compute_conversion_status": "not_compute",
+        "compute_skip_reason": "",
+    }
+
+
+def detect_compute_shader_tokens(code_list: list[str], root: ET.Element | None = None) -> bool:
+    """Detect GLSL compute shaders via real tokenized syntax or compute metadata (ignoring comments)."""
+    if root is not None:
+        stage = (root.attrib.get("stage") or "").strip().lower()
+        etype = (root.attrib.get("type") or "").strip().lower()
+        if stage == "compute" or etype == "compute":
+            return True
+        for sh in root.findall("shader"):
+            if (sh.attrib.get("type") or "").strip().lower() == "compute":
+                return True
+
+    compute_exact = {
+        "local_size_x", "local_size_y", "local_size_z",
+        "gl_GlobalInvocationID", "gl_LocalInvocationID", "gl_LocalInvocationIndex",
+        "gl_WorkGroupID", "gl_NumWorkGroups", "gl_WorkGroupSize",
+        "image2D", "uimage2D", "iimage2D", "imageLoad", "imageStore",
+        "shared", "memoryBarrier", "memoryBarrierImage", "memoryBarrierBuffer",
+        "memoryBarrierShared", "memoryBarrierAtomicCounter", "groupMemoryBarrier",
+    }
+    for code in code_list:
+        if not (code or "").strip():
+            continue
+        try:
+            toks = tokenize_glsl(code)
+        except ValueError:
+            # Fallback comment-stripped scan if tokenizer hit an unexpected char
+            no_comm = re.sub(r"//[^\n]*|/\*[\s\S]*?\*/", " ", code)
+            if re.search(
+                r"\b(local_size_x|local_size_y|local_size_z|gl_GlobalInvocationID|gl_LocalInvocationID|"
+                r"gl_WorkGroupID|gl_NumWorkGroups|image2D|uimage2D|iimage2D|imageLoad|imageStore|shared|"
+                r"memoryBarrier\w*|groupMemoryBarrier)\b|\b(imageSize|barrier|atomic\w*|imageAtomic\w*)\s*\(",
+                no_comm,
+            ):
+                return True
+            continue
+        for idx, (tk, tv) in enumerate(toks):
+            if tk != "IDENT":
+                continue
+            if tv in compute_exact:
+                return True
+            if tv == "imageSize" and idx + 1 < len(toks) and toks[idx + 1] == ("PUNCT", "("):
+                return True
+            if tv == "barrier" and idx + 1 < len(toks) and toks[idx + 1] == ("PUNCT", "("):
+                return True
+            if tv.startswith(("atomic", "imageAtomic")) and idx + 1 < len(toks) and toks[idx + 1] == ("PUNCT", "("):
+                return True
+    return False
+
+
+def _is_shared_barrier_atomic(ident: str) -> bool:
+    if ident in COMPUTE_SHARED_BARRIER_EXACT:
+        return True
+    return ident.startswith(COMPUTE_SHARED_BARRIER_PREFIXES)
+
+
+def _check_constant_for_loop(tokens: list[tuple[str, str]], for_idx: int, param_map: dict[str, str]) -> bool:
+    """Return True if the for(...) header at for_idx has compile-time constant bounds."""
+    if for_idx + 1 >= len(tokens) or tokens[for_idx + 1] != ("PUNCT", "("):
+        return False
+    j = for_idx + 2
+    semi = 0
+    init_tokens: list[tuple[str, str]] = []
+    cond_tokens: list[tuple[str, str]] = []
+    pdepth = 1
+    loop_var: str | None = None
+    while j < len(tokens) and pdepth > 0:
+        tk, tv = tokens[j]
+        if tv == "(":
+            pdepth += 1
+        elif tv == ")":
+            pdepth -= 1
+            if pdepth == 0:
+                break
+        elif tv == ";" and pdepth == 1:
+            semi += 1
+        elif semi == 0:
+            init_tokens.append((tk, tv))
+        elif semi == 1:
+            cond_tokens.append((tk, tv))
+        j += 1
+    if semi != 2 or not cond_tokens:
+        return False
+    # Identify loop variable from init if declared (e.g. int k = -2)
+    if len(init_tokens) >= 4 and init_tokens[0] == ("IDENT", "int") and init_tokens[1][0] == "IDENT" and init_tokens[2] == ("OP", "="):
+        loop_var = init_tokens[1][1]
+        for ik, iv in init_tokens[3:]:
+            if ik == "IDENT":
+                return False
+    for ck, cv in cond_tokens:
+        if ck == "IDENT":
+            if cv == loop_var:
+                continue
+            return False
+    return True
+
+
+def _check_statement_list_compute_returns(
+    stmts: list[list[tuple[str, str]]],
+    output_image: str,
+    gid_var: str | None,
+    tam_var: str | None,
+) -> tuple[bool, str]:
+    """Verify every execution path ends at a valid terminal imageStore (or canonical guard return)."""
+    if not stmts:
+        return False, "compute_control_flow_unproven"
+
+    saw_store = False
+    for idx, stmt in enumerate(stmts):
+        has_store = any(tk == "IDENT" and tv == "imageStore" for tk, tv in stmt)
+        is_last = idx == len(stmts) - 1
+
+        # Top-level if (...) ...
+        if stmt[0] == ("IDENT", "if"):
+            # Extract condition and branches
+            parsed = _parse_if_stmt(stmt)
+            if parsed is None:
+                return False, "compute_control_flow_unproven"
+            cond_toks, then_stmts, else_stmts = parsed
+            # Canonical dispatch guard: if (pos.x >= ... || pos.y >= ...) return;
+            if else_stmts is None and len(then_stmts) == 1 and then_stmts[0] == [("IDENT", "return"), ("PUNCT", ";")]:
+                continue
+            # Value-only conditional with no imageStore in either branch
+            if not has_store:
+                if is_last:
+                    return False, "compute_missing_output_store" if not saw_store else "compute_control_flow_unproven"
+                continue
+            then_ok, then_err = _check_statement_list_compute_returns(then_stmts, output_image, gid_var, tam_var)
+            if not then_ok:
+                if else_stmts is None:
+                    # Non-terminal conditional without else: check if any store inside -> partial/multiple store
+                    if any(tk == "IDENT" and tv == "imageStore" for tk, tv in stmt):
+                        return False, "compute_multiple_store_semantics"
+                    continue
+                return False, then_err
+            if else_stmts is not None:
+                else_ok, else_err = _check_statement_list_compute_returns(else_stmts, output_image, gid_var, tam_var)
+                if not else_ok:
+                    return False, else_err
+                if not is_last:
+                    return False, "compute_control_flow_unproven"
+                return True, ""
+            else:
+                # Terminal if-branch returning with imageStore; execution falls through to subsequent statements
+                if is_last:
+                    return False, "compute_control_flow_unproven"
+                saw_store = True
+                continue
+
+        if has_store:
+            # Must be a single terminal imageStore(...); [return;] statement or block
+            ok_single, reason = _validate_terminal_store_stmt(stmt, output_image, gid_var)
+            if not ok_single:
+                return False, reason
+            if not is_last:
+                return False, "compute_control_flow_unproven"
+            return True, ""
+
+        # Non-store statement cannot appear after terminal branch unless earlier was canonical guard
+        if is_last:
+            return False, "compute_missing_output_store" if not saw_store else "compute_control_flow_unproven"
+
+    return False, "compute_missing_output_store"
+
+
+def _split_block_statements(tokens: list[tuple[str, str]]) -> list[list[tuple[str, str]]] | None:
+    """Split body tokens inside {...} into top-level statements."""
+    stmts: list[list[tuple[str, str]]] = []
+    i = 0
+    n = len(tokens)
+    while i < n:
+        if tokens[i] == ("IDENT", "if") and i + 1 < n and tokens[i + 1] == ("PUNCT", "("):
+            start = i
+            j = i + 2
+            pdepth = 1
+            while j < n and pdepth > 0:
+                if tokens[j] == ("PUNCT", "("):
+                    pdepth += 1
+                elif tokens[j] == ("PUNCT", ")"):
+                    pdepth -= 1
+                j += 1
+            if pdepth != 0 or j >= n:
+                return None
+            j = _consume_stmt_or_block(tokens, j)
+            if j is None:
+                return None
+            if j < n and tokens[j] == ("IDENT", "else"):
+                j = _consume_stmt_or_block(tokens, j + 1)
+                if j is None:
+                    return None
+            stmts.append(tokens[start:j])
+            i = j
+            continue
+        if tokens[i] == ("IDENT", "for") and i + 1 < n and tokens[i + 1] == ("PUNCT", "("):
+            start = i
+            j = i + 2
+            pdepth = 1
+            while j < n and pdepth > 0:
+                if tokens[j] == ("PUNCT", "("):
+                    pdepth += 1
+                elif tokens[j] == ("PUNCT", ")"):
+                    pdepth -= 1
+                j += 1
+            if pdepth != 0 or j >= n:
+                return None
+            j = _consume_stmt_or_block(tokens, j)
+            if j is None:
+                return None
+            stmts.append(tokens[start:j])
+            i = j
+            continue
+        if tokens[i] == ("PUNCT", "{"):
+            start = i
+            j = _consume_stmt_or_block(tokens, i)
+            if j is None:
+                return None
+            stmts.append(tokens[start:j])
+            i = j
+            continue
+        start = i
+        pdepth = 0
+        while i < n:
+            if tokens[i] == ("PUNCT", "("):
+                pdepth += 1
+            elif tokens[i] == ("PUNCT", ")"):
+                pdepth = max(0, pdepth - 1)
+            elif tokens[i] == ("PUNCT", ";") and pdepth == 0:
+                i += 1
+                break
+            i += 1
+        stmts.append(tokens[start:i])
+    return stmts
+
+
+def _consume_stmt_or_block(tokens: list[tuple[str, str]], idx: int) -> int | None:
+    n = len(tokens)
+    if idx >= n:
+        return None
+    if tokens[idx] == ("PUNCT", "{"):
+        depth = 1
+        j = idx + 1
+        while j < n and depth > 0:
+            if tokens[j] == ("PUNCT", "{"):
+                depth += 1
+            elif tokens[j] == ("PUNCT", "}"):
+                depth -= 1
+            j += 1
+        return j if depth == 0 else None
+    if tokens[idx] == ("IDENT", "if") and idx + 1 < n and tokens[idx + 1] == ("PUNCT", "("):
+        j = idx + 2
+        pdepth = 1
+        while j < n and pdepth > 0:
+            if tokens[j] == ("PUNCT", "("):
+                pdepth += 1
+            elif tokens[j] == ("PUNCT", ")"):
+                pdepth -= 1
+            j += 1
+        if pdepth != 0:
+            return None
+        j = _consume_stmt_or_block(tokens, j)
+        if j is None:
+            return None
+        if j < n and tokens[j] == ("IDENT", "else"):
+            return _consume_stmt_or_block(tokens, j + 1)
+        return j
+    j = idx
+    pdepth = 0
+    while j < n:
+        if tokens[j] == ("PUNCT", "("):
+            pdepth += 1
+        elif tokens[j] == ("PUNCT", ")"):
+            pdepth = max(0, pdepth - 1)
+        elif tokens[j] == ("PUNCT", ";") and pdepth == 0:
+            return j + 1
+        j += 1
+    return None
+
+
+def _parse_if_stmt(stmt: list[tuple[str, str]]) -> tuple[list[tuple[str, str]], list[list[tuple[str, str]]], list[list[tuple[str, str]]] | None] | None:
+    if len(stmt) < 4 or stmt[0] != ("IDENT", "if") or stmt[1] != ("PUNCT", "("):
+        return None
+    j = 2
+    pdepth = 1
+    while j < len(stmt) and pdepth > 0:
+        if stmt[j] == ("PUNCT", "("):
+            pdepth += 1
+        elif stmt[j] == ("PUNCT", ")"):
+            pdepth -= 1
+            if pdepth == 0:
+                break
+        j += 1
+    if pdepth != 0:
+        return None
+    cond_toks = stmt[2:j]
+    body_start = j + 1
+    if body_start >= len(stmt):
+        return None
+    then_end = _consume_stmt_or_block(stmt, body_start)
+    if then_end is None:
+        return None
+    then_raw = stmt[body_start:then_end]
+    if then_raw[0] == ("PUNCT", "{") and then_raw[-1] == ("PUNCT", "}"):
+        then_stmts = _split_block_statements(then_raw[1:-1])
+    else:
+        then_stmts = _split_block_statements(then_raw)
+    if then_stmts is None:
+        return None
+    else_stmts = None
+    if then_end < len(stmt):
+        if stmt[then_end] != ("IDENT", "else"):
+            return None
+        else_raw = stmt[then_end + 1:]
+        if not else_raw:
+            return None
+        if else_raw[0] == ("PUNCT", "{") and else_raw[-1] == ("PUNCT", "}"):
+            else_stmts = _split_block_statements(else_raw[1:-1])
+        else:
+            else_stmts = _split_block_statements(else_raw)
+        if else_stmts is None:
+            return None
+    return cond_toks, then_stmts, else_stmts
+
+
+def _is_direct_gid_coord(coord_toks: list[tuple[str, str]], gid_var: str | None) -> bool:
+    if gid_var and coord_toks == [("IDENT", gid_var)]:
+        return True
+    if coord_toks == [("IDENT", "gl_GlobalInvocationID"), ("PUNCT", "."), ("IDENT", "xy")]:
+        return True
+    if coord_toks == [("IDENT", "ivec2"), ("PUNCT", "("), ("IDENT", "gl_GlobalInvocationID"), ("PUNCT", "."), ("IDENT", "xy"), ("PUNCT", ")")]:
+        return True
+    if coord_toks == [("IDENT", "int2"), ("PUNCT", "("), ("IDENT", "gl_GlobalInvocationID"), ("PUNCT", "."), ("IDENT", "xy"), ("PUNCT", ")")]:
+        return True
+    return False
+
+
+def _validate_terminal_store_stmt(stmt: list[tuple[str, str]], output_image: str, gid_var: str | None) -> tuple[bool, str]:
+    inner = stmt
+    if inner and inner[0] == ("PUNCT", "{") and inner[-1] == ("PUNCT", "}"):
+        sub = _split_block_statements(inner[1:-1])
+        if not sub or len(sub) > 2:
+            return False, "compute_multiple_store_semantics"
+        if len(sub) == 2 and sub[1] != [("IDENT", "return"), ("PUNCT", ";")]:
+            return False, "compute_control_flow_unproven"
+        inner = sub[0]
+    if len(inner) < 6 or inner[0] != ("IDENT", "imageStore") or inner[1] != ("PUNCT", "("):
+        return False, "compute_control_flow_unproven"
+    parsed = _split_call_args(inner, 1)
+    if parsed is None:
+        return False, "compute_control_flow_unproven"
+    args, close_idx = parsed
+    if close_idx + 1 >= len(inner) or inner[close_idx + 1] != ("PUNCT", ";") or close_idx + 2 != len(inner):
+        return False, "compute_control_flow_unproven"
+    if len(args) != 3 or len(args[0]) != 1 or args[0][0][0] != "IDENT":
+        return False, "compute_control_flow_unproven"
+    if args[0][0][1] != output_image:
+        return False, "compute_multiple_outputs_unsupported"
+    if not _is_direct_gid_coord(args[1], gid_var):
+        return False, "compute_scatter_write_unsupported"
+    return True, ""
+
+
+def _is_canonical_dispatch_guard(cond_toks: list[tuple[str, str]], gid_var: str | None, tam_var: str | None) -> bool:
+    if not gid_var:
+        return False
+    idents = {tv for tk, tv in cond_toks if tk == "IDENT"}
+    if gid_var not in idents:
+        return False
+    allowed_idents = {gid_var, "x", "y", "size"}
+    if tam_var:
+        allowed_idents.add(tam_var)
+    return idents <= allowed_idents
+
+
+def audit_sksl_es2(sksl: str, is_compute_converted: bool = False, extra_samplers: set[str] | None = None) -> str | None:
+    """Strict post-conversion static Skia ES2 audit (Step 12)."""
+    extra_samplers = extra_samplers or set()
+    try:
+        tokens = tokenize_glsl(sksl)
+    except ValueError as e:
+        return f"audit_tokenize_error:{e}"
+
+    forbidden_exact = {
+        "local_size_x", "local_size_y", "local_size_z",
+        "gl_GlobalInvocationID", "gl_LocalInvocationID", "gl_LocalInvocationIndex",
+        "gl_WorkGroupID", "gl_NumWorkGroups", "gl_WorkGroupSize",
+        "image2D", "uimage2D", "iimage2D", "imageLoad", "imageStore", "imageSize",
+        "texelFetch", "textureSize", "shared", "barrier",
+        "memoryBarrier", "memoryBarrierImage", "memoryBarrierBuffer", "memoryBarrierShared",
+        "groupMemoryBarrier", "uint", "uvec2", "uvec3", "uvec4",
+        "floatBitsToUint", "uintBitsToFloat", "intBitsToFloat", "floatBitsToInt",
+        "while", "do", "switch", "trunc", "roundEven", "determinant", "inverse",
+    }
+    for idx, (tk, tv) in enumerate(tokens):
+        if tk == "PREPROC":
+            return "audit_forbidden_preprocessor"
+        if tk == "OP" and tv in COMPUTE_BITOPS:
+            return f"audit_forbidden_bitwise:{tv}"
+        if tk == "NUMBER" and tv[-1] in {"u", "U"}:
+            return "audit_forbidden_uint_literal"
+        if tk == "IDENT":
+            if tv == "layout":
+                # Only allow layout(color) uniform half4
+                if not (idx + 3 < len(tokens) and tokens[idx + 1:idx + 4] == [("PUNCT", "("), ("IDENT", "color"), ("PUNCT", ")")]):
+                    return "audit_forbidden_layout"
+            if tv in forbidden_exact or tv.startswith(("atomic", "imageAtomic", "gl_LocalInvocation", "gl_WorkGroup", "subgroup")):
+                return f"audit_forbidden_token:{tv}"
+            if is_compute_converted and tv in {"min", "max", "clamp"} and idx + 1 < len(tokens) and tokens[idx + 1] == ("PUNCT", "("):
+                parsed = _split_call_args(tokens, idx + 1)
+                if parsed is not None:
+                    args, _ = parsed
+                    for a in args:
+                        # Top-level integer literal or int(...) constructor at paren depth 0
+                        pdepth_a = 0
+                        for atk, atv in a:
+                            if atv == "(":
+                                pdepth_a += 1
+                            elif atv == ")":
+                                pdepth_a = max(0, pdepth_a - 1)
+                            elif pdepth_a == 0:
+                                if atk == "NUMBER" and "." not in atv and "e" not in atv.lower():
+                                    return f"audit_int_arg_to_{tv}"
+                                if atk == "IDENT" and atv in {"int", "int2", "int3", "int4"}:
+                                    return f"audit_int_arg_to_{tv}"
+
+    if not is_compute_converted:
+        return None
+
+    # Locate half4 main(float2 coord) { ... }
+    main_idx = None
+    for i in range(len(tokens) - 6):
+        if tokens[i:i + 6] == [
+            ("IDENT", "half4"), ("IDENT", "main"), ("PUNCT", "("),
+            ("IDENT", "float2"), ("IDENT", "coord"), ("PUNCT", ")"),
+        ]:
+            main_idx = i
+            break
+    if main_idx is None:
+        return "audit_missing_half4_main"
+
+    # Check top-level before main: no shader params in helpers, no mutable globals
+    i = 0
+    depth = 0
+    while i < main_idx:
+        tk, tv = tokens[i]
+        if tv == "{":
+            depth += 1
+        elif tv == "}":
+            depth = max(0, depth - 1)
+        elif depth == 0 and tk == "IDENT":
+            if tv in {"uniform", "const"}:
+                while i < main_idx and tokens[i] != ("PUNCT", ";"):
+                    i += 1
+                i += 1
+                continue
+            if i + 2 < main_idx and tokens[i + 1][0] == "IDENT" and tokens[i + 2] == ("PUNCT", "("):
+                parsed = _split_call_args(tokens, i + 2)
+                if parsed is None:
+                    return "audit_malformed_helper"
+                args, close_p = parsed
+                for a in args:
+                    if any(atk == "IDENT" and atv == "shader" for atk, atv in a):
+                        return "audit_shader_function_param"
+                i = close_p + 1
+                continue
+            if i + 1 < main_idx and tokens[i + 1][0] == "IDENT":
+                return "audit_mutable_global"
+        i += 1
+
+    # Check main body
+    open_brace = main_idx + 6
+    if open_brace >= len(tokens) or tokens[open_brace] != ("PUNCT", "{"):
+        return "audit_malformed_main"
+    depth = 1
+    j = open_brace + 1
+    while j < len(tokens) and depth > 0:
+        if tokens[j] == ("PUNCT", "{"):
+            depth += 1
+        elif tokens[j] == ("PUNCT", "}"):
+            depth -= 1
+            if depth == 0:
+                break
+        j += 1
+    if depth != 0:
+        return "audit_malformed_main"
+    main_body = tokens[open_brace + 1:j]
+
+    # Void return forbidden in half4 main
+    for k in range(len(main_body) - 1):
+        if main_body[k] == ("IDENT", "return") and main_body[k + 1] == ("PUNCT", ";"):
+            return "audit_void_return_in_main"
+
+    # Visible guard must occur before any .eval or _nova_sample_ call
+    vis_pos = next((k for k, (tk, tv) in enumerate(main_body) if tk == "IDENT" and tv == "visible"), None)
+    samp_pos = next((k for k, (tk, tv) in enumerate(main_body) if tk == "IDENT" and (tv == "eval" or tv.startswith("_nova_sample_"))), None)
+    if samp_pos is not None and (vis_pos is None or vis_pos > samp_pos):
+        return "audit_sample_before_visible_guard"
+    if vis_pos is None:
+        return "audit_missing_visible_guard"
+
+    # Every .eval must appear inside a bounds-checked _nova_sample_* helper or be guarded
+    for k, (tk, tv) in enumerate(tokens):
+        if tk == "IDENT" and tv == "eval":
+            if k >= 2 and tokens[k - 1] == ("PUNCT", ".") and tokens[k - 2][0] == "IDENT":
+                if tokens[k - 2][1] not in ({"image"} | extra_samplers):
+                    return f"audit_unresolved_sampler:{tokens[k - 2][1]}"
+            if k > main_idx:
+                return "audit_unguarded_direct_eval"
+
+    # Verify every reachable path in main returns half4
+    stmts = _split_block_statements(main_body)
+    if not stmts or not _all_paths_return_half4(stmts):
+        return "audit_missing_return_path"
+    return None
+
+
+def _all_paths_return_half4(stmts: list[list[tuple[str, str]]]) -> bool:
+    if not stmts:
+        return False
+    for idx, stmt in enumerate(stmts):
+        is_last = idx == len(stmts) - 1
+        if stmt[0] == ("IDENT", "return"):
+            return len(stmt) > 2
+        if stmt[0] == ("IDENT", "if"):
+            parsed = _parse_if_stmt(stmt)
+            if parsed is None:
+                return False
+            _, then_stmts, else_stmts = parsed
+            if else_stmts is None:
+                if is_last:
+                    return False
+                continue
+            if _all_paths_return_half4(then_stmts) and _all_paths_return_half4(else_stmts):
+                return True
+            if is_last:
+                return False
+            continue
+        if is_last:
+            return False
+    return False
+
+
+def classify_and_convert_compute_shader(
+    code: str,
+    param_map: dict[str, str],
+    dxa_params: list[dict[str, Any]],
+    content_samplers: set[str],
+    empty_samplers: set[str] | None = None,
+    xyz_params: dict[str, tuple[str, str, str]] | None = None,
+    extra_samplers: set[str] | None = None,
+    pass_index: int | None = None,
+) -> tuple[str | None, str | None, list[str], dict[str, Any]]:
+    """Classify a GLSL compute shader and convert only provably safe pixel-parallel shaders to strict Skia ES2."""
+    empty_samplers = empty_samplers or set()
+    xyz_params = xyz_params or {}
+    extra_samplers = extra_samplers or set()
+    caps_used = ["compute_pixel_parallel"]
+    if pass_index is not None:
+        caps_used.append("multipass_graph")
+
+    diag = _default_compute_diag()
+    diag["is_compute"] = True
+    diag["compute_pass_count"] = 1
+
+    try:
+        tokens = tokenize_glsl(code)
+    except ValueError as e:
+        diag["compute_conversion_status"] = "skipped"
+        diag["compute_skip_reason"] = str(e)
+        return None, str(e), caps_used, diag
+
+    # Step 3: hard token-level checks across entire shader (comments already ignored by tokenize_glsl)
+    # Pass 3a: shared/barrier/atomic/workgroup MUST take precedence for compute_shared_memory_unsupported
+    unsupported_builtins: set[str] = set()
+    for idx, (kind, val) in enumerate(tokens):
+        if kind == "IDENT":
+            if val == "shared":
+                diag["shared_memory_used"] = True
+                unsupported_builtins.add(val)
+            if val in {"barrier", "memoryBarrier", "memoryBarrierImage", "memoryBarrierBuffer", "memoryBarrierShared", "memoryBarrierAtomicCounter", "groupMemoryBarrier"}:
+                diag["barrier_used"] = True
+                unsupported_builtins.add(val)
+            if val.startswith(("atomic", "imageAtomic")):
+                diag["atomic_used"] = True
+                unsupported_builtins.add(val)
+            if val.startswith(("gl_LocalInvocation", "gl_WorkGroup", "subgroup", "gl_Subgroup")):
+                unsupported_builtins.add(val)
+
+    if diag["shared_memory_used"] or diag["barrier_used"] or diag["atomic_used"] or unsupported_builtins:
+        diag["unsupported_compute_builtins"] = sorted(unsupported_builtins)
+        diag["compute_conversion_status"] = "skipped"
+        diag["compute_skip_reason"] = "compute_shared_memory_unsupported"
+        return None, "compute_shared_memory_unsupported", caps_used, diag
+
+    # Pass 3b: preprocessor, strings, uint, bitwise, and other unsupported builtins
+    for idx, (kind, val) in enumerate(tokens):
+        if kind == "PREPROC":
+            stripped = val.strip()
+            if stripped.startswith("#version"):
+                continue
+            diag["compute_conversion_status"] = "skipped"
+            diag["compute_skip_reason"] = "unsupported_preprocessor"
+            return None, "unsupported_preprocessor", caps_used, diag
+        if kind == "STRING":
+            diag["compute_conversion_status"] = "skipped"
+            diag["compute_skip_reason"] = "unsupported_string_literal"
+            return None, "unsupported_string_literal", caps_used, diag
+        if kind == "NUMBER" and val[-1] in {"u", "U"}:
+            diag["compute_conversion_status"] = "skipped"
+            diag["compute_skip_reason"] = "compute_uint_usage"
+            return None, "compute_uint_usage", caps_used, diag
+        if kind == "OP" and val in COMPUTE_BITOPS:
+            diag["compute_conversion_status"] = "skipped"
+            diag["compute_skip_reason"] = "compute_bitwise_operation"
+            return None, "compute_bitwise_operation", caps_used, diag
+        if kind == "IDENT":
+            if val in COMPUTE_UINT_IDENTS:
+                diag["unsupported_compute_builtins"] = sorted(unsupported_builtins | {val})
+                diag["compute_conversion_status"] = "skipped"
+                diag["compute_skip_reason"] = "compute_uint_usage"
+                return None, "compute_uint_usage", caps_used, diag
+            if val in COMPUTE_BITOP_IDENTS:
+                diag["unsupported_compute_builtins"] = sorted(unsupported_builtins | {val})
+                diag["compute_conversion_status"] = "skipped"
+                diag["compute_skip_reason"] = "compute_bitwise_operation"
+                return None, "compute_bitwise_operation", caps_used, diag
+            if val == "gl_GlobalInvocationID" and idx + 2 < len(tokens) and tokens[idx + 1] == ("PUNCT", ".") and tokens[idx + 2][0] == "IDENT":
+                sw = tokens[idx + 2][1]
+                if "z" in sw:
+                    unsupported_builtins.add(f"gl_GlobalInvocationID.{sw}")
+            if val in COMPUTE_UNSUPPORTED_IDENTS:
+                unsupported_builtins.add(val)
+
+    if unsupported_builtins:
+        first_b = sorted(unsupported_builtins)[0]
+        diag["unsupported_compute_builtins"] = sorted(unsupported_builtins)
+        diag["compute_conversion_status"] = "skipped"
+        diag["compute_skip_reason"] = f"compute_unsupported_builtin:{first_b}"
+        return None, f"compute_unsupported_builtin:{first_b}", caps_used, diag
+
+    # Strip #version and precision statements, parse layout & top-level declarations
+    filtered: list[tuple[str, str]] = []
+    local_size: list[int] | None = None
+    image_decls: list[tuple[str, str, bool]] = []  # (name, fmt, writeonly)
+    input_samplers: list[str] = []
+    uniform_decls: dict[str, str] = {}  # name -> glsl_type
+    skip_decl_ranges: list[tuple[int, int]] = []
+
+    i = 0
+    while i < len(tokens):
+        tk, tv = tokens[i]
+        if tk == "PREPROC":
+            i += 1
+            continue
+        if tk == "IDENT" and tv == "precision":
+            while i < len(tokens) and tokens[i] != ("PUNCT", ";"):
+                i += 1
+            i += 1
+            continue
+        filtered.append((tk, tv))
+        i += 1
+
+    depth = 0
+    pdepth_top = 0
+    i = 0
+    while i < len(filtered):
+        tk, tv = filtered[i]
+        if tv == "{":
+            depth += 1
+        elif tv == "}":
+            depth = max(0, depth - 1)
+        elif tv == "(":
+            pdepth_top += 1
+        elif tv == ")":
+            pdepth_top = max(0, pdepth_top - 1)
+        elif depth == 0 and pdepth_top == 0:
+            if tk == "IDENT" and tv == "layout":
+                if i + 1 >= len(filtered) or filtered[i + 1] != ("PUNCT", "("):
+                    diag["compute_conversion_status"] = "skipped"
+                    diag["compute_skip_reason"] = "compute_unsupported_builtin:layout"
+                    return None, "compute_unsupported_builtin:layout", caps_used, diag
+                parsed_lay = _split_call_args(filtered, i + 1)
+                if parsed_lay is None:
+                    diag["compute_conversion_status"] = "skipped"
+                    diag["compute_skip_reason"] = "compute_unsupported_builtin:layout"
+                    return None, "compute_unsupported_builtin:layout", caps_used, diag
+                lay_args, lay_close = parsed_lay
+                # Check semicolon
+                semi_idx = lay_close + 1
+                while semi_idx < len(filtered) and filtered[semi_idx] != ("PUNCT", ";"):
+                    if filtered[semi_idx] == ("PUNCT", "{"):
+                        diag["compute_conversion_status"] = "skipped"
+                        diag["compute_skip_reason"] = "compute_unsupported_builtin:ubo_or_ssbo"
+                        return None, "compute_unsupported_builtin:ubo_or_ssbo", caps_used, diag
+                    semi_idx += 1
+                if semi_idx >= len(filtered):
+                    diag["compute_conversion_status"] = "skipped"
+                    diag["compute_skip_reason"] = "compute_unsupported_builtin:layout"
+                    return None, "compute_unsupported_builtin:layout", caps_used, diag
+                tail = filtered[lay_close + 1:semi_idx]
+                if tail == [("IDENT", "in")]:
+                    lx, ly, lz = 1, 1, 1
+                    for la in lay_args:
+                        if len(la) == 3 and la[0][0] == "IDENT" and la[1] == ("OP", "=") and la[2][0] == "NUMBER":
+                            key_l, val_l = la[0][1], int(float(la[2][1]))
+                            if key_l == "local_size_x":
+                                lx = val_l
+                            elif key_l == "local_size_y":
+                                ly = val_l
+                            elif key_l == "local_size_z":
+                                lz = val_l
+                            else:
+                                diag["compute_conversion_status"] = "skipped"
+                                diag["compute_skip_reason"] = f"compute_unsupported_builtin:{key_l}"
+                                return None, f"compute_unsupported_builtin:{key_l}", caps_used, diag
+                        else:
+                            diag["compute_conversion_status"] = "skipped"
+                            diag["compute_skip_reason"] = "compute_unsupported_builtin:layout"
+                            return None, "compute_unsupported_builtin:layout", caps_used, diag
+                    local_size = [lx, ly, lz]
+                    diag["local_size"] = local_size
+                    if lz != 1:
+                        diag["unsupported_compute_builtins"] = ["local_size_z"]
+                        diag["compute_conversion_status"] = "skipped"
+                        diag["compute_skip_reason"] = "compute_unsupported_builtin:local_size_z"
+                        return None, "compute_unsupported_builtin:local_size_z", caps_used, diag
+                    if lx <= 1 or ly <= 1:
+                        diag["compute_conversion_status"] = "skipped"
+                        diag["compute_skip_reason"] = "compute_scatter_write_unsupported"
+                        return None, "compute_scatter_write_unsupported", caps_used, diag
+                    skip_decl_ranges.append((i, semi_idx + 1))
+                    i = semi_idx + 1
+                    continue
+                # Must be image2D declaration: layout(fmt, binding = N) [writeonly|readonly] uniform [prec] image2D name;
+                tail_idents = [xtv for xtk, xtv in tail if xtk == "IDENT"]
+                if "image2D" in tail_idents and "uniform" in tail_idents:
+                    fmt = ""
+                    for la in lay_args:
+                        if len(la) == 1 and la[0][0] == "IDENT":
+                            fmt = la[0][1]
+                        elif len(la) == 3 and la[0] == ("IDENT", "binding") and la[1] == ("OP", "="):
+                            continue
+                        else:
+                            diag["compute_conversion_status"] = "skipped"
+                            diag["compute_skip_reason"] = "compute_unsupported_builtin:layout"
+                            return None, "compute_unsupported_builtin:layout", caps_used, diag
+                    if fmt not in COMPUTE_IMAGE_FORMATS:
+                        diag["compute_conversion_status"] = "skipped"
+                        diag["compute_skip_reason"] = f"compute_unsupported_image_format:{fmt or 'unknown'}"
+                        return None, f"compute_unsupported_image_format:{fmt or 'unknown'}", caps_used, diag
+                    is_writeonly = "writeonly" in tail_idents and "readonly" not in tail_idents
+                    img_name = tail_idents[-1]
+                    image_decls.append((img_name, fmt, is_writeonly))
+                    skip_decl_ranges.append((i, semi_idx + 1))
+                    i = semi_idx + 1
+                    continue
+                diag["compute_conversion_status"] = "skipped"
+                diag["compute_skip_reason"] = "compute_unsupported_builtin:layout"
+                return None, "compute_unsupported_builtin:layout", caps_used, diag
+
+            if tk == "IDENT" and tv == "uniform":
+                semi_idx = i + 1
+                while semi_idx < len(filtered) and filtered[semi_idx] != ("PUNCT", ";"):
+                    if filtered[semi_idx] == ("PUNCT", "{") or filtered[semi_idx] == ("PUNCT", "["):
+                        diag["compute_conversion_status"] = "skipped"
+                        diag["compute_skip_reason"] = "compute_unsupported_builtin:uniform_block_or_array"
+                        return None, "compute_unsupported_builtin:uniform_block_or_array", caps_used, diag
+                    semi_idx += 1
+                if semi_idx >= len(filtered):
+                    break
+                decl_idents = [xtv for xtk, xtv in filtered[i + 1:semi_idx] if xtk == "IDENT" and xtv not in {"highp", "mediump", "lowp", "readonly", "writeonly"}]
+                if len(decl_idents) >= 2:
+                    utype, uname = decl_idents[-2], decl_idents[-1]
+                    if utype == "image2D":
+                        image_decls.append((uname, "unspecified", "writeonly" in [xtv for _, xtv in filtered[i + 1:semi_idx]]))
+                    elif utype == "sampler2D":
+                        input_samplers.append(uname)
+                    else:
+                        uniform_decls[uname] = utype
+                skip_decl_ranges.append((i, semi_idx + 1))
+                i = semi_idx + 1
+                continue
+        i += 1
+
+    diag["input_images"] = sorted(input_samplers)
+
+    if len(image_decls) == 0:
+        diag["compute_conversion_status"] = "skipped"
+        diag["compute_skip_reason"] = "compute_missing_output_store"
+        return None, "compute_missing_output_store", caps_used, diag
+    if len(image_decls) > 1:
+        diag["output_image"] = image_decls[0][0]
+        diag["compute_conversion_status"] = "skipped"
+        diag["compute_skip_reason"] = "compute_multiple_outputs_unsupported"
+        return None, "compute_multiple_outputs_unsupported", caps_used, diag
+
+    output_image, _out_fmt, out_writeonly = image_decls[0]
+    diag["output_image"] = output_image
+    if not out_writeonly:
+        diag["compute_conversion_status"] = "skipped"
+        diag["compute_skip_reason"] = "compute_output_read_unsupported"
+        return None, "compute_output_read_unsupported", caps_used, diag
+
+    # Check if imageLoad or imageSize targets output_image
+    for idx, (tk, tv) in enumerate(filtered):
+        if tk == "IDENT" and tv in {"imageLoad", "imageSize"} and idx + 1 < len(filtered) and filtered[idx + 1] == ("PUNCT", "("):
+            parsed = _split_call_args(filtered, idx + 1)
+            if parsed is None:
+                diag["compute_conversion_status"] = "skipped"
+                diag["compute_skip_reason"] = f"compute_unsupported_builtin:{tv}"
+                return None, f"compute_unsupported_builtin:{tv}", caps_used, diag
+            args, _ = parsed
+            if not args or len(args[0]) != 1 or args[0][0][0] != "IDENT":
+                diag["compute_conversion_status"] = "skipped"
+                diag["compute_skip_reason"] = f"compute_unsupported_builtin:{tv}"
+                return None, f"compute_unsupported_builtin:{tv}", caps_used, diag
+            samp = args[0][0][1]
+            if samp == output_image:
+                diag["compute_conversion_status"] = "skipped"
+                diag["compute_skip_reason"] = "compute_output_read_unsupported"
+                return None, "compute_output_read_unsupported", caps_used, diag
+            if samp not in input_samplers and samp not in content_samplers and samp not in empty_samplers and samp not in extra_samplers:
+                diag["compute_conversion_status"] = "skipped"
+                diag["compute_skip_reason"] = f"unresolved_sampler:{samp}"
+                return None, f"unresolved_sampler:{samp}", caps_used, diag
+
+    # Strip layout/uniform declarations before analyzing functions & main
+    stripped_tokens: list[tuple[str, str]] = []
+    i = 0
+    while i < len(filtered):
+        skipped = False
+        for s_start, s_end in skip_decl_ranges:
+            if s_start <= i < s_end:
+                i = s_end
+                skipped = True
+                break
+        if skipped:
+            continue
+        stripped_tokens.append(filtered[i])
+        i += 1
+
+    # Find main() and analyze globals / helpers / loops
+    all_type_names = {
+        "void", "float", "vec2", "vec3", "vec4",
+        "int", "ivec2", "ivec3", "ivec4",
+        "bool", "bvec2", "bvec3", "bvec4",
+        "mat2", "mat3", "mat4",
+        "float2", "float3", "float4",
+        "int2", "int3", "int4",
+        "bool2", "bool3", "bool4",
+        "float2x2", "float3x3", "float4x4",
+    }
+    depth = 0
+    pdepth_top = 0
+    main_start = None
+    main_body_start = None
+    main_body_end = None
+    declared_funcs: set[str] = set()
+    declared_consts: set[str] = set()
+    declared_locals: set[str] = set()
+    top_globals: dict[str, tuple[int, int, str, list[tuple[str, str]]]] = {}
+    refs_in_helpers: set[str] = set()
+    mutated_globals: set[str] = set()
+    current_func: str | None = None
+
+    i = 0
+    while i < len(stripped_tokens):
+        tk, tv = stripped_tokens[i]
+        if tv == "{":
+            if depth == 0 and current_func == "main" and main_body_start is None:
+                main_body_start = i
+            depth += 1
+        elif tv == "}":
+            depth = max(0, depth - 1)
+            if depth == 0:
+                if current_func == "main" and main_body_start is not None and main_body_end is None:
+                    main_body_end = i
+                current_func = None
+        elif tv == "(":
+            pdepth_top += 1
+        elif tv == ")":
+            pdepth_top = max(0, pdepth_top - 1)
+        elif depth == 0 and pdepth_top == 0:
+            if tk == "IDENT" and tv == "const":
+                if i + 2 < len(stripped_tokens) and stripped_tokens[i + 2][0] == "IDENT":
+                    declared_consts.add(stripped_tokens[i + 2][1])
+                while i < len(stripped_tokens) and stripped_tokens[i] != ("PUNCT", ";"):
+                    i += 1
+                i += 1
+                continue
+            if tk == "IDENT" and tv in all_type_names and i + 1 < len(stripped_tokens) and stripped_tokens[i + 1][0] == "IDENT":
+                fname = stripped_tokens[i + 1][1]
+                if i + 2 < len(stripped_tokens) and stripped_tokens[i + 2] == ("PUNCT", "("):
+                    declared_funcs.add(fname)
+                    current_func = fname
+                    if fname == "main":
+                        main_start = i
+                    parsed_fp = _split_call_args(stripped_tokens, i + 2)
+                    if parsed_fp is None:
+                        diag["compute_conversion_status"] = "skipped"
+                        diag["compute_skip_reason"] = "compute_control_flow_unproven"
+                        return None, "compute_control_flow_unproven", caps_used, diag
+                    fp_args, fp_close = parsed_fp
+                    for fa in fp_args:
+                        if any(ftk == "IDENT" and ftv in {"sampler2D", "shader", "image2D"} for ftk, ftv in fa):
+                            diag["compute_conversion_status"] = "skipped"
+                            diag["compute_skip_reason"] = "unsupported_sampler_param"
+                            return None, "unsupported_sampler_param", caps_used, diag
+                        for ftk, ftv in fa:
+                            if ftk == "IDENT" and ftv not in all_type_names:
+                                declared_locals.add(ftv)
+                    i = fp_close + 1
+                    continue
+                else:
+                    if tv == "void":
+                        diag["compute_conversion_status"] = "skipped"
+                        diag["compute_skip_reason"] = "mutable_global"
+                        return None, "mutable_global", caps_used, diag
+                    j = i + 2
+                    while j < len(stripped_tokens) and stripped_tokens[j] != ("PUNCT", ";"):
+                        if stripped_tokens[j] in {("PUNCT", "["), ("PUNCT", ",")}:
+                            diag["compute_conversion_status"] = "skipped"
+                            diag["compute_skip_reason"] = "mutable_global"
+                            return None, "mutable_global", caps_used, diag
+                        j += 1
+                    if j >= len(stripped_tokens):
+                        diag["compute_conversion_status"] = "skipped"
+                        diag["compute_skip_reason"] = "mutable_global"
+                        return None, "mutable_global", caps_used, diag
+                    init_toks = stripped_tokens[i + 3:j] if (i + 2 < j and stripped_tokens[i + 2] == ("OP", "=")) else []
+                    top_globals[fname] = (i, j + 1, tv, init_toks)
+                    i = j + 1
+                    continue
+        elif depth > 0:
+            if current_func and current_func != "main" and tk == "IDENT":
+                if val := tv:
+                    if val in xyz_params:
+                        diag["compute_conversion_status"] = "skipped"
+                        diag["compute_skip_reason"] = "unsupported_xyz_in_helper"
+                        return None, "unsupported_xyz_in_helper", caps_used, diag
+                    refs_in_helpers.add(val)
+            if tk == "IDENT" and i + 1 < len(stripped_tokens) and stripped_tokens[i + 1][0] == "OP" and stripped_tokens[i + 1][1] in {"=", "+=", "-=", "*=", "/=", "++", "--"}:
+                mutated_globals.add(tv)
+            if tk == "IDENT" and tv == "for":
+                if not _check_constant_for_loop(stripped_tokens, i, param_map):
+                    diag["compute_conversion_status"] = "skipped"
+                    diag["compute_skip_reason"] = "compute_dynamic_loop"
+                    return None, "compute_dynamic_loop", caps_used, diag
+            if tk == "IDENT" and tv in all_type_names:
+                j = i + 1
+                while j < len(stripped_tokens) and stripped_tokens[j] not in {("PUNCT", ";"), ("PUNCT", ")")}:
+                    if stripped_tokens[j][0] == "IDENT" and (j == i + 1 or stripped_tokens[j - 1] == ("PUNCT", ",")):
+                        declared_locals.add(stripped_tokens[j][1])
+                    j += 1
+        i += 1
+
+    if main_start is None or main_body_start is None or main_body_end is None:
+        diag["compute_conversion_status"] = "skipped"
+        diag["compute_skip_reason"] = "missing_main"
+        return None, "missing_main", caps_used, diag
+
+    # Enforce 2D workgroup (reject 1D scanline dispatch)
+    if local_size is not None and (local_size[0] <= 1 or local_size[1] <= 1):
+        # 1D workgroup dispatch is scanline/row/col oriented unless no 1D dispatch assumptions exist; reject fail-closed
+        diag["compute_conversion_status"] = "skipped"
+        diag["compute_skip_reason"] = "compute_scatter_write_unsupported"
+        return None, "compute_scatter_write_unsupported", caps_used, diag
+
+    # Global handling
+    promote_const: set[str] = set()
+    hoist_to_main: list[tuple[str, str, list[tuple[str, str]]]] = []
+    global_skip_ranges: list[tuple[int, int]] = []
+    for gname, (gstart, gend, gtype, ginit) in top_globals.items():
+        if gname not in mutated_globals and ginit and all(
+            (gtk in {"NUMBER", "OP", "PUNCT"} or (gtk == "IDENT" and (gtv in declared_consts or gtv in GLSL_TYPE_MAP or gtv in SKSL_BUILTINS or gtv in all_type_names)))
+            for gtk, gtv in ginit
+        ):
+            promote_const.add(gname)
+            declared_consts.add(gname)
+        elif gname not in refs_in_helpers and gname not in param_map:
+            hoist_to_main.append((gtype, gname, ginit))
+            global_skip_ranges.append((gstart, gend))
+            declared_locals.add(gname)
+        else:
+            diag["compute_conversion_status"] = "skipped"
+            diag["compute_skip_reason"] = "mutable_global"
+            return None, "mutable_global", caps_used, diag
+
+    # Analyze main() statements for gid alias, dispatch guard, and terminal imageStore proof
+    main_body_toks = stripped_tokens[main_body_start + 1:main_body_end]
+    stmts = _split_block_statements(main_body_toks)
+    if stmts is None:
+        diag["compute_conversion_status"] = "skipped"
+        diag["compute_skip_reason"] = "compute_control_flow_unproven"
+        return None, "compute_control_flow_unproven", caps_used, diag
+
+    gid_var: str | None = None
+    gid_stmt_idx: int | None = None
+    for sidx, stmt in enumerate(stmts):
+        # Match: ivec2 pos = ivec2(gl_GlobalInvocationID.xy); or int2 pos = ...
+        if (
+            len(stmt) >= 5
+            and stmt[0][0] == "IDENT" and stmt[0][1] in {"ivec2", "int2"}
+            and stmt[1][0] == "IDENT"
+            and stmt[2] == ("OP", "=")
+            and stmt[-1] == ("PUNCT", ";")
+        ):
+            rhs = stmt[3:-1]
+            if _is_direct_gid_coord(rhs, None):
+                gid_var = stmt[1][1]
+                gid_stmt_idx = sidx
+                break
+
+    # Ensure gid_var is never mutated or offset-reassigned
+    if gid_var:
+        for k in range(len(main_body_toks) - 1):
+            if main_body_toks[k] == ("IDENT", gid_var):
+                # Allow the initial declaration assignment only
+                if k >= 1 and main_body_toks[k - 1][1] in {"ivec2", "int2"} and main_body_toks[k + 1] == ("OP", "="):
+                    continue
+                if main_body_toks[k + 1][0] == "OP" and main_body_toks[k + 1][1] in {"=", "+=", "-=", "*=", "/=", "++", "--"}:
+                    diag["compute_conversion_status"] = "skipped"
+                    diag["compute_skip_reason"] = "compute_unresolved_output_position"
+                    return None, "compute_unresolved_output_position", caps_used, diag
+                if k + 2 < len(main_body_toks) and main_body_toks[k + 1] == ("PUNCT", ".") and main_body_toks[k + 2][0] == "IDENT":
+                    if k + 3 < len(main_body_toks) and main_body_toks[k + 3][0] == "OP" and main_body_toks[k + 3][1] in {"=", "+=", "-=", "*=", "/=", "++", "--"}:
+                        diag["compute_conversion_status"] = "skipped"
+                        diag["compute_skip_reason"] = "compute_unresolved_output_position"
+                        return None, "compute_unresolved_output_position", caps_used, diag
+
+    # Check if gl_GlobalInvocationID is used anywhere without gid_var or in unsupported form
+    if not gid_var and not any(_is_direct_gid_coord(
+        [("IDENT", "gl_GlobalInvocationID"), ("PUNCT", "."), ("IDENT", "xy")], None
+    ) for _ in [0]):
+        pass
+    # Verify every occurrence of gl_GlobalInvocationID is .xy
+    for k, (tk, tv) in enumerate(stripped_tokens):
+        if tk == "IDENT" and tv == "gl_GlobalInvocationID":
+            if not (k + 2 < len(stripped_tokens) and stripped_tokens[k + 1] == ("PUNCT", ".") and stripped_tokens[k + 2] == ("IDENT", "xy")):
+                diag["compute_conversion_status"] = "skipped"
+                diag["compute_skip_reason"] = "compute_unresolved_output_position"
+                return None, "compute_unresolved_output_position", caps_used, diag
+
+    # Identify canonical output size uniform (e.g. uTam) used in dispatch guard
+    tam_var: str | None = None
+    for un_name, un_type in uniform_decls.items():
+        if un_type == "ivec2" and un_name not in param_map and un_name not in xyz_params:
+            # Check if used in a dispatch guard in stmts
+            for stmt in stmts:
+                if stmt[0] == ("IDENT", "if"):
+                    parsed = _parse_if_stmt(stmt)
+                    if parsed and parsed[2] is None and len(parsed[1]) == 1 and parsed[1][0] == [("IDENT", "return"), ("PUNCT", ";")]:
+                        if ("IDENT", un_name) in parsed[0]:
+                            tam_var = un_name
+                            break
+
+    ok_cf, cf_reason = _check_statement_list_compute_returns(stmts, output_image, gid_var, tam_var)
+    if not ok_cf:
+        diag["compute_conversion_status"] = "skipped"
+        diag["compute_skip_reason"] = cf_reason
+        return None, cf_reason, caps_used, diag
+
+    diag["current_pixel_write_proven"] = True
+
+    # Build sampler map for inputs
+    sampler_map: dict[str, str] = {}
+    for samp in input_samplers:
+        if samp in content_samplers or samp == "inputImg":
+            sampler_map[samp] = "image"
+        elif samp in extra_samplers:
+            sampler_map[samp] = samp
+        elif samp in empty_samplers:
+            sampler_map[samp] = "__EMPTY__"
+        elif len(content_samplers) == 0 and len(input_samplers) == 1 and samp not in param_map:
+            # Single primary input sampler in standalone .comp (e.g. uEntrada)
+            sampler_map[samp] = "image"
+        elif samp in {"uEntrada", "uCor", "uDisp"} and len(input_samplers) > 1:
+            # Named multi-input compute buffers
+            sampler_map[samp] = samp
+
+    # Validate any non-image uniform types for strict Skia ES2 compatibility
+    es2_uniform_lines: list[str] = []
+    extra_dxa_uniform_names: set[str] = set()
+    extra_sampler_names: set[str] = set()
+    for dxa_s in sorted(set(v for v in sampler_map.values() if v not in {"image", "__EMPTY__"})):
+        extra_sampler_names.add(dxa_s)
+
+    for uname, utype in uniform_decls.items():
+        if uname == tam_var:
+            continue
+        if uname in param_map or uname in xyz_params:
+            continue
+        # Reject non-param uniforms in strict Skia ES2 unless standard
+        if utype in {"ivec2", "ivec3", "ivec4", "vec3", "mat2", "mat3", "mat4"}:
+            diag["compute_conversion_status"] = "skipped"
+            diag["compute_skip_reason"] = f"compute_unsupported_builtin:uniform_{utype}_{uname}"
+            return None, f"compute_unsupported_builtin:uniform_{utype}_{uname}", caps_used, diag
+        extra_dxa_uniform_names.add(uname)
+
+    # Reject if any unmapped non-param uniform is not in standard uniforms
+    if extra_dxa_uniform_names:
+        first_u = sorted(extra_dxa_uniform_names)[0]
+        diag["compute_conversion_status"] = "skipped"
+        diag["compute_skip_reason"] = f"unresolved_identifier:{first_u}"
+        return None, f"unresolved_identifier:{first_u}", caps_used, diag
+
+    # Convert helpers + main statements into SkSL
+    used_samples: set[str] = set()
+    used_time = False
+    used_layer = False
+    used_pixel = False
+
+    def _conv_compute_expr(expr_toks: list[tuple[str, str]]) -> tuple[str, str | None]:
+        nonlocal used_time, used_layer, used_pixel
+        parts: list[str] = []
+        idx = 0
+        while idx < len(expr_toks):
+            etk, etv = expr_toks[idx]
+            if etk == "IDENT" and etv == "imageSize" and idx + 1 < len(expr_toks) and expr_toks[idx + 1] == ("PUNCT", "("):
+                parsed = _split_call_args(expr_toks, idx + 1)
+                if parsed is None or len(parsed[0]) != 1 or len(parsed[0][0]) != 1 or parsed[0][0][0][0] != "IDENT":
+                    return "", "compute_unsupported_builtin:imageSize"
+                samp = parsed[0][0][0][1]
+                if samp == output_image or samp not in sampler_map or sampler_map[samp] == "__EMPTY__":
+                    return "", "compute_output_read_unsupported" if samp == output_image else f"unresolved_sampler:{samp}"
+                parts.append("int2(size)")
+                idx = parsed[1] + 1
+                continue
+            if etk == "IDENT" and etv == "textureSize" and idx + 1 < len(expr_toks) and expr_toks[idx + 1] == ("PUNCT", "("):
+                parsed = _split_call_args(expr_toks, idx + 1)
+                if parsed is None or len(parsed[0]) != 2 or len(parsed[0][0]) != 1 or parsed[0][0][0][0] != "IDENT":
+                    return "", "unsupported_texture_call"
+                samp = parsed[0][0][0][1]
+                if samp not in sampler_map or sampler_map[samp] == "__EMPTY__":
+                    return "", f"unresolved_sampler:{samp}"
+                parts.append("int2(size)")
+                idx = parsed[1] + 1
+                continue
+            if etk == "IDENT" and etv in {"imageLoad", "texelFetch"} and idx + 1 < len(expr_toks) and expr_toks[idx + 1] == ("PUNCT", "("):
+                parsed = _split_call_args(expr_toks, idx + 1)
+                exp_argc = 2 if etv == "imageLoad" else 3
+                if parsed is None or len(parsed[0]) != exp_argc or len(parsed[0][0]) != 1 or parsed[0][0][0][0] != "IDENT":
+                    return "", f"compute_unsupported_builtin:{etv}"
+                samp = parsed[0][0][0][1]
+                if samp == output_image:
+                    return "", "compute_output_read_unsupported"
+                if samp not in sampler_map:
+                    return "", f"unresolved_sampler:{samp}"
+                dxa_s = sampler_map[samp]
+                if dxa_s == "__EMPTY__":
+                    parts.append("float4(0.0)")
+                    idx = parsed[1] + 1
+                    continue
+                c_str, c_err = _conv_compute_expr(parsed[0][1])
+                if c_err:
+                    return "", c_err
+                used_samples.add(dxa_s)
+                parts.append(f"_nova_sample_{dxa_s}(float2({c_str}) + 0.5)")
+                idx = parsed[1] + 1
+                continue
+            if etk == "IDENT" and etv in {"texture", "texture2D"} and idx + 1 < len(expr_toks) and expr_toks[idx + 1] == ("PUNCT", "("):
+                parsed = _split_call_args(expr_toks, idx + 1)
+                if parsed is None or len(parsed[0]) != 2 or len(parsed[0][0]) != 1 or parsed[0][0][0][0] != "IDENT":
+                    return "", "unsupported_texture_call"
+                samp = parsed[0][0][0][1]
+                if samp not in sampler_map:
+                    return "", f"unresolved_sampler:{samp}"
+                dxa_s = sampler_map[samp]
+                if dxa_s == "__EMPTY__":
+                    parts.append("float4(0.0)")
+                    idx = parsed[1] + 1
+                    continue
+                uv_str, uv_err = _conv_compute_expr(parsed[0][1])
+                if uv_err:
+                    return "", uv_err
+                used_samples.add(dxa_s)
+                parts.append(f"_nova_sample_{dxa_s}(({uv_str}) * size)")
+                idx = parsed[1] + 1
+                continue
+            if etk == "IDENT" and etv == "gl_GlobalInvocationID" and idx + 2 < len(expr_toks) and expr_toks[idx + 1] == ("PUNCT", ".") and expr_toks[idx + 2] == ("IDENT", "xy"):
+                parts.append("int2(coord)")
+                idx += 3
+                continue
+            if etk == "IDENT" and tam_var and etv == tam_var:
+                parts.append("int2(size)")
+                idx += 1
+                continue
+            mapped, t_fl, l_fl, px_fl = _map_single_token(etk, etv, param_map, set(input_samplers) & content_samplers, extra_sampler_names)
+            if t_fl:
+                used_time = True
+            if l_fl:
+                used_layer = True
+            if px_fl:
+                used_pixel = True
+            parts.append(mapped)
+            if etk in {"IDENT", "NUMBER", "OP"}:
+                parts.append(" ")
+            idx += 1
+        return "".join(parts).strip(), None
+
+    def _conv_stmts(stmt_list: list[list[tuple[str, str]]], indent: str = "    ", skip_canonical_guard: bool = False) -> tuple[list[str], str | None]:
+        out_lines: list[str] = []
+        for sidx, stmt in enumerate(stmt_list):
+            if skip_canonical_guard and gid_stmt_idx is not None and sidx == gid_stmt_idx:
+                out_lines.append(f"{indent}int2 {gid_var} = int2(coord);\n")
+                continue
+            if stmt[0] == ("IDENT", "if"):
+                parsed = _parse_if_stmt(stmt)
+                if parsed is None:
+                    return [], "compute_control_flow_unproven"
+                cond_toks, then_stmts, else_stmts = parsed
+                if else_stmts is None and len(then_stmts) == 1 and then_stmts[0] == [("IDENT", "return"), ("PUNCT", ";")]:
+                    if _is_canonical_dispatch_guard(cond_toks, gid_var, tam_var):
+                        continue
+                    c_str, c_err = _conv_compute_expr(cond_toks)
+                    if c_err:
+                        return [], c_err
+                    out_lines.append(f"{indent}if ({c_str}) {{ return half4(0.0); }}\n")
+                    continue
+                c_str, c_err = _conv_compute_expr(cond_toks)
+                if c_err:
+                    return [], c_err
+                then_lines, t_err = _conv_stmts(then_stmts, indent + "    ")
+                if t_err:
+                    return [], t_err
+                out_lines.append(f"{indent}if ({c_str}) {{\n{''.join(then_lines)}{indent}}}\n")
+                if else_stmts is not None:
+                    else_lines, e_err = _conv_stmts(else_stmts, indent + "    ")
+                    if e_err:
+                        return [], e_err
+                    out_lines[-1] = out_lines[-1][:-1] + f" else {{\n{''.join(else_lines)}{indent}}}\n"
+                continue
+
+            # imageStore statement (or { imageStore; [return;] })
+            if any(tk == "IDENT" and tv == "imageStore" for tk, tv in stmt):
+                inner = stmt
+                if inner[0] == ("PUNCT", "{") and inner[-1] == ("PUNCT", "}"):
+                    sub = _split_block_statements(inner[1:-1])
+                    if not sub:
+                        return [], "compute_control_flow_unproven"
+                    inner = sub[0]
+                parsed = _split_call_args(inner, 1)
+                if parsed is None:
+                    return [], "compute_control_flow_unproven"
+                val_str, v_err = _conv_compute_expr(parsed[0][2])
+                if v_err:
+                    return [], v_err
+                out_lines.append(f"{indent}return half4({val_str});\n")
+                continue
+
+            if stmt == [("IDENT", "return"), ("PUNCT", ";")]:
+                out_lines.append(f"{indent}return half4(0.0);\n")
+                continue
+
+            line_str, l_err = _conv_compute_expr(stmt)
+            if l_err:
+                return [], l_err
+            out_lines.append(f"{indent}{line_str}\n")
+        return out_lines, None
+
+    # Convert helper declarations before main_start
+    helper_parts: list[str] = []
+    hi = 0
+    while hi < main_start:
+        skipped = False
+        for gs, ge in global_skip_ranges:
+            if gs <= hi < ge:
+                hi = ge
+                skipped = True
+                break
+        if skipped:
+            continue
+        htk, htv = stripped_tokens[hi]
+        if htk == "IDENT" and hi + 1 < len(stripped_tokens) and stripped_tokens[hi + 1][0] == "IDENT" and stripped_tokens[hi + 1][1] in promote_const:
+            helper_parts.append("const ")
+        mapped, t_fl, l_fl, px_fl = _map_single_token(htk, htv, param_map, set(input_samplers) & content_samplers, extra_sampler_names)
+        if t_fl:
+            used_time = True
+        if l_fl:
+            used_layer = True
+        if px_fl:
+            used_pixel = True
+        helper_parts.append(mapped)
+        if htv == ";":
+            helper_parts.append("\n")
+        elif htv == "{":
+            helper_parts.append("\n")
+        elif htv == "}":
+            helper_parts.append("\n")
+        elif htk in {"IDENT", "NUMBER", "OP"}:
+            helper_parts.append(" ")
+        hi += 1
+
+    main_lines, m_err = _conv_stmts(stmts, "    ", skip_canonical_guard=True)
+    if m_err:
+        diag["compute_conversion_status"] = "skipped"
+        diag["compute_skip_reason"] = m_err
+        return None, m_err, caps_used, diag
+
+    hoist_lines: list[str] = []
+    for xname, (xid, yid, zid) in xyz_params.items():
+        hoist_lines.append(f"    float3 {xname} = float3({xid}, {yid}, {zid});\n")
+        declared_locals.add(xname)
+    for htype, hname, hinit in hoist_to_main:
+        sk_type = GLSL_TYPE_MAP.get(htype, htype)
+        if hinit:
+            hinit_str, herr = _conv_compute_expr(hinit)
+            if herr:
+                diag["compute_conversion_status"] = "skipped"
+                diag["compute_skip_reason"] = herr
+                return None, herr, caps_used, diag
+            hoist_lines.append(f"    {sk_type} {hname} = {hinit_str};\n")
+        else:
+            hoist_lines.append(f"    {sk_type} {hname};\n")
+
+    sample_helpers: list[str] = []
+    sample_helper_names: set[str] = set()
+    for dxa_s in sorted(used_samples):
+        hname = f"_nova_sample_{dxa_s}"
+        sample_helper_names.add(hname)
+        sample_helpers.append(
+            f"float4 {hname}(float2 p) {{\n"
+            f"    if (p.x < visible.x || p.x >= visible.z || p.y < visible.y || p.y >= visible.w) {{\n"
+            f"        return float4(0.0);\n"
+            f"    }}\n"
+            f"    return float4(unpremul({dxa_s}.eval(p)));\n"
+            f"}}\n"
+        )
+
+    vis_guard = (
+        "    if (coord.x < visible.x || coord.x >= visible.z || coord.y < visible.y || coord.y >= visible.w) {\n"
+        "        return half4(0.0);\n"
+        "    }\n"
+    )
+    main_block = "half4 main(float2 coord) {\n" + vis_guard + "".join(hoist_lines) + "".join(main_lines) + "}\n"
+
+    body_text = "".join(helper_parts) + ("\n" if helper_parts else "") + "\n".join(sample_helpers) + ("\n" if sample_helpers else "") + main_block
+
+    # Unresolved identifier check
+    known_idents = (
+        SKSL_KEYWORDS
+        | SKSL_BUILTINS
+        | declared_funcs
+        | declared_consts
+        | declared_locals
+        | set(param_map.values())
+        | extra_sampler_names
+        | sample_helper_names
+    )
+    body_tokens = tokenize_glsl(body_text)
+    for idx, (tk, tv) in enumerate(body_tokens):
+        if tk != "IDENT":
+            continue
+        if idx > 0 and body_tokens[idx - 1] == ("PUNCT", "."):
+            continue
+        if tv not in known_idents:
+            diag["compute_conversion_status"] = "skipped"
+            diag["compute_skip_reason"] = f"unresolved_identifier:{tv}"
+            return None, f"unresolved_identifier:{tv}", caps_used, diag
+
+    header_lines = ["uniform shader image;"]
+    for es in sorted(extra_sampler_names):
+        header_lines.append(f"uniform shader {es};")
+    header_lines.extend(["uniform float2 size;", "uniform float4 visible;"])
+    if used_time:
+        header_lines.append("uniform float time;")
+    if used_layer:
+        header_lines.append("uniform float2 layer;")
+    if used_pixel:
+        header_lines.append("uniform float pixel;")
+    if pass_index is not None:
+        header_lines.append(f"const int _nova_pass = {pass_index};")
+    type_for_param = {
+        "float": "float",
+        "angle": "float",
+        "choice": "float",
+        "switch": "float",
+        "point": "float2",
+        "color": "float4",
+    }
+    for p in dxa_params:
+        header_lines.append(f"uniform {type_for_param[p['type']]} {p['id']};")
+
+    full_sksl = "\n".join(header_lines) + "\n\n" + body_text
+    audit_err = audit_sksl_es2(full_sksl, is_compute_converted=True, extra_samplers=extra_sampler_names)
+    if audit_err:
+        diag["compute_conversion_status"] = "skipped"
+        diag["compute_skip_reason"] = f"compute_lint_error:{audit_err}"
+        return None, f"compute_lint_error:{audit_err}", caps_used, diag
+
+    diag["compute_conversion_status"] = "converted"
+    diag["compute_skip_reason"] = ""
+    return full_sksl, None, caps_used, diag
 
 
 def convert_glsl_to_sksl(
@@ -1187,6 +2690,7 @@ def evaluate_xml(
         "pass_count": 0,
         "conversion_class": "unsupported",
         "capabilities_used": [],
+        **_default_compute_diag(),
     }
 
     try:
@@ -1243,19 +2747,30 @@ def evaluate_xml(
         base_entry["reason"] = f"possible_duplicate:{token_names[toks]}"
         return base_entry, None
 
-    # Unsupported top-level features
-    if root.find("script") is not None:
-        base_entry["reason"] = "compute_shader"
-        return base_entry, None
-    if root.attrib.get("stage"):
-        base_entry["reason"] = "compute_shader"
-        return base_entry, None
+    # Unsupported top-level features (check internal/deprecated and real compute syntax before script/stage)
     if root.attrib.get("internal") == "true" or root.attrib.get("deprecated") == "true":
         base_entry["reason"] = "internal_or_deprecated"
         return base_entry, None
     if root.find("iterations") is not None or root.find("shutter") is not None:
         base_entry["reason"] = "multipass_iteration_unsupported"
         return base_entry, None
+
+    shader_els = root.findall("shader")
+    shader_texts = [(s.text or "") for s in shader_els]
+    is_compute = detect_compute_shader_tokens(shader_texts, root)
+
+    if not is_compute:
+        if root.find("script") is not None:
+            base_entry["reason"] = "cpu_or_script_stage"
+            return base_entry, None
+        stage_attr = (root.attrib.get("stage") or "").strip()
+        if stage_attr:
+            if not any(t.strip() for t in shader_texts):
+                base_entry["status"] = "missing-shader"
+                base_entry["reason"] = "missing_shader"
+                return base_entry, None
+            base_entry["reason"] = "screen_stage_unsupported" if stage_attr == "screen" else f"cpu_or_kotlin_stage:{stage_attr}"
+            return base_entry, None
 
     passes_el = root.find("passes")
     pass_els = passes_el.findall("pass") if passes_el is not None else []
@@ -1475,11 +2990,60 @@ def evaluate_xml(
     sksl: str | None = None
     caps_used: list[str] = []
     content_set = set(content_samplers)
-    if pass_els:
+    if is_compute:
+        if len(shader_els) > 1:
+            base_entry["is_compute"] = True
+            base_entry["compute_pass_count"] = len(shader_els)
+            base_entry["compute_conversion_status"] = "skipped"
+            base_entry["compute_skip_reason"] = "compute_multiple_outputs_unsupported"
+            base_entry["reason"] = "compute_multiple_outputs_unsupported"
+            return base_entry, None
+        if pass_els:
+            if any(t and t not in buffer_scales for t in pass_targets):
+                base_entry["reason"] = "multipass_missing_target"
+                return base_entry, None
+            written_buffers: set[str] = set()
+            for pidx, tgt in enumerate(pass_targets):
+                st_sksl, err, st_caps, c_diag = classify_and_convert_compute_shader(
+                    shader_el.text or "",
+                    param_map=param_map,
+                    dxa_params=dxa_params,
+                    content_samplers=content_set,
+                    empty_samplers=empty_samplers,
+                    xyz_params=xyz_params,
+                    extra_samplers=set(written_buffers),
+                    pass_index=pidx,
+                )
+                base_entry.update(c_diag)
+                base_entry["compute_pass_count"] = len(pass_targets)
+                if err or not st_sksl:
+                    base_entry["reason"] = err or "compute_control_flow_unproven"
+                    return base_entry, None
+                for c in st_caps:
+                    if c not in caps_used:
+                        caps_used.append(c)
+                ds = buffer_scales.get(tgt, 1.0) if tgt else 1.0
+                stages.append({"target": tgt, "downsample": ds, "sksl": st_sksl})
+                if tgt:
+                    written_buffers.add(tgt)
+        else:
+            sksl, err, caps_used, c_diag = classify_and_convert_compute_shader(
+                shader_el.text or "",
+                param_map=param_map,
+                dxa_params=dxa_params,
+                content_samplers=content_set,
+                empty_samplers=empty_samplers,
+                xyz_params=xyz_params,
+            )
+            base_entry.update(c_diag)
+            if err or not sksl:
+                base_entry["reason"] = err or "compute_control_flow_unproven"
+                return base_entry, None
+    elif pass_els:
         if any(t and t not in buffer_scales for t in pass_targets):
             base_entry["reason"] = "multipass_missing_target"
             return base_entry, None
-        written_buffers: set[str] = set()
+        written_buffers = set()
         for pidx, tgt in enumerate(pass_targets):
             st_sksl, err, st_caps = convert_glsl_to_sksl(
                 shader_el.text or "",
@@ -1557,7 +3121,7 @@ def evaluate_xml(
 
     tmp_dir.mkdir(parents=True, exist_ok=True)
     staged_path = tmp_dir / f"{proposed_key}.json"
-    staged_path.write_text(json.dumps(candidate, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    atomic_write_text(staged_path, json.dumps(candidate, indent=1, ensure_ascii=False) + "\n")
     try:
         reloaded = json.loads(staged_path.read_text(encoding="utf-8"))
         lint_errors = effect_lint.lint_effect_file(staged_path, standard_uniforms)
@@ -1565,17 +3129,70 @@ def evaluate_xml(
         staged_path.unlink(missing_ok=True)
 
     if lint_errors:
-        base_entry["reason"] = f"lint_error:{lint_errors[0]}"
+        err_reason = f"compute_lint_error:{lint_errors[0]}" if is_compute else f"lint_error:{lint_errors[0]}"
+        if is_compute:
+            base_entry["compute_conversion_status"] = "skipped"
+            base_entry["compute_skip_reason"] = err_reason
+        base_entry["reason"] = err_reason
         return base_entry, None
+
+    if is_compute:
+        for st in stages:
+            aud = audit_sksl_es2(st["sksl"], is_compute_converted=True)
+            if aud:
+                base_entry["compute_conversion_status"] = "skipped"
+                base_entry["compute_skip_reason"] = f"compute_lint_error:{aud}"
+                base_entry["reason"] = f"compute_lint_error:{aud}"
+                return base_entry, None
+        if sksl:
+            aud = audit_sksl_es2(sksl, is_compute_converted=True)
+            if aud:
+                base_entry["compute_conversion_status"] = "skipped"
+                base_entry["compute_skip_reason"] = f"compute_lint_error:{aud}"
+                base_entry["reason"] = f"compute_lint_error:{aud}"
+                return base_entry, None
 
     base_entry["status"] = "convertible"
     base_entry["reason"] = ""
-    base_entry["conversion_class"] = "multi_pass" if stages else "single_pass"
+    base_entry["conversion_class"] = "compute_pixel_parallel" if is_compute else ("multi_pass" if stages else "single_pass")
     base_entry["capabilities_used"] = sorted(caps_used)
     return base_entry, reloaded
 
 
-def write_skip_report(entries: list[dict[str, Any]], report_path: Path, thumb_count: int) -> str:
+def scan_compute_assets(assets_dir: Path) -> list[dict[str, Any]]:
+    """Classify all standalone .comp compute shaders in assets_dir using the token-aware classifier."""
+    if not assets_dir.is_dir():
+        return []
+    results: list[dict[str, Any]] = []
+    for cp in sorted(assets_dir.rglob("*.comp")):
+        code = cp.read_text(encoding="utf-8", errors="replace")
+        rel = str(cp.relative_to(assets_dir))
+        group = rel.split("/")[0] if "/" in rel else ""
+        # Check for external common/half-float helper calls or un-declared uniforms
+        sksl, err, _caps, diag = classify_and_convert_compute_shader(
+            code,
+            param_map={},
+            dxa_params=[],
+            content_samplers={"inputImg", "uEntrada", "uCor"},
+            empty_samplers=set(),
+            xyz_params={},
+        )
+        diag["source_path"] = str(cp)
+        diag["relative_path"] = rel
+        diag["effect_group"] = group
+        diag["source_sha256"] = hashlib.sha256(cp.read_bytes()).hexdigest()
+        diag["stage_sksl_convertible"] = sksl is not None and err is None
+        results.append(diag)
+    return results
+
+
+def write_skip_report(
+    entries: list[dict[str, Any]],
+    report_path: Path,
+    thumb_count: int,
+    compute_assets: list[dict[str, Any]] | None = None,
+) -> str:
+    compute_assets = compute_assets or []
     total = len(entries)
     malformed = sum(1 for e in entries if e["status"] == "malformed")
     parsed = total - malformed
@@ -1585,11 +3202,20 @@ def write_skip_report(entries: list[dict[str, Any]], report_path: Path, thumb_co
 
     single_pass = sum(1 for e in convertible if e["conversion_class"] == "single_pass")
     multi_pass = sum(1 for e in convertible if e["conversion_class"] == "multi_pass")
+    compute_conv = sum(1 for e in convertible if e["conversion_class"] == "compute_pixel_parallel")
     with_thumb = sum(1 for e in convertible if e["thumbnail_source"])
     without_thumb = len(convertible) - with_thumb
 
     reason_counts = collections.Counter(e["reason"] or e["status"] for e in entries if e["status"] != "convertible")
     suite_counts = collections.Counter(e["suite"] for e in entries)
+    comp_xml_counts = collections.Counter(
+        e["compute_skip_reason"] or e["compute_conversion_status"]
+        for e in entries if e.get("is_compute")
+    )
+    comp_asset_counts = collections.Counter(
+        c["compute_skip_reason"] or c["compute_conversion_status"]
+        for c in compute_assets
+    )
 
     lines = [
         "Nova XML -> Dxa Scan & Skip Summary",
@@ -1601,17 +3227,39 @@ def write_skip_report(entries: list[dict[str, Any]], report_path: Path, thumb_co
         f"Malformed: {malformed}",
         f"Single-pass convertible: {single_pass}",
         f"Multi-pass convertible: {multi_pass}",
+        f"Compute pixel-parallel convertible (XML): {compute_conv}",
         f"Convertible with matched thumbnail: {with_thumb}",
         f"Convertible without thumbnail: {without_thumb}",
+        f"Standalone .comp compute shaders scanned: {len(compute_assets)}",
         "",
         "Counts by skip reason:",
     ]
     for reason, cnt in sorted(reason_counts.items(), key=lambda x: (-x[1], x[0])):
         lines.append(f"  {reason}: {cnt}")
     lines.append("")
+    lines.append("Compute XML classifications:")
+    if comp_xml_counts:
+        for reason, cnt in sorted(comp_xml_counts.items(), key=lambda x: (-x[1], x[0])):
+            lines.append(f"  {reason}: {cnt}")
+    else:
+        lines.append("  none: 0")
+    lines.append("")
+    lines.append("Standalone .comp compute shader classifications:")
+    for reason, cnt in sorted(comp_asset_counts.items(), key=lambda x: (-x[1], x[0])):
+        lines.append(f"  {reason}: {cnt}")
+    lines.append("")
     lines.append("Counts by suite:")
     for suite, cnt in sorted(suite_counts.items(), key=lambda x: (-x[1], x[0])):
         lines.append(f"  {suite}: {cnt}")
+    lines.append("")
+    lines.append("Standalone .comp compute shaders (grouped by classification):")
+    by_comp_reason: dict[str, list[str]] = collections.defaultdict(list)
+    for c in compute_assets:
+        by_comp_reason[c["compute_skip_reason"] or c["compute_conversion_status"]].append(c["relative_path"])
+    for reason in sorted(by_comp_reason):
+        lines.append(f"[comp:{reason}] ({len(by_comp_reason[reason])})")
+        for rp in sorted(by_comp_reason[reason]):
+            lines.append(f"  {rp}")
     lines.append("")
     lines.append("Skipped entries (grouped by reason, then source_path):")
 
@@ -1625,16 +3273,25 @@ def write_skip_report(entries: list[dict[str, Any]], report_path: Path, thumb_co
             lines.append(f"  {sp}")
 
     text = "\n".join(lines) + "\n"
-    report_path.write_text(text, encoding="utf-8")
-    return "\n".join(lines[:14 + len(reason_counts) + len(suite_counts)])
+    atomic_write_text(report_path, text)
+    summary_end = lines.index("Skipped entries (grouped by reason, then source_path):")
+    return "\n".join(lines[:summary_end])
 
 
 def install_thumbnail(src: Path, dest_webp: Path) -> None:
     dest_webp.parent.mkdir(parents=True, exist_ok=True)
-    if src.suffix.lower() == ".webp":
-        shutil.copyfile(src, dest_webp)
-        return
-    subprocess.run(["cwebp", "-quiet", str(src), "-o", str(dest_webp)], check=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{dest_webp.name}.", suffix=".webp.tmp", dir=str(dest_webp.parent))
+    os.close(fd)
+    tmp_path = Path(tmp_name)
+    try:
+        if src.suffix.lower() == ".webp":
+            shutil.copyfile(src, tmp_path)
+        else:
+            subprocess.run(["cwebp", "-quiet", str(src), "-o", str(tmp_path)], check=True)
+        os.replace(tmp_path, dest_webp)
+    except BaseException:
+        tmp_path.unlink(missing_ok=True)
+        raise
 
 
 def update_imported_thumbnails(repo: Path, source_dir: Path, inventory: list[dict[str, Any]]) -> int:
@@ -1738,17 +3395,19 @@ def run_import(args: argparse.Namespace) -> int:
             if tmp_dir.exists():
                 shutil.rmtree(tmp_dir, ignore_errors=True)
 
+        compute_assets = scan_compute_assets(source_dir.parent)
         manifest_obj = {
             "converter_version": CONVERTER_VERSION,
             "source_dir": str(source_dir),
             "total_source_files": len(xml_files),
+            "compute_assets": compute_assets,
             "entries": entries,
         }
-        manifest_path.write_text(
+        atomic_write_text(
+            manifest_path,
             json.dumps(manifest_obj, indent=1, sort_keys=True, ensure_ascii=False) + "\n",
-            encoding="utf-8",
         )
-        summary = write_skip_report(entries, skip_path, len(inventory))
+        summary = write_skip_report(entries, skip_path, len(inventory), compute_assets=compute_assets)
         if args.dry_run:
             print(summary)
             return 0
@@ -1810,7 +3469,7 @@ def run_import(args: argparse.Namespace) -> int:
 
             if entry.get("thumbnail_status") == "matched" and entry.get("thumbnail_source"):
                 install_thumbnail(Path(entry["thumbnail_source"]), target_thumb)
-            target_json.write_text(json.dumps(cand, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+            atomic_write_text(target_json, json.dumps(cand, indent=1, ensure_ascii=False) + "\n")
             if key not in current_index:
                 current_index.append(key)
             imported_count += 1
@@ -1818,7 +3477,7 @@ def run_import(args: argparse.Namespace) -> int:
         if tmp_dir.exists():
             shutil.rmtree(tmp_dir, ignore_errors=True)
 
-    index_path.write_text(json.dumps(current_index, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    atomic_write_text(index_path, json.dumps(current_index, indent=2, ensure_ascii=False) + "\n")
     print(f"Imported {imported_count} effects (batch={args.batch}, batch_size={args.batch_size}, all={args.all}).")
     return 0
 
