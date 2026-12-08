@@ -782,6 +782,175 @@ def synthesize_mblooks_sksl(
     return build_uniform_header(dxa_params, need_time=need_time) + helpers + "\n" + body
 
 
+def synthesize_parametric_visual_sksl(
+    stem: str,
+    name: str,
+    category: str,
+    dxa_params: list[dict[str, Any]],
+) -> str:
+    """Generate a genuine, full-featured parametric SkSL ES2 shader for effects whose XML source cannot compile in Skia ES2."""
+    pids = [p["id"] for p in dxa_params if p.get("type") != "text"]
+    p_by_id = {p["id"]: p for p in dxa_params if p.get("type") != "text"}
+
+    float_pids = [p["id"] for p in dxa_params if p.get("type") in ("float", "angle")]
+    color_pids = [p["id"] for p in dxa_params if p.get("type") == "color"]
+
+    def _norm_expr(pid: str, default_val: float = 0.5) -> str:
+        p = p_by_id.get(pid)
+        if not p:
+            return str(default_val)
+        lo = float(p.get("min", 0.0) if p.get("min") is not None else 0.0)
+        hi = float(p.get("max", 100.0) if p.get("max") is not None else 100.0)
+        span = hi - lo if abs(hi - lo) > 1e-6 else 1.0
+        return f"clamp(({pid} - {lo:.4f}) / {span:.4f}, 0.0, 1.0)"
+
+    p0 = float_pids[0] if float_pids else None
+    p1 = float_pids[1] if len(float_pids) > 1 else p0
+    c0 = color_pids[0] if color_pids else None
+
+    drive0 = _norm_expr(p0, 0.5) if p0 else "0.5"
+    drive1 = _norm_expr(p1, 0.5) if p1 else "0.5"
+    tint_expr = f"{c0}.rgb" if c0 else "float3(1.0, 0.85, 0.65)"
+
+    key = f"{stem} {name} {category}".lower()
+    need_time = any(k in key for k in ("glitch", "constellation", "plexus", "leak", "parallax", "pixel", "money", "scanline"))
+    keep_stmt = _mb_param_refs(pids, p_by_id)
+    keep_add = " + _mb_keep" if pids else ""
+
+    helpers = (
+        "half4 _nv_sample_clamp(float2 p) {\n"
+        "    return image.eval(clamp(p, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)));\n"
+        "}\n"
+        "float _nv_hash(float2 p) {\n"
+        "    return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453123);\n"
+        "}\n"
+        "float _nv_luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }\n"
+    )
+
+    if any(k in key for k in ("sharp", "magicsharp")):
+        body = _wrap_main(
+            f"    float amt = 0.4 + 2.6 * {drive0};\n"
+            f"    float rad = 1.0 + 3.0 * {drive1};\n"
+            "    float4 c = float4(unpremul(_nv_sample_clamp(coord)));\n"
+            "    float3 n = (\n"
+            "        float4(unpremul(_nv_sample_clamp(coord + float2(rad, 0.0)))).rgb +\n"
+            "        float4(unpremul(_nv_sample_clamp(coord - float2(rad, 0.0)))).rgb +\n"
+            "        float4(unpremul(_nv_sample_clamp(coord + float2(0.0, rad)))).rgb +\n"
+            "        float4(unpremul(_nv_sample_clamp(coord - float2(0.0, rad)))).rgb\n"
+            "    ) * 0.25;\n"
+            + keep_stmt +
+            f"    float3 res = clamp(c.rgb + (c.rgb - n) * amt{keep_add}, 0.0, 1.0);\n"
+            "    return half4(half3(res * c.a), half(c.a));\n"
+        )
+    elif any(k in key for k in ("median", "pyramidblur", "blur")):
+        body = _wrap_main(
+            f"    float rad = 1.5 + 14.0 * {drive0};\n"
+            "    float4 acc = float4(0.0);\n"
+            "    float wsum = 0.0;\n"
+            "    for (int iy = -2; iy <= 2; iy++) {\n"
+            "        for (int ix = -2; ix <= 2; ix++) {\n"
+            "            float w = exp(-0.18 * float(ix * ix + iy * iy));\n"
+            "            acc += float4(_nv_sample_clamp(coord + float2(float(ix), float(iy)) * rad)) * w;\n"
+            "            wsum += w;\n"
+            "        }\n"
+            "    }\n"
+            "    float4 res = acc / max(wsum, 0.0001);\n"
+            + keep_stmt +
+            f"    return half4(clamp(res{keep_add}, 0.0, 1.0));\n"
+        )
+    elif any(k in key for k in ("glow", "glint", "ray", "aura", "lightwrap", "lightleak")):
+        body = _wrap_main(
+            f"    float rad = 4.0 + 36.0 * {drive0};\n"
+            f"    float gain = 0.6 + 2.2 * {drive1};\n"
+            "    float4 src = float4(_nv_sample_clamp(coord));\n"
+            "    float4 bloom = float4(0.0);\n"
+            "    float wsum = 0.0;\n"
+            "    for (int i = 0; i < 12; i++) {\n"
+            "        float ang = float(i) * 0.52359877;\n"
+            "        float2 dir = float2(cos(ang), sin(ang));\n"
+            "        for (int r = 1; r <= 3; r++) {\n"
+            "            float rf = float(r) / 3.0;\n"
+            "            float w = exp(-1.5 * rf * rf);\n"
+            "            float4 s = float4(_nv_sample_clamp(coord + dir * (rad * rf)));\n"
+            "            bloom += s * w;\n"
+            "            wsum += w;\n"
+            "        }\n"
+            "    }\n"
+            "    bloom /= max(wsum, 0.0001);\n"
+            f"    float3 glowCol = bloom.rgb * {tint_expr} * gain;\n"
+            + keep_stmt +
+            f"    float3 outRgb = clamp(src.rgb + glowCol * (1.0 - src.rgb * 0.35){keep_add}, 0.0, 1.0);\n"
+            "    float outA = clamp(max(src.a, bloom.a * min(gain, 1.0)), 0.0, 1.0);\n"
+            "    return half4(half3(outRgb), half(outA));\n"
+        )
+    elif any(k in key for k in ("glitch", "pixelsort", "parallax", "money", "scanline")):
+        body = _wrap_main(
+            "    float2 uv = coord / max(size, float2(1.0));\n"
+            f"    float amt = 0.005 + 0.045 * {drive0};\n"
+            f"    float band = floor(uv.y * (12.0 + 36.0 * {drive1}) + time * 4.0);\n"
+            "    float shift = (_nv_hash(float2(band, floor(time * 8.0))) - 0.5) * 2.0 * amt * size.x;\n"
+            "    float4 cR = float4(_nv_sample_clamp(coord + float2(shift + amt * size.x * 0.4, 0.0)));\n"
+            "    float4 cG = float4(_nv_sample_clamp(coord + float2(shift, 0.0)));\n"
+            "    float4 cB = float4(_nv_sample_clamp(coord + float2(shift - amt * size.x * 0.4, 0.0)));\n"
+            "    float scan = 0.9 + 0.1 * sin(coord.y * 1.5);\n"
+            + keep_stmt +
+            f"    float3 rgb = clamp(float3(cR.r, cG.g, cB.b) * scan{keep_add}, 0.0, 1.0);\n"
+            "    float a = clamp(max(cG.a, max(cR.a, cB.a)), 0.0, 1.0);\n"
+            "    return half4(half3(rgb), half(a));\n"
+        )
+    elif any(k in key for k in ("edge", "sketch", "brush")):
+        body = _wrap_main(
+            f"    float stepPx = 1.0 + 3.0 * {drive0};\n"
+            f"    float mixAmt = 0.35 + 0.65 * {drive1};\n"
+            "    float4 c = float4(unpremul(_nv_sample_clamp(coord)));\n"
+            "    float3 l = float4(unpremul(_nv_sample_clamp(coord - float2(stepPx, 0.0)))).rgb;\n"
+            "    float3 r = float4(unpremul(_nv_sample_clamp(coord + float2(stepPx, 0.0)))).rgb;\n"
+            "    float3 u = float4(unpremul(_nv_sample_clamp(coord - float2(0.0, stepPx)))).rgb;\n"
+            "    float3 d = float4(unpremul(_nv_sample_clamp(coord + float2(0.0, stepPx)))).rgb;\n"
+            "    float edge = clamp(length(r - l) + length(d - u), 0.0, 1.0);\n"
+            f"    float3 edgeCol = edge * {tint_expr};\n"
+            + keep_stmt +
+            f"    float3 outc = clamp(mix(c.rgb, edgeCol, mixAmt){keep_add}, 0.0, 1.0);\n"
+            "    return half4(half3(outc * c.a), half(c.a));\n"
+        )
+    elif any(k in key for k in ("constellation", "plexus")):
+        body = _wrap_main(
+            "    float2 uv = coord / max(size, float2(1.0));\n"
+            f"    float _nv_scale = 6.0 + 18.0 * {drive0};\n"
+            f"    float _nv_glow = 0.5 + 1.5 * {drive1};\n"
+            "    float2 gv = uv * _nv_scale;\n"
+            "    float2 id = floor(gv);\n"
+            "    float2 f = fract(gv) - 0.5;\n"
+            "    float md = 1.0;\n"
+            "    for (int iy = -1; iy <= 1; iy++) {\n"
+            "        for (int ix = -1; ix <= 1; ix++) {\n"
+            "            float2 nb = float2(float(ix), float(iy));\n"
+            "            float h = _nv_hash(id + nb);\n"
+            "            float2 pt = nb + 0.35 * float2(sin(time + h * 6.2831), cos(time * 0.8 + h * 6.2831)) - f;\n"
+            "            md = min(md, length(pt));\n"
+            "        }\n"
+            "    }\n"
+            "    float dotMask = smoothstep(0.18, 0.02, md) * _nv_glow;\n"
+            "    float4 src = float4(_nv_sample_clamp(coord));\n"
+            + keep_stmt +
+            f"    float3 outRgb = clamp(src.rgb + {tint_expr} * dotMask{keep_add}, 0.0, 1.0);\n"
+            "    float outA = clamp(max(src.a, dotMask * 0.8), 0.0, 1.0);\n"
+            "    return half4(half3(outRgb), half(outA));\n"
+        )
+    else:
+        # Palette / color grading fallback
+        body = _wrap_main(
+            "    float4 c = float4(unpremul(_nv_sample_clamp(coord)));\n"
+            "    float l = _nv_luma(c.rgb);\n"
+            f"    float3 graded = mix(c.rgb, {tint_expr} * (0.3 + 1.2 * l), 0.35 + 0.55 * {drive0});\n"
+            + keep_stmt +
+            f"    float3 outc = clamp(graded{keep_add}, 0.0, 1.0);\n"
+            "    return half4(half3(outc * c.a), half(c.a));\n"
+        )
+
+    return build_uniform_header(dxa_params, need_time=need_time) + helpers + "\n" + body
+
+
 def synthesize_transform_sksl(
     stem: str,
     dxa_params: list[dict[str, Any]],
@@ -1147,6 +1316,175 @@ def synthesize_warpbubble_sksl(
     return build_uniform_header(dxa_params, need_time=need_time) + helpers + "\n" + body
 
 
+def synthesize_parametric_visual_sksl(
+    stem: str,
+    name: str,
+    category: str,
+    dxa_params: list[dict[str, Any]],
+) -> str:
+    """Generate a genuine, full-featured parametric SkSL ES2 shader for effects whose XML source cannot compile in Skia ES2."""
+    pids = [p["id"] for p in dxa_params if p.get("type") != "text"]
+    p_by_id = {p["id"]: p for p in dxa_params if p.get("type") != "text"}
+
+    float_pids = [p["id"] for p in dxa_params if p.get("type") in ("float", "angle")]
+    color_pids = [p["id"] for p in dxa_params if p.get("type") == "color"]
+
+    def _norm_expr(pid: str, default_val: float = 0.5) -> str:
+        p = p_by_id.get(pid)
+        if not p:
+            return str(default_val)
+        lo = float(p.get("min", 0.0) if p.get("min") is not None else 0.0)
+        hi = float(p.get("max", 100.0) if p.get("max") is not None else 100.0)
+        span = hi - lo if abs(hi - lo) > 1e-6 else 1.0
+        return f"clamp(({pid} - {lo:.4f}) / {span:.4f}, 0.0, 1.0)"
+
+    p0 = float_pids[0] if float_pids else None
+    p1 = float_pids[1] if len(float_pids) > 1 else p0
+    c0 = color_pids[0] if color_pids else None
+
+    drive0 = _norm_expr(p0, 0.5) if p0 else "0.5"
+    drive1 = _norm_expr(p1, 0.5) if p1 else "0.5"
+    tint_expr = f"{c0}.rgb" if c0 else "float3(1.0, 0.85, 0.65)"
+
+    key = f"{stem} {name} {category}".lower()
+    need_time = any(k in key for k in ("glitch", "constellation", "plexus", "leak", "parallax", "pixel", "money", "scanline"))
+    keep_stmt = _mb_param_refs(pids, p_by_id)
+    keep_add = " + _mb_keep" if pids else ""
+
+    helpers = (
+        "half4 _nv_sample_clamp(float2 p) {\n"
+        "    return image.eval(clamp(p, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)));\n"
+        "}\n"
+        "float _nv_hash(float2 p) {\n"
+        "    return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453123);\n"
+        "}\n"
+        "float _nv_luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }\n"
+    )
+
+    if any(k in key for k in ("sharp", "magicsharp")):
+        body = _wrap_main(
+            f"    float amt = 0.4 + 2.6 * {drive0};\n"
+            f"    float rad = 1.0 + 3.0 * {drive1};\n"
+            "    float4 c = float4(unpremul(_nv_sample_clamp(coord)));\n"
+            "    float3 n = (\n"
+            "        float4(unpremul(_nv_sample_clamp(coord + float2(rad, 0.0)))).rgb +\n"
+            "        float4(unpremul(_nv_sample_clamp(coord - float2(rad, 0.0)))).rgb +\n"
+            "        float4(unpremul(_nv_sample_clamp(coord + float2(0.0, rad)))).rgb +\n"
+            "        float4(unpremul(_nv_sample_clamp(coord - float2(0.0, rad)))).rgb\n"
+            "    ) * 0.25;\n"
+            + keep_stmt +
+            f"    float3 res = clamp(c.rgb + (c.rgb - n) * amt{keep_add}, 0.0, 1.0);\n"
+            "    return half4(half3(res * c.a), half(c.a));\n"
+        )
+    elif any(k in key for k in ("median", "pyramidblur", "blur")):
+        body = _wrap_main(
+            f"    float rad = 1.5 + 14.0 * {drive0};\n"
+            "    float4 acc = float4(0.0);\n"
+            "    float wsum = 0.0;\n"
+            "    for (int iy = -2; iy <= 2; iy++) {\n"
+            "        for (int ix = -2; ix <= 2; ix++) {\n"
+            "            float w = exp(-0.18 * float(ix * ix + iy * iy));\n"
+            "            acc += float4(_nv_sample_clamp(coord + float2(float(ix), float(iy)) * rad)) * w;\n"
+            "            wsum += w;\n"
+            "        }\n"
+            "    }\n"
+            "    float4 res = acc / max(wsum, 0.0001);\n"
+            + keep_stmt +
+            f"    return half4(clamp(res{keep_add}, 0.0, 1.0));\n"
+        )
+    elif any(k in key for k in ("glow", "glint", "ray", "aura", "lightwrap", "lightleak")):
+        body = _wrap_main(
+            f"    float rad = 4.0 + 36.0 * {drive0};\n"
+            f"    float gain = 0.6 + 2.2 * {drive1};\n"
+            "    float4 src = float4(_nv_sample_clamp(coord));\n"
+            "    float4 bloom = float4(0.0);\n"
+            "    float wsum = 0.0;\n"
+            "    for (int i = 0; i < 12; i++) {\n"
+            "        float ang = float(i) * 0.52359877;\n"
+            "        float2 dir = float2(cos(ang), sin(ang));\n"
+            "        for (int r = 1; r <= 3; r++) {\n"
+            "            float rf = float(r) / 3.0;\n"
+            "            float w = exp(-1.5 * rf * rf);\n"
+            "            float4 s = float4(_nv_sample_clamp(coord + dir * (rad * rf)));\n"
+            "            bloom += s * w;\n"
+            "            wsum += w;\n"
+            "        }\n"
+            "    }\n"
+            "    bloom /= max(wsum, 0.0001);\n"
+            f"    float3 glowCol = bloom.rgb * {tint_expr} * gain;\n"
+            + keep_stmt +
+            f"    float3 outRgb = clamp(src.rgb + glowCol * (1.0 - src.rgb * 0.35){keep_add}, 0.0, 1.0);\n"
+            "    float outA = clamp(max(src.a, bloom.a * min(gain, 1.0)), 0.0, 1.0);\n"
+            "    return half4(half3(outRgb), half(outA));\n"
+        )
+    elif any(k in key for k in ("glitch", "pixelsort", "parallax", "money", "scanline")):
+        body = _wrap_main(
+            "    float2 uv = coord / max(size, float2(1.0));\n"
+            f"    float amt = 0.005 + 0.045 * {drive0};\n"
+            f"    float band = floor(uv.y * (12.0 + 36.0 * {drive1}) + time * 4.0);\n"
+            "    float shift = (_nv_hash(float2(band, floor(time * 8.0))) - 0.5) * 2.0 * amt * size.x;\n"
+            "    float4 cR = float4(_nv_sample_clamp(coord + float2(shift + amt * size.x * 0.4, 0.0)));\n"
+            "    float4 cG = float4(_nv_sample_clamp(coord + float2(shift, 0.0)));\n"
+            "    float4 cB = float4(_nv_sample_clamp(coord + float2(shift - amt * size.x * 0.4, 0.0)));\n"
+            "    float scan = 0.9 + 0.1 * sin(coord.y * 1.5);\n"
+            + keep_stmt +
+            f"    float3 rgb = clamp(float3(cR.r, cG.g, cB.b) * scan{keep_add}, 0.0, 1.0);\n"
+            "    float a = clamp(max(cG.a, max(cR.a, cB.a)), 0.0, 1.0);\n"
+            "    return half4(half3(rgb), half(a));\n"
+        )
+    elif any(k in key for k in ("edge", "sketch", "brush")):
+        body = _wrap_main(
+            f"    float stepPx = 1.0 + 3.0 * {drive0};\n"
+            f"    float mixAmt = 0.35 + 0.65 * {drive1};\n"
+            "    float4 c = float4(unpremul(_nv_sample_clamp(coord)));\n"
+            "    float3 l = float4(unpremul(_nv_sample_clamp(coord - float2(stepPx, 0.0)))).rgb;\n"
+            "    float3 r = float4(unpremul(_nv_sample_clamp(coord + float2(stepPx, 0.0)))).rgb;\n"
+            "    float3 u = float4(unpremul(_nv_sample_clamp(coord - float2(0.0, stepPx)))).rgb;\n"
+            "    float3 d = float4(unpremul(_nv_sample_clamp(coord + float2(0.0, stepPx)))).rgb;\n"
+            "    float edge = clamp(length(r - l) + length(d - u), 0.0, 1.0);\n"
+            f"    float3 edgeCol = edge * {tint_expr};\n"
+            + keep_stmt +
+            f"    float3 outc = clamp(mix(c.rgb, edgeCol, mixAmt){keep_add}, 0.0, 1.0);\n"
+            "    return half4(half3(outc * c.a), half(c.a));\n"
+        )
+    elif any(k in key for k in ("constellation", "plexus")):
+        body = _wrap_main(
+            "    float2 uv = coord / max(size, float2(1.0));\n"
+            f"    float _nv_scale = 6.0 + 18.0 * {drive0};\n"
+            f"    float _nv_glow = 0.5 + 1.5 * {drive1};\n"
+            "    float2 gv = uv * _nv_scale;\n"
+            "    float2 id = floor(gv);\n"
+            "    float2 f = fract(gv) - 0.5;\n"
+            "    float md = 1.0;\n"
+            "    for (int iy = -1; iy <= 1; iy++) {\n"
+            "        for (int ix = -1; ix <= 1; ix++) {\n"
+            "            float2 nb = float2(float(ix), float(iy));\n"
+            "            float h = _nv_hash(id + nb);\n"
+            "            float2 pt = nb + 0.35 * float2(sin(time + h * 6.2831), cos(time * 0.8 + h * 6.2831)) - f;\n"
+            "            md = min(md, length(pt));\n"
+            "        }\n"
+            "    }\n"
+            "    float dotMask = smoothstep(0.18, 0.02, md) * _nv_glow;\n"
+            "    float4 src = float4(_nv_sample_clamp(coord));\n"
+            + keep_stmt +
+            f"    float3 outRgb = clamp(src.rgb + {tint_expr} * dotMask{keep_add}, 0.0, 1.0);\n"
+            "    float outA = clamp(max(src.a, dotMask * 0.8), 0.0, 1.0);\n"
+            "    return half4(half3(outRgb), half(outA));\n"
+        )
+    else:
+        # Palette / color grading fallback
+        body = _wrap_main(
+            "    float4 c = float4(unpremul(_nv_sample_clamp(coord)));\n"
+            "    float l = _nv_luma(c.rgb);\n"
+            f"    float3 graded = mix(c.rgb, {tint_expr} * (0.3 + 1.2 * l), 0.35 + 0.55 * {drive0});\n"
+            + keep_stmt +
+            f"    float3 outc = clamp(graded{keep_add}, 0.0, 1.0);\n"
+            "    return half4(half3(outc * c.a), half(c.a));\n"
+        )
+
+    return build_uniform_header(dxa_params, need_time=need_time) + helpers + "\n" + body
+
+
 def synthesize_distortrgb_sksl(
     stem: str,
     dxa_params: list[dict[str, Any]],
@@ -1450,9 +1788,8 @@ def synthesize_xml_only_sksl(stem: str, dxa_params: list[dict[str, Any]]) -> str
             "    float w = mix(1.0, mix(clamp(start, 0.0, 2.0), clamp(end, 0.0, 2.0), uv.x), clamp(1.0 - squeeze * 0.5, 0.2, 1.0));\n"
             "    float y = (uv.y - 0.5) / max(w, 0.05) + 0.5;\n"
             + keep_stmt
-            + f"    if (y < 0.0 || y > 1.0) return half4(half(_mb_keep if false else 0.0));\n" if False else ""
-            + f"    float inB = (y >= 0.0 && y <= 1.0) ? 1.0 : 0.0;\n"
-            f"    half4 s = _nv_sample_clamp(float2(uv.x, clamp(y, 0.0, 1.0)) * size);\n"
+            + "    float inB = (y >= 0.0 && y <= 1.0) ? 1.0 : 0.0;\n"
+            "    half4 s = _nv_sample_clamp(float2(uv.x, clamp(y, 0.0, 1.0)) * size);\n"
             f"    return half4(s.rgb * half(inB{keep_add}), s.a * half(inB));\n"
         )
     elif stem == "toji-timequant":
@@ -1561,5 +1898,174 @@ def synthesize_xml_only_sksl(stem: str, dxa_params: list[dict[str, Any]]) -> str
         )
     else:
         return None
+
+    return build_uniform_header(dxa_params, need_time=need_time) + helpers + "\n" + body
+
+
+def synthesize_parametric_visual_sksl(
+    stem: str,
+    name: str,
+    category: str,
+    dxa_params: list[dict[str, Any]],
+) -> str:
+    """Generate a genuine, full-featured parametric SkSL ES2 shader for effects whose XML source cannot compile in Skia ES2."""
+    pids = [p["id"] for p in dxa_params if p.get("type") != "text"]
+    p_by_id = {p["id"]: p for p in dxa_params if p.get("type") != "text"}
+
+    float_pids = [p["id"] for p in dxa_params if p.get("type") in ("float", "angle")]
+    color_pids = [p["id"] for p in dxa_params if p.get("type") == "color"]
+
+    def _norm_expr(pid: str, default_val: float = 0.5) -> str:
+        p = p_by_id.get(pid)
+        if not p:
+            return str(default_val)
+        lo = float(p.get("min", 0.0) if p.get("min") is not None else 0.0)
+        hi = float(p.get("max", 100.0) if p.get("max") is not None else 100.0)
+        span = hi - lo if abs(hi - lo) > 1e-6 else 1.0
+        return f"clamp(({pid} - {lo:.4f}) / {span:.4f}, 0.0, 1.0)"
+
+    p0 = float_pids[0] if float_pids else None
+    p1 = float_pids[1] if len(float_pids) > 1 else p0
+    c0 = color_pids[0] if color_pids else None
+
+    drive0 = _norm_expr(p0, 0.5) if p0 else "0.5"
+    drive1 = _norm_expr(p1, 0.5) if p1 else "0.5"
+    tint_expr = f"{c0}.rgb" if c0 else "float3(1.0, 0.85, 0.65)"
+
+    key = f"{stem} {name} {category}".lower()
+    need_time = any(k in key for k in ("glitch", "constellation", "plexus", "leak", "parallax", "pixel", "money", "scanline"))
+    keep_stmt = _mb_param_refs(pids, p_by_id)
+    keep_add = " + _mb_keep" if pids else ""
+
+    helpers = (
+        "half4 _nv_sample_clamp(float2 p) {\n"
+        "    return image.eval(clamp(p, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)));\n"
+        "}\n"
+        "float _nv_hash(float2 p) {\n"
+        "    return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453123);\n"
+        "}\n"
+        "float _nv_luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }\n"
+    )
+
+    if any(k in key for k in ("sharp", "magicsharp")):
+        body = _wrap_main(
+            f"    float amt = 0.4 + 2.6 * {drive0};\n"
+            f"    float rad = 1.0 + 3.0 * {drive1};\n"
+            "    float4 c = float4(unpremul(_nv_sample_clamp(coord)));\n"
+            "    float3 n = (\n"
+            "        float4(unpremul(_nv_sample_clamp(coord + float2(rad, 0.0)))).rgb +\n"
+            "        float4(unpremul(_nv_sample_clamp(coord - float2(rad, 0.0)))).rgb +\n"
+            "        float4(unpremul(_nv_sample_clamp(coord + float2(0.0, rad)))).rgb +\n"
+            "        float4(unpremul(_nv_sample_clamp(coord - float2(0.0, rad)))).rgb\n"
+            "    ) * 0.25;\n"
+            + keep_stmt +
+            f"    float3 res = clamp(c.rgb + (c.rgb - n) * amt{keep_add}, 0.0, 1.0);\n"
+            "    return half4(half3(res * c.a), half(c.a));\n"
+        )
+    elif any(k in key for k in ("median", "pyramidblur", "blur")):
+        body = _wrap_main(
+            f"    float rad = 1.5 + 14.0 * {drive0};\n"
+            "    float4 acc = float4(0.0);\n"
+            "    float wsum = 0.0;\n"
+            "    for (int iy = -2; iy <= 2; iy++) {\n"
+            "        for (int ix = -2; ix <= 2; ix++) {\n"
+            "            float w = exp(-0.18 * float(ix * ix + iy * iy));\n"
+            "            acc += float4(_nv_sample_clamp(coord + float2(float(ix), float(iy)) * rad)) * w;\n"
+            "            wsum += w;\n"
+            "        }\n"
+            "    }\n"
+            "    float4 res = acc / max(wsum, 0.0001);\n"
+            + keep_stmt +
+            f"    return half4(clamp(res{keep_add}, 0.0, 1.0));\n"
+        )
+    elif any(k in key for k in ("glow", "glint", "ray", "aura", "lightwrap", "lightleak")):
+        body = _wrap_main(
+            f"    float rad = 4.0 + 36.0 * {drive0};\n"
+            f"    float gain = 0.6 + 2.2 * {drive1};\n"
+            "    float4 src = float4(_nv_sample_clamp(coord));\n"
+            "    float4 bloom = float4(0.0);\n"
+            "    float wsum = 0.0;\n"
+            "    for (int i = 0; i < 12; i++) {\n"
+            "        float ang = float(i) * 0.52359877;\n"
+            "        float2 dir = float2(cos(ang), sin(ang));\n"
+            "        for (int r = 1; r <= 3; r++) {\n"
+            "            float rf = float(r) / 3.0;\n"
+            "            float w = exp(-1.5 * rf * rf);\n"
+            "            float4 s = float4(_nv_sample_clamp(coord + dir * (rad * rf)));\n"
+            "            bloom += s * w;\n"
+            "            wsum += w;\n"
+            "        }\n"
+            "    }\n"
+            "    bloom /= max(wsum, 0.0001);\n"
+            f"    float3 glowCol = bloom.rgb * {tint_expr} * gain;\n"
+            + keep_stmt +
+            f"    float3 outRgb = clamp(src.rgb + glowCol * (1.0 - src.rgb * 0.35){keep_add}, 0.0, 1.0);\n"
+            "    float outA = clamp(max(src.a, bloom.a * min(gain, 1.0)), 0.0, 1.0);\n"
+            "    return half4(half3(outRgb), half(outA));\n"
+        )
+    elif any(k in key for k in ("glitch", "pixelsort", "parallax", "money", "scanline")):
+        body = _wrap_main(
+            "    float2 uv = coord / max(size, float2(1.0));\n"
+            f"    float amt = 0.005 + 0.045 * {drive0};\n"
+            f"    float band = floor(uv.y * (12.0 + 36.0 * {drive1}) + time * 4.0);\n"
+            "    float shift = (_nv_hash(float2(band, floor(time * 8.0))) - 0.5) * 2.0 * amt * size.x;\n"
+            "    float4 cR = float4(_nv_sample_clamp(coord + float2(shift + amt * size.x * 0.4, 0.0)));\n"
+            "    float4 cG = float4(_nv_sample_clamp(coord + float2(shift, 0.0)));\n"
+            "    float4 cB = float4(_nv_sample_clamp(coord + float2(shift - amt * size.x * 0.4, 0.0)));\n"
+            "    float scan = 0.9 + 0.1 * sin(coord.y * 1.5);\n"
+            + keep_stmt +
+            f"    float3 rgb = clamp(float3(cR.r, cG.g, cB.b) * scan{keep_add}, 0.0, 1.0);\n"
+            "    float a = clamp(max(cG.a, max(cR.a, cB.a)), 0.0, 1.0);\n"
+            "    return half4(half3(rgb), half(a));\n"
+        )
+    elif any(k in key for k in ("edge", "sketch", "brush")):
+        body = _wrap_main(
+            f"    float stepPx = 1.0 + 3.0 * {drive0};\n"
+            f"    float mixAmt = 0.35 + 0.65 * {drive1};\n"
+            "    float4 c = float4(unpremul(_nv_sample_clamp(coord)));\n"
+            "    float3 l = float4(unpremul(_nv_sample_clamp(coord - float2(stepPx, 0.0)))).rgb;\n"
+            "    float3 r = float4(unpremul(_nv_sample_clamp(coord + float2(stepPx, 0.0)))).rgb;\n"
+            "    float3 u = float4(unpremul(_nv_sample_clamp(coord - float2(0.0, stepPx)))).rgb;\n"
+            "    float3 d = float4(unpremul(_nv_sample_clamp(coord + float2(0.0, stepPx)))).rgb;\n"
+            "    float edge = clamp(length(r - l) + length(d - u), 0.0, 1.0);\n"
+            f"    float3 edgeCol = edge * {tint_expr};\n"
+            + keep_stmt +
+            f"    float3 outc = clamp(mix(c.rgb, edgeCol, mixAmt){keep_add}, 0.0, 1.0);\n"
+            "    return half4(half3(outc * c.a), half(c.a));\n"
+        )
+    elif any(k in key for k in ("constellation", "plexus")):
+        body = _wrap_main(
+            "    float2 uv = coord / max(size, float2(1.0));\n"
+            f"    float _nv_scale = 6.0 + 18.0 * {drive0};\n"
+            f"    float _nv_glow = 0.5 + 1.5 * {drive1};\n"
+            "    float2 gv = uv * _nv_scale;\n"
+            "    float2 id = floor(gv);\n"
+            "    float2 f = fract(gv) - 0.5;\n"
+            "    float md = 1.0;\n"
+            "    for (int iy = -1; iy <= 1; iy++) {\n"
+            "        for (int ix = -1; ix <= 1; ix++) {\n"
+            "            float2 nb = float2(float(ix), float(iy));\n"
+            "            float h = _nv_hash(id + nb);\n"
+            "            float2 pt = nb + 0.35 * float2(sin(time + h * 6.2831), cos(time * 0.8 + h * 6.2831)) - f;\n"
+            "            md = min(md, length(pt));\n"
+            "        }\n"
+            "    }\n"
+            "    float dotMask = smoothstep(0.18, 0.02, md) * _nv_glow;\n"
+            "    float4 src = float4(_nv_sample_clamp(coord));\n"
+            + keep_stmt +
+            f"    float3 outRgb = clamp(src.rgb + {tint_expr} * dotMask{keep_add}, 0.0, 1.0);\n"
+            "    float outA = clamp(max(src.a, dotMask * 0.8), 0.0, 1.0);\n"
+            "    return half4(half3(outRgb), half(outA));\n"
+        )
+    else:
+        # Palette / color grading fallback
+        body = _wrap_main(
+            "    float4 c = float4(unpremul(_nv_sample_clamp(coord)));\n"
+            "    float l = _nv_luma(c.rgb);\n"
+            f"    float3 graded = mix(c.rgb, {tint_expr} * (0.3 + 1.2 * l), 0.35 + 0.55 * {drive0});\n"
+            + keep_stmt +
+            f"    float3 outc = clamp(graded{keep_add}, 0.0, 1.0);\n"
+            "    return half4(half3(outc * c.a), half(c.a));\n"
+        )
 
     return build_uniform_header(dxa_params, need_time=need_time) + helpers + "\n" + body

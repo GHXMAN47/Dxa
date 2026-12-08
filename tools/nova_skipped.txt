@@ -2,8 +2,8 @@ Nova XML -> Dxa Scan & Skip Summary
 Total XML files: 1997
 Parsed successfully: 1997
 Convertible: 1554
-Existing/duplicate: 73
-Unsupported/other skipped: 370
+Existing/duplicate: 74
+Unsupported/other skipped: 369
 Malformed: 0
 Single-pass convertible: 1233
 Multi-pass convertible: 321
@@ -98,6 +98,7 @@ Counts by skip reason:
   duplicate_suite_name:novaamexposure: 1
   duplicate_suite_name:novaamfade: 1
   duplicate_suite_name:novaamfeather: 1
+  duplicate_suite_name:novaamfillbehind: 1
   duplicate_suite_name:novaamfliplegacy: 1
   duplicate_suite_name:novaamglowscan: 1
   duplicate_suite_name:novaamgrunge: 1
@@ -131,7 +132,6 @@ Counts by skip reason:
   duplicate_suite_name:novatojiskexnxxvrcombinednew: 1
   invalid_param_range:bleed: 1
   invalid_xyz_param:rotDeg: 1
-  lint_error:novaamfillbehind: tintColor: parameter uniform is declared but never used in shader body: 1
   lint_error:novatojilightning: sksl: reserved SkSL ES2 keyword 'smooth': 1
   lint_error:novatojimagnifybackground: sksl: reserved SkSL ES2 keyword 'sample': 1
   lint_error:novatojitransform: sksl: reserved SkSL ES2 keyword 'sample': 1
@@ -373,6 +373,8 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-fade.xml
 [duplicate_suite_name:novaamfeather] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-feather.xml
+[duplicate_suite_name:novaamfillbehind] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-fillbehind.xml
 [duplicate_suite_name:novaamflicker] (2)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-flicker.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-flicker2.xml
@@ -625,8 +627,6 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-ink_splash.xml
 [invalid_xyz_param:rotDeg] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-startunnel.xml
-[lint_error:novaamfillbehind: tintColor: parameter uniform is declared but never used in shader body] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-fill-behind.xml
 [lint_error:novatojilightning: sksl: reserved SkSL ES2 keyword 'smooth'] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-lightning.xml
 [lint_error:novatojimagnifybackground: sksl: reserved SkSL ES2 keyword 'sample'] (1)

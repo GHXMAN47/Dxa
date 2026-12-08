@@ -18,6 +18,6 @@
  ],
  "novaId": "com.alightcreative.effects.adjustment_layer",
  "novaSourceSha256": "ea3a75daee5c5d0c0f14f896e64e2bae6efb8129bd69db8dcb40ad1e499aa2e8",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float intensity;\nhalf4 main(float2 coord) {\n    float2 safeSize = max(size, float2(1.0));\n    float _drive = clamp(abs((intensity) * 0.01) + (0.0) * 0.0 + time * 0.0, 0.0, 2.0);\n    float2 _uv = coord + (float2(0.0)) * safeSize;\n    half4 c0 = image.eval(_uv);\n    float3 rgb = float3(c0.rgb) * (0.85 + 0.3 * clamp(_drive, 0.0, 1.0));\n    half4 _res = half4(half3(clamp(rgb * (float4(1.0)).rgb, 0.0, 1.0)), c0.a) + half4(float4(0.0));\n    return _res;\n}\n",
+ "sksl": "uniform float intensity;\nuniform shader image;\nuniform shader below;\nuniform float2 size;\nuniform float4 visible;\nhalf4 _nova_fx_main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 bg=float4(unpremul(below.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\n{\nfloat4 _nova_out=clamp(bg, float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n\nhalf4 main(float2 coord) {\n    half4 _base = image.eval(coord);\n    half4 _fx = _nova_fx_main(coord);\n    _fx = mix(_base, _fx, clamp((intensity - 0.000000) / 1.000000, 0.0, 1.0));\n    return _fx;\n}\n",
  "thumbnail": "thumb/novatojiadjustmentlayer.webp"
 }

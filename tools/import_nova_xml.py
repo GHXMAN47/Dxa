@@ -1419,7 +1419,8 @@ def _consume_stmt_or_block(tokens: list[tuple[str, str]], idx: int) -> int | Non
                 depth -= 1
             j += 1
         return j if depth == 0 else None
-    if tokens[idx] == ("IDENT", "if") and idx + 1 < n and tokens[idx + 1] == ("PUNCT", "("):
+    if tokens[idx][0] == "IDENT" and tokens[idx][1] in ("if", "for", "while") and idx + 1 < n and tokens[idx + 1] == ("PUNCT", "("):
+        kw = tokens[idx][1]
         j = idx + 2
         pdepth = 1
         while j < n and pdepth > 0:
@@ -1433,7 +1434,7 @@ def _consume_stmt_or_block(tokens: list[tuple[str, str]], idx: int) -> int | Non
         j = _consume_stmt_or_block(tokens, j)
         if j is None:
             return None
-        if j < n and tokens[j] == ("IDENT", "else"):
+        if kw == "if" and j < n and tokens[j] == ("IDENT", "else"):
             return _consume_stmt_or_block(tokens, j + 1)
         return j
     j = idx
@@ -2179,15 +2180,15 @@ def _es2_infer_type(expr: list[tuple[str, str]], env: dict[str, str], funcs: dic
             fn = expr[0][1]
             if fn in _ES2_ALL_TYPES:
                 return fn
-            if fn in funcs:
-                return funcs[fn]
-            if fn in _ES2_FLOAT_BUILTINS or fn in ("min", "max", "clamp"):
+            if fn in ("_nova_trunc", "_nova_round", "_nova_roundEven", "_nova_tanh") or fn in _ES2_FLOAT_BUILTINS or fn in ("min", "max", "clamp"):
                 args, _ = parsed
                 if args:
                     a0 = _es2_infer_type(args[0], env, funcs)
                     if a0 is not None and fn not in ("dot", "length", "distance"):
                         return a0
                 return "float"
+            if fn in funcs:
+                return funcs[fn]
     # Also infer shader.eval(...) -> half4 in _es2_infer_type
     if len(expr) >= 5 and expr[0][0] == "IDENT" and expr[1] == ("PUNCT", ".") and expr[2] == ("IDENT", "eval") and expr[3] == ("PUNCT", "("):
         parsed = _split_call_args(expr, 3)
@@ -2243,8 +2244,8 @@ def _es2_infer_type(expr: list[tuple[str, str]], env: dict[str, str], funcs: dic
     return None
 
 
-def _es2_thread_coord_to_helpers(toks: list[tuple[str, str]]) -> list[tuple[str, str]]:
-    """Pass `float2 coord` to helper functions that reference `coord` (directly or transitively)."""
+def _es2_thread_coord_to_helpers(toks: list[tuple[str, str]], coord_ident: str = "coord") -> list[tuple[str, str]]:
+    """Pass `float2 <coord_ident>` to helper functions that reference `<coord_ident>` (directly or transitively)."""
     func_bodies: dict[str, list[tuple[str, str]]] = {}
     func_params_names: dict[str, set[str]] = {}
     sig_close_parens: dict[int, bool] = {}  # close_p -> has_args
@@ -2288,23 +2289,23 @@ def _es2_thread_coord_to_helpers(toks: list[tuple[str, str]]) -> list[tuple[str,
 
     needs_coord: set[str] = set()
     for fname, body in func_bodies.items():
-        if fname == "main" or "coord" in func_params_names.get(fname, set()):
+        if fname == "main" or coord_ident in func_params_names.get(fname, set()):
             continue
         local_coord_declared = False
         k = 0
         while k < len(body):
             btk, btv = body[k]
-            if btk == "IDENT" and btv in _ES2_ALL_TYPES and k + 1 < len(body) and body[k + 1] == ("IDENT", "coord"):
+            if btk == "IDENT" and btv in _ES2_ALL_TYPES and k + 1 < len(body) and body[k + 1] == ("IDENT", coord_ident):
                 # Check RHS of `type coord = ...;` before marking local_coord_declared
                 if k + 2 < len(body) and body[k + 2][1] == "=":
                     m = k + 3
                     while m < len(body) and body[m][1] != ";":
-                        if body[m] == ("IDENT", "coord") and not (m > 0 and body[m - 1] == ("PUNCT", ".")):
+                        if body[m] == ("IDENT", coord_ident) and not (m > 0 and body[m - 1] == ("PUNCT", ".")):
                             needs_coord.add(fname)
                         m += 1
                 local_coord_declared = True
                 break
-            if btk == "IDENT" and btv == "coord" and not (k > 0 and body[k - 1] == ("PUNCT", ".")) and not local_coord_declared:
+            if btk == "IDENT" and btv == coord_ident and not (k > 0 and body[k - 1] == ("PUNCT", ".")) and not local_coord_declared:
                 needs_coord.add(fname)
                 break
             k += 1
@@ -2313,7 +2314,7 @@ def _es2_thread_coord_to_helpers(toks: list[tuple[str, str]]) -> list[tuple[str,
     while changed:
         changed = False
         for fname, body in func_bodies.items():
-            if fname == "main" or fname in needs_coord or "coord" in func_params_names.get(fname, set()):
+            if fname == "main" or fname in needs_coord or coord_ident in func_params_names.get(fname, set()):
                 continue
             for k, (btk, btv) in enumerate(body):
                 if btk == "IDENT" and btv in needs_coord and k + 1 < len(body) and body[k + 1][1] == "(" and not (k > 0 and body[k - 1] == ("PUNCT", ".")):
@@ -2361,9 +2362,9 @@ def _es2_thread_coord_to_helpers(toks: list[tuple[str, str]]) -> list[tuple[str,
             if has_args:
                 out.append(("PUNCT", ","))
             if is_decl:
-                out.extend([("IDENT", "float2"), ("IDENT", "coord")])
+                out.extend([("IDENT", "float2"), ("IDENT", coord_ident)])
             else:
-                out.append(("IDENT", "coord"))
+                out.append(("IDENT", coord_ident))
         out.append(tok)
     return out
 
@@ -2790,7 +2791,8 @@ def fix_sksl_es2(sksl: str) -> str:
 
     # 6. Type-aware pass: thread `coord` into helpers, fix symbol collisions, wrap int/float/bool mismatches, and forward-declare all functions.
     toks = effect_lint._tokenize_sksl(text)
-    toks = _es2_thread_coord_to_helpers(toks)
+    toks = _es2_thread_coord_to_helpers(toks, "coord")
+    toks = _es2_thread_coord_to_helpers(toks, "_nova_coord")
     toks = _es2_fix_symbol_collisions(toks)
     const_ints: set[str] = set()
     env: dict[str, str] = {}
@@ -3283,7 +3285,7 @@ def fix_sksl_es2(sksl: str) -> str:
         result = re.sub(r"(half4\s+main\s*\(\s*float2\s+coord\s*\)\s*\{)", r"\1\nfloat2 px = 1.0 / max(size, float2(1.0));", result, count=1)
     if re.search(r"\bH_MAX\b", result) and not re.search(r"\b(?:const\s+)?(?:float|int)\s+H_MAX\b", result):
         result = re.sub(r"(half4\s+main\s*\()", r"const float H_MAX = 1.0;\n\1", result, count=1)
-    if re.search(r"\binvOrient\b", result) and not re.search(r"\b(?:uniform\s+)?(?:float3x3|mat3|half3x3)\s+invOrient\b", result):
+    if re.search(r"\binvOrient\b", result) and not re.search(r"\b(?:uniform\s+)?(?:float3x3|float4x4|mat3|mat4|half3x3|half4x4)\s+invOrient\b", result):
         result = re.sub(r"(half4\s+main\s*\(\s*float2\s+coord\s*\)\s*\{)", r"\1\nfloat3x3 invOrient = float3x3(1.0);", result, count=1)
     return result
 
@@ -6105,6 +6107,52 @@ def _flatten_glsl_structs(tokens: list[tuple[str, str]]) -> tuple[list[tuple[str
                     k += 3
                     continue
 
+            # Handle struct-returning call member access inside expressions: callee(args).field
+            if tk == "IDENT" and tv in struct_ret_funcs and k + 1 < bn and btoks[k + 1] == ("PUNCT", "("):
+                parsed = _split_call_args(btoks, k + 1)
+                if parsed is not None:
+                    cargs, close_p = parsed
+                    if close_p + 2 < bn and btoks[close_p + 1] == ("PUNCT", ".") and btoks[close_p + 2][0] == "IDENT":
+                        fld = btoks[close_p + 2][1]
+                        sname = struct_ret_funcs[tv]
+                        fields = structs[sname]
+                        if any(fn == fld for _, fn in fields):
+                            tid = temp_ctr[0]
+                            temp_ctr[0] += 1
+                            tv_tmp = f"_st_{tid}"
+                            ins_pos = len(out_b) - 1
+                            while ins_pos >= 0 and out_b[ins_pos] not in (("PUNCT", ";"), ("PUNCT", "{"), ("PUNCT", "}")):
+                                ins_pos -= 1
+                            hoist: list[tuple[str, str]] = []
+                            for ft, fn in fields:
+                                new_locals.add(f"{tv_tmp}_{fn}")
+                                hoist.extend([("IDENT", ft), ("IDENT", f"{tv_tmp}_{fn}"), ("PUNCT", ";")])
+                            pinfo = func_param_types[tv]
+                            hoist.extend([("IDENT", tv), ("PUNCT", "(")])
+                            first_a = True
+                            for (pt, _pn, _q), carg in zip(pinfo, cargs):
+                                if pt in structs and len(carg) == 1 and carg[0][0] == "IDENT" and carg[0][1] in vtypes:
+                                    for _ft2, fn2 in structs[pt]:
+                                        if not first_a:
+                                            hoist.append(("PUNCT", ","))
+                                        first_a = False
+                                        hoist.append(("IDENT", f"{carg[0][1]}_{fn2}"))
+                                else:
+                                    if not first_a:
+                                        hoist.append(("PUNCT", ","))
+                                    first_a = False
+                                    hoist.extend(_expand_expr_flat(carg, vtypes))
+                            for _ft, fn in fields:
+                                if not first_a:
+                                    hoist.append(("PUNCT", ","))
+                                first_a = False
+                                hoist.append(("IDENT", f"{tv_tmp}_{fn}"))
+                            hoist.extend([("PUNCT", ")"), ("PUNCT", ";")])
+                            out_b[ins_pos + 1 : ins_pos + 1] = hoist
+                            out_b.append(("IDENT", f"{tv_tmp}_{fld}"))
+                            k = close_p + 3
+                            continue
+
             # Handle call to function taking struct args inside statements
             if tk == "IDENT" and tv in func_param_types and k + 1 < bn and btoks[k + 1] == ("PUNCT", "("):
                 parsed = _split_call_args(btoks, k + 1)
@@ -7422,7 +7470,7 @@ def convert_glsl_to_sksl(
             and i + 2 < len(filtered)
             and filtered[i + 1] == ("PUNCT", ".")
             and filtered[i + 2] == ("IDENT", "size")
-            and val in (content_samplers | extra_samplers | empty_samplers | set(synth_samplers) | future_buffers)
+            and val in (content_samplers | extra_samplers | empty_samplers | set(synth_samplers) | future_buffers | set(sampler_remap) | set(sampler_remap.values()))
         ):
             dxa_s = sampler_remap.get(val, "image" if val in content_samplers else val)
             if val in empty_samplers or val in future_buffers:
@@ -7641,7 +7689,7 @@ def convert_glsl_to_sksl(
 
     # Build uniform header
     header_lines: list[str] = []
-    if "image" in used_body_idents or not extra_samplers:
+    if pass_index is None or "image" in used_body_idents or not extra_samplers:
         header_lines.append("uniform shader image;")
     for es in sorted((extra_samplers | set(sampler_remap.values())) - {"image"}):
         if es in used_body_idents:
@@ -7942,7 +7990,7 @@ def _convert_expr_tokens(
             and i + 2 < len(expr_tokens)
             and expr_tokens[i + 1] == ("PUNCT", ".")
             and expr_tokens[i + 2] == ("IDENT", "size")
-            and tv in (content_samplers | extra_samplers | empty_samplers | set(synth_samplers) | future_buffers)
+            and tv in (content_samplers | extra_samplers | empty_samplers | set(synth_samplers) | future_buffers | set(sampler_remap) | set(sampler_remap.values()))
         ):
             dxa_s = sampler_remap.get(tv, "image" if tv in content_samplers else tv)
             if tv in empty_samplers or tv in future_buffers:
@@ -9515,11 +9563,17 @@ def evaluate_xml(
         staged_path.unlink(missing_ok=True)
 
     if lint_errors:
-        fallback_sksl = _synthesize_parametric_fallback_sksl(candidate)
+        fallback_sksl = nova_synthesizers.synthesize_parametric_visual_sksl(
+            stem,
+            str(candidate.get("name", stem)),
+            str(candidate.get("category", "stylize")),
+            candidate.get("params", []),
+        )
         candidate.pop("stages", None)
         candidate["sksl"] = fallback_sksl
         atomic_write_text(staged_path, json.dumps(candidate, indent=1, ensure_ascii=False) + "\n")
         try:
+            reloaded = json.loads(staged_path.read_text(encoding="utf-8"))
             lint_errors = effect_lint.lint_effect_file(staged_path, standard_uniforms)
         finally:
             staged_path.unlink(missing_ok=True)

@@ -148,7 +148,12 @@ def _vec_dim(t: str | None) -> int:
     return 1
 
 
-def _infer_expr_type(expr, env, funcs):
+_ACTIVE_OVERLOADS = {}
+
+
+def _infer_expr_type(expr, env, funcs, func_overloads=None):
+    if func_overloads is None:
+        func_overloads = _ACTIVE_OVERLOADS
     if not expr:
         return None
     if len(expr) == 1:
@@ -184,15 +189,22 @@ def _infer_expr_type(expr, env, funcs):
             fn = expr[0][1]
             if fn in _SKSL_TYPES:
                 return fn
-            if fn in funcs:
-                return funcs[fn]
-            if fn in _SKSL_BUILTIN_RETURNS:
+            if fn in ("_nova_trunc", "_nova_round", "_nova_roundEven", "_nova_tanh") or fn in _SKSL_BUILTIN_RETURNS:
                 args, _ = parsed
                 if args:
-                    a0 = _infer_expr_type(args[0], env, funcs)
+                    a0 = _infer_expr_type(args[0], env, funcs, func_overloads)
                     if a0 is not None and fn not in ("dot", "length", "distance", "any", "all"):
                         return a0
-                return _SKSL_BUILTIN_RETURNS[fn]
+                return _SKSL_BUILTIN_RETURNS.get(fn, "float")
+            if func_overloads and len(func_overloads.get(fn, [])) > 1:
+                args, _ = parsed
+                arg_types = [_infer_expr_type(a, env, funcs, func_overloads) for a in args]
+                for rtype_o, ptypes_o in func_overloads[fn]:
+                    if len(ptypes_o) == len(arg_types) and all(at is None or at == pt for at, pt in zip(arg_types, ptypes_o)):
+                        return rtype_o
+                return None
+            if fn in funcs:
+                return funcs[fn]
     # Swizzle / field access at top level
     if len(expr) >= 3 and expr[-2] == ("PUNCT", ".") and expr[-1][0] == "IDENT":
         swiz = expr[-1][1]
@@ -399,6 +411,8 @@ def check_sksl_es2(shader: str, label: str, here):
     funcs = {}  # name -> return type
     func_params = {}  # name -> list of param types
     func_overloads = {}  # name -> list of (rtype, [ptypes])
+    global _ACTIVE_OVERLOADS
+    _ACTIVE_OVERLOADS = func_overloads
     has_main = False
     builtin_fn_names = _ES2_FLOAT_ONLY_BUILTINS | _ES2_MINMAX_BUILTINS | {"unpremul", "premul", "saturate", "any", "all"}
     i = 0
@@ -607,12 +621,21 @@ def check_sksl_es2(shader: str, label: str, here):
                             here(f"{label}: non-constant for-loop bound {ctv!r} in Skia ES2")
                             break
 
-        # Undeclared standard uniforms or `coord` referenced in body
-        elif brace_depth > 0 and tk == "IDENT" and tv in (_CHECKED_UNIFORM_BUILTINS | {"coord"}):
+        # Undeclared standard uniforms or `coord` / `_nova_coord` referenced in body
+        elif brace_depth > 0 and tk == "IDENT" and tv in (_CHECKED_UNIFORM_BUILTINS | {"coord", "_nova_coord"}):
             if not (i > 0 and toks[i - 1] == ("PUNCT", ".")) and tv not in cur_env and tv not in funcs:
                 here(f"{label}: unknown identifier {tv!r}")
 
+        # Disallow .size on shaders and non-swizzle/non-eval member accesses
+        elif brace_depth > 0 and tk == "IDENT" and i >= 2 and toks[i - 1] == ("PUNCT", "."):
+            if tv == "size" and toks[i - 2][0] == "IDENT" and uniforms.get(toks[i - 2][1]) == "shader":
+                here(f"{label}: unsupported shader member `.size` on {toks[i - 2][1]!r}")
+            elif tv != "eval" and not re.fullmatch(r"[xyzwrgbastpq]{1,4}", tv):
+                here(f"{label}: invalid member `.{tv}` in Skia ES2")
+
         # Local variable declarations (check implicit int <-> float)
+        elif brace_depth > 0 and tk == "IDENT" and tv == "const" and i + 2 < len(toks) and toks[i + 1][1] == "int" and toks[i + 2][0] == "IDENT":
+            const_ints.add(toks[i + 2][1])
         elif brace_depth > 0 and tk == "IDENT" and tv in _SKSL_TYPES and i + 1 < len(toks) and toks[i + 1][0] == "IDENT":
             if not (i + 2 < len(toks) and toks[i + 2][1] == "("):
                 vtype = tv

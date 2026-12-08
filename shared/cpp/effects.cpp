@@ -1668,6 +1668,10 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                         const bool automatic = !d->paramMap.empty() ? (!mapped && !isAmzp) : !(defaults && defaults->count(name));
                         if (automatic && (name == "size" || name == "res" || name == "uResolution")) v = {area.width(), area.height()};
                         else if (automatic && (name == "time" || name == "uTime")) v = {e.owner ? (float)((layer.steppedMs(timeMs) - e.ownerStart) / 1000.0) : seconds};
+                        else if (automatic && (name == "uProgress" || name == "progress")) {
+                            const double span = std::max((double)(layer.endTime - layer.startTime), 1.0);
+                            v = {std::clamp((float)((layer.steppedMs(timeMs) - layer.startTime) / span), 0.0f, 1.0f)};
+                        }
                         else if (automatic && name == "layer") v = {std::max(own().width(), 1.0f), std::max(own().height(), 1.0f)};
                         else if (automatic && name == "fromLayer") v = columns(fromLayer());
                         else if (automatic && name == "toLayer") {
@@ -1770,6 +1774,10 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                 const bool automatic = !d->paramMap.empty() ? (!mapped && !isAmzp) : !(defaults && defaults->count(name));
                 if (automatic && (name == "size" || name == "res" || name == "uResolution")) v = {area.width(), area.height()};
                 else if (automatic && (name == "time" || name == "uTime")) v = {e.owner ? (float)((layer.steppedMs(timeMs) - e.ownerStart) / 1000.0) : seconds};
+                else if (automatic && (name == "uProgress" || name == "progress")) {
+                    const double span = std::max((double)(layer.endTime - layer.startTime), 1.0);
+                    v = {std::clamp((float)((layer.steppedMs(timeMs) - layer.startTime) / span), 0.0f, 1.0f)};
+                }
                 else if (automatic && name == "layer") v = {std::max(own().width(), 1.0f), std::max(own().height(), 1.0f)};
                 else if (automatic && name == "fromLayer") v = columns(fromLayer());
                 else if (automatic && name == "toLayer") {
