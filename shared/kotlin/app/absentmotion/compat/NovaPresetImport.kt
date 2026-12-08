@@ -120,9 +120,9 @@ private fun findDefinition(
 private fun mergeWithDefinition(
     rawEffect: XmlNode,
     def: EffectDefinition,
-    durationMs: Long,
+    durationMs: Int,
 ): XmlNode {
-    val base = def.instance(durationMs = durationMs)
+    val base = def.instance(preset = null, lengthMs = durationMs)
     val incomingProps = rawEffect.children.filter { it.name == "property" && it["name"] != null }
         .associateBy { it["name"]!! }
     val paramMap = def.params.associateBy { it.id }
@@ -158,7 +158,7 @@ private fun jsonValueToXmlString(value: Any?): String? = when (value) {
 private fun parseJsonEffects(
     jsonText: String,
     catalog: EffectCatalog,
-    durationMs: Long,
+    durationMs: Int,
 ): Pair<List<XmlNode>, Int> {
     val parsed = mutableListOf<XmlNode>()
     var skipped = 0
@@ -210,7 +210,7 @@ fun parseNovaPresetEffects(
     val payloads = extractNovaPresetPayloads(bytes)
     if (payloads.isEmpty()) return NovaPresetImportResult(emptyList(), 0, 0)
 
-    val durationMs = (layer.endTime - layer.startTime).coerceAtLeast(1L)
+    val durationMs = (layer.endTime - layer.startTime).coerceAtLeast(1)
     val migration = runCatching { EffectMigration.read(context, catalog) }.getOrNull()
     val applied = mutableListOf<XmlNode>()
     var skipped = 0
