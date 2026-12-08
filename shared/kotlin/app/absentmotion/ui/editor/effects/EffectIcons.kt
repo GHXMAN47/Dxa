@@ -22,6 +22,7 @@ internal object EffectIcons {
     val EyeOff = icon("EffectHidden", "M10.733 5.076A10.744 10.744 0 0 1 21.938 11.651A1 1 0 0 1 21.938 12.347A10.747 10.747 0 0 1 20.494 14.837M14.084 14.158A3 3 0 0 1 9.842 9.916" +
             "M17.479 17.499A10.75 10.75 0 0 1 2.062 12.348A1 1 0 0 1 2.062 11.652A10.75 10.75 0 0 1 6.508 6.509M2 2L22 22")
     val Recent = icon("Recent", "M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12ZM12 6L12 12L16 14")
+    val Sparkle = icon("Sparkle", "M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8Z")
     private fun solid(name: String, path: String, width: Float = 1.6f) = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
         addPath(addPathNodes(path), fill = SolidColor(Color.White), stroke = SolidColor(Color.White), strokeLineWidth = width,
             strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round)

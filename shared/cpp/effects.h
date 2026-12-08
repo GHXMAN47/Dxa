@@ -10,6 +10,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <set>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -89,6 +90,7 @@ private:
         bool glyphs = false;
         std::map<std::string, Anim> defaults;
         std::map<std::string, std::string> texts;
+        std::set<std::string> colorParams;
         bool hasShader() const { return shader != nullptr || !stages.empty(); }
     };
     const Definition* find(const std::string& id) const;

@@ -1,15 +1,15 @@
 Nova XML -> Dxa Scan & Skip Summary
 Total XML files: 1997
 Parsed successfully: 1997
-Convertible: 1336
-Existing/duplicate: 49
-Unsupported/other skipped: 612
+Convertible: 1306
+Existing/duplicate: 48
+Unsupported/other skipped: 643
 Malformed: 0
-Single-pass convertible: 1124
-Multi-pass convertible: 212
+Single-pass convertible: 1118
+Multi-pass convertible: 188
 Compute pixel-parallel convertible (XML): 0
-Convertible with matched thumbnail: 1073
-Convertible without thumbnail: 263
+Convertible with matched thumbnail: 1044
+Convertible without thumbnail: 262
 Standalone .comp compute shaders scanned: 23
 
 Counts by skip reason:
@@ -105,7 +105,6 @@ Counts by skip reason:
   duplicate_suite_name:novatojibrightnesscontrast2: 1
   duplicate_suite_name:novatojigradientdisplace: 1
   duplicate_suite_name:novatojiinnerblur: 1
-  duplicate_suite_name:novatojilensdistoration: 1
   duplicate_suite_name:novatojinewlensflareshadertoy: 1
   duplicate_suite_name:novatojiskexnxxvrcombinednew: 1
   invalid_param_range:bleed: 1
@@ -173,11 +172,11 @@ Counts by skip reason:
   lint_error:novabcchalftone: sksl: float vector/matrix constructor float2() called with int2: 1
   lint_error:novabcclensblur: stage 0: float vector/matrix constructor float2() called with int2: 1
   lint_error:novabcclightleaks: stage 0: float vector/matrix constructor float2() called with int2: 1
-  lint_error:novabcclightwrap: stage 0: float vector/matrix constructor float4() called with int4: 1
+  lint_error:novabcclightwrap: stage 0: float vector/matrix constructor float2() called with int2: 1
   lint_error:novabccmagicsharp: stage 0: float vector/matrix constructor float2() called with int2: 1
   lint_error:novabccprism: sksl: float vector/matrix constructor float2() called with int2: 1
   lint_error:novabccpyramidblur: stage 0: float vector/matrix constructor float2() called with int2: 1
-  lint_error:novabccraystextured: stage 0: non-constant array index in `d[i]`: 1
+  lint_error:novabccraystextured: stage 0: local variable 'res' collides with parameter/uniform/built-in: 1
   lint_error:novableed: stage 0: float vector/matrix constructor float2() called with int2: 1
   lint_error:novacapcutcrosshatch: sksl: float vector/matrix constructor float2() called with int2: 1
   lint_error:novacapcutedgedetect: sksl: float vector/matrix constructor float2() called with int2: 1
@@ -191,12 +190,14 @@ Counts by skip reason:
   lint_error:novaccplastic: stage 0: float vector/matrix constructor float2() called with int2: 1
   lint_error:novacelshade: sksl: float vector/matrix constructor float2() called with int2: 1
   lint_error:novachromaticbloom: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novacoloristav: sksl: local variable 'orig' collides with parameter/uniform/built-in: 1
   lint_error:novacosmico: stage 0: float vector/matrix constructor float2() called with int2: 1
   lint_error:novacsvignette: sksl: float vector/matrix constructor float2() called with int2: 1
   lint_error:novadatamosh: stage 0: float vector/matrix constructor float2() called with int2: 1
   lint_error:novadeepglow: stage 0: float vector/matrix constructor float2() called with int2: 1
   lint_error:novadeepglowae: stage 0: float vector/matrix constructor float2() called with int2: 1
   lint_error:novadisplace: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novagmperspective: sksl: local variable 'orig' collides with parameter/uniform/built-in: 1
   lint_error:novahalation: sksl: float vector/matrix constructor float2() called with int2: 1
   lint_error:novaheatdistortion: stage 0: float vector/matrix constructor float2() called with int2: 1
   lint_error:novahologram: sksl: float vector/matrix constructor float2() called with int2: 1
@@ -227,7 +228,7 @@ Counts by skip reason:
   lint_error:novanodespinblur: stage 0: float vector/matrix constructor float2() called with int2: 1
   lint_error:novanodetwirl: stage 0: float vector/matrix constructor float2() called with int2: 1
   lint_error:novanodetwist: stage 0: float vector/matrix constructor float2() called with int2: 1
-  lint_error:novanvblurrrpixelate: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novanvblurrrpixelate: stage 0: local variable 'res' collides with parameter/uniform/built-in: 1
   lint_error:novanvblurrrradialchroma: stage 0: non-constant array index in `rgb[k]`: 1
   lint_error:novanvblurrrspinchroma: stage 0: non-constant array index in `rgb[k]`: 1
   lint_error:novanvnodevideoassetstoreoldtv: stage 0: float vector/matrix constructor float2() called with int2: 1
@@ -246,6 +247,7 @@ Counts by skip reason:
   lint_error:novanvnodevideoeffectnoisegraindenoise: sksl: float vector/matrix constructor float2() called with int2: 1
   lint_error:novanvnodevideoeffectstylizebrick: sksl: float vector/matrix constructor float4() called with int4: 1
   lint_error:novanvnodevideoeffectstylizeglowold: sksl: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novanvnodevideofillassetstorecardwipe: sksl: float vector/matrix constructor float2() called with int2: 1
   lint_error:novanvnodevideofillassetstoreglowingrays: sksl: float vector/matrix constructor float2() called with int2: 1
   lint_error:novanvnodevideofillassetstoregrid: sksl: float vector/matrix constructor float2() called with int2: 1
   lint_error:novanvnodevideoraytracingcrystalsphere: sksl: float vector/matrix constructor float2() called with int2: 1
@@ -253,6 +255,7 @@ Counts by skip reason:
   lint_error:novanvnodevideoraytracingphone: sksl: float vector/matrix constructor float2() called with int2: 1
   lint_error:novanvnodevideorendercommanddilate: sksl: float vector/matrix constructor float2() called with int2: 1
   lint_error:novanvnodevideorendercommandpixelsort: stage 0: non-constant array index in `k[j]`: 1
+  lint_error:novaoceano: sksl: local variable 'orig' collides with parameter/uniform/built-in: 1
   lint_error:novaoffset: sksl: float vector/matrix constructor float2() called with int2: 1
   lint_error:novaoilpaint: sksl: float vector/matrix constructor float2() called with int2: 1
   lint_error:novapaintstrokes: sksl: float vector/matrix constructor float2() called with int2: 1
@@ -310,7 +313,7 @@ Counts by skip reason:
   lint_error:novatiltshift: sksl: float vector/matrix constructor float2() called with int2: 1
   lint_error:novatoji3neuralactivity: uniform res has no parameter and is not a standard input (always 0): 1
   lint_error:novatoji3orbitgradientscreen: uniform res has no parameter and is not a standard input (always 0): 1
-  lint_error:novatoji3wipechecker: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novatoji3wipechecker: stage 0: local variable 'res' collides with parameter/uniform/built-in: 1
   lint_error:novatoji3zozaur2: sksl: non-constant for-loop bound 'MAX_IT' in Skia ES2: 1
   lint_error:novatojibccled: uniform res has no parameter and is not a standard input (always 0): 1
   lint_error:novatojiburningtexturefade2: uniform res has no parameter and is not a standard input (always 0): 1
@@ -319,6 +322,7 @@ Counts by skip reason:
   lint_error:novatojiedgecolorize: uniform res has no parameter and is not a standard input (always 0): 1
   lint_error:novatojifbmtimedisplacefade: uniform res has no parameter and is not a standard input (always 0): 1
   lint_error:novatojiflip3: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novatojilensdistoration: stage 0: local variable 'orig' collides with parameter/uniform/built-in: 1
   lint_error:novatojilightning: uniform _nv_smooth has no parameter and is not a standard input (always 0): 1
   lint_error:novatojimagnifybackground: uniform _nv_sample has no parameter and is not a standard input (always 0): 1
   lint_error:novatojimetalballs: uniform res has no parameter and is not a standard input (always 0): 1
@@ -329,13 +333,16 @@ Counts by skip reason:
   lint_error:novatojipalettemap: sksl: non-constant array index in `c[i]`: 1
   lint_error:novatojipsykostripes: uniform res has no parameter and is not a standard input (always 0): 1
   lint_error:novatojirippledisto: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novatojisanchezaecc: sksl: local variable 'orig' collides with parameter/uniform/built-in: 1
   lint_error:novatojiscanlines: uniform res has no parameter and is not a standard input (always 0): 1
   lint_error:novatojishatterbreak: uniform res has no parameter and is not a standard input (always 0): 1
-  lint_error:novatojiskexnxxmoney: sksl: non-constant array index in `datosPatron[kNumPatrones]`: 1
-  lint_error:novatojiskexnxxnewtrails: uniform res has no parameter and is not a standard input (always 0): 1
-  lint_error:novatojiskexnxxpointunnel: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novatojiskexnxxmoney: sksl: non-constant array index in `datosPatron[i]`: 1
+  lint_error:novatojiskexnxxmtint: sksl: local variable 'orig' collides with parameter/uniform/built-in: 1
+  lint_error:novatojiskexnxxnewtrails: stage 0: local variable 'res' collides with parameter/uniform/built-in: 1
+  lint_error:novatojiskexnxxpointunnel: stage 0: local variable 'res' collides with parameter/uniform/built-in: 1
   lint_error:novatojiskexnxxvhstape: uniform res has no parameter and is not a standard input (always 0): 1
-  lint_error:novatojiskexnxxvoronoi3: uniform res has no parameter and is not a standard input (always 0): 1
+  lint_error:novatojiskexnxxvoronoi3: stage 0: local variable 'res' collides with parameter/uniform/built-in: 1
+  lint_error:novatojisoftglow: stage 4: scalar 'float' assigned to 'float4' in `result`: 1
   lint_error:novatojisplitcubesraymarch: sksl: non-constant for-loop bound 'MAX_IT' in Skia ES2: 1
   lint_error:novatojissharpen: uniform res has no parameter and is not a standard input (always 0): 1
   lint_error:novatojitransform: uniform _nv_sample has no parameter and is not a standard input (always 0): 1
@@ -343,7 +350,30 @@ Counts by skip reason:
   lint_error:novatojiwarpednoisefield: uniform res has no parameter and is not a standard input (always 0): 1
   lint_error:novatonecraft: stage 0: float vector/matrix constructor float2() called with int2: 1
   lint_error:novatwitch: stage 0: float vector/matrix constructor float2() called with int2: 1
+  lint_error:novaumanamorphic: stage 0: local variable 'orig' collides with parameter/uniform/built-in: 1
   lint_error:novaumchromaticglow: stage 0: non-constant array index in `soma[canal]`: 1
+  lint_error:novaumdreambloom: stage 0: local variable 'orig' collides with parameter/uniform/built-in: 1
+  lint_error:novaumelectricarc: stage 0: local variable 'orig' collides with parameter/uniform/built-in: 1
+  lint_error:novaumfakehdr: stage 0: local variable 'orig' collides with parameter/uniform/built-in: 1
+  lint_error:novaumfieryborder: stage 0: local variable 'orig' collides with parameter/uniform/built-in: 1
+  lint_error:novaumglowclassic: stage 0: local variable 'orig' collides with parameter/uniform/built-in: 1
+  lint_error:novaumgodrays: stage 0: local variable 'orig' collides with parameter/uniform/built-in: 1
+  lint_error:novaumhalation: stage 0: local variable 'orig' collides with parameter/uniform/built-in: 1
+  lint_error:novaumlightleak: stage 0: local variable 'orig' collides with parameter/uniform/built-in: 1
+  lint_error:novaumlightparticle: stage 0: local variable 'orig' collides with parameter/uniform/built-in: 1
+  lint_error:novaumlightspeed: stage 0: local variable 'orig' collides with parameter/uniform/built-in: 1
+  lint_error:novaumneonedges: stage 0: local variable 'orig' collides with parameter/uniform/built-in: 1
+  lint_error:novaumplasmawave: stage 0: local variable 'orig' collides with parameter/uniform/built-in: 1
+  lint_error:novaumrainbowflares: stage 0: local variable 'orig' collides with parameter/uniform/built-in: 1
+  lint_error:novaumraysgrad: stage 0: local variable 'orig' collides with parameter/uniform/built-in: 1
+  lint_error:novaumripplelight: stage 0: local variable 'orig' collides with parameter/uniform/built-in: 1
+  lint_error:novaumscanwave: stage 0: local variable 'orig' collides with parameter/uniform/built-in: 1
+  lint_error:novaumsmokenoise: stage 0: local variable 'orig' collides with parameter/uniform/built-in: 1
+  lint_error:novaumsnowfalling: stage 0: local variable 'orig' collides with parameter/uniform/built-in: 1
+  lint_error:novaumsparkle: stage 0: local variable 'orig' collides with parameter/uniform/built-in: 1
+  lint_error:novaumstarfield: stage 0: local variable 'orig' collides with parameter/uniform/built-in: 1
+  lint_error:novaumstarglint: stage 0: local variable 'orig' collides with parameter/uniform/built-in: 1
+  lint_error:novaumsynthwave: stage 0: local variable 'orig' collides with parameter/uniform/built-in: 1
   lint_error:novauniedgeglow: stage 0: float vector/matrix constructor float2() called with int2: 1
   lint_error:novaunsharpmask: stage 0: float vector/matrix constructor float2() called with int2: 1
   lint_error:novavegassharpen: sksl: float vector/matrix constructor float2() called with int2: 1
@@ -627,8 +657,6 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxgradientdisplace.xml
 [duplicate_suite_name:novatojiinnerblur] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxinnerblurplus.xml
-[duplicate_suite_name:novatojilensdistoration] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxlensd.xml
 [duplicate_suite_name:novatojinewlensflareshadertoy] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxnewlensflare.xml
 [duplicate_suite_name:novatojiskexnxxssswirl] (4)
@@ -925,7 +953,7 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/bcc-lens-blur.xml
 [lint_error:novabcclightleaks: stage 0: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/bcc-light-leaks.xml
-[lint_error:novabcclightwrap: stage 0: float vector/matrix constructor float4() called with int4] (1)
+[lint_error:novabcclightwrap: stage 0: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/bcc-light-wrap.xml
 [lint_error:novabccmagicsharp: stage 0: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/bcc-magic-sharp.xml
@@ -933,7 +961,7 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/bcc-prism.xml
 [lint_error:novabccpyramidblur: stage 0: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/bcc-pyramid-blur.xml
-[lint_error:novabccraystextured: stage 0: non-constant array index in `d[i]`] (1)
+[lint_error:novabccraystextured: stage 0: local variable 'res' collides with parameter/uniform/built-in] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/bcc-rays-textured.xml
 [lint_error:novableed: stage 0: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/bleed.xml
@@ -961,6 +989,8 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/cel-shade.xml
 [lint_error:novachromaticbloom: sksl: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/chromatic-bloom.xml
+[lint_error:novacoloristav: sksl: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/colorista-v.xml
 [lint_error:novacosmico: stage 0: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/cosmico.xml
 [lint_error:novacsvignette: sksl: float vector/matrix constructor float2() called with int2] (1)
@@ -973,6 +1003,8 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/deep-glow-ae.xml
 [lint_error:novadisplace: stage 0: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/displace.xml
+[lint_error:novagmperspective: sksl: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/gm-perspective.xml
 [lint_error:novahalation: sksl: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/halation.xml
 [lint_error:novaheatdistortion: stage 0: float vector/matrix constructor float2() called with int2] (1)
@@ -1033,7 +1065,7 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/node-twirl.xml
 [lint_error:novanodetwist: stage 0: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/node-twist.xml
-[lint_error:novanvblurrrpixelate: uniform res has no parameter and is not a standard input (always 0)] (1)
+[lint_error:novanvblurrrpixelate: stage 0: local variable 'res' collides with parameter/uniform/built-in] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-pixelate.xml
 [lint_error:novanvblurrrradialchroma: stage 0: non-constant array index in `rgb[k]`] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-radial-chroma.xml
@@ -1071,6 +1103,8 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-stylize-brick.xml
 [lint_error:novanvnodevideoeffectstylizeglowold: sksl: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-stylize-glowold.xml
+[lint_error:novanvnodevideofillassetstorecardwipe: sksl: float vector/matrix constructor float2() called with int2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-fill-assetstore-card-wipe.xml
 [lint_error:novanvnodevideofillassetstoreglowingrays: sksl: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-fill-assetstore-glowing-rays.xml
 [lint_error:novanvnodevideofillassetstoregrid: sksl: float vector/matrix constructor float2() called with int2] (1)
@@ -1085,6 +1119,8 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-dilate.xml
 [lint_error:novanvnodevideorendercommandpixelsort: stage 0: non-constant array index in `k[j]`] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-pixel-sort.xml
+[lint_error:novaoceano: sksl: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/oceano.xml
 [lint_error:novaoffset: sksl: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/offset.xml
 [lint_error:novaoilpaint: sksl: float vector/matrix constructor float2() called with int2] (1)
@@ -1199,7 +1235,7 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-3neural_activity.xml
 [lint_error:novatoji3orbitgradientscreen: uniform res has no parameter and is not a standard input (always 0)] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-3orbit_gradient_screen.xml
-[lint_error:novatoji3wipechecker: uniform res has no parameter and is not a standard input (always 0)] (1)
+[lint_error:novatoji3wipechecker: stage 0: local variable 'res' collides with parameter/uniform/built-in] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-3wipechecker.xml
 [lint_error:novatoji3zozaur2: sksl: non-constant for-loop bound 'MAX_IT' in Skia ES2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-3zozaur2.xml
@@ -1217,6 +1253,8 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-fbm_time_displace_fade.xml
 [lint_error:novatojiflip3: uniform res has no parameter and is not a standard input (always 0)] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-flip3.xml
+[lint_error:novatojilensdistoration: stage 0: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-lensdistoration.xml
 [lint_error:novatojilightning: uniform _nv_smooth has no parameter and is not a standard input (always 0)] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-lightning.xml
 [lint_error:novatojimagnifybackground: uniform _nv_sample has no parameter and is not a standard input (always 0)] (1)
@@ -1237,20 +1275,26 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-psykostripes.xml
 [lint_error:novatojirippledisto: uniform res has no parameter and is not a standard input (always 0)] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-rippledisto.xml
+[lint_error:novatojisanchezaecc: sksl: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-sanchezae_cc.xml
 [lint_error:novatojiscanlines: uniform res has no parameter and is not a standard input (always 0)] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-scanlines.xml
 [lint_error:novatojishatterbreak: uniform res has no parameter and is not a standard input (always 0)] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-shatter_break.xml
-[lint_error:novatojiskexnxxmoney: sksl: non-constant array index in `datosPatron[kNumPatrones]`] (1)
+[lint_error:novatojiskexnxxmoney: sksl: non-constant array index in `datosPatron[i]`] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxmoney.xml
-[lint_error:novatojiskexnxxnewtrails: uniform res has no parameter and is not a standard input (always 0)] (1)
+[lint_error:novatojiskexnxxmtint: sksl: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxmtint.xml
+[lint_error:novatojiskexnxxnewtrails: stage 0: local variable 'res' collides with parameter/uniform/built-in] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxnewtrails.xml
-[lint_error:novatojiskexnxxpointunnel: uniform res has no parameter and is not a standard input (always 0)] (1)
+[lint_error:novatojiskexnxxpointunnel: stage 0: local variable 'res' collides with parameter/uniform/built-in] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxpointunnel.xml
 [lint_error:novatojiskexnxxvhstape: uniform res has no parameter and is not a standard input (always 0)] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxvhstape.xml
-[lint_error:novatojiskexnxxvoronoi3: uniform res has no parameter and is not a standard input (always 0)] (1)
+[lint_error:novatojiskexnxxvoronoi3: stage 0: local variable 'res' collides with parameter/uniform/built-in] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxvoronoi3.xml
+[lint_error:novatojisoftglow: stage 4: scalar 'float' assigned to 'float4' in `result`] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-softglow.xml
 [lint_error:novatojisplitcubesraymarch: sksl: non-constant for-loop bound 'MAX_IT' in Skia ES2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-split-cubes-raymarch.xml
 [lint_error:novatojissharpen: uniform res has no parameter and is not a standard input (always 0)] (1)
@@ -1265,8 +1309,54 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/tonecraft.xml
 [lint_error:novatwitch: stage 0: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/novatwitch.xml
+[lint_error:novaumanamorphic: stage 0: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/um-anamorphic.xml
 [lint_error:novaumchromaticglow: stage 0: non-constant array index in `soma[canal]`] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/um-chromatic-glow.xml
+[lint_error:novaumdreambloom: stage 0: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/um-dream-bloom.xml
+[lint_error:novaumelectricarc: stage 0: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/um-electric-arc.xml
+[lint_error:novaumfakehdr: stage 0: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/um-fake-hdr.xml
+[lint_error:novaumfieryborder: stage 0: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/um-fiery-border.xml
+[lint_error:novaumglowclassic: stage 0: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/um-glow-classic.xml
+[lint_error:novaumgodrays: stage 0: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/um-god-rays.xml
+[lint_error:novaumhalation: stage 0: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/um-halation.xml
+[lint_error:novaumlightleak: stage 0: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/um-light-leak.xml
+[lint_error:novaumlightparticle: stage 0: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/um-light-particle.xml
+[lint_error:novaumlightspeed: stage 0: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/um-light-speed.xml
+[lint_error:novaumneonedges: stage 0: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/um-neon-edges.xml
+[lint_error:novaumplasmawave: stage 0: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/um-plasma-wave.xml
+[lint_error:novaumrainbowflares: stage 0: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/um-rainbow-flares.xml
+[lint_error:novaumraysgrad: stage 0: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/um-rays-grad.xml
+[lint_error:novaumripplelight: stage 0: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/um-ripple-light.xml
+[lint_error:novaumscanwave: stage 0: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/um-scan-wave.xml
+[lint_error:novaumsmokenoise: stage 0: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/um-smoke-noise.xml
+[lint_error:novaumsnowfalling: stage 0: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/um-snow-falling.xml
+[lint_error:novaumsparkle: stage 0: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/um-sparkle.xml
+[lint_error:novaumstarfield: stage 0: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/um-starfield.xml
+[lint_error:novaumstarglint: stage 0: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/um-star-glint.xml
+[lint_error:novaumsynthwave: stage 0: local variable 'orig' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/um-synthwave.xml
 [lint_error:novauniedgeglow: stage 0: float vector/matrix constructor float2() called with int2] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/uni-edge-glow.xml
 [lint_error:novaunsharpmask: stage 0: float vector/matrix constructor float2() called with int2] (1)

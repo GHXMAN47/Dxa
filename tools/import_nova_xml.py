@@ -736,7 +736,9 @@ def sanitize_ident(raw: str, used: set[str]) -> str:
     base = re.sub(r"[^A-Za-z0-9_]", "_", raw.strip())
     if not base or base[0].isdigit():
         base = "p_" + base
-    if base in SKSL_KEYWORDS or base in {"image", "size", "time", "visible", "layer", "coord"}:
+    if base in SKSL_KEYWORDS or base in SKSL_BUILTINS or base in {
+        "image", "size", "time", "visible", "layer", "coord", "orig", "below", "res", "duration", "pixel",
+    }:
         base = "p_" + base
     cand = base
     idx = 2
@@ -1823,13 +1825,25 @@ def _es2_wrap_int_to_float(expr: list[tuple[str, str]], at: str) -> list[tuple[s
     return [("IDENT", ftype), ("PUNCT", "(")] + expr + [("PUNCT", ")")]
 
 
+_ES2_FLOAT_VEC_TYPES = {"float2", "float3", "float4", "half2", "half3", "half4", "vec2", "vec3", "vec4"}
+
+
+def _es2_to_bool(expr: list[tuple[str, str]], cur_env: dict[str, str], funcs: dict[str, str]) -> list[tuple[str, str]]:
+    t = _es2_infer_type(expr, cur_env, funcs)
+    if t in ("float", "half"):
+        return [("PUNCT", "("), ("PUNCT", "(")] + expr + [("PUNCT", ")"), ("OP", "!="), ("NUMBER", "0.0"), ("PUNCT", ")")]
+    if t == "int":
+        return [("PUNCT", "("), ("PUNCT", "(")] + expr + [("PUNCT", ")"), ("OP", "!="), ("NUMBER", "0"), ("PUNCT", ")")]
+    return expr
+
+
 def _es2_rewrite_calls(
     toks: list[tuple[str, str]],
     cur_env: dict[str, str],
     funcs: dict[str, str],
     func_params: dict[str, list[str]] | None = None,
 ) -> list[tuple[str, str]]:
-    """Recursively wrap int arguments to ES2 float-only built-ins, float ctors, and mixed min/max/clamp."""
+    """Recursively wrap int arguments to ES2 float-only built-ins, float ctors, and min/max/clamp."""
     func_params = func_params or {}
     out: list[tuple[str, str]] = []
     i = 0
@@ -1842,22 +1856,33 @@ def _es2_rewrite_calls(
                 rewritten_args = [_es2_rewrite_expr(a, cur_env, funcs, func_params) for a in args]
                 arg_types = [_es2_infer_type(a, cur_env, funcs) for a in rewritten_args]
                 has_float = any(t in _ES2_FLOAT_TYPES for t in arg_types)
-                need_wrap = tv in _ES2_FLOAT_BUILTINS or tv in _ES2_FLOAT_VEC_MAT_CTORS or (tv in ("min", "max", "clamp") and has_float)
+                all_int = bool(arg_types) and all(t in _ES2_INT_TYPES for t in arg_types)
+                need_wrap = tv in _ES2_FLOAT_BUILTINS or tv in _ES2_FLOAT_VEC_MAT_CTORS or (tv in ("min", "max", "clamp") and (has_float or all_int))
                 p_types = func_params.get(tv, [])
-                out.extend([toks[i], toks[i + 1]])
+                call_toks: list[tuple[str, str]] = [toks[i], toks[i + 1]]
                 for a_idx, (a, at) in enumerate(zip(rewritten_args, arg_types)):
                     if a_idx > 0:
-                        out.append(("PUNCT", ","))
+                        call_toks.append(("PUNCT", ","))
                     expected = p_types[a_idx] if a_idx < len(p_types) else None
                     if need_wrap and at in _ES2_INT_TYPES:
-                        out.extend(_es2_wrap_int_to_float(a, at))
+                        call_toks.extend(_es2_wrap_int_to_float(a, at))
                     elif expected in _ES2_FLOAT_TYPES and at in _ES2_INT_TYPES:
-                        out.extend(_es2_wrap_int_to_float(a, at))
+                        call_toks.extend(_es2_wrap_int_to_float(a, at))
+                    elif expected in _ES2_INT_TYPES and at in _ES2_FLOAT_TYPES:
+                        itype = _es2_float_to_int_type(at)
+                        call_toks.extend([("IDENT", itype), ("PUNCT", "(")] + a + [("PUNCT", ")")])
+                    elif expected in _ES2_FLOAT_VEC_TYPES and at in ("float", "half"):
+                        call_toks.extend([("IDENT", expected), ("PUNCT", "(")] + a + [("PUNCT", ")")])
                     elif expected in ("float4", "vec4") and at == "half4":
-                        out.extend([("IDENT", "float4"), ("PUNCT", "(")] + a + [("PUNCT", ")")])
+                        call_toks.extend([("IDENT", "float4"), ("PUNCT", "(")] + a + [("PUNCT", ")")])
                     else:
-                        out.extend(a)
-                out.append(("PUNCT", ")"))
+                        call_toks.extend(a)
+                call_toks.append(("PUNCT", ")"))
+                if tv in ("min", "max", "clamp") and all_int:
+                    itype = _es2_float_to_int_type(arg_types[0]) if arg_types[0] else "int"
+                    out.extend([("IDENT", itype), ("PUNCT", "(")] + call_toks + [("PUNCT", ")")])
+                else:
+                    out.extend(call_toks)
                 i = close_p + 1
                 continue
         out.append(toks[i])
@@ -1877,7 +1902,7 @@ def _es2_rewrite_expr(
         return expr
     if not _calls_done:
         expr = _es2_rewrite_calls(expr, cur_env, funcs, func_params)
-    if len(expr) < 3 or len(expr) > 400:
+    if len(expr) < 2 or len(expr) > 400:
         return expr
     # Strip outer parens if wrapped
     if len(expr) >= 2 and expr[0][1] == "(" and expr[-1][1] == ")":
@@ -1910,7 +1935,7 @@ def _es2_rewrite_expr(
                     c_idx = k
                     break
     if q_idx > 0 and c_idx > q_idx:
-        cond_e = _es2_rewrite_expr(expr[:q_idx], cur_env, funcs, func_params, True)
+        cond_e = _es2_to_bool(_es2_rewrite_expr(expr[:q_idx], cur_env, funcs, func_params, True), cur_env, funcs)
         t_e = _es2_rewrite_expr(expr[q_idx + 1 : c_idx], cur_env, funcs, func_params, True)
         f_e = _es2_rewrite_expr(expr[c_idx + 1 :], cur_env, funcs, func_params, True)
         tt = _es2_infer_type(t_e, cur_env, funcs)
@@ -1929,7 +1954,7 @@ def _es2_rewrite_expr(
         if tv in ("(", "["): d += 1
         elif tv in (")", "]"): d -= 1
         elif d == 0 and tk == "OP" and tv in prec_map:
-            if k == 0 and tv in ("+", "-"): continue
+            if k == 0 and tv in ("+", "-", "!"): continue
             if prec_map[tv] <= best_prec:
                 best_prec = prec_map[tv]
                 best_idx = k
@@ -1944,7 +1969,18 @@ def _es2_rewrite_expr(
                 lexpr = _es2_wrap_int_to_float(lexpr, lt)
             elif rt in _ES2_INT_TYPES and lt in _ES2_FLOAT_TYPES:
                 rexpr = _es2_wrap_int_to_float(rexpr, rt)
+        elif op in ("&&", "||"):
+            lexpr = _es2_to_bool(lexpr, cur_env, funcs)
+            rexpr = _es2_to_bool(rexpr, cur_env, funcs)
         return lexpr + [expr[best_idx]] + rexpr
+    if expr[0] == ("OP", "!"):
+        sub = _es2_rewrite_expr(expr[1:], cur_env, funcs, func_params, True)
+        st = _es2_infer_type(sub, cur_env, funcs)
+        if st in ("float", "half"):
+            return [("PUNCT", "("), ("PUNCT", "(")] + sub + [("PUNCT", ")"), ("OP", "=="), ("NUMBER", "0.0"), ("PUNCT", ")")]
+        if st == "int":
+            return [("PUNCT", "("), ("PUNCT", "(")] + sub + [("PUNCT", ")"), ("OP", "=="), ("NUMBER", "0"), ("PUNCT", ")")]
+        return [expr[0]] + sub
     return expr
 
 
@@ -2043,6 +2079,310 @@ def _es2_infer_type(expr: list[tuple[str, str]], env: dict[str, str], funcs: dic
         rt = _es2_infer_type(expr[best_idx + 1:], env, funcs)
         return lt or rt
     return None
+
+
+def _es2_thread_coord_to_helpers(toks: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Pass `float2 coord` to helper functions that reference `coord` (directly or transitively)."""
+    func_bodies: dict[str, list[tuple[str, str]]] = {}
+    func_params_names: dict[str, set[str]] = {}
+    sig_close_parens: dict[int, bool] = {}  # close_p -> has_args
+
+    i = 0
+    while i < len(toks):
+        tk, tv = toks[i]
+        if tv == "{":
+            d = 1
+            i += 1
+            while i < len(toks) and d > 0:
+                if toks[i][1] == "{": d += 1
+                elif toks[i][1] == "}": d -= 1
+                i += 1
+            continue
+        if tk == "IDENT" and tv in _ES2_ALL_TYPES and i + 2 < len(toks) and toks[i + 1][0] == "IDENT" and toks[i + 2][1] == "(":
+            parsed = _split_call_args(toks, i + 2)
+            if parsed:
+                p_args, close_p = parsed
+                fname = toks[i + 1][1]
+                sig_close_parens[close_p] = bool(p_args)
+                if fname not in func_params_names:
+                    func_params_names[fname] = {a[1][1] for a in p_args if len(a) >= 2 and a[1][0] == "IDENT"}
+                if close_p + 1 < len(toks) and toks[close_p + 1][1] == "{":
+                    d = 1
+                    j = close_p + 2
+                    while j < len(toks) and d > 0:
+                        if toks[j][1] == "{": d += 1
+                        elif toks[j][1] == "}": d -= 1
+                        j += 1
+                    func_bodies[fname] = toks[close_p + 2 : j - 1]
+                    i = j
+                    continue
+                i = close_p + 2
+                continue
+        i += 1
+
+    needs_coord: set[str] = set()
+    for fname, body in func_bodies.items():
+        if fname == "main" or "coord" in func_params_names.get(fname, set()):
+            continue
+        local_coord_declared = False
+        k = 0
+        while k < len(body):
+            btk, btv = body[k]
+            if btk == "IDENT" and btv in _ES2_ALL_TYPES and k + 1 < len(body) and body[k + 1] == ("IDENT", "coord"):
+                # Check RHS of `type coord = ...;` before marking local_coord_declared
+                if k + 2 < len(body) and body[k + 2][1] == "=":
+                    m = k + 3
+                    while m < len(body) and body[m][1] != ";":
+                        if body[m] == ("IDENT", "coord") and not (m > 0 and body[m - 1] == ("PUNCT", ".")):
+                            needs_coord.add(fname)
+                        m += 1
+                local_coord_declared = True
+                break
+            if btk == "IDENT" and btv == "coord" and not (k > 0 and body[k - 1] == ("PUNCT", ".")) and not local_coord_declared:
+                needs_coord.add(fname)
+                break
+            k += 1
+
+    changed = True
+    while changed:
+        changed = False
+        for fname, body in func_bodies.items():
+            if fname == "main" or fname in needs_coord or "coord" in func_params_names.get(fname, set()):
+                continue
+            for k, (btk, btv) in enumerate(body):
+                if btk == "IDENT" and btv in needs_coord and k + 1 < len(body) and body[k + 1][1] == "(" and not (k > 0 and body[k - 1] == ("PUNCT", ".")):
+                    needs_coord.add(fname)
+                    changed = True
+                    break
+
+    if not needs_coord:
+        return toks
+
+    # Record insertions before `)` at close_p: (has_args, is_decl)
+    insert_at: dict[int, tuple[bool, bool]] = {}
+    brace_depth = 0
+    i = 0
+    while i < len(toks):
+        tk, tv = toks[i]
+        if brace_depth == 0 and tk == "IDENT" and tv in _ES2_ALL_TYPES and i + 2 < len(toks) and toks[i + 1][0] == "IDENT" and toks[i + 2][1] == "(":
+            parsed = _split_call_args(toks, i + 2)
+            if parsed:
+                p_args, close_p = parsed
+                fname = toks[i + 1][1]
+                if fname in needs_coord:
+                    insert_at[close_p] = (bool(p_args), True)
+                if close_p + 1 < len(toks) and toks[close_p + 1][1] == "{":
+                    brace_depth = 1
+                    i = close_p + 2
+                    continue
+                i = close_p + 2
+                continue
+        if tv == "{":
+            brace_depth += 1
+        elif tv == "}":
+            brace_depth = max(0, brace_depth - 1)
+        elif brace_depth > 0 and tk == "IDENT" and tv in needs_coord and i + 1 < len(toks) and toks[i + 1][1] == "(" and not (i > 0 and toks[i - 1] == ("PUNCT", ".")):
+            parsed = _split_call_args(toks, i + 1)
+            if parsed:
+                c_args, close_p = parsed
+                insert_at[close_p] = (bool(c_args), False)
+        i += 1
+
+    out: list[tuple[str, str]] = []
+    for k, tok in enumerate(toks):
+        if k in insert_at:
+            has_args, is_decl = insert_at[k]
+            if has_args:
+                out.append(("PUNCT", ","))
+            if is_decl:
+                out.extend([("IDENT", "float2"), ("IDENT", "coord")])
+            else:
+                out.append(("IDENT", "coord"))
+        out.append(tok)
+    return out
+
+
+def _es2_fix_symbol_collisions(toks: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Rename local variables and helper functions that collide with parameters, uniforms, or GLSL built-ins."""
+    uniform_names: set[str] = set()
+    func_names: set[str] = set()
+    builtin_fns = _ES2_FLOAT_BUILTINS | {
+        "min", "max", "clamp", "unpremul", "premul", "saturate",
+        "any", "all", "lessThan", "lessThanEqual", "greaterThan", "greaterThanEqual", "equal", "notEqual",
+    }
+
+    i = 0
+    while i < len(toks):
+        tk, tv = toks[i]
+        if tv == "{":
+            d = 1
+            i += 1
+            while i < len(toks) and d > 0:
+                if toks[i][1] == "{": d += 1
+                elif toks[i][1] == "}": d -= 1
+                i += 1
+            continue
+        if tk == "IDENT" and tv in ("uniform", "layout"):
+            semi = i + 1
+            while semi < len(toks) and toks[semi][1] != ";":
+                semi += 1
+            if tv == "uniform" and semi - i >= 3:
+                uniform_names.add(toks[i + 2][1])
+            elif tv == "layout":
+                for k in range(i, semi - 2):
+                    if toks[k][1] == "uniform":
+                        uniform_names.add(toks[k + 2][1])
+            i = semi + 1
+            continue
+        if tk == "IDENT" and tv in _ES2_ALL_TYPES and i + 2 < len(toks) and toks[i + 1][0] == "IDENT" and toks[i + 2][1] == "(":
+            parsed = _split_call_args(toks, i + 2)
+            if parsed:
+                _, close_p = parsed
+                func_names.add(toks[i + 1][1])
+                if close_p + 1 < len(toks) and toks[close_p + 1][1] == "{":
+                    d = 1
+                    j = close_p + 2
+                    while j < len(toks) and d > 0:
+                        if toks[j][1] == "{": d += 1
+                        elif toks[j][1] == "}": d -= 1
+                        j += 1
+                    i = j
+                    continue
+                i = close_p + 2
+                continue
+        i += 1
+
+    # Rename helper functions that collide with uniforms (e.g., `float layer(...)` vs `uniform float2 layer;`)
+    func_renames: dict[str, str] = {}
+    for fn in func_names:
+        if fn != "main" and (fn in uniform_names or fn in builtin_fns):
+            cand = f"_fn_{fn}"
+            while cand in uniform_names or cand in func_names or cand in builtin_fns:
+                cand = "_" + cand
+            func_renames[fn] = cand
+
+    if func_renames:
+        rtoks: list[tuple[str, str]] = []
+        for k, (tk, tv) in enumerate(toks):
+            if tk == "IDENT" and tv in func_renames and k + 1 < len(toks) and toks[k + 1][1] == "(" and not (k > 0 and toks[k - 1] == ("PUNCT", ".")):
+                rtoks.append((tk, func_renames[tv]))
+            else:
+                rtoks.append((tk, tv))
+        toks = rtoks
+        func_names = {func_renames.get(fn, fn) for fn in func_names}
+
+    reserved = uniform_names | builtin_fns | func_names
+    out: list[tuple[str, str]] = []
+    scope_renames: list[dict[str, str]] = []
+    param_names: set[str] = set()
+    used_names: set[str] = set(reserved)
+    brace_depth = 0
+
+    def _lookup(name: str) -> str | None:
+        for sc in reversed(scope_renames):
+            if name in sc:
+                return sc[name]
+        return None
+
+    def _alloc_name(vname: str) -> str:
+        base = f"p_{vname}" if vname in param_names else f"_local_{vname}"
+        cand = base
+        idx = 2
+        while cand in used_names:
+            cand = f"{base}_{idx}"
+            idx += 1
+        used_names.add(cand)
+        return cand
+
+    i = 0
+    while i < len(toks):
+        tk, tv = toks[i]
+        if brace_depth == 0 and tk == "IDENT" and tv in _ES2_ALL_TYPES and i + 2 < len(toks) and toks[i + 1][0] == "IDENT" and toks[i + 2][1] == "(":
+            parsed = _split_call_args(toks, i + 2)
+            if parsed:
+                p_args, close_p = parsed
+                if close_p + 1 < len(toks) and toks[close_p + 1][1] == "{":
+                    param_names = {a[1][1] for a in p_args if len(a) >= 2 and a[1][0] == "IDENT"}
+                    used_names = set(reserved) | param_names
+                    scope_renames = [{}]
+                    brace_depth = 1
+                    out.extend(toks[i : close_p + 2])
+                    i = close_p + 2
+                    continue
+        if tv == "{":
+            brace_depth += 1
+            scope_renames.append({})
+            out.append(toks[i])
+            i += 1
+            continue
+        if tv == "}":
+            brace_depth = max(0, brace_depth - 1)
+            if scope_renames:
+                scope_renames.pop()
+            if brace_depth == 0:
+                param_names = set()
+            out.append(toks[i])
+            i += 1
+            continue
+
+        # Local variable declaration inside function
+        if brace_depth > 0 and tk == "IDENT" and tv in _ES2_ALL_TYPES and i + 1 < len(toks) and toks[i + 1][0] == "IDENT" and not (i + 2 < len(toks) and toks[i + 2][1] == "("):
+            out.append(toks[i])
+            j = i + 1
+            pdepth = 0
+            while j < len(toks):
+                if toks[j][0] == "IDENT" and pdepth == 0:
+                    vname = toks[j][1]
+                    collides = vname in param_names or vname in reserved
+                    new_name = _alloc_name(vname) if collides else vname
+                    out.append(("IDENT", new_name))
+                    if j + 1 < len(toks) and toks[j + 1][1] == "=":
+                        out.append(toks[j + 1])
+                        k = j + 2
+                        d2 = 0
+                        while k < len(toks):
+                            if toks[k][1] in ("(", "["): d2 += 1
+                            elif toks[k][1] in (")", "]"): d2 -= 1
+                            elif d2 == 0 and toks[k][1] in (",", ";"): break
+                            ktk, ktv = toks[k]
+                            if ktk == "IDENT" and not (k > 0 and toks[k - 1] == ("PUNCT", ".")) and not (k + 1 < len(toks) and toks[k + 1][1] == "("):
+                                mapped = _lookup(ktv)
+                                out.append(("IDENT", mapped) if mapped else toks[k])
+                            else:
+                                out.append(toks[k])
+                            k += 1
+                        if collides and scope_renames:
+                            scope_renames[-1][vname] = new_name
+                        j = k
+                        if j < len(toks) and toks[j][1] == ";":
+                            out.append(toks[j])
+                            break
+                        if j < len(toks):
+                            out.append(toks[j])
+                        j += 1
+                        continue
+                    if collides and scope_renames:
+                        scope_renames[-1][vname] = new_name
+                    j += 1
+                    continue
+                out.append(toks[j])
+                if toks[j][1] in ("(", "["): pdepth += 1
+                elif toks[j][1] in (")", "]"): pdepth -= 1
+                elif pdepth == 0 and toks[j][1] == ";": break
+                j += 1
+            i = j + 1
+            continue
+
+        if brace_depth > 0 and tk == "IDENT" and not (i > 0 and toks[i - 1] == ("PUNCT", ".")) and not (i + 1 < len(toks) and toks[i + 1][1] == "("):
+            mapped = _lookup(tv)
+            if mapped:
+                out.append(("IDENT", mapped))
+                i += 1
+                continue
+
+        out.append(toks[i])
+        i += 1
+    return out
 
 
 def fix_sksl_es2(sksl: str) -> str:
@@ -2207,9 +2547,10 @@ def fix_sksl_es2(sksl: str) -> str:
                 out_parts.append(text[pos:])
                 text = "".join(out_parts)
 
-    # 6. Type-aware pass: wrap int args to float-only built-ins & mixed min/max/clamp,
-    #    fix implicit float -> int in var decls & returns, and forward-declare all functions.
+    # 6. Type-aware pass: thread `coord` into helpers, fix symbol collisions, wrap int/float/bool mismatches, and forward-declare all functions.
     toks = effect_lint._tokenize_sksl(text)
+    toks = _es2_thread_coord_to_helpers(toks)
+    toks = _es2_fix_symbol_collisions(toks)
     const_ints: set[str] = set()
     env: dict[str, str] = {}
     funcs: dict[str, str] = {}
@@ -2397,14 +2738,38 @@ def fix_sksl_es2(sksl: str) -> str:
                 current_ret = None
                 current_func = None
 
-        # Track for-loop var
+        # Track for-loop var & rewrite non-bool condition
         if brace_depth > 0 and tk == "IDENT" and tv == "for" and i + 1 < len(toks) and toks[i + 1][1] == "(":
             parsed = _split_call_args(toks, i + 1)
             if parsed:
                 _, close_p = parsed
                 inner = toks[i + 2 : close_p]
-                if len(inner) >= 2 and inner[0][1] in ("int", "float") and inner[1][0] == "IDENT":
-                    cur_env[inner[1][1]] = inner[0][1]
+                parts: list[list[tuple[str, str]]] = []
+                cur_fp: list[tuple[str, str]] = []
+                for t in inner:
+                    if t[1] == ";":
+                        parts.append(cur_fp)
+                        cur_fp = []
+                    else:
+                        cur_fp.append(t)
+                parts.append(cur_fp)
+                if len(parts) == 3:
+                    if len(parts[0]) >= 2 and parts[0][0][1] in ("int", "float") and parts[0][1][0] == "IDENT":
+                        cur_env[parts[0][1][1]] = parts[0][0][1]
+                    cond_rw = _es2_to_bool(_es2_rewrite_expr(parts[1], cur_env, funcs, func_params), cur_env, funcs)
+                    out_toks.extend([toks[i], toks[i + 1]] + parts[0] + [("PUNCT", ";")] + cond_rw + [("PUNCT", ";")] + parts[2] + [("PUNCT", ")")])
+                    i = close_p + 1
+                    continue
+
+        # if / while condition: rewrite float/int to bool
+        if brace_depth > 0 and tk == "IDENT" and tv in ("if", "while") and i + 1 < len(toks) and toks[i + 1][1] == "(":
+            parsed = _split_call_args(toks, i + 1)
+            if parsed:
+                _, close_p = parsed
+                cond_toks = _es2_to_bool(_es2_rewrite_expr(toks[i + 2 : close_p], cur_env, funcs, func_params), cur_env, funcs)
+                out_toks.extend([toks[i], toks[i + 1]] + cond_toks + [("PUNCT", ")")])
+                i = close_p + 1
+                continue
 
         # Local var decls: fix `int x = float_expr;`, `float x = int_expr;`, `float4 x = half4_expr;`
         if brace_depth > 0 and tk == "IDENT" and tv in _ES2_ALL_TYPES and i + 1 < len(toks) and toks[i + 1][0] == "IDENT" and not (i + 2 < len(toks) and toks[i + 2][1] == "("):
@@ -2435,6 +2800,10 @@ def fix_sksl_es2(sksl: str) -> str:
                             out_toks.extend([("IDENT", itype), ("PUNCT", "(")] + rhs + [("PUNCT", ")")])
                         elif vtype in _ES2_FLOAT_TYPES and rt in _ES2_INT_TYPES:
                             out_toks.extend(_es2_wrap_int_to_float(rhs, rt))
+                        elif vtype in _ES2_FLOAT_VEC_TYPES and rt in ("float", "half"):
+                            out_toks.extend([("IDENT", vtype), ("PUNCT", "(")] + rhs + [("PUNCT", ")")])
+                        elif vtype == "bool" and rt in ("float", "half", "int"):
+                            out_toks.extend(_es2_to_bool(rhs, cur_env, funcs))
                         elif vtype in ("float4", "vec4") and rt == "half4":
                             out_toks.extend([("IDENT", "float4"), ("PUNCT", "(")] + rhs + [("PUNCT", ")")])
                         else:
@@ -2447,7 +2816,6 @@ def fix_sksl_es2(sksl: str) -> str:
                             out_toks.append(toks[j])
                         j += 1
                         continue
-                    out_toks.append(toks[j])
                     j += 1
                     continue
                 out_toks.append(toks[j])
@@ -2480,6 +2848,10 @@ def fix_sksl_es2(sksl: str) -> str:
                     out_toks.extend([("IDENT", itype), ("PUNCT", "(")] + rhs + [("PUNCT", ")")])
                 elif lt in _ES2_FLOAT_TYPES and rt in _ES2_INT_TYPES:
                     out_toks.extend(_es2_wrap_int_to_float(rhs, rt))
+                elif lt in _ES2_FLOAT_VEC_TYPES and rt in ("float", "half"):
+                    out_toks.extend([("IDENT", lt), ("PUNCT", "(")] + rhs + [("PUNCT", ")")])
+                elif lt == "bool" and rt in ("float", "half", "int"):
+                    out_toks.extend(_es2_to_bool(rhs, cur_env, funcs))
                 else:
                     out_toks.extend(rhs)
                 if k < len(toks) and toks[k][1] == ";":
@@ -2515,6 +2887,10 @@ def fix_sksl_es2(sksl: str) -> str:
                     out_toks.extend([("IDENT", itype), ("PUNCT", "(")] + ret_expr + [("PUNCT", ")"), ("PUNCT", ";")])
                 elif current_ret in _ES2_FLOAT_TYPES and rt in _ES2_INT_TYPES:
                     out_toks.extend(_es2_wrap_int_to_float(ret_expr, rt) + [("PUNCT", ";")])
+                elif current_ret in _ES2_FLOAT_VEC_TYPES and rt in ("float", "half"):
+                    out_toks.extend([("IDENT", current_ret), ("PUNCT", "(")] + ret_expr + [("PUNCT", ")"), ("PUNCT", ";")])
+                elif current_ret == "bool" and rt in ("float", "half", "int"):
+                    out_toks.extend(_es2_to_bool(ret_expr, cur_env, funcs) + [("PUNCT", ";")])
                 elif current_func == "main" and current_ret == "half4" and rt in ("float4", "vec4"):
                     out_toks.extend([("IDENT", "half4"), ("PUNCT", "(")] + ret_expr + [("PUNCT", ")"), ("PUNCT", ";")])
                 else:
@@ -7036,7 +7412,7 @@ def _map_single_token(
             return f"_nova_orient_mat({orient_params[val]})", False, False, False
         if val in choice_fn_map and val in param_map:
             return f"{choice_fn_map[val]}({param_map[val]})", False, False, False
-        if val in param_map:
+        if val in param_map and next_tok != ("PUNCT", "(") and prev_tok != ("PUNCT", "."):
             return param_map[val], False, False, False
     return val, used_time, used_layer, used_pixel
 

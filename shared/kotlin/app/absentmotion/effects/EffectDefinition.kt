@@ -200,6 +200,7 @@ data class EffectDefinition(
                 "param",
                 listOfNotNull(
                     "name" to p.id,
+                    "type" to p.type,
                     "value" to p.missingDefault,
                     p.shaderId?.let { "shader" to it },
                 ).toMap()

@@ -1211,6 +1211,10 @@ std::string EffectRuntime::load(const std::string& xml) {
         if (c->name == "param" && c->attr("name")) {
             d.defaults[c->attr("name")] = ParseAnimNode(c.get());
             if (c->attr("value")) d.texts[c->attr("name")] = c->attr("value");
+            if ((c->attr("type") && std::string(c->attr("type")) == "color") ||
+                (c->attr("value") && c->attr("value")[0] == '#')) {
+                d.colorParams.insert(c->attr("name"));
+            }
             if (const char* sh = c->attr("shader"); sh && *sh) d.paramMap[sh] = c->attr("name");
         } else if (c->name == "stage" && c->attr("sksl")) {
             const char* sSksl = c->attr("sksl");
@@ -1635,8 +1639,10 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                             v = {r.left(), r.top(), r.right(), r.bottom()};
                         }
                         else if (automatic && name == "pixel") v = {tPixel > 0 ? tPixel : 1.0f};
-                        else if (u.isColor() && n == 4) v = {Value(e, defaults, paramName, 0, t, 1), Value(e, defaults, paramName, 1, t, 0),
-                                                             Value(e, defaults, paramName, 2, t, 0), Value(e, defaults, paramName, 3, t, 0)};
+                        else if ((u.isColor() || d->colorParams.count(paramName) > 0) && n == 4) {
+                            v = {Value(e, defaults, paramName, 1, t, 0), Value(e, defaults, paramName, 2, t, 0),
+                                 Value(e, defaults, paramName, 3, t, 0), Value(e, defaults, paramName, 0, t, 1)};
+                        }
                         else {
                             for (int i = 0; i < n; i++) v[i] = Value(e, defaults, paramName, i, t, 0);
                         }
@@ -1756,8 +1762,10 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                 else if (automatic && name == "beat") v = {particles::Envelope(beatNow().since, Value(e, defaults, "decay", 0, t, 0.4f))};
                 else if (automatic && name == "beatTime") v = {(float)beatNow().since};
                 else if (automatic && name == "beatIndex") v = {(float)beatNow().index};
-                else if (u.isColor() && n == 4) v = {Value(e, defaults, paramName, 0, t, 1), Value(e, defaults, paramName, 1, t, 0),
-                                                     Value(e, defaults, paramName, 2, t, 0), Value(e, defaults, paramName, 3, t, 0)};
+                else if ((u.isColor() || d->colorParams.count(paramName) > 0) && n == 4) {
+                    v = {Value(e, defaults, paramName, 1, t, 0), Value(e, defaults, paramName, 2, t, 0),
+                         Value(e, defaults, paramName, 3, t, 0), Value(e, defaults, paramName, 0, t, 1)};
+                }
                 else {
                     const float paramScale = e.id == "absent.flip" && (name == "position" || name == "pivot") ? tEffectScale : 1;
                     for (int i = 0; i < n; i++) v[i] = Value(e, defaults, paramName, i, t, 0) * paramScale;

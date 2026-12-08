@@ -290,13 +290,17 @@ def _check_expr_es2(expr, env, funcs, label, here):
                     c_idx = k
                     break
     if q_idx > 0 and c_idx > q_idx:
+        cond_expr = expr[:q_idx]
         t_expr = expr[q_idx + 1 : c_idx]
         f_expr = expr[c_idx + 1 :]
+        ct = _infer_expr_type(cond_expr, env, funcs)
+        if ct in _FLOAT_SCALAR_TYPES or ct in _INT_TYPES:
+            here(f"{label}: ternary condition has type {ct!r}, expected 'bool'")
         tt = _base_scalar(_infer_expr_type(t_expr, env, funcs))
         ft = _base_scalar(_infer_expr_type(f_expr, env, funcs))
         if {tt, ft} == {"int", "float"}:
             here(f"{label}: ternary operator mixes int and float")
-        _check_expr_es2(expr[:q_idx], env, funcs, label, here)
+        _check_expr_es2(cond_expr, env, funcs, label, here)
         _check_expr_es2(t_expr, env, funcs, label, here)
         _check_expr_es2(f_expr, env, funcs, label, here)
         return
@@ -329,8 +333,20 @@ def _check_expr_es2(expr, env, funcs, label, here):
             rt = _base_scalar(_infer_expr_type(rexpr, env, funcs))
             if {lt, rt} == {"int", "float"}:
                 here(f"{label}: implicit int/float mismatch in `{op}` expression")
+        elif op in ("&&", "||"):
+            lt = _infer_expr_type(lexpr, env, funcs)
+            rt = _infer_expr_type(rexpr, env, funcs)
+            if lt in _FLOAT_SCALAR_TYPES or lt in _INT_TYPES:
+                here(f"{label}: `{op}` operand has type {lt!r}, expected 'bool'")
+            if rt in _FLOAT_SCALAR_TYPES or rt in _INT_TYPES:
+                here(f"{label}: `{op}` operand has type {rt!r}, expected 'bool'")
         _check_expr_es2(lexpr, env, funcs, label, here)
         _check_expr_es2(rexpr, env, funcs, label, here)
+    elif expr[0] == ("OP", "!") and len(expr) >= 2:
+        st = _infer_expr_type(expr[1:], env, funcs)
+        if st in _FLOAT_SCALAR_TYPES or st in _INT_TYPES:
+            here(f"{label}: '!' cannot operate on {st!r}")
+        _check_expr_es2(expr[1:], env, funcs, label, here)
 
 
 def check_sksl_es2(shader: str, label: str, here):
@@ -351,7 +367,9 @@ def check_sksl_es2(shader: str, label: str, here):
     env = {}
     const_ints = set()
     funcs = {}  # name -> return type
+    func_params = {}  # name -> list of param types
     has_main = False
+    builtin_fn_names = _ES2_FLOAT_ONLY_BUILTINS | _ES2_MINMAX_BUILTINS | {"unpremul", "premul", "saturate", "any", "all"}
     i = 0
     while i < len(toks):
         tk, tv = toks[i]
@@ -373,6 +391,8 @@ def check_sksl_es2(shader: str, label: str, here):
                     utype, uname = toks[k + 1][1], toks[k + 2][1]
                     if uname in uniforms:
                         here(f"{label}: duplicate uniform {uname!r}")
+                    if uname in builtin_fn_names:
+                        here(f"{label}: uniform {uname!r} collides with built-in function")
                     uniforms[uname] = utype
                     env[uname] = utype
             i = semi + 1
@@ -385,6 +405,8 @@ def check_sksl_es2(shader: str, label: str, here):
                 utype, uname = toks[i + 1][1], toks[i + 2][1]
                 if uname in uniforms:
                     here(f"{label}: duplicate uniform {uname!r}")
+                if uname in builtin_fn_names:
+                    here(f"{label}: uniform {uname!r} collides with built-in function")
                 uniforms[uname] = utype
                 env[uname] = utype
             i = semi + 1
@@ -409,8 +431,11 @@ def check_sksl_es2(shader: str, label: str, here):
                 if not parsed:
                     here(f"{label}: malformed parameter list for {fname}")
                     break
-                _, close_p = parsed
+                p_args, close_p = parsed
                 funcs[fname] = rtype
+                func_params[fname] = [a[0][1] for a in p_args if len(a) >= 2 and a[0][1] in _SKSL_TYPES]
+                if fname in uniforms:
+                    here(f"{label}: function {fname!r} collides with uniform")
                 if fname == "main" and rtype == "half4":
                     has_main = True
                 if close_p + 1 < len(toks) and toks[close_p + 1][1] == ";":
@@ -445,6 +470,7 @@ def check_sksl_es2(shader: str, label: str, here):
     defined_so_far = set()
     current_ret_type = None
     current_func_name = None
+    current_params = set()
     brace_depth = 0
     i = 0
     while i < len(toks):
@@ -459,6 +485,7 @@ def check_sksl_es2(shader: str, label: str, here):
                 if close_p + 1 < len(toks) and toks[close_p + 1][1] == "{":
                     current_ret_type = rtype
                     current_func_name = fname
+                    current_params = {a[1][1] for a in args if len(a) >= 2 and a[1][0] == "IDENT"}
                     env_snapshots.append(dict(cur_env))
                     block_for_vars.append(set())
                     for a in args:
@@ -484,6 +511,26 @@ def check_sksl_es2(shader: str, label: str, here):
             if brace_depth == 0:
                 current_ret_type = None
                 current_func_name = None
+                current_params = set()
+
+        # Consecutive IDENTs inside function body (e.g. `float v v;` or `float int x;`)
+        if brace_depth > 0 and tk == "IDENT" and i + 1 < len(toks) and toks[i + 1][0] == "IDENT":
+            nxt = toks[i + 1][1]
+            if tv in _SKSL_TYPES and nxt in _SKSL_TYPES:
+                here(f"{label}: double type keyword `{tv} {nxt}`")
+            elif tv not in _SKSL_TYPES and tv not in ("const", "return", "else", "case"):
+                here(f"{label}: unexpected identifier {nxt!r} after {tv!r} (missing ';')")
+
+        # `if` / `while` condition check
+        if brace_depth > 0 and tk == "IDENT" and tv in ("if", "while") and i + 1 < len(toks) and toks[i + 1][1] == "(":
+            parsed = _split_paren_args(toks, i + 1)
+            if parsed:
+                _, close_p = parsed
+                cond_expr = toks[i + 2 : close_p]
+                _check_expr_es2(cond_expr, cur_env, funcs, label, here)
+                ct = _infer_expr_type(cond_expr, cur_env, funcs)
+                if ct in _FLOAT_SCALAR_TYPES or ct in _INT_TYPES:
+                    here(f"{label}: `{tv}` condition has type {ct!r}, expected 'bool'")
 
         # Check `for` loop headers
         elif brace_depth > 0 and tk == "IDENT" and tv == "for" and i + 1 < len(toks) and toks[i + 1][1] == "(":
@@ -514,10 +561,10 @@ def check_sksl_es2(shader: str, label: str, here):
                             here(f"{label}: non-constant for-loop bound {ctv!r} in Skia ES2")
                             break
 
-        # Undeclared standard uniforms referenced in body
-        elif brace_depth > 0 and tk == "IDENT" and tv in _CHECKED_UNIFORM_BUILTINS:
+        # Undeclared standard uniforms or `coord` referenced in body
+        elif brace_depth > 0 and tk == "IDENT" and tv in (_CHECKED_UNIFORM_BUILTINS | {"coord"}):
             if not (i > 0 and toks[i - 1] == ("PUNCT", ".")) and tv not in cur_env and tv not in funcs:
-                here(f"{label}: undeclared uniform {tv!r}")
+                here(f"{label}: unknown identifier {tv!r}")
 
         # Local variable declarations (check implicit int <-> float)
         elif brace_depth > 0 and tk == "IDENT" and tv in _SKSL_TYPES and i + 1 < len(toks) and toks[i + 1][0] == "IDENT":
@@ -528,6 +575,8 @@ def check_sksl_es2(shader: str, label: str, here):
                 while j < len(toks):
                     if toks[j][0] == "IDENT" and pdepth == 0:
                         vname = toks[j][1]
+                        if vname in current_params or vname in uniforms or vname in builtin_fn_names:
+                            here(f"{label}: local variable {vname!r} collides with parameter/uniform/built-in")
                         cur_env[vname] = vtype
                         if j + 1 < len(toks) and toks[j + 1][1] == "=":
                             k = j + 2
@@ -545,6 +594,8 @@ def check_sksl_es2(shader: str, label: str, here):
                                 here(f"{label}: implicit float-to-int in `{vtype} {vname} = ...`")
                             elif _base_scalar(vtype) == "float" and _base_scalar(rt) == "int":
                                 here(f"{label}: implicit int-to-float in `{vtype} {vname} = ...`")
+                            elif vtype in _FLOAT_VEC_TYPES and rt in _FLOAT_SCALAR_TYPES:
+                                here(f"{label}: scalar {rt!r} assigned to {vtype!r} in `{vname}`")
                             j = k
                             if j < len(toks) and toks[j][1] == ";":
                                 break
@@ -577,6 +628,19 @@ def check_sksl_es2(shader: str, label: str, here):
                     bases = {_base_scalar(t) for t in arg_types if t is not None}
                     if "int" in bases and "float" in bases:
                         here(f"{label}: {tv}() called with mixed int and float arguments")
+                    elif arg_types and all(t in _INT_TYPES for t in arg_types):
+                        here(f"{label}: {tv}() has no int overload in Skia ES2")
+                elif tv in func_params:
+                    expected_params = func_params[tv]
+                    for a_idx, a in enumerate(args):
+                        if a_idx >= len(expected_params):
+                            break
+                        exp = expected_params[a_idx]
+                        at = _infer_expr_type(a, cur_env, funcs)
+                        if exp in _INT_TYPES and at in _FLOAT_TYPES:
+                            here(f"{label}: {tv}() arg {a_idx + 1} expected {exp!r}, got {at!r}")
+                        elif exp in _FLOAT_VEC_TYPES and at in _FLOAT_SCALAR_TYPES:
+                            here(f"{label}: {tv}() arg {a_idx + 1} expected {exp!r}, got {at!r}")
 
         # Assignment statements (x = expr; / x += expr; etc.)
         elif brace_depth > 0 and tk == "IDENT" and tv in cur_env and i + 1 < len(toks) and toks[i + 1][1] in ("=", "+=", "-=", "*=", "/="):

@@ -17,6 +17,6 @@
  ],
  "novaId": "nova.effect.ultramotion.low_poly_triangulate",
  "novaSourceSha256": "2908c9f8403e1693b7df68051fe3c6d5deda483b0b1c7724e1ff614171946b84",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float scale;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat2 p=uv*scale;\nfloat2 ip=floor(p);\nfloat2 fp=fract(p);\nfloat2 tri tri;\nif(fp.x+fp.y<1.0){\ntri=(ip+float2(0.33, 0.33))/scale;\n}\nelse{\ntri=(ip+float2(0.67, 0.67))/scale;\n}\n{\nfloat4 _nova_out=clamp(float4(unpremul(image.eval(clamp((tri)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))), 0.0, 1.0);\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float scale;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat2 p=uv*scale;\nfloat2 ip=floor(p);\nfloat2 fp=fract(p);\nfloat2 tri;\nif(fp.x+fp.y<1.0){\ntri=(ip+float2(0.33, 0.33))/scale;\n}\nelse{\ntri=(ip+float2(0.67, 0.67))/scale;\n}\n{\nfloat4 _nova_out=clamp(float4(unpremul(image.eval(clamp((tri)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))), 0.0, 1.0);\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
  "thumbnail": "thumb/novaumlowpolytriangulate.webp"
 }

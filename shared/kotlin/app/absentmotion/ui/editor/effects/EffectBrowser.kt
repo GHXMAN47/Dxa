@@ -40,6 +40,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.AlertDialog
@@ -333,6 +334,8 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
     }
     var selectedTab by remember { mutableStateOf(initialTab) }
     var selectedSubCategory by remember { mutableStateOf<String?>(null) }
+    var selectedHomeCategory by remember { mutableStateOf<NovaHomeCategory?>(null) }
+    var selectedCollection by remember { mutableStateOf<NovaCollection?>(null) }
     var creator by remember { mutableStateOf<String?>(null) }
     var packCategory by remember { mutableStateOf<String?>(null) }
     var askPack by remember { mutableStateOf<CommunityItem?>(null) }
@@ -390,6 +393,8 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
             packCategory != null -> packCategory = null
             creator != null -> creator = null
             fromAudio -> { fromAudio = false; selectedTab = "audio" }
+            selectedCollection != null -> selectedCollection = null
+            selectedHomeCategory != null -> selectedHomeCategory = null
             selectedSubCategory != null -> selectedSubCategory = null
             selectedTab != TabAll && !audio && state.effectCategory == null -> { selectedTab = TabAll; grids.clear() }
             else -> close()
@@ -398,8 +403,10 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
     BackHandler(onBack = ::back)
 
     fun favourite(effect: EffectDefinition) {
-        favourites = if (effect.id in favourites) favourites - effect.id else favourites + effect.id
+        val added = effect.id !in favourites
+        favourites = if (added) favourites + effect.id else favourites - effect.id
         history.edit().putStringSet("favourites", favourites).apply()
+        Toast.makeText(context, if (added) "Added to favorites" else "Removed from favorites", Toast.LENGTH_SHORT).show()
     }
 
     fun learn(effect: EffectDefinition) {
@@ -513,12 +520,18 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
         recent.mapNotNull(catalog::find).distinct()
     } else emptyList()
 
-    val results = remember(searching, byName, byPreset, creatorPage, folderCategories, packCategory, creators, addedPage, selectedTab, catalog, selectedSubCategory) {
+    val isHomeView = !searching && selectedTab == TabAll && selectedSubCategory == null &&
+        selectedHomeCategory == null && selectedCollection == null && creatorPage == null && !audio
+
+    val results = remember(searching, byName, byPreset, creatorPage, folderCategories, packCategory, creators, addedPage, selectedTab, catalog, selectedSubCategory, selectedHomeCategory, selectedCollection) {
         when {
             searching -> (byName + byPreset).distinctBy { it.resolvedSuite to normalizeEffectTitle(it.name) }
             creatorPage != null && folderCategories != null -> packCategory?.let { folderCategories[it] }.orEmpty()
             creatorPage != null -> creators[creatorPage].orEmpty()
             addedPage || selectedTab == "ai" || selectedTab == TabFavorites || selectedTab == TabRecent -> emptyList()
+            selectedCollection != null -> selectedCollection!!.resolveEffects(catalog)
+            selectedHomeCategory != null -> selectedHomeCategory!!.resolveEffects(catalog)
+            isHomeView -> emptyList()
             else -> {
                 val suiteFilter = if (selectedTab == TabAll) null else selectedTab
                 catalog.listed(suiteFilter, selectedSubCategory).sortedBy { it.name.lowercase() }
@@ -527,22 +540,32 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
     }
 
     val stepping = detail != null || searching || fromAudio || creator != null || packCategory != null ||
-        selectedSubCategory != null || (selectedTab != TabAll && !audio && state.effectCategory == null)
+        selectedCollection != null || selectedHomeCategory != null || selectedSubCategory != null ||
+        (selectedTab != TabAll && !audio && state.effectCategory == null)
 
     val heading = detail?.let { categoryNames[it.category] ?: it.name } ?: when {
         creatorPage != null && packCategory != null -> categoryNames[packCategory] ?: creatorName(creators[creatorPage].orEmpty())
         creatorPage != null -> creatorName(creators[creatorPage].orEmpty())
+        selectedCollection != null -> selectedCollection!!.title
+        selectedHomeCategory != null -> selectedHomeCategory!!.title
         selectedTab == "audio" -> audioName
         selectedTab == "voice" -> voiceName
         selectedTab == AddedEffectCategory -> addedName
         selectedTab == TabFavorites -> favoriteName
         selectedTab == TabRecent -> recentName
         selectedTab == "ai" -> "AI"
-        isSuiteBrowse -> {
-            val suiteLabel = if (selectedTab == TabAll) "All" else selectedTab
-            "$suiteLabel  ${results.size} / $totalCatalogCount"
-        }
+        isSuiteBrowse && !isHomeView -> if (selectedTab == TabAll) browserTitle else selectedTab
         else -> browserTitle
+    }
+
+    val subtitleText = when {
+        detail != null || searching -> null
+        selectedCollection != null || selectedHomeCategory != null -> "${results.size} effects"
+        selectedTab == TabFavorites -> "${favList.size} effects"
+        selectedTab == TabRecent -> "${recentList.size} effects"
+        isSuiteBrowse && !isHomeView -> "${results.size} effects"
+        isHomeView -> "$totalCatalogCount effects"
+        else -> null
     }
 
     val creatorTiles = creators.entries.sortedBy { creatorName(it.value).lowercase() }
@@ -643,14 +666,28 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
         if (deskLayout) {
             Row(Modifier.fillMaxWidth().height(52.dp).padding(start = 8.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (stepping) DeskIcon(ChromeIcons.Back, stringResource(R.string.topbar_back), action = ::back)
-                val deskTitle = if (searching) "$browserTitle  ${results.size} / $totalCatalogCount" else heading
-                Text(deskTitle, Modifier.weight(1f).padding(start = if (stepping) 4.dp else 12.dp, end = 12.dp), color = Am.OnDark, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Column(Modifier.weight(1f).padding(start = if (stepping) 4.dp else 12.dp, end = 12.dp)) {
+                    val deskTitle = if (searching) "$browserTitle  ${results.size} / $totalCatalogCount" else heading
+                    Text(deskTitle, color = Am.OnDark, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (!searching && subtitleText != null) {
+                        Text(subtitleText, color = Am.OnDarkDim, fontSize = 11.sp, maxLines = 1)
+                    }
+                }
                 if (!isAudioMode) {
-                    DeskIcon(HomeIcons.Download, importNovaLabel) { launchNovaImport() }
+                    DeskIcon(
+                        if (selectedTab == TabFavorites) PanelIcons.StarFilled else PanelIcons.Star,
+                        favoriteName,
+                    ) {
+                        selectedCollection = null
+                        selectedHomeCategory = null
+                        selectedSubCategory = null
+                        selectedTab = if (selectedTab == TabFavorites) TabAll else TabFavorites
+                    }
                     Box {
                         DeskIcon(PanelIcons.More, moreLabel) { headerMenuOpen = true }
                         Presence(headerMenuOpen) {
                             MenuPopup(DropOrRise, { headerMenuOpen = false }, TransformOrigin(1f, 0f)) {
+                                MenuRow(importNovaLabel) { headerMenuOpen = false; launchNovaImport() }
                                 MenuRow("Copy Shader Audit") { runShaderAudit() }
                             }
                         }
@@ -663,7 +700,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                 DeskIcon(ChromeIcons.Close, deskShortcut(R.string.action_close, "Esc")) { close() }
             }
         } else {
-            Row(Modifier.fillMaxWidth().height(44.dp).background(BrowserBg), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().height(48.dp).background(BrowserBg), verticalAlignment = Alignment.CenterVertically) {
                 BrowserButton(if (stepping) PanelIcons.Back else EffectIcons.Close, stringResource(if (stepping) R.string.topbar_back else R.string.action_close), ::back)
                 if (searching) {
                     val focus = remember { FocusRequester() }
@@ -685,41 +722,78 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                         maxLines = 1,
                     )
                 } else {
-                    Text(heading, Modifier.weight(1f), color = Am.OnDark, fontSize = 17.sp, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(heading, color = Am.OnDark, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (subtitleText != null) {
+                            Text(subtitleText, color = Am.OnDarkDim, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 1)
+                        }
+                    }
                 }
                 if (isAudioMode) Spacer(Modifier.size(44.dp))
                 else {
-                    BrowserButton(HomeIcons.Download, importNovaLabel) { launchNovaImport() }
-                    Box {
-                        BrowserButton(PanelIcons.More, moreLabel) { headerMenuOpen = true }
-                        Presence(headerMenuOpen) {
-                            MenuPopup(DropOrRise, { headerMenuOpen = false }, TransformOrigin(1f, 0f)) {
-                                MenuRow("Copy Shader Audit") { runShaderAudit() }
-                            }
-                        }
+                    Box(
+                        Modifier.size(40.dp).clickable {
+                            selectedCollection = null
+                            selectedHomeCategory = null
+                            selectedSubCategory = null
+                            selectedTab = if (selectedTab == TabFavorites) TabAll else TabFavorites
+                        },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            if (selectedTab == TabFavorites) PanelIcons.StarFilled else PanelIcons.Star,
+                            favoriteName,
+                            Modifier.size(22.dp),
+                            tint = if (selectedTab == TabFavorites) Am.Favorite else Am.OnDark,
+                        )
                     }
-                    BrowserButton(EffectIcons.Search, stringResource(R.string.home_search)) {
+                    Box(Modifier.size(40.dp).clickable {
                         state.effectDetail = null
                         detail = null
                         searching = true
+                    }, contentAlignment = Alignment.Center) {
+                        Icon(EffectIcons.Search, stringResource(R.string.home_search), Modifier.size(22.dp), tint = Am.OnDark)
+                    }
+                    Box {
+                        Box(Modifier.size(40.dp).clickable { headerMenuOpen = true }, contentAlignment = Alignment.Center) {
+                            Icon(EffectIcons.MoreVert, moreLabel, Modifier.size(20.dp), tint = Am.OnDark)
+                        }
+                        Presence(headerMenuOpen) {
+                            MenuPopup(DropOrRise, { headerMenuOpen = false }, TransformOrigin(1f, 0f)) {
+                                MenuRow(importNovaLabel) { headerMenuOpen = false; launchNovaImport() }
+                                MenuRow("Copy Shader Audit") { runShaderAudit() }
+                            }
+                        }
                     }
                 }
             }
         }
 
         if (!searching && !audio && selectedTab != "voice") {
-            NovaSuiteTabBar(
-                tabs = topTabs,
-                selectedTab = selectedTab,
-                onSelect = { tab ->
-                    selectedTab = tab
+            val suitePills = remember(suiteCounts, totalCatalogCount) {
+                buildList {
+                    add(TabAll to ("All" to totalCatalogCount))
+                    EffectCatalog.Suites.forEach { suite ->
+                        val count = suiteCounts[suite] ?: 0
+                        if (count > 0) add(suite to (suite to count))
+                    }
+                }
+            }
+            NovaSuiteFilterPillsRow(
+                pills = suitePills,
+                selectedSuite = if (selectedTab == TabAll || selectedTab in EffectCatalog.Suites) selectedTab else "",
+                onSelect = { suiteKey ->
+                    selectedTab = suiteKey
+                    selectedCollection = null
+                    selectedHomeCategory = null
+                    selectedSubCategory = null
                     creator = null
                     packCategory = null
                     fromAudio = false
                 },
             )
-            if (isSuiteBrowse) {
-                val activeSuite = if (selectedTab == TabAll) null else selectedTab
+            if (isSuiteBrowse && selectedTab in EffectCatalog.Suites) {
+                val activeSuite = selectedTab
                 val allInSuiteCount = suiteCounts[selectedTab] ?: totalCatalogCount
                 val subCategoryItems = remember(catalog, activeSuite) {
                     EffectCatalog.Categories.entries.mapNotNull { (catKey, catLabel) ->
@@ -825,17 +899,92 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                         val gridKey = when {
                             searching -> "search:$query"
                             creatorPage != null -> CreatorCategoryPrefix + creatorPage
+                            selectedCollection != null -> "col:${selectedCollection!!.id}"
+                            selectedHomeCategory != null -> "cat:${selectedHomeCategory!!.id}"
                             else -> "$selectedTab:${selectedSubCategory.orEmpty()}"
                         }
                         val resultGrid = grids.getOrPut(gridKey) { LazyGridState() }
-                        val columns = if (deskLayout || twoPane) GridCells.Adaptive(120.dp) else GridCells.Fixed(3)
+                        val columns = when {
+                            isHomeView -> if (deskLayout || twoPane) GridCells.Adaptive(168.dp) else GridCells.Fixed(2)
+                            deskLayout || twoPane -> GridCells.Adaptive(120.dp)
+                            else -> GridCells.Fixed(3)
+                        }
+
+                        val highlights = remember(catalog) { if (isHomeView) resolveHighlights(catalog) else emptyList() }
+                        val collections = remember(catalog) { if (isHomeView) buildCreativeCollections(catalog) else emptyList() }
+                        val homeRecents = remember(catalog, recent) { if (isHomeView) resolveRecentOrSeeded(catalog, recent) else emptyList() }
+                        val favCount = favourites.size + presetFavourites.resolve(catalog.definitions).size
+                        val addedCount = creators.values.sumOf { it.size }
+                        val homeCategories = remember(catalog, favCount, addedCount, hasSound) {
+                            if (isHomeView) buildHomeCategoryTiles(catalog, favCount, addedCount, hasSound) else emptyList()
+                        }
 
                         LazyVerticalGrid(
                             columns,
                             Modifier.fillMaxSize().then(slide).deskScrollbar(resultGrid),
                             resultGrid,
                             contentPadding = PaddingValues(if (deskLayout) 16.dp else 10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(if (isHomeView) 8.dp else 2.dp),
+                            verticalArrangement = Arrangement.spacedBy(if (isHomeView) 8.dp else 2.dp),
                         ) {
+                            if (isHomeView) {
+                                if (highlights.isNotEmpty()) {
+                                    item(key = "home-highlights", span = { GridItemSpan(maxLineSpan) }) {
+                                        NovaHighlightsCarousel(
+                                            catalog = catalog,
+                                            effects = highlights,
+                                            favourites = favourites,
+                                            blocked = blocked,
+                                            onPick = ::pick,
+                                            onFavourite = ::favourite,
+                                        )
+                                    }
+                                }
+                                if (collections.isNotEmpty()) {
+                                    item(key = "home-collections", span = { GridItemSpan(maxLineSpan) }) {
+                                        NovaCreativeCollectionsCarousel(
+                                            collections = collections,
+                                            onOpen = { selectedCollection = it },
+                                        )
+                                    }
+                                }
+                                if (homeRecents.isNotEmpty()) {
+                                    item(key = "home-recent", span = { GridItemSpan(maxLineSpan) }) {
+                                        NovaRecentlyUsedStrip(
+                                            catalog = catalog,
+                                            effects = homeRecents,
+                                            favourites = favourites,
+                                            blocked = blocked,
+                                            onPick = ::pick,
+                                            onFavourite = ::favourite,
+                                        )
+                                    }
+                                }
+                                items(homeCategories, key = { "hcat:${it.id}" }) { tile ->
+                                    if (tile.isRichBanner) {
+                                        NovaRichCategoryBannerCard(tile) {
+                                            when (tile.id) {
+                                                "audio" -> selectedTab = "audio"
+                                                "my_effects" -> selectedTab = if (favCount > 0 || addedCount == 0) TabFavorites else AddedEffectCategory
+                                                "nodevideo" -> selectedTab = "Node Video"
+                                                else -> selectedHomeCategory = tile
+                                            }
+                                        }
+                                    } else {
+                                        NovaAccentCategoryTile(tile) {
+                                            when (tile.id) {
+                                                "audio" -> selectedTab = "audio"
+                                                "my_effects" -> selectedTab = if (favCount > 0 || addedCount == 0) TabFavorites else AddedEffectCategory
+                                                "nodevideo" -> selectedTab = "Node Video"
+                                                else -> selectedHomeCategory = tile
+                                            }
+                                        }
+                                    }
+                                }
+                                item(key = "home-footer", span = { GridItemSpan(maxLineSpan) }) {
+                                    NovaBrowserFooter(totalCatalogCount)
+                                }
+                            }
                             if (PlatformFeatures.ai && hasSound && ((selectedTab == "ai" && !searching) || (searching && aiQueryMatch))) {
                                 item(key = "ai-captions") { AudioTile(autoCaptionsLabel, 5, true) { state.playing = false; captionClip = layer.id } }
                             }
@@ -878,7 +1027,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                                             effect,
                                             100f,
                                             { if (preset == null) pick(effect) else if (effect.usable(blocked)) add(effect, preset) else detail = effect },
-                                            { detail = effect },
+                                            { favourite(effect) },
                                             true,
                                             preset,
                                             showSuiteBadge = !effect.isAdded,
@@ -893,7 +1042,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                                     }
                                 } else {
                                     items(recentList, key = { "recent:${it.id}" }) { effect ->
-                                        EffectTile(catalog, effect, 100f, { pick(effect) }, { detail = effect }, effect.id in favourites, showSuiteBadge = !effect.isAdded)
+                                        EffectTile(catalog, effect, 100f, { pick(effect) }, { favourite(effect) }, effect.id in favourites, showSuiteBadge = !effect.isAdded)
                                     }
                                 }
                             }
@@ -903,9 +1052,9 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                                     effect,
                                     100f,
                                     { if (effect in byPreset) detail = effect else pick(effect) },
-                                    { detail = effect },
+                                    { favourite(effect) },
                                     effect.id in favourites,
-                                    showSuiteBadge = !effect.isAdded && (searching || selectedTab == TabAll),
+                                    showSuiteBadge = !effect.isAdded && (searching || selectedTab == TabAll || selectedCollection != null || selectedHomeCategory != null),
                                 )
                             }
                         }
@@ -928,7 +1077,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                                 effect,
                                 100f,
                                 { if (preset == null) pick(effect) else if (effect.usable(blocked)) add(effect, preset) else detail = effect },
-                                { detail = effect },
+                                { favourite(effect) },
                                 true,
                                 preset,
                                 showSuiteBadge = !effect.isAdded,
@@ -973,10 +1122,24 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
     captionClip?.let { id -> CaptionsSheet(state, clipId = id) { captionClip = null; close() } }
 }
 
+private fun suiteDotColor(suite: String): Color = when (suite) {
+    TabAll -> Color(0xFF60A5FA)
+    "Nova" -> Color(0xFF8B5CF6)
+    "After Effects" -> Color(0xFF9999FF)
+    "Alight Motion" -> Color(0xFF38BDF8)
+    "Node Video" -> Color(0xFF34D399)
+    "Boris FX" -> Color(0xFFF59E0B)
+    "Red Giant" -> Color(0xFFEF4444)
+    "Blurr" -> Color(0xFFEC4899)
+    "Ultra Motion" -> Color(0xFFA855F7)
+    "Gold Motion" -> Color(0xFFFBBF24)
+    else -> Color(0xFF94A3B8)
+}
+
 @Composable
-private fun NovaSuiteTabBar(
-    tabs: List<Pair<String, String>>,
-    selectedTab: String,
+private fun NovaSuiteFilterPillsRow(
+    pills: List<Pair<String, Pair<String, Int>>>,
+    selectedSuite: String,
     onSelect: (String) -> Unit,
 ) {
     Row(
@@ -985,22 +1148,31 @@ private fun NovaSuiteTabBar(
             .background(BrowserBg)
             .horizontalScroll(rememberScrollState())
             .padding(horizontal = 10.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        tabs.forEach { (key, label) ->
-            val selected = key == selectedTab
-            Box(
+        pills.forEach { (key, labelAndCount) ->
+            val (label, count) = labelAndCount
+            val selected = key == selectedSuite
+            val dotColor = suiteDotColor(key)
+            Row(
                 Modifier
                     .height(30.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(15.dp))
                     .background(if (selected) Am.Accent else Am.Panel)
-                    .hoverFill(8.dp, Color.White.copy(alpha = 0.08f))
+                    .border(
+                        width = 1.dp,
+                        color = if (selected) Am.Accent else Color.White.copy(alpha = 0.08f),
+                        shape = RoundedCornerShape(15.dp),
+                    )
+                    .hoverFill(15.dp, Color.White.copy(alpha = 0.08f))
                     .handCursor()
                     .clickable { onSelect(key) }
-                    .padding(horizontal = 12.dp),
-                contentAlignment = Alignment.Center,
+                    .padding(horizontal = 11.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
+                Box(Modifier.size(7.dp).clip(CircleShape).background(if (selected) Am.OnAccent else dotColor))
                 Text(
                     label,
                     color = if (selected) Am.OnAccent else Am.OnDark,
@@ -1008,8 +1180,534 @@ private fun NovaSuiteTabBar(
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                     maxLines = 1,
                 )
+                Text(
+                    count.toString(),
+                    color = if (selected) Am.OnAccent.copy(alpha = 0.85f) else Am.OnDarkDim,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Normal,
+                    maxLines = 1,
+                )
             }
         }
+    }
+}
+
+private data class NovaCollection(
+    val id: String,
+    val title: String,
+    val description: String,
+    val accentA: Color,
+    val accentB: Color,
+    val categories: Set<String>,
+    val keywords: List<String>,
+    val count: Int = 0,
+) {
+    fun resolveEffects(catalog: EffectCatalog): List<EffectDefinition> =
+        catalog.listed(null, null).filter { def ->
+            val catMatch = def.category in categories || def.alsoIn.any { it in categories }
+            val text = "${def.name} ${def.description}".lowercase()
+            val kwMatch = keywords.any { it in text }
+            catMatch && kwMatch || (keywords.size >= 2 && keywords.count { it in text } >= 1 && def.category in categories)
+        }.ifEmpty {
+            catalog.listed(null, null).filter { def ->
+                val text = "${def.name} ${def.description}".lowercase()
+                keywords.any { it in text }
+            }
+        }.sortedBy { it.name.lowercase() }
+}
+
+private fun buildCreativeCollections(catalog: EffectCatalog): List<NovaCollection> {
+    val specs = listOf(
+        NovaCollection(
+            id = "action_mmv",
+            title = "Action MMV",
+            description = "High-energy shakes, impacts, radial blurs & speed lines",
+            accentA = Color(0xFFEF4444),
+            accentB = Color(0xFFF97316),
+            categories = setOf("blur", "distort", "time", "glitch"),
+            keywords = listOf("shake", "impact", "radial", "zoom", "motion", "speed", "flash", "twitch"),
+        ),
+        NovaCollection(
+            id = "dark_mmv",
+            title = "Dark MMV",
+            description = "Moody vignettes, deep shadows, chromatic aberration & grain",
+            accentA = Color(0xFF6366F1),
+            accentB = Color(0xFF1E293B),
+            categories = setOf("color", "stylize", "glitch", "glow"),
+            keywords = listOf("vignette", "shadow", "dark", "noir", "grain", "chromatic", "contrast", "bleach"),
+        ),
+        NovaCollection(
+            id = "romantic_mmv",
+            title = "Romantic MMV",
+            description = "Soft dream glows, light leaks, warm halation & bokeh",
+            accentA = Color(0xFFEC4899),
+            accentB = Color(0xFFF43F5E),
+            categories = setOf("glow", "color", "blur"),
+            keywords = listOf("glow", "dream", "bokeh", "soft", "warm", "leak", "bloom", "halation", "sparkle"),
+        ),
+        NovaCollection(
+            id = "cyberpunk_glitch",
+            title = "Cyberpunk / Glitch",
+            description = "RGB splits, scanlines, VHS distortion & neon edges",
+            accentA = Color(0xFF06B6D4),
+            accentB = Color(0xFFA855F7),
+            categories = setOf("glitch", "stylize", "glow", "distort"),
+            keywords = listOf("glitch", "rgb", "vhs", "scanline", "neon", "cyber", "pixel", "crt", "datamosh"),
+        ),
+        NovaCollection(
+            id = "film_retro",
+            title = "Film & Retro",
+            description = "35mm film grain, halation, vintage LUTs & CRT",
+            accentA = Color(0xFFF59E0B),
+            accentB = Color(0xFF92400E),
+            categories = setOf("color", "stylize", "procedural"),
+            keywords = listOf("film", "retro", "vintage", "kodak", "fuji", "grain", "sepia", "lut", "8mm", "crt"),
+        ),
+        NovaCollection(
+            id = "3d_motion",
+            title = "3D & Motion",
+            description = "3D extrusions, camera shakes, motion tiles & warps",
+            accentA = Color(0xFF10B981),
+            accentB = Color(0xFF3B82F6),
+            categories = setOf("3d", "distort", "repeat"),
+            keywords = listOf("3d", "extrude", "tile", "warp", "flip", "cube", "sphere", "tunnel", "perspective"),
+        ),
+    )
+    return specs.mapNotNull { col ->
+        val c = col.resolveEffects(catalog).size
+        if (c > 0) col.copy(count = c) else null
+    }
+}
+
+private data class NovaHomeCategory(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val count: Int,
+    val isRichBanner: Boolean,
+    val accentColor: Color,
+    val categoryKey: String? = null,
+    val suiteKey: String? = null,
+    val keywords: List<String> = emptyList(),
+) {
+    fun resolveEffects(catalog: EffectCatalog): List<EffectDefinition> = when {
+        suiteKey != null -> catalog.listed(suiteKey, null).sortedBy { it.name.lowercase() }
+        categoryKey != null -> catalog.listed(null, categoryKey).sortedBy { it.name.lowercase() }
+        keywords.isNotEmpty() -> catalog.listed(null, null).filter { def ->
+            val hay = "${def.name} ${def.description} ${def.key}".lowercase()
+            keywords.any { it in hay }
+        }.sortedBy { it.name.lowercase() }
+        else -> catalog.listed(null, null).sortedBy { it.name.lowercase() }
+    }
+}
+
+private fun buildHomeCategoryTiles(
+    catalog: EffectCatalog,
+    favCount: Int,
+    addedCount: Int,
+    hasSound: Boolean,
+): List<NovaHomeCategory> {
+    val all = catalog.listed(null, null)
+    fun catCount(cat: String): Int = catalog.listed(null, cat).size
+    fun kwCount(kws: List<String>): Int = all.count { def ->
+        val hay = "${def.name} ${def.description} ${def.key}".lowercase()
+        kws.any { it in hay }
+    }
+
+    val candidates = listOf(
+        NovaHomeCategory("my_effects", "My effects", "Favorites & imported", favCount + addedCount, isRichBanner = false, accentColor = Color(0xFF3B4D6B)),
+        NovaHomeCategory("color", "Color & Light", "Grading, LUTs & tone", catCount("color"), isRichBanner = true, accentColor = Color(0xFF7C3AED), categoryKey = "color"),
+        NovaHomeCategory("blur", "Blur", "Gaussian, radial & motion", catCount("blur"), isRichBanner = true, accentColor = Color(0xFF2563EB), categoryKey = "blur"),
+        NovaHomeCategory("distort", "Distortion", "Warps, lenses & ripples", catCount("distort"), isRichBanner = true, accentColor = Color(0xFF059669), categoryKey = "distort"),
+        NovaHomeCategory("stylize", "Stylize", "Halftone, edges & looks", catCount("stylize"), isRichBanner = true, accentColor = Color(0xFFD97706), categoryKey = "stylize"),
+        NovaHomeCategory("keying", "Keying & Cutout", "Chroma, luma & mattes", kwCount(listOf("key", "matte", "choker", "spill", "cutout")), isRichBanner = true, accentColor = Color(0xFF10B981), keywords = listOf("key", "matte", "choker", "spill", "cutout")),
+        NovaHomeCategory("procedural", "Procedural", "Fractals, cells & noise", catCount("procedural"), isRichBanner = true, accentColor = Color(0xFF6366F1), categoryKey = "procedural"),
+        NovaHomeCategory("repeat", "Repeat", "Tiles, mirrors & arrays", catCount("repeat"), isRichBanner = true, accentColor = Color(0xFF0EA5E9), categoryKey = "repeat"),
+        NovaHomeCategory("3d", "3D", "Depth, extrude & camera", catCount("3d"), isRichBanner = true, accentColor = Color(0xFFEC4899), categoryKey = "3d"),
+        NovaHomeCategory("text", "Text", "Typography & titles", kwCount(listOf("text", "ransom", "type", "caption")), isRichBanner = true, accentColor = Color(0xFFF43F5E), keywords = listOf("text", "ransom", "type", "caption")),
+        NovaHomeCategory("mbl", "Magic Bullet Looks", "Cinema looks & film", kwCount(listOf("looks", "colorista", "mojo", "cosmo", "film")), isRichBanner = false, accentColor = Color(0xFF6B4C1E), keywords = listOf("looks", "colorista", "mojo", "cosmo", "film")),
+        NovaHomeCategory("time", "Time", "Echo, trails & speed", catCount("time"), isRichBanner = false, accentColor = Color(0xFF6B2737), categoryKey = "time"),
+        NovaHomeCategory("transform", "Transform", "Scale, flip & pin", kwCount(listOf("transform", "pin", "flip", "rotate", "crop")), isRichBanner = false, accentColor = Color(0xFF334155), keywords = listOf("transform", "pin", "flip", "rotate", "crop")),
+        NovaHomeCategory("drawing", "Drawing", "Strokes, outlines & sketch", kwCount(listOf("draw", "stroke", "sketch", "outline", "pencil")), isRichBanner = false, accentColor = Color(0xFF4C3575), keywords = listOf("draw", "stroke", "sketch", "outline", "pencil")),
+        NovaHomeCategory("audio", "Audio", "Sound & voice FX", if (hasSound) AudioOrder.size + VoiceOrder.size else 0, isRichBanner = false, accentColor = Color(0xFF184E54)),
+        NovaHomeCategory("opacity", "Opacity", "Alpha, fade & blend", kwCount(listOf("alpha", "opacity", "fade", "matte", "blend")), isRichBanner = false, accentColor = Color(0xFF3F3F46), keywords = listOf("alpha", "opacity", "fade", "matte", "blend")),
+        NovaHomeCategory("transition", "Transition", "Wipes, dissolves & slides", kwCount(listOf("wipe", "transition", "dissolve", "burn")), isRichBanner = false, accentColor = Color(0xFF5B3A6B), keywords = listOf("wipe", "transition", "dissolve", "burn")),
+        NovaHomeCategory("capcut", "CapCut", "CapCut style presets", kwCount(listOf("capcut")), isRichBanner = false, accentColor = Color(0xFF1E3A5F), keywords = listOf("capcut")),
+        NovaHomeCategory("custom", "Custom", "User & community shaders", addedCount, isRichBanner = false, accentColor = Color(0xFF2D4A3E)),
+        NovaHomeCategory("generate", "Generate", "Gradients, beams & grids", kwCount(listOf("beam", "grid", "ramp", "gradient", "lens", "lightning")), isRichBanner = false, accentColor = Color(0xFF4A3728), keywords = listOf("beam", "grid", "ramp", "gradient", "lens", "lightning")),
+        NovaHomeCategory("key", "Key", "Color & alpha keying", kwCount(listOf("chromakey", "lumakey", "colorkey", "key")), isRichBanner = false, accentColor = Color(0xFF1F4E46), keywords = listOf("chromakey", "lumakey", "colorkey", "key")),
+        NovaHomeCategory("light", "Light", "Glow, rays & flares", catCount("glow"), isRichBanner = false, accentColor = Color(0xFF5C471B), categoryKey = "glow"),
+        NovaHomeCategory("motion", "Motion", "Oscillate, swing & pulse", kwCount(listOf("oscillate", "swing", "pulse", "spin", "shake")), isRichBanner = false, accentColor = Color(0xFF2B4162), keywords = listOf("oscillate", "swing", "pulse", "spin", "shake")),
+        NovaHomeCategory("nodevideo", "Nodevideo", "Node Video suite", catalog.listed("Node Video", null).size, isRichBanner = false, accentColor = Color(0xFF164E3F), suiteKey = "Node Video"),
+        NovaHomeCategory("noise", "Noise", "Grain, turbulence & static", kwCount(listOf("noise", "grain", "fractal", "turbulence")), isRichBanner = false, accentColor = Color(0xFF3A3A4A), keywords = listOf("noise", "grain", "fractal", "turbulence")),
+        NovaHomeCategory("utility", "Utility", "Channels, invert & levels", kwCount(listOf("channel", "invert", "threshold", "levels")), isRichBanner = false, accentColor = Color(0xFF33414E), keywords = listOf("channel", "invert", "threshold", "levels")),
+        NovaHomeCategory("video", "Video", "VHS, CRT & film look", catCount("glitch"), isRichBanner = false, accentColor = Color(0xFF4E2A3D), categoryKey = "glitch"),
+        NovaHomeCategory("other", "Other", "Miscellaneous tools", kwCount(listOf("solid", "fill", "helper")), isRichBanner = false, accentColor = Color(0xFF2D313A), keywords = listOf("solid", "fill", "helper")),
+    )
+    return candidates.filter { it.id == "my_effects" || it.count > 0 }
+}
+
+private fun resolveHighlights(catalog: EffectCatalog): List<EffectDefinition> {
+    val all = catalog.listed(null, null)
+    val wanted = listOf("deep glow", "liquid glass", "energy beam", "lightning", "blob tracker", "anamorphic", "3d element", "element 3d", "ransom note")
+    val picked = mutableListOf<EffectDefinition>()
+    val usedKeys = HashSet<String>()
+    for (w in wanted) {
+        val nw = normalizeEffectTitle(w)
+        val match = all.firstOrNull { def ->
+            val nd = normalizeEffectTitle(def.name)
+            (nd == nw || nw in nd) && def.key !in usedKeys
+        }
+        if (match != null) {
+            picked.add(match)
+            usedKeys.add(match.key)
+        }
+    }
+    if (picked.size < 6) {
+        for (def in all) {
+            if (def.key !in usedKeys && def.available) {
+                picked.add(def)
+                usedKeys.add(def.key)
+                if (picked.size >= 8) break
+            }
+        }
+    }
+    return picked
+}
+
+private fun resolveRecentOrSeeded(catalog: EffectCatalog, recentIds: List<String>): List<EffectDefinition> {
+    val fromHistory = recentIds.mapNotNull(catalog::find).distinctBy { it.id }
+    if (fromHistory.isNotEmpty()) return fromHistory.take(12)
+    val seeds = listOf("element3d", "ransomnote", "textexplosion")
+    val seeded = seeds.mapNotNull(catalog::find).toMutableList()
+    val all = catalog.listed(null, null)
+    val deepGlow = all.firstOrNull { "deepglow" in normalizeEffectTitle(it.name) }
+    if (deepGlow != null && deepGlow !in seeded) seeded.add(1.coerceAtMost(seeded.size), deepGlow)
+    return seeded.ifEmpty { all.take(8) }
+}
+
+@Composable
+private fun NovaSectionHeader(icon: ImageVector, title: String, tint: Color = Am.Accent) {
+    Row(
+        Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(icon, null, Modifier.size(16.dp), tint = tint)
+        Text(title, color = Am.OnDark, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    }
+}
+
+@Composable
+private fun NovaHighlightsCarousel(
+    catalog: EffectCatalog,
+    effects: List<EffectDefinition>,
+    favourites: Set<String>,
+    blocked: String?,
+    onPick: (EffectDefinition) -> Unit,
+    onFavourite: (EffectDefinition) -> Unit,
+) {
+    Column(Modifier.fillMaxWidth()) {
+        NovaSectionHeader(EffectIcons.Sparkle, "Highlights", Color(0xFFFBBF24))
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            effects.forEach { effect ->
+                val isFav = effect.id in favourites
+                Column(
+                    Modifier
+                        .width(146.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Am.Panel)
+                        .border(1.dp, Color.White.copy(alpha = 0.07f), RoundedCornerShape(12.dp))
+                        .alpha(if (effect.usable(blocked)) 1f else 0.35f)
+                        .handCursor()
+                        .combinedClickable(
+                            onClick = { onPick(effect) },
+                            onLongClick = { onFavourite(effect) },
+                        )
+                        .padding(bottom = 8.dp),
+                ) {
+                    Box(Modifier.fillMaxWidth().height(92.dp).clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))) {
+                        Thumbnail(
+                            catalog = catalog,
+                            path = effect.thumbnail,
+                            modifier = Modifier.fillMaxSize(),
+                            scale = ContentScale.Crop,
+                            category = effect.displayCategory,
+                            suite = effect.resolvedSuite,
+                            name = effect.name,
+                        )
+                        if (isFav) {
+                            Icon(
+                                PanelIcons.StarFilled,
+                                null,
+                                Modifier.align(Alignment.TopEnd).padding(6.dp).size(15.dp),
+                                tint = Am.Favorite,
+                            )
+                        }
+                    }
+                    Text(
+                        effect.name,
+                        Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                        color = Am.OnDark,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NovaCreativeCollectionsCarousel(
+    collections: List<NovaCollection>,
+    onOpen: (NovaCollection) -> Unit,
+) {
+    Column(Modifier.fillMaxWidth()) {
+        NovaSectionHeader(PanelIcons.Palette, "Creative collections", Color(0xFFEC4899))
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            collections.forEach { col ->
+                Column(
+                    Modifier
+                        .width(178.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Am.Panel)
+                        .border(1.dp, col.accentA.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
+                        .handCursor()
+                        .clickable { onOpen(col) },
+                ) {
+                    Canvas(Modifier.fillMaxWidth().height(34.dp)) {
+                        drawRect(Brush.horizontalGradient(listOf(col.accentA.copy(alpha = 0.55f), col.accentB.copy(alpha = 0.55f))))
+                        val wave = Path().apply {
+                            moveTo(0f, size.height * 0.65f)
+                            cubicTo(size.width * 0.35f, size.height * 0.15f, size.width * 0.65f, size.height * 1.05f, size.width, size.height * 0.45f)
+                            lineTo(size.width, size.height)
+                            lineTo(0f, size.height)
+                            close()
+                        }
+                        drawPath(wave, Color.Black.copy(alpha = 0.25f))
+                    }
+                    Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(col.title, color = Am.OnDark, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(col.description, color = Am.OnDarkDim, fontSize = 11.sp, lineHeight = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text("${col.count} effects", color = col.accentA, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NovaRecentlyUsedStrip(
+    catalog: EffectCatalog,
+    effects: List<EffectDefinition>,
+    favourites: Set<String>,
+    blocked: String?,
+    onPick: (EffectDefinition) -> Unit,
+    onFavourite: (EffectDefinition) -> Unit,
+) {
+    Column(Modifier.fillMaxWidth()) {
+        NovaSectionHeader(EffectIcons.Recent, "Recently used", Color(0xFF38BDF8))
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            effects.forEach { effect ->
+                val isFav = effect.id in favourites
+                Column(
+                    Modifier
+                        .width(74.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .alpha(if (effect.usable(blocked)) 1f else 0.35f)
+                        .handCursor()
+                        .combinedClickable(
+                            onClick = { onPick(effect) },
+                            onLongClick = { onFavourite(effect) },
+                        )
+                        .padding(vertical = 2.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Box(Modifier.size(64.dp).clip(RoundedCornerShape(10.dp))) {
+                        Thumbnail(
+                            catalog = catalog,
+                            path = effect.thumbnail,
+                            modifier = Modifier.fillMaxSize(),
+                            scale = ContentScale.Crop,
+                            category = effect.displayCategory,
+                            suite = effect.resolvedSuite,
+                            name = effect.name,
+                        )
+                        if (isFav) {
+                            Icon(PanelIcons.StarFilled, null, Modifier.align(Alignment.TopEnd).padding(4.dp).size(12.dp), tint = Am.Favorite)
+                        }
+                    }
+                    Text(
+                        effect.name,
+                        Modifier.padding(top = 5.dp),
+                        color = Am.OnDark,
+                        fontSize = 10.sp,
+                        lineHeight = 12.sp,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NovaRichCategoryBannerCard(tile: NovaHomeCategory, onClick: () -> Unit) {
+    val accent = tile.accentColor
+    val tileId = tile.id
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(88.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(Brush.linearGradient(listOf(Color(0xFF131722), accent.copy(alpha = 0.28f))))
+            .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
+            .handCursor()
+            .clickable(onClick = onClick),
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            drawCircle(
+                Brush.radialGradient(listOf(accent.copy(alpha = 0.32f), Color.Transparent), Offset(w * 0.82f, h * 0.28f), h * 0.85f),
+                h * 0.85f,
+                Offset(w * 0.82f, h * 0.28f),
+            )
+            when (tileId) {
+                "distort", "procedural" -> {
+                    val p = Path().apply {
+                        moveTo(w * 0.45f, h * 0.8f)
+                        cubicTo(w * 0.65f, h * 0.2f, w * 0.8f, h * 0.9f, w, h * 0.3f)
+                    }
+                    drawPath(p, accent.copy(alpha = 0.45f), style = Stroke(width = 1.8.dp.toPx()))
+                }
+                else -> {
+                    drawCircle(accent.copy(alpha = 0.22f), h * 0.26f, Offset(w * 0.85f, h * 0.3f), style = Stroke(width = 1.5.dp.toPx()))
+                }
+            }
+        }
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(
+                    when (tile.id) {
+                        "color" -> PanelIcons.ColorWheel
+                        "text" -> ChromeIcons.TextTool
+                        else -> EffectIcons.Sparkle
+                    },
+                    null,
+                    Modifier.size(16.dp),
+                    tint = accent,
+                )
+                Text(
+                    tile.title,
+                    color = Am.OnDark,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(
+                    tile.subtitle,
+                    Modifier.weight(1f).padding(end = 6.dp),
+                    color = Am.OnDarkDim,
+                    fontSize = 10.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    tile.count.toString(),
+                    Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(Color.Black.copy(alpha = 0.42f))
+                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                    color = Am.OnDark,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun NovaAccentCategoryTile(tile: NovaHomeCategory, onClick: () -> Unit) {
+    val accent = tile.accentColor
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(64.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(accent.copy(alpha = 0.42f))
+            .border(1.dp, accent.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
+            .handCursor()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+    ) {
+        Text(
+            tile.title,
+            Modifier.align(Alignment.TopStart).padding(end = 28.dp),
+            color = Am.OnDark,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            tile.count.toString(),
+            Modifier
+                .align(Alignment.BottomEnd)
+                .clip(RoundedCornerShape(5.dp))
+                .background(Color.Black.copy(alpha = 0.35f))
+                .padding(horizontal = 6.dp, vertical = 1.dp),
+            color = Am.OnDark.copy(alpha = 0.9f),
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun NovaBrowserFooter(totalCount: Int) {
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = 18.dp, horizontal = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            "$totalCount effects in the catalog",
+            color = Am.OnDarkDim,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            "Hold an effect and tap the ★ to save it to favorites",
+            color = Am.OnDarkDim.copy(alpha = 0.72f),
+            fontSize = 11.sp,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
