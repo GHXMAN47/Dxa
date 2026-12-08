@@ -1,0 +1,115 @@
+{
+ "id": "novasapphiregradient",
+ "name": "S_Gradient (Boris FX)",
+ "category": "procedural",
+ "suite": "Boris FX",
+ "description": "Sapphire's Gradient: a linear ramp between two points and two colours, with smooth curve, noise and combine modes.",
+ "params": [
+  {
+   "id": "start",
+   "label": "Start XY",
+   "type": "point",
+   "default": [
+    0.5,
+    0.1
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "end",
+   "label": "End XY",
+   "type": "point",
+   "default": [
+    0.5,
+    0.89
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "startColor",
+   "label": "Start Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "endColor",
+   "label": "End Color",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "swapColors",
+   "label": "Swap Colors",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "brightness",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "addNoise",
+   "label": "Add Noise",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 256.0,
+   "step": 0.5
+  },
+  {
+   "id": "smoothCurve",
+   "label": "Smooth Curve",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "bgBrightness",
+   "label": "Bg Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "combine",
+   "label": "Combine",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Grad Only",
+    "Mult",
+    "Add",
+    "Screen",
+    "Difference",
+    "Overlay"
+   ]
+  },
+  {
+   "id": "outputOpacity",
+   "label": "Output Opacity",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "All Opaque",
+    "Normal"
+   ]
+  }
+ ],
+ "novaId": "nova.effect.sgradient",
+ "novaSourceSha256": "aa0f6303bc31764ba66781275afffee7f3f9c9a180d8176a79f594c6b54cb104",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 start;\nuniform float2 end;\nuniform half4 startColor;\nuniform half4 endColor;\nuniform float swapColors;\nuniform float brightness;\nuniform float addNoise;\nuniform float smoothCurve;\nuniform float bgBrightness;\nuniform float combine;\nuniform float outputOpacity;\nfloat sorteio(float2 p);\n float sorteio(float2 p){\nfloat3 q=fract(float3(p.xyx)*float3(0.1031, 0.1030, 0.0973));\nq+=dot(q, q.yzx+33.33);\nreturn fract((q.x+q.y)*q.z);\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nint2 T=int2(size);\nint2 pi=int2(min(floor((coord/max(size, float2(1.0)))*float2(float2(T))), float2(float2(T))-1.0));\nfloat4 fonte=float4(unpremul(image.eval(clamp(float2(float2(pi))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat2 L=float2((size.x/max(size.y, 1.0)), 1.0);\nfloat2 q=((float2(float2(pi))+0.5)/float2(float2(T)))*L;\nfloat2 a=start*L, d=end*L-a;\nfloat linear=dot(q-a, d)/max(dot(d, d), 1e-12);\nfloat suave=(1.0-cos(3.14159265*clamp(linear, 0.0, 1.0)))*0.5;\nfloat alvo=addNoise>0.0?(linear>0.5?max(linear, suave):min(linear, suave)):suave;\nfloat g=mix(linear, alvo, clamp(smoothCurve, 0.0, 1.0));\nfloat3 c0=floor(startColor.rgb*255.0+0.5)/255.0, c1=floor(endColor.rgb*255.0+0.5)/255.0;\nif(((swapColors)!=0.0)){\nfloat3 t=c0;\nc0=c1;\nc1=t;\n}\nif(addNoise>0.0){\nfloat3 dc=abs(c0-c1);\ng+=addNoise/(256.0*max(0.001, max(dc.r, max(dc.g, dc.b))))*(sorteio(float2(float2(pi)))-0.5);\n}\nfloat3 tex=mix(c0, c1, clamp(g, 0.0, 1.0))*brightness;\nfloat3 b=float3(fonte.rgb*fonte.a*bgBrightness);\nfloat3 cor;\nif(combine==1.0)cor=tex*b;\nelse if(combine==2.0)cor=tex+b;\nelse if(combine==3.0)cor=float3(1.0-(1.0-tex)*(1.0-b));\nelse if(combine==4.0)cor=abs(tex-b);\nelse if(combine==5.0)cor=float3(mix(1.0-2.0*(1.0-tex)*(1.0-b), 2.0*tex*b, float3(lessThan(b, float3(0.5)))));\nelse cor=tex;\n{\nfloat4 _nova_out=clamp(float4(clamp(cor, float3(0.0), float3(1.0)), outputOpacity==0.0?1.0:fonte.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
+ "thumbnail": "thumb/novasapphiregradient.webp"
+}

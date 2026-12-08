@@ -12,7 +12,7 @@ CATEGORIES = {"color", "blur", "distort", "stylize", "glitch", "3d", "procedural
 KINDS = {"float", "angle", "point", "color", "switch", "choice", "text"}
 UNIFORM = re.compile(r"^\s*(?:layout\([^)]*\)\s*)?uniform\s+(\w+)\s+(\w+)\s*;", re.M)
 UNIFORM_TYPES = {"float": {"float"}, "angle": {"float"}, "choice": {"float"}, "switch": {"float"}, "point": {"float2"}, "color": {"half4"}, "text": set()}
-RESERVED = {"image", "size", "time", "screen", "layer", "fromLayer", "toLayer", "duration", "cycles", "orient", "paletteSize", "paletteSpread", "swatches",
+RESERVED = {"image", "size", "res", "time", "screen", "layer", "fromLayer", "toLayer", "duration", "cycles", "orient", "paletteSize", "paletteSpread", "swatches",
             "beat", "beatTime", "beatIndex", "glyphCount", "glyphColumns", "glyphCell", "visible", "pixel", "sourceInset"}
 
 # --- Strict Skia ES2 static validator ---
@@ -328,11 +328,19 @@ def _check_expr_es2(expr, env, funcs, label, here):
         op = expr[best_idx][1]
         lexpr = expr[:best_idx]
         rexpr = expr[best_idx + 1 :]
+        if op == "%":
+            here(f"{label}: operator '%' is not allowed in Skia ES2")
         if op in ("+", "-", "*", "/", "==", "!=", "<", "<=", ">", ">="):
-            lt = _base_scalar(_infer_expr_type(lexpr, env, funcs))
-            rt = _base_scalar(_infer_expr_type(rexpr, env, funcs))
+            lt_full = _infer_expr_type(lexpr, env, funcs)
+            rt_full = _infer_expr_type(rexpr, env, funcs)
+            lt = _base_scalar(lt_full)
+            rt = _base_scalar(rt_full)
             if {lt, rt} == {"int", "float"}:
                 here(f"{label}: implicit int/float mismatch in `{op}` expression")
+            elif op == "*" and lt_full in ("float3", "half3", "vec3", "float3x3", "mat3", "half3x3") and rt_full in ("float2", "half2", "vec2"):
+                here(f"{label}: type mismatch '*' on {lt_full!r} and {rt_full!r}")
+            elif op == "*" and rt_full in ("float3", "half3", "vec3", "float3x3", "mat3", "half3x3") and lt_full in ("float2", "half2", "vec2"):
+                here(f"{label}: type mismatch '*' on {lt_full!r} and {rt_full!r}")
         elif op in ("&&", "||"):
             lt = _infer_expr_type(lexpr, env, funcs)
             rt = _infer_expr_type(rexpr, env, funcs)
@@ -347,6 +355,19 @@ def _check_expr_es2(expr, env, funcs, label, here):
         if st in _FLOAT_SCALAR_TYPES or st in _INT_TYPES:
             here(f"{label}: '!' cannot operate on {st!r}")
         _check_expr_es2(expr[1:], env, funcs, label, here)
+    elif len(expr) >= 3 and expr[-2] == ("PUNCT", ".") and expr[-1][0] == "IDENT":
+        swiz = expr[-1][1]
+        if swiz and all(ch in "xyzwrgba" for ch in swiz):
+            base = _infer_expr_type(expr[:-2], env, funcs)
+            if base is not None and base not in ("shader", "colorFilter", "blender"):
+                dim = _vec_dim(base)
+                if dim == 1 and any(ch in "yzwgba" for ch in swiz):
+                    here(f"{label}: invalid swizzle {swiz!r} on scalar {base!r}")
+                elif dim == 2 and any(ch in "zwba" for ch in swiz):
+                    here(f"{label}: invalid swizzle {swiz!r} on {base!r}")
+                elif dim == 3 and any(ch in "wa" for ch in swiz):
+                    here(f"{label}: invalid swizzle {swiz!r} on {base!r}")
+        _check_expr_es2(expr[:-2], env, funcs, label, here)
 
 
 def check_sksl_es2(shader: str, label: str, here):
@@ -361,6 +382,8 @@ def check_sksl_es2(shader: str, label: str, here):
             here(f"{label}: preprocessor directive not allowed in SkSL ES2 ({tv[:24]})")
         elif tk == "IDENT" and tv in _ES2_RESERVED_WORDS:
             here(f"{label}: reserved SkSL ES2 keyword {tv!r}")
+        elif tk == "NUMBER" and re.search(r"[eE]-(?:3[89]|[4-9]\d)", tv):
+            here(f"{label}: subnormal float literal {tv!r} overflows Skia ES2")
 
     # 2. Top-level structure: uniforms, consts, mutable globals, const arrays, function decls
     uniforms = {}
@@ -466,6 +489,7 @@ def check_sksl_es2(shader: str, label: str, here):
     # 3. Walk function bodies with scoped symbol tables
     cur_env = dict(env)
     env_snapshots = []
+    block_locals = [set()]
     block_for_vars = [set()]
     defined_so_far = set()
     current_ret_type = None
@@ -487,6 +511,7 @@ def check_sksl_es2(shader: str, label: str, here):
                     current_func_name = fname
                     current_params = {a[1][1] for a in args if len(a) >= 2 and a[1][0] == "IDENT"}
                     env_snapshots.append(dict(cur_env))
+                    block_locals.append(set(current_params))
                     block_for_vars.append(set())
                     for a in args:
                         if len(a) >= 2 and a[0][1] in _SKSL_TYPES and a[1][0] == "IDENT":
@@ -501,11 +526,14 @@ def check_sksl_es2(shader: str, label: str, here):
         if tv == "{":
             brace_depth += 1
             env_snapshots.append(dict(cur_env))
+            block_locals.append(set())
             block_for_vars.append(set())
         elif tv == "}":
             brace_depth = max(0, brace_depth - 1)
             if env_snapshots:
                 cur_env = env_snapshots.pop()
+            if len(block_locals) > 1:
+                block_locals.pop()
             if len(block_for_vars) > 1:
                 block_for_vars.pop()
             if brace_depth == 0:
@@ -577,6 +605,9 @@ def check_sksl_es2(shader: str, label: str, here):
                         vname = toks[j][1]
                         if vname in current_params or vname in uniforms or vname in builtin_fn_names:
                             here(f"{label}: local variable {vname!r} collides with parameter/uniform/built-in")
+                        if vname in block_locals[-1]:
+                            here(f"{label}: symbol {vname!r} was already defined")
+                        block_locals[-1].add(vname)
                         cur_env[vname] = vtype
                         if j + 1 < len(toks) and toks[j + 1][1] == "=":
                             k = j + 2
@@ -596,6 +627,8 @@ def check_sksl_es2(shader: str, label: str, here):
                                 here(f"{label}: implicit int-to-float in `{vtype} {vname} = ...`")
                             elif vtype in _FLOAT_VEC_TYPES and rt in _FLOAT_SCALAR_TYPES:
                                 here(f"{label}: scalar {rt!r} assigned to {vtype!r} in `{vname}`")
+                            elif vtype in _FLOAT_SCALAR_TYPES and _vec_dim(rt) > 1:
+                                here(f"{label}: vector {rt!r} assigned to scalar {vtype!r} in `{vname}`")
                             j = k
                             if j < len(toks) and toks[j][1] == ";":
                                 break
@@ -608,6 +641,12 @@ def check_sksl_es2(shader: str, label: str, here):
 
         # Built-in calls, vector/matrix ctors, and user function order
         elif brace_depth > 0 and tk == "IDENT" and i + 1 < len(toks) and toks[i + 1][1] == "(":
+            # Check <shaderVar>.size()
+            if i >= 2 and toks[i - 1] == ("PUNCT", ".") and tv == "size" and toks[i - 2][0] == "IDENT":
+                if cur_env.get(toks[i - 2][1]) == "shader" or toks[i - 2][1] in ("orig", "below", "image", "layer"):
+                    here(f"{label}: type 'shader' has no method named 'size'")
+                i += 1
+                continue
             # skip method calls like image.eval(...)
             if i > 0 and toks[i - 1] == ("PUNCT", "."):
                 i += 1
@@ -617,19 +656,33 @@ def check_sksl_es2(shader: str, label: str, here):
             parsed = _split_paren_args(toks, i + 1)
             if parsed:
                 args, _ = parsed
-                if tv in _ES2_FLOAT_ONLY_BUILTINS or tv in _FLOAT_VEC_MAT_CTORS:
+                if tv in _ES2_FLOAT_ONLY_BUILTINS:
                     for a in args:
                         at = _infer_expr_type(a, cur_env, funcs)
                         if at in _INT_TYPES:
-                            kind_str = "ES2 float-only built-in" if tv in _ES2_FLOAT_ONLY_BUILTINS else "float vector/matrix constructor"
-                            here(f"{label}: {kind_str} {tv}() called with {at}")
+                            here(f"{label}: ES2 float-only built-in {tv}() called with {at}")
+                elif tv in ("float", "half", "int"):
+                    for a in args:
+                        at = _infer_expr_type(a, cur_env, funcs)
+                        if at is not None and _vec_dim(at) > 1:
+                            here(f"{label}: scalar constructor {tv}() called with vector {at}")
+                elif tv in _FLOAT_VEC_MAT_CTORS or tv in ("int2", "int3", "int4", "ivec2", "ivec3", "ivec4"):
+                    if len(args) > 1 and tv[-1] in "234" and not tv.startswith(("float2x", "float3x", "float4x", "half2x", "half3x", "half4x", "mat")):
+                        target_dim = int(tv[-1])
+                        arg_dims = [_vec_dim(_infer_expr_type(a, cur_env, funcs)) for a in args]
+                        if sum(arg_dims) > target_dim:
+                            here(f"{label}: invalid arguments to {tv}() constructor (expected {target_dim} scalars, got {sum(arg_dims)})")
                 elif tv in _ES2_MINMAX_BUILTINS and len(args) >= 2:
                     arg_types = [_infer_expr_type(a, cur_env, funcs) for a in args]
                     bases = {_base_scalar(t) for t in arg_types if t is not None}
+                    dims = {_vec_dim(t) for t in arg_types if t is not None}
                     if "int" in bases and "float" in bases:
                         here(f"{label}: {tv}() called with mixed int and float arguments")
                     elif arg_types and all(t in _INT_TYPES for t in arg_types):
                         here(f"{label}: {tv}() has no int overload in Skia ES2")
+                    elif 1 in dims and any(d > 1 for d in dims):
+                        if _vec_dim(arg_types[0]) == 1 and any(_vec_dim(t) > 1 for t in arg_types[1:]):
+                            here(f"{label}: no match for {tv}({', '.join(t or '?' for t in arg_types)})")
                 elif tv in func_params:
                     expected_params = func_params[tv]
                     for a_idx, a in enumerate(args):
@@ -656,12 +709,16 @@ def check_sksl_es2(shader: str, label: str, here):
                     rhs.append(toks[k])
                     k += 1
                 _check_expr_es2(rhs, cur_env, funcs, label, here)
-                lt = _base_scalar(cur_env[tv])
-                rt = _base_scalar(_infer_expr_type(rhs, cur_env, funcs))
+                lt_full = cur_env[tv]
+                rt_full = _infer_expr_type(rhs, cur_env, funcs)
+                lt = _base_scalar(lt_full)
+                rt = _base_scalar(rt_full)
                 if lt == "int" and rt == "float":
                     here(f"{label}: implicit float-to-int in assignment `{tv} {toks[i + 1][1]} ...`")
                 elif lt == "float" and rt == "int":
                     here(f"{label}: implicit int-to-float in assignment `{tv} {toks[i + 1][1]} ...`")
+                elif _vec_dim(lt_full) == 1 and _vec_dim(rt_full) > 1 and toks[i + 1][1] == "=":
+                    here(f"{label}: vector {rt_full!r} assigned to scalar {lt_full!r} in `{tv}`")
 
         # Array indexing
         elif brace_depth > 0 and tk == "IDENT" and i + 1 < len(toks) and toks[i + 1][1] == "[":

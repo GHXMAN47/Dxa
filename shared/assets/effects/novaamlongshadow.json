@@ -1,0 +1,85 @@
+{
+ "id": "novaamlongshadow",
+ "name": "Long Shadow (AM)",
+ "category": "3d",
+ "suite": "Alight Motion",
+ "description": "Renders long parallel shadows extending from opaque parts of the layer (Alight Motion's Long Shadow).",
+ "params": [
+  {
+   "id": "p_size",
+   "label": "Tamanho",
+   "type": "float",
+   "default": 0.15,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "angle",
+   "label": "Ângulo",
+   "type": "angle",
+   "default": 45.0,
+   "min": 0.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "color",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "alpha",
+   "label": "Alfa",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "solidity",
+   "label": "Solidez",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "fill",
+   "label": "Preencher",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "fade",
+   "label": "Desaparecer",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "fadeType",
+   "label": "Tipo de Desaparecimento",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Exato",
+    "Ângulo",
+    "Eixo X",
+    "Eixo Y"
+   ]
+  }
+ ],
+ "novaId": "nova.effect.am-long-shadow",
+ "novaSourceSha256": "94a05625bc6717e62719ea392fd9951b4ae59f7482d300dd45fa77ba8f5e21b1",
+ "sksl": "uniform shader image;\nuniform shader below;\nuniform float2 size;\nuniform float4 visible;\nuniform float p_size;\nuniform float angle;\nuniform half4 color;\nuniform float alpha;\nuniform float solidity;\nuniform float fill;\nuniform float fade;\nuniform float fadeType;\nfloat4 preMultiplicada(float4 c);\n float4 camadaNoPonto(float2 uv);\n float2 daTela(float2 t);\n float alfaNaTela(float2 t);\n float3 fundoNoPixel(, float2 coord);\n float4 paraReta(float4 p, float2 coord);\n float projectAndClampDist(float2 a, float2 b);\n float4 preMultiplicada(float4 c){\nreturn float4(c.rgb*c.a, c.a);\n}\nfloat4 camadaNoPonto(float2 uv){\nint2 T=int2(size);\nfloat2 p=uv*float2(float2(T))-0.5;\nfloat2 i=floor(p);\nfloat2 f=p-i;\nint2 a=int2(i);\nint2 m=T-1;\nfloat4 c00=preMultiplicada(float4(unpremul(image.eval(clamp(float2(float2(int2(clamp(float2(a), float2(int2(0)), float2(m)))))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))));\nfloat4 c10=preMultiplicada(float4(unpremul(image.eval(clamp(float2(float2(int2(clamp(float2(a+int2(1, 0)), float2(int2(0)), float2(m)))))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))));\nfloat4 c01=preMultiplicada(float4(unpremul(image.eval(clamp(float2(float2(int2(clamp(float2(a+int2(0, 1)), float2(int2(0)), float2(m)))))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))));\nfloat4 c11=preMultiplicada(float4(unpremul(image.eval(clamp(float2(float2(int2(clamp(float2(a+int2(1, 1)), float2(int2(0)), float2(m)))))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))));\nreturn mix(mix(c00, c10, f.x), mix(c01, c11, f.x), f.y);\n}\nfloat2 daTela(float2 t){\nfloat3 c=float3x3(1.0)*float3(t, 1.0);\nreturn float2(c.xy/c.z);\n}\nfloat alfaNaTela(float2 t){\nif(1==1)return float4(unpremul(image.eval(clamp((t)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).a;\nfloat2 uv=daTela(t);\nif(any(lessThan(uv, float2(0.0)))||any(greaterThan(uv, float2(1.0))))return 0.0;\nreturn float4(unpremul(image.eval(clamp((uv)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).a;\n}\nfloat3 fundoNoPixel(, float2 coord){\nint2 T=int2(size);\nint2 px=int2(clamp(float2(int2(floor(((coord/max(size, float2(1.0))))*float2(float2(T))))), float2(int2(0)), float2(T-1)));\nfloat4 f=float4(unpremul(below.eval(clamp(float2(float2(px))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nreturn float3(f.rgb*f.a);\n}\nfloat4 paraReta(float4 p, float2 coord){\np=clamp(p, float4(0.0), float4(1.0));\nfloat4 q=floor(p*255.0+0.5)/255.0;\nif(all(lessThanEqual(q.rgb, float3(q.a))))return p.a>0.0?float4(min(float3(p.rgb/p.a), float3(1.0)), p.a):float4(0.0);\nfloat3 d=fundoNoPixel(, coord);\nfloat3 sobra=float3(q.rgb-d*q.a);\nfloat3 folga=float3(1.0-d);\nfloat a=q.a;\nfor(int i=0;i<3;i++){\nif(((i)<=1?((i)<=0?sobra.x:sobra.y):sobra.z)>0.0&&((i)<=1?((i)<=0?folga.x:folga.y):folga.z)>0.0)a=max(a,((i)<=1?((i)<=0?sobra.x:sobra.y):sobra.z)/((i)<=1?((i)<=0?folga.x:folga.y):folga.z));\n}\na=min(a, 1.0);\nreturn a>0.0?float4(clamp(d+sobra/a, float3(0.0), float3(1.0)), a):float4(0.0);\n}\nfloat projectAndClampDist(float2 a, float2 b){\nreturn clamp(dot(a, b)/dot(b, b), 0.0, 1.0);\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 tela=1==1?(coord/max(size, float2(1.0))):((coord/max(size, float2(1.0))));\nfloat2 acScreenSize=size;\nfloat2 acLayerCenterNorm=float2((size*0.5).x/acScreenSize.x,(acScreenSize.y-(size*0.5).y)/acScreenSize.y);\nfloat2 texelSize=float2(1.0/float2(float2(int2(size))));\nfloat rad=angle*0.0174533;\nfloat2 velocity=float2(cos(rad)*p_size,-sin(rad)*p_size);\nif(acScreenSize.y>acScreenSize.x){\nvelocity.y*=acScreenSize.x/acScreenSize.y;\n}\nelse{\nvelocity.x*=acScreenSize.y/acScreenSize.x;\n}\nfloat speed=length(velocity/texelSize);\nint nSamples=int(clamp(speed, 1.01, 500.01));\nfloat maxAlpha=0.0;\nfloat accumAlpha=0.0;\nint minDist=nSamples;\nfloat4 baseColor=camadaNoPonto(1==1?tela:daTela(tela));\nfor(int i=1;i<33;i++){\nif(!(i<nSamples)){\nbreak;\n}\nfloat2 offset=velocity*(float(i)/float(nSamples-1));\nfloat2 sampleCoord=tela-offset;\nfloat insideTexture=step(0.0, sampleCoord.x)*step(sampleCoord.x, 1.0)*step(0.0, sampleCoord.y)*step(sampleCoord.y, 1.0);\nif(insideTexture==0.0)break;\nfloat sampAlpha=alfaNaTela(sampleCoord)*insideTexture;\nmaxAlpha=max(maxAlpha, sampAlpha);\nif(sampAlpha>0.5){\nminDist=int(min(float(minDist), float(i)));\n}\nfloat adjAlpha=sampAlpha*solidity*0.25;\naccumAlpha=adjAlpha+accumAlpha*(1.0-adjAlpha);\nif(solidity==1.0&&maxAlpha>=1.0)break;\n}\nfloat resultAlpha=mix(accumAlpha, maxAlpha, solidity);\nfloat dist=0.0;\nif(fadeType==0.0){\ndist=float(minDist)/float(nSamples);\n}\nelse if(fadeType==1.0){\ndist=projectAndClampDist(tela-acLayerCenterNorm, velocity);\n}\nelse if(fadeType==2.0){\ndist=abs((tela-acLayerCenterNorm).x)/abs(velocity.x);\n}\nelse if(fadeType==3.0){\ndist=abs((tela-acLayerCenterNorm).y)/abs(velocity.y);\n}\n{\nfloat4 _nova_out=clamp(paraReta(float4(mix(color*alpha*(1.0-dist*fade)*resultAlpha, baseColor, baseColor.a*fill)), coord), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
+ "thumbnail": "thumb/novaamlongshadow.webp"
+}

@@ -1,0 +1,33 @@
+{
+ "id": "novaamcopybackground",
+ "name": "Copy Background (Alight Motion)",
+ "category": "stylize",
+ "suite": "Alight Motion",
+ "description": "Copies the background into the layer, effectively turning it into an adjustment layer: effects applied after this act on the background pixels covered by the opaque parts of the layer (Alight Motion's Copy Background).",
+ "params": [
+  {
+   "id": "fill",
+   "label": "Preencher",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.am-copy-background",
+ "novaSourceSha256": "55c4b383899429ebd4981b28d547c81840eff37b106cc32753e2a51bcb23cee5",
+ "stages": [
+  {
+   "target": "copia",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader below;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass=0;\nuniform float fill;\nfloat oitoBits(float k);\n float4 doAm(float4 c);\n float oitoBits(float k){\nreturn clamp(floor(k+0.5), 0.0, 255.0)/255.0;\n}\nfloat4 doAm(float4 c){\nif(c.a>=1.0)return c;\nfloat3 k=float3(floor(c.rgb*c.a*255.0+0.5));\nreturn float4(oitoBits(k.r), oitoBits(k.g), oitoBits(k.b), c.a);\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nif(_nova_pass==1){\nfloat4 q=float4(0.0);\noutColor=q.a>0.0?float4(clamp(q.rgb/q.a, 0.0, 1.0), q.a):float4(0.0);\n{\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\nint2 T=int2(size);\nint2 px=int2(clamp(float2(int2(floor(((coord/max(size, float2(1.0))))*float2(float2(T))))), float2(int2(0)), float2(T-1)));\nfloat4 fundo=doAm(float4(unpremul(below.eval(clamp(float2(float2(px))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))));\nfloat4 texColor=doAm(float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))));\noutColor=float4(clamp(mix(fundo*texColor.a, texColor, fill), 0.0, 1.0));\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader below;\nuniform shader copia;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass=1;\nuniform float fill;\nfloat oitoBits(float k);\n float4 doAm(float4 c);\n float oitoBits(float k){\nreturn clamp(floor(k+0.5), 0.0, 255.0)/255.0;\n}\nfloat4 doAm(float4 c){\nif(c.a>=1.0)return c;\nfloat3 k=float3(floor(c.rgb*c.a*255.0+0.5));\nreturn float4(oitoBits(k.r), oitoBits(k.g), oitoBits(k.b), c.a);\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nif(_nova_pass==1){\nfloat4 q=float4(unpremul(copia.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\noutColor=q.a>0.0?float4(clamp(q.rgb/q.a, 0.0, 1.0), q.a):float4(0.0);\n{\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\nint2 T=int2(size);\nint2 px=int2(clamp(float2(int2(floor(((coord/max(size, float2(1.0))))*float2(float2(T))))), float2(int2(0)), float2(T-1)));\nfloat4 fundo=doAm(float4(unpremul(below.eval(clamp(float2(float2(px))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))));\nfloat4 texColor=doAm(float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))));\noutColor=float4(clamp(mix(fundo*texColor.a, texColor, fill), 0.0, 1.0));\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n"
+  }
+ ],
+ "thumbnail": "thumb/novaamcopybackground.webp"
+}

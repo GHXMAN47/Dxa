@@ -1,0 +1,101 @@
+{
+ "id": "novasapphiredissolveluma",
+ "name": "S_DissolveLuma (Boris FX)",
+ "category": "color",
+ "suite": "Boris FX",
+ "description": "Sapphire's DissolveLuma: a transition driven by luminance — one clip emerges through the other, as in After Effects.",
+ "params": [
+  {
+   "id": "transitionDir",
+   "label": "Transition Dir",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Dissolve Off to Bg",
+    "Dissolve On from Bg"
+   ]
+  },
+  {
+   "id": "autoTrans",
+   "label": "Auto Trans",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "No: use Dissolve%",
+    "Yes: ignore Dissolve%"
+   ]
+  },
+  {
+   "id": "dissolvePercent",
+   "label": "Dissolve Percent",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "softness",
+   "label": "Softness",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "useLumaOf",
+   "label": "Use Luma Of",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Difference",
+    "Subtract",
+    "Mult",
+    "Screen",
+    "Foreground",
+    "Background"
+   ]
+  },
+  {
+   "id": "invertPattern",
+   "label": "Invert Pattern",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "smoothPattern",
+   "label": "Smooth Pattern",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "All Opaque",
+    "Normal",
+    "As Premult"
+   ]
+  }
+ ],
+ "novaId": "nova.effect.sdissolveluma",
+ "novaSourceSha256": "0f4709aea6f8174d06a54c8f5ec0511ecefa9dce8b61167241f4b20c21a29151",
+ "stages": [
+  {
+   "target": "bX",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float duration;\nuniform float2 layer;\nuniform float pixel;\nconst int _nova_pass=0;\nuniform float transitionDir;\nuniform float autoTrans;\nuniform float dissolvePercent;\nuniform float softness;\nuniform float useLumaOf;\nuniform float invertPattern;\nuniform float smoothPattern;\nuniform float opacity;\nconst float LARGURA_MAX=720.0;\nint espelhar(int i, int n);\n int2 naCamada(int2 q, int2 gN, int2 gInicio);\n int somaDoTrapezio(int x, int p, int q);\n int acumulado(int x, int p, int q);\n float pesoDasCaixas(int d, int n);\n float4 gravar24(float m);\n float ler24(float4 v);\n bool temFundo();\n float4 convencao(float4 s);\n float4 camada(int2 p);\n float4 fundo(int2 p, int2 gT);\n void entradas(int2 p, out float4 de, out float4 para, int2 gT);\n float mono(float3 c);\n float padrao(int2 p, int2 gT);\n float larguraDoPadrao(float gEscala);\n float padraoDesfocado(int2 q, bool emX, int2 gT, int2 gN, int2 gInicio, float gEscala);\n float passou();\n int espelhar(int i, int n){\nif(i>=0&&i<n)return i;\nint p=2*n;\ni=i-(i/p)*p;\nif(i<0)i+=p;\nreturn i<n?i:p-1-i;\n}\nint2 naCamada(int2 q, int2 gN, int2 gInicio){\nreturn gInicio+int2(espelhar(q.x, gN.x), espelhar(q.y, gN.y));\n}\nint somaDoTrapezio(int x, int p, int q){\nint m=q-p;\nint M=p+q;\nx=int(min(float(x), float(M)));\nif(x<=m)return(x+1)*(2*p+1);\nreturn(m+1)*(2*p+1)+(x-m)*(M+1)-(x*(x+1)-m*(m+1))/2;\n}\nint acumulado(int x, int p, int q){\nint total=(2*p+1)*(2*q+1);\nint meio=(total-(2*p+1))/2;\nif(x>=0)return meio+somaDoTrapezio(x, p, q);\nreturn total-(meio+somaDoTrapezio(-x-1, p, q));\n}\nfloat pesoDasCaixas(int d, int n){\nif(n<=0)return d==0?1.0:0.0;\nint r0=(n+2)/3;\nint r1=(n+1)/3;\nint r2=n/3;\nif(abs(float(d))>float(n))return 0.0;\nint c=acumulado(d+r0, r2, r1)-acumulado(d-r0-1, r2, r1);\nreturn float(c)/(float(2*r0+1)*float(2*r1+1)*float(2*r2+1));\n}\nfloat4 gravar24(float m){\nfloat a=min(floor(clamp(m, 0.0, 1.0)*16777215.0+0.5), 16777215.0);\nfloat b0=floor(a/65536.0);\nfloat r=a-b0*65536.0;\nfloat b1=floor(r/256.0);\nreturn float4(b0, b1, r-b1*256.0, 255.0)/255.0;\n}\nfloat ler24(float4 v){\nfloat3 b=floor(v.rgb*255.0+0.5);\nreturn(b.x*65536.0+b.y*256.0+b.z)/16777215.0;\n}\nbool temFundo(){\nreturn int2(1, 1).x>1;\n}\nfloat4 convencao(float4 s){\nif(opacity==1.0)return float4(s.rgb*s.a, s.a);\nif(opacity==0.0)return float4(s.rgb, 1.0);\nreturn s;\n}\nfloat4 camada(int2 p){\nreturn convencao(float4(unpremul(image.eval(clamp(float2(float2(p))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))));\n}\nfloat4 fundo(int2 p, int2 gT){\nif(!temFundo())return float4(0.0);\nreturn convencao(float4(0.0));\n}\nvoid entradas(int2 p, out float4 de, out float4 para, int2 gT){\nfloat4 a=camada(p), b=fundo(p, gT);\nif(transitionDir==1.0){\nde=b;\npara=a;\n}\nelse{\nde=a;\npara=b;\n}\n}\nfloat mono(float3 c){\nreturn(0.3125*c.r+0.5*c.g)+0.1875*c.b;\n}\nfloat padrao(int2 p, int2 gT){\nfloat4 f, t;\nentradas(p, int4(f), t, gT);\nfloat L;\nif(useLumaOf==0.0)L=abs(mono(t.rgb-f.rgb));\nelse if(useLumaOf==1.0)L=mono(t.rgb-f.rgb)*0.5+0.5;\nelse if(useLumaOf==2.0)L=mono(f.rgb*t.rgb);\nelse if(useLumaOf==3.0){\nfloat3 a=max(f.rgb, float3(0.0)), b=max(t.rgb, float3(0.0));\nL=mono(a+b-a*b);\n}\nelse if(useLumaOf==4.0)L=mono(f.rgb);\nelse L=mono(t.rgb);\nfloat g0=clamp(L, 0.0, 1.0);\nbool direto=useLumaOf==1.0||useLumaOf==2.0||useLumaOf==3.0||useLumaOf==5.0;\nif(direto)return((invertPattern)!=0.0)?1.0-g0:g0;\nreturn((invertPattern)!=0.0)?g0:1.0-g0;\n}\nfloat larguraDoPadrao(float gEscala){\nreturn clamp(smoothPattern*gEscala, 0.0, LARGURA_MAX);\n}\nfloat padraoDesfocado(int2 q, bool emX, int2 gT, int2 gN, int2 gInicio, float gEscala){\nfloat w=larguraDoPadrao(gEscala);\nint n=int(floor(w));\nfloat f=w-float(n);\nfloat soma=0.0;\n{\nint d=-n-1;\nfor(int _nova_w0=0;_nova_w0<32;_nova_w0++){\nif(!(d<=n+1)){\nbreak;\n}\nfloat k=(1.0-f)*pesoDasCaixas(d, n)+f*pesoDasCaixas(d, n+1);\nif(k==0.0){\nd++;\ncontinue;\n}\nint2 p=naCamada(q+(emX?int2(d, 0):int2(0, d)), gN, gInicio);\nsoma+=k*(emX?padrao(p, gT):ler24(float4(0.0)));\nd++;\n}\n}\nreturn soma;\n}\nfloat passou(){\nif(autoTrans==1.0){\nfloat duracao=(duration>1e-6?clamp(time/duration, 0.0, 1.0):0.0)>1e-6?time/(duration>1e-6?clamp(time/duration, 0.0, 1.0):0.0):0.0;\nreturn duracao>(1.0/30.0)?clamp(time/(duracao-(1.0/30.0)), 0.0, 1.0):0.0;\n}\nreturn dissolvePercent/100.0;\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nint2 gT;\nint2 gN;\nint2 gInicio;\nfloat gEscala;\n{\ngT=int2(size);\ngN=int2(clamp(float2(int2(floor(max(clamp(layer/max(size, float2(1.0)), float2(0.001), float2(1.0)), float2(0.001))*float2(float2(gT))+0.5))), float2(int2(1)), float2(gT)));\ngInicio=(gT-gN)/2;\ngEscala=pixel>0.0?pixel:1.0;\n}\nint2 t=int2(min(float2(int2(floor((coord/max(size, float2(1.0)))*float2(float2(gT))))), float2(gT-int2(1))));\nint2 q=t-gInicio;\nbool fora=any(lessThan(q, int2(0)))||any(greaterThanEqual(q, gN));\nif(_nova_pass==0){\noutColor=fora?float4(0.0):gravar24(padraoDesfocado(q, true, gT, gN, gInicio, gEscala));\n{\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\nif(fora){\noutColor=float4(unpremul(image.eval(clamp(float2(float2(t))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\n{\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\nfloat g2=larguraDoPadrao(gEscala)>0.0?padraoDesfocado(q, false, gT, gN, gInicio, gEscala):padrao(t, gT);\nfloat s=max(softness, 0.001);\nfloat w=clamp((g2-(1.0+(-s-1.0)*passou()))/s, 0.0, 1.0);\nfloat4 f, to;\nentradas(t, int4(f), to, gT);\nfloat4 r=f+(to-f)*w;\nfloat a=opacity==0.0?1.0:clamp(r.a, 0.0, 1.0);\nfloat3 reta=opacity!=1.0?r.rgb:(a>0.0?r.rgb/a:float3(0.0));\nreta=clamp(reta, float3(0.0), float3(1.0));\noutColor=float4(floor(reta*255.0+0.5)/255.0, a);\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader bX;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float duration;\nuniform float2 layer;\nuniform float pixel;\nconst int _nova_pass=1;\nuniform float transitionDir;\nuniform float autoTrans;\nuniform float dissolvePercent;\nuniform float softness;\nuniform float useLumaOf;\nuniform float invertPattern;\nuniform float smoothPattern;\nuniform float opacity;\nconst float LARGURA_MAX=720.0;\nint espelhar(int i, int n);\n int2 naCamada(int2 q, int2 gN, int2 gInicio);\n int somaDoTrapezio(int x, int p, int q);\n int acumulado(int x, int p, int q);\n float pesoDasCaixas(int d, int n);\n float4 gravar24(float m);\n float ler24(float4 v);\n bool temFundo();\n float4 convencao(float4 s);\n float4 camada(int2 p);\n float4 fundo(int2 p, int2 gT);\n void entradas(int2 p, out float4 de, out float4 para, int2 gT);\n float mono(float3 c);\n float padrao(int2 p, int2 gT);\n float larguraDoPadrao(float gEscala);\n float padraoDesfocado(int2 q, bool emX, int2 gT, int2 gN, int2 gInicio, float gEscala);\n float passou();\n int espelhar(int i, int n){\nif(i>=0&&i<n)return i;\nint p=2*n;\ni=i-(i/p)*p;\nif(i<0)i+=p;\nreturn i<n?i:p-1-i;\n}\nint2 naCamada(int2 q, int2 gN, int2 gInicio){\nreturn gInicio+int2(espelhar(q.x, gN.x), espelhar(q.y, gN.y));\n}\nint somaDoTrapezio(int x, int p, int q){\nint m=q-p;\nint M=p+q;\nx=int(min(float(x), float(M)));\nif(x<=m)return(x+1)*(2*p+1);\nreturn(m+1)*(2*p+1)+(x-m)*(M+1)-(x*(x+1)-m*(m+1))/2;\n}\nint acumulado(int x, int p, int q){\nint total=(2*p+1)*(2*q+1);\nint meio=(total-(2*p+1))/2;\nif(x>=0)return meio+somaDoTrapezio(x, p, q);\nreturn total-(meio+somaDoTrapezio(-x-1, p, q));\n}\nfloat pesoDasCaixas(int d, int n){\nif(n<=0)return d==0?1.0:0.0;\nint r0=(n+2)/3;\nint r1=(n+1)/3;\nint r2=n/3;\nif(abs(float(d))>float(n))return 0.0;\nint c=acumulado(d+r0, r2, r1)-acumulado(d-r0-1, r2, r1);\nreturn float(c)/(float(2*r0+1)*float(2*r1+1)*float(2*r2+1));\n}\nfloat4 gravar24(float m){\nfloat a=min(floor(clamp(m, 0.0, 1.0)*16777215.0+0.5), 16777215.0);\nfloat b0=floor(a/65536.0);\nfloat r=a-b0*65536.0;\nfloat b1=floor(r/256.0);\nreturn float4(b0, b1, r-b1*256.0, 255.0)/255.0;\n}\nfloat ler24(float4 v){\nfloat3 b=floor(v.rgb*255.0+0.5);\nreturn(b.x*65536.0+b.y*256.0+b.z)/16777215.0;\n}\nbool temFundo(){\nreturn int2(1, 1).x>1;\n}\nfloat4 convencao(float4 s){\nif(opacity==1.0)return float4(s.rgb*s.a, s.a);\nif(opacity==0.0)return float4(s.rgb, 1.0);\nreturn s;\n}\nfloat4 camada(int2 p){\nreturn convencao(float4(unpremul(image.eval(clamp(float2(float2(p))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))));\n}\nfloat4 fundo(int2 p, int2 gT){\nif(!temFundo())return float4(0.0);\nreturn convencao(float4(0.0));\n}\nvoid entradas(int2 p, out float4 de, out float4 para, int2 gT){\nfloat4 a=camada(p), b=fundo(p, gT);\nif(transitionDir==1.0){\nde=b;\npara=a;\n}\nelse{\nde=a;\npara=b;\n}\n}\nfloat mono(float3 c){\nreturn(0.3125*c.r+0.5*c.g)+0.1875*c.b;\n}\nfloat padrao(int2 p, int2 gT){\nfloat4 f, t;\nentradas(p, int4(f), t, gT);\nfloat L;\nif(useLumaOf==0.0)L=abs(mono(t.rgb-f.rgb));\nelse if(useLumaOf==1.0)L=mono(t.rgb-f.rgb)*0.5+0.5;\nelse if(useLumaOf==2.0)L=mono(f.rgb*t.rgb);\nelse if(useLumaOf==3.0){\nfloat3 a=max(f.rgb, float3(0.0)), b=max(t.rgb, float3(0.0));\nL=mono(a+b-a*b);\n}\nelse if(useLumaOf==4.0)L=mono(f.rgb);\nelse L=mono(t.rgb);\nfloat g0=clamp(L, 0.0, 1.0);\nbool direto=useLumaOf==1.0||useLumaOf==2.0||useLumaOf==3.0||useLumaOf==5.0;\nif(direto)return((invertPattern)!=0.0)?1.0-g0:g0;\nreturn((invertPattern)!=0.0)?g0:1.0-g0;\n}\nfloat larguraDoPadrao(float gEscala){\nreturn clamp(smoothPattern*gEscala, 0.0, LARGURA_MAX);\n}\nfloat padraoDesfocado(int2 q, bool emX, int2 gT, int2 gN, int2 gInicio, float gEscala){\nfloat w=larguraDoPadrao(gEscala);\nint n=int(floor(w));\nfloat f=w-float(n);\nfloat soma=0.0;\n{\nint d=-n-1;\nfor(int _nova_w0=0;_nova_w0<32;_nova_w0++){\nif(!(d<=n+1)){\nbreak;\n}\nfloat k=(1.0-f)*pesoDasCaixas(d, n)+f*pesoDasCaixas(d, n+1);\nif(k==0.0){\nd++;\ncontinue;\n}\nint2 p=naCamada(q+(emX?int2(d, 0):int2(0, d)), gN, gInicio);\nsoma+=k*(emX?padrao(p, gT):ler24(float4(unpremul(bX.eval(clamp(float2(float2(p))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))))));\nd++;\n}\n}\nreturn soma;\n}\nfloat passou(){\nif(autoTrans==1.0){\nfloat duracao=(duration>1e-6?clamp(time/duration, 0.0, 1.0):0.0)>1e-6?time/(duration>1e-6?clamp(time/duration, 0.0, 1.0):0.0):0.0;\nreturn duracao>(1.0/30.0)?clamp(time/(duracao-(1.0/30.0)), 0.0, 1.0):0.0;\n}\nreturn dissolvePercent/100.0;\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nint2 gT;\nint2 gN;\nint2 gInicio;\nfloat gEscala;\n{\ngT=int2(size);\ngN=int2(clamp(float2(int2(floor(max(clamp(layer/max(size, float2(1.0)), float2(0.001), float2(1.0)), float2(0.001))*float2(float2(gT))+0.5))), float2(int2(1)), float2(gT)));\ngInicio=(gT-gN)/2;\ngEscala=pixel>0.0?pixel:1.0;\n}\nint2 t=int2(min(float2(int2(floor((coord/max(size, float2(1.0)))*float2(float2(gT))))), float2(gT-int2(1))));\nint2 q=t-gInicio;\nbool fora=any(lessThan(q, int2(0)))||any(greaterThanEqual(q, gN));\nif(_nova_pass==0){\noutColor=fora?float4(0.0):gravar24(padraoDesfocado(q, true, gT, gN, gInicio, gEscala));\n{\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\nif(fora){\noutColor=float4(unpremul(image.eval(clamp(float2(float2(t))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\n{\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\nfloat g2=larguraDoPadrao(gEscala)>0.0?padraoDesfocado(q, false, gT, gN, gInicio, gEscala):padrao(t, gT);\nfloat s=max(softness, 0.001);\nfloat w=clamp((g2-(1.0+(-s-1.0)*passou()))/s, 0.0, 1.0);\nfloat4 f, to;\nentradas(t, int4(f), to, gT);\nfloat4 r=f+(to-f)*w;\nfloat a=opacity==0.0?1.0:clamp(r.a, 0.0, 1.0);\nfloat3 reta=opacity!=1.0?r.rgb:(a>0.0?r.rgb/a:float3(0.0));\nreta=clamp(reta, float3(0.0), float3(1.0));\noutColor=float4(floor(reta*255.0+0.5)/255.0, a);\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n"
+  }
+ ]
+}

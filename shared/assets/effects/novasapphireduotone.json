@@ -1,0 +1,58 @@
+{
+ "id": "novasapphireduotone",
+ "name": "S_DuoTone (Boris FX)",
+ "category": "color",
+ "suite": "Boris FX",
+ "description": "Paints the image between two colors by brightness, just like Sapphire's S_DuoTone.",
+ "params": [
+  {
+   "id": "color1",
+   "label": "Color1",
+   "type": "color",
+   "default": "#ffffe6cc"
+  },
+  {
+   "id": "color0",
+   "label": "Color0",
+   "type": "color",
+   "default": "#ff000033"
+  },
+  {
+   "id": "invert",
+   "label": "Invert",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "threshold",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0.5,
+   "min": -0.5,
+   "max": 1.5,
+   "step": 0.01
+  },
+  {
+   "id": "softness",
+   "label": "Softness",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.001,
+   "max": 4.0,
+   "step": 0.01
+  },
+  {
+   "id": "mixWithSource",
+   "label": "Mix With Source",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.sduotone",
+ "novaSourceSha256": "4f90b627cb6349c474efa6776dd1dbef3470947c425b08d05933bd5dac26074b",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform half4 color1;\nuniform half4 color0;\nuniform float invert;\nuniform float threshold;\nuniform float softness;\nuniform float mixWithSource;\nfloat fixa(float x);\n float mul(float a, float b);\n float2 produtoExato(float a, float b);\n float restoDaDivisao(float a, float b, float q);\n float divisao(float a, float b);\n float fixo(float v);\n float3 fonte8(float4 c);\n float canal8(float v);\n float3 cor8(float4 c);\n float fixa(float x){\nreturn x;\n}\nfloat mul(float a, float b){\nreturn fixa(a*b);\n}\nfloat2 produtoExato(float a, float b){\nfloat p=mul(a, b);\nfloat t=mul(4097.0, a);\nfloat ah=t-fixa(t-a);\nfloat al=a-ah;\nt=mul(4097.0, b);\nfloat bh=t-fixa(t-b);\nfloat bl=b-bh;\nfloat e=fixa(fixa(fixa(mul(ah, bh)-p)+mul(ah, bl))+mul(al, bh))+mul(al, bl);\nreturn float2(p, e);\n}\nfloat restoDaDivisao(float a, float b, float q){\nfloat2 p=produtoExato(q, b);\nreturn fixa(a-p.x)-p.y;\n}\nfloat divisao(float a, float b){\nreturn b!=0.0?(a/b):0.0;\n}\nfloat fixo(float v){\nfloat m=abs(v)*65536.0;\nfloat i=floor(m);\nfloat r=(i+(m-i>=0.5?1.0:0.0))/65536.0;\nreturn v<0.0?-r:r;\n}\nconst float K_R=0.3125, K_G=0.5, K_B=0.1875;\nfloat3 fonte8(float4 c){\nfloat3 n=floor(clamp(c.rgb, float3(0.0), float3(1.0))*255.0+0.5);\nfloat inv=0.003921568859368563;\nreturn float3(mul(n.r, inv), mul(n.g, inv), mul(n.b, inv));\n}\nfloat canal8(float v){\nfloat n=floor(clamp(v, 0.0, 1.0)*255.0+0.5);\nfloat q=mul(n, 0.003921568859368563);\nreturn q;\n}\nfloat3 cor8(float4 c){\nreturn float3(canal8(c.r), canal8(c.g), canal8(c.b));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 fonte=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat3 c=fonte8(fonte);\nfloat soft=max(fixo(softness), 0.0009918212890625);\nfloat thr=fixo(threshold);\nfloat mix_=fixo(mixWithSource);\nfloat3 c1=cor8(float4(color1));\nfloat3 c0=cor8(float4(color0));\nfloat mono=fixa(fixa(mul(c.r, K_R)+mul(c.g, K_G))+mul(c.b, K_B));\nfloat bw=fixa(divisao(mono, soft)+fixa(0.5-divisao(thr, soft)));\nif(((invert)!=0.0))bw=fixa(1.0-bw);\nfloat3 o;\nfor(int k=0;k<3;k++){\nfloat d=bw<=0.0?((k)<=1?((k)<=0?c0.x:c0.y):c0.z):(bw>=1.0?((k)<=1?((k)<=0?c1.x:c1.y):c1.z):fixa(mul(bw, fixa(((k)<=1?((k)<=0?c1.x:c1.y):c1.z)-((k)<=1?((k)<=0?c0.x:c0.y):c0.z)))+((k)<=1?((k)<=0?c0.x:c0.y):c0.z)));\nif(mix_!=0.0)d=fixa(d+mul(fixa(((k)<=1?((k)<=0?c.x:c.y):c.z)-d), mix_));\n{\nint _ai=k;\nif(_ai<=0)o.x=d;\nelse if(_ai==1)o.y=d;\nelse o.z=d;\n}\n}\nfloat3 q=clamp(floor(float3(fixa(mul(o.r, 255.0)+0.5), fixa(mul(o.g, 255.0)+0.5), fixa(mul(o.b, 255.0)+0.5))), float3(0.0), float3(255.0));\n{\nfloat4 _nova_out=clamp(float4(q/255.0, fonte.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
+ "thumbnail": "thumb/novasapphireduotone.webp"
+}

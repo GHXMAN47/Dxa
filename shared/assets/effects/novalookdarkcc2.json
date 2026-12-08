@@ -1,0 +1,27 @@
+{
+ "id": "novalookdarkcc2",
+ "name": "Dark CC 2",
+ "category": "color",
+ "suite": "Nova",
+ "description": "Ready-made color grade (snow's preset).",
+ "params": [
+  {
+   "id": "uIntensidade",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.look.dark-cc-2",
+ "novaSourceSha256": "cfb41c5c7331fafafceed5eb65d84431b5f7c98bb9dbfcebdd05130621bda269",
+ "stages": [
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nconst int _nova_pass=0;\nuniform float uIntensidade;\nconst float uDetalhe=1.0;\nconst float uGlow=1.0;\nfloat acDeltaNivel();\n float3 paraLuz(float3 c);\n float3 paraTela(float3 l);\n float3 lut(float3 c, float linha0);\n float ruidoDoPixel(, float2 coord);\n float4 guardar(float3 luz, float2 coord);\n float3 abrir(float3 g);\n float3 cortar(float3 c, float limiar, float joelho);\n float3 fim(float2 uv);\n float acDeltaNivel(){\nfloat2 tam=float2(float2(int2(size)))/max(pixel, 0.05);\nreturn log2(max(min(tam.x, tam.y), 16.0)/1080.0);\n}\nfloat3 paraLuz(float3 c){\nfloat3 alto=pow(max(c+0.055, float3(0.0))/1.055, float3(2.4));\nreturn mix(c/12.92, alto, step(float3(0.04045), c));\n}\nfloat3 paraTela(float3 l){\nfloat3 s=max(l, float3(0.0));\nreturn mix(s*12.92, 1.055*pow(s, float3(1.0/2.4))-0.055, step(float3(0.0031308), s));\n}\nfloat3 lut(float3 c, float linha0){\nfloat2 tam=float2(float2(int2(size)));\nfloat3 p=clamp(c, float3(0.0), float3(1.0))*32.0;\nfloat b0=floor(p.b);\nfloat b1=min(b0+1.0, 32.0);\nfloat t=p.b-b0;\nfloat v=(linha0+p.g+0.5)/tam.y;\nfloat3 a=float4(unpremul(image.eval(clamp((float2((b0*33.0+p.r+0.5)/tam.x, v))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb;\nfloat3 d=float4(unpremul(image.eval(clamp((float2((b1*33.0+p.r+0.5)/tam.x, v))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb;\nreturn mix(a, d, t);\n}\nfloat ruidoDoPixel(, float2 coord){\nreturn fract(52.9829189*fract(dot(float4(coord, 0.0, 1.0).xy, float2(0.06711056, 0.00583715))))-0.5;\n}\nfloat4 guardar(float3 luz, float2 coord){\nreturn float4(sqrt(max(luz, float3(0.0)))+ruidoDoPixel(, coord)/255.0, 1.0);\n}\nfloat3 abrir(float3 g){\nreturn g*g;\n}\nfloat3 cortar(float3 c, float limiar, float joelho){\nfloat vista=dot(c, float3(0.2126, 0.7152, 0.0722));\nfloat t=clamp((vista-limiar)/max(joelho, 0.0001), 0.0, 1.0);\nreturn paraLuz(c)*(t*t*(3.0-2.0*t));\n}\nfloat3 fim(float2 uv){\nfloat3 c=clamp(float4(unpremul(image.eval(clamp((uv)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb, float3(0.0), float3(1.0));\nc=lut(c, 0.0);\nreturn c;\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 base=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\n{\nfloat4 _nova_out=clamp(float4(mix(base.rgb, fim((coord/max(size, float2(1.0)))), uIntensidade), base.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n"
+  }
+ ]
+}

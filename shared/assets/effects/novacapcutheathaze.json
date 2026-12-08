@@ -35,6 +35,6 @@
  ],
  "novaId": "nova.effect.capcut.heat.haze",
  "novaSourceSha256": "709ab26e256ef28f05104437d7c4bee116280851df7a9eae4e0f79e402da3497",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float amount;\nuniform float frequency;\nuniform float speed;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat w=sin(uv.y*frequency+time*speed)*sin(uv.x*frequency*0.5-time*speed*0.7);\nuv.x+=w*amount;\n{\nfloat4 _nova_out=clamp(float4(unpremul(image.eval(clamp((clamp(uv, 0.0, 1.0))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))), 0.0, 1.0);\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float amount;\nuniform float frequency;\nuniform float speed;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat w=sin(uv.y*frequency+time*speed)*sin(uv.x*frequency*0.5-time*speed*0.7);\nuv.x+=w*amount;\n{\nfloat4 _nova_out=clamp(float4(unpremul(image.eval(clamp((clamp(uv, float2(0.0), float2(1.0)))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
  "thumbnail": "thumb/novacapcutheathaze.webp"
 }

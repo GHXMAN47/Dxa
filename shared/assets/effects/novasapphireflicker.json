@@ -1,0 +1,139 @@
+{
+ "id": "novasapphireflicker",
+ "name": "S_Flicker (Boris FX)",
+ "category": "time",
+ "suite": "Boris FX",
+ "description": "Sapphire's Flicker: the image's brightness and colour flicker every frame, randomly or as a wave.",
+ "params": [
+  {
+   "id": "amplitude",
+   "label": "Amplitude",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "randLumaAmp",
+   "label": "Rand Luma Amp",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "randColorAmp",
+   "label": "Rand Color Amp",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "randFreq",
+   "label": "Rand Freq",
+   "type": "float",
+   "default": 30.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "waveAmp",
+   "label": "Wave Amp",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "waveFreq",
+   "label": "Wave Freq",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "waveRPhase",
+   "label": "Wave R Phase",
+   "type": "float",
+   "default": 0.0,
+   "min": -10.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "waveGPhase",
+   "label": "Wave G Phase",
+   "type": "float",
+   "default": 0.0,
+   "min": -10.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "waveBPhase",
+   "label": "Wave B Phase",
+   "type": "float",
+   "default": 0.0,
+   "min": -10.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "redAmp",
+   "label": "Red Amp",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "greenAmp",
+   "label": "Green Amp",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "blueAmp",
+   "label": "Blue Amp",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "brightness",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0.123,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.001
+  }
+ ],
+ "novaId": "nova.effect.sflicker",
+ "novaSourceSha256": "7acacdc7c42702766de859151e5ff03189db7db6e20dcc7f78c866d9d7cf4e8a",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float amplitude;\nuniform float randLumaAmp;\nuniform float randColorAmp;\nuniform float randFreq;\nuniform float waveAmp;\nuniform float waveFreq;\nuniform float waveRPhase;\nuniform float waveGPhase;\nuniform float waveBPhase;\nuniform float redAmp;\nuniform float greenAmp;\nuniform float blueAmp;\nuniform float brightness;\nuniform float seed;\nconst int LARGURA=1024;\nconst float PASSO=16.0;\nconst float FAIXA=0.94;\nconst float SEMENTE=0.122986;\nconst int TAMANHO=32769;\nint linhaDoTrecho(int t);\n float amostra(int trecho, int i);\n float ruido(int trecho, float u);\n int linhaDoTrecho(int t){\nif(t==0)return 0;\nif(t==1)return 33;\nif(t==2)return 66;\nif(t==3)return 99;\nreturn 0;\n}\nconst float PI2=6.28318530718;\nfloat amostra(int trecho, int i){\nint volta=2*(TAMANHO-1);\nif(i<0)i=-i;\ni=i-(i/volta)*volta;\nif(i>TAMANHO-1)i=volta-i;\nfloat4 t=float4(unpremul(image.eval(clamp(float2(float2(int2(i-(i/LARGURA)*LARGURA, linhaDoTrecho(trecho)+i/LARGURA)))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nreturn((floor(t.r*255.0+0.5)*256.0+floor(t.g*255.0+0.5))/65535.0*2.0-1.0)*FAIXA;\n}\nfloat ruido(int trecho, float u){\nfloat desvio=abs(seed-SEMENTE)<0.0006?0.0:fract(seed*0.61803+0.137)*1500.0+37.0;\nfloat x=(abs(u)+desvio)*PASSO;\nfloat i=floor(x), f=x-i;\nint k=int(i);\nfloat p0=amostra(trecho, k-1), p1=amostra(trecho, k), p2=amostra(trecho, k+1), p3=amostra(trecho, k+2);\nreturn p1+0.5*f*(p2-p0+f*(2.0*p0-5.0*p1+4.0*p2-p3+f*(3.0*(p1-p2)+p3-p0)));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 cor=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat u=randFreq*time;\nfloat3 pisca=float3(0.0);\nif(randLumaAmp!=0.0)pisca+=randLumaAmp*ruido(0, u);\nif(randColorAmp!=0.0)pisca+=randColorAmp*float3(ruido(1, u), ruido(2, u), ruido(3, u));\nif(waveAmp!=0.0)pisca+=waveAmp*cos(PI2*(waveFreq*time-float3(waveRPhase, waveGPhase, waveBPhase)));\nfloat3 ganho=max(float3(0.0), float3(brightness+amplitude*float3(redAmp, greenAmp, blueAmp)*pisca));\n{\nfloat4 _nova_out=clamp(float4(clamp(cor.rgb*ganho, float3(0.0), float3(1.0)), cor.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
+ "thumbnail": "thumb/novasapphireflicker.webp"
+}

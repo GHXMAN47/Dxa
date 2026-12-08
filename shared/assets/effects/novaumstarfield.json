@@ -1,0 +1,52 @@
+{
+ "id": "novaumstarfield",
+ "name": "Starfield Overlay (Ultra Motion)",
+ "category": "3d",
+ "suite": "Ultra Motion",
+ "description": "Three parallax star layers over the content.",
+ "params": [
+  {
+   "id": "density",
+   "label": "Densidade",
+   "type": "float",
+   "default": 140.0,
+   "min": 10.0,
+   "max": 400.0,
+   "step": 2.0
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.05,
+   "min": 0.0,
+   "max": 0.5,
+   "step": 0.002
+  },
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 0.9,
+   "min": 0.0,
+   "max": 1.5,
+   "step": 0.02
+  },
+  {
+   "id": "onDark",
+   "label": "Só no escuro",
+   "type": "switch",
+   "default": true
+  }
+ ],
+ "novaId": "nova.effect.ultramotion.starfield",
+ "novaSourceSha256": "f6d7db067b34df26152d16eca190146202fe6fc19be6bcad7981ac37698f362a",
+ "stages": [
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nconst int _nova_pass=0;\nuniform float density;\nuniform float speed;\nuniform float intensity;\nuniform float onDark;\nconst float3 LUMA=float3(0.2126, 0.7152, 0.0722);\nfloat hash21(float2 p);\n float camada(float2 uv, float d, float velo);\n float hash21(float2 p){\np=fract(p*float2(123.34, 456.21));\np+=dot(p, p+45.32);\nreturn fract(p.x*p.y);\n}\nfloat camada(float2 uv, float d, float velo){\nfloat2 g=uv*d+float2(time*velo, 0.0);\nfloat2 cell=floor(g);\nfloat2 f=fract(g)-0.5;\nfloat r=hash21(cell);\nfloat r2=hash21(cell+31.1);\nif(r<0.9)return 0.0;\nfloat2 pos=(float2(r, r2)-0.5)*0.4;\nfloat dist=length(f-pos);\nreturn smoothstep(0.18, 0.0, dist)*(0.5+r2*0.5);\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 _local_orig=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat n=0.0;\nn+=camada((coord/max(size, float2(1.0))), density*0.5, speed*0.4)*0.6;\nn+=camada((coord/max(size, float2(1.0))), density, speed)*1.0;\nn+=camada((coord/max(size, float2(1.0))), density*1.8, speed*1.8)*0.4;\nfloat l=dot(_local_orig.rgb, LUMA);\nfloat peso=((onDark)!=0.0)?(1.0-smoothstep(0.2, 0.6, l)):1.0;\n{\nfloat4 _nova_out=clamp(float4(_local_orig.rgb+float3(n*intensity*peso), _local_orig.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n"
+  }
+ ],
+ "thumbnail": "thumb/novaumstarfield.webp"
+}

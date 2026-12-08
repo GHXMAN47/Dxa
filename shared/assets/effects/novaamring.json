@@ -1,0 +1,276 @@
+{
+ "id": "novaamring",
+ "name": "Ring (Alight Motion)",
+ "category": "3d",
+ "suite": "Alight Motion",
+ "description": "Renders a faux-3D ring with flat faces, using the layer as a surface texture (Alight Motion's Ring).",
+ "params": [
+  {
+   "id": "orient",
+   "label": "Orientação",
+   "type": "angle",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "rotate_x",
+   "label": "Rotação X",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "rotate_y",
+   "label": "Rotação Y",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "rotate_z",
+   "label": "Rotação Z",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "radius",
+   "label": "Raio",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 10.0,
+   "step": 0.001
+  },
+  {
+   "id": "thickness",
+   "label": "Largura",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.01,
+   "max": 10.0,
+   "step": 0.001
+  },
+  {
+   "id": "height",
+   "label": "Comprimento",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.01,
+   "max": 10.0,
+   "step": 0.001
+  },
+  {
+   "id": "smoothing",
+   "label": "Suavização",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.001
+  },
+  {
+   "id": "position_x",
+   "label": "Posição X",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "position_y",
+   "label": "Posição Y",
+   "type": "float",
+   "default": 100.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "position_z",
+   "label": "Posição Z",
+   "type": "float",
+   "default": 600.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "scale",
+   "label": "Escala",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "shadingType",
+   "label": "Sombreamento",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Plano",
+    "Ponto de Luz",
+    "Luz direcional",
+    "Mapa de profundidade",
+    "Mapa normal",
+    "Mapa Normal e de Profundidade"
+   ]
+  },
+  {
+   "id": "lightIntensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.001
+  },
+  {
+   "id": "shine",
+   "label": "Brilho",
+   "type": "float",
+   "default": 0.8,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "spec",
+   "label": "Especularidade",
+   "type": "float",
+   "default": 30.0,
+   "min": 1.0,
+   "max": 150.0,
+   "step": 0.5
+  },
+  {
+   "id": "ambient",
+   "label": "Ambiente",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "lightColor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "lightDir",
+   "label": "Direção",
+   "type": "point",
+   "default": [
+    75.0,
+    -75.0
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "lightDepth",
+   "label": "Elevação",
+   "type": "float",
+   "default": 100.0,
+   "min": -100.0,
+   "max": 800.0,
+   "step": 0.5
+  },
+  {
+   "id": "mirror",
+   "label": "Espelhar",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "texStretch",
+   "label": "Esticar",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "texRepeatX",
+   "label": "Repetir X",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 20.0,
+   "step": 0.01
+  },
+  {
+   "id": "texRepeatY",
+   "label": "Repetir Y",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 20.0,
+   "step": 0.01
+  },
+  {
+   "id": "texAngle",
+   "label": "Ângulo",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.1
+  },
+  {
+   "id": "texCrop",
+   "label": "Recortar",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 2.0,
+   "step": 0.001
+  },
+  {
+   "id": "texTwirl",
+   "label": "Giro",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.1
+  },
+  {
+   "id": "texOffset",
+   "label": "Deslocamento",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "MAX_ITER",
+   "label": "Precisão",
+   "type": "float",
+   "default": 60.0,
+   "min": 10.0,
+   "max": 200.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nova.effect.am-ring",
+ "novaSourceSha256": "28fb6b1b2c713383978057067a7b75bafcf97fd7bc5c0969ed96341ac2df0655",
+ "sksl": "uniform shader image;\nuniform shader below;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float orient;\nuniform float rotate_x;\nuniform float rotate_y;\nuniform float rotate_z;\nuniform float radius;\nuniform float thickness;\nuniform float height;\nuniform float smoothing;\nuniform float position_x;\nuniform float position_y;\nuniform float position_z;\nuniform float scale;\nuniform float shadingType;\nuniform float lightIntensity;\nuniform float shine;\nuniform float spec;\nuniform float ambient;\nuniform half4 lightColor;\nuniform float2 lightDir;\nuniform float lightDepth;\nuniform float mirror;\nuniform float texStretch;\nuniform float texRepeatX;\nuniform float texRepeatY;\nuniform float texAngle;\nuniform float texCrop;\nuniform float texTwirl;\nuniform float2 texOffset;\nuniform float MAX_ITER;\nfloat4x4 _nova_orient_mat(float _nova_deg);\n bool _nova_isinf(float _vi);\n bool2 _nova_isinf(float2 _vi);\n bool3 _nova_isinf(float3 _vi);\n bool4 _nova_isinf(float4 _vi);\n bool _nova_isnan(float _vn);\n bool2 _nova_isnan(float2 _vn);\n bool3 _nova_isnan(float3 _vn);\n bool4 _nova_isnan(float4 _vn);\n float4x4 rotationAxisAngle(float3 v, float angle);\n float sdCappedCylinder(float3 p, float h, float r);\n float opSmoothSubtraction(float d1, float d2, float k);\n float dist(float3 p, float3 position, float4x4 orientAndRotate);\n float march(float3 ro, float3 rd, float3 position, float4x4 orientAndRotate);\n float3 calcNormal(float3 p, float3 position, float4x4 orientAndRotate);\n float lighting(float3 p, float3 n);\n float directionalLighting(float3 p, float3 n);\n float4 applyShading(float4 texColor, float3 p, float3 n, float d, float3 position);\n float2 mapTexture(float2 texCoord);\n float4 preMultiplicada(float4 c);\n float4 camadaNoPonto(float2 uv);\n float3 fundoNoPixel(, float2 coord);\n float4 paraReta(float4 p, float2 coord);\n float2 naCamada(float2 t);\n float4x4 _nova_orient_mat(float _nova_deg){\nfloat _nova_r=radians(_nova_deg);\nfloat _nova_c=cos(_nova_r);\nfloat _nova_s=sin(_nova_r);\nreturn float4x4(float4(_nova_c, _nova_s, 0.0, 0.0), float4(-_nova_s, _nova_c, 0.0, 0.0), float4(0.0, 0.0, 1.0, 0.0), float4(0.0, 0.0, 0.0, 1.0));\n}\nbool _nova_isinf(float _vi){\nreturn abs(_vi)>1e30;\n}\nbool2 _nova_isinf(float2 _vi){\nreturn greaterThan(abs(_vi), float2(1e30));\n}\nbool3 _nova_isinf(float3 _vi){\nreturn greaterThan(abs(_vi), float3(1e30));\n}\nbool4 _nova_isinf(float4 _vi){\nreturn greaterThan(abs(_vi), float4(1e30));\n}\nbool _nova_isnan(float _vn){\nreturn!(_vn==_vn);\n}\nbool2 _nova_isnan(float2 _vn){\nreturn notEqual(_vn, _vn);\n}\nbool3 _nova_isnan(float3 _vn){\nreturn notEqual(_vn, _vn);\n}\nbool4 _nova_isnan(float4 _vn){\nreturn notEqual(_vn, _vn);\n}\nfloat4x4 rotationAxisAngle(float3 v, float angle){\nfloat s=sin(angle);\nfloat c=cos(angle);\nfloat ic=1.0-c;\nreturn float4x4(v.x*v.x*ic+c, v.y*v.x*ic-s*v.z, v.z*v.x*ic+s*v.y, 0.0, v.x*v.y*ic+s*v.z, v.y*v.y*ic+c, v.z*v.y*ic-s*v.x, 0.0, v.x*v.z*ic-s*v.y, v.y*v.z*ic+s*v.x, v.z*v.z*ic+c, 0.0, 0.0, 0.0, 0.0, 1.0);\n}\nfloat sdCappedCylinder(float3 p, float h, float r){\nfloat2 d=abs(float2(length(p.xz), p.y))-float2(h, r);\nreturn min(max(d.x, d.y), 0.0)+length(max(d, float2(0.0)));\n}\nfloat opSmoothSubtraction(float d1, float d2, float k){\nfloat h=clamp(0.5-0.5*(d2+d1)/k, 0.0, 1.0);\nreturn mix(d2,-d1, h)+k*h*(1.0-h);\n}\nfloat dist(float3 p, float3 position, float4x4 orientAndRotate){\nfloat d=100000000.0;\np=p-(position/100.);\np=(float4(p, 1.)*orientAndRotate).xyz;\nfloat outer=sdCappedCylinder(p, radius-smoothing, height-smoothing)-smoothing;\nfloat inner=sdCappedCylinder(p, radius-thickness, height+0.1);\nreturn opSmoothSubtraction(inner, outer, smoothing);\n}\nfloat march(float3 ro, float3 rd, float3 position, float4x4 orientAndRotate){\nfloat d=0.0;\nfor(int i=0;i<32;i++){\nif(!(i<int(MAX_ITER))){\nbreak;\n}\nfloat3 p=ro+rd*d;\nfloat dd=dist(p, position, orientAndRotate);\nd+=dd;\nif(dd<0.00001||d>1000.0)break;\n}\nreturn d;\n}\nfloat3 calcNormal(float3 p, float3 position, float4x4 orientAndRotate){\nfloat d=dist(p, position, orientAndRotate);\nfloat2 e=float2(.01, 0.);\nreturn float3(normalize(d-float3(dist(p-e.xyy, position, orientAndRotate), dist(p-e.yxy, position, orientAndRotate), dist(p-e.yyx, position, orientAndRotate))));\n}\nfloat lighting(float3 p, float3 n){\nfloat3 lightPos=float3(lightDir.x/2.0,-lightDir.y/2.0,-lightDepth*2.0);\nfloat3 l=normalize(lightPos-p);\nreturn dot(n, l);\n}\nfloat directionalLighting(float3 p, float3 n){\nfloat3 lightPos=float3(lightDir.x/2.0,-lightDir.y/2.0,-lightDepth*2.0);\nfloat3 l=normalize(lightPos);\nreturn dot(n, l);\n}\nfloat4 applyShading(float4 texColor, float3 p, float3 n, float d, float3 position){\nfloat4 result=float4(0.);\nfloat a=smoothstep(30.0, 9., d);\na*=smoothstep(0.3, 0.2, n.z);\nif(shadingType==0.0){\nresult=texColor*a;\n}\nelse if(shadingType==1.0){\nfloat l=lighting(p, n);\nfloat3 tc=texColor.rgb;\nfloat3 surface=tc*ambient+tc*lightColor.rgb*l*(1.-ambient);\nsurface*=lightIntensity;\nfloat s=pow(l, spec);\nsurface=mix(surface*(1.-shine*0.1), float3(1.), shine*s);\nresult=float4(surface, texColor.a)*a;\n}\nelse if(shadingType==2.0){\nfloat l=directionalLighting(p, n);\nfloat3 tc=texColor.rgb;\nfloat3 surface=tc*ambient+tc*lightColor.rgb*l*(1.-ambient);\nsurface*=lightIntensity;\nfloat s=pow(l, spec);\nsurface=mix(surface*(1.-shine*0.1), float3(1.), shine*s);\nresult=float4(surface, texColor.a)*a;\n}\nelse if(shadingType==3.0){\nfloat ds=max(radius, height)*2.5;\nfloat dd=1.-((d-(position/100.).z+ds/2.)/ds);\nresult=float4(dd, dd, dd, 1.)*a;\n}\nelse if(shadingType==4.0){\nresult=float4((n/2.)+0.5, 1.)*a;\n}\nelse if(shadingType==5.0){\nfloat ds=max(radius, height)*2.5;\nfloat dd=1.-((d-(position/100.).z+ds/2.)/ds);\nresult=float4(((n/2.)+0.5)*dd, 1.)*a;\n}\nreturn result;\n}\nfloat2 mapTexture(float2 texCoord){\nfloat texRad=texAngle*0.0174533;\nfloat texCos=cos(texRad);\nfloat texSin=sin(texRad);\nfloat2x2 texRot=float2x2(texCos,-texSin, texSin, texCos);\nfloat texTwirlRad=texTwirl*0.0174533;\nfloat texTwirlCos=cos(texTwirlRad);\nfloat texTwirlSin=sin(texTwirlRad);\nfloat2x2 texTwirlRot=float2x2(texTwirlCos,-texTwirlSin, texTwirlSin, texTwirlCos);\nfloat2 texScaleVec=float2(1./texRepeatX, 1./texRepeatY);\ntexCoord*=texRot;\ntexCoord+=texOffset/1000.0;\ntexCoord/=texScaleVec;\nif(((mirror)!=0.0)){\ntexCoord=abs(mod(texCoord-float2(1.0, 1.0), float2(2.0, 2.0))-float2(1.0, 1.0));\n}\nelse{\ntexCoord=mod(texCoord, float2(1.0, 1.0));\n}\ntexCoord-=0.5;\ntexCoord=texCoord*(1.-5./size);\ntexCoord*=texCrop;\ntexCoord*=texTwirlRot;\ntexCoord+=0.5;\nreturn texCoord;\n}\nfloat4 preMultiplicada(float4 c){\nreturn float4(c.rgb*c.a, c.a);\n}\nfloat4 camadaNoPonto(float2 uv){\nint2 T=int2(size);\nfloat2 p=uv*float2(float2(T))-0.5;\nfloat2 i=floor(p);\nfloat2 f=p-i;\nint2 a=int2(i);\nint2 m=T-1;\nfloat4 c00=preMultiplicada(float4(unpremul(image.eval(clamp(float2(float2(int2(clamp(float2(a), float2(int2(0)), float2(m)))))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))));\nfloat4 c10=preMultiplicada(float4(unpremul(image.eval(clamp(float2(float2(int2(clamp(float2(a+int2(1, 0)), float2(int2(0)), float2(m)))))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))));\nfloat4 c01=preMultiplicada(float4(unpremul(image.eval(clamp(float2(float2(int2(clamp(float2(a+int2(0, 1)), float2(int2(0)), float2(m)))))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))));\nfloat4 c11=preMultiplicada(float4(unpremul(image.eval(clamp(float2(float2(int2(clamp(float2(a+int2(1, 1)), float2(int2(0)), float2(m)))))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))));\nreturn mix(mix(c00, c10, f.x), mix(c01, c11, f.x), f.y);\n}\nfloat3 fundoNoPixel(, float2 coord){\nint2 T=int2(size);\nint2 px=int2(clamp(float2(int2(floor(((coord/max(size, float2(1.0))))*float2(float2(T))))), float2(int2(0)), float2(T-1)));\nfloat4 f=float4(unpremul(below.eval(clamp(float2(float2(px))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nreturn float3(f.rgb*f.a);\n}\nfloat4 paraReta(float4 p, float2 coord){\nfloat4 q=floor(p*255.0+0.5)/255.0;\nif(all(lessThanEqual(q.rgb, float3(q.a))))return p.a>0.0?float4(min(float3(p.rgb/p.a), float3(1.0)), p.a):float4(0.0);\nfloat3 d=fundoNoPixel(, coord);\nfloat3 sobra=float3(q.rgb-d*q.a);\nfloat3 folga=float3(1.0-d);\nfloat a=q.a;\nfor(int i=0;i<3;i++){\nif(((i)<=1?((i)<=0?sobra.x:sobra.y):sobra.z)>0.0&&((i)<=1?((i)<=0?folga.x:folga.y):folga.z)>0.0)a=max(a,((i)<=1?((i)<=0?sobra.x:sobra.y):sobra.z)/((i)<=1?((i)<=0?folga.x:folga.y):folga.z));\n}\na=min(a, 1.0);\nreturn a>0.0?float4(clamp(d+sobra/a, float3(0.0), float3(1.0)), a):float4(0.0);\n}\nfloat2 naCamada(float2 t){\nfloat3 c=float3x3(1.0)*float3(t, 1.0);\nreturn float2(c.xy/c.z);\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat3 rotate=float3(rotate_x, rotate_y, rotate_z);\nfloat3 position=float3(position_x, position_y, position_z);\nfloat4x4 orientAndRotate;\nfloat3 r=rotate*0.0174533;\nfloat4x4 rx=rotationAxisAngle(float3(1., 0., 0.), r.x);\nfloat4x4 ry=rotationAxisAngle(float3(0., 1., 0.), r.y);\nfloat4x4 rz=rotationAxisAngle(float3(0., 0., 1.), r.z);\norientAndRotate=_nova_orient_mat(orient)*rz*rx*ry;\nfloat2 conteudo=max(layer, float2(1e-6));\nfloat2 st=float2(0.5+(naCamada(((coord/max(size, float2(1.0)))))-0.5)*size/conteudo);\nst.y=1.0-st.y;\nst-=0.5;\nst.x*=layer.x/layer.y;\nst/=scale;\nfloat3 ro=float3(0., 1.,-1.);\nfloat3 rd=normalize(float3(st, 1.));\nfloat d=march(ro, rd, position, orientAndRotate);\nfloat3 p=ro+rd*d;\nfloat3 n=calcNormal(p, position, orientAndRotate);\nfloat3 nn=n;\nfloat4 localCoord=float4(p-(position/100.), 1.);\nn=(float4(n, 1.)*orientAndRotate).xyz;\nlocalCoord*=orientAndRotate;\nfloat4 pp=localCoord;\nif(((texStretch)!=0.0)){\npp.y/=height;\n}\nfloat aa=atan(pp.x, pp.z)/6.2831+0.5;\nif(((texStretch)==0.0)){\naa*=radius*3.14159;\n}\nfloat2 texCoordOutside=float2(aa, pp.y/2.+0.5);\ntexCoordOutside.x=1.-mod(texCoordOutside.x+0.5, 1.);\nfloat2 texCoordEnds=localCoord.xz/(radius/1.5);\ntexCoordEnds=(texCoordEnds+1.)/2.;\ntexCoordEnds.y=n.y<0.0?1.-texCoordEnds.y:texCoordEnds.y;\nfloat2 texCoord=mix(texCoordOutside, texCoordEnds, abs(n.y));\ntexCoord=mapTexture(texCoord);\nfloat2 b=float2(0.5+(float2(texCoord.x, 1.0-texCoord.y)-0.5)*conteudo/size);\nfloat2 q=b;\nif(float3x3(1.0)==float3x3(1.0)){\nfloat3 c=float3x3(1.0)*float3(b, 1.0);\nbool afim=float3x3(1.0)[0].z==0.0&&float3x3(1.0)[1].z==0.0&&float3x3(1.0)[2].z==1.0;\nq=float2(afim?c.xy:c.xy/c.z);\n}\nbool foraDaConta=any(_nova_isinf(q))||any(_nova_isnan(q));\nfloat4 texColor=foraDaConta?preMultiplicada(float4(unpremul(image.eval(clamp((q)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))))):camadaNoPonto(q);\n{\nfloat4 _nova_out=clamp(paraReta(clamp(applyShading(texColor, p, nn, d), float4(0.0), float4(1.0)), coord), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
+ "thumbnail": "thumb/novaamring.webp"
+}

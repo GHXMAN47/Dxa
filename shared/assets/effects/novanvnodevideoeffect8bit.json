@@ -1,0 +1,67 @@
+{
+ "id": "novanvnodevideoeffect8bit",
+ "name": "Effect 8Bit (NV)",
+ "category": "stylize",
+ "suite": "Node Video",
+ "description": "NodeVideo effect 'NodeVideo/Effect_8bit', decompiled do bundle .unity3d.",
+ "params": [
+  {
+   "id": "_use_inner_mask",
+   "label": "Use Inner Mask",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_b_clip_mask",
+   "label": "B Clip Mask",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_show_inner_mask",
+   "label": "Show Inner Mask",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_Dithering",
+   "label": "Dithering",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_Downsampling",
+   "label": "Downsampling",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  },
+  {
+   "id": "_Opacity",
+   "label": "Opacity",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nv.effect.nodevideo-effect-8bit",
+ "novaSourceSha256": "1e93a30d750de0617be2925d29c86efd5c2e577352e5ba0e9b5500289607a09b",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _use_inner_mask;\nuniform float _b_clip_mask;\nuniform float _show_inner_mask;\nuniform float _Dithering;\nuniform float _Downsampling;\nuniform float _Opacity;\nfloat4 _nova_lut__PaletteLab(int _idx);\n float4 _nova_lut__PaletteRGB(int _idx);\n int int_bitfieldInsert(int base, int insert, int offset, int bits);\n float4 _nova_lut__PaletteLab(int _idx){\nif(_idx<=3){\nif(_idx<=1){\nif(_idx<=0){\nreturn float4(0.000000, 0.000000, 0.000000, 0.0);\n}\nelse{\nreturn float4(1.000000, 0.000000, 0.000000, 0.0);\n}\n}\nelse{\nif(_idx<=2){\nreturn float4(0.742167, 0.118595, 0.044449, 0.0);\n}\nelse{\nreturn float4(0.832900,-0.119291, 0.086311, 0.0);\n}\n}\n}\nelse{\nif(_idx<=5){\nif(_idx<=4){\nreturn float4(0.731392,-0.003779,-0.114853, 0.0);\n}\nelse{\nreturn float4(0.926321,-0.021422, 0.116286, 0.0);\n}\n}\nelse{\nif(_idx<=6){\nreturn float4(0.859916,-0.075349,-0.044032, 0.0);\n}\nelse{\nreturn float4(0.775400, 0.107526,-0.070557, 0.0);\n}\n}\n}\n}\nfloat4 _nova_lut__PaletteRGB(int _idx){\nif(_idx<=3){\nif(_idx<=1){\nif(_idx<=0){\nreturn float4(0.000000, 0.000000, 0.000000, 1.0);\n}\nelse{\nreturn float4(1.000000, 1.000000, 1.000000, 1.0);\n}\n}\nelse{\nif(_idx<=2){\nreturn float4(0.944883, 0.537258, 0.537258, 1.0);\n}\nelse{\nreturn float4(0.537258, 0.882901, 0.537258, 1.0);\n}\n}\n}\nelse{\nif(_idx<=5){\nif(_idx<=4){\nreturn float4(0.537258, 0.647091, 0.944883, 1.0);\n}\nelse{\nreturn float4(0.973871, 0.914612, 0.537258, 1.0);\n}\n}\nelse{\nif(_idx<=6){\nreturn float4(0.537258, 0.882901, 0.944883, 1.0);\n}\nelse{\nreturn float4(0.882901, 0.595398, 0.882901, 1.0);\n}\n}\n}\n}\nint int_bitfieldInsert(int base, int insert, int offset, int bits){\nfloat pOff=exp2(float(offset));\nfloat pEnd=bits>=31?2147483648.0:exp2(float(offset+bits));\nfloat span=bits>=31?2147483648.0:exp2(float(bits));\nfloat lo=mod(float(base), pOff);\nfloat hi=floor(float(base)/pEnd)*pEnd;\nfloat ins=mod(floor(float(insert)+0.5), span)*pOff;\nreturn int(hi+ins+lo);\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nfloat4 ImmCB_0[4];\nfloat4 u_xlat0;\nfloat4 u_xlat1;\nint u_xlati1;\nint2 u_xlatu1;\nbool u_xlatb1;\nfloat4 u_xlat2;\nbool2 u_xlatb2;\nfloat4 u_xlat3;\nfloat4 u_xlat4;\nfloat4 u_xlat5;\nfloat3 u_xlat7;\nint u_xlati7;\nfloat2 u_xlat13;\nbool u_xlatb13;\nfloat u_xlat19;\nImmCB_0[0]=float4(-0.5, 0.0, 0.0, 0.0);\nImmCB_0[1]=float4(0.0, 0.0, 0.0, 0.0);\nImmCB_0[2]=float4(0.25, 0.0, 0.0, 0.0);\nImmCB_0[3]=float4(-0.25, 0.0, 0.0, 0.0);\nu_xlat0=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))).xy)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nu_xlat1.xy=(coord/max(size, float2(1.0))).xy*size.xy;\nu_xlat13.x=float(int(_Downsampling));\nu_xlat1.xy=u_xlat1.xy/u_xlat13.xx;\nu_xlatu1.xy=int2(u_xlat1.xy);\nu_xlat2.xy=float2(float2(u_xlatu1.xy));\nu_xlat2.xy=u_xlat2.xy+float2(0.5, 0.5);\nu_xlat13.xy=u_xlat13.xx*u_xlat2.xy;\nu_xlat13.xy=u_xlat13.xy/size.xy;\nu_xlati7=int(int_bitfieldInsert(0, int(u_xlatu1.y), int(mod(float(1), 32.0)), 1));\nu_xlati1=int(int_bitfieldInsert(u_xlati7, int(u_xlatu1.x), int(mod(float(0), 32.0)), 1));\nu_xlat2=float4(unpremul(image.eval(clamp((u_xlat13.xy)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nu_xlat1.xyz=((u_xlati1)<=1?((u_xlati1)<=0?ImmCB_0[0]:ImmCB_0[1]):((u_xlati1)<=2?ImmCB_0[2]:ImmCB_0[3])).xxx*float3(_Dithering)+u_xlat2.xyz;\nu_xlat1.xyz=clamp(u_xlat1.xyz, float3(0.0), float3(1.0));\nu_xlat19=dot(float3(0.412221462, 0.536332548, 0.0514459945), u_xlat1.xyz);\nu_xlat3.x=dot(float3(0.211903498, 0.680699527, 0.10739696), u_xlat1.xyz);\nu_xlat1.x=dot(float3(0.0883024633, 0.28171885, 0.629978716), u_xlat1.xyz);\nu_xlat4.x=log2(u_xlat19);\nu_xlat4.y=log2(u_xlat3.x);\nu_xlat4.z=log2(u_xlat1.x);\nu_xlat1.xyz=u_xlat4.xyz*float3(0.333333343, 0.333333343, 0.333333343);\nu_xlat1.xyz=exp2(u_xlat1.xyz);\nu_xlat3.x=dot(float3(0.210454255, 0.793617785,-0.00407204684), u_xlat1.xyz);\nu_xlat3.y=dot(float3(1.9779985,-2.42859221, 0.45059371), u_xlat1.xyz);\nu_xlat3.z=dot(float3(0.0259040371, 0.782771766,-0.808675766), u_xlat1.xyz);\nu_xlat1.xyz=u_xlat3.xyz+(-_nova_lut__PaletteLab(0).xyz);\nu_xlat1.x=dot(u_xlat1.xyz, u_xlat1.xyz);\nu_xlat7.xyz=u_xlat3.xyz+(-_nova_lut__PaletteLab(1).xyz);\nu_xlat7.x=dot(u_xlat7.xyz, u_xlat7.xyz);\nu_xlatb13=u_xlat7.x<u_xlat1.x;\nu_xlat4.xyz=(bool(u_xlatb13))?_nova_lut__PaletteRGB(1).xyz:_nova_lut__PaletteRGB(0).xyz;\nu_xlat1.x=min(u_xlat7.x, u_xlat1.x);\nu_xlat7.xyz=u_xlat3.xyz+(-_nova_lut__PaletteLab(2).xyz);\nu_xlat7.x=dot(u_xlat7.xyz, u_xlat7.xyz);\nu_xlatb13=u_xlat7.x<u_xlat1.x;\nu_xlat4.xyz=(bool(u_xlatb13))?_nova_lut__PaletteRGB(2).xyz:u_xlat4.xyz;\nu_xlat1.x=min(u_xlat7.x, u_xlat1.x);\nu_xlat7.xyz=u_xlat3.xyz+(-_nova_lut__PaletteLab(3).xyz);\nu_xlat7.x=dot(u_xlat7.xyz, u_xlat7.xyz);\nu_xlatb13=u_xlat7.x<u_xlat1.x;\nu_xlat4.xyz=(bool(u_xlatb13))?_nova_lut__PaletteRGB(3).xyz:u_xlat4.xyz;\nu_xlat1.x=min(u_xlat7.x, u_xlat1.x);\nu_xlat7.xyz=u_xlat3.xyz+(-_nova_lut__PaletteLab(4).xyz);\nu_xlat7.x=dot(u_xlat7.xyz, u_xlat7.xyz);\nu_xlatb13=u_xlat7.x<u_xlat1.x;\nu_xlat4.xyz=(bool(u_xlatb13))?_nova_lut__PaletteRGB(4).xyz:u_xlat4.xyz;\nu_xlat1.x=min(u_xlat7.x, u_xlat1.x);\nu_xlat7.xyz=u_xlat3.xyz+(-_nova_lut__PaletteLab(5).xyz);\nu_xlat7.x=dot(u_xlat7.xyz, u_xlat7.xyz);\nu_xlatb13=u_xlat7.x<u_xlat1.x;\nu_xlat4.xyz=(bool(u_xlatb13))?_nova_lut__PaletteRGB(5).xyz:u_xlat4.xyz;\nu_xlat1.x=min(u_xlat7.x, u_xlat1.x);\nu_xlat7.xyz=u_xlat3.xyz+(-_nova_lut__PaletteLab(6).xyz);\nu_xlat7.x=dot(u_xlat7.xyz, u_xlat7.xyz);\nu_xlatb13=u_xlat7.x<u_xlat1.x;\nu_xlat4.xyz=(bool(u_xlatb13))?_nova_lut__PaletteRGB(6).xyz:u_xlat4.xyz;\nu_xlat1.x=min(u_xlat7.x, u_xlat1.x);\nu_xlat7.xyz=u_xlat3.xyz+(-_nova_lut__PaletteLab(7).xyz);\nu_xlat7.x=dot(u_xlat7.xyz, u_xlat7.xyz);\nu_xlatb1=u_xlat7.x<u_xlat1.x;\nu_xlat1.xyz=(bool(u_xlatb1))?_nova_lut__PaletteRGB(7).xyz:u_xlat4.xyz;\nu_xlat3.xyz=u_xlat1.xyz*float3(0.305306017, 0.305306017, 0.305306017)+float3(0.682171106, 0.682171106, 0.682171106);\nu_xlat3.xyz=u_xlat1.xyz*u_xlat3.xyz+float3(0.0125228781, 0.0125228781, 0.0125228781);\nu_xlat2.xyz=u_xlat1.xyz*u_xlat3.xyz;\nu_xlat1=(-u_xlat0)+u_xlat2;\nu_xlat1=float4(float4(_Opacity, _Opacity, _Opacity, _Opacity))*u_xlat1+u_xlat0;\nif(int(_use_inner_mask)!=0){\nu_xlatb2.xy=equal(int4(int(_show_inner_mask), int(_b_clip_mask), int(_show_inner_mask), int(_show_inner_mask)), int4(1, 1, 0, 0)).xy;\nu_xlat3=(u_xlatb2.x)?float4(1.0, 0.0, 1.0, 1.0):u_xlat1;\nu_xlat4=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))).xy)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nu_xlat5=(-u_xlat4)+float4(1.0, 1.0, 1.0, 1.0);\nu_xlat0=u_xlat0*u_xlat5;\nu_xlat0=u_xlat3*u_xlat4+u_xlat0;\nu_xlat2.x=u_xlat4.x*u_xlat0.w;\noutColor.w=(u_xlatb2.y)?u_xlat2.x:u_xlat0.w;\noutColor.xyz=u_xlat0.xyz;\n}\nelse{\noutColor=u_xlat1;\n}\n{\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n",
+ "thumbnail": "thumb/novanvnodevideoeffect8bit.webp"
+}

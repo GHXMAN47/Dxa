@@ -1,0 +1,129 @@
+{
+ "id": "novatojishatterbreak",
+ "name": "Shatter Break (Alight Motion)",
+ "category": "distort",
+ "suite": "Alight Motion",
+ "description": "Break image into blocks or glass shards.",
+ "params": [
+  {
+   "id": "progress",
+   "label": "Progress",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "style",
+   "label": "Shard Type",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Blocks",
+    "Glass",
+    "3D Cubes",
+    "3D Spheres",
+    "3D Thick Glass",
+    "Window"
+   ]
+  },
+  {
+   "id": "grid",
+   "label": "Shard Size (px)",
+   "type": "float",
+   "default": 30.0,
+   "min": 5.0,
+   "max": 200.0,
+   "step": 1.0
+  },
+  {
+   "id": "origin",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "strength",
+   "label": "Explosion Force",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "gravity",
+   "label": "Gravity",
+   "type": "float",
+   "default": 0.5,
+   "min": -2.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "rotation",
+   "label": "Rotation",
+   "type": "float",
+   "default": 180.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "sceneRotation_x",
+   "label": "Scene Rotation X",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "sceneRotation_y",
+   "label": "Scene Rotation Y",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "sceneRotation_z",
+   "label": "Scene Rotation Z",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "randomness",
+   "label": "Variation",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10000.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "com.alightcreative.effects.shatter_break",
+ "novaSourceSha256": "722c2e4f9a33ab47d03cc299a0eece0c83d08aacaf827ffe12a290b73e051a1b",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float progress;\nuniform float style;\nuniform float grid;\nuniform float2 origin;\nuniform float strength;\nuniform float gravity;\nuniform float rotation;\nuniform float sceneRotation_x;\nuniform float sceneRotation_y;\nuniform float sceneRotation_z;\nuniform float randomness;\nuniform float seed;\nfloat hash(float2 p);\n float2x2 rot2(float a);\n float3x3 rotX(float a);\n float3x3 rotY(float a);\n float3x3 rotZ(float a);\n float3x3 transpose3(float3x3 m);\n float3x3 getRot3D(float3 r);\n float iSphere(float3 ro, float3 rd, float r);\n float2 iBox(float3 ro, float3 rd, float3 boxSize, out float3 outNormal);\n void getShard(float2 cid, int k, float t, float g, out float2 _sret_disp, out float _sret_rot, out float2 _sret_pivot, out float _sret_depth, out float _sret_scale, out float3x3 _sret_rot3d, out float2 _sret_uvOffset, float3 sceneRotation);\n float4 checkPiece(float2 cidC, int k, float t, float g, float2 uvNow, out bool found, out float dOut, float3 sceneRotation);\n float hash(float2 p){\nfloat3 p3=fract(float3(p.xyx)*.1031);\np3+=dot(p3, p3.yzx+33.33);\nreturn fract((p3.x+p3.y)*p3.z);\n}\nfloat2x2 rot2(float a){\nfloat s=sin(a), c=cos(a);\nreturn float2x2(c,-s, s, c);\n}\nfloat3x3 rotX(float a){\nfloat c=cos(a), s=sin(a);\nreturn float3x3(1.0, 0.0, 0.0, 0.0, c,-s, 0.0, s, c);\n}\nfloat3x3 rotY(float a){\nfloat c=cos(a), s=sin(a);\nreturn float3x3(c, 0.0, s, 0.0, 1.0, 0.0,-s, 0.0, c);\n}\nfloat3x3 rotZ(float a){\nfloat c=cos(a), s=sin(a);\nreturn float3x3(c,-s, 0.0, s, c, 0.0, 0.0, 0.0, 1.0);\n}\nfloat3x3 transpose3(float3x3 m){\nreturn float3x3(m[0][0], m[1][0], m[2][0], m[0][1], m[1][1], m[2][1], m[0][2], m[1][2], m[2][2]);\n}\nfloat3x3 getRot3D(float3 r){\nfloat3 rad=radians(r);\nreturn rotY(rad.y)*rotX(rad.x)*rotZ(rad.z);\n}\nfloat iSphere(float3 ro, float3 rd, float r){\nfloat b=dot(ro, rd);\nfloat c=dot(ro, ro)-r*r;\nfloat h=b*b-c;\nif(h<0.0)return-1.0;\nreturn-b-sqrt(h);\n}\nfloat2 iBox(float3 ro, float3 rd, float3 boxSize, out float3 outNormal){\nfloat3 m=float3(1.0/rd);\nfloat3 n=m*ro;\nfloat3 k=abs(m)*boxSize;\nfloat3 t1=-n-k;\nfloat3 t2=-n+k;\nfloat tN=max(max(t1.x, t1.y), t1.z);\nfloat tF=min(min(t2.x, t2.y), t2.z);\nif(tN>tF||tF<0.0)return float2(-1.0);\noutNormal=-sign(rd)*step(t1.yzx, t1.xyz)*step(t1.zxy, t1.xyz);\nreturn float2(tN, tF);\n}\nvoid getShard(float2 cid, int k, float t, float g, out float2 _sret_disp, out float _sret_rot, out float2 _sret_pivot, out float _sret_depth, out float _sret_scale, out float3x3 _sret_rot3d, out float2 _sret_uvOffset, float3 sceneRotation){\nfloat2 S_disp;\nfloat S_rot;\nfloat2 S_pivot;\nfloat S_depth;\nfloat S_scale;\nfloat3x3 S_rot3d;\nfloat2 S_uvOffset;\nfloat2 cellCenter=(cid+0.5)*g;\nfloat rnd=hash(cid+float2(float(k)*1.23, float(seed)));\nS_uvOffset=float2(hash(cid+rnd), hash(cid-rnd))-0.5;\nS_pivot=cellCenter/size;\nfloat2 centerPx=origin*size;\nfloat2 dir=cellCenter-centerPx;\nfloat d=length(dir);\nfloat2 normDir=dir/max(d, 1.0);\nfloat angleVar=(rnd-0.5)*randomness*2.0;\nnormDir=rot2(angleVar)*normDir;\nfloat forceMag=strength*500.0*(1.0+(rnd-0.5)*randomness);\nfloat2 vel=normDir*forceMag;\nfloat2 grav=float2(0.0,-gravity*1000.0);\nfloat _local_time=t*2.0;\nS_disp=(vel*_local_time+0.5*grav*_local_time*_local_time)/size;\nS_rot=radians(rotation)*_local_time*(rnd-0.5)*2.0;\nfloat bZ=(style==5.0)?-3.0:1.0;\nS_depth=_local_time*(rnd+0.5)*bZ;\nS_scale=1.0/(1.0+max(S_depth,-0.9)*0.5);\nfloat3 worldRot=float3(0.0, 0.0, degrees(S_rot))+sceneRotation;\nS_rot3d=getRot3D(worldRot);\n{\n_sret_disp=S_disp;\n_sret_rot=S_rot;\n_sret_pivot=S_pivot;\n_sret_depth=S_depth;\n_sret_scale=S_scale;\n_sret_rot3d=S_rot3d;\n_sret_uvOffset=S_uvOffset;\nreturn;\n}\n}\nfloat4 checkPiece(float2 cidC, int k, float t, float g, float2 uvNow, out bool found, out float dOut, float3 sceneRotation){\nfloat2 S_disp;\nfloat S_rot;\nfloat2 S_pivot;\nfloat S_depth;\nfloat S_scale;\nfloat3x3 S_rot3d;\nfloat2 S_uvOffset;\ngetShard(cidC, k, t, g, S_disp, S_rot, S_pivot, S_depth, S_scale, S_rot3d, S_uvOffset, sceneRotation);\nfloat aspect=size.x/size.y;\nif(style<=1.0||style==5.0){\nfloat2 uv0=uvNow-S_disp;\nfloat2 pRel=uv0-S_pivot;\npRel.x*=aspect;\npRel/=S_scale;\npRel=rot2(-S_rot)*pRel;\npRel.x/=aspect;\nuv0=pRel+S_pivot;\nfloat2 px0=uv0*size;\nfloat2 cid0=floor(px0/g);\nfloat2 q=fract(px0/g);\nbool matchCell=length(cid0-cidC)<0.1;\nbool isGlass=(style==1.0||style==5.0);\nbool insideShape=(!isGlass)?true:((k==0)?(q.x+q.y<1.0):(q.x+q.y>=1.0));\nfound=matchCell&&insideShape;\nif(found){\nfloat4 col=float4(unpremul(image.eval(clamp((clamp(uv0, float2(0.0), float2(1.0)))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nif(col.a<0.01){\nfound=false;\nreturn float4(0.0);\n}\ndOut=S_depth;\nreturn col;\n}\nreturn float4(0.0);\n}\nelse{\nfloat3 ro=float3((uvNow-S_pivot),-1.0);\nro.x*=aspect;\nro.xy-=S_disp*float2(aspect, 1.0);\nro.z-=S_depth;\nfloat3 rd=normalize(float3(0.0, 0.0, 1.0));\nfloat3x3 invRot=transpose3(S_rot3d);\nfloat3 roL=invRot*ro;\nfloat3 rdL=invRot*rd;\nfloat dHit=-1.0;\nfloat3 normal=float3(0.0, 0.0,-1.0);\nfloat shardSize=(g/size.y)*0.5;\nif(style==2.0||style==4.0){\nfloat zThick=(style==4.0)?shardSize*0.2:shardSize;\nfloat3 bSize=(style==4.0)?float3(shardSize, shardSize, zThick):float3(shardSize);\nfloat2 _local_res=iBox(roL, rdL, bSize, normal);\nif(_local_res.x>0.0)dHit=_local_res.x;\n}\nelse if(style==3.0){\ndHit=iSphere(roL, rdL, shardSize);\nnormal=normalize(roL+rdL*dHit);\n}\nif(dHit>0.0){\nfloat3 pHit=roL+rdL*dHit;\nfloat3 worldNormal=S_rot3d*normal;\nfloat2 uv0=(pHit.xy/(shardSize*2.0))+0.5;\nfloat2 sampleUV=S_pivot+(uv0-0.5)*(g/size);\nfloat4 col=float4(unpremul(image.eval(clamp((clamp(sampleUV, float2(0.0), float2(1.0)))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nif(col.a<0.01){\nfound=false;\nreturn float4(0.0);\n}\nfloat3 lightDir=normalize(float3(0.5, 0.5,-1.0));\nfloat diff=max(dot(worldNormal, lightDir), 0.0);\nfloat ambient=0.4;\ncol.rgb*=(ambient+(1.0-ambient)*diff);\nfound=true;\ndOut=S_depth+dHit*0.1;\nreturn col;\n}\n}\nfound=false;\nreturn float4(0.0);\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nfloat3 sceneRotation=float3(sceneRotation_x, sceneRotation_y, sceneRotation_z);\nif(progress<=0.001){\noutColor=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\n{\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat g=max(grid, 5.0);\nfloat2 px=uv*size;\nfloat2 baseCid=floor(px/g);\nfloat t=progress;\nint R=int(min(2.0+strength*t*20.0, 10.0));\nfloat4 bestCol=float4(0.0);\nfloat minDepth=10000.0;\nbool hit=false;\nfloat2 winnerCid=float2(0.0);\nint winnerK=0;\nint kMax=(style==1.0||style==5.0)?2:1;\n{\nint y=-R;\nfor(int _nova_w1=0;_nova_w1<32;_nova_w1++){\nif(!(y<=R)){\nbreak;\n}\n{\nint x=-R;\nfor(int _nova_w0=0;_nova_w0<32;_nova_w0++){\nif(!(x<=R)){\nbreak;\n}\nfloat2 cidC=baseCid+float2(float(x), float(y));\nfor(int k=0;k<32;k++){\nif(!(k<kMax)){\nbreak;\n}\nbool found;\nfloat dHit;\nfloat4 _local_res=checkPiece(cidC, k, t, g, uv, found, dHit, sceneRotation);\nif(found){\nif(dHit<minDepth){\nminDepth=dHit;\nhit=true;\nbestCol=_local_res;\n}\n}\n}\nx++;\n}\n}\ny++;\n}\n}\nif(hit){\noutColor=bestCol;\n}\nelse{\noutColor=float4(0.0);\n}\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n",
+ "thumbnail": "thumb/novatojishatterbreak.webp"
+}

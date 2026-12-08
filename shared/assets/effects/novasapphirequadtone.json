@@ -1,0 +1,117 @@
+{
+ "id": "novasapphirequadtone",
+ "name": "S_QuadTone (Boris FX)",
+ "category": "procedural",
+ "suite": "Boris FX",
+ "description": "Sapphire's QuadTone: maps the image's brightness to four colors, each at its own brightness, with soft transitions.",
+ "params": [
+  {
+   "id": "color3",
+   "label": "Color3",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "color2",
+   "label": "Color2",
+   "type": "color",
+   "default": "#ffa8a8a8"
+  },
+  {
+   "id": "color1",
+   "label": "Color1",
+   "type": "color",
+   "default": "#ff545454"
+  },
+  {
+   "id": "color0",
+   "label": "Color0",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "softness",
+   "label": "Softness",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.001,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "softness23",
+   "label": "Softness 23",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.001,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "softness12",
+   "label": "Softness 12",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.001,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "softness01",
+   "label": "Softness 01",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.001,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "color3AtBright",
+   "label": "Color3 At Bright",
+   "type": "float",
+   "default": 1.0,
+   "min": -1.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "color2AtBright",
+   "label": "Color2 At Bright",
+   "type": "float",
+   "default": 0.6599884,
+   "min": -1.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "color1AtBright",
+   "label": "Color1 At Bright",
+   "type": "float",
+   "default": 0.32998657,
+   "min": -1.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "color0AtBright",
+   "label": "Color0 At Bright",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "mixWithSource",
+   "label": "Mix With Source",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.squadtone",
+ "novaSourceSha256": "8ddb512aabd1b426bbd91d0458b641e1469284e31f40230e796ce6abf55bbc33",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform half4 color3;\nuniform half4 color2;\nuniform half4 color1;\nuniform half4 color0;\nuniform float softness;\nuniform float softness23;\nuniform float softness12;\nuniform float softness01;\nuniform float color3AtBright;\nuniform float color2AtBright;\nuniform float color1AtBright;\nuniform float color0AtBright;\nuniform float mixWithSource;\nfloat fixo(float v);\n float erroDoProduto(float a, float b, float p);\n float dividir(float x, float y);\n float r32(float x);\n float3 r32(float3 x);\n float3 de8(float3 c);\n float3 cor8(float4 c);\n float peso(float bw, float bi, float bj, float s);\n float3 dissolve(float3 a, float3 b, float t);\n float fixo(float v){\nreturn floor(v*65536.0+0.5)/65536.0;\n}\nfloat erroDoProduto(float a, float b, float p){\nconst float SPLIT=4097.0;\nfloat ca=SPLIT*a, ah=ca-(ca-a), al=a-ah;\nfloat cb=SPLIT*b, bh=cb-(cb-b), bl=b-bh;\nreturn((ah*bh-p)+ah*bl+al*bh)+al*bl;\n}\nfloat dividir(float x, float y){\nfloat q=x/y;\nfloat p=q*y;\nreturn q+((x-p)-erroDoProduto(q, y, p))/y;\n}\nfloat r32(float x){\nreturn max(x,-3.0e38);\n}\nfloat3 r32(float3 x){\nreturn max(x, float3(-3.0e38));\n}\nconst float UM_255=1.0/255.0;\nfloat3 de8(float3 c){\nreturn r32(floor(c*255.0+0.5)*UM_255);\n}\nfloat3 cor8(float4 c){\nfloat3 k=floor(c.rgb*255.0+0.5);\nreturn float3(dividir(k.r, 255.0), dividir(k.g, 255.0), dividir(k.b, 255.0));\n}\nfloat peso(float bw, float bi, float bj, float s){\nfloat inv=dividir(1.0, max(bj-bi, 0.01));\nreturn clamp(r32(float3(dividir(r32(r32(r32(float3(bw-bi))*inv)-0.5), s)))+0.5, float3(0.0), float3(1.0));\n}\nfloat3 dissolve(float3 a, float3 b, float t){\nreturn t<=0.0?a:(t>=1.0?b:a+r32(r32(b-a)*t));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nint2 T=int2(size);\nfloat4 f=float4(unpremul(image.eval(clamp(float2(float2(int2(min(floor((coord/max(size, float2(1.0)))*float2(float2(T))), float2(float2(T))-1.0))))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat3 src=de8(f.rgb);\nfloat s=fixo(softness);\nfloat s01=fixo(softness01)*s, s12=fixo(softness12)*s, s23=fixo(softness23)*s;\nfloat c0b=fixo(color0AtBright), c1b=fixo(color1AtBright);\nfloat c2b=fixo(color2AtBright), c3b=fixo(color3AtBright);\nfloat b0=min(c0b, c1b), b1=c1b, b2=max(c2b, c1b), b3=max(c3b, b2);\nfloat bw=(r32(r32(float3(0.3125*src.r))+r32(float3(0.5*src.g)))+r32(float3(0.1875*src.b))).x;\nfloat3 c;\nif(bw>b2)c=dissolve(cor8(float4(color2)), cor8(float4(color3)), peso(bw, b2, b3, s23));\nelse if(bw>b1)c=dissolve(cor8(float4(color1)), cor8(float4(color2)), peso(bw, b1, b2, s12));\nelse c=dissolve(cor8(float4(color0)), cor8(float4(color1)), peso(bw, b0, b1, s01));\nfloat3 o=c+r32(r32(src-c)*fixo(mixWithSource));\n{\nfloat4 _nova_out=clamp(float4(floor(clamp(o, float3(0.0), float3(1.0))*255.0+0.5)/255.0, f.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n"
+}

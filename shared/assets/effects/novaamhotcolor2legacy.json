@@ -1,0 +1,50 @@
+{
+ "id": "novaamhotcolor2legacy",
+ "name": "Hot Color 2 (Alight Motion)",
+ "category": "color",
+ "suite": "Alight Motion",
+ "description": "The old version of Alight Motion's Hot Color, for opening old projects.",
+ "params": [
+  {
+   "id": "tint_hue",
+   "label": "Tonalidade Hue",
+   "type": "angle",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "tint_sat",
+   "label": "Tonalidade Saturation",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "tint_bias",
+   "label": "Tonalidade Bias",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.am-hot-color2-legacy",
+ "novaSourceSha256": "e2a0a987bd7d8960e12b0bbc5a00f5d03cb5aa63f0fe11c08f9fcae37934ecef",
+ "stages": [
+  {
+   "target": "quente",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader below;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass=0;\nuniform float tint_hue;\nuniform float tint_sat;\nuniform float tint_bias;\nfloat3 fundoNoPixel(, float2 coord);\n float4 paraReta(float4 q, float2 coord);\n float oitoBits(float k);\n float3 hsv2rgb(float3 c);\n float3 fundoNoPixel(, float2 coord){\nint2 T=int2(size);\nint2 px=int2(clamp(float2(int2(floor(((coord/max(size, float2(1.0))))*float2(float2(T))))), float2(int2(0)), float2(T-1)));\nfloat4 f=float4(unpremul(below.eval(clamp(float2(float2(px))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nreturn float3(f.rgb*f.a);\n}\nfloat4 paraReta(float4 q, float2 coord){\nif(all(lessThanEqual(q.rgb, float3(q.a))))return q.a>0.0?float4(q.rgb/q.a, q.a):float4(0.0);\nfloat3 d=fundoNoPixel(, coord);\nfloat3 sobra=float3(q.rgb-d*q.a);\nfloat3 folga=float3(1.0-d);\nfloat a=q.a;\nfor(int i=0;i<3;i++){\nif(((i)<=1?((i)<=0?sobra.x:sobra.y):sobra.z)>0.0&&((i)<=1?((i)<=0?folga.x:folga.y):folga.z)>0.0)a=max(a,((i)<=1?((i)<=0?sobra.x:sobra.y):sobra.z)/((i)<=1?((i)<=0?folga.x:folga.y):folga.z));\n}\na=min(a, 1.0);\nreturn a>0.0?float4(clamp(d+sobra/a, float3(0.0), float3(1.0)), a):float4(0.0);\n}\nfloat oitoBits(float k){\nreturn clamp(floor(k+0.5), 0.0, 255.0)/255.0;\n}\nfloat3 hsv2rgb(float3 c){\nfloat4 K=float4(1.0, 2.0/3.0, 1.0/3.0, 3.0);\nfloat3 p=abs(fract(c.xxx+K.xyz)*6.0-K.www);\nreturn float3(c.z*mix(K.xxx, clamp(p-K.xxx, float3(0.0), float3(1.0)), c.y));\n}\nconst float3 luminanceWeighting=float3(0.2126, 0.7152, 0.0722);\nconst float3x3 rgb2yuv=float3x3(0.299, 0.587, 0.114,-0.14713,-0.28886, 0.436, 0.615,-0.51499,-0.10001);\nconst float3x3 yuv2rgb=float3x3(1.0, 0.0, 1.13983, 1.0,-0.39465,-0.58060, 1.0, 2.03211, 0.0);\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nfloat3 tint=float3(tint_hue, tint_sat, tint_bias);\nif(_nova_pass==0){\nfloat4 c=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat3 pre=c.rgb;\nif(c.a<1.0){\nfloat3 k=float3(floor(c.rgb*c.a*255.0+0.5));\npre=float3(oitoBits(k.r), oitoBits(k.g), oitoBits(k.b));\n}\nfloat3 tom=tint;\nfloat4 source=float4(pre, c.a);\nfloat luminance=dot(source.rgb, luminanceWeighting);\nfloat gamma=tom.z+1.0;\nluminance=pow(luminance, 1.0/gamma);\nfloat hue=tom.x/360.;\nfloat sat=tom.y;\nfloat lowHue=hue-mod(hue, 1./6.);\nfloat highHue=lowHue+1./6.;\nfloat3 lowColor=hsv2rgb(float3(lowHue, sat, 1.0));\nfloat3 baseColor=hsv2rgb(float3(hue, sat, 1.0));\nfloat3 highColor=hsv2rgb(float3(highHue, sat, 1.0));\nfloat3 darkColor;\nfloat3 lightColor;\nif(abs(hue-lowHue)>abs(hue-highHue)){\nlightColor=highColor;\ndarkColor=lowColor;\n}\nelse{\nlightColor=lowColor;\ndarkColor=highColor;\n}\nfloat3 blendColor=luminance<0.5?mix(darkColor, baseColor, luminance*2.):mix(baseColor, lightColor,(luminance-0.5)*2.);\nfloat3 yuv=blendColor*rgb2yuv;\nyuv.x=luminance;\nyuv.yz*=luminance;\nblendColor=yuv*yuv2rgb;\nfloat shineStart=.85;\nfloat shineAmount=max(0., luminance-shineStart)*(1./(1.-shineStart));\nshineAmount=shineAmount*shineAmount*sat;\nblendColor=mix(blendColor, float3(1.), shineAmount);\noutColor=float4(clamp(float4(blendColor, 1.0)*source.a, 0.0, 1.0));\n{\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\noutColor=paraReta(float4(0.0), coord);\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader below;\nuniform shader quente;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass=1;\nuniform float tint_hue;\nuniform float tint_sat;\nuniform float tint_bias;\nfloat3 fundoNoPixel(, float2 coord);\n float4 paraReta(float4 q, float2 coord);\n float oitoBits(float k);\n float3 hsv2rgb(float3 c);\n float3 fundoNoPixel(, float2 coord){\nint2 T=int2(size);\nint2 px=int2(clamp(float2(int2(floor(((coord/max(size, float2(1.0))))*float2(float2(T))))), float2(int2(0)), float2(T-1)));\nfloat4 f=float4(unpremul(below.eval(clamp(float2(float2(px))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nreturn float3(f.rgb*f.a);\n}\nfloat4 paraReta(float4 q, float2 coord){\nif(all(lessThanEqual(q.rgb, float3(q.a))))return q.a>0.0?float4(q.rgb/q.a, q.a):float4(0.0);\nfloat3 d=fundoNoPixel(, coord);\nfloat3 sobra=float3(q.rgb-d*q.a);\nfloat3 folga=float3(1.0-d);\nfloat a=q.a;\nfor(int i=0;i<3;i++){\nif(((i)<=1?((i)<=0?sobra.x:sobra.y):sobra.z)>0.0&&((i)<=1?((i)<=0?folga.x:folga.y):folga.z)>0.0)a=max(a,((i)<=1?((i)<=0?sobra.x:sobra.y):sobra.z)/((i)<=1?((i)<=0?folga.x:folga.y):folga.z));\n}\na=min(a, 1.0);\nreturn a>0.0?float4(clamp(d+sobra/a, float3(0.0), float3(1.0)), a):float4(0.0);\n}\nfloat oitoBits(float k){\nreturn clamp(floor(k+0.5), 0.0, 255.0)/255.0;\n}\nfloat3 hsv2rgb(float3 c){\nfloat4 K=float4(1.0, 2.0/3.0, 1.0/3.0, 3.0);\nfloat3 p=abs(fract(c.xxx+K.xyz)*6.0-K.www);\nreturn float3(c.z*mix(K.xxx, clamp(p-K.xxx, float3(0.0), float3(1.0)), c.y));\n}\nconst float3 luminanceWeighting=float3(0.2126, 0.7152, 0.0722);\nconst float3x3 rgb2yuv=float3x3(0.299, 0.587, 0.114,-0.14713,-0.28886, 0.436, 0.615,-0.51499,-0.10001);\nconst float3x3 yuv2rgb=float3x3(1.0, 0.0, 1.13983, 1.0,-0.39465,-0.58060, 1.0, 2.03211, 0.0);\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nfloat3 tint=float3(tint_hue, tint_sat, tint_bias);\nif(_nova_pass==0){\nfloat4 c=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat3 pre=c.rgb;\nif(c.a<1.0){\nfloat3 k=float3(floor(c.rgb*c.a*255.0+0.5));\npre=float3(oitoBits(k.r), oitoBits(k.g), oitoBits(k.b));\n}\nfloat3 tom=tint;\nfloat4 source=float4(pre, c.a);\nfloat luminance=dot(source.rgb, luminanceWeighting);\nfloat gamma=tom.z+1.0;\nluminance=pow(luminance, 1.0/gamma);\nfloat hue=tom.x/360.;\nfloat sat=tom.y;\nfloat lowHue=hue-mod(hue, 1./6.);\nfloat highHue=lowHue+1./6.;\nfloat3 lowColor=hsv2rgb(float3(lowHue, sat, 1.0));\nfloat3 baseColor=hsv2rgb(float3(hue, sat, 1.0));\nfloat3 highColor=hsv2rgb(float3(highHue, sat, 1.0));\nfloat3 darkColor;\nfloat3 lightColor;\nif(abs(hue-lowHue)>abs(hue-highHue)){\nlightColor=highColor;\ndarkColor=lowColor;\n}\nelse{\nlightColor=lowColor;\ndarkColor=highColor;\n}\nfloat3 blendColor=luminance<0.5?mix(darkColor, baseColor, luminance*2.):mix(baseColor, lightColor,(luminance-0.5)*2.);\nfloat3 yuv=blendColor*rgb2yuv;\nyuv.x=luminance;\nyuv.yz*=luminance;\nblendColor=yuv*yuv2rgb;\nfloat shineStart=.85;\nfloat shineAmount=max(0., luminance-shineStart)*(1./(1.-shineStart));\nshineAmount=shineAmount*shineAmount*sat;\nblendColor=mix(blendColor, float3(1.), shineAmount);\noutColor=float4(clamp(float4(blendColor, 1.0)*source.a, 0.0, 1.0));\n{\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\noutColor=paraReta(float4(unpremul(quente.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))), coord);\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n"
+  }
+ ]
+}

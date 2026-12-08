@@ -32,6 +32,6 @@
  ],
  "novaId": "nova.effect.capcut.flash",
  "novaSourceSha256": "c2a6209ac005cb8c5782a3b3933ad9c39500740bebb9adeb15b31d19d633dacf",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float rate;\nuniform float strength;\nuniform half4 color;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 src=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat t=fract(time*rate);\nfloat pulse=pow(1.0-t, 3.0)*strength;\nfloat3 col=mix(src.rgb, color.rgb, pulse);\n{\nfloat4 _nova_out=clamp(float4(col, src.a), 0.0, 1.0);\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float rate;\nuniform float strength;\nuniform half4 color;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 src=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat t=fract(time*rate);\nfloat pulse=pow(1.0-t, 3.0)*strength;\nfloat3 col=mix(src.rgb, color.rgb, pulse);\n{\nfloat4 _nova_out=clamp(float4(col, src.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
  "thumbnail": "thumb/novacapcutflash.webp"
 }

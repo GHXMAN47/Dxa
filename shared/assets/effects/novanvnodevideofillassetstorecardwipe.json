@@ -1,0 +1,265 @@
+{
+ "id": "novanvnodevideofillassetstorecardwipe",
+ "name": "Fill Assetstore Card Wipe (NV)",
+ "category": "color",
+ "suite": "Node Video",
+ "description": "NodeVideo effect 'NodeVideo/Fill_AssetStore_card_wipe', decompiled do bundle .unity3d.",
+ "params": [
+  {
+   "id": "_use_inner_mask",
+   "label": "Use Inner Mask",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_b_clip_mask",
+   "label": "B Clip Mask",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_show_inner_mask",
+   "label": "Show Inner Mask",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_rows",
+   "label": "Rows",
+   "type": "float",
+   "default": 10.0,
+   "min": 1.0,
+   "max": 30.0,
+   "step": 0.01
+  },
+  {
+   "id": "_columns",
+   "label": "Columns",
+   "type": "float",
+   "default": 10.0,
+   "min": 1.0,
+   "max": 30.0,
+   "step": 0.01
+  },
+  {
+   "id": "_card_scale",
+   "label": "Card Scale",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "_transition",
+   "label": "Transition",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.01
+  },
+  {
+   "id": "_transition_width",
+   "label": "Transition Width",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "_flip_axis",
+   "label": "Flip Axis",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0
+  },
+  {
+   "id": "_flip_direction",
+   "label": "Flip Direction",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0
+  },
+  {
+   "id": "_seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "_timing_randomness",
+   "label": "Timing Randomness",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "_flip_order",
+   "label": "Flip Order",
+   "type": "float",
+   "default": 3.0,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 1.0
+  },
+  {
+   "id": "_enable_position_jitter",
+   "label": "Enable Position Jitter",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_position_jitter_amount_x",
+   "label": "Position Jitter Amount X",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "_position_jitter_speed_x",
+   "label": "Position Jitter Speed X",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "_position_jitter_amount_y",
+   "label": "Position Jitter Amount Y",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "_position_jitter_speed_y",
+   "label": "Position Jitter Speed Y",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "_position_jitter_amount_z",
+   "label": "Position Jitter Amount Z",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "_position_jitter_speed_z",
+   "label": "Position Jitter Speed Z",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "_position_jitter_amount",
+   "label": "Position Jitter Amount",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "_enable_rotation_jitter",
+   "label": "Enable Rotation Jitter",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_flip_jitter_amount",
+   "label": "Flip Jitter Amount",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "_flip_jitter_speed",
+   "label": "Flip Jitter Speed",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "_rotate_jitter_amount",
+   "label": "Rotate Jitter Amount",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "_rotate_jitter_speed",
+   "label": "Rotate Jitter Speed",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "_fade",
+   "label": "Fade",
+   "type": "float",
+   "default": 0.8,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "_back_layer_self_picked",
+   "label": "Back Layer Self Picked",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nv.effect.nodevideo-fill-assetstore-card-wipe",
+ "novaSourceSha256": "1ef75384f3c00cb43e3cc215a4fb99bd5df6e92093debd423f14507295ef0555",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float _use_inner_mask;\nuniform float _b_clip_mask;\nuniform float _show_inner_mask;\nuniform float _rows;\nuniform float _columns;\nuniform float _card_scale;\nuniform float _transition;\nuniform float _transition_width;\nuniform float _flip_axis;\nuniform float _flip_direction;\nuniform float _seed;\nuniform float _timing_randomness;\nuniform float _flip_order;\nuniform float _enable_position_jitter;\nuniform float _position_jitter_amount_x;\nuniform float _position_jitter_speed_x;\nuniform float _position_jitter_amount_y;\nuniform float _position_jitter_speed_y;\nuniform float _position_jitter_amount_z;\nuniform float _position_jitter_speed_z;\nuniform float _position_jitter_amount;\nuniform float _enable_rotation_jitter;\nuniform float _flip_jitter_amount;\nuniform float _flip_jitter_speed;\nuniform float _rotate_jitter_amount;\nuniform float _rotate_jitter_speed;\nuniform float _fade;\nuniform float _back_layer_self_picked;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nfloat4 u_xlat0;\nfloat u_xlat1;\nint2 u_xlati1;\nbool2 u_xlatb1;\nfloat4 u_xlat2;\nfloat4 u_xlat3;\nfloat4 u_xlat4;\nfloat3 u_xlat5;\nfloat4 u_xlat6;\nfloat4 u_xlat7;\nfloat4 u_xlat8;\nfloat4 u_xlat9;\nfloat4 u_xlat10;\nfloat4 u_xlat11;\nfloat4 u_xlat12;\nfloat4 u_xlat13;\nfloat4 u_xlat14;\nfloat4 u_xlat15;\nfloat4 u_xlat16;\nfloat4 u_xlat17;\nfloat4 u_xlat18;\nfloat4 u_xlat19;\nfloat4 u_xlat20;\nfloat4 u_xlat21;\nfloat4 u_xlat22;\nfloat4 u_xlat23;\nfloat2 u_xlat24;\nfloat2 u_xlat25;\nfloat4 u_xlat26;\nint u_xlati27;\nfloat4 u_xlat28;\nfloat4 u_xlat29;\nbool u_xlatb29;\nfloat4 u_xlat30;\nfloat4 u_xlat31;\nbool3 u_xlatb31;\nfloat4 u_xlat32;\nbool3 u_xlatb32;\nfloat4 u_xlat33;\nbool3 u_xlatb33;\nfloat4 u_xlat34;\nfloat4 u_xlat35;\nfloat4 u_xlat36;\nfloat4 u_xlat37;\nfloat4 u_xlat38;\nbool4 u_xlatb38;\nfloat4 u_xlat39;\nbool4 u_xlatb39;\nfloat4 u_xlat40;\nbool4 u_xlatb40;\nfloat4 u_xlat41;\nfloat u_xlat46;\nbool u_xlatb46;\nfloat u_xlat47;\nbool u_xlatb47;\nfloat2 u_xlat49;\nbool u_xlatb49;\nfloat2 u_xlat50;\nfloat2 u_xlat51;\nfloat2 u_xlat52;\nbool u_xlatb53;\nfloat u_xlat67;\nbool u_xlatb67;\nfloat3 u_xlat69;\nbool u_xlatb69;\nfloat u_xlat70;\nbool u_xlatb70;\nfloat3 u_xlat71;\nfloat u_xlat84;\nint2 u_xlati85;\nint2 u_xlati86;\nfloat u_xlat91;\nfloat u_xlat92;\nfloat u_xlat108;\nint u_xlati109;\nfloat2 u_xlat111;\nint2 u_xlati111;\nfloat2 u_xlat112;\nfloat2 u_xlat113;\nbool u_xlatb126;\nint u_xlati129;\nint u_xlati130;\nfloat u_xlat131;\nbool u_xlatb131;\nint u_xlati150;\nint u_xlati151;\nint u_xlati153;\nbool u_xlatb154;\nu_xlat0.xy=float2(1.0, 1.0)/float2(_columns, _rows);\nu_xlat84=_transition_width+_transition_width;\nu_xlati1.xy=int2(int(_flip_axis), int(_flip_direction))+int2(-2,-2);\nu_xlati85.xy=int2((int2(lessThan(int4(0, 0, 0, 0), u_xlati1.xyxy).xy)*-1));\nu_xlati1.xy=int2((int2(lessThan(u_xlati1.xyxx, int4(0, 0, 0, 0)).xy)*-1));\nu_xlati1.xy=(-u_xlati85.xy)+u_xlati1.xy;\nu_xlati1.xy=int2(max(float2((-u_xlati1.xy)), float2(u_xlati1.xy)));\nu_xlati1.xy=(-u_xlati1.xy)+int2(1, 1);\nu_xlati85.xy=(-u_xlati1.xy)+int2(1, 1);\nu_xlati85.xy=u_xlati85.xy*int2(int(_flip_axis), int(_flip_direction));\nu_xlatb126=0.00100000005<_timing_randomness;\nu_xlat2.xy=float2(_columns, _rows)+float2(-1.0,-1.0);\nu_xlat3.x=_seed*2.0+213.897003;\nu_xlat3.y=float(653.453003);\nu_xlat3.z=float(253.098007);\nu_xlat4.x=float(0.0);\nu_xlat4.z=float(1.0);\nu_xlat5.x=float(0.0);\nu_xlat5.z=float(1.0);\nu_xlat6.z=2.0;\nu_xlat7.x=float(0.0);\nu_xlat7.w=float(1.0);\nu_xlat8.x=float(0.0);\nu_xlat8.w=float(1.0);\nu_xlat9.x=float(0.0);\nu_xlat9.w=float(1.0);\nu_xlat10.x=float(0.0);\nu_xlat10.w=float(1.0);\nu_xlat11.x=float(0.0);\nu_xlat11.w=float(1.0);\nu_xlat12.x=float(0.0);\nu_xlat12.w=float(1.0);\nu_xlat13.x=float(0.0);\nu_xlat13.w=float(1.0);\nu_xlat14.x=float(0.0);\nu_xlat14.w=float(1.0);\nu_xlat15.x=float(0.0);\nu_xlat15.w=float(1.0);\nu_xlat16.x=float(0.0);\nu_xlat16.w=float(1.0);\nu_xlat17.x=float(0.0);\nu_xlat17.w=float(1.0);\nu_xlat18.x=float(0.0);\nu_xlat18.w=float(1.0);\nu_xlat19.x=float(0.0);\nu_xlat19.w=float(1.0);\nu_xlat20.x=float(0.0);\nu_xlat20.w=float(1.0);\nu_xlat21.x=float(0.0);\nu_xlat21.w=float(1.0);\nu_xlat22.x=float(0.0);\nu_xlat22.y=float(0.0);\nu_xlat22.z=float(0.0);\nu_xlat22.w=float(0.0);\nu_xlati86.xy=int2(int(_flip_order), int(_enable_position_jitter));\nu_xlati129=int(_enable_rotation_jitter);\nu_xlati130=int(_back_layer_self_picked);\nu_xlat23.x=0.0;\nfor(int _nova_w1=0;_nova_w1<32;_nova_w1++){\nu_xlatb131=u_xlat23.x>=_columns;\nif(u_xlatb131){\nbreak;\n}\nu_xlat24.y=u_xlat23.x/_columns;\nu_xlat25.x=u_xlat23.x/u_xlat2.x;\nu_xlat131=u_xlat25.x+(-_transition);\nu_xlat108=(-u_xlat23.x)/u_xlat2.x;\nu_xlat108=u_xlat108+(-_transition);\nu_xlat108=u_xlat108+1.0;\nu_xlat26=u_xlat22;\nu_xlati150=u_xlati86.x;\nu_xlati109=u_xlati86.y;\nu_xlati151=u_xlati129;\nu_xlati27=u_xlati130;\nu_xlat23.y=0.0;\nfor(int _nova_w0=0;_nova_w0<32;_nova_w0++){\nu_xlatb69=u_xlat23.y>=_rows;\nif(u_xlatb69){\nbreak;\n}\nu_xlat24.x=u_xlat23.y/_rows;\nu_xlat69.xyz=u_xlat3.xyz*u_xlat23.xyx;\nu_xlat69.xyz=fract(u_xlat69.xyz);\nu_xlat28.xyz=u_xlat69.yzx+float3(float3(_seed, _seed, _seed));\nu_xlat28.xyz=u_xlat28.xyz+float3(79.7600021, 79.7600021, 79.7600021);\nu_xlat28.x=dot(u_xlat69.xyz, u_xlat28.xyz);\nu_xlat69.xyz=u_xlat69.xyz+u_xlat28.xxx;\nu_xlat69.x=u_xlat69.y+u_xlat69.x;\nu_xlat69.x=u_xlat69.z*u_xlat69.x;\nu_xlat28.xyz=u_xlat3.xyz*u_xlat23.yxy;\nu_xlat28.xyz=fract(u_xlat28.xyz);\nu_xlat29.xyz=u_xlat28.yzx+float3(float3(_seed, _seed, _seed));\nu_xlat29.xyz=u_xlat29.xyz+float3(79.7600021, 79.7600021, 79.7600021);\nu_xlat111.x=dot(u_xlat28.xyz, u_xlat29.xyz);\nu_xlat28.xyz=u_xlat111.xxx+u_xlat28.xyz;\nu_xlat111.x=u_xlat28.y+u_xlat28.x;\nu_xlat69.y=u_xlat28.z*u_xlat111.x;\nu_xlat69.xy=fract(u_xlat69.xy);\nu_xlat111.xy=u_xlat69.yx+u_xlat69.yx;\nu_xlati111.xy=int2(u_xlat111.xy);\nu_xlati153=u_xlati1.x*u_xlati111.y+u_xlati85.x;\nu_xlati111.x=u_xlati1.y*u_xlati111.x+u_xlati85.y;\nif(u_xlati150==0){\nu_xlat28.x=u_xlat131;\n}\nelse{\nu_xlatb70=u_xlati150==1;\nif(u_xlatb70){\nu_xlat28.x=u_xlat108;\n}\nelse{\nu_xlatb70=u_xlati150==2;\nif(u_xlatb70){\nu_xlat70=u_xlat23.y/u_xlat2.y;\nu_xlat28.x=u_xlat70+(-_transition);\n}\nelse{\nu_xlatb70=u_xlati150==3;\nif(u_xlatb70){\nu_xlat70=(-u_xlat23.y)/u_xlat2.y;\nu_xlat70=u_xlat70+(-_transition);\nu_xlat28.x=u_xlat70+1.0;\n}\nelse{\nu_xlat25.y=u_xlat23.y/u_xlat2.y;\nu_xlat67=float4(unpremul(image.eval(clamp((u_xlat25.xy)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).x;\nu_xlat67=u_xlat67*2.0+(-_transition);\nu_xlat28.x=u_xlat67+1.0;\n}\n}\n}\n}\nu_xlat67=u_xlat28.x/u_xlat84;\nu_xlat67=u_xlat67+0.5;\nu_xlat28.x=dot(u_xlat23.xy, float2(0.366025418, 0.366025418));\nu_xlat28.xy=u_xlat23.xy+u_xlat28.xx;\nu_xlat28.xy=floor(u_xlat28.xy);\nu_xlat112.xy=u_xlat23.xy+(-u_xlat28.xy);\nu_xlat29.x=dot(u_xlat28.xy, float2(0.211324871, 0.211324871));\nu_xlat112.xy=u_xlat112.xy+u_xlat29.xx;\nu_xlatb29=u_xlat112.y<u_xlat112.x;\nu_xlat30=u_xlat112.xyxy+float4(0.211324871, 0.211324871,-0.577350259,-0.577350259);\nu_xlat29=(bool(u_xlatb29))?float4(1.0, 0.0,-1.0,-0.0):float4(0.0, 1.0,-0.0,-1.0);\nu_xlat30.xy=u_xlat29.zw+u_xlat30.xy;\nu_xlat113.xy=u_xlat28.xy*float2(0.00346020772, 0.00346020772);\nu_xlat113.xy=floor(u_xlat113.xy);\nu_xlat28.xy=(-u_xlat113.xy)*float2(289.0, 289.0)+u_xlat28.xy;\nu_xlat4.y=u_xlat29.y;\nu_xlat71.xyz=u_xlat4.xyz+u_xlat28.yyy;\nu_xlat31.xyz=u_xlat71.xyz*u_xlat71.xyz;\nu_xlat71.xyz=u_xlat31.xyz*float3(34.0, 34.0, 34.0)+u_xlat71.xyz;\nu_xlat31.xyz=u_xlat71.xyz*float3(0.00346020772, 0.00346020772, 0.00346020772);\nu_xlat31.xyz=floor(u_xlat31.xyz);\nu_xlat71.xyz=(-u_xlat31.xyz)*float3(289.0, 289.0, 289.0)+u_xlat71.xyz;\nu_xlat71.xyz=u_xlat28.xxx+u_xlat71.xyz;\nu_xlat5.y=u_xlat29.x;\nu_xlat29.xyz=u_xlat5.xyz+u_xlat71.xyz;\nu_xlat31.xyz=u_xlat29.xyz*u_xlat29.xyz;\nu_xlat29.xyz=u_xlat31.xyz*float3(34.0, 34.0, 34.0)+u_xlat29.xyz;\nu_xlat31.xyz=u_xlat29.xyz*float3(0.00346020772, 0.00346020772, 0.00346020772);\nu_xlat31.xyz=floor(u_xlat31.xyz);\nu_xlat29.xyz=(-u_xlat31.xyz)*float3(289.0, 289.0, 289.0)+u_xlat29.xyz;\nu_xlat31.x=dot(u_xlat112.xy, u_xlat112.xy);\nu_xlat31.y=dot(u_xlat30.xy, u_xlat30.xy);\nu_xlat31.z=dot(u_xlat30.zw, u_xlat30.zw);\nu_xlat31.xyz=(-u_xlat31.xyz)+float3(0.5, 0.5, 0.5);\nu_xlat31.xyz=max(u_xlat31.xyz, float3(0.0, 0.0, 0.0));\nu_xlat31.xyz=u_xlat31.xyz*u_xlat31.xyz;\nu_xlat31.xyz=u_xlat31.xyz*u_xlat31.xyz;\nu_xlat29.xyz=u_xlat29.xyz*float3(0.024390243, 0.024390243, 0.024390243);\nu_xlat29.xyz=fract(u_xlat29.xyz);\nu_xlat32.xyz=u_xlat29.xyz*float3(2.0, 2.0, 2.0)+float3(-1.0,-1.0,-1.0);\nu_xlat33.xyz=abs(u_xlat32.xyz)+float3(-0.5,-0.5,-0.5);\nu_xlat29.xyz=u_xlat29.xyz*float3(2.0, 2.0, 2.0)+float3(-0.5,-0.5,-0.5);\nu_xlat29.xyz=floor(u_xlat29.xyz);\nu_xlat29.xyz=(-u_xlat29.xyz)+u_xlat32.xyz;\nu_xlat32.xyz=u_xlat33.xyz*u_xlat33.xyz;\nu_xlat32.xyz=u_xlat29.xyz*u_xlat29.xyz+u_xlat32.xyz;\nu_xlat32.xyz=(-u_xlat32.xyz)*float3(0.853734732, 0.853734732, 0.853734732)+float3(1.79284286, 1.79284286, 1.79284286);\nu_xlat31.xyz=u_xlat31.xyz*u_xlat32.xyz;\nu_xlat46=u_xlat112.y*u_xlat33.x;\nu_xlat28.x=u_xlat29.x*u_xlat112.x+u_xlat46;\nu_xlat29.xw=u_xlat30.yw*u_xlat33.yz;\nu_xlat28.yz=u_xlat29.yz*u_xlat30.xz+u_xlat29.xw;\nu_xlat46=dot(u_xlat31.xyz, u_xlat28.xyz);\nu_xlat46=u_xlat46*_timing_randomness;\nu_xlat46=u_xlat46*130.0+u_xlat67;\nu_xlat46=(u_xlatb126)?u_xlat46:u_xlat67;\nu_xlat47=u_xlat46;\nu_xlat47=clamp(u_xlat47, 0.0, 1.0);\nu_xlat67=u_xlat47*-2.0+3.0;\nu_xlat47=u_xlat47*u_xlat47;\nu_xlat28.x=u_xlat47*u_xlat67;\nu_xlatb154=u_xlat28.x>=0.5;\nu_xlat28.y=u_xlatb154?1.0:float(0.0);\nu_xlat47=u_xlat67*u_xlat47+-0.5;\nu_xlat28.z=abs(u_xlat47)+abs(u_xlat47);\nu_xlat46=u_xlat46+-1.0;\nu_xlat46=(-u_xlat46);\nu_xlat46=clamp(u_xlat46, 0.0, 1.0);\nu_xlat47=u_xlat46*-2.0+3.0;\nu_xlat46=u_xlat46*u_xlat46;\nu_xlat67=(-u_xlat47)*u_xlat46+1.0;\nu_xlatb67=u_xlat67>=0.5;\nu_xlat29.z=u_xlatb67?1.0:float(0.0);\nu_xlat29.xy=float2(u_xlat47)*float2(u_xlat46)+float2(-0.5, 1.0);\nu_xlat29.w=abs(u_xlat29.x)+abs(u_xlat29.x);\nu_xlat28.xyz=(u_xlati111.x!=0)?u_xlat29.yzw:u_xlat28.xyz;\nu_xlat46=log2(u_xlat28.z);\nu_xlat46=u_xlat46*_fade;\nu_xlat46=exp2(u_xlat46);\nu_xlatb47=0<u_xlati109;\nif(u_xlatb47){\nu_xlat23.zw=float2(float2(time, time))*float2(_position_jitter_speed_x, _position_jitter_speed_y)+u_xlat69.xx;\nu_xlat47=dot(u_xlat23.xyz, float3(0.333333343, 0.333333343, 0.333333343));\nu_xlat29.xyz=float3(u_xlat47)+u_xlat23.xyz;\nu_xlat29.xyz=floor(u_xlat29.xyz);\nu_xlat30.xyz=u_xlat23.xyz+(-u_xlat29.xyz);\nu_xlat47=dot(u_xlat29.xyz, float3(0.166666672, 0.166666672, 0.166666672));\nu_xlat30.xyz=float3(u_xlat47)+u_xlat30.xyz;\nu_xlatb31.xyz=greaterThanEqual(u_xlat30.zxyz, u_xlat30.xyzx).xyz;\nu_xlat32.x=u_xlatb31.y?float(1.0):0.0;\nu_xlat32.y=u_xlatb31.z?float(1.0):0.0;\nu_xlat32.z=u_xlatb31.x?float(1.0):0.0;\n;\nu_xlat31.x=(u_xlatb31.x)?float(0.0):float(1.0);\nu_xlat31.y=(u_xlatb31.y)?float(0.0):float(1.0);\nu_xlat31.z=(u_xlatb31.z)?float(0.0):float(1.0);\nu_xlat33.xyz=min(u_xlat31.xyz, u_xlat32.xyz);\nu_xlat31.xyz=max(u_xlat31.xyz, u_xlat32.xyz);\nu_xlat32.xyz=u_xlat30.xyz+(-u_xlat33.xyz);\nu_xlat32.xyz=u_xlat32.xyz+float3(0.166666672, 0.166666672, 0.166666672);\nu_xlat34.xyz=u_xlat30.xyz+(-u_xlat31.xyz);\nu_xlat34.xyz=u_xlat34.xyz+float3(0.333333343, 0.333333343, 0.333333343);\nu_xlat35.xyz=u_xlat30.xyz+float3(-0.5,-0.5,-0.5);\nu_xlat36.xyz=u_xlat29.xyz*float3(0.00346020772, 0.00346020772, 0.00346020772);\nu_xlat36.xyz=floor(u_xlat36.xyz);\nu_xlat29.xyz=(-u_xlat36.xyz)*float3(289.0, 289.0, 289.0)+u_xlat29.xyz;\nu_xlat7.y=u_xlat33.z;\nu_xlat7.z=u_xlat31.z;\nu_xlat36=u_xlat7+u_xlat29.zzzz;\nu_xlat37=u_xlat36*u_xlat36;\nu_xlat36=u_xlat37*float4(34.0, 34.0, 34.0, 34.0)+u_xlat36;\nu_xlat37=u_xlat36*float4(0.00346020772, 0.00346020772, 0.00346020772, 0.00346020772);\nu_xlat37=floor(u_xlat37);\nu_xlat36=(-u_xlat37)*float4(289.0, 289.0, 289.0, 289.0)+u_xlat36;\nu_xlat36=u_xlat29.yyyy+u_xlat36;\nu_xlat8.y=u_xlat33.y;\nu_xlat8.z=u_xlat31.y;\nu_xlat36=u_xlat8+u_xlat36;\nu_xlat37=u_xlat36*u_xlat36;\nu_xlat36=u_xlat37*float4(34.0, 34.0, 34.0, 34.0)+u_xlat36;\nu_xlat37=u_xlat36*float4(0.00346020772, 0.00346020772, 0.00346020772, 0.00346020772);\nu_xlat37=floor(u_xlat37);\nu_xlat36=(-u_xlat37)*float4(289.0, 289.0, 289.0, 289.0)+u_xlat36;\nu_xlat29=u_xlat29.xxxx+u_xlat36;\nu_xlat9.y=u_xlat33.x;\nu_xlat9.z=u_xlat31.x;\nu_xlat29=u_xlat9+u_xlat29;\nu_xlat31=u_xlat29*u_xlat29;\nu_xlat29=u_xlat31*float4(34.0, 34.0, 34.0, 34.0)+u_xlat29;\nu_xlat31=u_xlat29*float4(0.00346020772, 0.00346020772, 0.00346020772, 0.00346020772);\nu_xlat31=floor(u_xlat31);\nu_xlat29=(-u_xlat31)*float4(289.0, 289.0, 289.0, 289.0)+u_xlat29;\nu_xlat31=u_xlat29*float4(0.0204081647, 0.0204081647, 0.0204081647, 0.0204081647);\nu_xlat31=floor(u_xlat31);\nu_xlat29=(-u_xlat31)*float4(49.0, 49.0, 49.0, 49.0)+u_xlat29;\nu_xlat31=u_xlat29*float4(0.142857149, 0.142857149, 0.142857149, 0.142857149);\nu_xlat31=floor(u_xlat31);\nu_xlat29=(-u_xlat31)*float4(7.0, 7.0, 7.0, 7.0)+u_xlat29;\nu_xlat31=u_xlat31*float4(0.285714298, 0.285714298, 0.285714298, 0.285714298)+float4(-0.928571403,-0.928571403,-0.928571403,-0.928571403);\nu_xlat29=u_xlat29.xzyw*float4(0.285714298, 0.285714298, 0.285714298, 0.285714298)+float4(-0.928571403,-0.928571403,-0.928571403,-0.928571403);\nu_xlat33=-abs(u_xlat31)+float4(1.0, 1.0, 1.0, 1.0);\nu_xlat33=-abs(u_xlat29.xzwy)+u_xlat33.xywz;\nu_xlat36.xz=floor(u_xlat31.xy);\nu_xlat36.yw=floor(u_xlat29.xz);\nu_xlat36=u_xlat36*float4(2.0, 2.0, 2.0, 2.0)+float4(1.0, 1.0, 1.0, 1.0);\nu_xlat37.xz=floor(u_xlat31.zw);\nu_xlat37.yw=floor(u_xlat29.yw);\nu_xlat37=u_xlat37*float4(2.0, 2.0, 2.0, 2.0)+float4(1.0, 1.0, 1.0, 1.0);\nu_xlatb38=greaterThanEqual(float4(0.0, 0.0, 0.0, 0.0), u_xlat33.xywz);\nu_xlat38.x=(u_xlatb38.x)?float(-1.0):float(-0.0);\nu_xlat38.y=(u_xlatb38.y)?float(-1.0):float(-0.0);\nu_xlat38.z=(u_xlatb38.z)?float(-1.0):float(-0.0);\nu_xlat38.w=(u_xlatb38.w)?float(-1.0):float(-0.0);\nu_xlat39.xz=u_xlat31.xy;\nu_xlat39.yw=u_xlat29.xz;\nu_xlat36=u_xlat36.zwxy*u_xlat38.yyxx+u_xlat39.zwxy;\nu_xlat29.xz=u_xlat31.zw;\nu_xlat29=u_xlat37*u_xlat38.zzww+u_xlat29;\nu_xlat31.xy=u_xlat36.zw;\nu_xlat31.z=u_xlat33.x;\nu_xlat47=dot(u_xlat31.xyz, u_xlat31.xyz);\nu_xlat36.z=u_xlat33.y;\nu_xlat49.x=dot(u_xlat36.xyz, u_xlat36.xyz);\nu_xlat37.xy=u_xlat29.xy;\nu_xlat37.z=u_xlat33.w;\nu_xlat91=dot(u_xlat37.xyz, u_xlat37.xyz);\nu_xlat33.xy=u_xlat29.zw;\nu_xlat50.x=dot(u_xlat33.xyz, u_xlat33.xyz);\nu_xlat47=inversesqrt(u_xlat47);\nu_xlat49.x=inversesqrt(u_xlat49.x);\nu_xlat91=inversesqrt(u_xlat91);\nu_xlat50.x=inversesqrt(u_xlat50.x);\nu_xlat29.xyz=float3(u_xlat47)*u_xlat31.xyz;\nu_xlat31.xyz=u_xlat49.xxx*u_xlat36.xyz;\nu_xlat36.xyz=float3(u_xlat91)*u_xlat37.xyz;\nu_xlat33.xyz=u_xlat50.xxx*u_xlat33.xyz;\nu_xlat37.x=dot(u_xlat30.xyz, u_xlat30.xyz);\nu_xlat37.y=dot(u_xlat32.xyz, u_xlat32.xyz);\nu_xlat37.z=dot(u_xlat34.xyz, u_xlat34.xyz);\nu_xlat37.w=dot(u_xlat35.xyz, u_xlat35.xyz);\nu_xlat37=(-u_xlat37)+float4(0.600000024, 0.600000024, 0.600000024, 0.600000024);\nu_xlat37=max(u_xlat37, float4(0.0, 0.0, 0.0, 0.0));\nu_xlat37=u_xlat37*u_xlat37;\nu_xlat37=u_xlat37*u_xlat37;\nu_xlat29.x=dot(u_xlat29.xyz, u_xlat30.xyz);\nu_xlat29.y=dot(u_xlat31.xyz, u_xlat32.xyz);\nu_xlat29.z=dot(u_xlat36.xyz, u_xlat34.xyz);\nu_xlat29.w=dot(u_xlat33.xyz, u_xlat35.xyz);\nu_xlat47=dot(u_xlat37, u_xlat29);\nu_xlat47=u_xlat47*_position_jitter_amount_x;\nu_xlat29.xyz=u_xlat23.xyw+float3(0.0, 0.0, 10.0);\nu_xlat49.x=dot(u_xlat29.xyz, float3(0.333333343, 0.333333343, 0.333333343));\nu_xlat30.xyz=u_xlat49.xxx+u_xlat29.xyz;\nu_xlat30.xyz=floor(u_xlat30.xyz);\nu_xlat31.xyz=u_xlat29.xyz+(-u_xlat30.xyz);\nu_xlat49.x=dot(u_xlat30.xyz, float3(0.166666672, 0.166666672, 0.166666672));\nu_xlat31.xyz=u_xlat49.xxx+u_xlat31.xyz;\nu_xlatb32.xyz=greaterThanEqual(u_xlat31.zxyz, u_xlat31.xyzx).xyz;\nu_xlat33.x=u_xlatb32.y?float(1.0):0.0;\nu_xlat33.y=u_xlatb32.z?float(1.0):0.0;\nu_xlat33.z=u_xlatb32.x?float(1.0):0.0;\n;\nu_xlat32.x=(u_xlatb32.x)?float(0.0):float(1.0);\nu_xlat32.y=(u_xlatb32.y)?float(0.0):float(1.0);\nu_xlat32.z=(u_xlatb32.z)?float(0.0):float(1.0);\nu_xlat34.xyz=min(u_xlat32.xyz, u_xlat33.xyz);\nu_xlat32.xyz=max(u_xlat32.xyz, u_xlat33.xyz);\nu_xlat33.xyz=u_xlat31.xyz+(-u_xlat34.xyz);\nu_xlat33.xyz=u_xlat33.xyz+float3(0.166666672, 0.166666672, 0.166666672);\nu_xlat35.xyz=u_xlat31.xyz+(-u_xlat32.xyz);\nu_xlat35.xyz=u_xlat35.xyz+float3(0.333333343, 0.333333343, 0.333333343);\nu_xlat36.xyz=u_xlat31.xyz+float3(-0.5,-0.5,-0.5);\nu_xlat37.xyz=u_xlat30.xyz*float3(0.00346020772, 0.00346020772, 0.00346020772);\nu_xlat37.xyz=floor(u_xlat37.xyz);\nu_xlat30.xyz=(-u_xlat37.xyz)*float3(289.0, 289.0, 289.0)+u_xlat30.xyz;\nu_xlat10.y=u_xlat34.z;\nu_xlat10.z=u_xlat32.z;\nu_xlat37=u_xlat10+u_xlat30.zzzz;\nu_xlat38=u_xlat37*u_xlat37;\nu_xlat37=u_xlat38*float4(34.0, 34.0, 34.0, 34.0)+u_xlat37;\nu_xlat38=u_xlat37*float4(0.00346020772, 0.00346020772, 0.00346020772, 0.00346020772);\nu_xlat38=floor(u_xlat38);\nu_xlat37=(-u_xlat38)*float4(289.0, 289.0, 289.0, 289.0)+u_xlat37;\nu_xlat37=u_xlat30.yyyy+u_xlat37;\nu_xlat11.y=u_xlat34.y;\nu_xlat11.z=u_xlat32.y;\nu_xlat37=u_xlat11+u_xlat37;\nu_xlat38=u_xlat37*u_xlat37;\nu_xlat37=u_xlat38*float4(34.0, 34.0, 34.0, 34.0)+u_xlat37;\nu_xlat38=u_xlat37*float4(0.00346020772, 0.00346020772, 0.00346020772, 0.00346020772);\nu_xlat38=floor(u_xlat38);\nu_xlat37=(-u_xlat38)*float4(289.0, 289.0, 289.0, 289.0)+u_xlat37;\nu_xlat30=u_xlat30.xxxx+u_xlat37;\nu_xlat12.y=u_xlat34.x;\nu_xlat12.z=u_xlat32.x;\nu_xlat30=u_xlat12+u_xlat30;\nu_xlat32=u_xlat30*u_xlat30;\nu_xlat30=u_xlat32*float4(34.0, 34.0, 34.0, 34.0)+u_xlat30;\nu_xlat32=u_xlat30*float4(0.00346020772, 0.00346020772, 0.00346020772, 0.00346020772);\nu_xlat32=floor(u_xlat32);\nu_xlat30=(-u_xlat32)*float4(289.0, 289.0, 289.0, 289.0)+u_xlat30;\nu_xlat32=u_xlat30*float4(0.0204081647, 0.0204081647, 0.0204081647, 0.0204081647);\nu_xlat32=floor(u_xlat32);\nu_xlat30=(-u_xlat32)*float4(49.0, 49.0, 49.0, 49.0)+u_xlat30;\nu_xlat32=u_xlat30*float4(0.142857149, 0.142857149, 0.142857149, 0.142857149);\nu_xlat32=floor(u_xlat32);\nu_xlat30=(-u_xlat32)*float4(7.0, 7.0, 7.0, 7.0)+u_xlat30;\nu_xlat32=u_xlat32*float4(0.285714298, 0.285714298, 0.285714298, 0.285714298)+float4(-0.928571403,-0.928571403,-0.928571403,-0.928571403);\nu_xlat30=u_xlat30.xzyw*float4(0.285714298, 0.285714298, 0.285714298, 0.285714298)+float4(-0.928571403,-0.928571403,-0.928571403,-0.928571403);\nu_xlat34=-abs(u_xlat32)+float4(1.0, 1.0, 1.0, 1.0);\nu_xlat34=-abs(u_xlat30.xzwy)+u_xlat34.xywz;\nu_xlat37.xz=floor(u_xlat32.xy);\nu_xlat37.yw=floor(u_xlat30.xz);\nu_xlat37=u_xlat37*float4(2.0, 2.0, 2.0, 2.0)+float4(1.0, 1.0, 1.0, 1.0);\nu_xlat38.xz=floor(u_xlat32.zw);\nu_xlat38.yw=floor(u_xlat30.yw);\nu_xlat38=u_xlat38*float4(2.0, 2.0, 2.0, 2.0)+float4(1.0, 1.0, 1.0, 1.0);\nu_xlatb39=greaterThanEqual(float4(0.0, 0.0, 0.0, 0.0), u_xlat34.xywz);\nu_xlat39.x=(u_xlatb39.x)?float(-1.0):float(-0.0);\nu_xlat39.y=(u_xlatb39.y)?float(-1.0):float(-0.0);\nu_xlat39.z=(u_xlatb39.z)?float(-1.0):float(-0.0);\nu_xlat39.w=(u_xlatb39.w)?float(-1.0):float(-0.0);\nu_xlat40.xz=u_xlat32.xy;\nu_xlat40.yw=u_xlat30.xz;\nu_xlat37=u_xlat37.zwxy*u_xlat39.yyxx+u_xlat40.zwxy;\nu_xlat30.xz=u_xlat32.zw;\nu_xlat30=u_xlat38*u_xlat39.zzww+u_xlat30;\nu_xlat32.xy=u_xlat37.zw;\nu_xlat32.z=u_xlat34.x;\nu_xlat49.x=dot(u_xlat32.xyz, u_xlat32.xyz);\nu_xlat37.z=u_xlat34.y;\nu_xlat91=dot(u_xlat37.xyz, u_xlat37.xyz);\nu_xlat38.xy=u_xlat30.xy;\nu_xlat38.z=u_xlat34.w;\nu_xlat50.x=dot(u_xlat38.xyz, u_xlat38.xyz);\nu_xlat34.xy=u_xlat30.zw;\nu_xlat92=dot(u_xlat34.xyz, u_xlat34.xyz);\nu_xlat49.x=inversesqrt(u_xlat49.x);\nu_xlat91=inversesqrt(u_xlat91);\nu_xlat50.x=inversesqrt(u_xlat50.x);\nu_xlat92=inversesqrt(u_xlat92);\nu_xlat30.xyz=u_xlat49.xxx*u_xlat32.xyz;\nu_xlat32.xyz=float3(u_xlat91)*u_xlat37.xyz;\nu_xlat37.xyz=u_xlat50.xxx*u_xlat38.xyz;\nu_xlat34.xyz=float3(u_xlat92)*u_xlat34.xyz;\nu_xlat38.x=dot(u_xlat31.xyz, u_xlat31.xyz);\nu_xlat38.y=dot(u_xlat33.xyz, u_xlat33.xyz);\nu_xlat38.z=dot(u_xlat35.xyz, u_xlat35.xyz);\nu_xlat38.w=dot(u_xlat36.xyz, u_xlat36.xyz);\nu_xlat38=(-u_xlat38)+float4(0.600000024, 0.600000024, 0.600000024, 0.600000024);\nu_xlat38=max(u_xlat38, float4(0.0, 0.0, 0.0, 0.0));\nu_xlat38=u_xlat38*u_xlat38;\nu_xlat38=u_xlat38*u_xlat38;\nu_xlat30.x=dot(u_xlat30.xyz, u_xlat31.xyz);\nu_xlat30.y=dot(u_xlat32.xyz, u_xlat33.xyz);\nu_xlat30.z=dot(u_xlat37.xyz, u_xlat35.xyz);\nu_xlat30.w=dot(u_xlat34.xyz, u_xlat36.xyz);\nu_xlat49.x=dot(u_xlat38, u_xlat30);\nu_xlat91=time*_position_jitter_speed_z+u_xlat69.x;\nu_xlat29.w=u_xlat91+20.0;\nu_xlat91=dot(u_xlat29.xyw, float3(0.333333343, 0.333333343, 0.333333343));\nu_xlat30.xyz=float3(u_xlat91)+u_xlat29.xyw;\nu_xlat30.xyz=floor(u_xlat30.xyz);\nu_xlat29.xyz=u_xlat29.xyw+(-u_xlat30.xyz);\nu_xlat91=dot(u_xlat30.xyz, float3(0.166666672, 0.166666672, 0.166666672));\nu_xlat29.xyz=float3(u_xlat91)+u_xlat29.xyz;\nu_xlatb31.xyz=greaterThanEqual(u_xlat29.zxyz, u_xlat29.xyzx).xyz;\nu_xlat32.x=u_xlatb31.y?float(1.0):0.0;\nu_xlat32.y=u_xlatb31.z?float(1.0):0.0;\nu_xlat32.z=u_xlatb31.x?float(1.0):0.0;\n;\nu_xlat31.x=(u_xlatb31.x)?float(0.0):float(1.0);\nu_xlat31.y=(u_xlatb31.y)?float(0.0):float(1.0);\nu_xlat31.z=(u_xlatb31.z)?float(0.0):float(1.0);\nu_xlat33.xyz=min(u_xlat31.xyz, u_xlat32.xyz);\nu_xlat31.xyz=max(u_xlat31.xyz, u_xlat32.xyz);\nu_xlat32.xyz=u_xlat29.xyz+(-u_xlat33.xyz);\nu_xlat32.xyz=u_xlat32.xyz+float3(0.166666672, 0.166666672, 0.166666672);\nu_xlat34.xyz=u_xlat29.xyz+(-u_xlat31.xyz);\nu_xlat34.xyz=u_xlat34.xyz+float3(0.333333343, 0.333333343, 0.333333343);\nu_xlat35.xyz=u_xlat29.xyz+float3(-0.5,-0.5,-0.5);\nu_xlat36.xyz=u_xlat30.xyz*float3(0.00346020772, 0.00346020772, 0.00346020772);\nu_xlat36.xyz=floor(u_xlat36.xyz);\nu_xlat30.xyz=(-u_xlat36.xyz)*float3(289.0, 289.0, 289.0)+u_xlat30.xyz;\nu_xlat13.y=u_xlat33.z;\nu_xlat13.z=u_xlat31.z;\nu_xlat36=u_xlat13+u_xlat30.zzzz;\nu_xlat37=u_xlat36*u_xlat36;\nu_xlat36=u_xlat37*float4(34.0, 34.0, 34.0, 34.0)+u_xlat36;\nu_xlat37=u_xlat36*float4(0.00346020772, 0.00346020772, 0.00346020772, 0.00346020772);\nu_xlat37=floor(u_xlat37);\nu_xlat36=(-u_xlat37)*float4(289.0, 289.0, 289.0, 289.0)+u_xlat36;\nu_xlat36=u_xlat30.yyyy+u_xlat36;\nu_xlat14.y=u_xlat33.y;\nu_xlat14.z=u_xlat31.y;\nu_xlat36=u_xlat14+u_xlat36;\nu_xlat37=u_xlat36*u_xlat36;\nu_xlat36=u_xlat37*float4(34.0, 34.0, 34.0, 34.0)+u_xlat36;\nu_xlat37=u_xlat36*float4(0.00346020772, 0.00346020772, 0.00346020772, 0.00346020772);\nu_xlat37=floor(u_xlat37);\nu_xlat36=(-u_xlat37)*float4(289.0, 289.0, 289.0, 289.0)+u_xlat36;\nu_xlat30=u_xlat30.xxxx+u_xlat36;\nu_xlat15.y=u_xlat33.x;\nu_xlat15.z=u_xlat31.x;\nu_xlat30=u_xlat15+u_xlat30;\nu_xlat31=u_xlat30*u_xlat30;\nu_xlat30=u_xlat31*float4(34.0, 34.0, 34.0, 34.0)+u_xlat30;\nu_xlat31=u_xlat30*float4(0.00346020772, 0.00346020772, 0.00346020772, 0.00346020772);\nu_xlat31=floor(u_xlat31);\nu_xlat30=(-u_xlat31)*float4(289.0, 289.0, 289.0, 289.0)+u_xlat30;\nu_xlat31=u_xlat30*float4(0.0204081647, 0.0204081647, 0.0204081647, 0.0204081647);\nu_xlat31=floor(u_xlat31);\nu_xlat30=(-u_xlat31)*float4(49.0, 49.0, 49.0, 49.0)+u_xlat30;\nu_xlat31=u_xlat30*float4(0.142857149, 0.142857149, 0.142857149, 0.142857149);\nu_xlat31=floor(u_xlat31);\nu_xlat30=(-u_xlat31)*float4(7.0, 7.0, 7.0, 7.0)+u_xlat30;\nu_xlat31=u_xlat31*float4(0.285714298, 0.285714298, 0.285714298, 0.285714298)+float4(-0.928571403,-0.928571403,-0.928571403,-0.928571403);\nu_xlat30=u_xlat30.xzyw*float4(0.285714298, 0.285714298, 0.285714298, 0.285714298)+float4(-0.928571403,-0.928571403,-0.928571403,-0.928571403);\nu_xlat33=-abs(u_xlat31)+float4(1.0, 1.0, 1.0, 1.0);\nu_xlat33=-abs(u_xlat30.xzwy)+u_xlat33.xywz;\nu_xlat36.xz=floor(u_xlat31.xy);\nu_xlat36.yw=floor(u_xlat30.xz);\nu_xlat36=u_xlat36*float4(2.0, 2.0, 2.0, 2.0)+float4(1.0, 1.0, 1.0, 1.0);\nu_xlat37.xz=floor(u_xlat31.zw);\nu_xlat37.yw=floor(u_xlat30.yw);\nu_xlat37=u_xlat37*float4(2.0, 2.0, 2.0, 2.0)+float4(1.0, 1.0, 1.0, 1.0);\nu_xlatb38=greaterThanEqual(float4(0.0, 0.0, 0.0, 0.0), u_xlat33.xywz);\nu_xlat38.x=(u_xlatb38.x)?float(-1.0):float(-0.0);\nu_xlat38.y=(u_xlatb38.y)?float(-1.0):float(-0.0);\nu_xlat38.z=(u_xlatb38.z)?float(-1.0):float(-0.0);\nu_xlat38.w=(u_xlatb38.w)?float(-1.0):float(-0.0);\nu_xlat39.xz=u_xlat31.xy;\nu_xlat39.yw=u_xlat30.xz;\nu_xlat36=u_xlat36.zwxy*u_xlat38.yyxx+u_xlat39.zwxy;\nu_xlat30.xz=u_xlat31.zw;\nu_xlat30=u_xlat37*u_xlat38.zzww+u_xlat30;\nu_xlat31.xy=u_xlat36.zw;\nu_xlat31.z=u_xlat33.x;\nu_xlat91=dot(u_xlat31.xyz, u_xlat31.xyz);\nu_xlat36.z=u_xlat33.y;\nu_xlat50.x=dot(u_xlat36.xyz, u_xlat36.xyz);\nu_xlat37.xy=u_xlat30.xy;\nu_xlat37.z=u_xlat33.w;\nu_xlat92=dot(u_xlat37.xyz, u_xlat37.xyz);\nu_xlat33.xy=u_xlat30.zw;\nu_xlat51.x=dot(u_xlat33.xyz, u_xlat33.xyz);\nu_xlat91=inversesqrt(u_xlat91);\nu_xlat50.x=inversesqrt(u_xlat50.x);\nu_xlat92=inversesqrt(u_xlat92);\nu_xlat51.x=inversesqrt(u_xlat51.x);\nu_xlat30.xyz=float3(u_xlat91)*u_xlat31.xyz;\nu_xlat31.xyz=u_xlat50.xxx*u_xlat36.xyz;\nu_xlat36.xyz=float3(u_xlat92)*u_xlat37.xyz;\nu_xlat33.xyz=u_xlat51.xxx*u_xlat33.xyz;\nu_xlat37.x=dot(u_xlat29.xyz, u_xlat29.xyz);\nu_xlat37.y=dot(u_xlat32.xyz, u_xlat32.xyz);\nu_xlat37.z=dot(u_xlat34.xyz, u_xlat34.xyz);\nu_xlat37.w=dot(u_xlat35.xyz, u_xlat35.xyz);\nu_xlat37=(-u_xlat37)+float4(0.600000024, 0.600000024, 0.600000024, 0.600000024);\nu_xlat37=max(u_xlat37, float4(0.0, 0.0, 0.0, 0.0));\nu_xlat37=u_xlat37*u_xlat37;\nu_xlat37=u_xlat37*u_xlat37;\nu_xlat29.x=dot(u_xlat30.xyz, u_xlat29.xyz);\nu_xlat29.y=dot(u_xlat31.xyz, u_xlat32.xyz);\nu_xlat29.z=dot(u_xlat36.xyz, u_xlat34.xyz);\nu_xlat29.w=dot(u_xlat33.xyz, u_xlat35.xyz);\nu_xlat49.y=dot(u_xlat37, u_xlat29);\nu_xlat49.xy=u_xlat49.xy*float2(_position_jitter_amount_y, _position_jitter_amount_z);\nu_xlat47=u_xlat47*_position_jitter_amount;\nu_xlat29.x=u_xlat47*42.0;\nu_xlat47=u_xlat49.x*_position_jitter_amount;\nu_xlat29.y=u_xlat47*42.0;\nu_xlat47=u_xlat49.y*_position_jitter_amount;\nu_xlat47=u_xlat47*42.0+1.0;\n}\nelse{\nu_xlat29.x=float(0.0);\nu_xlat29.y=float(0.0);\nu_xlat47=1.0;\n}\nu_xlatb49=0<u_xlati151;\nif(u_xlatb49){\nu_xlat49.xy=float2(float2(time, time))*float2(_flip_jitter_speed, _rotate_jitter_speed)+u_xlat69.xx;\nu_xlat30.xy=u_xlat49.xy+float2(5.0, 15.0);\nu_xlat30.zw=u_xlat23.xy;\nu_xlat49.x=dot(u_xlat30.zwx, float3(0.333333343, 0.333333343, 0.333333343));\nu_xlat31.xyz=u_xlat49.xxx+u_xlat30.zwx;\nu_xlat31.xyz=floor(u_xlat31.xyz);\nu_xlat32.xyz=u_xlat30.zwx+(-u_xlat31.xyz);\nu_xlat49.x=dot(u_xlat31.xyz, float3(0.166666672, 0.166666672, 0.166666672));\nu_xlat32.xyz=u_xlat49.xxx+u_xlat32.xyz;\nu_xlatb33.xyz=greaterThanEqual(u_xlat32.zxyz, u_xlat32.xyzx).xyz;\nu_xlat34.x=u_xlatb33.y?float(1.0):0.0;\nu_xlat34.y=u_xlatb33.z?float(1.0):0.0;\nu_xlat34.z=u_xlatb33.x?float(1.0):0.0;\n;\nu_xlat33.x=(u_xlatb33.x)?float(0.0):float(1.0);\nu_xlat33.y=(u_xlatb33.y)?float(0.0):float(1.0);\nu_xlat33.z=(u_xlatb33.z)?float(0.0):float(1.0);\nu_xlat35.xyz=min(u_xlat33.xyz, u_xlat34.xyz);\nu_xlat33.xyz=max(u_xlat33.xyz, u_xlat34.xyz);\nu_xlat34.xyz=u_xlat32.xyz+(-u_xlat35.xyz);\nu_xlat34.xyz=u_xlat34.xyz+float3(0.166666672, 0.166666672, 0.166666672);\nu_xlat36.xyz=u_xlat32.xyz+(-u_xlat33.xyz);\nu_xlat36.xyz=u_xlat36.xyz+float3(0.333333343, 0.333333343, 0.333333343);\nu_xlat37.xyz=u_xlat32.xyz+float3(-0.5,-0.5,-0.5);\nu_xlat38.xyz=u_xlat31.xyz*float3(0.00346020772, 0.00346020772, 0.00346020772);\nu_xlat38.xyz=floor(u_xlat38.xyz);\nu_xlat31.xyz=(-u_xlat38.xyz)*float3(289.0, 289.0, 289.0)+u_xlat31.xyz;\nu_xlat16.y=u_xlat35.z;\nu_xlat16.z=u_xlat33.z;\nu_xlat38=u_xlat16+u_xlat31.zzzz;\nu_xlat39=u_xlat38*u_xlat38;\nu_xlat38=u_xlat39*float4(34.0, 34.0, 34.0, 34.0)+u_xlat38;\nu_xlat39=u_xlat38*float4(0.00346020772, 0.00346020772, 0.00346020772, 0.00346020772);\nu_xlat39=floor(u_xlat39);\nu_xlat38=(-u_xlat39)*float4(289.0, 289.0, 289.0, 289.0)+u_xlat38;\nu_xlat38=u_xlat31.yyyy+u_xlat38;\nu_xlat17.y=u_xlat35.y;\nu_xlat17.z=u_xlat33.y;\nu_xlat38=u_xlat17+u_xlat38;\nu_xlat39=u_xlat38*u_xlat38;\nu_xlat38=u_xlat39*float4(34.0, 34.0, 34.0, 34.0)+u_xlat38;\nu_xlat39=u_xlat38*float4(0.00346020772, 0.00346020772, 0.00346020772, 0.00346020772);\nu_xlat39=floor(u_xlat39);\nu_xlat38=(-u_xlat39)*float4(289.0, 289.0, 289.0, 289.0)+u_xlat38;\nu_xlat31=u_xlat31.xxxx+u_xlat38;\nu_xlat18.y=u_xlat35.x;\nu_xlat18.z=u_xlat33.x;\nu_xlat31=u_xlat18+u_xlat31;\nu_xlat33=u_xlat31*u_xlat31;\nu_xlat31=u_xlat33*float4(34.0, 34.0, 34.0, 34.0)+u_xlat31;\nu_xlat33=u_xlat31*float4(0.00346020772, 0.00346020772, 0.00346020772, 0.00346020772);\nu_xlat33=floor(u_xlat33);\nu_xlat31=(-u_xlat33)*float4(289.0, 289.0, 289.0, 289.0)+u_xlat31;\nu_xlat33=u_xlat31*float4(0.0204081647, 0.0204081647, 0.0204081647, 0.0204081647);\nu_xlat33=floor(u_xlat33);\nu_xlat31=(-u_xlat33)*float4(49.0, 49.0, 49.0, 49.0)+u_xlat31;\nu_xlat33=u_xlat31*float4(0.142857149, 0.142857149, 0.142857149, 0.142857149);\nu_xlat33=floor(u_xlat33);\nu_xlat31=(-u_xlat33)*float4(7.0, 7.0, 7.0, 7.0)+u_xlat31;\nu_xlat33=u_xlat33*float4(0.285714298, 0.285714298, 0.285714298, 0.285714298)+float4(-0.928571403,-0.928571403,-0.928571403,-0.928571403);\nu_xlat31=u_xlat31.xzyw*float4(0.285714298, 0.285714298, 0.285714298, 0.285714298)+float4(-0.928571403,-0.928571403,-0.928571403,-0.928571403);\nu_xlat35=-abs(u_xlat33)+float4(1.0, 1.0, 1.0, 1.0);\nu_xlat35=-abs(u_xlat31.xzwy)+u_xlat35.xywz;\nu_xlat38.xz=floor(u_xlat33.xy);\nu_xlat38.yw=floor(u_xlat31.xz);\nu_xlat38=u_xlat38*float4(2.0, 2.0, 2.0, 2.0)+float4(1.0, 1.0, 1.0, 1.0);\nu_xlat39.xz=floor(u_xlat33.zw);\nu_xlat39.yw=floor(u_xlat31.yw);\nu_xlat39=u_xlat39*float4(2.0, 2.0, 2.0, 2.0)+float4(1.0, 1.0, 1.0, 1.0);\nu_xlatb40=greaterThanEqual(float4(0.0, 0.0, 0.0, 0.0), u_xlat35.xywz);\nu_xlat40.x=(u_xlatb40.x)?float(-1.0):float(-0.0);\nu_xlat40.y=(u_xlatb40.y)?float(-1.0):float(-0.0);\nu_xlat40.z=(u_xlatb40.z)?float(-1.0):float(-0.0);\nu_xlat40.w=(u_xlatb40.w)?float(-1.0):float(-0.0);\nu_xlat41.xz=u_xlat33.xy;\nu_xlat41.yw=u_xlat31.xz;\nu_xlat38=u_xlat38.zwxy*u_xlat40.yyxx+u_xlat41.zwxy;\nu_xlat31.xz=u_xlat33.zw;\nu_xlat31=u_xlat39*u_xlat40.zzww+u_xlat31;\nu_xlat33.xy=u_xlat38.zw;\nu_xlat33.z=u_xlat35.x;\nu_xlat49.x=dot(u_xlat33.xyz, u_xlat33.xyz);\nu_xlat38.z=u_xlat35.y;\nu_xlat91=dot(u_xlat38.xyz, u_xlat38.xyz);\nu_xlat39.xy=u_xlat31.xy;\nu_xlat39.z=u_xlat35.w;\nu_xlat50.x=dot(u_xlat39.xyz, u_xlat39.xyz);\nu_xlat35.xy=u_xlat31.zw;\nu_xlat92=dot(u_xlat35.xyz, u_xlat35.xyz);\nu_xlat49.x=inversesqrt(u_xlat49.x);\nu_xlat91=inversesqrt(u_xlat91);\nu_xlat50.x=inversesqrt(u_xlat50.x);\nu_xlat92=inversesqrt(u_xlat92);\nu_xlat31.xyz=u_xlat49.xxx*u_xlat33.xyz;\nu_xlat33.xyz=float3(u_xlat91)*u_xlat38.xyz;\nu_xlat38.xyz=u_xlat50.xxx*u_xlat39.xyz;\nu_xlat35.xyz=float3(u_xlat92)*u_xlat35.xyz;\nu_xlat39.x=dot(u_xlat32.xyz, u_xlat32.xyz);\nu_xlat39.y=dot(u_xlat34.xyz, u_xlat34.xyz);\nu_xlat39.z=dot(u_xlat36.xyz, u_xlat36.xyz);\nu_xlat39.w=dot(u_xlat37.xyz, u_xlat37.xyz);\nu_xlat39=(-u_xlat39)+float4(0.600000024, 0.600000024, 0.600000024, 0.600000024);\nu_xlat39=max(u_xlat39, float4(0.0, 0.0, 0.0, 0.0));\nu_xlat39=u_xlat39*u_xlat39;\nu_xlat39=u_xlat39*u_xlat39;\nu_xlat31.x=dot(u_xlat31.xyz, u_xlat32.xyz);\nu_xlat31.y=dot(u_xlat33.xyz, u_xlat34.xyz);\nu_xlat31.z=dot(u_xlat38.xyz, u_xlat36.xyz);\nu_xlat31.w=dot(u_xlat35.xyz, u_xlat37.xyz);\nu_xlat49.x=dot(u_xlat39, u_xlat31);\nu_xlat49.x=u_xlat49.x*_flip_jitter_amount;\nu_xlat91=dot(u_xlat30.zwy, float3(0.333333343, 0.333333343, 0.333333343));\nu_xlat31.xyz=float3(u_xlat91)+u_xlat30.zwy;\nu_xlat31.xyz=floor(u_xlat31.xyz);\nu_xlat30.xyz=u_xlat30.zwy+(-u_xlat31.xyz);\nu_xlat91=dot(u_xlat31.xyz, float3(0.166666672, 0.166666672, 0.166666672));\nu_xlat30.xyz=float3(u_xlat91)+u_xlat30.xyz;\nu_xlatb32.xyz=greaterThanEqual(u_xlat30.zxyz, u_xlat30.xyzx).xyz;\nu_xlat33.x=u_xlatb32.y?float(1.0):0.0;\nu_xlat33.y=u_xlatb32.z?float(1.0):0.0;\nu_xlat33.z=u_xlatb32.x?float(1.0):0.0;\n;\nu_xlat32.x=(u_xlatb32.x)?float(0.0):float(1.0);\nu_xlat32.y=(u_xlatb32.y)?float(0.0):float(1.0);\nu_xlat32.z=(u_xlatb32.z)?float(0.0):float(1.0);\nu_xlat34.xyz=min(u_xlat32.xyz, u_xlat33.xyz);\nu_xlat32.xyz=max(u_xlat32.xyz, u_xlat33.xyz);\nu_xlat33.xyz=u_xlat30.xyz+(-u_xlat34.xyz);\nu_xlat33.xyz=u_xlat33.xyz+float3(0.166666672, 0.166666672, 0.166666672);\nu_xlat35.xyz=u_xlat30.xyz+(-u_xlat32.xyz);\nu_xlat35.xyz=u_xlat35.xyz+float3(0.333333343, 0.333333343, 0.333333343);\nu_xlat36.xyz=u_xlat30.xyz+float3(-0.5,-0.5,-0.5);\nu_xlat37.xyz=u_xlat31.xyz*float3(0.00346020772, 0.00346020772, 0.00346020772);\nu_xlat37.xyz=floor(u_xlat37.xyz);\nu_xlat31.xyz=(-u_xlat37.xyz)*float3(289.0, 289.0, 289.0)+u_xlat31.xyz;\nu_xlat19.y=u_xlat34.z;\nu_xlat19.z=u_xlat32.z;\nu_xlat37=u_xlat19+u_xlat31.zzzz;\nu_xlat38=u_xlat37*u_xlat37;\nu_xlat37=u_xlat38*float4(34.0, 34.0, 34.0, 34.0)+u_xlat37;\nu_xlat38=u_xlat37*float4(0.00346020772, 0.00346020772, 0.00346020772, 0.00346020772);\nu_xlat38=floor(u_xlat38);\nu_xlat37=(-u_xlat38)*float4(289.0, 289.0, 289.0, 289.0)+u_xlat37;\nu_xlat37=u_xlat31.yyyy+u_xlat37;\nu_xlat20.y=u_xlat34.y;\nu_xlat20.z=u_xlat32.y;\nu_xlat37=u_xlat20+u_xlat37;\nu_xlat38=u_xlat37*u_xlat37;\nu_xlat37=u_xlat38*float4(34.0, 34.0, 34.0, 34.0)+u_xlat37;\nu_xlat38=u_xlat37*float4(0.00346020772, 0.00346020772, 0.00346020772, 0.00346020772);\nu_xlat38=floor(u_xlat38);\nu_xlat37=(-u_xlat38)*float4(289.0, 289.0, 289.0, 289.0)+u_xlat37;\nu_xlat31=u_xlat31.xxxx+u_xlat37;\nu_xlat21.y=u_xlat34.x;\nu_xlat21.z=u_xlat32.x;\nu_xlat31=u_xlat21+u_xlat31;\nu_xlat32=u_xlat31*u_xlat31;\nu_xlat31=u_xlat32*float4(34.0, 34.0, 34.0, 34.0)+u_xlat31;\nu_xlat32=u_xlat31*float4(0.00346020772, 0.00346020772, 0.00346020772, 0.00346020772);\nu_xlat32=floor(u_xlat32);\nu_xlat31=(-u_xlat32)*float4(289.0, 289.0, 289.0, 289.0)+u_xlat31;\nu_xlat32=u_xlat31*float4(0.0204081647, 0.0204081647, 0.0204081647, 0.0204081647);\nu_xlat32=floor(u_xlat32);\nu_xlat31=(-u_xlat32)*float4(49.0, 49.0, 49.0, 49.0)+u_xlat31;\nu_xlat32=u_xlat31*float4(0.142857149, 0.142857149, 0.142857149, 0.142857149);\nu_xlat32=floor(u_xlat32);\nu_xlat31=(-u_xlat32)*float4(7.0, 7.0, 7.0, 7.0)+u_xlat31;\nu_xlat32=u_xlat32*float4(0.285714298, 0.285714298, 0.285714298, 0.285714298)+float4(-0.928571403,-0.928571403,-0.928571403,-0.928571403);\nu_xlat31=u_xlat31.xzyw*float4(0.285714298, 0.285714298, 0.285714298, 0.285714298)+float4(-0.928571403,-0.928571403,-0.928571403,-0.928571403);\nu_xlat34=-abs(u_xlat32)+float4(1.0, 1.0, 1.0, 1.0);\nu_xlat34=-abs(u_xlat31.xzwy)+u_xlat34.xywz;\nu_xlat37.xz=floor(u_xlat32.xy);\nu_xlat37.yw=floor(u_xlat31.xz);\nu_xlat37=u_xlat37*float4(2.0, 2.0, 2.0, 2.0)+float4(1.0, 1.0, 1.0, 1.0);\nu_xlat38.xz=floor(u_xlat32.zw);\nu_xlat38.yw=floor(u_xlat31.yw);\nu_xlat38=u_xlat38*float4(2.0, 2.0, 2.0, 2.0)+float4(1.0, 1.0, 1.0, 1.0);\nu_xlatb39=greaterThanEqual(float4(0.0, 0.0, 0.0, 0.0), u_xlat34.xywz);\nu_xlat39.x=(u_xlatb39.x)?float(-1.0):float(-0.0);\nu_xlat39.y=(u_xlatb39.y)?float(-1.0):float(-0.0);\nu_xlat39.z=(u_xlatb39.z)?float(-1.0):float(-0.0);\nu_xlat39.w=(u_xlatb39.w)?float(-1.0):float(-0.0);\nu_xlat40.xz=u_xlat32.xy;\nu_xlat40.yw=u_xlat31.xz;\nu_xlat37=u_xlat37.zwxy*u_xlat39.yyxx+u_xlat40.zwxy;\nu_xlat31.xz=u_xlat32.zw;\nu_xlat31=u_xlat38*u_xlat39.zzww+u_xlat31;\nu_xlat32.xy=u_xlat37.zw;\nu_xlat32.z=u_xlat34.x;\nu_xlat91=dot(u_xlat32.xyz, u_xlat32.xyz);\nu_xlat37.z=u_xlat34.y;\nu_xlat50.x=dot(u_xlat37.xyz, u_xlat37.xyz);\nu_xlat38.xy=u_xlat31.xy;\nu_xlat38.z=u_xlat34.w;\nu_xlat92=dot(u_xlat38.xyz, u_xlat38.xyz);\nu_xlat34.xy=u_xlat31.zw;\nu_xlat51.x=dot(u_xlat34.xyz, u_xlat34.xyz);\nu_xlat91=inversesqrt(u_xlat91);\nu_xlat50.x=inversesqrt(u_xlat50.x);\nu_xlat92=inversesqrt(u_xlat92);\nu_xlat51.x=inversesqrt(u_xlat51.x);\nu_xlat31.xyz=float3(u_xlat91)*u_xlat32.xyz;\nu_xlat32.xyz=u_xlat50.xxx*u_xlat37.xyz;\nu_xlat37.xyz=float3(u_xlat92)*u_xlat38.xyz;\nu_xlat34.xyz=u_xlat51.xxx*u_xlat34.xyz;\nu_xlat38.x=dot(u_xlat30.xyz, u_xlat30.xyz);\nu_xlat38.y=dot(u_xlat33.xyz, u_xlat33.xyz);\nu_xlat38.z=dot(u_xlat35.xyz, u_xlat35.xyz);\nu_xlat38.w=dot(u_xlat36.xyz, u_xlat36.xyz);\nu_xlat38=(-u_xlat38)+float4(0.600000024, 0.600000024, 0.600000024, 0.600000024);\nu_xlat38=max(u_xlat38, float4(0.0, 0.0, 0.0, 0.0));\nu_xlat38=u_xlat38*u_xlat38;\nu_xlat38=u_xlat38*u_xlat38;\nu_xlat30.x=dot(u_xlat31.xyz, u_xlat30.xyz);\nu_xlat30.y=dot(u_xlat32.xyz, u_xlat33.xyz);\nu_xlat30.z=dot(u_xlat37.xyz, u_xlat35.xyz);\nu_xlat30.w=dot(u_xlat34.xyz, u_xlat36.xyz);\nu_xlat91=dot(u_xlat38, u_xlat30);\nu_xlat49.y=u_xlat91*_rotate_jitter_amount;\nu_xlat49.xy=u_xlat49.xy*float2(7560.0, 7560.0);\n}\nelse{\nu_xlat49.x=float(0.0);\nu_xlat49.y=float(0.0);\n}\nu_xlat49.x=u_xlat28.x*180.0+u_xlat49.x;\nu_xlat50.xy=u_xlat0.xy*float2(u_xlat47);\nu_xlat51.xy=u_xlat50.xy*float2(0.5, 0.5);\nu_xlat50.xy=u_xlat50.yx*float2(0.5, 0.5)+u_xlat24.xy;\nu_xlat50.xy=u_xlat29.yx+u_xlat50.xy;\nu_xlat52.xy=(-u_xlat50.yx)+(coord/max(size, float2(1.0))).xy;\nu_xlatb53=0.100000001<u_xlat49.y;\nu_xlat91=u_xlat49.y*0.0174532942;\nu_xlat24.x=sin(u_xlat91);\nu_xlat28.x=cos(u_xlat91);\nu_xlat30.x=sin((-u_xlat91));\nu_xlat30.y=u_xlat28.x;\nu_xlat31.x=dot(u_xlat30.yx, u_xlat52.xy);\nu_xlat30.z=u_xlat24.x;\nu_xlat31.y=dot(u_xlat30.zy, u_xlat52.xy);\nu_xlat52.xy=(bool(u_xlatb53))?u_xlat31.xy:u_xlat52.xy;\nu_xlat52.xy=u_xlat52.xy/float2(u_xlat47);\nu_xlat6.xy=(-u_xlat29.xy)+u_xlat52.xy;\nu_xlat47=u_xlat49.x*0.0174532942;\nu_xlat29.x=sin(u_xlat47);\nu_xlat24.x=cos(u_xlat47);\nu_xlat47=u_xlat24.x+u_xlat24.x;\nu_xlat47=float(1.0)/u_xlat47;\nu_xlat49.x=u_xlat47+u_xlat47;\nu_xlat29.y=u_xlat24.x;\nu_xlat52.xy=float2(u_xlat47)*u_xlat29.xy;\nu_xlat29.xy=u_xlat6.yx*u_xlat49.xx;\nu_xlat47=dot(u_xlat6.yz, u_xlat52.xy);\nu_xlat6.w=u_xlat29.x;\nu_xlat49.xy=u_xlat6.xw/float2(u_xlat47);\nu_xlat47=dot(u_xlat6.xz, u_xlat52.xy);\nu_xlat29.z=u_xlat6.y;\nu_xlat6.xy=u_xlat29.yz/float2(u_xlat47);\nu_xlat6.xy=(int(u_xlati153)!=0)?u_xlat6.xy:u_xlat49.xy;\nu_xlat29.zw=u_xlat50.yx+u_xlat6.xy;\nu_xlat29.xy=u_xlat50.xy+(-u_xlat6.yx);\nu_xlat49.xy=(int(u_xlati153)!=0)?u_xlat29.yw:u_xlat29.zx;\nu_xlat29=float4(unpremul(image.eval(clamp((u_xlat29.zw)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nif(u_xlati27==0){\nu_xlat30=float4(unpremul(image.eval(clamp((u_xlat49.xy)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\n}\nelse{\nu_xlat30=float4(unpremul(image.eval(clamp((u_xlat49.xy)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\n}\nu_xlat30=(-u_xlat29)+u_xlat30;\nu_xlat28=u_xlat28.yyyy*u_xlat30+u_xlat29;\nu_xlat28.xyz=float3(u_xlat46)*u_xlat28.xyz;\nu_xlat6.xy=(-u_xlat51.xy)*float2(float2(_card_scale, _card_scale))+abs(u_xlat6.xy);\nu_xlat46=max(u_xlat6.y, u_xlat6.x);\nu_xlat46=min(u_xlat46, 1.0);\nu_xlatb46=u_xlat46>=9.99999997e-07;\nu_xlat46=(u_xlatb46)?0.0:1.0;\nu_xlat28=(-u_xlat26)+u_xlat28;\nu_xlat26=float4(u_xlat46)*u_xlat28+u_xlat26;\nu_xlat23.y=u_xlat23.y+1.0;\n}\nu_xlat22=u_xlat26;\nu_xlat23.x=u_xlat23.x+1.0;\n}\nif(int(_use_inner_mask)!=0){\nu_xlat0=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))).xy)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nu_xlatb1.xy=equal(int4(int(_show_inner_mask), int(_b_clip_mask), int(_show_inner_mask), int(_show_inner_mask)), int4(1, 1, 0, 0)).xy;\nu_xlat2=(u_xlatb1.x)?float4(1.0, 0.0, 1.0, 1.0):u_xlat22;\nu_xlat3=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))).xy)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nu_xlat4=(-u_xlat3)+float4(1.0, 1.0, 1.0, 1.0);\nu_xlat0=u_xlat0*u_xlat4;\nu_xlat0=u_xlat2*u_xlat3+u_xlat0;\nu_xlat1=u_xlat3.x*u_xlat0.w;\noutColor.w=(u_xlatb1.y)?u_xlat1:u_xlat0.w;\noutColor.xyz=u_xlat0.xyz;\n}\nelse{\noutColor=u_xlat22;\n}\n{\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n",
+ "thumbnail": "thumb/novanvnodevideofillassetstorecardwipe.webp"
+}

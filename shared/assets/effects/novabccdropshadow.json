@@ -1,0 +1,94 @@
+{
+ "id": "novabccdropshadow",
+ "name": "BCC Drop Shadow (Boris FX)",
+ "category": "glow",
+ "suite": "Boris FX",
+ "description": "Boris Continuum's Drop Shadow: the layer's shadow, offset and softened, as in After Effects.",
+ "params": [
+  {
+   "id": "sourceOpacity",
+   "label": "Opacidade da camada",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "shadowDistance",
+   "label": "Distância da sombra",
+   "type": "float",
+   "default": 20.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 0.1
+  },
+  {
+   "id": "shadowIntensity",
+   "label": "Intensidade da sombra",
+   "type": "float",
+   "default": 0.6,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "shadowAngle",
+   "label": "Ângulo da sombra",
+   "type": "angle",
+   "default": 135.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "shadowColor",
+   "label": "Cor da sombra",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "shadowSoftness",
+   "label": "Suavidade da sombra",
+   "type": "float",
+   "default": 10.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "gamma",
+   "label": "Gama",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.bccdropshadow",
+ "novaSourceSha256": "757b3e09f8a4f9a15e8141fb6f579f61860b66457a5088835ac27a27f1a88999",
+ "stages": [
+  {
+   "target": "dsA",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nconst int _nova_pass=0;\nuniform float sourceOpacity;\nuniform float shadowDistance;\nuniform float shadowIntensity;\nuniform float shadowAngle;\nuniform half4 shadowColor;\nuniform float shadowSoftness;\nuniform float gamma;\nconst int MARGEM=0;\nconst float RAIO_A=1.6633;\nconst float RAIO_B=1.0019;\nconst float GRAUS=0.017453292519943295;\nfloat abrir__dsA(int2 c);\n float abrir__dsB(int2 c);\n float escala();\n float2 deslocamento();\n float alfaDaCamada(int2 c);\n float4 guardar(float v);\n float abrir__dsA(int2 c){\nint2 p=c+MARGEM;\nint2 n=int2(size);\nif(any(lessThan(p, int2(0)))||any(greaterThanEqual(p, n)))return 0.0;\nfloat3 k=floor(float4(0.0).rgb*255.0+0.5);\nreturn(k.x*65536.0+k.y*256.0+k.z)/16777216.0;\n}\nfloat abrir__dsB(int2 c){\nint2 p=c+MARGEM;\nint2 n=int2(size);\nif(any(lessThan(p, int2(0)))||any(greaterThanEqual(p, n)))return 0.0;\nfloat3 k=floor(float4(0.0).rgb*255.0+0.5);\nreturn(k.x*65536.0+k.y*256.0+k.z)/16777216.0;\n}\nfloat escala(){\nreturn pixel>0.0?pixel:1.0;\n}\nfloat2 deslocamento(){\nfloat d=shadowDistance*escala();\nfloat t=shadowAngle*GRAUS;\nfloat2 v=float2(sin(t),-cos(t))*d;\nreturn float2(v.x, 1==1?-v.y:v.y);\n}\nfloat alfaDaCamada(int2 c){\nint2 t=int2(size);\nif(any(lessThan(c, int2(0)))||any(greaterThanEqual(c, t)))return 0.0;\nreturn float4(unpremul(image.eval(clamp(float2(float2(c))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).a;\n}\nfloat4 guardar(float v){\nfloat q=min(floor(clamp(v, 0.0, 1.0)*16777216.0), 16777215.0);\nreturn float4(floor(q/65536.0), mod(floor(q/256.0), 256.0), mod(q, 256.0), 255.0)/255.0;\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nif(_nova_pass==0){\nfloat2 p=float2(float2(int2(float4(coord, 0.0, 1.0).xy)-MARGEM))-deslocamento();\nfloat2 b=floor(p);\nfloat2 f=p-b;\nint2 i=int2(b);\nfloat m=mix(mix(alfaDaCamada(i), alfaDaCamada(i+int2(1, 0)), f.x), mix(alfaDaCamada(i+int2(0, 1)), alfaDaCamada(i+int2(1, 1)), f.x), f.y);\noutColor=guardar(m);\n{\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\nif(_nova_pass<3){\nint2 c=int2(float4(coord, 0.0, 1.0).xy)-MARGEM;\nint2 eixo=_nova_pass==1?int2(1, 0):int2(0, 1);\nfloat R=(RAIO_B+RAIO_A*shadowSoftness)*escala();\nint n=int(ceil(R))-1;\nfloat S=float(2*n+1)*R-float(n*(n+1));\nfloat soma=0.0;\n{\nint k=-n;\nfor(int _nova_w0=0;_nova_w0<32;_nova_w0++){\nif(!(k<=n)){\nbreak;\n}\nfloat w=R-float(abs(float(k)));\nsoma+=w*(_nova_pass==1?abrir__dsA(c+eixo*k):abrir__dsB(c+eixo*k));\nk++;\n}\n}\noutColor=guardar(soma/S);\n{\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\nint2 c=int2(float4(coord, 0.0, 1.0).xy);\nfloat m=clamp(abrir__dsA(c), 0.0, 1.0);\nfloat g=max(gamma, 0.001);\nfloat m8=floor(255.0*pow(m, 1.0/g)+0.5);\nfloat i8=floor(clamp(shadowIntensity, 0.0, 1.0)*256.0+0.5)/256.0;\nfloat s8=floor(m8*i8+1e-4);\nfloat3 cor=shadowColor.rgb;\nfloat4 l=float4(unpremul(image.eval(clamp(float2(float2(c))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat l8=floor(floor(l.a*255.0+0.5)*clamp(sourceOpacity, 0.0, 1.0)+1e-4);\nfloat a8=floor(l8+s8*(255.0-l8)/255.0+1e-4);\nfloat4 saida=a8>0.0?float4((l.rgb*l8+cor*(a8-l8))/a8, a8/255.0):float4(0.0);\nif(l8==0.0&&a8>0.0)saida.rgb=cor;\noutColor=clamp(saida, float4(0.0), float4(1.0));\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "dsB",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader dsA;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nconst int _nova_pass=1;\nuniform float sourceOpacity;\nuniform float shadowDistance;\nuniform float shadowIntensity;\nuniform float shadowAngle;\nuniform half4 shadowColor;\nuniform float shadowSoftness;\nuniform float gamma;\nconst int MARGEM=0;\nconst float RAIO_A=1.6633;\nconst float RAIO_B=1.0019;\nconst float GRAUS=0.017453292519943295;\nfloat abrir__dsA(int2 c);\n float abrir__dsB(int2 c);\n float escala();\n float2 deslocamento();\n float alfaDaCamada(int2 c);\n float4 guardar(float v);\n float abrir__dsA(int2 c){\nint2 p=c+MARGEM;\nint2 n=int2(size);\nif(any(lessThan(p, int2(0)))||any(greaterThanEqual(p, n)))return 0.0;\nfloat3 k=floor(float4(unpremul(dsA.eval(clamp(float2(float2(p))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb*255.0+0.5);\nreturn(k.x*65536.0+k.y*256.0+k.z)/16777216.0;\n}\nfloat abrir__dsB(int2 c){\nint2 p=c+MARGEM;\nint2 n=int2(size);\nif(any(lessThan(p, int2(0)))||any(greaterThanEqual(p, n)))return 0.0;\nfloat3 k=floor(float4(0.0).rgb*255.0+0.5);\nreturn(k.x*65536.0+k.y*256.0+k.z)/16777216.0;\n}\nfloat escala(){\nreturn pixel>0.0?pixel:1.0;\n}\nfloat2 deslocamento(){\nfloat d=shadowDistance*escala();\nfloat t=shadowAngle*GRAUS;\nfloat2 v=float2(sin(t),-cos(t))*d;\nreturn float2(v.x, 1==1?-v.y:v.y);\n}\nfloat alfaDaCamada(int2 c){\nint2 t=int2(size);\nif(any(lessThan(c, int2(0)))||any(greaterThanEqual(c, t)))return 0.0;\nreturn float4(unpremul(image.eval(clamp(float2(float2(c))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).a;\n}\nfloat4 guardar(float v){\nfloat q=min(floor(clamp(v, 0.0, 1.0)*16777216.0), 16777215.0);\nreturn float4(floor(q/65536.0), mod(floor(q/256.0), 256.0), mod(q, 256.0), 255.0)/255.0;\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nif(_nova_pass==0){\nfloat2 p=float2(float2(int2(float4(coord, 0.0, 1.0).xy)-MARGEM))-deslocamento();\nfloat2 b=floor(p);\nfloat2 f=p-b;\nint2 i=int2(b);\nfloat m=mix(mix(alfaDaCamada(i), alfaDaCamada(i+int2(1, 0)), f.x), mix(alfaDaCamada(i+int2(0, 1)), alfaDaCamada(i+int2(1, 1)), f.x), f.y);\noutColor=guardar(m);\n{\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\nif(_nova_pass<3){\nint2 c=int2(float4(coord, 0.0, 1.0).xy)-MARGEM;\nint2 eixo=_nova_pass==1?int2(1, 0):int2(0, 1);\nfloat R=(RAIO_B+RAIO_A*shadowSoftness)*escala();\nint n=int(ceil(R))-1;\nfloat S=float(2*n+1)*R-float(n*(n+1));\nfloat soma=0.0;\n{\nint k=-n;\nfor(int _nova_w0=0;_nova_w0<32;_nova_w0++){\nif(!(k<=n)){\nbreak;\n}\nfloat w=R-float(abs(float(k)));\nsoma+=w*(_nova_pass==1?abrir__dsA(c+eixo*k):abrir__dsB(c+eixo*k));\nk++;\n}\n}\noutColor=guardar(soma/S);\n{\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\nint2 c=int2(float4(coord, 0.0, 1.0).xy);\nfloat m=clamp(abrir__dsA(c), 0.0, 1.0);\nfloat g=max(gamma, 0.001);\nfloat m8=floor(255.0*pow(m, 1.0/g)+0.5);\nfloat i8=floor(clamp(shadowIntensity, 0.0, 1.0)*256.0+0.5)/256.0;\nfloat s8=floor(m8*i8+1e-4);\nfloat3 cor=shadowColor.rgb;\nfloat4 l=float4(unpremul(image.eval(clamp(float2(float2(c))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat l8=floor(floor(l.a*255.0+0.5)*clamp(sourceOpacity, 0.0, 1.0)+1e-4);\nfloat a8=floor(l8+s8*(255.0-l8)/255.0+1e-4);\nfloat4 saida=a8>0.0?float4((l.rgb*l8+cor*(a8-l8))/a8, a8/255.0):float4(0.0);\nif(l8==0.0&&a8>0.0)saida.rgb=cor;\noutColor=clamp(saida, float4(0.0), float4(1.0));\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "dsA__p2",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader dsA;\nuniform shader dsB;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nconst int _nova_pass=2;\nuniform float sourceOpacity;\nuniform float shadowDistance;\nuniform float shadowIntensity;\nuniform float shadowAngle;\nuniform half4 shadowColor;\nuniform float shadowSoftness;\nuniform float gamma;\nconst int MARGEM=0;\nconst float RAIO_A=1.6633;\nconst float RAIO_B=1.0019;\nconst float GRAUS=0.017453292519943295;\nfloat abrir__dsA(int2 c);\n float abrir__dsB(int2 c);\n float escala();\n float2 deslocamento();\n float alfaDaCamada(int2 c);\n float4 guardar(float v);\n float abrir__dsA(int2 c){\nint2 p=c+MARGEM;\nint2 n=int2(size);\nif(any(lessThan(p, int2(0)))||any(greaterThanEqual(p, n)))return 0.0;\nfloat3 k=floor(float4(unpremul(dsA.eval(clamp(float2(float2(p))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb*255.0+0.5);\nreturn(k.x*65536.0+k.y*256.0+k.z)/16777216.0;\n}\nfloat abrir__dsB(int2 c){\nint2 p=c+MARGEM;\nint2 n=int2(size);\nif(any(lessThan(p, int2(0)))||any(greaterThanEqual(p, n)))return 0.0;\nfloat3 k=floor(float4(unpremul(dsB.eval(clamp(float2(float2(p))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb*255.0+0.5);\nreturn(k.x*65536.0+k.y*256.0+k.z)/16777216.0;\n}\nfloat escala(){\nreturn pixel>0.0?pixel:1.0;\n}\nfloat2 deslocamento(){\nfloat d=shadowDistance*escala();\nfloat t=shadowAngle*GRAUS;\nfloat2 v=float2(sin(t),-cos(t))*d;\nreturn float2(v.x, 1==1?-v.y:v.y);\n}\nfloat alfaDaCamada(int2 c){\nint2 t=int2(size);\nif(any(lessThan(c, int2(0)))||any(greaterThanEqual(c, t)))return 0.0;\nreturn float4(unpremul(image.eval(clamp(float2(float2(c))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).a;\n}\nfloat4 guardar(float v){\nfloat q=min(floor(clamp(v, 0.0, 1.0)*16777216.0), 16777215.0);\nreturn float4(floor(q/65536.0), mod(floor(q/256.0), 256.0), mod(q, 256.0), 255.0)/255.0;\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nif(_nova_pass==0){\nfloat2 p=float2(float2(int2(float4(coord, 0.0, 1.0).xy)-MARGEM))-deslocamento();\nfloat2 b=floor(p);\nfloat2 f=p-b;\nint2 i=int2(b);\nfloat m=mix(mix(alfaDaCamada(i), alfaDaCamada(i+int2(1, 0)), f.x), mix(alfaDaCamada(i+int2(0, 1)), alfaDaCamada(i+int2(1, 1)), f.x), f.y);\noutColor=guardar(m);\n{\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\nif(_nova_pass<3){\nint2 c=int2(float4(coord, 0.0, 1.0).xy)-MARGEM;\nint2 eixo=_nova_pass==1?int2(1, 0):int2(0, 1);\nfloat R=(RAIO_B+RAIO_A*shadowSoftness)*escala();\nint n=int(ceil(R))-1;\nfloat S=float(2*n+1)*R-float(n*(n+1));\nfloat soma=0.0;\n{\nint k=-n;\nfor(int _nova_w0=0;_nova_w0<32;_nova_w0++){\nif(!(k<=n)){\nbreak;\n}\nfloat w=R-float(abs(float(k)));\nsoma+=w*(_nova_pass==1?abrir__dsA(c+eixo*k):abrir__dsB(c+eixo*k));\nk++;\n}\n}\noutColor=guardar(soma/S);\n{\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\nint2 c=int2(float4(coord, 0.0, 1.0).xy);\nfloat m=clamp(abrir__dsA(c), 0.0, 1.0);\nfloat g=max(gamma, 0.001);\nfloat m8=floor(255.0*pow(m, 1.0/g)+0.5);\nfloat i8=floor(clamp(shadowIntensity, 0.0, 1.0)*256.0+0.5)/256.0;\nfloat s8=floor(m8*i8+1e-4);\nfloat3 cor=shadowColor.rgb;\nfloat4 l=float4(unpremul(image.eval(clamp(float2(float2(c))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat l8=floor(floor(l.a*255.0+0.5)*clamp(sourceOpacity, 0.0, 1.0)+1e-4);\nfloat a8=floor(l8+s8*(255.0-l8)/255.0+1e-4);\nfloat4 saida=a8>0.0?float4((l.rgb*l8+cor*(a8-l8))/a8, a8/255.0):float4(0.0);\nif(l8==0.0&&a8>0.0)saida.rgb=cor;\noutColor=clamp(saida, float4(0.0), float4(1.0));\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader dsA__p2;\nuniform shader dsB;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nconst int _nova_pass=3;\nuniform float sourceOpacity;\nuniform float shadowDistance;\nuniform float shadowIntensity;\nuniform float shadowAngle;\nuniform half4 shadowColor;\nuniform float shadowSoftness;\nuniform float gamma;\nconst int MARGEM=0;\nconst float RAIO_A=1.6633;\nconst float RAIO_B=1.0019;\nconst float GRAUS=0.017453292519943295;\nfloat abrir__dsA(int2 c);\n float abrir__dsB(int2 c);\n float escala();\n float2 deslocamento();\n float alfaDaCamada(int2 c);\n float4 guardar(float v);\n float abrir__dsA(int2 c){\nint2 p=c+MARGEM;\nint2 n=int2(size);\nif(any(lessThan(p, int2(0)))||any(greaterThanEqual(p, n)))return 0.0;\nfloat3 k=floor(float4(unpremul(dsA__p2.eval(clamp(float2(float2(p))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb*255.0+0.5);\nreturn(k.x*65536.0+k.y*256.0+k.z)/16777216.0;\n}\nfloat abrir__dsB(int2 c){\nint2 p=c+MARGEM;\nint2 n=int2(size);\nif(any(lessThan(p, int2(0)))||any(greaterThanEqual(p, n)))return 0.0;\nfloat3 k=floor(float4(unpremul(dsB.eval(clamp(float2(float2(p))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb*255.0+0.5);\nreturn(k.x*65536.0+k.y*256.0+k.z)/16777216.0;\n}\nfloat escala(){\nreturn pixel>0.0?pixel:1.0;\n}\nfloat2 deslocamento(){\nfloat d=shadowDistance*escala();\nfloat t=shadowAngle*GRAUS;\nfloat2 v=float2(sin(t),-cos(t))*d;\nreturn float2(v.x, 1==1?-v.y:v.y);\n}\nfloat alfaDaCamada(int2 c){\nint2 t=int2(size);\nif(any(lessThan(c, int2(0)))||any(greaterThanEqual(c, t)))return 0.0;\nreturn float4(unpremul(image.eval(clamp(float2(float2(c))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).a;\n}\nfloat4 guardar(float v){\nfloat q=min(floor(clamp(v, 0.0, 1.0)*16777216.0), 16777215.0);\nreturn float4(floor(q/65536.0), mod(floor(q/256.0), 256.0), mod(q, 256.0), 255.0)/255.0;\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nif(_nova_pass==0){\nfloat2 p=float2(float2(int2(float4(coord, 0.0, 1.0).xy)-MARGEM))-deslocamento();\nfloat2 b=floor(p);\nfloat2 f=p-b;\nint2 i=int2(b);\nfloat m=mix(mix(alfaDaCamada(i), alfaDaCamada(i+int2(1, 0)), f.x), mix(alfaDaCamada(i+int2(0, 1)), alfaDaCamada(i+int2(1, 1)), f.x), f.y);\noutColor=guardar(m);\n{\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\nif(_nova_pass<3){\nint2 c=int2(float4(coord, 0.0, 1.0).xy)-MARGEM;\nint2 eixo=_nova_pass==1?int2(1, 0):int2(0, 1);\nfloat R=(RAIO_B+RAIO_A*shadowSoftness)*escala();\nint n=int(ceil(R))-1;\nfloat S=float(2*n+1)*R-float(n*(n+1));\nfloat soma=0.0;\n{\nint k=-n;\nfor(int _nova_w0=0;_nova_w0<32;_nova_w0++){\nif(!(k<=n)){\nbreak;\n}\nfloat w=R-float(abs(float(k)));\nsoma+=w*(_nova_pass==1?abrir__dsA(c+eixo*k):abrir__dsB(c+eixo*k));\nk++;\n}\n}\noutColor=guardar(soma/S);\n{\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\nint2 c=int2(float4(coord, 0.0, 1.0).xy);\nfloat m=clamp(abrir__dsA(c), 0.0, 1.0);\nfloat g=max(gamma, 0.001);\nfloat m8=floor(255.0*pow(m, 1.0/g)+0.5);\nfloat i8=floor(clamp(shadowIntensity, 0.0, 1.0)*256.0+0.5)/256.0;\nfloat s8=floor(m8*i8+1e-4);\nfloat3 cor=shadowColor.rgb;\nfloat4 l=float4(unpremul(image.eval(clamp(float2(float2(c))+0.5, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat l8=floor(floor(l.a*255.0+0.5)*clamp(sourceOpacity, 0.0, 1.0)+1e-4);\nfloat a8=floor(l8+s8*(255.0-l8)/255.0+1e-4);\nfloat4 saida=a8>0.0?float4((l.rgb*l8+cor*(a8-l8))/a8, a8/255.0):float4(0.0);\nif(l8==0.0&&a8>0.0)saida.rgb=cor;\noutColor=clamp(saida, float4(0.0), float4(1.0));\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n"
+  }
+ ],
+ "thumbnail": "thumb/novabccdropshadow.webp"
+}

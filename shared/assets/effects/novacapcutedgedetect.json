@@ -1,0 +1,37 @@
+{
+ "id": "novacapcutedgedetect",
+ "name": "Edge Detect (CapCut)",
+ "category": "glow",
+ "suite": "Nova",
+ "description": "Sobel 3x3 edge detection in grayscale.",
+ "params": [
+  {
+   "id": "strength",
+   "label": "Força",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.05
+  },
+  {
+   "id": "threshold",
+   "label": "Limiar",
+   "type": "float",
+   "default": 0.05,
+   "min": 0.0,
+   "max": 0.5,
+   "step": 0.005
+  },
+  {
+   "id": "invert",
+   "label": "Inverter",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "novaId": "nova.effect.capcut.edge-detect",
+ "novaSourceSha256": "e5c331e16d5d6bc12f2f29efbd175ac5c27039795dc6be4885f8a080da71e097",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float strength;\nuniform float threshold;\nuniform float invert;\nfloat lum(float3 c);\n float lum(float3 c){\nreturn dot(c, float3(0.299, 0.587, 0.114));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat2 px=float2(1.0/float2(float2(int2(size))));\nfloat tl=lum(float4(unpremul(image.eval(clamp((uv+float2(-px.x, px.y))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb);\nfloat t=lum(float4(unpremul(image.eval(clamp((uv+float2(0.0, px.y))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb);\nfloat tr=lum(float4(unpremul(image.eval(clamp((uv+float2(px.x, px.y))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb);\nfloat l=lum(float4(unpremul(image.eval(clamp((uv+float2(-px.x, 0.0))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb);\nfloat r=lum(float4(unpremul(image.eval(clamp((uv+float2(px.x, 0.0))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb);\nfloat bl=lum(float4(unpremul(image.eval(clamp((uv+float2(-px.x,-px.y))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb);\nfloat b=lum(float4(unpremul(image.eval(clamp((uv+float2(0.0,-px.y))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb);\nfloat br=lum(float4(unpremul(image.eval(clamp((uv+float2(px.x,-px.y))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb);\nfloat gx=-tl-2.0*l-bl+tr+2.0*r+br;\nfloat gy=tl+2.0*t+tr-bl-2.0*b-br;\nfloat g=clamp(sqrt(gx*gx+gy*gy)*strength, 0.0, 1.0);\ng=g<threshold?0.0:g;\nif(((invert)!=0.0))g=1.0-g;\nfloat a=float4(unpremul(image.eval(clamp((uv)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).a;\n{\nfloat4 _nova_out=clamp(float4(float3(g), a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
+ "thumbnail": "thumb/novacapcutedgedetect.webp"
+}

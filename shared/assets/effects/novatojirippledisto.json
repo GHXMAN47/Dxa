@@ -1,0 +1,82 @@
+{
+ "id": "novatojirippledisto",
+ "name": "Ring Distortion Fade (Alight Motion)",
+ "category": "distort",
+ "suite": "Alight Motion",
+ "description": "Animated radial band that distorts pixels toward the center; fades strength over time.",
+ "params": [
+  {
+   "id": "autoTime",
+   "label": "Auto Time (use clip time)",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "p_duration",
+   "label": "Effect Duration (s)",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.05,
+   "max": 20.0,
+   "step": 0.01
+  },
+  {
+   "id": "progress",
+   "label": "Progress (manual when Auto Time off)",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "effectWidth",
+   "label": "Band Width",
+   "type": "float",
+   "default": 0.4,
+   "min": 0.01,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "fadeInTimeFactor",
+   "label": "Fade-In Time Factor",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "maxTexelOffset",
+   "label": "Max Texel Offset",
+   "type": "float",
+   "default": 20.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "centerX",
+   "label": "Center X",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "centerY",
+   "label": "Center Y",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  }
+ ],
+ "novaId": "com.alightcreative.effects.ring_distortion_fade",
+ "novaSourceSha256": "802a26be77f6419d98f53b474cdeb3a49585f0821f129957d3e8d1f0023d1399",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float autoTime;\nuniform float p_duration;\nuniform float progress;\nuniform float effectWidth;\nuniform float fadeInTimeFactor;\nuniform float maxTexelOffset;\nuniform float centerX;\nuniform float centerY;\nfloat2 getTexSize();\n float2 getTexSize(){\nreturn size;\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 _local_res=size;\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat pr=((autoTime)!=0.0)?mod(time, p_duration)/max(0.0001, p_duration):clamp(progress, 0.0, 1.0);\nfloat2 center=float2(centerX, centerY);\nfloat minDim=min(_local_res.x, _local_res.y);\nfloat2 offsetFromCenter=(uv-center)*_local_res/max(1.0, minDim);\nfloat lenO=length(offsetFromCenter);\nfloat2 offsetDir=lenO>1e-6?normalize(-offsetFromCenter):float2(0.0);\nfloat halfWidth=effectWidth*0.5;\nfloat lower=1.0-smoothstep(pr-halfWidth, pr, lenO);\nfloat upper=smoothstep(pr, pr+halfWidth, lenO);\nfloat band=1.0-(upper+lower);\nfloat _local_strength=1.0-pr;\nfloat fadeStrength=smoothstep(0.0, fadeInTimeFactor, pr);\nfloat distortion=band*_local_strength*fadeStrength;\nfloat2 texelSize=float2(1.0/getTexSize());\nfloat2 uvOff=uv+texelSize*(offsetDir*maxTexelOffset*distortion);\nfloat2 halfTex=texelSize*0.5;\nuvOff=clamp(uvOff, halfTex, float2(1.0-halfTex));\nfloat4 col=float4(unpremul(image.eval(clamp((uvOff)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\n{\nfloat4 _nova_out=clamp(col, float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
+ "thumbnail": "thumb/novatojirippledisto.webp"
+}
