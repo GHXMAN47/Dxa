@@ -14,5 +14,5 @@
  ],
  "novaId": "nova.effect.aecolorcontrol",
  "novaSourceSha256": "d28b25ddc8d373d549861f7fe022740067bc852d6c1139c35d1e72ae64b2eb5b",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float4 color;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nint2 T = int2(size);\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp(float2(int2 (min (floor ((coord / max(size, float2(1.0))) * float2 (T )),float2 (T )- 1.0 ))) + 0.5, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform half4 color;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x >= visible.z || coord.y < visible.y || coord.y >= visible.w) {\n        return half4(0.0);\n    }\nint2 T = int2(size);\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp(float2(int2 (min (floor ((coord / max(size, float2(1.0))) * float2 (T )),float2 (T )- 1.0 ))) + 0.5, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
 }

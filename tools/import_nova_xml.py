@@ -475,6 +475,90 @@ def humanize_string_key(key: str) -> str:
     return text
 
 
+_SKEXNXX_WORDS = {
+    "2d", "3d", "v2", "v3", "v4", "hsl", "rgb", "vhs", "vr", "dna", "lut", "hdr", "tv", "vcr",
+    "clouds", "cloud", "bonfire", "fire", "light", "saber", "water", "wave",
+    "glow", "tunnels", "tunnel", "tuunnell", "sharpen", "feather", "falls", "brush",
+    "sketch", "bubble", "cheap", "stars", "star", "chro", "lens", "circular",
+    "tail", "constellation", "cosmic", "cycles", "cross", "glitch", "dots",
+    "loader", "drowned", "fuji", "hexagon", "instant", "grass", "new", "color",
+    "grid", "dithering", "dith", "offset", "trails", "trail", "noise", "fade",
+    "optic", "compesation", "compensation", "particle", "particles", "plexus",
+    "triangle", "point", "pointunnel", "rain", "drops", "raindrops", "floor", "rainy",
+    "dew", "refraction", "warp", "seascape", "small", "rings", "streak",
+    "vortext", "vortex", "dust", "wings", "line", "lines", "fibers", "fiber", "swirl",
+    "blur", "mo", "moblur", "blurs", "combined", "extrude", "flat", "simple",
+    "synthwave", "glinty", "starburst", "aurora", "chrome", "chrom", "abbr",
+    "box", "plus", "inner", "gradient", "displace", "lensflare", "flare",
+    "fast", "adjusting", "old", "object", "evo", "transform", "shake",
+    "map", "bad", "signal", "bar", "maker", "bokeh", "parallax", "parralax",
+    "burning", "wipe", "balance", "deep", "edge", "electric", "rough",
+    "fencing", "wire", "four", "fractal", "texture", "frosted", "overlay",
+    "shadow", "hard", "long", "luma", "stamper", "matrix", "code", "multi",
+    "temp", "paper", "burn", "pixel", "sorter", "plasma", "quality", "fixer",
+    "rock", "field", "smoke", "smooth", "bevel", "snow", "real", "solid",
+    "speed", "tone", "curve", "damage", "tape", "voronoi", "dist", "cosmicycles",
+}
+_SKEXNXX_WORD_FIXUPS = {
+    "compesation": "compensation",
+    "vortext": "vortex",
+    "tuunnell": "tunnel",
+    "parralax": "parallax",
+}
+_SKEXNXX_MULTI_SPLIT = {
+    "cosmicycles": ["cosmic", "cycles"],
+    "pointunnel": ["point", "tunnel"],
+}
+_SKEXNXX_ACRONYMS = {"2d", "3d", "v2", "v3", "v4", "hsl", "rgb", "vhs", "vr", "dna", "lut", "hdr", "tv", "vcr"}
+
+
+def _segment_skexnxx_word(word: str) -> list[str]:
+    low = word.lower()
+    n = len(low)
+    dp: list[list[str] | None] = [None] * (n + 1)
+    dp[n] = []
+    for i in range(n - 1, -1, -1):
+        best = None
+        for j in range(n, i, -1):
+            sub = low[i:j]
+            if sub in _SKEXNXX_WORDS and dp[j] is not None:
+                cand = [sub] + dp[j]
+                if best is None or len(cand) < len(best):
+                    best = cand
+        dp[i] = best
+    parts = dp[0] if dp[0] is not None else [low]
+    expanded: list[str] = []
+    for part in parts:
+        if part in _SKEXNXX_MULTI_SPLIT:
+            expanded.extend(_SKEXNXX_MULTI_SPLIT[part])
+        else:
+            expanded.append(_SKEXNXX_WORD_FIXUPS.get(part, part))
+    return expanded
+
+
+def clean_skexnxx_title(raw: str) -> str:
+    s = re.sub(r"^(?:toji[-_]?)?skexnxx+", "", raw.strip(), flags=re.IGNORECASE)
+    if s.lower().startswith("ssswirl"):
+        s = s[2:]
+    elif len(s) > 1 and s[0].lower() == "s" and (s[1].isdigit() or _segment_skexnxx_word(s[1:])[0] in _SKEXNXX_WORDS):
+        s = s[1:]
+    s = re.sub(r"([a-z])([A-Z])", r"\1 \2", s)
+    s = re.sub(r"(\d+[dD])([a-zA-Z])", r"\1 \2", s)
+    s = re.sub(r"([a-zA-Z])([vV]\d+)$", r"\1 \2", s)
+    s = re.sub(r"([a-zA-Z])([vV]\d+)(?=[_\-\s])", r"\1 \2", s)
+    s = re.sub(r"\b([a-zA-Z]+)(\d+)\b", lambda m: m.group(0) if m.group(1).lower() == "v" else f"{m.group(1)} {m.group(2)}", s)
+    out_words: list[str] = []
+    for tok in re.split(r"[_\-\s]+", s):
+        if not tok:
+            continue
+        if re.fullmatch(r"\d+[dD]|[vV]\d+|\d+", tok):
+            out_words.append(tok.upper())
+            continue
+        for part in _segment_skexnxx_word(tok):
+            out_words.append(part.upper() if part in _SKEXNXX_ACRONYMS else part.capitalize())
+    return " ".join(out_words) or raw
+
+
 def _parse_arsc_string_pool(data: bytes, offset: int) -> list[str]:
     import struct
     chunk_type, header_size, _ = struct.unpack_from("<HHI", data, offset)
@@ -773,8 +857,8 @@ def map_nova_category(root: ET.Element, stem: str, source_name: str) -> str:
         ("glitch", "vhs", "ntsc", "damaged tv", "scanline", "datamosh", "data collapse", "bad signal",
          "bitcrush", "pixel sort", "pixelsort", "slit scan", "slitscan", "rolling shutter", "vsync",
          "dead gpu", "dead pixel", "tv static", "holomatrix", "hologram", "matrix rain", "rgb split",
-         "rgbsplit", "rgb motion split", "rgb glitch", "chromatic"),
-        {"glitch", "vhs", "crt", "ntsc", "scanline", "scanlines", "datamosh", "bitcrush", "arcade", "cyberpunk", "jpeg"},
+         "rgbsplit", "rgb motion split", "rgb glitch", "chromatic", "offset glitch"),
+        {"glitch", "offsetglitch", "vhs", "crt", "ntsc", "scanline", "scanlines", "datamosh", "bitcrush", "arcade", "cyberpunk", "jpeg"},
     ):
         return "glitch"
     if raw_cat == "repeat" or has_any(
@@ -782,6 +866,8 @@ def map_nova_category(root: ET.Element, stem: str, source_name: str) -> str:
         {"repeat", "tile", "tiling", "mirror", "kaleidoscope", "kaleid", "kaleido", "grid", "checkerboard", "hexgrid", "hexagons", "echospace"},
     ):
         return "repeat"
+    if has_any(("glow tunnels", "light saber", "lightsaber"), {"glowtunnels", "lightsaber"}):
+        return "glow"
     if raw_cat in {"3d", "transform"} or has_any(
         ("corner pin", "page turn", "page curl", "optics compensation", "anaglyph", "360"),
         {"3d", "360", "sphere", "cube", "box", "cylinder", "torus", "pyramid", "parallax", "perspective", "flip", "extrude", "tunnel", "tunnelvision", "dome", "horizon"},
@@ -794,29 +880,30 @@ def map_nova_category(root: ET.Element, stem: str, source_name: str) -> str:
         return "time"
     if raw_cat == "blur" or has_any(
         ("tilt shift", "tilt-shift", "soft focus", "wind blur", "radial blur", "directional blur", "dream blur", "zoom blur", "lens blur"),
-        {"blur", "desfoque", "bokeh", "defocus", "tiltshift", "focus", "streaks", "smear"},
+        {"blur", "desfoque", "bokeh", "defocus", "tiltshift", "focus", "streaks", "smear", "sharpen"},
     ):
         return "blur"
     if raw_cat in {"drawing", "glow", "light", "lighting"} or has_any(
         ("lens flare", "optical flare", "god rays", "light leak", "light sweep", "star glow", "drop shadow",
          "firey border", "inner border", "cartoon outline", "edge detect", "edge outline", "neon outline",
-         "neon edges", "edge glow", "edge colorize"),
+         "neon edges", "edge glow", "edge colorize", "glow tunnels", "light saber", "fibers glow"),
         {"glow", "bloom", "neon", "saber", "sabre", "edge", "edges", "outline", "contour", "bevel", "shine",
          "flare", "flares", "godrays", "rays", "lightleak", "lightsweep", "sparkle", "twinkle", "glint",
-         "starglow", "halo", "halation", "lux", "electric", "lightning", "dropshadow", "emboss", "sobel"},
+         "starglow", "halo", "halation", "lux", "electric", "lightning", "dropshadow", "emboss", "sobel", "fibers"},
     ):
         return "glow"
     if raw_cat in {"procedural", "generate", "generative"} or has_any(
-        ("fractal noise", "audio spectrum", "audio waveform", "gradient ramp", "4-color gradient", "color grid", "energy beam"),
-        {"procedural", "fractal", "noise", "perlin", "voronoi", "plasma", "clouds", "fire", "aurora",
-         "starfield", "stars", "galaxy", "nebula", "particles", "snow", "rain", "smoke", "dust", "fog",
-         "lava", "caustics", "brick", "dna", "fingerprint", "laser", "radiowaves", "spectrum", "waveform",
-         "gradient", "ramp", "dots", "stipple"},
+        ("fractal noise", "audio spectrum", "audio waveform", "gradient ramp", "4-color gradient", "color grid", "energy beam", "2d clouds", "raindrops floor"),
+        {"procedural", "fractal", "noise", "perlin", "voronoi", "plasma", "clouds", "fire", "bonfire", "aurora",
+         "starfield", "stars", "constellation", "cosmic", "galaxy", "nebula", "particles", "snow", "rain",
+         "raindrops", "rainy", "dew", "smoke", "dust", "fog", "lava", "caustics", "brick", "dna", "fingerprint",
+         "laser", "radiowaves", "spectrum", "waveform", "gradient", "ramp", "dots", "stipple", "seascape",
+         "wings", "grass"},
     ):
         return "procedural"
     if raw_cat in {"distort", "distortion", "warp"} or has_any(
-        ("bulge", "pinch", "fisheye", "displacement", "turbulent", "melting screen"),
-        {"distort", "distortion", "warp", "displace", "ripple", "wave", "twirl", "bulge", "pinch",
+        ("bulge", "pinch", "fisheye", "displacement", "turbulent", "melting screen", "water wave", "refraction warp"),
+        {"distort", "distortion", "warp", "displace", "ripple", "wave", "twirl", "bulge", "pinch", "refraction",
          "fisheye", "squeeze", "liquify", "melt", "melting", "fluid", "swirl", "vortex", "magnify",
          "stretch", "bend", "shatter", "fragment", "shards", "explosion", "zigzag", "barrel"},
     ):
@@ -825,7 +912,7 @@ def map_nova_category(root: ET.Element, stem: str, source_name: str) -> str:
         ("color key", "chroma key", "white balance", "channel mixer", "selective color", "spot color",
          "replace color", "night vision", "cross process", "golden hour", "bleach bypass", "2-strip",
          "apply color lut", "hue saturation", "brightness contrast", "shadow highlight"),
-        {"color", "colour", "cor", "hue", "saturation", "vibrance", "brightness", "contrast", "exposure",
+        {"color", "colour", "cor", "hue", "hsl", "saturation", "vibrance", "brightness", "contrast", "exposure",
          "levels", "curves", "gamma", "tint", "tritone", "duotone", "sepia", "invert", "posterize",
          "solarize", "threshold", "lut", "lumetri", "grade", "grading", "tone", "temperature", "warm",
          "cold", "mojo", "fuji", "kodak", "cinestill", "monochrome", "bw", "silver", "pastel", "sunset",
@@ -848,6 +935,7 @@ def strip_nova_prefix(text: str) -> str:
         "com.alightcreative.effects.",
         "com.alightcreative.",
         "alightcreative.effects.",
+        "nova.effect.look.",
         "nova.effect.",
         "nv.effect.",
         "gm.custom.",
@@ -869,11 +957,17 @@ def strip_thumb_prefixes(text: str) -> str:
             "blurr.", "blurr-",
             "sapphire.", "sapphire-",
             "boris.", "boris-",
+            "universe.", "universe-",
+            "mblooks.", "mblooks-",
+            "nodevideo-effect-distort-", "nodevideo-effect-channel-",
+            "nodevideo-effect-stylize-", "nodevideo-effect-",
+            "nodevideo-assetstore-", "nodevideo-fill-assetstore-",
+            "nodevideo-fill-", "nodevideo-rendercommand-", "nodevideo-",
             "ae.", "ae-", "rg.", "rg-", "bcc.", "bcc-",
             "nv.", "nv-", "gm.", "gm-", "um.", "um-",
             "am.", "am-", "cc.", "cc-", "uni.", "uni-",
             "tc.", "tc-", "vc.", "vc-", "toji.", "toji-",
-            "s.", "s-",
+            "sig.", "sig-", "s.", "s-",
         ):
             if s.startswith(pref):
                 s = s[len(pref):]
@@ -882,27 +976,47 @@ def strip_thumb_prefixes(text: str) -> str:
 
 
 def build_thumb_inventory(source_dir: Path) -> list[dict[str, Any]]:
-    dirs = [
-        ("prontas", source_dir / "prontas", 4),
-        ("thumb", source_dir / "thumb", 3),
-        ("thumb/SKEXNXX", source_dir / "thumb" / "SKEXNXX", 2),
-        ("thumb/laco", source_dir / "thumb" / "laco", 1),
-    ]
     items: list[dict[str, Any]] = []
-    for label, d, prio in dirs:
-        if not d.is_dir():
-            continue
-        for p in sorted(d.iterdir()):
-            if p.is_file() and p.suffix.lower() in SUPPORTED_THUMB_EXTS:
-                items.append({
-                    "path": str(p),
-                    "bucket": label,
-                    "prio": prio,
-                    "stem": p.stem,
-                    "norm": normalize_text(p.stem),
-                    "norm_no_nova": normalize_text(strip_nova_prefix(p.stem)),
-                    "norm_stripped": normalize_text(strip_thumb_prefixes(p.stem)),
-                })
+    seen_paths: set[str] = set()
+
+    def _add(label: str, path: Path, prio: int) -> None:
+        key = str(path)
+        if key in seen_paths or not path.is_file() or path.suffix.lower() not in SUPPORTED_THUMB_EXTS:
+            return
+        seen_paths.add(key)
+        rel = ""
+        try:
+            rel = path.relative_to(source_dir).as_posix().lower()
+        except ValueError:
+            rel = path.name.lower()
+        items.append({
+            "path": key,
+            "bucket": label,
+            "prio": prio,
+            "stem": path.stem,
+            "rel": rel,
+            "norm": normalize_text(path.stem),
+            "norm_no_nova": normalize_text(strip_nova_prefix(path.stem)),
+            "norm_stripped": normalize_text(strip_thumb_prefixes(path.stem)),
+        })
+
+    prontas_dir = source_dir / "prontas"
+    if prontas_dir.is_dir():
+        for p in sorted(prontas_dir.iterdir()):
+            _add("prontas", p, 4)
+
+    thumb_dir = source_dir / "thumb"
+    if thumb_dir.is_dir():
+        for p in sorted(thumb_dir.iterdir()):
+            _add("thumb", p, 3)
+        for sub_name, prio in (("SKEXNXX", 2), ("laco", 1)):
+            sub_dir = thumb_dir / sub_name
+            if sub_dir.is_dir():
+                for p in sorted(sub_dir.iterdir()):
+                    _add(f"thumb/{sub_name}", p, prio)
+        for p in sorted(thumb_dir.rglob("*")):
+            _add("thumb/sub", p, 2)
+
     return items
 
 
@@ -930,13 +1044,14 @@ def match_thumbnail(
     inventory: list[dict[str, Any]],
 ) -> tuple[str | None, str, int, bool]:
     id_suffix = nova_id.split(".")[-1] if nova_id else ""
-    clean_name = re.sub(r"\s*\([^)]*\)\s*$", "", name or "")
+    clean_name = re.sub(r"^\s*looks:\s*", "", re.sub(r"\s*\([^)]*\)\s*$", "", name or ""), flags=re.IGNORECASE)
     norm_stem = normalize_text(xml_stem)
     norm_id_full = normalize_text(nova_id)
     norm_id_no_nova = normalize_text(strip_nova_prefix(nova_id))
     norm_id = normalize_text(id_suffix)
     norm_name = normalize_text(clean_name)
     norm_attr = normalize_text(Path(thumb_attr).stem) if thumb_attr else ""
+    rel_attr = thumb_attr.strip().lstrip("./").lower() if thumb_attr else ""
 
     stripped_cands = {
         normalize_text(strip_thumb_prefixes(v))
@@ -952,7 +1067,9 @@ def match_thumbnail(
         istrip = item["norm_stripped"]
         score = 0
         method = ""
-        if ist.lower() == xml_stem.lower():
+        if rel_attr and item.get("rel") == rel_attr:
+            score, method = 102, "exact_thumb_rel"
+        elif ist.lower() == xml_stem.lower():
             score, method = 100, "exact_xml_stem"
         elif nova_id and ist.lower() == nova_id.lower():
             score, method = 95, "exact_nova_id"
@@ -2449,7 +2566,7 @@ def classify_and_convert_compute_shader(
         "choice": "float",
         "switch": "float",
         "point": "float2",
-        "color": "float4",
+        "color": "half4",
     }
     for p in dxa_params:
         header_lines.append(f"uniform {type_for_param[p['type']]} {p['id']};")
@@ -5564,7 +5681,7 @@ def convert_glsl_to_sksl(
                     out_parts.append(f"    float2 _nova_coord = coord * {float(stage_downsample)};\n")
                     declared_locals.add("_nova_coord")
                 out_parts.append(
-                    f"    if ({coord_var}.x < visible.x || {coord_var}.x > visible.z || {coord_var}.y < visible.y || {coord_var}.y > visible.w) {{\n"
+                    f"    if ({coord_var}.x < visible.x || {coord_var}.x >= visible.z || {coord_var}.y < visible.y || {coord_var}.y >= visible.w) {{\n"
                     "        return half4(0.0);\n"
                     "    }\n"
                 )
@@ -5971,7 +6088,7 @@ def convert_glsl_to_sksl(
         "choice": "float",
         "switch": "float",
         "point": "float2",
-        "color": "float4",
+        "color": "half4",
     }
     for p in dxa_params:
         pid = p["id"]
@@ -6667,6 +6784,8 @@ def evaluate_xml(
     nova_id = root.attrib.get("id", "").strip()
     raw_name = (root.attrib.get("name-en") or root.attrib.get("name") or stem).strip()
     source_name = resolve_xml_text(raw_name, local_strings, global_strings) or stem
+    if re.match(r"^(?:toji[-_]?)?skexnxx", source_name, re.IGNORECASE):
+        source_name = clean_skexnxx_title(source_name)
     raw_desc = (root.attrib.get("desc-en") or root.attrib.get("desc") or "").strip()
     desc = resolve_xml_text(raw_desc, local_strings, global_strings) if raw_desc else f"{source_name} effect."
     if not desc:

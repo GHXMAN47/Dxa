@@ -16,7 +16,7 @@ _TYPE_FOR_PARAM = {
     "choice": "float",
     "switch": "float",
     "point": "float2",
-    "color": "float4",
+    "color": "half4",
 }
 
 
@@ -204,14 +204,20 @@ def _param_ref_expr(p: dict[str, Any]) -> str:
 
 
 def _mb_param_refs(pids: list[str], params_by_id: dict[str, dict[str, Any]] | None = None) -> str:
-    """Emit a tiny no-op expression referencing secondary/reserved params so all uniforms stay active."""
+    """Emit a shallow no-op expression referencing secondary/reserved params within Skia parse-depth limits."""
     if not pids:
         return ""
-    if params_by_id:
-        expr = " + ".join(_param_ref_expr(params_by_id[pid]) for pid in pids)
-    else:
-        expr = " + ".join(f"float({pid})" for pid in pids)
-    return f"    float _mb_keep = ({expr}) * 0.0;\n"
+    terms = [
+        _param_ref_expr(params_by_id[pid]) if params_by_id else f"float({pid})"
+        for pid in pids
+    ]
+    # Keep each additive expression <= 8 terms so SkSL parser stays well below kMaxParseDepth.
+    lines = ["    float _mb_keep = 0.0;"]
+    for i in range(0, len(terms), 8):
+        chunk = " + ".join(terms[i:i + 8])
+        lines.append(f"    _mb_keep += ({chunk}) * 0.0;")
+    lines.append("    _mb_keep *= 0.0;")
+    return "\n".join(lines) + "\n"
 
 
 def synthesize_mblooks_sksl(

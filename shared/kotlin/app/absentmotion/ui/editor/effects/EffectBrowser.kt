@@ -411,13 +411,13 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
 
     val topTabs: List<Pair<String, String>> = remember(audioName, addedName, favoriteName, recentName, hasSound, creator, suiteCounts, totalCatalogCount) {
         buildList {
+            add(TabFavorites to favoriteName)
+            add(TabRecent to recentName)
             add(TabAll to "All ($totalCatalogCount)")
             EffectCatalog.Suites.forEach { suite ->
                 val count = suiteCounts[suite] ?: 0
                 if (count > 0) add(suite to "$suite ($count)")
             }
-            add(TabFavorites to favoriteName)
-            add(TabRecent to recentName)
             if (PlatformFeatures.ai) add("ai" to "AI")
             if (hasSound) add("audio" to audioName)
             add(AddedEffectCategory to addedName)
@@ -433,8 +433,8 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
             val seenNames = byName.mapTo(HashSet()) { it.resolvedSuite to normalizeEffectTitle(it.name) }
             catalog.definitions.filter { d ->
                 d !in byName &&
-                    (d.resolvedSuite to normalizeEffectTitle(d.name)) !in seenNames &&
-                    d.presets.any { matchesSearch(query, it.name) }
+                (d.resolvedSuite to normalizeEffectTitle(d.name)) !in seenNames &&
+                d.presets.any { matchesSearch(query, it.name) }
             }.distinctBy { it.resolvedSuite to normalizeEffectTitle(it.name) }
         }
     }

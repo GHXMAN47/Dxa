@@ -1635,8 +1635,8 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                             v = {r.left(), r.top(), r.right(), r.bottom()};
                         }
                         else if (automatic && name == "pixel") v = {tPixel > 0 ? tPixel : 1.0f};
-                        else if (u.isColor() && n == 4) v = {Value(e, defaults, paramName, 1, t, 0), Value(e, defaults, paramName, 2, t, 0),
-                                                             Value(e, defaults, paramName, 3, t, 0), Value(e, defaults, paramName, 0, t, 1)};
+                        else if (u.isColor() && n == 4) v = {Value(e, defaults, paramName, 0, t, 1), Value(e, defaults, paramName, 1, t, 0),
+                                                             Value(e, defaults, paramName, 2, t, 0), Value(e, defaults, paramName, 3, t, 0)};
                         else {
                             for (int i = 0; i < n; i++) v[i] = Value(e, defaults, paramName, i, t, 0);
                         }
@@ -1756,8 +1756,8 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                 else if (automatic && name == "beat") v = {particles::Envelope(beatNow().since, Value(e, defaults, "decay", 0, t, 0.4f))};
                 else if (automatic && name == "beatTime") v = {(float)beatNow().since};
                 else if (automatic && name == "beatIndex") v = {(float)beatNow().index};
-                else if (u.isColor() && n == 4) v = {Value(e, defaults, paramName, 1, t, 0), Value(e, defaults, paramName, 2, t, 0),
-                                                     Value(e, defaults, paramName, 3, t, 0), Value(e, defaults, paramName, 0, t, 1)};
+                else if (u.isColor() && n == 4) v = {Value(e, defaults, paramName, 0, t, 1), Value(e, defaults, paramName, 1, t, 0),
+                                                     Value(e, defaults, paramName, 2, t, 0), Value(e, defaults, paramName, 3, t, 0)};
                 else {
                     const float paramScale = e.id == "absent.flip" && (name == "position" || name == "pivot") ? tEffectScale : 1;
                     for (int i = 0; i < n; i++) v[i] = Value(e, defaults, paramName, i, t, 0) * paramScale;

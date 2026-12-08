@@ -40,7 +40,11 @@ data class EffectCatalog(
 
     private val tiles: List<EffectDefinition> get() = definitions + definitions.flatMap { it.shortcutTiles() }
 
+    private fun isBrowserVisible(effect: EffectDefinition): Boolean =
+        !effect.id.startsWith("afterz.") && effect.category != "amz"
+
     fun listed(category: String? = null): List<EffectDefinition> = tiles.filter {
+        isBrowserVisible(it) &&
         when {
             category == null -> true
             category == AddedEffectCategory -> it.isAdded
@@ -53,6 +57,7 @@ data class EffectCatalog(
 
     fun listed(suite: String?, category: String?): List<EffectDefinition> {
         val filtered = tiles.filter {
+            isBrowserVisible(it) &&
             !it.isAdded &&
                 (suite == null || it.resolvedSuite == suite) &&
                 (category == null || it.category == category || category in it.alsoIn)
@@ -96,13 +101,12 @@ data class EffectCatalog(
     }
 
     fun search(query: String): List<EffectDefinition> {
-        val all = tiles
+        val all = tiles.filter { isBrowserVisible(it) }
         val byName = all.filter { e -> matchesSearch(query, e.name) || e.aliases.any { matchesSearch(query, it) } }
             .sortedWith(
                 compareBy<EffectDefinition>(
                     { e -> (e.aliases + e.name).minOf { searchRank(query, it) } },
                     { if (it.key.startsWith("legacy-")) 1 else 0 },
-                    { if (it.id.startsWith("afterz.")) 1 else 0 },
                     { it.name.lowercase() },
                 ),
             )
@@ -110,7 +114,6 @@ data class EffectCatalog(
             .sortedWith(
                 compareBy<EffectDefinition>(
                     { if (it.key.startsWith("legacy-")) 1 else 0 },
-                    { if (it.id.startsWith("afterz.")) 1 else 0 },
                     { it.name.lowercase() },
                 ),
             )
@@ -119,9 +122,8 @@ data class EffectCatalog(
 
     val categories: List<Pair<String, String>> get() =
         ((if (definitions.any(::isNew)) listOf("new" to "New") else emptyList()) +
-            (if (definitions.any { it.category == "amz" }) listOf("amz" to "AMZ") else emptyList()) +
             EffectCategories.filter { (k, _) ->
-                k == "ai" || definitions.any { !it.isAdded && (it.category == k || k in it.alsoIn) }
+                k == "ai" || definitions.any { !it.isAdded && isBrowserVisible(it) && (it.category == k || k in it.alsoIn) }
             }).map { (k, v) -> k to (categoryNames[k] ?: v) }
 
     internal fun withAdded(store: AddedEffectStore): EffectCatalog {

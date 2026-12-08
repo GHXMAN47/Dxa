@@ -8,8 +8,8 @@ Malformed: 0
 Single-pass convertible: 1236
 Multi-pass convertible: 321
 Compute pixel-parallel convertible (XML): 0
-Convertible with matched thumbnail: 1228
-Convertible without thumbnail: 329
+Convertible with matched thumbnail: 1244
+Convertible without thumbnail: 313
 Standalone .comp compute shaders scanned: 23
 
 Counts by skip reason:
