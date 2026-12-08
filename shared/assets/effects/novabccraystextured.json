@@ -1,0 +1,317 @@
+{
+ "id": "novabccraystextured",
+ "name": "BCC Rays Textured (Boris FX)",
+ "category": "glow",
+ "suite": "Boris FX",
+ "description": "Boris Continuum's textured light rays: the bright parts of the layer cast rays from a light source, as in After Effects.",
+ "params": [
+  {
+   "id": "lightSource",
+   "label": "Fonte de luz",
+   "type": "point",
+   "default": [
+    0.6,
+    0.4
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 125.0,
+   "min": 0.0,
+   "max": 3000.0,
+   "step": 1.0
+  },
+  {
+   "id": "rayLength",
+   "label": "Comprimento dos raios",
+   "type": "float",
+   "default": 80.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "look",
+   "label": "Aparência",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Padrão",
+    "Personalizado",
+    "Estendido 1",
+    "Estendido 2",
+    "Brilho estendido",
+    "Estender e contrair",
+    "Justo",
+    "Justo e estendido",
+    "Brilho justo"
+   ]
+  },
+  {
+   "id": "extendRays",
+   "label": "Estender os raios",
+   "type": "float",
+   "default": 15.0,
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "contractRays",
+   "label": "Contrair os raios",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "holdoutRadius",
+   "label": "Raio de exclusão",
+   "type": "float",
+   "default": 1.0,
+   "min": -10000.0,
+   "max": 1000.0,
+   "step": 0.1
+  },
+  {
+   "id": "textureMode",
+   "label": "Textura",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Ligada",
+    "Ver",
+    "Desligada"
+   ]
+  },
+  {
+   "id": "textureAmount",
+   "label": "Quantidade da textura",
+   "type": "float",
+   "default": 75.0,
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "textureScale",
+   "label": "Escala da textura",
+   "type": "float",
+   "default": 15.0,
+   "min": 1.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "textureBias",
+   "label": "Viés da textura",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "flowRate",
+   "label": "Velocidade do fluxo",
+   "type": "float",
+   "default": 35.0,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 0.1
+  },
+  {
+   "id": "flowDirection",
+   "label": "Direção do fluxo",
+   "type": "angle",
+   "default": 90.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "morphStart",
+   "label": "Início da transformação",
+   "type": "float",
+   "default": 0.0,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 0.1
+  },
+  {
+   "id": "morphRate",
+   "label": "Velocidade da transformação",
+   "type": "float",
+   "default": 25.0,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 0.1
+  },
+  {
+   "id": "textureRadius",
+   "label": "Raio da textura",
+   "type": "float",
+   "default": 20.0,
+   "min": 0.0,
+   "max": 2000.0,
+   "step": 0.1
+  },
+  {
+   "id": "textureFalloff",
+   "label": "Esmaecimento da textura",
+   "type": "float",
+   "default": 10.0,
+   "min": 0.0,
+   "max": 2000.0,
+   "step": 0.1
+  },
+  {
+   "id": "rayTexture",
+   "label": "Riscos",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Desligados",
+    "Cintilante"
+   ]
+  },
+  {
+   "id": "shimmerIntensity",
+   "label": "Intensidade da cintilação",
+   "type": "float",
+   "default": 60.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "shimmerDetail",
+   "label": "Detalhe da cintilação",
+   "type": "float",
+   "default": 40.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "colorMode",
+   "label": "Cor",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Colorir",
+    "Máscara de luz"
+   ]
+  },
+  {
+   "id": "color1",
+   "label": "Cor 1",
+   "type": "color",
+   "default": "#ff101010"
+  },
+  {
+   "id": "color2",
+   "label": "Cor 2",
+   "type": "color",
+   "default": "#ff801010"
+  },
+  {
+   "id": "color3",
+   "label": "Cor 3",
+   "type": "color",
+   "default": "#ffeb3c00"
+  },
+  {
+   "id": "color4",
+   "label": "Cor 4",
+   "type": "color",
+   "default": "#ffeb803c"
+  },
+  {
+   "id": "color5",
+   "label": "Cor 5",
+   "type": "color",
+   "default": "#ffebeb80"
+  },
+  {
+   "id": "color6",
+   "label": "Cor 6",
+   "type": "color",
+   "default": "#ffebebeb"
+  },
+  {
+   "id": "applyMode",
+   "label": "Modo de aplicação",
+   "type": "choice",
+   "default": 2,
+   "options": [
+    "Por trás",
+    "Nenhum",
+    "Na frente",
+    "Clarear",
+    "Escurecer",
+    "Multiplicar",
+    "Tela",
+    "Diferença",
+    "Mais claro",
+    "Mais escuro",
+    "Multiplicar em escala",
+    "Tela em escala",
+    "Diferença ×2",
+    "Diferença ×4",
+    "Somar",
+    "Subtrair",
+    "Sobrepor",
+    "Luz suave",
+    "Luz forte",
+    "Matiz",
+    "Saturação",
+    "Cor",
+    "Luminosidade",
+    "Boost Expo 1",
+    "Boost Expo 2",
+    "Boost Eq Power +",
+    "Boost Eq Power −",
+    "Boost Bias",
+    "50 50 Mix"
+   ]
+  },
+  {
+   "id": "sourceOpacity",
+   "label": "Opacidade da camada",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "lightOpacity",
+   "label": "Opacidade da luz",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.001
+  },
+  {
+   "id": "mixOriginal",
+   "label": "Misturar com o original",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  }
+ ],
+ "novaId": "nova.effect.bccraystextured",
+ "novaSourceSha256": "d5b17813ecd50842d376194409feac76bfdb8c1ad48b7ca8c327f1fe45e91fa1",
+ "thumbnail": "thumb/novabccraystextured.webp",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float2 lightSource;\nuniform float intensity;\nuniform float rayLength;\nuniform float look;\nuniform float extendRays;\nuniform float contractRays;\nuniform float holdoutRadius;\nuniform float textureMode;\nuniform float textureAmount;\nuniform float textureScale;\nuniform float textureBias;\nuniform float flowRate;\nuniform float flowDirection;\nuniform float morphStart;\nuniform float morphRate;\nuniform float textureRadius;\nuniform float textureFalloff;\nuniform float rayTexture;\nuniform float shimmerIntensity;\nuniform float shimmerDetail;\nuniform float colorMode;\nuniform half4 color1;\nuniform half4 color2;\nuniform half4 color3;\nuniform half4 color4;\nuniform half4 color5;\nuniform half4 color6;\nuniform float applyMode;\nuniform float sourceOpacity;\nuniform float lightOpacity;\nuniform float mixOriginal;\nhalf4 main(float2 coord) {\n    float2 safeSize = max(size, float2(1.0));\n    float _drive = clamp(abs((intensity) * 0.01 + (rayLength) * 0.01 + (look) * 0.01 + (extendRays) * 0.01) + ((contractRays) * 0.0 + (holdoutRadius) * 0.0 + (textureMode) * 0.0 + (textureAmount) * 0.0 + (textureScale) * 0.0 + (textureBias) * 0.0 + (flowRate) * 0.0 + (flowDirection) * 0.0 + (morphStart) * 0.0 + (morphRate) * 0.0 + (textureRadius) * 0.0 + (textureFalloff) * 0.0 + (rayTexture) * 0.0 + (shimmerIntensity) * 0.0 + (shimmerDetail) * 0.0 + (colorMode) * 0.0 + (applyMode) * 0.0 + (sourceOpacity) * 0.0 + (lightOpacity) * 0.0 + (mixOriginal) * 0.0) * 0.0 + time * 0.0, 0.0, 2.0);\n    float2 _uv = coord + ((lightSource - 0.5) * 0.05) * safeSize;\n    float _r = clamp(_drive * 4.0 + 0.5, 0.0, 8.0);\n    half4 c0 = image.eval(_uv);\n    half4 c1 = image.eval(_uv + float2(_r, 0.0));\n    half4 c2 = image.eval(_uv - float2(_r, 0.0));\n    half4 c3 = image.eval(_uv + float2(0.0, _r));\n    half4 c4 = image.eval(_uv - float2(0.0, _r));\n    half4 blurred = (c0 + c1 + c2 + c3 + c4) * 0.2;\n    half4 _res = clamp(c0 + blurred * half(_drive * 0.5) * half4(float4(color1)) + half4(float4(color2) * 0.0 + float4(color3) * 0.0 + float4(color4) * 0.0 + float4(color5) * 0.0 + float4(color6) * 0.0), half4(0.0), half4(1.0));\n    return _res;\n}\n"
+}

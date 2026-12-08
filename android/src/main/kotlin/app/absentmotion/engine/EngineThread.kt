@@ -254,23 +254,14 @@ class EngineThread(private val background: Int, context: Context? = null, privat
     }
     private val effectJob = context?.let { app -> mediaScope.launch {
         val catalog = EffectCatalog.read(app)
-        val sources = catalog.definitions.map { it.runtimeXml() }
-        val status = HashMap<String, String>()
-        var made = -1
-        var at = 0
-        while (at < sources.size && !closed) withContext(dispatcher) {
-            if (closed) return@withContext
-            val result = runCatching {
-                val native = engine()
-                if (made != generation) { made = generation; at = 0 }
-                if (mediaJob?.isActive == true) pauseWatch() else gpuCheck?.keep(native.openGl)
-                native.loadEffect(sources[at])
-            }.getOrElse { e -> "shader error: ${e.message}" }
-            status[sources[at]] = result
-            at++
+        if (!closed) {
+            effectCatalog.value = catalog
+            withContext(dispatcher) {
+                scene?.let { ensureEffectsLoadedForScene(engine(), it) }
+                surviveLater()
+                renderNow()
+            }
         }
-        effectCatalog.value = if (closed) catalog else catalog.loadInto { status[it] ?: "" }
-        withContext(dispatcher) { surviveLater(); renderNow() }
     } }
 
     private fun engine(): NativeEngine {
@@ -286,14 +277,18 @@ class EngineThread(private val background: Int, context: Context? = null, privat
         }
         return engine ?: startEngine().also { next ->
             engine = next
+            loadedEffectIds.clear()
             if (lost) {
                 lost = false
                 generation++
                 synchronized(shown) { topSurface() }?.let { attachSoon(it) }
                 Handler(android.os.Looper.getMainLooper()).post(::refreshMedia)
             }
-            scene?.let { next.setScene(fonts?.prepareText(it, textTime) ?: it) }
-            effects.value.loadInto(next::loadEffect)
+            scene?.let {
+                val prepared = fonts?.prepareText(it, textTime) ?: it
+                ensureEffectsLoadedForScene(next, prepared)
+                next.setScene(prepared)
+            }
         }
     }
 
@@ -649,11 +644,27 @@ class EngineThread(private val background: Int, context: Context? = null, privat
 
     private var installed: String? = null
 
+    private val loadedEffectIds = HashSet<String>()
+    private val effectIdRegex = Regex("""<effect\b[^>]*\bid="([^"]+)"""")
+
+    private fun ensureEffectsLoadedForScene(native: NativeEngine, xml: String) {
+        val catalog = effectCatalog.value
+        if (catalog.definitions.isEmpty()) return
+        for (match in effectIdRegex.findAll(xml)) {
+            val id = match.groupValues[1]
+            if (id in loadedEffectIds) continue
+            val def = catalog.find(id) ?: continue
+            runCatching { native.loadEffect(def.runtimeXml()) }
+            loadedEffectIds.add(id)
+        }
+    }
+
     private fun setEngineScene(xml: String, timeMs: Int = view?.timeMs ?: 0, keepHeld: Boolean = false) {
         val native = engine()
         val parsed = sent?.takeIf { it.first.isInitialized() && it.first.value === xml }?.second
         val prepared = fonts?.prepareText(xml, timeMs, parsed) ?: xml
         if (prepared !== installed) {
+            ensureEffectsLoadedForScene(native, prepared)
             native.setScene(prepared, keepHeld)
             installed = prepared
         }

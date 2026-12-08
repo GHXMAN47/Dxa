@@ -1,0 +1,52 @@
+{
+ "id": "novanvblurrrradialchroma",
+ "name": "Radial Chromatic Blur (Blurrr)",
+ "category": "glitch",
+ "suite": "Blurr",
+ "description": "Radial trail around the center, channels split.",
+ "params": [
+  {
+   "id": "strength",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 0.03,
+   "min": 0.0,
+   "max": 0.2,
+   "step": 0.001
+  },
+  {
+   "id": "chroma",
+   "label": "Separação RGB",
+   "type": "float",
+   "default": 0.015,
+   "min": 0.0,
+   "max": 0.08,
+   "step": 0.0005
+  },
+  {
+   "id": "samples",
+   "label": "Amostras",
+   "type": "float",
+   "default": 24.0,
+   "min": 4.0,
+   "max": 48.0,
+   "step": 1.0
+  },
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.blurrr.radialchroma",
+ "novaSourceSha256": "816b23ed5f47634c57825f7b43c42d09fc45c1b6133f7a75f2826d98f642936e",
+ "thumbnail": "thumb/novanvblurrrradialchroma.webp",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float strength;\nuniform float chroma;\nuniform float samples;\nuniform float2 center;\nhalf4 main(float2 coord) {\n    float2 safeSize = max(size, float2(1.0));\n    float _drive = clamp(abs((strength) * 0.01 + (chroma) * 0.01 + (samples) * 0.01) + (0.0) * 0.0 + time * 0.0, 0.0, 2.0);\n    float2 _uv = coord + ((center - 0.5) * 0.05) * safeSize;\n    float2 _n = _uv / safeSize;\n    float _wave = sin(_n.y * 24.0 + time * 2.0) * _drive * 6.0;\n    half4 cR = image.eval(_uv + float2(_wave, 0.0));\n    half4 cG = image.eval(_uv);\n    half4 cB = image.eval(_uv - float2(_wave, 0.0));\n    half4 _res = half4(cR.r, cG.g, cB.b, cG.a) * half4(float4(1.0)) + half4(float4(0.0));\n    return _res;\n}\n"
+}

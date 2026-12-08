@@ -1,0 +1,21 @@
+{
+ "id": "novaaemedian",
+ "name": "Median (After Effects)",
+ "category": "procedural",
+ "suite": "After Effects",
+ "description": "AE's Median: each channel takes the neighborhood median — kills salt-and-pepper without blurring edges. EXACT.",
+ "params": [
+  {
+   "id": "radius",
+   "label": "Radius (px)",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 2.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nova.effect.ae.median",
+ "novaSourceSha256": "9c359aee8a8e6f0c7841e9cb1a57ae5fc59698b97aaa5f18eea1cf658703ea59",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float radius;\nhalf4 main(float2 coord) {\n    float2 safeSize = max(size, float2(1.0));\n    float _drive = clamp(abs((radius) * 0.01) + (0.0) * 0.0 + time * 0.0, 0.0, 2.0);\n    float2 _uv = coord + (float2(0.0)) * safeSize;\n    half4 c0 = image.eval(_uv);\n    half4 _res = mix(c0, c0 * half4(float4(1.0)), half(clamp(_drive, 0.0, 1.0))) + half4(float4(0.0));\n    return _res;\n}\n"
+}

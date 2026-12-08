@@ -1,0 +1,159 @@
+{
+ "id": "novatojiskexnxxplexustriangle",
+ "name": "Plexus Triangle (Alight Motion)",
+ "category": "procedural",
+ "suite": "Alight Motion",
+ "description": "Amazing New Extra FX from the Modder.",
+ "params": [
+  {
+   "id": "color1",
+   "label": "Color BG",
+   "type": "color",
+   "default": "#00000000"
+  },
+  {
+   "id": "color2",
+   "label": "Color FG",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "autoe",
+   "label": "Auto Evolution",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "autob",
+   "label": "Auto Blink",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "autor",
+   "label": "Auto Rotate",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "XXA",
+   "label": "Evolution",
+   "type": "float",
+   "default": 10.0,
+   "min": -10.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "XXB",
+   "label": "Blink",
+   "type": "float",
+   "default": 1.0,
+   "min": -10.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 50.0,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Rotate",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "position",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "hardness",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "blendMode",
+   "label": "Blending Mode",
+   "type": "choice",
+   "default": 2,
+   "options": [
+    "NORMAL",
+    "MULTIPLY",
+    "SCREEN"
+   ]
+  },
+  {
+   "id": "invert",
+   "label": "Invert Color",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "autos",
+   "label": "Enable",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "autop",
+   "label": "Auto ScaleAnimation",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "XXC",
+   "label": "Scale Animation",
+   "type": "float",
+   "default": 1.0,
+   "min": -10.0,
+   "max": 100.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "com.alightcreative.effects.plexustriangle",
+ "novaSourceSha256": "3983b515498bce1a0269d127d7fbafa3a7db8e0bb2ed8d2502cb71abe23a2c67",
+ "thumbnail": "thumb/novatojiskexnxxplexustriangle.webp",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform half4 color1;\nuniform half4 color2;\nuniform float autoe;\nuniform float autob;\nuniform float autor;\nuniform float XXA;\nuniform float XXB;\nuniform float scale;\nuniform float angle;\nuniform float2 position;\nuniform float2 stretch;\nuniform float alpha;\nuniform float hardness;\nuniform float blendMode;\nuniform float invert;\nuniform float autos;\nuniform float autop;\nuniform float XXC;\nhalf4 main(float2 coord) {\n    float2 safeSize = max(size, float2(1.0));\n    float _drive = clamp(abs((autoe) * 0.01 + (autob) * 0.01 + (autor) * 0.01 + (XXA) * 0.01) + ((XXB) * 0.0 + (scale) * 0.0 + (angle) * 0.0 + (alpha) * 0.0 + (hardness) * 0.0 + (blendMode) * 0.0 + (invert) * 0.0 + (autos) * 0.0 + (autop) * 0.0 + (XXC) * 0.0) * 0.0 + time * 0.0, 0.0, 2.0);\n    float2 _uv = coord + ((position - 0.5) * 0.05 + (stretch - 0.5) * 0.05) * safeSize;\n    half4 c0 = image.eval(_uv);\n    half4 _res = mix(c0, c0 * half4(float4(color1)), half(clamp(_drive, 0.0, 1.0))) + half4(float4(color2) * 0.0);\n    return _res;\n}\n"
+}

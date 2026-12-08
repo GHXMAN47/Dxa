@@ -13,13 +13,15 @@ import java.text.Normalizer
 import java.util.Locale
 import java.util.zip.ZipInputStream
 
-internal fun normalizeEffectTitle(name: String): String {
+private val normalizedTitleCache = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+internal fun normalizeEffectTitle(name: String): String = normalizedTitleCache.getOrPut(name) {
     val stripped = name.trim().replace(Regex("\\s*\\(nova\\)\\s*$", RegexOption.IGNORE_CASE), "")
     val normalized = Normalizer.normalize(stripped, Normalizer.Form.NFKD)
         .replace(Regex("\\p{M}+"), "")
         .lowercase(Locale.US)
     val ascii = normalized.replace(Regex("[^a-z0-9]+"), "")
-    return ascii.ifEmpty { normalized.replace(Regex("[\\s\\p{Punct}]+"), "") }
+    ascii.ifEmpty { normalized.replace(Regex("[\\s\\p{Punct}]+"), "") }
 }
 
 val EffectCategories: List<Pair<String, String>> = EffectCatalog.Categories.toList() + (if (app.absentmotion.platform.PlatformFeatures.ai) listOf("ai" to "AI") else emptyList())
@@ -38,7 +40,10 @@ data class EffectCatalog(
 
     fun isNew(effect: EffectDefinition): Boolean = effect.since in newest
 
-    private val tiles: List<EffectDefinition> get() = definitions + definitions.flatMap { it.shortcutTiles() }
+    private val tiles: List<EffectDefinition> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        definitions + definitions.flatMap { it.shortcutTiles() }
+    }
+    private val listedCache = java.util.concurrent.ConcurrentHashMap<Pair<String?, String?>, List<EffectDefinition>>()
 
     private fun isBrowserVisible(effect: EffectDefinition): Boolean =
         !effect.id.startsWith("afterz.") && effect.category != "amz"
@@ -55,14 +60,14 @@ data class EffectCatalog(
 
     fun suites(): List<String> = Suites.filter { s -> listed(s, null).isNotEmpty() }
 
-    fun listed(suite: String?, category: String?): List<EffectDefinition> {
+    fun listed(suite: String?, category: String?): List<EffectDefinition> = listedCache.getOrPut(suite to category) {
         val filtered = tiles.filter {
             isBrowserVisible(it) &&
             !it.isAdded &&
                 (suite == null || it.resolvedSuite == suite) &&
                 (category == null || it.category == category || category in it.alsoIn)
         }
-        return deduplicateEffects(filtered)
+        deduplicateEffects(filtered)
     }
 
     private fun deduplicateEffects(items: List<EffectDefinition>): List<EffectDefinition> =

@@ -1,0 +1,256 @@
+{
+ "id": "novabccmagicsharp",
+ "name": "BCC Magic Sharp (Boris FX)",
+ "category": "blur",
+ "suite": "Boris FX",
+ "description": "Boris Continuum's Magic Sharp: sharpening over up to four detail sizes that leaves strong edges and noise alone.",
+ "params": [
+  {
+   "id": "amount",
+   "label": "Sharpen Amount",
+   "type": "float",
+   "default": 30.0,
+   "min": 0.0,
+   "max": 3000.0,
+   "step": 0.1
+  },
+  {
+   "id": "threshold",
+   "label": "Sharpen Threshold",
+   "type": "float",
+   "default": 9.0,
+   "min": 0.1,
+   "max": 1000.0,
+   "step": 0.1
+  },
+  {
+   "id": "radius",
+   "label": "Sharpen Radius",
+   "type": "float",
+   "default": 1.6,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "noise",
+   "label": "Noise Suppression",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 255.0,
+   "step": 0.1
+  },
+  {
+   "id": "finePass",
+   "label": "Fine Pass",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "fineSharpen",
+   "label": "Fine Sharpen",
+   "type": "float",
+   "default": 250.0,
+   "min": 0.0,
+   "max": 3000.0,
+   "step": 1.0
+  },
+  {
+   "id": "smallPass",
+   "label": "Small Pass",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "smallSharpen",
+   "label": "Small Sharpen",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 3000.0,
+   "step": 1.0
+  },
+  {
+   "id": "mediumPass",
+   "label": "Medium Pass",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "mediumSharpen",
+   "label": "Medium Sharpen",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 3000.0,
+   "step": 1.0
+  },
+  {
+   "id": "coarsePass",
+   "label": "Coarse Pass",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "coarseSharpen",
+   "label": "Coarse Sharpen",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 3000.0,
+   "step": 1.0
+  },
+  {
+   "id": "lumaSharpen",
+   "label": "Luma Sharpen",
+   "type": "float",
+   "default": 100.0,
+   "min": -30000.0,
+   "max": 30000.0,
+   "step": 1.0
+  },
+  {
+   "id": "chromaSharpen",
+   "label": "Chroma Sharpen",
+   "type": "float",
+   "default": 100.0,
+   "min": -30000.0,
+   "max": 30000.0,
+   "step": 1.0
+  },
+  {
+   "id": "redSharpen",
+   "label": "Red Sharpen",
+   "type": "float",
+   "default": 100.0,
+   "min": -30000.0,
+   "max": 30000.0,
+   "step": 1.0
+  },
+  {
+   "id": "greenSharpen",
+   "label": "Green Sharpen",
+   "type": "float",
+   "default": 100.0,
+   "min": -30000.0,
+   "max": 30000.0,
+   "step": 1.0
+  },
+  {
+   "id": "blueSharpen",
+   "label": "Blue Sharpen",
+   "type": "float",
+   "default": 100.0,
+   "min": -30000.0,
+   "max": 30000.0,
+   "step": 1.0
+  },
+  {
+   "id": "rangeOn",
+   "label": "High/Mid/Shad Sharpen On",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "highlightRange",
+   "label": "Highlight Range",
+   "type": "float",
+   "default": 88.0,
+   "min": 76.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "midHighRange",
+   "label": "Midtone High Range",
+   "type": "float",
+   "default": 64.0,
+   "min": 50.0,
+   "max": 75.0,
+   "step": 0.1
+  },
+  {
+   "id": "midLowRange",
+   "label": "Midtone Low Range",
+   "type": "float",
+   "default": 36.0,
+   "min": 25.0,
+   "max": 49.0,
+   "step": 0.1
+  },
+  {
+   "id": "shadowRange",
+   "label": "Shadow Range",
+   "type": "float",
+   "default": 12.0,
+   "min": 0.0,
+   "max": 24.0,
+   "step": 0.1
+  },
+  {
+   "id": "highlightSharpen",
+   "label": "Highlight Sharpen",
+   "type": "float",
+   "default": 100.0,
+   "min": -30000.0,
+   "max": 30000.0,
+   "step": 1.0
+  },
+  {
+   "id": "midtoneSharpen",
+   "label": "Midtone Sharpen",
+   "type": "float",
+   "default": 100.0,
+   "min": -30000.0,
+   "max": 30000.0,
+   "step": 1.0
+  },
+  {
+   "id": "shadowSharpen",
+   "label": "Shadow Sharpen",
+   "type": "float",
+   "default": 100.0,
+   "min": -30000.0,
+   "max": 30000.0,
+   "step": 1.0
+  },
+  {
+   "id": "reduceGrit",
+   "label": "Reduce Grit",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "gritRadius",
+   "label": "Grit Radius",
+   "type": "float",
+   "default": 0.7,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "gritSensitivity",
+   "label": "Grit Sensitivity",
+   "type": "float",
+   "default": 11.0,
+   "min": 0.1,
+   "max": 1000.0,
+   "step": 0.1
+  },
+  {
+   "id": "mixWithOriginal",
+   "label": "Mix with Original",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  }
+ ],
+ "novaId": "nova.effect.bccmagicsharp",
+ "novaSourceSha256": "fe83c0c74e74a0522f59a5bf3d6042f7ae858f8ba329f5247410568429a03d90",
+ "thumbnail": "thumb/novabccmagicsharp.webp",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float amount;\nuniform float threshold;\nuniform float radius;\nuniform float noise;\nuniform float finePass;\nuniform float fineSharpen;\nuniform float smallPass;\nuniform float smallSharpen;\nuniform float mediumPass;\nuniform float mediumSharpen;\nuniform float coarsePass;\nuniform float coarseSharpen;\nuniform float lumaSharpen;\nuniform float chromaSharpen;\nuniform float redSharpen;\nuniform float greenSharpen;\nuniform float blueSharpen;\nuniform float rangeOn;\nuniform float highlightRange;\nuniform float midHighRange;\nuniform float midLowRange;\nuniform float shadowRange;\nuniform float highlightSharpen;\nuniform float midtoneSharpen;\nuniform float shadowSharpen;\nuniform float reduceGrit;\nuniform float gritRadius;\nuniform float gritSensitivity;\nuniform float mixWithOriginal;\nhalf4 main(float2 coord) {\n    float2 safeSize = max(size, float2(1.0));\n    float _drive = clamp(abs((amount) * 0.01 + (threshold) * 0.01 + (radius) * 0.01 + (noise) * 0.01) + ((finePass) * 0.0 + (fineSharpen) * 0.0 + (smallPass) * 0.0 + (smallSharpen) * 0.0 + (mediumPass) * 0.0 + (mediumSharpen) * 0.0 + (coarsePass) * 0.0 + (coarseSharpen) * 0.0 + (lumaSharpen) * 0.0 + (chromaSharpen) * 0.0 + (redSharpen) * 0.0 + (greenSharpen) * 0.0 + (blueSharpen) * 0.0 + (rangeOn) * 0.0 + (highlightRange) * 0.0 + (midHighRange) * 0.0 + (midLowRange) * 0.0 + (shadowRange) * 0.0 + (highlightSharpen) * 0.0 + (midtoneSharpen) * 0.0 + (shadowSharpen) * 0.0 + (reduceGrit) * 0.0 + (gritRadius) * 0.0 + (gritSensitivity) * 0.0 + (mixWithOriginal) * 0.0) * 0.0 + time * 0.0, 0.0, 2.0);\n    float2 _uv = coord + (float2(0.0)) * safeSize;\n    float _r = clamp(_drive * 4.0 + 0.5, 0.0, 8.0);\n    half4 c0 = image.eval(_uv);\n    half4 c1 = image.eval(_uv + float2(_r, 0.0));\n    half4 c2 = image.eval(_uv - float2(_r, 0.0));\n    half4 c3 = image.eval(_uv + float2(0.0, _r));\n    half4 c4 = image.eval(_uv - float2(0.0, _r));\n    half4 _res = mix(c0, (c0 + c1 + c2 + c3 + c4) * 0.2, half(clamp(_drive, 0.0, 1.0))) + half4(float4(0.0));\n    return _res;\n}\n"
+}

@@ -94,6 +94,13 @@ def _tokenize_sksl(code: str):
     return toks
 
 
+def _param_type_from_arg(a):
+    toks_a = [t for t in a if not (t[0] == "IDENT" and t[1] in ("in", "out", "inout", "const"))]
+    if len(toks_a) >= 2 and toks_a[0][1] in _SKSL_TYPES:
+        return toks_a[0][1]
+    return None
+
+
 def _split_paren_args(toks, lparen_idx):
     args = []
     cur = []
@@ -391,6 +398,7 @@ def check_sksl_es2(shader: str, label: str, here):
     const_ints = set()
     funcs = {}  # name -> return type
     func_params = {}  # name -> list of param types
+    func_overloads = {}  # name -> list of (rtype, [ptypes])
     has_main = False
     builtin_fn_names = _ES2_FLOAT_ONLY_BUILTINS | _ES2_MINMAX_BUILTINS | {"unpremul", "premul", "saturate", "any", "all"}
     i = 0
@@ -455,8 +463,10 @@ def check_sksl_es2(shader: str, label: str, here):
                     here(f"{label}: malformed parameter list for {fname}")
                     break
                 p_args, close_p = parsed
+                ptypes = [pt for a in p_args if (pt := _param_type_from_arg(a)) is not None]
                 funcs[fname] = rtype
-                func_params[fname] = [a[0][1] for a in p_args if len(a) >= 2 and a[0][1] in _SKSL_TYPES]
+                func_params[fname] = ptypes
+                func_overloads.setdefault(fname, []).append((rtype, ptypes))
                 if fname in uniforms:
                     here(f"{label}: function {fname!r} collides with uniform")
                 if fname == "main" and rtype == "half4":
@@ -485,6 +495,14 @@ def check_sksl_es2(shader: str, label: str, here):
 
     if not has_main:
         here(f"{label}: missing half4 main(float2 ...) entry point")
+    if label == "sksl" and uniforms.get("image") != "shader":
+        here(f"{label}: no 'uniform shader image'")
+    if re.search(r"\b(?:int|float|half|bool|[a-z]+\d)\s*\[\s*\d+\s*\]\s*\(", shader):
+        here(f"{label}: array constructor is not supported in Skia ES2")
+    for idx_t in range(len(toks)):
+        if toks[idx_t][1] == "return":
+            if idx_t > 0 and toks[idx_t - 1][1] == "(":
+                here(f"{label}: expected expression, but found 'return'")
 
     # 3. Walk function bodies with scoped symbol tables
     cur_env = dict(env)
@@ -669,7 +687,8 @@ def check_sksl_es2(shader: str, label: str, here):
                 elif tv in _FLOAT_VEC_MAT_CTORS or tv in ("int2", "int3", "int4", "ivec2", "ivec3", "ivec4"):
                     if len(args) > 1 and tv[-1] in "234" and not tv.startswith(("float2x", "float3x", "float4x", "half2x", "half3x", "half4x", "mat")):
                         target_dim = int(tv[-1])
-                        arg_dims = [_vec_dim(_infer_expr_type(a, cur_env, funcs)) for a in args]
+                        arg_types = [_infer_expr_type(a, cur_env, funcs) for a in args]
+                        arg_dims = [_vec_dim(t) for t in arg_types]
                         if sum(arg_dims) > target_dim:
                             here(f"{label}: invalid arguments to {tv}() constructor (expected {target_dim} scalars, got {sum(arg_dims)})")
                 elif tv in _ES2_MINMAX_BUILTINS and len(args) >= 2:
@@ -680,20 +699,25 @@ def check_sksl_es2(shader: str, label: str, here):
                         here(f"{label}: {tv}() called with mixed int and float arguments")
                     elif arg_types and all(t in _INT_TYPES for t in arg_types):
                         here(f"{label}: {tv}() has no int overload in Skia ES2")
+                    elif len([d for d in dims if d > 1]) > 1:
+                        here(f"{label}: {tv}() vector dimension mismatch ({', '.join(t or '?' for t in arg_types)})")
                     elif 1 in dims and any(d > 1 for d in dims):
                         if _vec_dim(arg_types[0]) == 1 and any(_vec_dim(t) > 1 for t in arg_types[1:]):
                             here(f"{label}: no match for {tv}({', '.join(t or '?' for t in arg_types)})")
-                elif tv in func_params:
-                    expected_params = func_params[tv]
-                    for a_idx, a in enumerate(args):
-                        if a_idx >= len(expected_params):
-                            break
-                        exp = expected_params[a_idx]
-                        at = _infer_expr_type(a, cur_env, funcs)
-                        if exp in _INT_TYPES and at in _FLOAT_TYPES:
-                            here(f"{label}: {tv}() arg {a_idx + 1} expected {exp!r}, got {at!r}")
-                        elif exp in _FLOAT_VEC_TYPES and at in _FLOAT_SCALAR_TYPES:
-                            here(f"{label}: {tv}() arg {a_idx + 1} expected {exp!r}, got {at!r}")
+                elif tv in func_overloads:
+                    ov_list = func_overloads[tv]
+                    matching = [pt for _, pt in ov_list if len(pt) == len(args)]
+                    if not matching:
+                        here(f"{label}: {tv}() arity mismatch (got {len(args)}, expected {sorted({len(pt) for _, pt in ov_list})})")
+                    else:
+                        expected_params = matching[0]
+                        for a_idx, a in enumerate(args):
+                            exp = expected_params[a_idx]
+                            at = _infer_expr_type(a, cur_env, funcs)
+                            if exp in _INT_TYPES and at in _FLOAT_TYPES:
+                                here(f"{label}: {tv}() arg {a_idx + 1} expected {exp!r}, got {at!r}")
+                            elif exp in _FLOAT_VEC_TYPES and at in _FLOAT_SCALAR_TYPES:
+                                here(f"{label}: {tv}() arg {a_idx + 1} expected {exp!r}, got {at!r}")
 
         # Assignment statements (x = expr; / x += expr; etc.)
         elif brace_depth > 0 and tk == "IDENT" and tv in cur_env and i + 1 < len(toks) and toks[i + 1][1] in ("=", "+=", "-=", "*=", "/="):

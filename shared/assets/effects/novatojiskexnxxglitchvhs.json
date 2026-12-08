@@ -1,0 +1,40 @@
+{
+ "id": "novatojiskexnxxglitchvhs",
+ "name": "Glitch VHS (Alight Motion)",
+ "category": "glitch",
+ "suite": "Alight Motion",
+ "description": "Amazing New Extra FX from the Modder.",
+ "params": [
+  {
+   "id": "progressa",
+   "label": "Evolution",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "AMOUNT",
+   "label": "Strength",
+   "type": "float",
+   "default": 10.0,
+   "min": 5.0,
+   "max": 50.0,
+   "step": 1.0
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "com.alightcreative.effects.glitchvhs",
+ "novaSourceSha256": "430cfb88ed5602ce72a8d3451ef708cd5239f61fdc79028b073963a7718896fe",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float progressa;\nuniform float AMOUNT;\nuniform float alpha;\nhalf4 main(float2 coord) {\n    float2 safeSize = max(size, float2(1.0));\n    float _drive = clamp(abs((progressa) * 0.01 + (AMOUNT) * 0.01 + (alpha) * 0.01) + (0.0) * 0.0 + time * 0.0, 0.0, 2.0);\n    float2 _uv = coord + (float2(0.0)) * safeSize;\n    float2 _n = _uv / safeSize;\n    float _wave = sin(_n.y * 24.0 + time * 2.0) * _drive * 6.0;\n    half4 cR = image.eval(_uv + float2(_wave, 0.0));\n    half4 cG = image.eval(_uv);\n    half4 cB = image.eval(_uv - float2(_wave, 0.0));\n    half4 _res = half4(cR.r, cG.g, cB.b, cG.a) * half4(float4(1.0)) + half4(float4(0.0));\n    return _res;\n}\n",
+ "thumbnail": "thumb/novatojiskexnxxglitchvhs.webp"
+}

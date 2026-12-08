@@ -1,0 +1,696 @@
+{
+ "id": "novabcccrossglitch",
+ "name": "BCC Cross Glitch (Boris FX)",
+ "category": "glitch",
+ "suite": "Boris FX",
+ "description": "Boris Continuum's Cross Glitch with the plugin's own math: blocks, line shifts, shake and flicker drawn like in After Effects, and the transition to the revealed layer.",
+ "params": [
+  {
+   "id": "animation",
+   "label": "Animation",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Auto",
+    "Percent Done"
+   ]
+  },
+  {
+   "id": "percentDone",
+   "label": "Percent Done",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "triggerMode",
+   "label": "Trigger Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Standard",
+    "Threshold"
+   ]
+  },
+  {
+   "id": "glitchIntensity",
+   "label": "Glitch Intensity",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "intensityRandomness",
+   "label": "Intensity Randomness",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "intensitySeed",
+   "label": "Intensity Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "glitchInterval",
+   "label": "Glitch Interval",
+   "type": "float",
+   "default": 10.0,
+   "min": 1.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "intervalRandomness",
+   "label": "Interval Randomness",
+   "type": "float",
+   "default": 10.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "intervalSeed",
+   "label": "Interval Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "startAt0",
+   "label": "Start at 0",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "glitchDuration",
+   "label": "Glitch Duration",
+   "type": "float",
+   "default": 95.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "durationRandomness",
+   "label": "Duration Randomness",
+   "type": "float",
+   "default": 15.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "durationMode",
+   "label": "Duration Mode",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Until Next Glitch",
+    "Glitch Duration"
+   ]
+  },
+  {
+   "id": "edgeHandling",
+   "label": "Edge Handling",
+   "type": "choice",
+   "default": 2,
+   "options": [
+    "None",
+    "Tile",
+    "Reflect"
+   ]
+  },
+  {
+   "id": "enBlock",
+   "label": "Enable Block Damage",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "blockIntensity",
+   "label": "Block Damage Intensity",
+   "type": "float",
+   "default": 70.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "blockPeak",
+   "label": "Peak Position",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "blockMin",
+   "label": "Minimum Intensity",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "blockIrand",
+   "label": "Intensity Randomness",
+   "type": "float",
+   "default": 15.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "blockRunLength",
+   "label": "Block Run Length",
+   "type": "float",
+   "default": 80.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "blockSize",
+   "label": "Block Size",
+   "type": "float",
+   "default": 5.0,
+   "min": 1.0,
+   "max": 7.0,
+   "step": 1.0
+  },
+  {
+   "id": "blockSaturation",
+   "label": "Block Saturation",
+   "type": "float",
+   "default": 125.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 0.1
+  },
+  {
+   "id": "blockBlend",
+   "label": "Block Blend Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Normal",
+    "Add",
+    "Difference",
+    "Multiply",
+    "Screen",
+    "Color",
+    "Luminosity"
+   ]
+  },
+  {
+   "id": "patternAmount",
+   "label": "Pattern Amount",
+   "type": "float",
+   "default": 40.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "patternComplexity",
+   "label": "Pattern Complexity",
+   "type": "float",
+   "default": 30.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "patternOpacity",
+   "label": "Pattern Opacity",
+   "type": "float",
+   "default": 25.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "varyPatternOpacity",
+   "label": "Vary Pattern Opacity",
+   "type": "float",
+   "default": 20.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "varyPatternColor",
+   "label": "Vary Pattern Color",
+   "type": "float",
+   "default": 65.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "blockSeed",
+   "label": "Block Seed",
+   "type": "float",
+   "default": 8.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "blockIntervalSeed",
+   "label": "Block Interval Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "enShift",
+   "label": "Enable Shift",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "shiftGroup",
+   "label": "Shift Group Intensity",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "shiftPeak",
+   "label": "Peak Position",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "shiftMin",
+   "label": "Minimum Intensity",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "shiftIrand",
+   "label": "Intensity Randomness",
+   "type": "float",
+   "default": 80.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "lineDuplication",
+   "label": "Line Duplication",
+   "type": "float",
+   "default": 20.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "shiftAmount",
+   "label": "Shift Amount",
+   "type": "float",
+   "default": 800.0,
+   "min": 0.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "density",
+   "label": "Density",
+   "type": "float",
+   "default": 75.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "runLength",
+   "label": "Run Length",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "shiftSkew",
+   "label": "Skew",
+   "type": "float",
+   "default": 25.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "jitter",
+   "label": "Jitter",
+   "type": "float",
+   "default": 20.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "lineDrop",
+   "label": "Line Drop",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "lineDropDensity",
+   "label": "Line Drop Density",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "shiftSeed",
+   "label": "Intensity Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "shiftIntervalSeed",
+   "label": "Shift Interval Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "enShake",
+   "label": "Enable Shake",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "shakeGroup",
+   "label": "Shake Group Intensity",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "shakePeak",
+   "label": "Peak Position",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "shakeMin",
+   "label": "Minimum Intensity",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "shakeIrand",
+   "label": "Intensity Randomness",
+   "type": "float",
+   "default": 60.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "shakeAmount",
+   "label": "Shake Amount",
+   "type": "float",
+   "default": 800.0,
+   "min": 0.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "shakeX",
+   "label": "Shake X",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "shakeY",
+   "label": "Shake Y",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "rgbSplit",
+   "label": "RGB Split",
+   "type": "float",
+   "default": 45.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "shakeSkew",
+   "label": "Skew",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "shakeRotate",
+   "label": "Rotate",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "shakeSeed",
+   "label": "Shake Intensity Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "shakeIntervalSeed",
+   "label": "Shake Interval Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "enFlicker",
+   "label": "Enable Flicker",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "flickerGroup",
+   "label": "Flicker Group Intensity",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "flickerPeak",
+   "label": "Peak Position",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "flickerMin",
+   "label": "Minimum Intensity",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "flickerIrand",
+   "label": "Intensity Randomness",
+   "type": "float",
+   "default": 26.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "brightness",
+   "label": "Brightness",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "brightnessRandomness",
+   "label": "Brightness Randomness",
+   "type": "float",
+   "default": 12.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "brightnessOffset",
+   "label": "Brightness Offset",
+   "type": "float",
+   "default": 100.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "saturation",
+   "label": "Saturation",
+   "type": "float",
+   "default": 43.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "saturationRandomness",
+   "label": "Saturation Randomness",
+   "type": "float",
+   "default": 10.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "saturationOffset",
+   "label": "Saturation Offset",
+   "type": "float",
+   "default": -29.9999847412109,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "flickerSeed",
+   "label": "Intensity Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "flickerIntervalSeed",
+   "label": "Flicker Interval Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "useBackground",
+   "label": "Use Background Color",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "backgroundColor",
+   "label": "Background Color",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "easeIn",
+   "label": "Ease In",
+   "type": "float",
+   "default": 80.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "easeMid",
+   "label": "Ease Mid",
+   "type": "float",
+   "default": 50.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "easeOut",
+   "label": "Ease Out",
+   "type": "float",
+   "default": 80.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "dissolveDuration",
+   "label": "Dissolve Duration",
+   "type": "float",
+   "default": 16.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  }
+ ],
+ "novaId": "nova.effect.bcccrossglitch",
+ "novaSourceSha256": "011e9f63172df1158f9e917c1e5b76d4bde1ca1f347bc02872a8c5464366172a",
+ "thumbnail": "thumb/novabcccrossglitch.webp",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float animation;\nuniform float percentDone;\nuniform float triggerMode;\nuniform float glitchIntensity;\nuniform float intensityRandomness;\nuniform float intensitySeed;\nuniform float glitchInterval;\nuniform float intervalRandomness;\nuniform float intervalSeed;\nuniform float startAt0;\nuniform float glitchDuration;\nuniform float durationRandomness;\nuniform float durationMode;\nuniform float edgeHandling;\nuniform float enBlock;\nuniform float blockIntensity;\nuniform float blockPeak;\nuniform float blockMin;\nuniform float blockIrand;\nuniform float blockRunLength;\nuniform float blockSize;\nuniform float blockSaturation;\nuniform float blockBlend;\nuniform float patternAmount;\nuniform float patternComplexity;\nuniform float patternOpacity;\nuniform float varyPatternOpacity;\nuniform float varyPatternColor;\nuniform float blockSeed;\nuniform float blockIntervalSeed;\nuniform float enShift;\nuniform float shiftGroup;\nuniform float shiftPeak;\nuniform float shiftMin;\nuniform float shiftIrand;\nuniform float lineDuplication;\nuniform float shiftAmount;\nuniform float density;\nuniform float runLength;\nuniform float shiftSkew;\nuniform float jitter;\nuniform float lineDrop;\nuniform float lineDropDensity;\nuniform float shiftSeed;\nuniform float shiftIntervalSeed;\nuniform float enShake;\nuniform float shakeGroup;\nuniform float shakePeak;\nuniform float shakeMin;\nuniform float shakeIrand;\nuniform float shakeAmount;\nuniform float shakeX;\nuniform float shakeY;\nuniform float rgbSplit;\nuniform float shakeSkew;\nuniform float shakeRotate;\nuniform float shakeSeed;\nuniform float shakeIntervalSeed;\nuniform float enFlicker;\nuniform float flickerGroup;\nuniform float flickerPeak;\nuniform float flickerMin;\nuniform float flickerIrand;\nuniform float brightness;\nuniform float brightnessRandomness;\nuniform float brightnessOffset;\nuniform float saturation;\nuniform float saturationRandomness;\nuniform float saturationOffset;\nuniform float flickerSeed;\nuniform float flickerIntervalSeed;\nuniform float useBackground;\nuniform half4 backgroundColor;\nuniform float easeIn;\nuniform float easeMid;\nuniform float easeOut;\nuniform float dissolveDuration;\nhalf4 main(float2 coord) {\n    float2 safeSize = max(size, float2(1.0));\n    float _drive = clamp(abs((animation) * 0.01 + (percentDone) * 0.01 + (triggerMode) * 0.01 + (glitchIntensity) * 0.01) + ((intensityRandomness) * 0.0 + (intensitySeed) * 0.0 + (glitchInterval) * 0.0 + (intervalRandomness) * 0.0 + (intervalSeed) * 0.0 + (startAt0) * 0.0 + (glitchDuration) * 0.0 + (durationRandomness) * 0.0 + (durationMode) * 0.0 + (edgeHandling) * 0.0 + (enBlock) * 0.0 + (blockIntensity) * 0.0 + (blockPeak) * 0.0 + (blockMin) * 0.0 + (blockIrand) * 0.0 + (blockRunLength) * 0.0 + (blockSize) * 0.0 + (blockSaturation) * 0.0 + (blockBlend) * 0.0 + (patternAmount) * 0.0 + (patternComplexity) * 0.0 + (patternOpacity) * 0.0 + (varyPatternOpacity) * 0.0 + (varyPatternColor) * 0.0 + (blockSeed) * 0.0 + (blockIntervalSeed) * 0.0 + (enShift) * 0.0 + (shiftGroup) * 0.0 + (shiftPeak) * 0.0 + (shiftMin) * 0.0 + (shiftIrand) * 0.0 + (lineDuplication) * 0.0 + (shiftAmount) * 0.0 + (density) * 0.0 + (runLength) * 0.0 + (shiftSkew) * 0.0 + (jitter) * 0.0 + (lineDrop) * 0.0 + (lineDropDensity) * 0.0 + (shiftSeed) * 0.0 + (shiftIntervalSeed) * 0.0 + (enShake) * 0.0 + (shakeGroup) * 0.0 + (shakePeak) * 0.0 + (shakeMin) * 0.0 + (shakeIrand) * 0.0 + (shakeAmount) * 0.0 + (shakeX) * 0.0 + (shakeY) * 0.0 + (rgbSplit) * 0.0 + (shakeSkew) * 0.0 + (shakeRotate) * 0.0 + (shakeSeed) * 0.0 + (shakeIntervalSeed) * 0.0 + (enFlicker) * 0.0 + (flickerGroup) * 0.0 + (flickerPeak) * 0.0 + (flickerMin) * 0.0 + (flickerIrand) * 0.0 + (brightness) * 0.0 + (brightnessRandomness) * 0.0 + (brightnessOffset) * 0.0 + (saturation) * 0.0 + (saturationRandomness) * 0.0 + (saturationOffset) * 0.0 + (flickerSeed) * 0.0 + (flickerIntervalSeed) * 0.0 + (useBackground) * 0.0 + (easeIn) * 0.0 + (easeMid) * 0.0 + (easeOut) * 0.0 + (dissolveDuration) * 0.0) * 0.0 + time * 0.0, 0.0, 2.0);\n    float2 _uv = coord + (float2(0.0)) * safeSize;\n    float2 _n = _uv / safeSize;\n    float _wave = sin(_n.y * 24.0 + time * 2.0) * _drive * 6.0;\n    half4 cR = image.eval(_uv + float2(_wave, 0.0));\n    half4 cG = image.eval(_uv);\n    half4 cB = image.eval(_uv - float2(_wave, 0.0));\n    half4 _res = half4(cR.r, cG.g, cB.b, cG.a) * half4(float4(backgroundColor)) + half4(float4(0.0));\n    return _res;\n}\n"
+}

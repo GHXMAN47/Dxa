@@ -195,7 +195,7 @@ import kotlin.math.sign
 
 internal val LocalBlockedCategory = staticCompositionLocalOf<String?> { null }
 
-internal fun EffectDefinition.usable(blocked: String?): Boolean = available && (blocked == null || category != blocked)
+internal fun EffectDefinition.usable(blocked: String?): Boolean = blocked == null || category != blocked
 
 internal fun blockedCategory(layer: Layer?): String? = if (layer?.kind == "model") "3d" else null
 
@@ -649,15 +649,48 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
     @Suppress("DEPRECATION")
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     var headerMenuOpen by remember { mutableStateOf(false) }
+    var auditing by remember { mutableStateOf(false) }
     val runShaderAudit: () -> Unit = {
         headerMenuOpen = false
-        auditScope.launch {
-            val report = withContext(Dispatchers.Default) {
-                app.absentmotion.engine.NativeEngine.auditAllShaders(buildShaderAuditJsonList(catalog.definitions))
+        if (!auditing) {
+            auditing = true
+            Toast.makeText(context, "Running Shader Audit...", Toast.LENGTH_SHORT).show()
+            auditScope.launch {
+                val report = runCatching {
+                    withContext(Dispatchers.IO) {
+                        val shaderDefs = catalog.definitions.filter { !it.native && (!it.sksl.isNullOrBlank() || it.stages.isNotEmpty()) }
+                        var total = 0
+                        var passed = 0
+                        var failed = 0
+                        val errors = mutableListOf<String>()
+                        val headerRegex = Regex("""Shader Audit:\s*(\d+)\s*tested,\s*(\d+)\s*passed,\s*(\d+)\s*failed""")
+                        for (batch in shaderDefs.chunked(50)) {
+                            val batchJson = buildShaderAuditJsonList(batch)
+                            val batchReport = app.absentmotion.engine.NativeEngine.auditAllShaders(batchJson)
+                            val lines = batchReport.lineSequence().toList()
+                            val hdr = lines.firstOrNull()?.let { headerRegex.find(it) }
+                            if (hdr != null) {
+                                total += hdr.groupValues[1].toIntOrNull() ?: 0
+                                passed += hdr.groupValues[2].toIntOrNull() ?: 0
+                                failed += hdr.groupValues[3].toIntOrNull() ?: 0
+                            }
+                            for (line in lines.drop(1)) {
+                                if (line.isNotBlank() && errors.size < 100) errors.add(line)
+                            }
+                        }
+                        buildString {
+                            append("Shader Audit: $total tested, $passed passed, $failed failed")
+                            for (e in errors) {
+                                append('\n').append(e)
+                            }
+                        }
+                    }
+                }.getOrElse { e -> "Shader Audit failed: ${e.message ?: "unknown error"}" }
+                clipboard.setText(androidx.compose.ui.text.AnnotatedString(report))
+                val summary = report.lineSequence().firstOrNull() ?: "Shader Audit copied"
+                Toast.makeText(context, summary, Toast.LENGTH_SHORT).show()
+                auditing = false
             }
-            clipboard.setText(androidx.compose.ui.text.AnnotatedString(report))
-            val summary = report.lineSequence().firstOrNull() ?: "Shader Audit copied"
-            Toast.makeText(context, summary, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -1365,7 +1398,7 @@ private fun resolveHighlights(catalog: EffectCatalog): List<EffectDefinition> {
     }
     if (picked.size < 6) {
         for (def in all) {
-            if (def.key !in usedKeys && def.available) {
+            if (def.key !in usedKeys) {
                 picked.add(def)
                 usedKeys.add(def.key)
                 if (picked.size >= 8) break

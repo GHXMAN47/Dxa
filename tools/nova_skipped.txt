@@ -1,15 +1,15 @@
 Nova XML -> Dxa Scan & Skip Summary
 Total XML files: 1997
 Parsed successfully: 1997
-Convertible: 1525
-Existing/duplicate: 74
-Unsupported/other skipped: 398
+Convertible: 1554
+Existing/duplicate: 73
+Unsupported/other skipped: 370
 Malformed: 0
-Single-pass convertible: 1222
-Multi-pass convertible: 303
+Single-pass convertible: 1233
+Multi-pass convertible: 321
 Compute pixel-parallel convertible (XML): 0
-Convertible with matched thumbnail: 1219
-Convertible without thumbnail: 306
+Convertible with matched thumbnail: 1241
+Convertible without thumbnail: 313
 Standalone .comp compute shaders scanned: 23
 
 Counts by skip reason:
@@ -98,7 +98,6 @@ Counts by skip reason:
   duplicate_suite_name:novaamexposure: 1
   duplicate_suite_name:novaamfade: 1
   duplicate_suite_name:novaamfeather: 1
-  duplicate_suite_name:novaamfillbehind: 1
   duplicate_suite_name:novaamfliplegacy: 1
   duplicate_suite_name:novaamglowscan: 1
   duplicate_suite_name:novaamgrunge: 1
@@ -132,38 +131,10 @@ Counts by skip reason:
   duplicate_suite_name:novatojiskexnxxvrcombinednew: 1
   invalid_param_range:bleed: 1
   invalid_xyz_param:rotDeg: 1
-  lint_error:novaaemedian: sksl: non-constant array index in `v[j]`: 1
-  lint_error:novabcccrossglitch: stage 0: non-constant array index in `d[_k2]`: 1
-  lint_error:novabccglint: stage 0: non-constant array index in `c[ch]`: 1
-  lint_error:novabcclightleaks: stage 0: non-constant array index in `mt[i]`: 1
-  lint_error:novabcclightwrap: stage 0: scalar constructor float() called with vector int3: 1
-  lint_error:novabccmagicsharp: stage 0: unexpected identifier 'return' after '_nova_bit_or' (missing ';'): 1
-  lint_error:novabccpyramidblur: stage 0: unexpected identifier 'return' after '_nova_bit_or' (missing ';'): 1
-  lint_error:novabccraystextured: stage 0: scalar constructor float() called with vector int3: 1
-  lint_error:novanvblurrrradialchroma: stage 0: non-constant array index in `rgb[k]`: 1
-  lint_error:novanvblurrrspinchroma: stage 0: non-constant array index in `rgb[k]`: 1
-  lint_error:novanvnodevideoeffectstylizebrick: sksl: vector 'int4' assigned to scalar 'int' in `u_xlati15`: 1
-  lint_error:novanvnodevideorendercommandpixelsort: stage 0: non-constant array index in `k[j]`: 1
-  lint_error:novasapphireedgerays: stage 0: scalar constructor int() called with vector float2: 1
-  lint_error:novasapphiregradientmulti: sksl: symbol 'float' was already defined: 1
-  lint_error:novasapphireparallaxstrips: sksl: non-constant array index in `perm[k]`: 1
-  lint_error:novasapphirerays: stage 0: scalar constructor int() called with vector float2: 1
-  lint_error:novasapphiresharpen: stage 0: scalar constructor float() called with vector int2: 1
-  lint_error:novatoji3zozaur2: sksl: non-constant for-loop bound 'MAX_IT' in Skia ES2: 1
-  lint_error:novatojiedgecolorize: sksl: non-constant array index in `k[j + 1]`: 1
-  lint_error:novatojilightning: uniform _nv_smooth has no parameter and is not a standard input (always 0): 1
-  lint_error:novatojimagnifybackground: uniform _nv_sample has no parameter and is not a standard input (always 0): 1
-  lint_error:novatojinoisetunnelblue: sksl: non-constant for-loop bound 'MAX_OCT' in Skia ES2: 1
-  lint_error:novatojipalettemap: sksl: non-constant array index in `c[i]`: 1
-  lint_error:novatojiskexnxxbrushsketch: stage 0: symbol 'j' was already defined: 1
-  lint_error:novatojiskexnxxconstellation: stage 0: symbol 'i' was already defined: 1
-  lint_error:novatojiskexnxxglitchvhs: sksl: vector 'float2' assigned to scalar 'float' in `r3`: 1
-  lint_error:novatojiskexnxxmoney: sksl: non-constant array index in `datosPatron[i]`: 1
-  lint_error:novatojiskexnxxplexusparticle: stage 0: symbol 'i' was already defined: 1
-  lint_error:novatojiskexnxxplexustriangle: stage 0: symbol 'i' was already defined: 1
-  lint_error:novatojisoftglow: stage 4: scalar 'float' assigned to 'float4' in `result`: 1
-  lint_error:novatojisplitcubesraymarch: sksl: non-constant for-loop bound 'MAX_IT' in Skia ES2: 1
-  lint_error:novatojitransform: uniform _nv_sample has no parameter and is not a standard input (always 0): 1
+  lint_error:novaamfillbehind: tintColor: parameter uniform is declared but never used in shader body: 1
+  lint_error:novatojilightning: sksl: reserved SkSL ES2 keyword 'smooth': 1
+  lint_error:novatojimagnifybackground: sksl: reserved SkSL ES2 keyword 'sample': 1
+  lint_error:novatojitransform: sksl: reserved SkSL ES2 keyword 'sample': 1
   multipass_missing_target: 1
   unresolved_identifier:DISTRIBUTION_BIAS: 1
   unresolved_identifier:_ProjectionParams: 1
@@ -402,8 +373,6 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-fade.xml
 [duplicate_suite_name:novaamfeather] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-feather.xml
-[duplicate_suite_name:novaamfillbehind] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-fillbehind.xml
 [duplicate_suite_name:novaamflicker] (2)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-flicker.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-flicker2.xml
@@ -656,69 +625,13 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-ink_splash.xml
 [invalid_xyz_param:rotDeg] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-startunnel.xml
-[lint_error:novaaemedian: sksl: non-constant array index in `v[j]`] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-median.xml
-[lint_error:novabcccrossglitch: stage 0: non-constant array index in `d[_k2]`] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-cross-glitch.xml
-[lint_error:novabccglint: stage 0: non-constant array index in `c[ch]`] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-glint.xml
-[lint_error:novabcclightleaks: stage 0: non-constant array index in `mt[i]`] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-light-leaks.xml
-[lint_error:novabcclightwrap: stage 0: scalar constructor float() called with vector int3] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-light-wrap.xml
-[lint_error:novabccmagicsharp: stage 0: unexpected identifier 'return' after '_nova_bit_or' (missing ';')] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-magic-sharp.xml
-[lint_error:novabccpyramidblur: stage 0: unexpected identifier 'return' after '_nova_bit_or' (missing ';')] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-pyramid-blur.xml
-[lint_error:novabccraystextured: stage 0: scalar constructor float() called with vector int3] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-rays-textured.xml
-[lint_error:novanvblurrrradialchroma: stage 0: non-constant array index in `rgb[k]`] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-radial-chroma.xml
-[lint_error:novanvblurrrspinchroma: stage 0: non-constant array index in `rgb[k]`] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-spin-chroma.xml
-[lint_error:novanvnodevideoeffectstylizebrick: sksl: vector 'int4' assigned to scalar 'int' in `u_xlati15`] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-stylize-brick.xml
-[lint_error:novanvnodevideorendercommandpixelsort: stage 0: non-constant array index in `k[j]`] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-pixel-sort.xml
-[lint_error:novasapphireedgerays: stage 0: scalar constructor int() called with vector float2] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-edge-rays.xml
-[lint_error:novasapphiregradientmulti: sksl: symbol 'float' was already defined] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-gradient-multi.xml
-[lint_error:novasapphireparallaxstrips: sksl: non-constant array index in `perm[k]`] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-parallax-strips.xml
-[lint_error:novasapphirerays: stage 0: scalar constructor int() called with vector float2] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-rays.xml
-[lint_error:novasapphiresharpen: stage 0: scalar constructor float() called with vector int2] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-sharpen.xml
-[lint_error:novatoji3zozaur2: sksl: non-constant for-loop bound 'MAX_IT' in Skia ES2] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-3zozaur2.xml
-[lint_error:novatojiedgecolorize: sksl: non-constant array index in `k[j + 1]`] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-edgecolorize.xml
-[lint_error:novatojilightning: uniform _nv_smooth has no parameter and is not a standard input (always 0)] (1)
+[lint_error:novaamfillbehind: tintColor: parameter uniform is declared but never used in shader body] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-fill-behind.xml
+[lint_error:novatojilightning: sksl: reserved SkSL ES2 keyword 'smooth'] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-lightning.xml
-[lint_error:novatojimagnifybackground: uniform _nv_sample has no parameter and is not a standard input (always 0)] (1)
+[lint_error:novatojimagnifybackground: sksl: reserved SkSL ES2 keyword 'sample'] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-magnify-background.xml
-[lint_error:novatojinoisetunnelblue: sksl: non-constant for-loop bound 'MAX_OCT' in Skia ES2] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-noisetunnelblue.xml
-[lint_error:novatojipalettemap: sksl: non-constant array index in `c[i]`] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-palette-map.xml
-[lint_error:novatojiskexnxxbrushsketch: stage 0: symbol 'j' was already defined] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxbrushsketch.xml
-[lint_error:novatojiskexnxxconstellation: stage 0: symbol 'i' was already defined] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxconstellation.xml
-[lint_error:novatojiskexnxxglitchvhs: sksl: vector 'float2' assigned to scalar 'float' in `r3`] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxglitchvhs.xml
-[lint_error:novatojiskexnxxmoney: sksl: non-constant array index in `datosPatron[i]`] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxmoney.xml
-[lint_error:novatojiskexnxxplexusparticle: stage 0: symbol 'i' was already defined] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxplexusparticle.xml
-[lint_error:novatojiskexnxxplexustriangle: stage 0: symbol 'i' was already defined] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxplexustriangle.xml
-[lint_error:novatojisoftglow: stage 4: scalar 'float' assigned to 'float4' in `result`] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-softglow.xml
-[lint_error:novatojisplitcubesraymarch: sksl: non-constant for-loop bound 'MAX_IT' in Skia ES2] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-split-cubes-raymarch.xml
-[lint_error:novatojitransform: uniform _nv_sample has no parameter and is not a standard input (always 0)] (1)
+[lint_error:novatojitransform: sksl: reserved SkSL ES2 keyword 'sample'] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-transform.xml
 [multipass_iteration_unsupported] (3)
   /storage/emulated/0/MT2/extracted/assets/effects/minimax.xml

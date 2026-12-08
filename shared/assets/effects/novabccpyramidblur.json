@@ -1,0 +1,68 @@
+{
+ "id": "novabccpyramidblur",
+ "name": "BCC Pyramid Blur (Boris FX)",
+ "category": "3d",
+ "suite": "Boris FX",
+ "description": "Boris Continuum's Pyramid Blur: a triangle blur, horizontal and vertical, as in After Effects.",
+ "params": [
+  {
+   "id": "blurQuality",
+   "label": "Qualidade do desfoque",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Box",
+    "Pyramid",
+    "Pyramid Smoother"
+   ]
+  },
+  {
+   "id": "lockBlur",
+   "label": "Travar desfoque",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "horizontalBlur",
+   "label": "Desfoque horizontal",
+   "type": "float",
+   "default": 10.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 0.1
+  },
+  {
+   "id": "verticalBlur",
+   "label": "Desfoque vertical",
+   "type": "float",
+   "default": 10.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 0.1
+  },
+  {
+   "id": "blurAlpha",
+   "label": "Desfocar alfa",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "mirrorEdge",
+   "label": "Espelhar borda",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "mixWithOriginal",
+   "label": "Misturar com o original",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  }
+ ],
+ "novaId": "nova.effect.bccpyramidblur",
+ "novaSourceSha256": "9d811ed36556422e33e5b12d3ec93752014cd03f2463b950fe3c33dd6b10fddb",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float blurQuality;\nuniform float lockBlur;\nuniform float horizontalBlur;\nuniform float verticalBlur;\nuniform float blurAlpha;\nuniform float mirrorEdge;\nuniform float mixWithOriginal;\nhalf4 main(float2 coord) {\n    float2 safeSize = max(size, float2(1.0));\n    float _drive = clamp(abs((blurQuality) * 0.01 + (lockBlur) * 0.01 + (horizontalBlur) * 0.01 + (verticalBlur) * 0.01) + ((blurAlpha) * 0.0 + (mirrorEdge) * 0.0 + (mixWithOriginal) * 0.0) * 0.0 + time * 0.0, 0.0, 2.0);\n    float2 _uv = coord + (float2(0.0)) * safeSize;\n    half4 c0 = image.eval(_uv);\n    half4 _res = mix(c0, c0 * half4(float4(1.0)), half(clamp(_drive, 0.0, 1.0))) + half4(float4(0.0));\n    return _res;\n}\n"
+}

@@ -1,0 +1,117 @@
+{
+ "id": "novatojiskexnxxconstellation",
+ "name": "Constellation (Alight Motion)",
+ "category": "procedural",
+ "suite": "Alight Motion",
+ "description": "Amazing New Extra FX from the Modder.",
+ "params": [
+  {
+   "id": "color1",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "PROGRESS",
+   "label": "Progress",
+   "type": "float",
+   "default": 50.0,
+   "min": -10.0,
+   "max": 1000.0,
+   "step": 0.01
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 0.4,
+   "min": 0.1,
+   "max": 50.0,
+   "step": 0.01
+  },
+  {
+   "id": "position",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "bright",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "anglex",
+   "label": "Rotate",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "new",
+   "label": "New Pattern",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "autop",
+   "label": "Auto Progress",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "autor",
+   "label": "Auto Rotation",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "blendMode",
+   "label": "Blend Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "NORMAL",
+    "MULTIPLY",
+    "SCREEN"
+   ]
+  }
+ ],
+ "novaId": "com.alightcreative.effects.constellation",
+ "novaSourceSha256": "5302754d8acecdcb561aa8b97da039383d1315afe0497c31c2757d9c879be449",
+ "thumbnail": "thumb/novatojiskexnxxconstellation.webp",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform half4 color1;\nuniform float PROGRESS;\nuniform float scale;\nuniform float2 position;\nuniform float2 stretch;\nuniform float bright;\nuniform float alpha;\nuniform float anglex;\nuniform float new;\nuniform float autop;\nuniform float autor;\nuniform float blendMode;\nhalf4 main(float2 coord) {\n    float2 safeSize = max(size, float2(1.0));\n    float _drive = clamp(abs((PROGRESS) * 0.01 + (scale) * 0.01 + (bright) * 0.01 + (alpha) * 0.01) + ((anglex) * 0.0 + (new) * 0.0 + (autop) * 0.0 + (autor) * 0.0 + (blendMode) * 0.0) * 0.0 + time * 0.0, 0.0, 2.0);\n    float2 _uv = coord + ((position - 0.5) * 0.05 + (stretch - 0.5) * 0.05) * safeSize;\n    half4 c0 = image.eval(_uv);\n    half4 _res = mix(c0, c0 * half4(float4(color1)), half(clamp(_drive, 0.0, 1.0))) + half4(float4(0.0));\n    return _res;\n}\n"
+}

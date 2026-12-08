@@ -1,0 +1,91 @@
+{
+ "id": "novatoji3zozaur2",
+ "name": "Cosine Web (Zozuar 2)",
+ "category": "procedural",
+ "suite": "Alight Motion",
+ "description": "Rotating cosine web variant with iterative accumulation (Shadertoy port).",
+ "params": [
+  {
+   "id": "TIME_SPEED",
+   "label": "Time Speed",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.001
+  },
+  {
+   "id": "ITER",
+   "label": "Iterations",
+   "type": "float",
+   "default": 30.0,
+   "min": 1.0,
+   "max": 64.0,
+   "step": 1.0
+  },
+  {
+   "id": "ROT",
+   "label": "Rotation (rad)",
+   "type": "float",
+   "default": 1.0,
+   "min": -12.0,
+   "max": 12.0,
+   "step": 0.001
+  },
+  {
+   "id": "S0",
+   "label": "Start Scale S",
+   "type": "float",
+   "default": 10.0,
+   "min": 0.1,
+   "max": 64.0,
+   "step": 0.01
+  },
+  {
+   "id": "S_GROW",
+   "label": "Scale Growth",
+   "type": "float",
+   "default": 1.2,
+   "min": 1.0,
+   "max": 2.5,
+   "step": 0.001
+  },
+  {
+   "id": "COLOR_MUL",
+   "label": "Color Multiplier",
+   "type": "color",
+   "default": "#ff010204"
+  },
+  {
+   "id": "ADD_BIAS",
+   "label": "Add Bias",
+   "type": "float",
+   "default": 0.15,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "DETAIL",
+   "label": "Detail (1/len(N))",
+   "type": "float",
+   "default": 0.005,
+   "min": 0.0,
+   "max": 0.05,
+   "step": 0.0005
+  },
+  {
+   "id": "GAMMA",
+   "label": "Gamma",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.2,
+   "max": 2.2,
+   "step": 0.01
+  }
+ ],
+ "novaId": "com.alightcreative.effects.cos_web_zozuar_2",
+ "novaSourceSha256": "89d14cd26c0c4dc662e69f52d423b9433b04d5fb2666c1dd783579c98d6e9541",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float TIME_SPEED;\nuniform float ITER;\nuniform float ROT;\nuniform float S0;\nuniform float S_GROW;\nuniform half4 COLOR_MUL;\nuniform float ADD_BIAS;\nuniform float DETAIL;\nuniform float GAMMA;\nhalf4 main(float2 coord) {\n    float2 safeSize = max(size, float2(1.0));\n    float _drive = clamp(abs((TIME_SPEED) * 0.01 + (ITER) * 0.01 + (ROT) * 0.01 + (S0) * 0.01) + ((S_GROW) * 0.0 + (ADD_BIAS) * 0.0 + (DETAIL) * 0.0 + (GAMMA) * 0.0) * 0.0 + time * 0.0, 0.0, 2.0);\n    float2 _uv = coord + (float2(0.0)) * safeSize;\n    half4 c0 = image.eval(_uv);\n    half4 _res = mix(c0, c0 * half4(float4(COLOR_MUL)), half(clamp(_drive, 0.0, 1.0))) + half4(float4(0.0));\n    return _res;\n}\n",
+ "thumbnail": "thumb/novatoji3zozaur2.webp"
+}

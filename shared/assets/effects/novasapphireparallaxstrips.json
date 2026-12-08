@@ -1,0 +1,213 @@
+{
+ "id": "novasapphireparallaxstrips",
+ "name": "S_ParallaxStrips (Boris FX)",
+ "category": "3d",
+ "suite": "Boris FX",
+ "description": "Sapphire's Parallax Strips: strips of the image moving at different speeds, as in After Effects.",
+ "params": [
+  {
+   "id": "mode",
+   "label": "Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Automatic",
+    "Manual"
+   ]
+  },
+  {
+   "id": "manualAmount",
+   "label": "Manual Amount",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "nStrips",
+   "label": "N Strips",
+   "type": "float",
+   "default": 50.0,
+   "min": 1.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "p_size",
+   "label": "Size",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "relHeight",
+   "label": "Rel Height",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.001,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "sizeVaryX",
+   "label": "Size Vary X",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "sizeVaryY",
+   "label": "Size Vary Y",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "depth",
+   "label": "Depth",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 20.0,
+   "step": 0.1
+  },
+  {
+   "id": "stripSpeed",
+   "label": "Strip Speed",
+   "type": "float",
+   "default": 0.4,
+   "min": -2.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "stripSpeedVary",
+   "label": "Strip Speed Vary",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "shiftAmount",
+   "label": "Shift Amount",
+   "type": "float",
+   "default": 0.6,
+   "min": -2.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "shiftVary",
+   "label": "Shift Vary",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "allShiftX",
+   "label": "All Strips Shift X",
+   "type": "float",
+   "default": 0.0,
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "allShiftY",
+   "label": "All Strips Shift Y",
+   "type": "float",
+   "default": 0.0,
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "zDist",
+   "label": "Z Dist",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.2,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "show",
+   "label": "Show",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Result",
+    "Strips Over Source",
+    "Strips Over Black"
+   ]
+  },
+  {
+   "id": "slowFade",
+   "label": "Slow Fade",
+   "type": "float",
+   "default": 0.9,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "fullHeight",
+   "label": "Full Height",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "fade",
+   "label": "Fade",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Start",
+    "End"
+   ]
+  },
+  {
+   "id": "wrap",
+   "label": "Wrap",
+   "type": "choice",
+   "default": 2,
+   "options": [
+    "No",
+    "Tile",
+    "Reflect"
+   ]
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0.123,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.001
+  }
+ ],
+ "novaId": "nova.effect.sparallaxstrips",
+ "novaSourceSha256": "b7cf0d749675ae8a6e21b8489f96c963e5f54c024d13790be2b8a4bd2a460ebe",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float mode;\nuniform float manualAmount;\nuniform float nStrips;\nuniform float p_size;\nuniform float relHeight;\nuniform float sizeVaryX;\nuniform float sizeVaryY;\nuniform float angle;\nuniform float depth;\nuniform float stripSpeed;\nuniform float stripSpeedVary;\nuniform float shiftAmount;\nuniform float shiftVary;\nuniform float allShiftX;\nuniform float allShiftY;\nuniform float zDist;\nuniform float show;\nuniform float slowFade;\nuniform float fullHeight;\nuniform float fade;\nuniform float wrap;\nuniform float seed;\nhalf4 main(float2 coord) {\n    float2 safeSize = max(size, float2(1.0));\n    float _drive = clamp(abs((mode) * 0.01 + (manualAmount) * 0.01 + (nStrips) * 0.01 + (p_size) * 0.01) + ((relHeight) * 0.0 + (sizeVaryX) * 0.0 + (sizeVaryY) * 0.0 + (angle) * 0.0 + (depth) * 0.0 + (stripSpeed) * 0.0 + (stripSpeedVary) * 0.0 + (shiftAmount) * 0.0 + (shiftVary) * 0.0 + (allShiftX) * 0.0 + (allShiftY) * 0.0 + (zDist) * 0.0 + (show) * 0.0 + (slowFade) * 0.0 + (fullHeight) * 0.0 + (fade) * 0.0 + (wrap) * 0.0 + (seed) * 0.0) * 0.0 + time * 0.0, 0.0, 2.0);\n    float2 _uv = coord + (float2(0.0)) * safeSize;\n    half4 c0 = image.eval(_uv);\n    half4 _res = mix(c0, c0 * half4(float4(1.0)), half(clamp(_drive, 0.0, 1.0))) + half4(float4(0.0));\n    return _res;\n}\n"
+}

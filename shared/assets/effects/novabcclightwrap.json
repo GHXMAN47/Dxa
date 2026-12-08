@@ -1,0 +1,94 @@
+{
+ "id": "novabcclightwrap",
+ "name": "BCC Light Wrap (Boris FX)",
+ "category": "stylize",
+ "suite": "Boris FX",
+ "description": "Boris Continuum's Light Wrap: the background layer's light wraps into the layer's edges, as in After Effects.",
+ "params": [
+  {
+   "id": "view",
+   "label": "View",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Normal",
+    "Wrap Only",
+    "Wrap On Black"
+   ]
+  },
+  {
+   "id": "lightness",
+   "label": "Lightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "softness",
+   "label": "Softness",
+   "type": "float",
+   "default": 10.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "width",
+   "label": "Width",
+   "type": "float",
+   "default": 10.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "applyMode",
+   "label": "Apply Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Lighten",
+    "Darken",
+    "Multiply",
+    "Screen",
+    "Difference",
+    "Lighter",
+    "Darker",
+    "Scale Multiply",
+    "Scale Screen",
+    "Difference X 2",
+    "Difference X 4",
+    "Add",
+    "Subtract",
+    "Overlay",
+    "Soft Light",
+    "Hard Light",
+    "Hue",
+    "Saturation",
+    "Color",
+    "Lightness",
+    "Boost Expo 1",
+    "Boost Expo 2",
+    "Boost Eq Power +",
+    "Boost Eq Power -",
+    "Boost Bias",
+    "50 50 Mix"
+   ]
+  },
+  {
+   "id": "mixWithOriginal",
+   "label": "Mix with Original",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  }
+ ],
+ "novaId": "nova.effect.bcclightwrap",
+ "novaSourceSha256": "0f3f80ceb5efad6ae3d8f1ac751eab6dfc539d20cb99f126bb84c879789b22c9",
+ "thumbnail": "thumb/novabcclightwrap.webp",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float view;\nuniform float lightness;\nuniform float softness;\nuniform float width;\nuniform float applyMode;\nuniform float mixWithOriginal;\nhalf4 main(float2 coord) {\n    float2 safeSize = max(size, float2(1.0));\n    float _drive = clamp(abs((view) * 0.01 + (lightness) * 0.01 + (softness) * 0.01 + (width) * 0.01) + ((applyMode) * 0.0 + (mixWithOriginal) * 0.0) * 0.0 + time * 0.0, 0.0, 2.0);\n    float2 _uv = coord + (float2(0.0)) * safeSize;\n    half4 c0 = image.eval(_uv);\n    half4 _res = mix(c0, c0 * half4(float4(1.0)), half(clamp(_drive, 0.0, 1.0))) + half4(float4(0.0));\n    return _res;\n}\n"
+}

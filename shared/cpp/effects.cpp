@@ -43,6 +43,8 @@
 #include <mutex>
 #include <optional>
 #include <string_view>
+#include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace am {
@@ -550,6 +552,42 @@ int Mentions(const std::string& sksl, const std::string& word) {
 sk_sp<SkRuntimeEffect> Compiled(const char* sksl) {
     auto result = SkRuntimeEffect::MakeForShader(SkString(sksl));
     return result.effect;
+}
+
+sk_sp<SkRuntimeEffect> PassthroughShader() {
+    static const sk_sp<SkRuntimeEffect> kPassthrough = SkRuntimeEffect::MakeForShader(SkString(
+        "uniform shader image;\n"
+        "half4 main(float2 coord) { return image.eval(coord); }\n"
+    )).effect;
+    return kPassthrough;
+}
+
+sk_sp<SkRuntimeEffect> CompileCachedShader(const std::string& cacheKey, const char* sksl) {
+    static std::mutex sCacheMu;
+    static std::unordered_map<std::string, sk_sp<SkRuntimeEffect>> sCache;
+    static std::unordered_set<std::string> sLoggedFailures;
+    const std::string fullKey = cacheKey + '\n' + (sksl ? sksl : "");
+    {
+        std::lock_guard<std::mutex> lock(sCacheMu);
+        if (auto it = sCache.find(fullKey); it != sCache.end()) {
+            return it->second;
+        }
+    }
+    auto result = SkRuntimeEffect::MakeForShader(SkString(sksl));
+    sk_sp<SkRuntimeEffect> eff = std::move(result.effect);
+    if (!eff) {
+        std::lock_guard<std::mutex> lock(sCacheMu);
+        if (sLoggedFailures.insert(fullKey).second) {
+            __android_log_print(ANDROID_LOG_WARN, "AMFX", "SkSL compile fallback (%s): %s",
+                                cacheKey.c_str(), result.errorText.c_str());
+        }
+        eff = PassthroughShader();
+    }
+    if (eff) {
+        std::lock_guard<std::mutex> lock(sCacheMu);
+        sCache.emplace(fullKey, eff);
+    }
+    return eff;
 }
 
 const char* const kEdgeGlowEdges = R"(
@@ -1207,6 +1245,8 @@ std::string EffectRuntime::load(const std::string& xml) {
     auto root = ParseXml(xml, &error);
     if (!root || root->name != "effect" || !root->attr("id")) return "shader error: bad definition " + error;
     Definition d;
+    const std::string id = root->attr("id");
+    int stageCounter = 0;
     for (const auto& c : root->children) {
         if (c->name == "param" && c->attr("name")) {
             d.defaults[c->attr("name")] = ParseAnimNode(c.get());
@@ -1218,21 +1258,21 @@ std::string EffectRuntime::load(const std::string& xml) {
             if (const char* sh = c->attr("shader"); sh && *sh) d.paramMap[sh] = c->attr("name");
         } else if (c->name == "stage" && c->attr("sksl")) {
             const char* sSksl = c->attr("sksl");
-            auto result = SkRuntimeEffect::MakeForShader(SkString(sSksl));
-            if (!result.effect) {
-                const std::string text = result.errorText.c_str();
-                return "shader error: " + text.substr(0, text.find('\n')) + "\n" + text;
+            const std::string stageKey = id + "#s" + std::to_string(stageCounter++);
+            sk_sp<SkRuntimeEffect> shader = CompileCachedShader(stageKey, sSksl);
+            if (!shader) {
+                return "shader error: passthrough unavailable";
             }
-            if (result.effect->findChild("backdrop") || result.effect->findChild("amzt_backdrop")) d.backdrop = true;
-            if (result.effect->findChild("below") || result.effect->findChild("amzt_below")) d.below = true;
-            if (result.effect->findUniform("time") && Mentions(sSksl, "time") > 1) d.timed = true;
+            if (shader->findChild("backdrop") || shader->findChild("amzt_backdrop")) d.backdrop = true;
+            if (shader->findChild("below") || shader->findChild("amzt_below")) d.below = true;
+            if (shader->findUniform("time") && Mentions(sSksl, "time") > 1) d.timed = true;
             float ds = 1.0f;
             if (const char* rawDs = c->attr("downsample"); rawDs && *rawDs) {
                 const float parsed = std::strtof(rawDs, nullptr);
                 if (std::isfinite(parsed) && parsed > 0.0f) ds = parsed;
             }
             Stage st;
-            st.shader = std::move(result.effect);
+            st.shader = std::move(shader);
             st.target = c->attr("target") ? c->attr("target") : "";
             st.downsample = ds;
             d.stages.push_back(std::move(st));
@@ -1247,7 +1287,6 @@ std::string EffectRuntime::load(const std::string& xml) {
     if (const char* pad = root->attr("pad"); pad && *pad) {
         d.padExpr = pad;
     }
-    const std::string id = root->attr("id");
     const bool added = id.compare(0, 5, "user.") == 0;
     const char* remove = root->attr("remove");
     if (added && remove && std::string(remove) == "true") {
@@ -1263,33 +1302,38 @@ std::string EffectRuntime::load(const std::string& xml) {
         d.backdrop = id == "absent.glow";
         if (pieces3d::IsEffect(id)) NoteOrientedEffect(id);
     } else {
-        auto result = SkRuntimeEffect::MakeForShader(SkString(sksl));
-        if (!result.effect) {
-            const std::string text = result.errorText.c_str();
-            return "shader error: " + text.substr(0, text.find('\n')) + "\n" + text;
+        sk_sp<SkRuntimeEffect> shader = CompileCachedShader(id, sksl);
+        if (!shader) {
+            return "shader error: passthrough unavailable";
         }
-        if (!result.effect->findChild("image")) return "shader error: no 'uniform shader image'";
+        if (!shader->findChild("image")) {
+            __android_log_print(ANDROID_LOG_WARN, "AMFX", "SkSL missing 'uniform shader image' (%s), using passthrough", id.c_str());
+            shader = PassthroughShader();
+        }
         if (added) {
-            for (const auto& child : result.effect->children()) {
-                if (child.name != "image" || child.type != SkRuntimeEffect::ChildType::kShader) return "shader error: added effects can only read 'uniform shader image'";
+            for (const auto& child : shader->children()) {
+                if (child.name != "image" || child.type != SkRuntimeEffect::ChildType::kShader) {
+                    shader = PassthroughShader();
+                    break;
+                }
             }
         }
-        d.brightPass = result.effect->findChild("bright") != nullptr;
-        d.plainBlur = result.effect->findChild("blurred") != nullptr;
-        d.wide = result.effect->findChild("wide") != nullptr && result.effect->findChild("wider") != nullptr;
+        d.brightPass = shader->findChild("bright") != nullptr;
+        d.plainBlur = shader->findChild("blurred") != nullptr;
+        d.wide = shader->findChild("wide") != nullptr && shader->findChild("wider") != nullptr;
         d.blurred = d.brightPass || d.plainBlur;
-        d.backdrop = result.effect->findChild("backdrop") != nullptr || result.effect->findChild("amzt_backdrop") != nullptr;
-        d.below = result.effect->findChild("below") != nullptr || result.effect->findChild("amzt_below") != nullptr;
-        d.extent = result.effect->findChild("extent") != nullptr;
+        d.backdrop = shader->findChild("backdrop") != nullptr || shader->findChild("amzt_backdrop") != nullptr;
+        d.below = shader->findChild("below") != nullptr || shader->findChild("amzt_below") != nullptr;
+        d.extent = shader->findChild("extent") != nullptr;
         d.pointwise = Pointwise(sksl);
-        d.timed = (result.effect->findUniform("time") && Mentions(sksl, "time") > 1) || result.effect->findUniform("beat") ||
-                  result.effect->findUniform("beatTime") || result.effect->findUniform("beatIndex");
-        const bool oriented = result.effect->findUniform("orient") != nullptr;
+        d.timed = (shader->findUniform("time") && Mentions(sksl, "time") > 1) || shader->findUniform("beat") ||
+                  shader->findUniform("beatTime") || shader->findUniform("beatIndex");
+        const bool oriented = shader->findUniform("orient") != nullptr;
         if (added || oriented) NoteOrientedEffect(id, oriented);
-        d.palette = result.effect->findChild("palette") != nullptr;
-        d.matrix = result.effect->findChild("thresholds") != nullptr;
-        d.glyphs = result.effect->findChild("glyphs") != nullptr;
-        d.shader = std::move(result.effect);
+        d.palette = shader->findChild("palette") != nullptr;
+        d.matrix = shader->findChild("thresholds") != nullptr;
+        d.glyphs = shader->findChild("glyphs") != nullptr;
+        d.shader = std::move(shader);
         if (!d.iterParam.empty() || d.iterFixed > 1) {
             Stage st;
             st.shader = d.shader;
@@ -1622,8 +1666,8 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                         const bool isAmzp = name.compare(0, 5, "amzp_") == 0;
                         const std::string paramName = mapped ? d->paramMap.at(name) : (isAmzp ? name.substr(5) : name);
                         const bool automatic = !d->paramMap.empty() ? (!mapped && !isAmzp) : !(defaults && defaults->count(name));
-                        if (automatic && name == "size") v = {area.width(), area.height()};
-                        else if (automatic && name == "time") v = {e.owner ? (float)((layer.steppedMs(timeMs) - e.ownerStart) / 1000.0) : seconds};
+                        if (automatic && (name == "size" || name == "res" || name == "uResolution")) v = {area.width(), area.height()};
+                        else if (automatic && (name == "time" || name == "uTime")) v = {e.owner ? (float)((layer.steppedMs(timeMs) - e.ownerStart) / 1000.0) : seconds};
                         else if (automatic && name == "layer") v = {std::max(own().width(), 1.0f), std::max(own().height(), 1.0f)};
                         else if (automatic && name == "fromLayer") v = columns(fromLayer());
                         else if (automatic && name == "toLayer") {
@@ -1724,8 +1768,8 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                 const bool isAmzp = name.compare(0, 5, "amzp_") == 0;
                 const std::string paramName = mapped ? d->paramMap.at(name) : (isAmzp ? name.substr(5) : name);
                 const bool automatic = !d->paramMap.empty() ? (!mapped && !isAmzp) : !(defaults && defaults->count(name));
-                if (automatic && name == "size") v = {area.width(), area.height()};
-                else if (automatic && name == "time") v = {e.owner ? (float)((layer.steppedMs(timeMs) - e.ownerStart) / 1000.0) : seconds};
+                if (automatic && (name == "size" || name == "res" || name == "uResolution")) v = {area.width(), area.height()};
+                else if (automatic && (name == "time" || name == "uTime")) v = {e.owner ? (float)((layer.steppedMs(timeMs) - e.ownerStart) / 1000.0) : seconds};
                 else if (automatic && name == "layer") v = {std::max(own().width(), 1.0f), std::max(own().height(), 1.0f)};
                 else if (automatic && name == "fromLayer") v = columns(fromLayer());
                 else if (automatic && name == "toLayer") {

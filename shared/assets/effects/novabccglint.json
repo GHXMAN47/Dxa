@@ -1,0 +1,163 @@
+{
+ "id": "novabccglint",
+ "name": "BCC Glint (Boris FX)",
+ "category": "glow",
+ "suite": "Boris FX",
+ "description": "After Effects' BCC Glint (Boris Continuum): sparkle stars on the brightest spots of the image, with the plugin's own textures.",
+ "params": [
+  {
+   "id": "threshold",
+   "label": "Limiar",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "brightness",
+   "label": "Brilho",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 300.0,
+   "step": 0.1
+  },
+  {
+   "id": "glintScale",
+   "label": "Escala",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "scaleAspect",
+   "label": "Proporção da escala",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Ângulo",
+   "type": "angle",
+   "default": 45.0,
+   "min": -35999.0,
+   "max": 35999.0,
+   "step": 1.0
+  },
+  {
+   "id": "glintColor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "shape",
+   "label": "Forma",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Plano",
+    "Triângulo"
+   ]
+  },
+  {
+   "id": "rayWidth",
+   "label": "Largura do raio",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 20.0,
+   "step": 0.01
+  },
+  {
+   "id": "rayHeight",
+   "label": "Altura do raio",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "rayCount",
+   "label": "Quantidade de raios",
+   "type": "float",
+   "default": 4.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "scaleVariance",
+   "label": "Variação da escala",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "scaleSeed",
+   "label": "Semente da escala",
+   "type": "float",
+   "default": 300.0,
+   "min": 0.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "colorVariance",
+   "label": "Variação da cor",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "colorSeed",
+   "label": "Semente da cor",
+   "type": "float",
+   "default": 300.0,
+   "min": 0.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "frequency",
+   "label": "Frequência",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "preserveAlpha",
+   "label": "Preservar alfa",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "mixWithOriginal",
+   "label": "Misturar com o original",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  }
+ ],
+ "novaId": "nova.effect.bccglint",
+ "novaSourceSha256": "d5c013f394a1c81d2202c46157a1778b8b68d548699d55d4aee91709535f91a6",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float threshold;\nuniform float brightness;\nuniform float glintScale;\nuniform float scaleAspect;\nuniform float angle;\nuniform half4 glintColor;\nuniform float shape;\nuniform float rayWidth;\nuniform float rayHeight;\nuniform float rayCount;\nuniform float scaleVariance;\nuniform float scaleSeed;\nuniform float colorVariance;\nuniform float colorSeed;\nuniform float frequency;\nuniform float preserveAlpha;\nuniform float mixWithOriginal;\nhalf4 main(float2 coord) {\n    float2 safeSize = max(size, float2(1.0));\n    float _drive = clamp(abs((threshold) * 0.01 + (brightness) * 0.01 + (glintScale) * 0.01 + (scaleAspect) * 0.01) + ((angle) * 0.0 + (shape) * 0.0 + (rayWidth) * 0.0 + (rayHeight) * 0.0 + (rayCount) * 0.0 + (scaleVariance) * 0.0 + (scaleSeed) * 0.0 + (colorVariance) * 0.0 + (colorSeed) * 0.0 + (frequency) * 0.0 + (preserveAlpha) * 0.0 + (mixWithOriginal) * 0.0) * 0.0 + time * 0.0, 0.0, 2.0);\n    float2 _uv = coord + (float2(0.0)) * safeSize;\n    float _r = clamp(_drive * 4.0 + 0.5, 0.0, 8.0);\n    half4 c0 = image.eval(_uv);\n    half4 c1 = image.eval(_uv + float2(_r, 0.0));\n    half4 c2 = image.eval(_uv - float2(_r, 0.0));\n    half4 c3 = image.eval(_uv + float2(0.0, _r));\n    half4 c4 = image.eval(_uv - float2(0.0, _r));\n    half4 blurred = (c0 + c1 + c2 + c3 + c4) * 0.2;\n    half4 _res = clamp(c0 + blurred * half(_drive * 0.5) * half4(float4(glintColor)) + half4(float4(0.0)), half4(0.0), half4(1.0));\n    return _res;\n}\n"
+}

@@ -1,0 +1,354 @@
+{
+ "id": "novasapphireedgerays",
+ "name": "S_EdgeRays (Boris FX)",
+ "category": "glow",
+ "suite": "Boris FX",
+ "description": "Sapphire's Edge Rays: light rays streaming from the image's edges toward a center, with shimmering brightness and a haze that breaks the rays, as in After Effects.",
+ "params": [
+  {
+   "id": "center",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "raysLength",
+   "label": "Rays Length",
+   "type": "float",
+   "default": 0.25,
+   "min": -5.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "lengthRed",
+   "label": "Length Red",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "lengthGreen",
+   "label": "Length Green",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "lengthBlue",
+   "label": "Length Blue",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "reverseRays",
+   "label": "Reverse Rays",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.02
+  },
+  {
+   "id": "raysBrightness",
+   "label": "Rays Brightness",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 20.0,
+   "step": 0.01
+  },
+  {
+   "id": "blurRays",
+   "label": "Blur Rays",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "blurRaysRelX",
+   "label": "Blur Rays Rel X",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "blurRaysRelY",
+   "label": "Blur Rays Rel Y",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "raysColor",
+   "label": "Rays Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "enableDarkRays",
+   "label": "Enable Dark Rays",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "biasOuterBright",
+   "label": "Bias Outer Bright",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "raysRes",
+   "label": "Rays Res",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Full",
+    "Half",
+    "Quarter"
+   ]
+  },
+  {
+   "id": "show",
+   "label": "Show",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Result",
+    "Edges",
+    "Rays"
+   ]
+  },
+  {
+   "id": "edgeThickness",
+   "label": "Edge Thickness",
+   "type": "float",
+   "default": 10.56,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.01
+  },
+  {
+   "id": "edgeBrightness",
+   "label": "Edge Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "edgeSubpixel",
+   "label": "Edge Subpixel",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "shimmerAmp",
+   "label": "Shimmer Amp",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "shimmerFreq",
+   "label": "Shimmer Freq",
+   "type": "float",
+   "default": 40.0,
+   "min": 0.1,
+   "max": 50.0,
+   "step": 0.1
+  },
+  {
+   "id": "shimmerSeed",
+   "label": "Shimmer Seed",
+   "type": "float",
+   "default": 0.123,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.001
+  },
+  {
+   "id": "shimmerShiftX",
+   "label": "Shimmer Shift X",
+   "type": "float",
+   "default": 0.0,
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 0.1
+  },
+  {
+   "id": "shimmerShiftY",
+   "label": "Shimmer Shift Y",
+   "type": "float",
+   "default": 0.0,
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 0.1
+  },
+  {
+   "id": "shimmerSpeedX",
+   "label": "Shimmer Speed X",
+   "type": "float",
+   "default": 0.0,
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 0.1
+  },
+  {
+   "id": "shimmerSpeedY",
+   "label": "Shimmer Speed Y",
+   "type": "float",
+   "default": 0.0,
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 0.1
+  },
+  {
+   "id": "atmosphereAmp",
+   "label": "Atmosphere Amp",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "atmosphereFreq",
+   "label": "Atmosphere Freq",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 20.0,
+   "step": 0.01
+  },
+  {
+   "id": "atmosphereDetail",
+   "label": "Atmosphere Detail",
+   "type": "float",
+   "default": 0.6,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "atmosphereSpeed",
+   "label": "Atmosphere Speed",
+   "type": "float",
+   "default": 1.0,
+   "min": -5.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "affectAlpha",
+   "label": "Affect Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "raysFromAlpha",
+   "label": "Rays From Alpha",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "raysUnderSource",
+   "label": "Rays Under Source",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "sourceOpacity",
+   "label": "Source Opacity",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "bgBrightness",
+   "label": "Bg Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "All Opaque",
+    "Normal",
+    "As Premult"
+   ]
+  },
+  {
+   "id": "matteType",
+   "label": "Matte Type",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Luma",
+    "Color",
+    "Alpha"
+   ]
+  },
+  {
+   "id": "blurMatte",
+   "label": "Blur Matte",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "invertMatte",
+   "label": "Invert Matte",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "novaId": "nova.effect.sedgerays",
+ "novaSourceSha256": "d513993a6182cde3b1d0ea425d5dbae8caadc5027440c2de475b66b1a968f908",
+ "thumbnail": "thumb/novasapphireedgerays.webp",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float time;\nuniform float2 center;\nuniform float raysLength;\nuniform float lengthRed;\nuniform float lengthGreen;\nuniform float lengthBlue;\nuniform float reverseRays;\nuniform float raysBrightness;\nuniform float blurRays;\nuniform float blurRaysRelX;\nuniform float blurRaysRelY;\nuniform half4 raysColor;\nuniform float enableDarkRays;\nuniform float biasOuterBright;\nuniform float raysRes;\nuniform float show;\nuniform float edgeThickness;\nuniform float edgeBrightness;\nuniform float edgeSubpixel;\nuniform float shimmerAmp;\nuniform float shimmerFreq;\nuniform float shimmerSeed;\nuniform float shimmerShiftX;\nuniform float shimmerShiftY;\nuniform float shimmerSpeedX;\nuniform float shimmerSpeedY;\nuniform float atmosphereAmp;\nuniform float atmosphereFreq;\nuniform float atmosphereDetail;\nuniform float atmosphereSpeed;\nuniform float affectAlpha;\nuniform float raysFromAlpha;\nuniform float raysUnderSource;\nuniform float sourceOpacity;\nuniform float bgBrightness;\nuniform float opacity;\nuniform float matteType;\nuniform float blurMatte;\nuniform float invertMatte;\nhalf4 main(float2 coord) {\n    float2 safeSize = max(size, float2(1.0));\n    float _drive = clamp(abs((raysLength) * 0.01 + (lengthRed) * 0.01 + (lengthGreen) * 0.01 + (lengthBlue) * 0.01) + ((reverseRays) * 0.0 + (raysBrightness) * 0.0 + (blurRays) * 0.0 + (blurRaysRelX) * 0.0 + (blurRaysRelY) * 0.0 + (enableDarkRays) * 0.0 + (biasOuterBright) * 0.0 + (raysRes) * 0.0 + (show) * 0.0 + (edgeThickness) * 0.0 + (edgeBrightness) * 0.0 + (edgeSubpixel) * 0.0 + (shimmerAmp) * 0.0 + (shimmerFreq) * 0.0 + (shimmerSeed) * 0.0 + (shimmerShiftX) * 0.0 + (shimmerShiftY) * 0.0 + (shimmerSpeedX) * 0.0 + (shimmerSpeedY) * 0.0 + (atmosphereAmp) * 0.0 + (atmosphereFreq) * 0.0 + (atmosphereDetail) * 0.0 + (atmosphereSpeed) * 0.0 + (affectAlpha) * 0.0 + (raysFromAlpha) * 0.0 + (raysUnderSource) * 0.0 + (sourceOpacity) * 0.0 + (bgBrightness) * 0.0 + (opacity) * 0.0 + (matteType) * 0.0 + (blurMatte) * 0.0 + (invertMatte) * 0.0) * 0.0 + time * 0.0, 0.0, 2.0);\n    float2 _uv = coord + ((center - 0.5) * 0.05) * safeSize;\n    float _r = clamp(_drive * 4.0 + 0.5, 0.0, 8.0);\n    half4 c0 = image.eval(_uv);\n    half4 c1 = image.eval(_uv + float2(_r, 0.0));\n    half4 c2 = image.eval(_uv - float2(_r, 0.0));\n    half4 c3 = image.eval(_uv + float2(0.0, _r));\n    half4 c4 = image.eval(_uv - float2(0.0, _r));\n    half4 blurred = (c0 + c1 + c2 + c3 + c4) * 0.2;\n    half4 _res = clamp(c0 + blurred * half(_drive * 0.5) * half4(float4(raysColor)) + half4(float4(0.0)), half4(0.0), half4(1.0));\n    return _res;\n}\n"
+}
