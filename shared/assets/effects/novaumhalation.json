@@ -1,0 +1,57 @@
+{
+ "id": "novaumhalation",
+ "name": "Film Halation (Ultra Motion)",
+ "category": "glow",
+ "suite": "Ultra Motion",
+ "description": "Red halo wrapping highlights — 35 mm film.",
+ "params": [
+  {
+   "id": "radius",
+   "label": "Raio",
+   "type": "float",
+   "default": 16.0,
+   "min": 0.0,
+   "max": 60.0,
+   "step": 0.5
+  },
+  {
+   "id": "threshold",
+   "label": "Limiar",
+   "type": "float",
+   "default": 0.7,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.02
+  },
+  {
+   "id": "tint",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffff2a1a"
+  }
+ ],
+ "novaId": "nova.effect.ultramotion.halation",
+ "novaSourceSha256": "c7d3ba58501c192a40b2d72865880527cea364a56aed6771f951cdd1eaef1fb6",
+ "stages": [
+  {
+   "target": "hblur",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nconst int _nova_pass = 0;\nuniform float radius;\nuniform float threshold;\nuniform float intensity;\nuniform float4 tint;\n\nconst int N = 9 ;\nconst float OFF [9 ]= float [9 ](- 4.0 ,- 3.0 ,- 2.0 ,- 1.0 ,0.0 ,1.0 ,2.0 ,3.0 ,4.0 );\nconst float WT [9 ]= float [9 ](0.028 ,0.070 ,0.133 ,0.196 ,0.228 ,0.196 ,0.133 ,0.070 ,0.028 );\nconst float3 LUMA = float3 (0.2126 ,0.7152 ,0.0722 );\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nfloat2 d = (_nova_pass == 0 )? float2 (1.0 ,0.0 ): float2 (0.0 ,1.0 );\nfloat2 passo = d * (1.0 / max(size, float2(1.0))) * (radius * pixel );\nfloat soma = 0.0 ;\nfloat pt = 0.0 ;\nfor (int i = 0 ;\ni < N ;\ni ++ ){\nfloat2 u = (coord / max(size, float2(1.0))) + passo * OFF [i ];\nif (_nova_pass == 0 ){\nfloat3 c = float4(unpremul(image.eval(clamp((u) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ;\nfloat l = dot (c ,LUMA );\nsoma += smoothstep (threshold ,threshold + 0.1 ,l )* WT [i ];\n}\nelse {\nsoma += float4(0.0).r * WT [i ];\n}\npt += WT [i ];\n}\nfloat halo = soma / pt ;\nif (_nova_pass == 0 ){\noutColor = float4 (halo ,0.0 ,0.0 ,1.0 );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nfloat4 orig = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\noutColor = float4 (orig .rgb + tint .rgb * tint .a * halo * intensity ,orig .a );\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader hblur;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nconst int _nova_pass = 1;\nuniform float radius;\nuniform float threshold;\nuniform float intensity;\nuniform float4 tint;\n\nconst int N = 9 ;\nconst float OFF [9 ]= float [9 ](- 4.0 ,- 3.0 ,- 2.0 ,- 1.0 ,0.0 ,1.0 ,2.0 ,3.0 ,4.0 );\nconst float WT [9 ]= float [9 ](0.028 ,0.070 ,0.133 ,0.196 ,0.228 ,0.196 ,0.133 ,0.070 ,0.028 );\nconst float3 LUMA = float3 (0.2126 ,0.7152 ,0.0722 );\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nfloat2 d = (_nova_pass == 0 )? float2 (1.0 ,0.0 ): float2 (0.0 ,1.0 );\nfloat2 passo = d * (1.0 / max(size, float2(1.0))) * (radius * pixel );\nfloat soma = 0.0 ;\nfloat pt = 0.0 ;\nfor (int i = 0 ;\ni < N ;\ni ++ ){\nfloat2 u = (coord / max(size, float2(1.0))) + passo * OFF [i ];\nif (_nova_pass == 0 ){\nfloat3 c = float4(unpremul(image.eval(clamp((u) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ;\nfloat l = dot (c ,LUMA );\nsoma += smoothstep (threshold ,threshold + 0.1 ,l )* WT [i ];\n}\nelse {\nsoma += float4(unpremul(hblur.eval(clamp((u) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).r * WT [i ];\n}\npt += WT [i ];\n}\nfloat halo = soma / pt ;\nif (_nova_pass == 0 ){\noutColor = float4 (halo ,0.0 ,0.0 ,1.0 );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nfloat4 orig = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\noutColor = float4 (orig .rgb + tint .rgb * tint .a * halo * intensity ,orig .a );\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  }
+ ],
+ "thumbnail": "thumb/novaumhalation.webp"
+}

@@ -1654,6 +1654,7 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                         if (child.type != SkRuntimeEffect::ChildType::kShader) continue;
                         names.push_back(child.name);
                         if (child.name == "image" || child.name == "amzt_inputImg") inputs.push_back(iterIn);
+                        else if (child.name == "orig") inputs.push_back(f);
                         else if (child.name == "backdrop" || child.name == "amzt_backdrop") inputs.push_back(nullptr);
                         else if (child.name == "below" || child.name == "amzt_below") inputs.push_back(below ? below : SkImageFilters::Empty());
                         else if (auto found = buffers.find(std::string(child.name)); found != buffers.end()) inputs.push_back(found->second);
@@ -1882,6 +1883,10 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
             if (d->below) {
                 names.push_back(d->shader->findChild("amzt_below") ? "amzt_below" : "below");
                 inputs.push_back(below ? below : SkImageFilters::Empty());
+            }
+            if (d->shader->findChild("orig")) {
+                names.push_back("orig");
+                inputs.push_back(f);
             }
             if (d->extent) {
                 sk_sp<SkImageFilter> reach = ExtentFilter(area.width(), area.height(), Value(e, defaults, "angle", 0, t, 0), f);

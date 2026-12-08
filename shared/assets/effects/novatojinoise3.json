@@ -1,0 +1,61 @@
+{
+ "id": "novatojinoise3",
+ "name": "Noise (Alight Motion)",
+ "category": "glitch",
+ "suite": "Alight Motion",
+ "description": "Applies Noise to the layer.",
+ "params": [
+  {
+   "id": "amount",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "mono",
+   "label": "Mono",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "freeze",
+   "label": "Freeze",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "extremes",
+   "label": "Extremes",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "position",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "overshoot",
+   "label": "Overshoot",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.5,
+   "max": 2.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "com.alightcreative.effects.noise3",
+ "novaSourceSha256": "edf753cbafd1bcc53c6a84f55d9034371f83cce7a7439025ef83dadb1e48dced",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float2 layer;\nuniform float amount;\nuniform float mono;\nuniform float freeze;\nuniform float extremes;\nuniform float2 position;\nuniform float overshoot;\n\nfloat rand (float2 co ){\nfloat a = 719.310 ;\nfloat b = 178.233 ;\nfloat c = 33758.5453 ;\nfloat dt = dot (co .xy ,float2 (a ,b ));\nfloat sn = mod (dt ,3.14 );\nreturn fract (sin (sn )* c );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nfloat4 texColor = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat2 st = floor ((float2 ((coord / max(size, float2(1.0))) .x ,1.0 - (coord / max(size, float2(1.0))) .y )* size )- (size * 0.5) - position )/ layer ;\nfloat c = overshoot ;\nfloat t = freeze ? 1.0 : time ;\nif (mono ){\nfloat t = mod (t ,2.8 )+ 2.7 ;\nfloat r = rand (st * t );\nif (extremes )r = step (0.5 ,r );\nr = (r * amount * c )+ 1.0 - amount ;\noutColor = float4 (float3 (r ),1.0 )* texColor ;\n}\nelse {\nfloat tr = mod (t ,4.7 )+ 2.87 ;\nfloat tg = mod (t ,2.8 )+ 1.55 ;\nfloat tb = mod (t ,3.25 )+ 6.271 ;\nfloat r = rand (st * tr );\nfloat g = rand (st * tg );\nfloat b = rand (st * tb );\nif (extremes )r = step (0.5 ,r );\nif (extremes )g = step (0.5 ,g );\nif (extremes )b = step (0.5 ,b );\nr = (r * amount * c )+ 1.0 - amount ;\ng = (g * amount * c )+ 1.0 - amount ;\nb = (b * amount * c )+ 1.0 - amount ;\noutColor = float4 (float3 (r ,g ,b ),1.0 )* texColor ;\n}\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n",
+ "thumbnail": "thumb/novatojinoise3.webp"
+}

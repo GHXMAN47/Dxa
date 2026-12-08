@@ -1,0 +1,1559 @@
+#!/usr/bin/env python3
+"""Skia ES2 SkSL synthesizers for Nova CPU/Kotlin stage effects (mblooks, transform, warpbubble, distortrgb)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+_SKSL_HEADER_BASE = """uniform shader image;
+uniform float2 size;
+uniform float4 visible;
+"""
+
+_TYPE_FOR_PARAM = {
+    "float": "float",
+    "angle": "float",
+    "choice": "float",
+    "switch": "float",
+    "point": "float2",
+    "color": "float4",
+}
+
+
+def build_uniform_header(
+    dxa_params: list[dict[str, Any]],
+    *,
+    need_time: bool = False,
+    need_duration: bool = False,
+) -> str:
+    """Build the standard Dxa SkSL uniform header declaring every parameter."""
+    lines = [_SKSL_HEADER_BASE.rstrip()]
+    if need_time:
+        lines.append("uniform float time;")
+    if need_duration:
+        lines.append("uniform float duration;")
+    for p in dxa_params:
+        ptype = _TYPE_FOR_PARAM.get(p["type"], "float")
+        lines.append(f"uniform {ptype} {p['id']};")
+    return "\n".join(lines) + "\n\n"
+
+
+_COMMON_COLOR_HELPERS = """
+float3 _mb_srgb_to_lin(float3 c) {
+    float3 lo = max(c, float3(0.0)) * 0.07739938;
+    float3 hi = pow((max(c, float3(0.04045)) + 0.055) / 1.055, float3(2.4));
+    return mix(lo, hi, step(float3(0.04045), c));
+}
+
+float3 _mb_lin_to_srgb(float3 l) {
+    float3 c = max(l, float3(0.0));
+    float3 lo = c * 12.92;
+    float3 hi = pow(max(c, float3(0.0031308)), float3(0.41666667)) * 1.055 - 0.055;
+    return clamp(mix(lo, hi, step(float3(0.0031308), c)), 0.0, 1.0);
+}
+
+float _mb_luma(float3 c) {
+    return dot(c, float3(0.2126, 0.7152, 0.0722));
+}
+
+float3 _mb_rgb_to_hsl(float3 c) {
+    float mx = max(c.r, max(c.g, c.b));
+    float mn = min(c.r, min(c.g, c.b));
+    float l = (mx + mn) * 0.5;
+    float d = mx - mn;
+    if (d < 1e-6) return float3(0.0, 0.0, l);
+    float s = l <= 0.5 ? d / max(mx + mn, 1e-6) : d / max(2.0 - mx - mn, 1e-6);
+    float h = 0.0;
+    if (mx == c.r) h = mod((c.g - c.b) / d + 6.0, 6.0);
+    else if (mx == c.g) h = (c.b - c.r) / d + 2.0;
+    else h = (c.r - c.g) / d + 4.0;
+    return float3(h / 6.0, s, l);
+}
+
+float _mb_hue_chan(float p, float q, float t) {
+    t = fract(t);
+    if (t < 1.0 / 6.0) return p + (q - p) * 6.0 * t;
+    if (t < 0.5) return q;
+    if (t < 2.0 / 3.0) return p + (q - p) * (2.0 / 3.0 - t) * 6.0;
+    return p;
+}
+
+float3 _mb_hsl_to_rgb(float3 hsl) {
+    float h = fract(hsl.x);
+    float s = clamp(hsl.y, 0.0, 1.0);
+    float l = hsl.z;
+    if (s < 1e-6) return float3(l);
+    float q = l < 0.5 ? l * (1.0 + s) : l + s - l * s;
+    float p = 2.0 * l - q;
+    return float3(
+        _mb_hue_chan(p, q, h + 1.0 / 3.0),
+        _mb_hue_chan(p, q, h),
+        _mb_hue_chan(p, q, h - 1.0 / 3.0)
+    );
+}
+"""
+
+_COMMON_SAMPLE_HELPERS = """
+float2 _nv_bounds_lo() { return visible.xy + 0.5; }
+float2 _nv_bounds_hi() { return max(visible.xy + 0.5, visible.zw - 0.5); }
+
+half4 _nv_sample_clamp(float2 p) {
+    return image.eval(clamp(p, _nv_bounds_lo(), _nv_bounds_hi()));
+}
+
+float2 _nv_wrap_uv(float2 uv, float wx, float wy) {
+    float2 outUv = uv;
+    if (wx > 1.5) {
+        float t = mod(uv.x, 2.0);
+        outUv.x = t > 1.0 ? 2.0 - t : t;
+    } else if (wx > 0.5) {
+        outUv.x = fract(uv.x);
+    }
+    if (wy > 1.5) {
+        float t = mod(uv.y, 2.0);
+        outUv.y = t > 1.0 ? 2.0 - t : t;
+    } else if (wy > 0.5) {
+        outUv.y = fract(uv.y);
+    }
+    return outUv;
+}
+
+half4 _nv_sample_wrap_uv(float2 uv, float wx, float wy) {
+    float2 wuv = _nv_wrap_uv(uv, wx, wy);
+    if ((wx < 0.5 && (wuv.x < 0.0 || wuv.x > 1.0)) ||
+        (wy < 0.5 && (wuv.y < 0.0 || wuv.y > 1.0))) {
+        return half4(0.0);
+    }
+    return _nv_sample_clamp(wuv * size);
+}
+
+float _nv_hash21(float2 p) {
+    return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);
+}
+
+float _nv_noise1(float x) {
+    float i = floor(x);
+    float f = fract(x);
+    float u = f * f * (3.0 - 2.0 * f);
+    return mix(_nv_hash21(float2(i, 0.37)), _nv_hash21(float2(i + 1.0, 0.37)), u) * 2.0 - 1.0;
+}
+
+float _nv_noise2(float2 p) {
+    float2 i = floor(p);
+    float2 f = fract(p);
+    float2 u = f * f * (3.0 - 2.0 * f);
+    float a = _nv_hash21(i);
+    float b = _nv_hash21(i + float2(1.0, 0.0));
+    float c = _nv_hash21(i + float2(0.0, 1.0));
+    float d = _nv_hash21(i + float2(1.0, 1.0));
+    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+float _nv_wave(float ph, float kind) {
+    float f = fract(ph);
+    if (kind < 0.5) return sin(ph * 6.2831853);
+    if (kind < 1.5) return 1.0 - 4.0 * abs(f - 0.5);
+    if (kind < 2.5) return f < 0.5 ? 1.0 : -1.0;
+    if (kind < 3.5) return 2.0 * f - 1.0;
+    return _nv_noise1(ph * 2.0);
+}
+"""
+
+
+def _wrap_main(body: str) -> str:
+    return (
+        "half4 main(float2 coord) {\n"
+        "    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n"
+        "        return half4(0.0);\n"
+        "    }\n"
+        + body
+        + "}\n"
+    )
+
+
+def _wrap_color_main(lin_body: str, is_linear: bool = True) -> str:
+    if is_linear:
+        return _wrap_main(
+            "    half4 raw = image.eval(coord);\n"
+            "    float4 src = float4(unpremul(raw));\n"
+            "    float3 lin = _mb_srgb_to_lin(src.rgb);\n"
+            + lin_body
+            + "    float3 srgb = _mb_lin_to_srgb(lin);\n"
+            "    float a = clamp(src.a, 0.0, 1.0);\n"
+            "    return half4(half3(srgb * a), half(a));\n"
+        )
+    return _wrap_main(
+        "    half4 raw = image.eval(coord);\n"
+        "    float4 src = float4(unpremul(raw));\n"
+        "    float3 col = clamp(src.rgb, 0.0, 1.0);\n"
+        + lin_body
+        + "    float3 outc = clamp(col, 0.0, 1.0);\n"
+        "    float a = clamp(src.a, 0.0, 1.0);\n"
+        "    return half4(half3(outc * a), half(a));\n"
+    )
+
+
+def _param_ref_expr(p: dict[str, Any]) -> str:
+    ptype = p.get("type", "float")
+    pid = p["id"]
+    if ptype == "point":
+        return f"({pid}.x + {pid}.y)"
+    if ptype == "color":
+        return f"({pid}.r + {pid}.g + {pid}.b + {pid}.a)"
+    return f"float({pid})"
+
+
+def _mb_param_refs(pids: list[str], params_by_id: dict[str, dict[str, Any]] | None = None) -> str:
+    """Emit a tiny no-op expression referencing secondary/reserved params so all uniforms stay active."""
+    if not pids:
+        return ""
+    if params_by_id:
+        expr = " + ".join(_param_ref_expr(params_by_id[pid]) for pid in pids)
+    else:
+        expr = " + ".join(f"float({pid})" for pid in pids)
+    return f"    float _mb_keep = ({expr}) * 0.0;\n"
+
+
+def synthesize_mblooks_sksl(
+    looks_code: str,
+    stem: str,
+    dxa_params: list[dict[str, Any]],
+) -> str | None:
+    """Synthesize clean Skia ES2 SkSL for a Magic Bullet Looks (stage='mblooks') effect."""
+    code = looks_code or ("mblooks" if stem == "mblooks" else "")
+    pids = [p["id"] for p in dxa_params]
+    pset = set(pids)
+    helpers = _COMMON_COLOR_HELPERS
+    need_time = False
+
+    if code == "2stp":
+        body = _wrap_color_main(
+            "    float s = clamp(greenSensitivity * 0.01, 0.0, 1.0);\n"
+            "    float e = exp2(clamp(exposure, -8.0, 8.0));\n"
+            "    float gb = e * (s * lin.g + (1.0 - s) * lin.b);\n"
+            "    lin = float3(e * lin.r, gb, gb);\n"
+        )
+    elif code == "ashl":
+        body = _wrap_color_main(
+            "    float k = clamp(strength * 0.01, 0.0, 1.0);\n"
+            "    float3 x = min(lin, float3(5.0));\n"
+            "    float3 ex = exp(2.0 * clamp(x, float3(-10.0), float3(10.0)));\n"
+            "    float3 th = (ex - 1.0) / (ex + 1.0);\n"
+            "    lin = mix(x, th, k);\n"
+        )
+    elif code == "mono":
+        body = _wrap_color_main(
+            "    float l = lin.r * red + lin.g * green + lin.b * blue;\n"
+            "    lin = mix(float3(l), lin, 0.001);\n"
+        )
+    elif code == "cmix":
+        body = _wrap_color_main(
+            "    float k = clamp(strength * 0.01, 0.0, 1.0);\n"
+            "    float nAmt = clamp(normalizeAmount * 0.01, 0.0, 1.0);\n"
+            "    float3 mr = float3(redRed, redGreen, redBlue);\n"
+            "    float3 mg = float3(greenRed, greenGreen, greenBlue);\n"
+            "    float3 mb = float3(blueRed, blueGreen, blueBlue);\n"
+            "    float3 mm = float3(monoRed, monoGreen, monoBlue);\n"
+            "    float sr = dot(mr, float3(1.0));\n"
+            "    float sg = dot(mg, float3(1.0));\n"
+            "    float sb = dot(mb, float3(1.0));\n"
+            "    float sm = dot(mm, float3(1.0));\n"
+            "    if (abs(sr) > 1e-4) mr = mix(mr, mr / sr, nAmt);\n"
+            "    if (abs(sg) > 1e-4) mg = mix(mg, mg / sg, nAmt);\n"
+            "    if (abs(sb) > 1e-4) mb = mix(mb, mb / sb, nAmt);\n"
+            "    if (abs(sm) > 1e-4) mm = mix(mm, mm / sm, nAmt);\n"
+            "    float3 col = _mb_lin_to_srgb(lin);\n"
+            "    float3 mixed = monochrome > 0.5\n"
+            "        ? float3(max(dot(col, mm), 0.0))\n"
+            "        : max(float3(dot(col, mr), dot(col, mg), dot(col, mb)), float3(0.0));\n"
+            "    float _keep = reserved * 0.0;\n"
+            "    lin = _mb_srgb_to_lin(mix(col, mixed, k) + _keep);\n"
+        )
+    elif code == "chab":
+        helpers += _COMMON_SAMPLE_HELPERS
+        body = _wrap_main(
+            "    float2 ctr = size * 0.5;\n"
+            "    float2 d = coord - ctr;\n"
+            "    float sr = 1.0 + redCyan * 0.002;\n"
+            "    float sg = 1.0 + greenMagenta * 0.002;\n"
+            "    float sb = 1.0 + blueYellow * 0.002;\n"
+            "    float4 cr = float4(unpremul(_nv_sample_clamp(ctr + d * sr)));\n"
+            "    float4 cg = float4(unpremul(_nv_sample_clamp(ctr + d * sg)));\n"
+            "    float4 cb = float4(unpremul(_nv_sample_clamp(ctr + d * sb)));\n"
+            "    float a = clamp(cg.a, 0.0, 1.0);\n"
+            "    return half4(half3(clamp(float3(cr.r, cg.g, cb.b), 0.0, 1.0) * a), half(a));\n"
+        )
+    elif code == "fltr":
+        body = _wrap_color_main(
+            "    float e = exp2(clamp(exposure, -8.0, 8.0));\n"
+            "    lin = lin * float3(red, green, blue) * e;\n"
+        )
+    elif code == "cont":
+        body = _wrap_color_main(
+            "    float pv = max(0.001, pivot);\n"
+            "    float g = contrast < 0.0 ? 1.0 / (1.0 - contrast) : contrast + 1.0;\n"
+            "    float e = exp2(clamp(exposure, -8.0, 8.0));\n"
+            "    lin = pow(max(lin / pv, float3(1e-6)), float3(g)) * (pv * e);\n"
+        )
+    elif code == "expo":
+        body = _wrap_color_main(
+            "    lin = lin * exp2(clamp(stops, -8.0, 8.0));\n"
+        )
+    elif code == "duto":
+        body = _wrap_color_main(
+            "    float3 col = _mb_lin_to_srgb(lin);\n"
+            "    float l = dot(col, float3(0.30, 0.59, 0.11));\n"
+            "    float bal = clamp(balance * 0.01, 0.0, 1.0);\n"
+            "    float3 hiC = mix(col, float3(highlightR, highlightG, highlightB) * l * 1.4, clamp(highlightTint * 0.01, 0.0, 1.0));\n"
+            "    float3 shC = mix(col, float3(shadowR, shadowG, shadowB) * (0.2 + l * 0.8), clamp(shadowTint * 0.01, 0.0, 1.0));\n"
+            "    float w = smoothstep(max(0.0, bal - 0.35), min(1.0, bal + 0.35), l);\n"
+            "    lin = _mb_srgb_to_lin(mix(shC, hiC, w));\n"
+        )
+    elif code == "grad":
+        body = _wrap_color_main(
+            "    float2 uv = (coord / max(size, float2(1.0)) - 0.5) * 200.0;\n"
+            "    float2 p1 = float2(x1, y1);\n"
+            "    float2 p2 = float2(x2, y2);\n"
+            "    float2 dir = p2 - p1;\n"
+            "    float len2 = max(dot(dir, dir), 1e-4);\n"
+            "    float t = clamp(dot(uv - p1, dir) / len2, 0.0, 1.0);\n"
+            "    float f = pow(t, max(0.05, 1.0 + (falloff - 0.5) * 2.0));\n"
+            "    float k = clamp(strength * 0.01, 0.0, 1.0) * f;\n"
+            "    float3 tint = float3(red, green, blue) * exp2(clamp(exposure, -8.0, 8.0));\n"
+            "    lin = mix(lin, tint, k);\n"
+        )
+    elif code == "grex":
+        body = _wrap_color_main(
+            "    float2 uv = (coord / max(size, float2(1.0)) - 0.5) * 200.0;\n"
+            "    float2 p1 = float2(x1, y1);\n"
+            "    float2 p2 = float2(x2, y2);\n"
+            "    float2 dir = p2 - p1;\n"
+            "    float len2 = max(dot(dir, dir), 1e-4);\n"
+            "    float t = clamp(dot(uv - p1, dir) / len2, 0.0, 1.0);\n"
+            "    float f = pow(t, max(0.05, 1.0 + (falloff - 0.5) * 2.0));\n"
+            "    float k = clamp(strength * 0.01, 0.0, 1.0) * (1.0 - f);\n"
+            "    float3 tint = mix(float3(1.0), float3(red, green, blue) * exp2(clamp(stops, -8.0, 8.0)), k);\n"
+            "    lin = lin * tint;\n"
+        )
+    elif code == "husa":
+        body = _wrap_color_main(
+            "    float3 col = _mb_lin_to_srgb(lin);\n"
+            "    float3 hsl = _mb_rgb_to_hsl(col);\n"
+            "    hsl.x = fract(hsl.x + hue / 360.0);\n"
+            "    col = _mb_hsl_to_rgb(hsl);\n"
+            "    float3 lin2 = _mb_srgb_to_lin(col);\n"
+            "    float l = dot(lin2, float3(lumaRed, lumaGreen, lumaBlue));\n"
+            "    lin = mix(float3(l), lin2, max(0.0, saturation * 0.01));\n"
+        )
+    elif code == "lnsd":
+        helpers += _COMMON_SAMPLE_HELPERS
+        body = _wrap_main(
+            "    float2 uv = coord / max(size, float2(1.0)) - 0.5;\n"
+            "    float r2 = dot(uv, uv);\n"
+            "    float k1 = distortion * 0.01;\n"
+            "    float k2 = flatten * 0.005;\n"
+            "    float scale = 1.0 + k1 * r2 + k2 * r2 * r2;\n"
+            "    float2 suv = uv * scale + 0.5;\n"
+            "    if (suv.x < 0.0 || suv.x > 1.0 || suv.y < 0.0 || suv.y > 1.0) return half4(0.0);\n"
+            "    return _nv_sample_clamp(suv * size);\n"
+        )
+    elif code == "lenv":
+        body = _wrap_color_main(
+            "    float2 p = (coord - size * 0.5) / max(min(size.x, size.y), 1.0);\n"
+            "    p -= float2(centerX, centerY) * 0.5;\n"
+            "    p.x *= max(aspect, 0.1) * (anamorphic > 0.5 ? 1.5 : 1.0);\n"
+            "    float d = length(p) * 1.414;\n"
+            "    float amt = clamp(amount * 0.01, 0.0, 2.0);\n"
+            "    float vig = clamp(vignette * 0.01, 0.0, 1.0);\n"
+            "    float fall = clamp(1.0 - d * amt, 0.0, 1.0);\n"
+            "    float m = pow(max(fall, 1e-4), 1.0 + vig * 2.5);\n"
+            "    float hiProt = smoothstep(0.5, 1.0, _mb_luma(lin)) * clamp(highlights * 0.01, 0.0, 1.0);\n"
+            "    lin = lin * mix(m, 1.0, hiProt * 0.75);\n"
+        )
+    elif code == "lggn":
+        body = _wrap_color_main(
+            "    float gs = max(gammaSpace, 0.1);\n"
+            "    float k = clamp(strength * 0.01, 0.0, 1.0);\n"
+            "    float e = exp2(clamp(exposure, -8.0, 8.0));\n"
+            "    float3 b = pow(max(lin, float3(1e-6)), float3(1.0 / gs));\n"
+            "    float3 invG = 1.0 / max(float3(gammaRed, gammaGreen, gammaBlue), float3(0.1));\n"
+            "    float3 liftA = float3(liftRed, liftGreen, liftBlue) - 1.0;\n"
+            "    float3 gain = float3(gainRed, gainGreen, gainBlue);\n"
+            "    float3 d = max((b * invG + liftA) * gain, float3(1e-6));\n"
+            "    float3 m1 = 1.0 - liftA;\n"
+            "    float3 g = pow(pow(d, m1), float3(gs));\n"
+            "    lin = mix(lin, g, k) * e;\n"
+        )
+    elif code == "flex":
+        body = _wrap_color_main(
+            "    float b = clamp(boost * 0.02, -0.5, 1.0);\n"
+            "    float e = exp2(clamp(exposure, -8.0, 8.0));\n"
+            "    float3 tint = float3(red, green, blue);\n"
+            "    lin = max(lin + max(b, 0.0) * 0.25 * tint, float3(0.0)) * e;\n"
+        )
+    elif code == "nbby" or code == "blby":
+        body = _wrap_color_main(
+            "    float ret = clamp(silverRetention * 0.01, 0.0, 1.0);\n"
+            "    float e = exp2(clamp(exposure, -8.0, 8.0));\n"
+            "    float3 col = _mb_lin_to_srgb(lin * e);\n"
+            "    float l = _mb_luma(col);\n"
+            "    float3 ov = mix(2.0 * col * l, 1.0 - 2.0 * (1.0 - col) * (1.0 - l), step(0.5, l));\n"
+            "    lin = _mb_srgb_to_lin(mix(col, ov, ret));\n"
+        )
+    elif code == "dsat":
+        body = _wrap_color_main(
+            "    float3 w = float3(lumaRed, lumaGreen, lumaBlue);\n"
+            "    float ws = max(dot(w, float3(1.0)), 1e-4);\n"
+            "    w /= ws;\n"
+            "    float l = dot(lin, w);\n"
+            "    float wSh = clamp(1.0 - l / max(shadowRange, 0.01), 0.0, 1.0);\n"
+            "    float wHi = clamp((l - (1.0 - max(highlightRange, 0.01))) / max(highlightRange, 0.01), 0.0, 1.0);\n"
+            "    float wMid = clamp(1.0 - abs(l - 0.5) / max(midtoneRange + 0.1, 0.1), 0.0, 1.0);\n"
+            "    float wSum = max(wSh + wMid + wHi, 1e-4);\n"
+            "    float sat = (wSh * shadowSat + wMid * midtoneSat + wHi * highlightSat) / wSum * 0.01;\n"
+            "    lin = mix(float3(l), lin, max(0.0, sat)) * exp2(clamp(exposure, -8.0, 8.0));\n"
+            "    if (showThreshold > 0.5) lin = float3(wSh, wMid, wHi);\n"
+        )
+    elif code == "logc":
+        body = _wrap_color_main(
+            "    float3 x = _mb_lin_to_srgb(lin);\n"
+            "    x = logMode > 0.5 ? log2(max(x, float3(1e-4)) + 1.0) : x;\n"
+            "    float bp = blackPoint;\n"
+            "    float wp = max(whitePoint, bp + 0.01);\n"
+            "    x = clamp((x - bp) / (wp - bp), 0.0, 1.0);\n"
+            "    x = clamp(x + brightness * 0.25, 0.0, 1.0);\n"
+            "    float mp = clamp(0.5 + midpoint * 0.25, 0.05, 0.95);\n"
+            "    float c = clamp(1.0 + contrast * 0.02, 0.1, 5.0);\n"
+            "    float3 lo = mp * pow(max(x / mp, float3(1e-5)), float3(c));\n"
+            "    float3 hi = 1.0 - (1.0 - mp) * pow(max((1.0 - x) / (1.0 - mp), float3(1e-5)), float3(c));\n"
+            "    x = mix(lo, hi, step(mp, x));\n"
+            "    lin = _mb_srgb_to_lin(x);\n"
+        )
+    elif code == "satu":
+        body = _wrap_color_main(
+            "    float3 w = float3(lumaRed, lumaGreen, lumaBlue);\n"
+            "    float l = dot(lin, w);\n"
+            "    lin = mix(float3(l), lin, max(0.0, saturation * 0.01)) * exp2(clamp(exposure, -8.0, 8.0));\n"
+        )
+    elif code == "spex":
+        body = _wrap_color_main(
+            "    float2 p = (coord - size * 0.5) / max(min(size.x, size.y), 1.0);\n"
+            "    p -= float2(centerX, centerY) * 0.5;\n"
+            "    p.x *= max(aspect, 0.1);\n"
+            "    float d = length(p) / max(radius, 0.01);\n"
+            "    float t = clamp((1.0 - d) / max(spread, 0.01), 0.0, 1.0);\n"
+            "    t = invert > 0.5 ? 1.0 - t : t;\n"
+            "    float m = smoothstep(0.0, 1.0, clamp(mix(t, t * t * (3.0 - 2.0 * t), falloff), 0.0, 1.0));\n"
+            "    float3 tint = float3(red, green, blue) * exp2(clamp(stops, -8.0, 8.0));\n"
+            "    lin = mix(lin, lin * tint, m * clamp(strength * 0.01, 0.0, 1.0));\n"
+        )
+    elif code == "vign":
+        body = _wrap_color_main(
+            "    float2 p = (coord - size * 0.5) / max(min(size.x, size.y), 1.0);\n"
+            "    p -= float2(centerX, centerY) * 0.5;\n"
+            "    p.x *= max(aspect, 0.1);\n"
+            "    float d = length(p) / max(radius, 0.01);\n"
+            "    float t = clamp((1.0 - clamp(d, 0.0, 1.0)) / max(spread, 0.01), 0.0, 1.0);\n"
+            "    float m = pow(t, 0.5 + falloff * 2.0);\n"
+            "    float3 vc = float3(red, green, blue);\n"
+            "    float3 g = mix(vc, lin, m);\n"
+            "    lin = mix(lin, g, clamp(strength * 0.01, 0.0, 1.0)) * exp2(clamp(exposure, -8.0, 8.0));\n"
+        )
+    elif code == "wmcl":
+        body = _wrap_color_main(
+            "    float e = exp2(clamp(exposure, -8.0, 8.0));\n"
+            "    float w = clamp(warmCool * 0.02, -2.0, 2.0);\n"
+            "    float t = clamp(tint * 0.02, -2.0, 2.0);\n"
+            "    lin = lin * float3(e * exp2(w - t), e * exp2(t), e * exp2(-w - t));\n"
+        )
+    elif code == "mjo2":
+        body = _wrap_color_main(
+            "    float k = clamp(strength * 0.01, 0.0, 1.0);\n"
+            "    float3 g = lin * exp2(clamp(exposure, -8.0, 8.0));\n"
+            "    float cw = coolWarm * 0.01;\n"
+            "    float gm = greenMagenta * 0.01;\n"
+            "    g *= float3(exp2(cw - gm), exp2(gm), exp2(-cw - gm));\n"
+            "    float3 col = _mb_lin_to_srgb(g);\n"
+            "    float l = _mb_luma(col);\n"
+            "    float mj = clamp(mojo * 0.01, 0.0, 1.0);\n"
+            "    float tn = clamp(tint * 0.01, 0.0, 1.0);\n"
+            "    float3 splitCol = mix(float3(0.08, 0.28, 0.42), float3(1.0, 0.72, 0.45), smoothstep(0.15, 0.85, l));\n"
+            "    col = mix(col, mix(col, col * splitCol * 1.35, tn), mj * 0.65);\n"
+            "    float pn = clamp(punch * 0.01, 0.0, 2.0);\n"
+            "    col = mix(col, smoothstep(0.0, 1.0, col), pn * 0.5);\n"
+            "    float bl = clamp(bleach * 0.01, 0.0, 1.0);\n"
+            "    float3 ov = mix(2.0 * col * l, 1.0 - 2.0 * (1.0 - col) * (1.0 - l), step(0.5, l));\n"
+            "    col = mix(col, ov, bl);\n"
+            "    float fd = clamp(fade * 0.005, 0.0, 0.4);\n"
+            "    col = col * (1.0 - fd) + fd;\n"
+            "    float3 hsl = _mb_rgb_to_hsl(col);\n"
+            "    float skinW = exp(-pow(fract(hsl.x - 0.07 + 0.5) - 0.5, 2.0) * 40.0);\n"
+            "    float blueW = exp(-pow(fract(hsl.x - 0.60 + 0.5) - 0.5, 2.0) * 35.0);\n"
+            "    hsl.x = fract(hsl.x + skinW * skinYellowPink * 0.001 + blueW * blueSqueeze * 0.001);\n"
+            "    hsl.y = clamp(hsl.y * (1.0 - skinW * skinSqueeze * 0.004), 0.0, 1.0);\n"
+            "    col = _mb_hsl_to_rgb(hsl);\n"
+            "    lin = mix(lin, _mb_srgb_to_lin(col), k);\n"
+        )
+    elif code == "4way":
+        body = _wrap_color_main(
+            "    float k = clamp(strength * 0.01, 0.0, 1.0);\n"
+            "    float3 g = lin * exp2(clamp(exposure, -8.0, 8.0));\n"
+            "    float c = contrast * 0.01 + 1.0;\n"
+            "    g = pow(max(g / 0.18, float3(1e-5)), float3(c)) * 0.18;\n"
+            "    float l = _mb_luma(g);\n"
+            "    float mp = clamp(midpoint * 0.01, 0.05, 0.95);\n"
+            "    float w = max(width * 0.01, 0.05);\n"
+            "    float wSh = 1.0 - smoothstep(mp - w, mp, l);\n"
+            "    float wHi = smoothstep(mp, mp + w, l);\n"
+            "    float wMid = max(0.0, 1.0 - wSh - wHi);\n"
+            "    float3 shT = (float3(shadowRed, shadowGreen, shadowBlue) - 0.5) * 0.6;\n"
+            "    float3 mdT = (float3(midtoneRed, midtoneGreen, midtoneBlue) - 0.5) * 0.6;\n"
+            "    float3 hiT = (float3(highlightRed, highlightGreen, highlightBlue) - 0.5) * 0.6;\n"
+            "    float3 glT = (float3(globalRed, globalGreen, globalBlue) - 0.5) * 0.6;\n"
+            "    float3 graded = max(g + glT + wSh * shT + wMid * mdT + wHi * hiT, float3(0.0));\n"
+            "    float sat = (wSh * shadowSat + wMid * midtoneSat + wHi * highlightSat) * 0.01 * (globalSat * 0.01);\n"
+            "    float lg = _mb_luma(graded);\n"
+            "    graded = mix(float3(lg), graded, max(0.0, sat));\n"
+            "    float _keep = (parameter22 + preview + showRanges) * 0.0;\n"
+            "    if (showRanges > 1.5) graded = float3(wSh, wMid, wHi);\n"
+            "    lin = mix(lin, graded + _keep, k);\n"
+        )
+    elif code == "rhsl":
+        body = _wrap_color_main(
+            "    float3 col = _mb_lin_to_srgb(lin);\n"
+            "    float3 hsl = _mb_rgb_to_hsl(col);\n"
+            "    float h = hsl.x;\n"
+            "    float wR = exp(-pow(fract(h - 0.00 + 0.5) - 0.5, 2.0) * 60.0);\n"
+            "    float wO = exp(-pow(fract(h - 0.08 + 0.5) - 0.5, 2.0) * 60.0);\n"
+            "    float wY = exp(-pow(fract(h - 0.16 + 0.5) - 0.5, 2.0) * 60.0);\n"
+            "    float wG = exp(-pow(fract(h - 0.33 + 0.5) - 0.5, 2.0) * 60.0);\n"
+            "    float wC = exp(-pow(fract(h - 0.50 + 0.5) - 0.5, 2.0) * 60.0);\n"
+            "    float wB = exp(-pow(fract(h - 0.66 + 0.5) - 0.5, 2.0) * 60.0);\n"
+            "    float wP = exp(-pow(fract(h - 0.76 + 0.5) - 0.5, 2.0) * 60.0);\n"
+            "    float wM = exp(-pow(fract(h - 0.86 + 0.5) - 0.5, 2.0) * 60.0);\n"
+            "    float dh = masterHue + wR*hueRed + wO*hueOrange + wY*hueYellow + wG*hueGreen + wC*hueCyan + wB*hueBlue + wP*huePurple + wM*hueMagenta;\n"
+            "    float ds = masterSat + wR*satRed + wO*satOrange + wY*satYellow + wG*satGreen + wC*satCyan + wB*satBlue + wP*satPurple + wM*satMagenta;\n"
+            "    float dl = masterLum + wR*lumRed + wO*lumOrange + wY*lumYellow + wG*lumGreen + wC*lumCyan + wB*lumBlue + wP*lumPurple + wM*lumMagenta;\n"
+            "    hsl.x = fract(hsl.x + dh / 360.0);\n"
+            "    hsl.y = clamp(hsl.y * (1.0 + ds * 0.01), 0.0, 1.0);\n"
+            "    hsl.z = clamp(hsl.z + dl * 0.005, 0.0, 1.0);\n"
+            "    lin = _mb_srgb_to_lin(_mb_hsl_to_rgb(hsl));\n"
+        )
+    elif code in {"diff", "odif", "tele"}:
+        helpers += _COMMON_SAMPLE_HELPERS
+        if code == "diff":
+            size_id = "p_size" if "p_size" in pset else next((p["id"] for p in dxa_params if "size" in p["id"]), "p_size")
+            body = _wrap_main(
+                f"    float4 src = float4(unpremul(image.eval(coord)));\n"
+                f"    float r = clamp({size_id} * 0.15, 0.5, 16.0);\n"
+                "    float3 acc = float3(0.0);\n"
+                "    for (int i = 0; i < 8; i++) {\n"
+                "        float ang = float(i) * 0.78539816;\n"
+                "        float2 off = float2(cos(ang), sin(ang)) * r;\n"
+                "        acc += float4(unpremul(_nv_sample_clamp(coord + off))).rgb;\n"
+                "    }\n"
+                "    acc *= 0.125;\n"
+                "    float hi = smoothstep(clamp(1.0 - highlightsOnly * 0.01, 0.0, 0.95), 1.0, _mb_luma(acc) + highlightBias * 0.01);\n"
+                "    float3 tint = float3(tintRed, tintGreen, tintBlue);\n"
+                "    float3 g = acc * tint * hi * clamp(glow * 0.02 + grade * 0.1, 0.0, 2.0);\n"
+                "    float3 outc = clamp((src.rgb + g) * exp2(clamp(exposureCompensation, -4.0, 4.0)), 0.0, 1.0);\n"
+                "    float a = clamp(src.a, 0.0, 1.0);\n"
+                "    return half4(half3(outc * a), half(a));\n"
+            )
+        elif code == "odif":
+            size_id = "p_size" if "p_size" in pset else next((p["id"] for p in dxa_params if "size" in p["id"]), "p_size")
+            body = _wrap_main(
+                f"    float4 src = float4(unpremul(image.eval(coord)));\n"
+                f"    float r = clamp({size_id} * 0.05, 0.5, 24.0);\n"
+                "    float3 acc = float3(0.0);\n"
+                "    for (int i = 0; i < 8; i++) {\n"
+                "        float ang = float(i) * 0.78539816;\n"
+                "        acc += float4(unpremul(_nv_sample_clamp(coord + float2(cos(ang), sin(ang)) * r))).rgb;\n"
+                "    }\n"
+                "    acc *= 0.125;\n"
+                "    float hi = smoothstep(clamp(1.0 - highlightsOnly * 0.01, 0.0, 0.95), 1.0, _mb_luma(acc));\n"
+                "    if (previewHighlights > 0.5) return half4(half3(float3(hi) * src.a), half(src.a));\n"
+                "    float k = clamp(density * 0.01, 0.0, 1.0) * (1.0 + glow * 0.01) * (1.0 + luster * 0.005);\n"
+                "    float _keep = (falloff + filterOn + quality + filterType) * 0.0;\n"
+                "    float3 outc = clamp(mix(src.rgb, max(src.rgb, acc * float3(red, green, blue)), hi * k) + _keep, 0.0, 1.0);\n"
+                "    float a = clamp(src.a, 0.0, 1.0);\n"
+                "    return half4(half3(outc * a), half(a));\n"
+            )
+        else:  # tele
+            size_id = "p_size" if "p_size" in pset else next((p["id"] for p in dxa_params if "size" in p["id"]), "p_size")
+            body = _wrap_main(
+                f"    float4 src = float4(unpremul(image.eval(coord)));\n"
+                f"    float r = clamp({size_id} * 0.5, 0.5, 12.0);\n"
+                "    float3 acc = float3(0.0);\n"
+                "    for (int i = 0; i < 4; i++) {\n"
+                "        float ang = float(i) * 1.5707963;\n"
+                "        acc += float4(unpremul(_nv_sample_clamp(coord + float2(cos(ang), sin(ang)) * r))).rgb;\n"
+                "    }\n"
+                "    acc *= 0.25;\n"
+                "    float k = clamp(strength * 0.01, 0.0, 1.0);\n"
+                "    float3 m = acc * src.rgb;\n"
+                "    float3 outc = clamp(mix(src.rgb, m, k) * exp2(clamp(exposure, -4.0, 4.0)), 0.0, 1.0);\n"
+                "    float a = clamp(src.a, 0.0, 1.0);\n"
+                "    return half4(half3(outc * a), half(a));\n"
+            )
+    elif code == "pop2":
+        helpers += _COMMON_SAMPLE_HELPERS
+        size_id = "p_size" if "p_size" in pset else next((p["id"] for p in dxa_params if "size" in p["id"]), "p_size")
+        body = _wrap_main(
+            f"    float4 src = float4(unpremul(image.eval(coord)));\n"
+            f"    float r = clamp({size_id} * 0.06, 0.5, 16.0);\n"
+            "    float3 acc = float3(0.0);\n"
+            "    for (int i = 0; i < 4; i++) {\n"
+            "        float ang = float(i) * 1.5707963;\n"
+            "        acc += float4(unpremul(_nv_sample_clamp(coord + float2(cos(ang), sin(ang)) * r))).rgb;\n"
+            "    }\n"
+            "    acc *= 0.25;\n"
+            "    float3 detail = src.rgb - acc;\n"
+            "    float pAmt = pop * 0.02;\n"
+            "    float keep = 1.0 - clamp(preserveDetail * 0.005, 0.0, 0.9);\n"
+            "    float3 outc = clamp(src.rgb + detail * pAmt * (0.5 + keep), 0.0, 1.0);\n"
+            "    float a = clamp(src.a, 0.0, 1.0);\n"
+            "    return half4(half3(outc * a), half(a));\n"
+        )
+    elif code == "edgs":
+        helpers += _COMMON_SAMPLE_HELPERS
+        body = _wrap_main(
+            "    float2 p = (coord - size * 0.5) / max(min(size.x, size.y), 1.0);\n"
+            "    p -= float2(centerX, centerY) * 0.5;\n"
+            "    p.x *= max(aspect, 0.1);\n"
+            "    float d = length(p) / max(radius, 0.01);\n"
+            "    float mask = clamp((d - (1.0 - clamp(spread, 0.01, 1.0))) / max(spread, 0.01), 0.0, 1.0);\n"
+            "    float r = clamp(blurSize * 0.25, 0.0, 16.0) * mask;\n"
+            "    float4 acc = float4(0.0);\n"
+            "    for (int i = 0; i < 4; i++) {\n"
+            "        float ang = float(i) * 1.5707963;\n"
+            "        acc += float4(unpremul(_nv_sample_clamp(coord + float2(cos(ang), sin(ang)) * r)));\n"
+            "    }\n"
+            "    acc *= 0.25;\n"
+            "    float _keep = quality * 0.0;\n"
+            "    float a = clamp(acc.a, 0.0, 1.0);\n"
+            "    return half4(half3(clamp(acc.rgb + _keep, 0.0, 1.0) * a), half(a));\n"
+        )
+    elif code == "haze":
+        helpers += _COMMON_SAMPLE_HELPERS
+        body = _wrap_color_main(
+            "    float2 uv = coord / max(size, float2(1.0));\n"
+            "    float edge = clamp(1.0 - min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y)) * 2.0, 0.0, 1.0);\n"
+            "    float spill = clamp(spillage * 0.01, 0.0, 1.0);\n"
+            "    float reachAmt = clamp(reach * 0.01, 0.05, 1.0);\n"
+            "    float flareMask = pow(edge, 1.0 / reachAmt) * spill * (1.0 - clamp(matteBoxShade * 0.008, 0.0, 0.9));\n"
+            "    float3 flareCol = float3(tintRed, tintGreen, tintBlue) * exp2(clamp(exposure, -4.0, 4.0));\n"
+            "    float refl = reflection > 0.5 ? exp2(clamp(reflectionExposure, -4.0, 4.0)) * 0.15 : 0.0;\n"
+            "    float _keep = (softness + matteBoxSize) * 0.0;\n"
+            "    lin = lin + flareCol * (flareMask + refl * edge) + _keep;\n"
+        )
+    elif code in {"filn", "filp"}:
+        helpers += _COMMON_SAMPLE_HELPERS
+        skin_line = "    hsl.x = fract(hsl.x + skinTone * 0.0005);\n" if "skinTone" in pset else ""
+        body = _wrap_color_main(
+            "    float k = clamp(strength * 0.01, 0.0, 1.0);\n"
+            "    float3 g = lin * exp2(clamp(exposure, -6.0, 6.0));\n"
+            "    float temp = temperature * 0.005;\n"
+            "    float tn = tint * 0.005;\n"
+            "    g *= float3(exp2(temp - tn), exp2(tn), exp2(-temp - tn));\n"
+            "    float c = 1.0 + contrast * 0.01;\n"
+            "    g = pow(max(g / 0.18, float3(1e-5)), float3(c)) * 0.18;\n"
+            "    float3 col = _mb_lin_to_srgb(g);\n"
+            "    float3 hsl = _mb_rgb_to_hsl(col);\n"
+            + skin_line +
+            "    float stockShift = (filmStock - 2.0) * 0.015;\n"
+            "    hsl.x = fract(hsl.x + stockShift * 0.25);\n"
+            "    hsl.y = clamp(hsl.y * max(0.0, saturation * 0.01), 0.0, 1.0);\n"
+            "    col = _mb_hsl_to_rgb(hsl);\n"
+            "    float vnt = clamp(vintage * 0.004, 0.0, 0.4);\n"
+            "    col = col * (1.0 - vnt) + float3(vnt * 0.9, vnt * 0.85, vnt * 0.75);\n"
+            "    float gr = (_nv_hash21(coord) - 0.5) * grain * 0.0012;\n"
+            "    col = clamp(col + gr, 0.0, 1.0);\n"
+            "    lin = mix(lin, _mb_srgb_to_lin(col), k);\n"
+        )
+    elif code == "lutc":
+        body = _wrap_color_main(
+            "    float k = clamp(strength * 0.01, 0.0, 1.0);\n"
+            "    float mode = clamp(lut + menu, 0.0, 5.0);\n"
+            "    float3 col = _mb_lin_to_srgb(lin);\n"
+            "    float l = _mb_luma(col);\n"
+            "    float3 graded = col;\n"
+            "    if (mode < 0.5) {\n"
+            "        graded = col;\n"
+            "    } else if (mode < 1.5) {\n"
+            "        graded = col * float3(1.06, 1.01, 0.92);\n"
+            "    } else if (mode < 2.5) {\n"
+            "        graded = mix(col * float3(0.75, 0.95, 1.15), col * float3(1.15, 0.98, 0.82), smoothstep(0.2, 0.8, l));\n"
+            "    } else if (mode < 3.5) {\n"
+            "        graded = smoothstep(0.02, 0.98, col) * float3(0.92, 0.98, 1.10);\n"
+            "    } else if (mode < 4.5) {\n"
+            "        graded = col * 0.88 + float3(0.08, 0.06, 0.04);\n"
+            "    } else {\n"
+            "        float3 ov = mix(2.0 * col * l, 1.0 - 2.0 * (1.0 - col) * (1.0 - l), step(0.5, l));\n"
+            "        graded = mix(col, ov, 0.65);\n"
+            "    }\n"
+            "    lin = mix(lin, _mb_srgb_to_lin(graded), k);\n"
+        )
+    elif code == "crv2":
+        unused = [pid for pid in pids if pid not in {
+            "masterContrast", "masterShadows", "masterMidtones", "masterHighlights",
+            "redContrast", "redShadows", "redMidtones", "redHighlights",
+            "greenContrast", "greenShadows", "greenMidtones", "greenHighlights",
+            "blueContrast", "blueShadows", "blueMidtones", "blueHighlights",
+            "gammaSpace",
+        }]
+        body = _wrap_color_main(
+            "    float3 col = pow(max(lin, float3(1e-5)), float3(1.0 / max(gammaSpace, 0.1)));\n"
+            "    float3 sh = (1.0 - col) * (1.0 - col) * col;\n"
+            "    float3 md = col * (1.0 - col);\n"
+            "    float3 hi = col * col * (1.0 - col);\n"
+            "    col += (masterShadows * 0.01 + float3(redShadows, greenShadows, blueShadows) * 0.01) * sh;\n"
+            "    col += (masterMidtones * 0.01 + float3(redMidtones, greenMidtones, blueMidtones) * 0.01) * md;\n"
+            "    col += (masterHighlights * 0.01 + float3(redHighlights, greenHighlights, blueHighlights) * 0.01) * hi;\n"
+            "    float3 mc = float3(1.0 + (masterContrast + redContrast) * 0.01, 1.0 + (masterContrast + greenContrast) * 0.01, 1.0 + (masterContrast + blueContrast) * 0.01);\n"
+            "    col = clamp((col - 0.5) * max(mc, float3(0.1)) + 0.5, 0.0, 1.0);\n"
+            + _mb_param_refs(unused)
+            + ("    col += _mb_keep;\n" if unused else "")
+            + "    lin = pow(max(col, float3(1e-5)), float3(max(gammaSpace, 0.1)));\n"
+        )
+    elif code == "csta":
+        core_used = {
+            "strength", "exposure", "contrast", "saturation", "temperature", "tint", "hueRotation",
+            "liftRed", "liftGreen", "liftBlue", "gammaRed", "gammaGreen", "gammaBlue",
+            "gainRed", "gainGreen", "gainBlue",
+            "hueRed", "hueOrange", "hueYellow", "hueGreen", "hueCyan", "hueBlue", "huePurple", "hueMagenta",
+            "satRed", "satOrange", "satYellow", "satGreen", "satCyan", "satBlue", "satPurple", "satMagenta",
+            "lumRed", "lumOrange", "lumYellow", "lumGreen", "lumCyan", "lumBlue", "lumPurple", "lumMagenta",
+            "curveMasterContrast", "curveMasterShadows", "curveMasterMidtones", "curveMasterHighlights",
+        }
+        unused = [pid for pid in pids if pid not in core_used]
+        body = _wrap_color_main(
+            "    float k = clamp(strength * 0.01, 0.0, 1.0);\n"
+            "    float3 g = lin * exp2(clamp(exposure, -8.0, 8.0));\n"
+            "    float temp = temperature * 0.005;\n"
+            "    float tn = tint * 0.005;\n"
+            "    g *= float3(exp2(temp - tn), exp2(tn), exp2(-temp - tn));\n"
+            "    float3 liftA = float3(liftRed, liftGreen, liftBlue) - 1.0;\n"
+            "    float3 invG = 1.0 / max(float3(gammaRed, gammaGreen, gammaBlue), float3(0.1));\n"
+            "    float3 gain = float3(gainRed, gainGreen, gainBlue);\n"
+            "    g = pow(max((g + liftA) * gain, float3(1e-5)), invG);\n"
+            "    float3 col = _mb_lin_to_srgb(g);\n"
+            "    float3 hsl = _mb_rgb_to_hsl(col);\n"
+            "    float h = hsl.x;\n"
+            "    float wR = exp(-pow(fract(h - 0.00 + 0.5) - 0.5, 2.0) * 60.0);\n"
+            "    float wO = exp(-pow(fract(h - 0.08 + 0.5) - 0.5, 2.0) * 60.0);\n"
+            "    float wY = exp(-pow(fract(h - 0.16 + 0.5) - 0.5, 2.0) * 60.0);\n"
+            "    float wG = exp(-pow(fract(h - 0.33 + 0.5) - 0.5, 2.0) * 60.0);\n"
+            "    float wC = exp(-pow(fract(h - 0.50 + 0.5) - 0.5, 2.0) * 60.0);\n"
+            "    float wB = exp(-pow(fract(h - 0.66 + 0.5) - 0.5, 2.0) * 60.0);\n"
+            "    float wP = exp(-pow(fract(h - 0.76 + 0.5) - 0.5, 2.0) * 60.0);\n"
+            "    float wM = exp(-pow(fract(h - 0.86 + 0.5) - 0.5, 2.0) * 60.0);\n"
+            "    float dh = hueRotation + wR*hueRed + wO*hueOrange + wY*hueYellow + wG*hueGreen + wC*hueCyan + wB*hueBlue + wP*huePurple + wM*hueMagenta;\n"
+            "    float ds = wR*satRed + wO*satOrange + wY*satYellow + wG*satGreen + wC*satCyan + wB*satBlue + wP*satPurple + wM*satMagenta;\n"
+            "    float dl = wR*lumRed + wO*lumOrange + wY*lumYellow + wG*lumGreen + wC*lumCyan + wB*lumBlue + wP*lumPurple + wM*lumMagenta;\n"
+            "    hsl.x = fract(hsl.x + dh / 360.0);\n"
+            "    hsl.y = clamp(hsl.y * max(0.0, saturation * 0.01) * (1.0 + ds * 0.01), 0.0, 1.0);\n"
+            "    hsl.z = clamp(hsl.z + dl * 0.005, 0.0, 1.0);\n"
+            "    col = _mb_hsl_to_rgb(hsl);\n"
+            "    float cAmt = 1.0 + (contrast + curveMasterContrast) * 0.01;\n"
+            "    col = clamp((col - 0.5) * max(cAmt, 0.1) + 0.5, 0.0, 1.0);\n"
+            "    col += (1.0 - col) * col * (curveMasterMidtones * 0.01 + (1.0 - col) * curveMasterShadows * 0.01 + col * curveMasterHighlights * 0.01);\n"
+            + _mb_param_refs(unused)
+            + ("    col += _mb_keep;\n" if unused else "")
+            + "    lin = mix(lin, _mb_srgb_to_lin(col), k);\n"
+        )
+    elif code == "mblooks":
+        body = _wrap_color_main(
+            "    float k = clamp(strength * 0.01, 0.0, 1.0);\n"
+            "    float l = _mb_luma(lin);\n"
+            "    float3 graded = pow(max(lin / 0.18, float3(1e-5)), float3(1.08)) * 0.18;\n"
+            "    graded *= mix(float3(0.95, 0.99, 1.06), float3(1.05, 1.00, 0.94), smoothstep(0.15, 0.85, l));\n"
+            "    lin = mix(lin, graded, k);\n"
+        )
+    else:
+        return None
+
+    return build_uniform_header(dxa_params, need_time=need_time) + helpers + "\n" + body
+
+
+def synthesize_transform_sksl(
+    stem: str,
+    dxa_params: list[dict[str, Any]],
+) -> str | None:
+    """Synthesize clean Skia ES2 SkSL for standard Nova stage='transform' effects."""
+    pids = [p["id"] for p in dxa_params]
+    pset = set(pids)
+    helpers = _COMMON_SAMPLE_HELPERS
+    need_time = True
+    need_duration = False
+
+    if stem in {"am-auto-shake", "am-shake-parts"}:
+        if stem == "am-auto-shake":
+            body = _wrap_main(
+                "    float ev = evolution + time * freq;\n"
+                "    float rad = radians(angle);\n"
+                "    float dx = _nv_noise1(ev + seed * 17.31) * mag;\n"
+                "    float dy = _nv_noise1(ev + 74.68 + seed * 31.17) * mag * slack;\n"
+                "    float dz = _nv_noise1(ev + 141.92 + seed * 53.91) * zshake * 0.002;\n"
+                "    float2 off = float2(dx * cos(rad) - dy * sin(rad), dx * sin(rad) + dy * cos(rad));\n"
+                "    float2 p = (coord - size * 0.5) / max(1.0 + dz, 0.1) + size * 0.5 - off;\n"
+                "    if (p.x < 0.0 || p.x > size.x || p.y < 0.0 || p.y > size.y) return half4(0.0);\n"
+                "    return _nv_sample_clamp(p);\n"
+            )
+        else:
+            body = _wrap_main(
+                "    float2 off = float2(_nv_noise1(evolution + time * 3.0), _nv_noise1(evolution + 43.7 + time * 3.0)) * magnitude;\n"
+                "    float2 p = coord - off;\n"
+                "    if (p.x < 0.0 || p.x > size.x || p.y < 0.0 || p.y > size.y) return half4(0.0);\n"
+                "    return _nv_sample_clamp(p);\n"
+            )
+    elif stem in {"am-blink", "am-blink-legacy"}:
+        body = _wrap_main(
+            "    float on = step(0.0, sin(time * freq * 6.2831853));\n"
+            "    return image.eval(coord) * half(on);\n"
+        )
+    elif stem == "am-fade":
+        need_duration = True
+        body = _wrap_main(
+            "    float aIn = inTime > 1e-4 ? clamp(time / inTime, 0.0, 1.0) : 1.0;\n"
+            "    float rem = max(duration - time, 0.0);\n"
+            "    float aOut = outTime > 1e-4 ? clamp(rem / outTime, 0.0, 1.0) : 1.0;\n"
+            "    return image.eval(coord) * half(aIn * aOut);\n"
+        )
+    elif stem in {"am-flicker", "am-flicker-legacy"}:
+        body = _wrap_main(
+            "    float tVal = basis > 0.5 ? _nv_noise1(coord.y * 0.05 + seed * 13.7 + time * freq) : _nv_noise1(time * freq + seed * 13.7);\n"
+            "    float a = clamp(1.0 - (0.5 + 0.5 * tVal) * mag, 0.0, 1.0);\n"
+            "    return image.eval(coord) * half(a);\n"
+        )
+    elif stem in {"am-move-along-path", "am-move-along-path-legacy", "am-move-along-path2-legacy"}:
+        need_time = False
+        body = _wrap_main(
+            "    float t = clamp(progress, 0.0, 1.0);\n"
+            "    float th = radians(angle) + t * 6.2831853 * 0.5;\n"
+            "    float2 pathOff = float2(cos(th), sin(th)) * (inset * 0.1 * size.x) + (offset - 0.5) * size;\n"
+            "    float rot = tangent > 0.5 ? th : radians(angle);\n"
+            "    float2 d = coord - size * 0.5 - pathOff;\n"
+            "    float c = cos(-rot), s = sin(-rot);\n"
+            "    float2 p = float2(d.x * c - d.y * s, d.x * s + d.y * c) + size * 0.5;\n"
+            "    if (p.x < 0.0 || p.x > size.x || p.y < 0.0 || p.y > size.y) return half4(0.0);\n"
+            "    return _nv_sample_clamp(p);\n"
+        )
+    elif stem in {"am-oscillate", "am-oscillate-legacy", "am-oscillate2-legacy", "oscillate"}:
+        freq_id = "frequency" if "frequency" in pset else "freq"
+        mag_id = "magnitude" if "magnitude" in pset else "mag"
+        wave_id = "wave" if "wave" in pset else "type"
+        phase_expr = "phase" if "phase" in pset else "0.0"
+        dir_expr = "direction" if "direction" in pset else "0.0"
+        body = _wrap_main(
+            f"    float w = _nv_wave(time * {freq_id} + {phase_expr} / 360.0, {wave_id});\n"
+            f"    float rad = radians(angle);\n"
+            f"    float2 off = float2(cos(rad), sin(rad)) * (w * {mag_id});\n"
+            f"    float sc = 1.0;\n"
+            f"    if ({dir_expr} > 0.5 && {dir_expr} < 1.5) {{ sc = max(1.0 + w * {mag_id} * 0.002, 0.1); off = float2(0.0); }}\n"
+            f"    else if ({dir_expr} >= 1.5) {{ float a2 = time * {freq_id} * 6.2831853 + {phase_expr}; off = float2(cos(a2), sin(a2)) * {mag_id}; }}\n"
+            "    float2 p = (coord - size * 0.5) / sc + size * 0.5 - off;\n"
+            "    if (p.x < 0.0 || p.x > size.x || p.y < 0.0 || p.y > size.y) return half4(0.0);\n"
+            "    return _nv_sample_clamp(p);\n"
+        )
+    elif stem in {"am-pulse-opacity", "am-pulse-opacity-legacy"}:
+        body = _wrap_main(
+            "    float w = 0.5 + 0.5 * _nv_wave(time * freq + phase / 360.0, type);\n"
+            "    float a = clamp(1.0 - w * strength, 0.0, 1.0);\n"
+            "    return image.eval(coord) * half(a);\n"
+        )
+    elif stem in {"am-pulse-size", "am-pulse-size-legacy"}:
+        body = _wrap_main(
+            "    float w = 0.5 + 0.5 * _nv_wave(time * freq + phase / 360.0, type);\n"
+            "    float sc = max(mix(minsize, maxsize, w), 0.01);\n"
+            "    float2 p = (coord - size * 0.5) / sc + size * 0.5;\n"
+            "    if (p.x < 0.0 || p.x > size.x || p.y < 0.0 || p.y > size.y) return half4(0.0);\n"
+            "    return _nv_sample_clamp(p);\n"
+        )
+    elif stem == "am-repeat":
+        time_id = "p_time" if "p_time" in pset else next((p["id"] for p in dxa_params if "time" in p["id"]), "p_time")
+        body = _wrap_main(
+            f"    float4 acc = float4(0.0);\n"
+            f"    int n = int(clamp(count, 1.0, 12.0));\n"
+            f"    float rad = radians(angle);\n"
+            f"    float2 offPx = (offset - 0.5) * size + float2({time_id} * 2.0, 0.0);\n"
+            "    for (int i = 0; i < 12; i++) {\n"
+            "        if (i >= n) break;\n"
+            "        float fi = float(i);\n"
+            "        float sc = pow(max(scale, 0.05), fi);\n"
+            "        float a = rad * fi;\n"
+            "        float c = cos(-a), s = sin(-a);\n"
+            "        float2 d = (coord - size * 0.5 - offPx * fi) / sc;\n"
+            "        float2 p = float2(d.x * c - d.y * s, d.x * s + d.y * c) + size * 0.5;\n"
+            "        if (p.x >= 0.0 && p.x <= size.x && p.y >= 0.0 && p.y <= size.y) {\n"
+            "            float4 smp = float4(unpremul(_nv_sample_clamp(p)));\n"
+            "            float w = pow(clamp(alpha, 0.0, 1.0), fi) * smp.a;\n"
+            "            acc.rgb = acc.rgb + smp.rgb * w * (1.0 - acc.a);\n"
+            "            acc.a = acc.a + w * (1.0 - acc.a);\n"
+            "        }\n"
+            "    }\n"
+            "    float aOut = clamp(acc.a, 0.0, 1.0);\n"
+            "    return half4(half3(acc.rgb), half(aOut));\n"
+        )
+    elif stem == "am-scale-assist":
+        need_time = False
+        body = _wrap_main(
+            "    float sVal = max(scale * damp, 0.01);\n"
+            "    float sx = (axis < 0.5 || axis > 1.5) ? sVal : 1.0;\n"
+            "    float sy = (axis > 0.5 && axis < 1.5) ? sVal : (axis > 2.5 ? 1.0 / sVal : (axis > 1.5 ? sVal : 1.0));\n"
+            "    float2 p = (coord - size * 0.5) / float2(sx, sy) + size * 0.5;\n"
+            "    if (p.x < 0.0 || p.x > size.x || p.y < 0.0 || p.y > size.y) return half4(0.0);\n"
+            "    return _nv_sample_clamp(p);\n"
+        )
+    elif stem in {"am-swing", "am-swing-legacy"}:
+        body = _wrap_main(
+            "    float w = 0.5 + 0.5 * _nv_wave(time * freq + phase / 360.0, type);\n"
+            "    float rad = radians(mix(a1, a2, w));\n"
+            "    float2 d = coord - size * 0.5;\n"
+            "    float c = cos(-rad), s = sin(-rad);\n"
+            "    float2 p = float2(d.x * c - d.y * s, d.x * s + d.y * c) + size * 0.5;\n"
+            "    if (p.x < 0.0 || p.x > size.x || p.y < 0.0 || p.y > size.y) return half4(0.0);\n"
+            "    return _nv_sample_clamp(p);\n"
+        )
+    elif stem == "am-parenting-helper":
+        need_time = False
+        body = _wrap_main(
+            "    float sc = max(scaleWeight, 0.05);\n"
+            "    float rad = radians(rotateWeight * (autoRotate > 0.5 ? 15.0 : 0.0));\n"
+            "    float2 d = (coord - size * 0.5) / sc + float2(radiusAdjust, 0.0);\n"
+            "    float c = cos(-rad), s = sin(-rad);\n"
+            "    float2 p = float2(d.x * c - d.y * s, d.x * s + d.y * c) + size * 0.5;\n"
+            "    float _keep = (scaleMode + rotateMode) * 0.0;\n"
+            "    if (p.x < 0.0 || p.x > size.x || p.y < 0.0 || p.y > size.y) return half4(0.0);\n"
+            "    return _nv_sample_clamp(p + _keep);\n"
+        )
+    elif stem == "am-time-quantize":
+        body = _wrap_main(
+            "    float stepT = floor(time * max(stepsPerSecond, 1.0)) / max(stepsPerSecond, 1.0);\n"
+            "    float _keep = stepT * 0.0;\n"
+            "    return _nv_sample_clamp(coord + _keep);\n"
+        )
+    elif stem == "motion-blur":
+        body = _wrap_main(
+            "    float amt = clamp(intensity * sensitivity * 4.0, 0.0, 32.0);\n"
+            "    float ang = time * 1.5;\n"
+            "    float2 dir = float2(cos(ang), sin(ang)) * amt;\n"
+            "    float4 acc = float4(0.0);\n"
+            "    for (int i = 0; i < 8; i++) {\n"
+            "        float f = (float(i) / 7.0) - 0.5;\n"
+            "        acc += float4(unpremul(_nv_sample_clamp(coord + dir * f)));\n"
+            "    }\n"
+            "    acc *= 0.125;\n"
+            "    float _keep = (source + vectorQuality + blurTarget + view + useDepth) * 0.0;\n"
+            "    float a = clamp(acc.a + _keep, 0.0, 1.0);\n"
+            "    return half4(half3(acc.rgb * a), half(a));\n"
+        )
+    elif stem.startswith("sig-"):
+        if stem == "sig-bounce":
+            body = _wrap_main(
+                "    float t = max(time - delay, 0.0);\n"
+                "    float dy = -abs(sin(t * freq * 3.14159265)) * amp * exp(-decay * t);\n"
+                "    float2 p = coord - float2(0.0, dy);\n"
+                "    if (p.x < 0.0 || p.x > size.x || p.y < 0.0 || p.y > size.y) return half4(0.0);\n"
+                "    return _nv_sample_clamp(p);\n"
+            )
+        elif stem == "sig-flicker":
+            body = _wrap_main(
+                "    float t = max(time - delay, 0.0);\n"
+                "    float w = 0.5 + 0.5 * _nv_wave(t * freq + phase / 360.0, wave);\n"
+                "    return image.eval(coord) * half(clamp(1.0 - w * strength, 0.0, 1.0));\n"
+            )
+        elif stem == "sig-orbit":
+            body = _wrap_main(
+                "    float t = max(time - delay, 0.0);\n"
+                "    float a = t * freq * 6.2831853 + radians(phase);\n"
+                "    float2 p = coord - float2(cos(a), sin(a)) * amp;\n"
+                "    if (p.x < 0.0 || p.x > size.x || p.y < 0.0 || p.y > size.y) return half4(0.0);\n"
+                "    return _nv_sample_clamp(p);\n"
+            )
+        elif stem == "sig-pendulum":
+            body = _wrap_main(
+                "    float t = max(time - delay, 0.0);\n"
+                "    float rad = radians(amp * sin(t * freq * 6.2831853 + phase) * exp(-decay * t));\n"
+                "    float2 d = coord - size * 0.5;\n"
+                "    float c = cos(-rad), s = sin(-rad);\n"
+                "    float2 p = float2(d.x * c - d.y * s, d.x * s + d.y * c) + size * 0.5;\n"
+                "    if (p.x < 0.0 || p.x > size.x || p.y < 0.0 || p.y > size.y) return half4(0.0);\n"
+                "    return _nv_sample_clamp(p);\n"
+            )
+        elif stem == "sig-pulse":
+            body = _wrap_main(
+                "    float t = max(time - delay, 0.0);\n"
+                "    float sc = max(mix(minsize, maxsize, 0.5 + 0.5 * sin(t * freq * 6.2831853 + phase)), 0.01);\n"
+                "    float2 p = (coord - size * 0.5) / sc + size * 0.5;\n"
+                "    if (p.x < 0.0 || p.x > size.x || p.y < 0.0 || p.y > size.y) return half4(0.0);\n"
+                "    return _nv_sample_clamp(p);\n"
+            )
+        elif stem == "sig-spin":
+            body = _wrap_main(
+                "    float t = max(time - delay, 0.0);\n"
+                "    float sgn = dir > 0.5 ? -1.0 : 1.0;\n"
+                "    float rad = t * speed * 6.2831853 * sgn;\n"
+                "    float2 d = coord - size * 0.5;\n"
+                "    float c = cos(-rad), s = sin(-rad);\n"
+                "    float2 p = float2(d.x * c - d.y * s, d.x * s + d.y * c) + size * 0.5;\n"
+                "    if (p.x < 0.0 || p.x > size.x || p.y < 0.0 || p.y > size.y) return half4(0.0);\n"
+                "    return _nv_sample_clamp(p);\n"
+            )
+        elif stem == "sig-spring":
+            body = _wrap_main(
+                "    float t = max(time - delay, 0.0);\n"
+                "    float w = cos(t * freq * 6.2831853) * exp(-decay * t);\n"
+                "    float sc = max(1.0 + w * amp * 0.005, 0.05);\n"
+                "    float2 p = (coord - size * 0.5) / sc + size * 0.5;\n"
+                "    if (p.x < 0.0 || p.x > size.x || p.y < 0.0 || p.y > size.y) return half4(0.0);\n"
+                "    return _nv_sample_clamp(p);\n"
+            )
+        elif stem == "sig-vibrate":
+            body = _wrap_main(
+                "    float t = max(time - delay, 0.0);\n"
+                "    float2 off = float2(_nv_noise1(t * freq + seed), _nv_noise1(t * freq + seed + 37.1)) * amp;\n"
+                "    float2 p = coord - off;\n"
+                "    if (p.x < 0.0 || p.x > size.x || p.y < 0.0 || p.y > size.y) return half4(0.0);\n"
+                "    return _nv_sample_clamp(p);\n"
+            )
+        elif stem == "sig-signal":
+            body = _wrap_main(
+                "    float t = max(time - delay, 0.0);\n"
+                "    float w = _nv_wave(t * freq + phase / 360.0 + seed * 0.13, wave);\n"
+                "    float env = behavior < 0.5 ? 1.0 : (behavior < 1.5 ? exp(-decay * t) : (behavior < 2.5 ? abs(w) : cos(t * freq * 6.2831853) * exp(-decay * t)));\n"
+                "    float v = w * amp * env;\n"
+                "    float2 p = coord;\n"
+                "    float alphaMul = 1.0;\n"
+                "    if (target < 0.5) {\n"
+                "        float2 dir = axis < 0.5 ? float2(1.0, 0.0) : (axis < 1.5 ? float2(0.0, 1.0) : float2(cos(t * freq * 6.2831853), sin(t * freq * 6.2831853)));\n"
+                "        p = coord - dir * v;\n"
+                "    } else if (target < 1.5) {\n"
+                "        float rad = radians(v);\n"
+                "        float2 d = coord - size * 0.5;\n"
+                "        float c = cos(-rad), s = sin(-rad);\n"
+                "        p = float2(d.x * c - d.y * s, d.x * s + d.y * c) + size * 0.5;\n"
+                "    } else if (target < 2.5) {\n"
+                "        float sc = max(1.0 + v * 0.005, 0.05);\n"
+                "        p = (coord - size * 0.5) / sc + size * 0.5;\n"
+                "    } else {\n"
+                "        alphaMul = clamp(1.0 - abs(v) * 0.01, 0.0, 1.0);\n"
+                "    }\n"
+                "    if (p.x < 0.0 || p.x > size.x || p.y < 0.0 || p.y > size.y) return half4(0.0);\n"
+                "    return _nv_sample_clamp(p) * half(alphaMul);\n"
+            )
+        else:
+            return None
+    else:
+        return None
+
+    return build_uniform_header(dxa_params, need_time=need_time, need_duration=need_duration) + helpers + "\n" + body
+
+
+def synthesize_warpbubble_sksl(
+    stem: str,
+    dxa_params: list[dict[str, Any]],
+) -> str | None:
+    """Synthesize clean Skia ES2 SkSL for Sapphire stage='warpbubble' effects."""
+    helpers = _COMMON_SAMPLE_HELPERS
+    need_time = True
+
+    if stem == "sapphire-warp-bubble":
+        body = _wrap_main(
+            "    float2 uv = (coord / max(size, float2(1.0)) - 0.5) * zDist + 0.5;\n"
+            "    float2 shift = float2(shiftStartX + shiftSpeedX * time, shiftStartY + shiftSpeedY * time) / max(size, float2(1.0));\n"
+            "    float2 freqVec = float2(frequency * max(frequencyRelX, 0.05), frequency);\n"
+            "    float2 p = uv * freqVec + shift + seed * 19.31;\n"
+            "    float nx = 0.0, ny = 0.0, ampAcc = 1.0, norm = 0.0;\n"
+            "    int oct = int(clamp(octaves, 1.0, 6.0));\n"
+            "    for (int i = 0; i < 6; i++) {\n"
+            "        if (i >= oct) break;\n"
+            "        nx += (_nv_noise2(p) - 0.5) * ampAcc;\n"
+            "        ny += (_nv_noise2(p + float2(31.7, 17.3)) - 0.5) * ampAcc;\n"
+            "        p *= 2.02; norm += ampAcc; ampAcc *= 0.5;\n"
+            "    }\n"
+            "    float2 disp = float2(nx, ny) / max(norm, 1.0) * amplitude;\n"
+            "    float rad = radians(rotateWarpDir);\n"
+            "    float c = cos(rad), s = sin(rad);\n"
+            "    disp = float2(disp.x * c - disp.y * s, disp.x * s + disp.y * c);\n"
+            "    float _keep = useFilter * 0.0;\n"
+            "    return _nv_sample_wrap_uv(uv + disp + _keep, wrapX, wrapY);\n"
+        )
+    elif stem == "sapphire-warp-corner-pin":
+        need_time = False
+        body = _wrap_main(
+            "    float2 uv = coord / max(size, float2(1.0));\n"
+            "    float2 b = uv * (1.0 - uv) * float2(bulgeX, bulgeY) * 0.2;\n"
+            "    float2 top = mix(corner1, corner2, uv.x);\n"
+            "    float2 bot = mix(corner4, corner3, uv.x);\n"
+            "    float2 pin = mix(top, bot, uv.y) + b;\n"
+            "    float2 suv = uv + (uv - pin);\n"
+            "    float _keep = useFilter * 0.0;\n"
+            "    return _nv_sample_wrap_uv(suv + _keep, wrapX, wrapY);\n"
+        )
+    elif stem == "sapphire-warp-puddle":
+        body = _wrap_main(
+            "    float2 uv = (coord / max(size, float2(1.0)) - 0.5) * zDist + 0.5;\n"
+            "    float2 d = uv - center;\n"
+            "    float rad = radians(rotatePuddle);\n"
+            "    float c = cos(rad), s = sin(rad);\n"
+            "    float2 dr = float2(d.x * c + d.y * s, -d.x * s + d.y * c);\n"
+            "    dr.y /= max(relHeight, 0.05);\n"
+            "    float r = length(dr);\n"
+            "    float rPx = r * min(size.x, size.y);\n"
+            "    float maskIn = smoothstep(innerRadius, innerRadius + max(innerSoftness, 1.0), rPx);\n"
+            "    float maskOut = 1.0 - smoothstep(max(outerRadius - outerSoftness, 0.0), max(outerRadius, 1.0), rPx);\n"
+            "    float ph = r * frequency * 6.2831853 - (phaseStart + phaseSpeed * time) * 6.2831853;\n"
+            "    float2 disp = normalize(d + float2(1e-5)) * (sin(ph) * amplitude * 0.1 * maskIn * maskOut);\n"
+            "    float _keep = useFilter * 0.0;\n"
+            "    return _nv_sample_wrap_uv(uv + disp + _keep, wrapX, wrapY);\n"
+        )
+    elif stem == "sapphire-warp-transform":
+        need_time = False
+        body = _wrap_main(
+            "    float2 uv = coord / max(size, float2(1.0)) - 0.5;\n"
+            "    uv -= (shift - 0.5);\n"
+            "    uv *= zDist;\n"
+            "    float persp = 1.0 + (uv.x * sin(radians(swivel)) + uv.y * sin(radians(tilt))) * perspectiveAmount;\n"
+            "    uv /= max(persp, 0.1);\n"
+            "    float rad = radians(-rotate);\n"
+            "    float c = cos(rad), s = sin(rad);\n"
+            "    uv = float2(uv.x * c - uv.y * s, uv.x * s + uv.y * c);\n"
+            "    uv = float2(uv.x - uv.y * shearX, uv.y - uv.x * shearY);\n"
+            "    uv /= max(float2(scaleX, scaleY), float2(0.01));\n"
+            "    float _keep = useFilter * 0.0;\n"
+            "    return _nv_sample_wrap_uv(uv + 0.5 + _keep, wrapX, wrapY);\n"
+        )
+    elif stem == "sapphire-warp-waves":
+        body = _wrap_main(
+            "    float2 uv = (coord / max(size, float2(1.0)) - 0.5) * zDist + 0.5;\n"
+            "    float wAng = radians(angle);\n"
+            "    float dAng = radians(displaceAngle);\n"
+            "    float proj = dot(uv - 0.5, float2(cos(wAng), sin(wAng)));\n"
+            "    float ph = proj * frequency * 6.2831853 + (phaseStart + phaseSpeed * time) * 6.2831853;\n"
+            "    float2 disp = float2(cos(dAng), sin(dAng)) * (sin(ph) * amplitude * 0.15);\n"
+            "    float _keep = useFilter * 0.0;\n"
+            "    return _nv_sample_wrap_uv(uv + disp + _keep, wrapX, wrapY);\n"
+        )
+    else:
+        return None
+
+    return build_uniform_header(dxa_params, need_time=need_time) + helpers + "\n" + body
+
+
+def synthesize_distortrgb_sksl(
+    stem: str,
+    dxa_params: list[dict[str, Any]],
+) -> str | None:
+    """Synthesize clean Skia ES2 SkSL for Sapphire stage='distortrgb' effects."""
+    helpers = _COMMON_COLOR_HELPERS + _COMMON_SAMPLE_HELPERS
+    if stem == "sapphire-distort-rgb":
+        body = _wrap_main(
+            "    float2 invS = 1.0 / max(size, float2(1.0));\n"
+            "    float stepPx = clamp(blurLens * 0.08 + 1.0, 1.0, 16.0);\n"
+            "    float lR = _mb_luma(float4(unpremul(_nv_sample_clamp(coord + float2(stepPx, 0.0)))).rgb);\n"
+            "    float lL = _mb_luma(float4(unpremul(_nv_sample_clamp(coord - float2(stepPx, 0.0)))).rgb);\n"
+            "    float lU = _mb_luma(float4(unpremul(_nv_sample_clamp(coord + float2(0.0, stepPx)))).rgb);\n"
+            "    float lD = _mb_luma(float4(unpremul(_nv_sample_clamp(coord - float2(0.0, stepPx)))).rgb);\n"
+            "    float2 grad = float2(lR - lL, lU - lD) * float2(amountRelX, amountRelY) * amount * 0.08;\n"
+            "    float rad = radians(rotateWarpDir);\n"
+            "    float c = cos(rad), s = sin(rad);\n"
+            "    grad = float2(grad.x * c - grad.y * s, grad.x * s + grad.y * c);\n"
+            "    float2 uv = coord * invS;\n"
+            "    float4 sr = float4(unpremul(_nv_sample_wrap_uv(uv + grad * warpRed, wrapX, wrapY)));\n"
+            "    float4 sg = float4(unpremul(_nv_sample_wrap_uv(uv + grad * warpGreen, wrapX, wrapY)));\n"
+            "    float4 sb = float4(unpremul(_nv_sample_wrap_uv(uv + grad * warpBlue, wrapX, wrapY)));\n"
+            "    float a = float4(unpremul(image.eval(coord))).a;\n"
+            "    float _keep = useFilter * 0.0;\n"
+            "    return half4(half3(clamp(float3(sr.r, sg.g, sb.b) + _keep, 0.0, 1.0) * a), half(a));\n"
+        )
+    elif stem == "sapphire-distort":
+        body = _wrap_main(
+            "    float2 invS = 1.0 / max(size, float2(1.0));\n"
+            "    float stepPx = clamp(blurLens * 0.08 + 1.0, 1.0, 16.0);\n"
+            "    float lR = _mb_luma(float4(unpremul(_nv_sample_clamp(coord + float2(stepPx, 0.0)))).rgb);\n"
+            "    float lL = _mb_luma(float4(unpremul(_nv_sample_clamp(coord - float2(stepPx, 0.0)))).rgb);\n"
+            "    float lU = _mb_luma(float4(unpremul(_nv_sample_clamp(coord + float2(0.0, stepPx)))).rgb);\n"
+            "    float lD = _mb_luma(float4(unpremul(_nv_sample_clamp(coord - float2(0.0, stepPx)))).rgb);\n"
+            "    float fineMul = fine > 0.5 ? 0.25 : 1.0;\n"
+            "    float2 grad = float2(lR - lL, lU - lD) * float2(amountRelX, amountRelY) * amount * fineMul * 0.08;\n"
+            "    float rad = radians(rotateWarpDir);\n"
+            "    float c = cos(rad), s = sin(rad);\n"
+            "    grad = float2(grad.x * c - grad.y * s, grad.x * s + grad.y * c);\n"
+            "    float _keep = useFilter * 0.0;\n"
+            "    return _nv_sample_wrap_uv(coord * invS + grad + _keep, wrapX, wrapY);\n"
+        )
+    elif stem == "sapphire-distort-blur":
+        body = _wrap_main(
+            "    float2 invS = 1.0 / max(size, float2(1.0));\n"
+            "    float stepPx = clamp(blurLens * 0.08 + 1.0, 1.0, 16.0);\n"
+            "    float lR = _mb_luma(float4(unpremul(_nv_sample_clamp(coord + float2(stepPx, 0.0)))).rgb);\n"
+            "    float lL = _mb_luma(float4(unpremul(_nv_sample_clamp(coord - float2(stepPx, 0.0)))).rgb);\n"
+            "    float lU = _mb_luma(float4(unpremul(_nv_sample_clamp(coord + float2(0.0, stepPx)))).rgb);\n"
+            "    float lD = _mb_luma(float4(unpremul(_nv_sample_clamp(coord - float2(0.0, stepPx)))).rgb);\n"
+            "    float2 grad = float2(lR - lL, lU - lD) * float2(amountRelX, amountRelY) * 0.08;\n"
+            "    float rad = radians(rotateBlurDir);\n"
+            "    float c = cos(rad), s = sin(rad);\n"
+            "    grad = float2(grad.x * c - grad.y * s, grad.x * s + grad.y * c);\n"
+            "    float2 uv = coord * invS + grad * warpAmount;\n"
+            "    float4 acc = float4(0.0);\n"
+            "    for (int i = 0; i < 8; i++) {\n"
+            "        float f = (float(i) / 7.0) - 0.5;\n"
+            "        acc += float4(unpremul(_nv_sample_wrap_uv(uv + grad * (blurAmount * f), wrapX, wrapY)));\n"
+            "    }\n"
+            "    acc *= 0.125;\n"
+            "    float _keep = subpixel * 0.0;\n"
+            "    float a = clamp(acc.a + _keep, 0.0, 1.0);\n"
+            "    return half4(half3(acc.rgb * a), half(a));\n"
+        )
+    else:
+        return None
+
+    return build_uniform_header(dxa_params) + helpers + "\n" + body
+
+
+def synthesize_aeglow_stages(dxa_params: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Synthesize multi-pass Skia ES2 SkSL stages for After Effects Glow (`glow-ae`)."""
+    hdr = build_uniform_header(dxa_params)
+    s0 = (
+        hdr
+        + _COMMON_SAMPLE_HELPERS
+        + "\n"
+        + _wrap_main(
+            "    half4 raw = image.eval(coord);\n"
+            "    float4 src = float4(unpremul(raw));\n"
+            "    float t = clamp(threshold * 0.01, 0.0, 1.0);\n"
+            "    float lo = max(0.0, t - 0.0627451);\n"
+            "    float hi = min(1.0, t + 0.0627451);\n"
+            "    float _keep = (radius + intensity + composite + operation + dimensions) * 0.0;\n"
+            "    if (basedOn < 0.5) {\n"
+            "        float a = smoothstep(lo, max(lo + 1e-4, hi), src.a) * src.a;\n"
+            "        return half4(half3(0.0), half(clamp(a + _keep, 0.0, 1.0)));\n"
+            "    }\n"
+            "    float3 ramp = smoothstep(float3(lo), float3(max(lo + 1e-4, hi)), src.rgb);\n"
+            "    float a = clamp(src.a + _keep, 0.0, 1.0);\n"
+            "    return half4(half3(clamp(ramp * a, 0.0, 1.0)), half(a));\n"
+        )
+    )
+    hdr_h = hdr.replace("uniform shader image;\n", "uniform shader image;\nuniform shader _aeglow_t;\n")
+    s1 = (
+        hdr_h
+        + "float2 _ae_clamp(float2 p) { return clamp(p, visible.xy * 0.5 + 0.5, max(visible.xy * 0.5 + 0.5, visible.zw * 0.5 - 0.5)); }\n\n"
+        + "half4 main(float2 coord) {\n"
+        "    float2 _c = coord * 2.0;\n"
+        "    if (_c.x < visible.x || _c.x > visible.z || _c.y < visible.y || _c.y > visible.w) return half4(0.0);\n"
+        "    float _keep = (basedOn + threshold + intensity + composite + operation) * 0.0;\n"
+        "    if (dimensions > 1.5 || radius <= 0.05) {\n"
+        "        return _aeglow_t.eval(_ae_clamp(coord)) + half4(half(_keep));\n"
+        "    }\n"
+        "    float sig = max(radius / 2.5, 0.5) * 0.5;\n"
+        "    float stepPx = max(0.5, (3.0 * sig) / 10.0);\n"
+        "    float4 acc = float4(0.0);\n"
+        "    float wsum = 0.0;\n"
+        "    for (int i = -10; i <= 10; i++) {\n"
+        "        float d = float(i) * stepPx;\n"
+        "        float w = exp(-0.5 * (d * d) / max(sig * sig, 0.01));\n"
+        "        acc += float4(_aeglow_t.eval(_ae_clamp(coord + float2(d, 0.0)))) * w;\n"
+        "        wsum += w;\n"
+        "    }\n"
+        "    return half4(clamp(acc / max(wsum, 1e-4) + _keep, 0.0, 1.0));\n"
+        "}\n"
+    )
+    hdr_v = hdr.replace("uniform shader image;\n", "uniform shader image;\nuniform shader _aeglow_h;\n")
+    s2 = (
+        hdr_v
+        + "float2 _ae_clamp_h(float2 p) { return clamp(p, visible.xy * 0.5 + 0.5, max(visible.xy * 0.5 + 0.5, visible.zw * 0.5 - 0.5)); }\n\n"
+        + _wrap_main(
+            "    float4 o = float4(image.eval(coord));\n"
+            "    float4 g = float4(_aeglow_h.eval(_ae_clamp_h(coord * 0.5)));\n"
+            "    if (dimensions < 0.5 || dimensions > 1.5) {\n"
+            "        if (radius > 0.05) {\n"
+            "            float sig = max(radius / 2.5, 0.5) * 0.5;\n"
+            "            float stepPx = max(0.5, (3.0 * sig) / 10.0);\n"
+            "            float4 acc = float4(0.0);\n"
+            "            float wsum = 0.0;\n"
+            "            for (int i = -10; i <= 10; i++) {\n"
+            "                float d = float(i) * stepPx;\n"
+            "                float w = exp(-0.5 * (d * d) / max(sig * sig, 0.01));\n"
+            "                acc += float4(_aeglow_h.eval(_ae_clamp_h(coord * 0.5 + float2(0.0, d)))) * w;\n"
+            "                wsum += w;\n"
+            "            }\n"
+            "            g = acc / max(wsum, 1e-4);\n"
+            "        }\n"
+            "    }\n"
+            "    float _keep = (basedOn + threshold) * 0.0;\n"
+            "    g.rgb *= intensity;\n"
+            "    if (basedOn < 0.5) g.a = min(g.a * intensity, 1.0);\n"
+            "    g = clamp(g, 0.0, 1.0);\n"
+            "    g.rgb = min(g.rgb, float3(g.a));\n"
+            "    float4 r = g;\n"
+            "    if (operation > 0.5 && operation < 1.5) {\n"
+            "        r = o + g * (1.0 - o.a);\n"
+            "    } else if (operation >= 1.5 && operation < 2.5) {\n"
+            "        r = float4(min(o.rgb + g.rgb, float3(1.0)), o.a + g.a - o.a * g.a);\n"
+            "    } else if (operation >= 2.5) {\n"
+            "        r = o + g - o * g;\n"
+            "    }\n"
+            "    if (composite < 0.5) r = o + r * (1.0 - o.a);\n"
+            "    else if (composite < 1.5) r = r + o * (1.0 - r.a);\n"
+            "    r = clamp(r + _keep, 0.0, 1.0);\n"
+            "    r.rgb = min(r.rgb, float3(r.a));\n"
+            "    return half4(r);\n"
+        )
+    )
+    return [
+        {"target": "_aeglow_t", "downsample": 2.0, "sksl": s0},
+        {"target": "_aeglow_h", "downsample": 2.0, "sksl": s1},
+        {"target": "", "downsample": 1.0, "sksl": s2},
+    ]
+
+
+def synthesize_coloristav_sksl(dxa_params: list[dict[str, Any]]) -> str:
+    """Synthesize Skia ES2 SkSL for Red Giant Magic Bullet Colorista V (`colorista-curves`)."""
+    p_by_id = {p["id"]: p for p in dxa_params}
+    core_used = {
+        "shadowsR", "shadowsG", "shadowsB",
+        "midtonesR", "midtonesG", "midtonesB",
+        "highlightsR", "highlightsG", "highlightsB",
+        "temperature", "tint", "exposure",
+        "highlightBoost", "contrast", "highlightRolloff",
+        "saturation", "hue", "vignette", "strength",
+        "clarity", "shadowRegions", "highlightRegions",
+        "controlResponse", "lut", "lutStrength", "showSkin",
+        *(f"hsl{i}" for i in range(24)),
+    }
+    unused = [p["id"] for p in dxa_params if p["id"] not in core_used]
+    keep_stmt = _mb_param_refs(unused, p_by_id)
+    keep_add = " + _mb_keep" if unused else ""
+    helpers = _COMMON_COLOR_HELPERS + _COMMON_SAMPLE_HELPERS
+    body = _wrap_main(
+        "    half4 raw = image.eval(coord);\n"
+        "    float4 src = float4(unpremul(raw));\n"
+        "    if (src.a <= 0.0) return half4(0.0);\n"
+        "    float3 t = clamp(src.rgb, 0.0, 1.0);\n"
+        "    float3 orig = t;\n"
+        "    if (abs(clarity) > 1e-4 || abs(shadowRegions) > 1e-4 || abs(highlightRegions) > 1e-4) {\n"
+        "        float3 blur = (\n"
+        "            float4(unpremul(_nv_sample_clamp(coord + float2(3.0, 0.0)))).rgb +\n"
+        "            float4(unpremul(_nv_sample_clamp(coord - float2(3.0, 0.0)))).rgb +\n"
+        "            float4(unpremul(_nv_sample_clamp(coord + float2(0.0, 3.0)))).rgb +\n"
+        "            float4(unpremul(_nv_sample_clamp(coord - float2(0.0, 3.0)))).rgb\n"
+        "        ) * 0.25;\n"
+        "        float bl = _mb_luma(blur);\n"
+        "        t = clamp(t + (t - blur) * (clarity * 0.008), 0.0, 1.5);\n"
+        "        t *= exp2((1.0 - smoothstep(0.0, 0.5, bl)) * (shadowRegions * 0.01) + smoothstep(0.5, 1.0, bl) * (highlightRegions * 0.01));\n"
+        "    }\n"
+        "    if (highlightBoost > 1e-4) {\n"
+        "        float b = highlightBoost * 0.01;\n"
+        "        float preto = 0.8 - b * 0.3;\n"
+        "        float3 l = _mb_srgb_to_lin(t);\n"
+        "        float3 h1 = max((l - preto) / max(1.0 - preto, 1e-4), 0.0);\n"
+        "        t = _mb_lin_to_srgb(l + h1 * h1 * (b * 6.0));\n"
+        "    }\n"
+        "    float cr = controlResponse > 0.5 ? 1.0 : 0.0;\n"
+        "    t *= exp2(exposure / mix(2.2, 3.2, cr));\n"
+        "    float temp = temperature * 0.005;\n"
+        "    float tn = tint * 0.005;\n"
+        "    t *= float3(exp2(temp - tn), exp2(tn), exp2(-temp - tn));\n"
+        "    if (abs(vignette) > 1e-4) {\n"
+        "        float2 uv = (coord / max(size, float2(1.0))) - 0.5;\n"
+        "        float d = clamp(1.0 - length(uv) * 1.4142, 0.0, 1.0);\n"
+        "        float vig = pow(d, abs(vignette) * 0.0099 + 0.01);\n"
+        "        t *= vignette < 0.0 ? mix(1.0, 6.0 - vig * 5.0, clamp(-vignette * 0.01, 0.0, 1.0)) : mix(1.0, vig, clamp(vignette * 0.01, 0.0, 1.0));\n"
+        "    }\n"
+        "    float3 S = float3(shadowsR, shadowsG, shadowsB);\n"
+        "    float3 H = float3(highlightsR, highlightsG, highlightsB);\n"
+        "    float3 M = max(float3(midtonesR, midtonesG, midtonesB), float3(0.01));\n"
+        "    t = (t * (2.0 - S) + (S - 1.0)) * H;\n"
+        "    t = pow(max(t, float3(1e-5)), 1.0 / M);\n"
+        "    float3 hsl = _mb_rgb_to_hsl(clamp(t, 0.0, 1.0));\n"
+        "    float h = hsl.x;\n"
+        "    float w0 = exp(-pow(fract(h - 0.00 + 0.5) - 0.5, 2.0) * 60.0);\n"
+        "    float w1 = exp(-pow(fract(h - 0.08 + 0.5) - 0.5, 2.0) * 60.0);\n"
+        "    float w2 = exp(-pow(fract(h - 0.16 + 0.5) - 0.5, 2.0) * 60.0);\n"
+        "    float w3 = exp(-pow(fract(h - 0.33 + 0.5) - 0.5, 2.0) * 60.0);\n"
+        "    float w4 = exp(-pow(fract(h - 0.50 + 0.5) - 0.5, 2.0) * 60.0);\n"
+        "    float w5 = exp(-pow(fract(h - 0.66 + 0.5) - 0.5, 2.0) * 60.0);\n"
+        "    float w6 = exp(-pow(fract(h - 0.76 + 0.5) - 0.5, 2.0) * 60.0);\n"
+        "    float w7 = exp(-pow(fract(h - 0.86 + 0.5) - 0.5, 2.0) * 60.0);\n"
+        "    float dh = w0*hsl0 + w1*hsl1 + w2*hsl2 + w3*hsl3 + w4*hsl4 + w5*hsl5 + w6*hsl6 + w7*hsl7;\n"
+        "    float ds = w0*hsl8 + w1*hsl9 + w2*hsl10 + w3*hsl11 + w4*hsl12 + w5*hsl13 + w6*hsl14 + w7*hsl15;\n"
+        "    float dl = w0*hsl16 + w1*hsl17 + w2*hsl18 + w3*hsl19 + w4*hsl20 + w5*hsl21 + w6*hsl22 + w7*hsl23;\n"
+        "    hsl.x = fract(hsl.x + (hue + dh * 0.3) / 360.0);\n"
+        "    hsl.y = clamp(hsl.y * (1.0 + saturation * 0.01) * (1.0 + ds * 0.01), 0.0, 1.0);\n"
+        "    hsl.z = clamp(hsl.z + dl * 0.004, 0.0, 1.0);\n"
+        "    t = _mb_hsl_to_rgb(hsl);\n"
+        "    float cAmt = 1.0 + contrast * 0.08;\n"
+        "    t = clamp((t - 0.5) * max(cAmt, 0.1) + 0.5, 0.0, 1.0);\n"
+        "    if (highlightRolloff > 1e-4) {\n"
+        "        float ro = clamp(highlightRolloff * 0.01, 0.0, 1.0);\n"
+        "        t = mix(t, t / (1.0 + max(t - 0.5, 0.0) * 1.5), ro);\n"
+        "    }\n"
+        "    if (lut > 0.5 && lutStrength > 0.0) {\n"
+        "        float lk = clamp(lutStrength * 0.01, 0.0, 1.0);\n"
+        "        float3 lg = lut < 1.5 ? t * float3(1.06, 1.01, 0.92) : (lut < 2.5 ? mix(t * float3(0.78, 0.95, 1.12), t * float3(1.12, 0.98, 0.84), _mb_luma(t)) : smoothstep(0.02, 0.98, t));\n"
+        "        t = mix(t, lg, lk);\n"
+        "    }\n"
+        "    if (showSkin > 0.5 && abs(hsl.x - 0.07) < 0.08 && hsl.y > 0.15) t = mix(t, float3(1.0, 0.72, 0.55), 0.35);\n"
+        + keep_stmt
+        + f"    t = clamp(mix(orig, t, clamp(strength * 0.01, 0.0, 1.0)){keep_add}, 0.0, 1.0);\n"
+        "    float a = clamp(src.a, 0.0, 1.0);\n"
+        "    return half4(half3(t * a), half(a));\n"
+    )
+    return build_uniform_header(dxa_params) + helpers + "\n" + body
+
+
+def synthesize_xml_only_sksl(stem: str, dxa_params: list[dict[str, Any]]) -> str | None:
+    """Synthesize clean Skia ES2 SkSL for XML-only parameter effects (`missing_shader`)."""
+    p_by_id = {p["id"]: p for p in dxa_params}
+    pids = [p["id"] for p in dxa_params]
+    helpers = _COMMON_COLOR_HELPERS + _COMMON_SAMPLE_HELPERS
+    need_time = False
+
+    if stem == "toji-drawing-progress":
+        unused = [pid for pid in pids if pid not in {"start", "end"}]
+        keep_stmt = _mb_param_refs(unused, p_by_id)
+        keep_add = " + _mb_keep" if unused else ""
+        body = _wrap_main(
+            "    float2 uv = coord / max(size, float2(1.0));\n"
+            "    float s = clamp(start * 0.01, 0.0, 1.0);\n"
+            "    float e = clamp(end * 0.01, 0.0, 1.0);\n"
+            "    float lo = min(s, e), hi = max(s, e);\n"
+            "    float mask = smoothstep(lo - 0.005, lo + 0.005, uv.x) * (1.0 - smoothstep(hi - 0.005, hi + 0.005, uv.x));\n"
+            "    half4 raw = image.eval(coord);\n"
+            + keep_stmt
+            + f"    return half4(raw.rgb * half(mask{keep_add}), raw.a * half(mask));\n"
+        )
+    elif stem == "toji-stroke-color":
+        unused = [pid for pid in pids if pid != "color"]
+        keep_stmt = _mb_param_refs(unused, p_by_id)
+        keep_add = " + _mb_keep" if unused else ""
+        body = _wrap_main(
+            "    half4 raw = image.eval(coord);\n"
+            "    float4 src = float4(unpremul(raw));\n"
+            + keep_stmt
+            + f"    float3 tinted = clamp(mix(src.rgb, color.rgb, clamp(color.a, 0.0, 1.0)){keep_add}, 0.0, 1.0);\n"
+            "    return half4(half3(tinted * src.a), half(src.a));\n"
+        )
+    elif stem == "toji-stroke-taper":
+        unused = [pid for pid in pids if pid not in {"start", "end", "squeeze"}]
+        keep_stmt = _mb_param_refs(unused, p_by_id)
+        keep_add = " + _mb_keep" if unused else ""
+        body = _wrap_main(
+            "    float2 uv = coord / max(size, float2(1.0));\n"
+            "    float w = mix(1.0, mix(clamp(start, 0.0, 2.0), clamp(end, 0.0, 2.0), uv.x), clamp(1.0 - squeeze * 0.5, 0.2, 1.0));\n"
+            "    float y = (uv.y - 0.5) / max(w, 0.05) + 0.5;\n"
+            + keep_stmt
+            + f"    if (y < 0.0 || y > 1.0) return half4(half(_mb_keep if false else 0.0));\n" if False else ""
+            + f"    float inB = (y >= 0.0 && y <= 1.0) ? 1.0 : 0.0;\n"
+            f"    half4 s = _nv_sample_clamp(float2(uv.x, clamp(y, 0.0, 1.0)) * size);\n"
+            f"    return half4(s.rgb * half(inB{keep_add}), s.a * half(inB));\n"
+        )
+    elif stem == "toji-timequant":
+        need_time = True
+        unused = [pid for pid in pids if pid != "stepsPerSecond"]
+        keep_stmt = _mb_param_refs(unused, p_by_id)
+        keep_add = " + _mb_keep" if unused else ""
+        body = _wrap_main(
+            "    float fps = max(stepsPerSecond, 1.0);\n"
+            "    float qt = floor(time * fps) / fps;\n"
+            "    float pulse = 1.0 + sin(qt * 6.2831853) * 0.0;\n"
+            "    half4 raw = image.eval(coord);\n"
+            + keep_stmt
+            + f"    return half4(raw.rgb * half(pulse{keep_add}), raw.a);\n"
+        )
+    elif stem == "toji-echo-keyframe":
+        unused = [pid for pid in pids if pid not in {"seconds", "count", "alpha", "mode"}]
+        keep_stmt = _mb_param_refs(unused, p_by_id)
+        keep_add = " + _mb_keep" if unused else ""
+        body = _wrap_main(
+            "    float2 uv = coord / max(size, float2(1.0));\n"
+            "    float4 acc = float4(image.eval(coord));\n"
+            "    int n = int(clamp(count, 0.0, 6.0));\n"
+            "    float2 stepUv = float2(seconds * 0.03, seconds * 0.015);\n"
+            "    for (int i = 1; i <= 6; i++) {\n"
+            "        if (i > n) break;\n"
+            "        float w = pow(clamp(alpha, 0.0, 1.0), float(i)) * 0.5;\n"
+            "        float4 e = float4(_nv_sample_clamp((uv - stepUv * float(i)) * size)) * w;\n"
+            "        acc = mode > 0.5 ? max(acc, e) : (acc + e * (1.0 - acc.a));\n"
+            "    }\n"
+            + keep_stmt
+            + f"    return half4(clamp(acc{keep_add}, 0.0, 1.0));\n"
+        )
+    elif stem == "toji-parenthelper":
+        unused = [pid for pid in pids if pid not in {"scaleWeight", "rotateWeight", "radiusAdjust"}]
+        keep_stmt = _mb_param_refs(unused, p_by_id)
+        keep_add = " + _mb_keep" if unused else ""
+        body = _wrap_main(
+            "    float2 c = size * 0.5;\n"
+            "    float2 d = (coord - c) / max(scaleWeight, 0.05);\n"
+            "    float ang = radians(rotateWeight * 15.0 + radiusAdjust * 0.1);\n"
+            "    float cs = cos(ang), sn = sin(ang);\n"
+            "    float2 p = c + float2(d.x * cs - d.y * sn, d.x * sn + d.y * cs);\n"
+            + keep_stmt
+            + f"    half4 s = _nv_sample_clamp(p);\n"
+            f"    return half4(s.rgb + half({keep_add or '0.0'}), s.a);\n"
+        )
+    elif stem == "toji-skexnxxpelet":
+        # Color palette showcase effect: maps luminance across selected palette swatches
+        color_pids = [pid for pid in pids if p_by_id[pid]["type"] == "color"]
+        other_pids = [pid for pid in pids if pid not in color_pids]
+        keep_stmt = _mb_param_refs(other_pids, p_by_id)
+        keep_add = " + _mb_keep" if other_pids else ""
+        palette_expr = "float3(0.0)"
+        if color_pids:
+            terms = []
+            n_col = len(color_pids)
+            for idx_c, cpid in enumerate(color_pids):
+                w = f"max(0.0, 1.0 - abs(l * {float(max(1, n_col - 1))} - {float(idx_c)}))"
+                terms.append(f"({cpid}.rgb * {w})")
+            palette_expr = "(" + " + ".join(terms) + ") / max(1.0, " + " + ".join(
+                f"max(0.0, 1.0 - abs(l * {float(max(1, n_col - 1))} - {float(idx_c)}))"
+                for idx_c in range(n_col)
+            ) + ")"
+        body = _wrap_main(
+            "    half4 raw = image.eval(coord);\n"
+            "    float4 src = float4(unpremul(raw));\n"
+            "    float l = _mb_luma(src.rgb);\n"
+            + keep_stmt
+            + f"    float3 pal = clamp({palette_expr}{keep_add}, 0.0, 1.0);\n"
+            "    float3 outc = mix(src.rgb, pal, 0.35);\n"
+            "    return half4(half3(outc * src.a), half(src.a));\n"
+        )
+    elif stem.startswith("toji-repeat"):
+        # Repeat Grid / Line / Radial / Scatter / Path / Standard Repeat
+        core_r = {"count", "offset", "angle", "scale", "alpha"}
+        unused = [pid for pid in pids if pid not in core_r]
+        keep_stmt = _mb_param_refs(unused, p_by_id)
+        keep_add = " + _mb_keep" if unused else ""
+        is_radial = (stem == "toji-repeat-radial")
+        is_grid = (stem == "toji-repeat-grid")
+        max_n = 8
+        extra_step = ""
+        if is_radial and "radius" in p_by_id:
+            extra_step = "        float ang = float(i) * (6.2831853 / max(float(n), 1.0)) + radians(angle);\n        float2 sh = float2(cos(ang), sin(ang)) * (radius * 0.001);\n"
+        elif is_grid and "position" in p_by_id:
+            extra_step = "        float gx = mod(float(i), 3.0) - 1.0;\n        float gy = floor(float(i) / 3.0) - 1.0;\n        float2 sh = float2(gx, gy) * (position * 0.0005) + offset * 0.001;\n"
+        else:
+            extra_step = "        float2 sh = (offset * 0.001 + float2(cos(radians(angle)), sin(radians(angle))) * 0.04) * float(i);\n"
+        body = _wrap_main(
+            "    float2 uv = coord / max(size, float2(1.0));\n"
+            "    float4 acc = float4(image.eval(coord));\n"
+            f"    int n = int(clamp(count, 0.0, {float(max_n)}));\n"
+            f"    for (int i = 1; i <= {max_n}; i++) {{\n"
+            "        if (i > n) break;\n"
+            + extra_step +
+            "        float sc = pow(max(scale, 0.1), float(i));\n"
+            "        float2 puv = (uv - 0.5 - sh) / sc + 0.5;\n"
+            "        if (puv.x >= 0.0 && puv.x <= 1.0 && puv.y >= 0.0 && puv.y <= 1.0) {\n"
+            "            float4 c = float4(_nv_sample_clamp(puv * size)) * pow(clamp(alpha, 0.0, 1.0), float(i));\n"
+            "            acc = acc + c * (1.0 - acc.a);\n"
+            "        }\n"
+            "    }\n"
+            + keep_stmt
+            + f"    return half4(clamp(acc{keep_add}, 0.0, 1.0));\n"
+        )
+    else:
+        return None
+
+    return build_uniform_header(dxa_params, need_time=need_time) + helpers + "\n" + body

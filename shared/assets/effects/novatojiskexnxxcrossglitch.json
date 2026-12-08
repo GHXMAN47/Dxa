@@ -1,0 +1,164 @@
+{
+ "id": "novatojiskexnxxcrossglitch",
+ "name": "Glitch Noise (Alight Motion)",
+ "category": "glitch",
+ "suite": "Alight Motion",
+ "description": "Amazing New Extra FX from the Modder.",
+ "params": [
+  {
+   "id": "progress",
+   "label": "Progress",
+   "type": "float",
+   "default": 1.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "xxc",
+   "label": "Strength",
+   "type": "float",
+   "default": 3.0,
+   "min": 1.0,
+   "max": 3.6,
+   "step": 0.01
+  },
+  {
+   "id": "xxd",
+   "label": "Thickness",
+   "type": "float",
+   "default": 7.0,
+   "min": 6.0,
+   "max": 8.0,
+   "step": 0.01
+  },
+  {
+   "id": "xxf",
+   "label": "Seed",
+   "type": "float",
+   "default": 0.01,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "xxh",
+   "label": "Alpha Noise",
+   "type": "float",
+   "default": 0.15,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "iter",
+   "label": "Sample",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 5.0,
+   "step": 1.0
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "xxi",
+   "label": "Freq Block",
+   "type": "float",
+   "default": 200.0,
+   "min": -10.0,
+   "max": 500.0,
+   "step": 0.1
+  },
+  {
+   "id": "xxj",
+   "label": "Lenght Block",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "xxk",
+   "label": "Width Block",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "xxl",
+   "label": "Y Offset",
+   "type": "float",
+   "default": 0.2,
+   "min": -10.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "xxm",
+   "label": "Distance Block X",
+   "type": "float",
+   "default": 2.0,
+   "min": -10.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "xxn",
+   "label": "Distance Block Y",
+   "type": "float",
+   "default": 8.0,
+   "min": -10.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "xxo",
+   "label": "X Block Offset",
+   "type": "float",
+   "default": 0.5,
+   "min": -10.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "xxp",
+   "label": "Y Block Offset",
+   "type": "float",
+   "default": 0.3,
+   "min": -10.0,
+   "max": 100.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "com.alightcreative.effects.crossglitch",
+ "novaSourceSha256": "0bdf5763916d0f79f3e76d69753686a10e57a4977958b7b18e537f6524df4902",
+ "stages": [
+  {
+   "target": "_sub0_xcipher",
+   "downsample": 2.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nconst int _nova_pass = 0;\nuniform float progress;\nuniform float xxc;\nuniform float xxd;\nuniform float xxf;\nuniform float xxh;\nuniform float iter;\nuniform float alpha;\nuniform float xxi;\nuniform float xxj;\nuniform float xxk;\nuniform float xxl;\nuniform float xxm;\nuniform float xxn;\nuniform float xxo;\nuniform float xxp;\n\nfloat4 newLayer (float4 a ,float4 b ){\nreturn a * (1. - b .a )+ b ;\n}\nfloat2x2 rot2m (float a ){\nfloat s = sin (a );\nfloat c = cos (a );\nreturn float2x2 (c ,- s ,s ,c );\n}\nfloat2 l2s (float2 v ){\nreturn (float4 (v ,0. ,1. )* float4x4(1.0) ).xy ;\n}\nfloat random (float2 st ){\nreturn fract (sin (dot (st .xy ,float2 (12.9898 ,78.233 )))* 43758.5453123 );\n}\nfloat rand (float2 n ){\nreturn fract (sin (dot (n ,float2 (12.9898 ,4.1414 )))* 43758.5453 );\n}\nfloat3 mod289 (float3 x ){\nreturn x - floor (x * (1.0 / 289.0 ))* 289.0 ;\n}\nfloat4 mod289 (float4 x ){\nreturn x - floor (x * (1.0 / 289.0 ))* 289.0 ;\n}\nfloat4 permute (float4 x ){\nreturn mod289 (((x * 34.0 )+ 1.0 )* x );\n}\nfloat4 taylorInvSqrt (float4 r ){\nreturn 1.79284291400159 - 0.85373472095314 * r ;\n}\nfloat snoise3 (float3 v ){\nconst float2 C = float2 (1.0 / 6.0 ,1.0 / 3.0 );\nconst float4 D = float4 (0.0 ,0.5 ,1.0 ,2.0 );\nfloat3 i = floor (v + dot (v ,C .yyy ));\nfloat3 x0 = v - i + dot (i ,C .xxx );\nfloat3 g = step (x0 .yzx ,x0 .xyz );\nfloat3 l = 1.0 - g ;\nfloat3 i1 = min (g .xyz ,l .zxy );\nfloat3 i2 = max (g .xyz ,l .zxy );\nfloat3 x1 = x0 - i1 + C .xxx ;\nfloat3 x2 = x0 - i2 + C .yyy ;\nfloat3 x3 = x0 - D .yyy ;\ni = mod289 (i );\nfloat4 p = permute (permute (permute (i .z + float4 (0.0 ,i1 .z ,i2 .z ,1.0 ))+ i .y + float4 (0.0 ,i1 .y ,i2 .y ,1.0 ))+ i .x + float4 (0.0 ,i1 .x ,i2 .x ,1.0 ));\nfloat n_ = 0.142857142857 ;\nfloat3 ns = n_ * D .wyz - D .xzx ;\nfloat4 j = p - 49.0 * floor (p * ns .z * ns .z );\nfloat4 x_ = floor (j * ns .z );\nfloat4 y_ = floor (j - xxd * x_ );\nfloat4 x = x_ * ns .x + ns .yyyy ;\nfloat4 y = y_ * ns .x + ns .yyyy ;\nfloat4 h = 1.0 - abs (x )- abs (y );\nfloat4 b0 = float4 (x .xy ,y .xy );\nfloat4 b1 = float4 (x .zw ,y .zw );\nfloat4 s0 = floor (b0 )* 2.0 + 1.0 ;\nfloat4 s1 = floor (b1 )* 2.0 + 1.0 ;\nfloat4 sh = - step (h ,float4 (0.0 ));\nfloat4 a0 = b0 .xzyw + s0 .xzyw * sh .xxyy ;\nfloat4 a1 = b1 .xzyw + s1 .xzyw * sh .zzww ;\nfloat3 p0 = float3 (a0 .xy ,h .x );\nfloat3 p1 = float3 (a0 .zw ,h .y );\nfloat3 p2 = float3 (a1 .xy ,h .z );\nfloat3 p3 = float3 (a1 .zw ,h .w );\nfloat4 norm = taylorInvSqrt (float4 (dot (p0 ,p0 ),dot (p1 ,p1 ),dot (p2 ,p2 ),dot (p3 ,p3 )));\np0 *= norm .x ;\np1 *= norm .y ;\np2 *= norm .z ;\np3 *= norm .w ;\nfloat4 m = max (0.6 - float4 (dot (x0 ,x0 ),dot (x1 ,x1 ),dot (x2 ,x2 ),dot (x3 ,x3 )),0.0 );\nm = m * m ;\nreturn 42.0 * dot (m * m ,float4 (dot (p0 ,x0 ),dot (p1 ,x1 ),dot (p2 ,x2 ),dot (p3 ,x3 )));\n}\nhalf4 main(float2 coord){\n    float2 _nova_coord = coord * 2.0;\n    if (_nova_coord.x < visible.x || _nova_coord.x > visible.z || _nova_coord.y < visible.y || _nova_coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nif (_nova_pass == 0 ){\noutColor = float4(unpremul(image.eval(clamp(((_nova_coord / max(size, float2(1.0))) .st) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\n}\nelse if (_nova_pass == 1 ){\nfloat4 texColor = float4(unpremul(image.eval(clamp(((_nova_coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat4 texColorX = float4 (0.0 ,0.0 ,0.0 ,1.0 )* texColor .a ;\nfloat2 iRes = float2 (size .x ,size .y );\nfloat2 syamjaidtz ;\nsyamjaidtz = (_nova_coord / max(size, float2(1.0))) ;\nfloat4 outColor;\nfloat interval = xxc ;\nfloat time = progress ;\nfloat strength = smoothstep (interval * 0.5 ,interval ,interval - mod (time ,interval ));\nfloat2 shake = float2 (strength * 8.0 + 0.5 )* float2 (random (float2 (time ))* 2.0 - 1.0 ,random (float2 (time * 2.0 ))* 2.0 - 1.0 )/ iRes ;\nfloat y = syamjaidtz .y * size .y ;\nfloat rgbWave = (snoise3 (float3 (0.0 ,y * xxf ,time * 400.0 ))* (2.0 + strength * 32.0 )* snoise3 (float3 (0.0 ,y * 0.02 ,time * 200.0 ))* (1.0 + strength * 4.0 )+ step (0.9995 ,sin (y * 0.005 + time * 1.6 ))* 12.0 + step (0.9999 ,sin (y * 0.005 + time * 2.0 ))* - 18.0 )/ size .x ;\nfloat rgbDiff = (6.0 + sin (time * 500.0 + syamjaidtz .y * 40.0 )* (20.0 * strength + 1.0 ))/ size .x ;\nfloat rgbUvX = syamjaidtz .x + rgbWave ;\nfloat r = float4(unpremul(image.eval(clamp((float2 (rgbUvX + rgbDiff ,syamjaidtz .y )+ shake) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).r ;\nfloat g = float4(unpremul(image.eval(clamp((float2 (rgbUvX ,syamjaidtz .y )+ shake) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).g ;\nfloat b = float4(unpremul(image.eval(clamp((float2 (rgbUvX - rgbDiff ,syamjaidtz .y )+ shake) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).b ;\nfloat whiteNoise = (random (syamjaidtz + mod (time ,10.0 ))* 2.0 - 1.0 )* (0.15 + strength * xxh );\nfloat bnTime = floor (time * 20.0 )* xxi ;\nfloat noiseX = step ((snoise3 (float3 (0.0 ,syamjaidtz .x * 3.0 ,bnTime ))+ 1.0 )/ xxj ,0.12 + strength * 0.3 );\nfloat noiseY = step ((snoise3 (float3 (0.0 ,syamjaidtz .y * 3.0 ,bnTime ))+ 1.0 )/ xxk ,0.12 + strength * 0.3 );\nfloat bnMask = noiseX * noiseY ;\nfloat bnUvX = syamjaidtz .x + sin (bnTime )* xxl + rgbWave ;\nfloat bnR = float4(unpremul(image.eval(clamp((float2 (bnUvX + rgbDiff ,syamjaidtz .y )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).r * bnMask ;\nfloat bnG = float4(unpremul(image.eval(clamp((float2 (bnUvX ,syamjaidtz .y )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).g * bnMask ;\nfloat bnB = float4(unpremul(image.eval(clamp((float2 (bnUvX - rgbDiff ,syamjaidtz .y )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).b * bnMask ;\nfloat4 blockNoise = float4 (bnR ,bnG ,bnB ,1.0 );\nfloat bnTime2 = floor (time * 25.0 )* 300.0 ;\nfloat noiseX2 = step ((snoise3 (float3 (0.0 ,syamjaidtz .x * xxm ,bnTime2 ))+ 1.0 )/ 2.0 ,0.12 + strength * xxo );\nfloat noiseY2 = step ((snoise3 (float3 (0.0 ,syamjaidtz .y * xxn ,bnTime2 ))+ 1.0 )/ 2.0 ,0.12 + strength * xxp );\nfloat bnMask2 = noiseX2 * noiseY2 ;\nfloat bnR2 = float4(unpremul(image.eval(clamp((float2 (bnUvX + rgbDiff ,syamjaidtz .y )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).r * bnMask2 ;\nfloat bnG2 = float4(unpremul(image.eval(clamp((float2 (bnUvX ,syamjaidtz .y )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).g * bnMask2 ;\nfloat bnB2 = float4(unpremul(image.eval(clamp((float2 (bnUvX - rgbDiff ,syamjaidtz .y )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).b * bnMask2 ;\nfloat4 blockNoise2 = float4 (bnR2 ,bnG2 ,bnB2 ,1.0 );\nfloat waveNoise = (sin (syamjaidtz .y * 1200.0 )+ 1.0 )/ 2.0 * (0.15 + strength * 0.2 );\noutColor = float4 (r ,g ,b ,1.0 )* (1.0 - bnMask - bnMask2 )+ (whiteNoise + blockNoise + blockNoise2 - waveNoise );\nfloat4 factor = mix (texColorX ,outColor,1.0 );\nfloat4 resultfinal ;\nresultfinal = (max (factor ,texColor )* 1.0 )* texColor .a ;\noutColor = mix (texColor ,resultfinal ,alpha );\n}\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "xcipher",
+   "downsample": 2.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nconst int _nova_pass = 1;\nuniform float progress;\nuniform float xxc;\nuniform float xxd;\nuniform float xxf;\nuniform float xxh;\nuniform float iter;\nuniform float alpha;\nuniform float xxi;\nuniform float xxj;\nuniform float xxk;\nuniform float xxl;\nuniform float xxm;\nuniform float xxn;\nuniform float xxo;\nuniform float xxp;\n\nfloat4 newLayer (float4 a ,float4 b ){\nreturn a * (1. - b .a )+ b ;\n}\nfloat2x2 rot2m (float a ){\nfloat s = sin (a );\nfloat c = cos (a );\nreturn float2x2 (c ,- s ,s ,c );\n}\nfloat2 l2s (float2 v ){\nreturn (float4 (v ,0. ,1. )* float4x4(1.0) ).xy ;\n}\nfloat random (float2 st ){\nreturn fract (sin (dot (st .xy ,float2 (12.9898 ,78.233 )))* 43758.5453123 );\n}\nfloat rand (float2 n ){\nreturn fract (sin (dot (n ,float2 (12.9898 ,4.1414 )))* 43758.5453 );\n}\nfloat3 mod289 (float3 x ){\nreturn x - floor (x * (1.0 / 289.0 ))* 289.0 ;\n}\nfloat4 mod289 (float4 x ){\nreturn x - floor (x * (1.0 / 289.0 ))* 289.0 ;\n}\nfloat4 permute (float4 x ){\nreturn mod289 (((x * 34.0 )+ 1.0 )* x );\n}\nfloat4 taylorInvSqrt (float4 r ){\nreturn 1.79284291400159 - 0.85373472095314 * r ;\n}\nfloat snoise3 (float3 v ){\nconst float2 C = float2 (1.0 / 6.0 ,1.0 / 3.0 );\nconst float4 D = float4 (0.0 ,0.5 ,1.0 ,2.0 );\nfloat3 i = floor (v + dot (v ,C .yyy ));\nfloat3 x0 = v - i + dot (i ,C .xxx );\nfloat3 g = step (x0 .yzx ,x0 .xyz );\nfloat3 l = 1.0 - g ;\nfloat3 i1 = min (g .xyz ,l .zxy );\nfloat3 i2 = max (g .xyz ,l .zxy );\nfloat3 x1 = x0 - i1 + C .xxx ;\nfloat3 x2 = x0 - i2 + C .yyy ;\nfloat3 x3 = x0 - D .yyy ;\ni = mod289 (i );\nfloat4 p = permute (permute (permute (i .z + float4 (0.0 ,i1 .z ,i2 .z ,1.0 ))+ i .y + float4 (0.0 ,i1 .y ,i2 .y ,1.0 ))+ i .x + float4 (0.0 ,i1 .x ,i2 .x ,1.0 ));\nfloat n_ = 0.142857142857 ;\nfloat3 ns = n_ * D .wyz - D .xzx ;\nfloat4 j = p - 49.0 * floor (p * ns .z * ns .z );\nfloat4 x_ = floor (j * ns .z );\nfloat4 y_ = floor (j - xxd * x_ );\nfloat4 x = x_ * ns .x + ns .yyyy ;\nfloat4 y = y_ * ns .x + ns .yyyy ;\nfloat4 h = 1.0 - abs (x )- abs (y );\nfloat4 b0 = float4 (x .xy ,y .xy );\nfloat4 b1 = float4 (x .zw ,y .zw );\nfloat4 s0 = floor (b0 )* 2.0 + 1.0 ;\nfloat4 s1 = floor (b1 )* 2.0 + 1.0 ;\nfloat4 sh = - step (h ,float4 (0.0 ));\nfloat4 a0 = b0 .xzyw + s0 .xzyw * sh .xxyy ;\nfloat4 a1 = b1 .xzyw + s1 .xzyw * sh .zzww ;\nfloat3 p0 = float3 (a0 .xy ,h .x );\nfloat3 p1 = float3 (a0 .zw ,h .y );\nfloat3 p2 = float3 (a1 .xy ,h .z );\nfloat3 p3 = float3 (a1 .zw ,h .w );\nfloat4 norm = taylorInvSqrt (float4 (dot (p0 ,p0 ),dot (p1 ,p1 ),dot (p2 ,p2 ),dot (p3 ,p3 )));\np0 *= norm .x ;\np1 *= norm .y ;\np2 *= norm .z ;\np3 *= norm .w ;\nfloat4 m = max (0.6 - float4 (dot (x0 ,x0 ),dot (x1 ,x1 ),dot (x2 ,x2 ),dot (x3 ,x3 )),0.0 );\nm = m * m ;\nreturn 42.0 * dot (m * m ,float4 (dot (p0 ,x0 ),dot (p1 ,x1 ),dot (p2 ,x2 ),dot (p3 ,x3 )));\n}\nhalf4 main(float2 coord){\n    float2 _nova_coord = coord * 2.0;\n    if (_nova_coord.x < visible.x || _nova_coord.x > visible.z || _nova_coord.y < visible.y || _nova_coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nif (_nova_pass == 0 ){\noutColor = float4(unpremul(image.eval(clamp(((_nova_coord / max(size, float2(1.0))) .st) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\n}\nelse if (_nova_pass == 1 ){\nfloat4 texColor = float4(unpremul(image.eval(clamp(((_nova_coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat4 texColorX = float4 (0.0 ,0.0 ,0.0 ,1.0 )* texColor .a ;\nfloat2 iRes = float2 (size .x ,size .y );\nfloat2 syamjaidtz ;\nsyamjaidtz = (_nova_coord / max(size, float2(1.0))) ;\nfloat4 outColor;\nfloat interval = xxc ;\nfloat time = progress ;\nfloat strength = smoothstep (interval * 0.5 ,interval ,interval - mod (time ,interval ));\nfloat2 shake = float2 (strength * 8.0 + 0.5 )* float2 (random (float2 (time ))* 2.0 - 1.0 ,random (float2 (time * 2.0 ))* 2.0 - 1.0 )/ iRes ;\nfloat y = syamjaidtz .y * size .y ;\nfloat rgbWave = (snoise3 (float3 (0.0 ,y * xxf ,time * 400.0 ))* (2.0 + strength * 32.0 )* snoise3 (float3 (0.0 ,y * 0.02 ,time * 200.0 ))* (1.0 + strength * 4.0 )+ step (0.9995 ,sin (y * 0.005 + time * 1.6 ))* 12.0 + step (0.9999 ,sin (y * 0.005 + time * 2.0 ))* - 18.0 )/ size .x ;\nfloat rgbDiff = (6.0 + sin (time * 500.0 + syamjaidtz .y * 40.0 )* (20.0 * strength + 1.0 ))/ size .x ;\nfloat rgbUvX = syamjaidtz .x + rgbWave ;\nfloat r = float4(unpremul(image.eval(clamp((float2 (rgbUvX + rgbDiff ,syamjaidtz .y )+ shake) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).r ;\nfloat g = float4(unpremul(image.eval(clamp((float2 (rgbUvX ,syamjaidtz .y )+ shake) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).g ;\nfloat b = float4(unpremul(image.eval(clamp((float2 (rgbUvX - rgbDiff ,syamjaidtz .y )+ shake) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).b ;\nfloat whiteNoise = (random (syamjaidtz + mod (time ,10.0 ))* 2.0 - 1.0 )* (0.15 + strength * xxh );\nfloat bnTime = floor (time * 20.0 )* xxi ;\nfloat noiseX = step ((snoise3 (float3 (0.0 ,syamjaidtz .x * 3.0 ,bnTime ))+ 1.0 )/ xxj ,0.12 + strength * 0.3 );\nfloat noiseY = step ((snoise3 (float3 (0.0 ,syamjaidtz .y * 3.0 ,bnTime ))+ 1.0 )/ xxk ,0.12 + strength * 0.3 );\nfloat bnMask = noiseX * noiseY ;\nfloat bnUvX = syamjaidtz .x + sin (bnTime )* xxl + rgbWave ;\nfloat bnR = float4(unpremul(image.eval(clamp((float2 (bnUvX + rgbDiff ,syamjaidtz .y )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).r * bnMask ;\nfloat bnG = float4(unpremul(image.eval(clamp((float2 (bnUvX ,syamjaidtz .y )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).g * bnMask ;\nfloat bnB = float4(unpremul(image.eval(clamp((float2 (bnUvX - rgbDiff ,syamjaidtz .y )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).b * bnMask ;\nfloat4 blockNoise = float4 (bnR ,bnG ,bnB ,1.0 );\nfloat bnTime2 = floor (time * 25.0 )* 300.0 ;\nfloat noiseX2 = step ((snoise3 (float3 (0.0 ,syamjaidtz .x * xxm ,bnTime2 ))+ 1.0 )/ 2.0 ,0.12 + strength * xxo );\nfloat noiseY2 = step ((snoise3 (float3 (0.0 ,syamjaidtz .y * xxn ,bnTime2 ))+ 1.0 )/ 2.0 ,0.12 + strength * xxp );\nfloat bnMask2 = noiseX2 * noiseY2 ;\nfloat bnR2 = float4(unpremul(image.eval(clamp((float2 (bnUvX + rgbDiff ,syamjaidtz .y )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).r * bnMask2 ;\nfloat bnG2 = float4(unpremul(image.eval(clamp((float2 (bnUvX ,syamjaidtz .y )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).g * bnMask2 ;\nfloat bnB2 = float4(unpremul(image.eval(clamp((float2 (bnUvX - rgbDiff ,syamjaidtz .y )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).b * bnMask2 ;\nfloat4 blockNoise2 = float4 (bnR2 ,bnG2 ,bnB2 ,1.0 );\nfloat waveNoise = (sin (syamjaidtz .y * 1200.0 )+ 1.0 )/ 2.0 * (0.15 + strength * 0.2 );\noutColor = float4 (r ,g ,b ,1.0 )* (1.0 - bnMask - bnMask2 )+ (whiteNoise + blockNoise + blockNoise2 - waveNoise );\nfloat4 factor = mix (texColorX ,outColor,1.0 );\nfloat4 resultfinal ;\nresultfinal = (max (factor ,texColor )* 1.0 )* texColor .a ;\noutColor = mix (texColor ,resultfinal ,alpha );\n}\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader xcipher;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass = 1;\nuniform float progress;\nuniform float xxc;\nuniform float xxd;\nuniform float xxf;\nuniform float xxh;\nuniform float iter;\nuniform float alpha;\nuniform float xxi;\nuniform float xxj;\nuniform float xxk;\nuniform float xxl;\nuniform float xxm;\nuniform float xxn;\nuniform float xxo;\nuniform float xxp;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nconst float3 luminance = float3 (0.2126 ,0.7152 ,0.0722 );\nfloat phiQuarter = 90.0 * 0.0174533 ;\nfloat enchantDecryption = 8.0 ;\nfloat keyDecryptSyamjaiDtz = 0.9437783263558636552773779942158097588536773368975365333669932179095447336777 ;\nfloat keyDecryptSec = 0.63558636552773779942158097588536773368975365333669932179095447336777 ;\nfloat keyDecryptThird = 0.73779942158097588536773368975365333669932179095447336777 ;\nkeyDecryptSyamjaiDtz = 1.0 ;\nfloat4 DecodingFX = float4(unpremul(xcipher.eval(clamp(((coord / max(size, float2(1.0)))) * (size / 2.0), (visible.xy / 2.0 + 0.5), max(visible.xy / 2.0 + 0.5, visible.zw / 2.0 - 0.5)))))* keyDecryptSyamjaiDtz ;\n{ float4 _nova_out = clamp(DecodingFX, 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+  }
+ ],
+ "thumbnail": "thumb/novatojiskexnxxcrossglitch.webp"
+}

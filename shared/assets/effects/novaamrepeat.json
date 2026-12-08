@@ -1,0 +1,70 @@
+{
+ "id": "novaamrepeat",
+ "name": "Repeat (AM)",
+ "category": "repeat",
+ "suite": "Alight Motion",
+ "description": "Dynamically generates multiple copies of the layer (Alight Motion's Repeat).",
+ "params": [
+  {
+   "id": "count",
+   "label": "Contagem",
+   "type": "float",
+   "default": 10.0,
+   "min": 0.0,
+   "max": 9999.0,
+   "step": 1.0
+  },
+  {
+   "id": "p_time",
+   "label": "Tempo",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 9999.0,
+   "step": 0.1
+  },
+  {
+   "id": "offset",
+   "label": "Deslocamento",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Ângulo",
+   "type": "angle",
+   "default": 0.0,
+   "min": -1800.0,
+   "max": 1800.0,
+   "step": 0.1
+  },
+  {
+   "id": "scale",
+   "label": "Escala",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alfa",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  }
+ ],
+ "novaId": "nova.effect.am-repeat",
+ "novaSourceSha256": "5d2a40e747da6b4ac94589ffcd482e2818270ba5349b6dbee5be240b5d843117",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float count;\nuniform float p_time;\nuniform float2 offset;\nuniform float angle;\nuniform float scale;\nuniform float alpha;\n\n\nfloat2 _nv_bounds_lo() { return visible.xy + 0.5; }\nfloat2 _nv_bounds_hi() { return max(visible.xy + 0.5, visible.zw - 0.5); }\n\nhalf4 _nv_sample_clamp(float2 p) {\n    return image.eval(clamp(p, _nv_bounds_lo(), _nv_bounds_hi()));\n}\n\nfloat2 _nv_wrap_uv(float2 uv, float wx, float wy) {\n    float2 outUv = uv;\n    if (wx > 1.5) {\n        float t = mod(uv.x, 2.0);\n        outUv.x = t > 1.0 ? 2.0 - t : t;\n    } else if (wx > 0.5) {\n        outUv.x = fract(uv.x);\n    }\n    if (wy > 1.5) {\n        float t = mod(uv.y, 2.0);\n        outUv.y = t > 1.0 ? 2.0 - t : t;\n    } else if (wy > 0.5) {\n        outUv.y = fract(uv.y);\n    }\n    return outUv;\n}\n\nhalf4 _nv_sample_wrap_uv(float2 uv, float wx, float wy) {\n    float2 wuv = _nv_wrap_uv(uv, wx, wy);\n    if ((wx < 0.5 && (wuv.x < 0.0 || wuv.x > 1.0)) ||\n        (wy < 0.5 && (wuv.y < 0.0 || wuv.y > 1.0))) {\n        return half4(0.0);\n    }\n    return _nv_sample_clamp(wuv * size);\n}\n\nfloat _nv_hash21(float2 p) {\n    return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);\n}\n\nfloat _nv_noise1(float x) {\n    float i = floor(x);\n    float f = fract(x);\n    float u = f * f * (3.0 - 2.0 * f);\n    return mix(_nv_hash21(float2(i, 0.37)), _nv_hash21(float2(i + 1.0, 0.37)), u) * 2.0 - 1.0;\n}\n\nfloat _nv_noise2(float2 p) {\n    float2 i = floor(p);\n    float2 f = fract(p);\n    float2 u = f * f * (3.0 - 2.0 * f);\n    float a = _nv_hash21(i);\n    float b = _nv_hash21(i + float2(1.0, 0.0));\n    float c = _nv_hash21(i + float2(0.0, 1.0));\n    float d = _nv_hash21(i + float2(1.0, 1.0));\n    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);\n}\n\nfloat _nv_wave(float ph, float kind) {\n    float f = fract(ph);\n    if (kind < 0.5) return sin(ph * 6.2831853);\n    if (kind < 1.5) return 1.0 - 4.0 * abs(f - 0.5);\n    if (kind < 2.5) return f < 0.5 ? 1.0 : -1.0;\n    if (kind < 3.5) return 2.0 * f - 1.0;\n    return _nv_noise1(ph * 2.0);\n}\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 acc = float4(0.0);\n    int n = int(clamp(count, 1.0, 12.0));\n    float rad = radians(angle);\n    float2 offPx = (offset - 0.5) * size + float2(p_time * 2.0, 0.0);\n    for (int i = 0; i < 12; i++) {\n        if (i >= n) break;\n        float fi = float(i);\n        float sc = pow(max(scale, 0.05), fi);\n        float a = rad * fi;\n        float c = cos(-a), s = sin(-a);\n        float2 d = (coord - size * 0.5 - offPx * fi) / sc;\n        float2 p = float2(d.x * c - d.y * s, d.x * s + d.y * c) + size * 0.5;\n        if (p.x >= 0.0 && p.x <= size.x && p.y >= 0.0 && p.y <= size.y) {\n            float4 smp = float4(unpremul(_nv_sample_clamp(p)));\n            float w = pow(clamp(alpha, 0.0, 1.0), fi) * smp.a;\n            acc.rgb = acc.rgb + smp.rgb * w * (1.0 - acc.a);\n            acc.a = acc.a + w * (1.0 - acc.a);\n        }\n    }\n    float aOut = clamp(acc.a, 0.0, 1.0);\n    return half4(half3(acc.rgb), half(aOut));\n}\n",
+ "thumbnail": "thumb/novaamrepeat.webp"
+}

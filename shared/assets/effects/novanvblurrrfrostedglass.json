@@ -1,0 +1,51 @@
+{
+ "id": "novanvblurrrfrostedglass",
+ "name": "Frosted Glass (Blurrr)",
+ "category": "blur",
+ "suite": "Blurr",
+ "description": "Jittered sampling plus blur — steamed-up window.",
+ "params": [
+  {
+   "id": "blur",
+   "label": "Desfoque",
+   "type": "float",
+   "default": 4.0,
+   "min": 0.0,
+   "max": 30.0,
+   "step": 0.01
+  },
+  {
+   "id": "jitter",
+   "label": "Granulado",
+   "type": "float",
+   "default": 0.006,
+   "min": 0.0,
+   "max": 0.03,
+   "step": 0.01
+  },
+  {
+   "id": "seed",
+   "label": "Semente",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 20.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.blurrr.frostedglass",
+ "novaSourceSha256": "fa120359de4da770454db7f8174710bd51480dadffff5cfef3cbfa220b6db379",
+ "stages": [
+  {
+   "target": "hblur",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nconst int _nova_pass = 0;\nuniform float blur;\nuniform float jitter;\nuniform float seed;\n\nfloat hash21 (float2 p ){\np = fract (p * float2 (123.34 ,456.21 ));\np += dot (p ,p + 45.32 );\nreturn fract (p .x * p .y );\n}\nconst int N = 9 ;\nconst float OFF [9 ]= float [9 ](- 4.0 ,- 3.0 ,- 2.0 ,- 1.0 ,0.0 ,1.0 ,2.0 ,3.0 ,4.0 );\nconst float WT [9 ]= float [9 ](0.028 ,0.070 ,0.133 ,0.196 ,0.228 ,0.196 ,0.133 ,0.070 ,0.028 );\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 d = (_nova_pass == 0 )? float2 (1.0 ,0.0 ): float2 (0.0 ,1.0 );\nfloat r = blur * pixel ;\nfloat2 passo = d * (1.0 / max(size, float2(1.0))) * r ;\nfloat2 j = float2 (hash21 ((coord / max(size, float2(1.0))) * size + float2 (seed ,0.0 ))- 0.5 ,hash21 ((coord / max(size, float2(1.0))) * size + float2 (0.0 ,seed + 7.0 ))- 0.5 )* jitter ;\nfloat4 soma = float4 (0.0 );\nfloat pesoTot = 0.0 ;\nfor (int i = 0 ;\ni < N ;\ni ++ ){\nfloat2 u = (coord / max(size, float2(1.0))) + passo * OFF [i ]+ j ;\nfloat4 c = (_nova_pass == 0 )? float4(unpremul(image.eval(clamp((u) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))): float4(0.0);\nsoma += c * WT [i ];\npesoTot += WT [i ];\n}\n{ float4 _nova_out = clamp(soma / pesoTot, 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+  },
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader hblur;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nconst int _nova_pass = 1;\nuniform float blur;\nuniform float jitter;\nuniform float seed;\n\nfloat hash21 (float2 p ){\np = fract (p * float2 (123.34 ,456.21 ));\np += dot (p ,p + 45.32 );\nreturn fract (p .x * p .y );\n}\nconst int N = 9 ;\nconst float OFF [9 ]= float [9 ](- 4.0 ,- 3.0 ,- 2.0 ,- 1.0 ,0.0 ,1.0 ,2.0 ,3.0 ,4.0 );\nconst float WT [9 ]= float [9 ](0.028 ,0.070 ,0.133 ,0.196 ,0.228 ,0.196 ,0.133 ,0.070 ,0.028 );\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 d = (_nova_pass == 0 )? float2 (1.0 ,0.0 ): float2 (0.0 ,1.0 );\nfloat r = blur * pixel ;\nfloat2 passo = d * (1.0 / max(size, float2(1.0))) * r ;\nfloat2 j = float2 (hash21 ((coord / max(size, float2(1.0))) * size + float2 (seed ,0.0 ))- 0.5 ,hash21 ((coord / max(size, float2(1.0))) * size + float2 (0.0 ,seed + 7.0 ))- 0.5 )* jitter ;\nfloat4 soma = float4 (0.0 );\nfloat pesoTot = 0.0 ;\nfor (int i = 0 ;\ni < N ;\ni ++ ){\nfloat2 u = (coord / max(size, float2(1.0))) + passo * OFF [i ]+ j ;\nfloat4 c = (_nova_pass == 0 )? float4(unpremul(image.eval(clamp((u) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))): float4(unpremul(hblur.eval(clamp((u) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nsoma += c * WT [i ];\npesoTot += WT [i ];\n}\n{ float4 _nova_out = clamp(soma / pesoTot, 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+  }
+ ],
+ "thumbnail": "thumb/novanvblurrrfrostedglass.webp"
+}

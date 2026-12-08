@@ -1,0 +1,51 @@
+{
+ "id": "novavegasunsharpmask",
+ "name": "Unsharp Mask (VEGAS)",
+ "category": "blur",
+ "suite": "Nova",
+ "description": "VEGAS Pro's Unsharp Mask: the same radius, amount and threshold.",
+ "params": [
+  {
+   "id": "amount",
+   "label": "Quantidade",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Raio",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "threshold",
+   "label": "Limiar",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.vegasunsharpmask",
+ "novaSourceSha256": "ddaec3a337ea26058dc3e004dda026cf36ba31643854e0f7930c8274213c90c9",
+ "stages": [
+  {
+   "target": "umH",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass = 0;\nuniform float amount;\nuniform float radius;\nuniform float threshold;\n\nfloat4 lerEntrada (float2 uv ){\nreturn float4(unpremul(image.eval(clamp((clamp (uv ,0.5 * (1.0 / max(size, float2(1.0))) ,1.0 - 0.5 * (1.0 / max(size, float2(1.0))) )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\n}\nfloat4 lerH (float2 uv ){\nreturn float4(0.0);\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat sigma = 0.301 * max (radius ,0.0 )* max (size .x ,size .y )+ 0.405 ;\nint n = int (clamp (ceil (4.0 * sigma ),1.0 ,48.0 ));\nfloat d = 4.0 * sigma / float (n );\nfloat2 eixo = (_nova_pass == 0 )? float2 ((1.0 / max(size, float2(1.0))) .x ,0.0 ): float2 (0.0 ,(1.0 / max(size, float2(1.0))) .y );\nfloat4 soma = float4 (0.0 );\nfloat pesos = 0.0 ;\nfor (int i = - 48 ;\ni <= 48 ;\ni ++ ){\nif (abs (i )> n )continue ;\nfloat x = float (i )* d ;\nfloat g = exp (- 0.5 * x * x / (sigma * sigma ));\nsoma += g * ((_nova_pass == 0 )? lerEntrada (uv + x * eixo ): lerH (uv + x * eixo ));\npesos += g ;\n}\nfloat4 desf = soma / pesos ;\nif (_nova_pass == 0 ){\noutColor = desf ;\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nfloat4 c = lerEntrada (uv );\nfloat3 dif = c .rgb - desf .rgb ;\nfloat3 niveis = floor (abs (dif )* 255.0 + 0.5 );\nfloat3 passa = threshold > 0.0 ? step (float3 (127.5 * threshold + 1e-4 ),niveis ): float3 (1.0 );\noutColor = float4 (clamp (c .rgb + amount * dif * passa ,0.0 ,1.0 ),c .a );\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader umH;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass = 1;\nuniform float amount;\nuniform float radius;\nuniform float threshold;\n\nfloat4 lerEntrada (float2 uv ){\nreturn float4(unpremul(image.eval(clamp((clamp (uv ,0.5 * (1.0 / max(size, float2(1.0))) ,1.0 - 0.5 * (1.0 / max(size, float2(1.0))) )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\n}\nfloat4 lerH (float2 uv ){\nreturn float4(unpremul(umH.eval(clamp((clamp (uv ,0.5 * (1.0 / max(size, float2(1.0))) ,1.0 - 0.5 * (1.0 / max(size, float2(1.0))) )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat sigma = 0.301 * max (radius ,0.0 )* max (size .x ,size .y )+ 0.405 ;\nint n = int (clamp (ceil (4.0 * sigma ),1.0 ,48.0 ));\nfloat d = 4.0 * sigma / float (n );\nfloat2 eixo = (_nova_pass == 0 )? float2 ((1.0 / max(size, float2(1.0))) .x ,0.0 ): float2 (0.0 ,(1.0 / max(size, float2(1.0))) .y );\nfloat4 soma = float4 (0.0 );\nfloat pesos = 0.0 ;\nfor (int i = - 48 ;\ni <= 48 ;\ni ++ ){\nif (abs (i )> n )continue ;\nfloat x = float (i )* d ;\nfloat g = exp (- 0.5 * x * x / (sigma * sigma ));\nsoma += g * ((_nova_pass == 0 )? lerEntrada (uv + x * eixo ): lerH (uv + x * eixo ));\npesos += g ;\n}\nfloat4 desf = soma / pesos ;\nif (_nova_pass == 0 ){\noutColor = desf ;\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nfloat4 c = lerEntrada (uv );\nfloat3 dif = c .rgb - desf .rgb ;\nfloat3 niveis = floor (abs (dif )* 255.0 + 0.5 );\nfloat3 passa = threshold > 0.0 ? step (float3 (127.5 * threshold + 1e-4 ),niveis ): float3 (1.0 );\noutColor = float4 (clamp (c .rgb + amount * dif * passa ,0.0 ,1.0 ),c .a );\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  }
+ ],
+ "thumbnail": "thumb/novavegasunsharpmask.webp"
+}

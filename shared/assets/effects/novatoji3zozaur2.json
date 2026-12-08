@@ -1,0 +1,91 @@
+{
+ "id": "novatoji3zozaur2",
+ "name": "Cosine Web (Zozuar 2)",
+ "category": "procedural",
+ "suite": "Alight Motion",
+ "description": "Rotating cosine web variant with iterative accumulation (Shadertoy port).",
+ "params": [
+  {
+   "id": "TIME_SPEED",
+   "label": "Time Speed",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.001
+  },
+  {
+   "id": "ITER",
+   "label": "Iterations",
+   "type": "float",
+   "default": 30.0,
+   "min": 1.0,
+   "max": 64.0,
+   "step": 1.0
+  },
+  {
+   "id": "ROT",
+   "label": "Rotation (rad)",
+   "type": "float",
+   "default": 1.0,
+   "min": -12.0,
+   "max": 12.0,
+   "step": 0.001
+  },
+  {
+   "id": "S0",
+   "label": "Start Scale S",
+   "type": "float",
+   "default": 10.0,
+   "min": 0.1,
+   "max": 64.0,
+   "step": 0.01
+  },
+  {
+   "id": "S_GROW",
+   "label": "Scale Growth",
+   "type": "float",
+   "default": 1.2,
+   "min": 1.0,
+   "max": 2.5,
+   "step": 0.001
+  },
+  {
+   "id": "COLOR_MUL",
+   "label": "Color Multiplier",
+   "type": "color",
+   "default": "#ff010204"
+  },
+  {
+   "id": "ADD_BIAS",
+   "label": "Add Bias",
+   "type": "float",
+   "default": 0.15,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "DETAIL",
+   "label": "Detail (1/len(N))",
+   "type": "float",
+   "default": 0.005,
+   "min": 0.0,
+   "max": 0.05,
+   "step": 0.0005
+  },
+  {
+   "id": "GAMMA",
+   "label": "Gamma",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.2,
+   "max": 2.2,
+   "step": 0.01
+  }
+ ],
+ "novaId": "com.alightcreative.effects.cos_web_zozuar_2",
+ "novaSourceSha256": "89d14cd26c0c4dc662e69f52d423b9433b04d5fb2666c1dd783579c98d6e9541",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float TIME_SPEED;\nuniform float ITER;\nuniform float ROT;\nuniform float S0;\nuniform float S_GROW;\nuniform float4 COLOR_MUL;\nuniform float ADD_BIAS;\nuniform float DETAIL;\nuniform float GAMMA;\n\nfloat2x2 rotate2D (float r ){\nreturn float2x2 (cos (r ),sin (r ),- sin (r ),cos (r ));\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 R = size ;\nfloat2 uv = ((coord / max(size, float2(1.0))) * R - 0.5 * R )/ max (R .y ,1.0 );\nfloat3 col = float3 (0.0 );\nfloat t = time * TIME_SPEED ;\nfloat2 n = float2 (0.0 ),q ;\nfloat2 N = float2 (0.0 );\nfloat2 p = uv + t / 10.0 ;\nfloat S = S0 ;\nfloat2x2 m = rotate2D (ROT );\nint iters = int (clamp (ITER ,1.0 ,64.0 ));\nconst int MAX_IT = 64 ;\nfor (int j = 0 ;\nj < MAX_IT ;\n++ j ){\nif (j >= iters )break ;\np = m * p ;\nn = m * n ;\nq = p * S + float (j )+ n + t ;\nn += sin (q );\nN += cos (q )/ S ;\nS *= S_GROW ;\n}\nfloat3 cm = COLOR_MUL .rgb ;\nfloat invLen = (length (N )> 1e-6 )? (DETAIL / length (N )): 0.0 ;\ncol = cm * ((N .x + N .y + ADD_BIAS )+ invLen );\ncol = pow (max (col ,0.0 ),float3 (GAMMA ));\n{ float4 _nova_out = clamp(float4 (col ,1.0 ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novatoji3zozaur2.webp"
+}

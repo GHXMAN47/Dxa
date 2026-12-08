@@ -1,0 +1,11 @@
+{
+ "id": "novanvnodevideovectorgraphics",
+ "name": "Vectorgraphics (NV)",
+ "category": "stylize",
+ "suite": "Node Video",
+ "description": "NodeVideo effect 'NodeVideo/VectorGraphics', decompiled do bundle .unity3d.",
+ "params": [],
+ "novaId": "nv.effect.nodevideo-vectorgraphics",
+ "novaSourceSha256": "7a5caf9c543bac9fbe4f5702cf9081ff166d920c34293322e12d140246ffa0d0",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n{ float4 _nova_out = clamp(half4(1.0), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }return half4(0.0);}\n"
+}

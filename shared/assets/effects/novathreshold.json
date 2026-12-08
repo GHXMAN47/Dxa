@@ -1,0 +1,43 @@
+{
+ "id": "novathreshold",
+ "name": "Threshold",
+ "category": "color",
+ "suite": "Nova",
+ "description": "Pure black and white at a cut point.",
+ "params": [
+  {
+   "id": "level",
+   "label": "Nível",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "softness",
+   "label": "Suavidade",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 0.5,
+   "step": 0.001
+  },
+  {
+   "id": "darkColor",
+   "label": "Escuro",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "lightColor",
+   "label": "Claro",
+   "type": "color",
+   "default": "#ffffffff"
+  }
+ ],
+ "novaId": "nova.effect.threshold",
+ "novaSourceSha256": "fb0919a3f76e31df347f08e5afa2654d287d1bb59980b0aca556b58f3828860a",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float level;\nuniform float softness;\nuniform float4 darkColor;\nuniform float4 lightColor;\n\nint luminanciaDoAe (int3 n ){\n(int (return (9798 * n .r + 19235 * n .g + 3735 * n .b + 16384 ))/ 32768 );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 color = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat mask ;\nif (softness <= 0.0 ){\nint3 n = int3 (floor (clamp (color .rgb ,0.0 ,1.0 )* 255.0 + 0.5 ));\nfloat x = level * 255.0 ;\nfloat perto = floor (x + 0.5 );\nif (abs (x - perto )< 0.0001 )x = perto ;\nint limiar = x < 0.0 ? 0 : min (255 ,int (floor (x ))+ 1 );\nmask = luminanciaDoAe (n )>= limiar ? 1.0 : 0.0 ;\n}\nelse {\nfloat luma = dot (color .rgb ,float3 (0.299 ,0.587 ,0.114 ));\nmask = smoothstep (level - softness ,level + softness ,luma );\n}\nfloat3 result = mix (darkColor .rgb ,lightColor .rgb ,mask );\n{ float4 _nova_out = clamp(float4 (result ,color .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novathreshold.webp"
+}

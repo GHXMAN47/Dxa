@@ -1,0 +1,49 @@
+{
+ "id": "novatoji360reorientsphere",
+ "name": "360 Reorient Sphere (Alight Motion)",
+ "category": "3d",
+ "suite": "Alight Motion",
+ "description": "Applies 360reorientsphere to the layer.",
+ "params": [
+  {
+   "id": "orient",
+   "label": "Orientation",
+   "type": "angle",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "rotate_x",
+   "label": "Rotation X",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "rotate_y",
+   "label": "Rotation Y",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "rotate_z",
+   "label": "Rotation Z",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  }
+ ],
+ "novaId": "com.alightcreative.effects.360-reorient-sphere",
+ "novaSourceSha256": "d47888999e9f1fafa5e962f68302ac99f746f28c49690b3d4905c0fb8586516d",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float orient;\nuniform float rotate_x;\nuniform float rotate_y;\nuniform float rotate_z;\n\nfloat4x4 _nova_orient_mat(float _nova_deg) {\n    float _nova_r = radians(_nova_deg);\n    float _nova_c = cos(_nova_r);\n    float _nova_s = sin(_nova_r);\n    return float4x4(\n        float4(_nova_c, _nova_s, 0.0, 0.0),\n        float4(-_nova_s, _nova_c, 0.0, 0.0),\n        float4(0.0, 0.0, 1.0, 0.0),\n        float4(0.0, 0.0, 0.0, 1.0)\n    );\n}\n\nfloat4x4 rotationAxisAngle (float3 v ,float angle ){\nfloat s = sin (angle );\nfloat c = cos (angle );\nfloat ic = 1.0 - c ;\nreturn float4x4 (v .x * v .x * ic + c ,v .y * v .x * ic - s * v .z ,v .z * v .x * ic + s * v .y ,0.0 ,v .x * v .y * ic + s * v .z ,v .y * v .y * ic + c ,v .z * v .y * ic - s * v .x ,0.0 ,v .x * v .z * ic - s * v .y ,v .y * v .z * ic + s * v .x ,v .z * v .z * ic + c ,0.0 ,0.0 ,0.0 ,0.0 ,1.0 );\n}\nfloat2 l2s (float2 v ){\nreturn (float4 (v ,0. ,1. )* float4x4(1.0) ).xy ;\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float3 rotate = float3(rotate_x, rotate_y, rotate_z);\nfloat2 st = (coord / max(size, float2(1.0))) ;\nfloat lon = st .x * 3.14159265358979323846 * 2.0 ;\nfloat lat = asin ((st .y - 0.5 )* 2.0 );\nfloat3 xyz = float3 (cos (lon )* cos (lat ),sin (lon )* cos (lat ),sin (lat ));\nfloat3 r = rotate * 0.0174533 ;\nfloat4x4 rx = rotationAxisAngle (float3 (1. ,0. ,0. ),r .x );\nfloat4x4 ry = rotationAxisAngle (float3 (0. ,1. ,0. ),r .y );\nfloat4x4 rz = rotationAxisAngle (float3 (0. ,0. ,1. ),r .z );\nxyz = (float4 (xyz ,0. )* _nova_orient_mat(orient) * rz * rx * ry ).xyz ;\nlat = asin (xyz .z );\nlon = atan (xyz .y ,xyz .x );\nif (lon < 0.0 )lon += (2.0 * 3.14159265358979323846 );\nfloat2 conv_uv = float2 (lon / (3.14159265358979323846 * 2.0 ),sin (lat )/ 2.0 + 0.5 );\nfloat inside = step (0. ,st .x )* step (st .x ,1. )* step (0. ,st .y )* step (st .y ,1. );\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((l2s (conv_uv )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))))* inside, 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novatoji360reorientsphere.webp"
+}

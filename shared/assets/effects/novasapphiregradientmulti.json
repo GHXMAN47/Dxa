@@ -1,0 +1,315 @@
+{
+ "id": "novasapphiregradientmulti",
+ "name": "S_GradientMulti (Boris FX)",
+ "category": "procedural",
+ "suite": "Boris FX",
+ "description": "Sapphire's Gradient Multi: a gradient between up to six coloured points, with per-point softness and size and combine modes.",
+ "params": [
+  {
+   "id": "softness",
+   "label": "Softness",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "softnessFalloff",
+   "label": "Softness Falloff",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "enable1",
+   "label": "Point 1 Enable",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "color1",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ffff0000"
+  },
+  {
+   "id": "point1",
+   "label": "Point 1",
+   "type": "point",
+   "default": [
+    0.01,
+    0.97
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "softness1",
+   "label": "Softness 1",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "size1",
+   "label": "Size 1",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "enable2",
+   "label": "Point 2 Enable",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "color2",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ff00ff00"
+  },
+  {
+   "id": "point2",
+   "label": "Point 2",
+   "type": "point",
+   "default": [
+    0.01,
+    0.03
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "softness2",
+   "label": "Softness 2",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "size2",
+   "label": "Size 2",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "enable3",
+   "label": "Point 3 Enable",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "color3",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#ff0000ff"
+  },
+  {
+   "id": "point3",
+   "label": "Point 3",
+   "type": "point",
+   "default": [
+    0.98,
+    0.03
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "softness3",
+   "label": "Softness 3",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "size3",
+   "label": "Size 3",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "enable4",
+   "label": "Point 4 Enable",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "color4",
+   "label": "Color 4",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "point4",
+   "label": "Point 4",
+   "type": "point",
+   "default": [
+    0.98,
+    0.97
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "softness4",
+   "label": "Softness 4",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "size4",
+   "label": "Size 4",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "enable5",
+   "label": "Point 5 Enable",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "color5",
+   "label": "Color 5",
+   "type": "color",
+   "default": "#ffffff00"
+  },
+  {
+   "id": "point5",
+   "label": "Point 5",
+   "type": "point",
+   "default": [
+    0.41,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "softness5",
+   "label": "Softness 5",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "size5",
+   "label": "Size 5",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "enable6",
+   "label": "Point 6 Enable",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "color6",
+   "label": "Color 6",
+   "type": "color",
+   "default": "#ff00ffff"
+  },
+  {
+   "id": "point6",
+   "label": "Point 6",
+   "type": "point",
+   "default": [
+    0.58,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "softness6",
+   "label": "Softness 6",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "size6",
+   "label": "Size 6",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "bgBrightness",
+   "label": "Bg Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "combine",
+   "label": "Combine",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Grad Only",
+    "Mult",
+    "Add",
+    "Screen",
+    "Difference",
+    "Overlay"
+   ]
+  },
+  {
+   "id": "outputOpacity",
+   "label": "Output Opacity",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "All Opaque",
+    "Normal"
+   ]
+  }
+ ],
+ "novaId": "nova.effect.sgradientmulti",
+ "novaSourceSha256": "0482c8341f43ab21bb376f28177de1b2ac36135cea754262642ef37ff2c402df",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float softness;\nuniform float softnessFalloff;\nuniform float enable1;\nuniform float4 color1;\nuniform float2 point1;\nuniform float softness1;\nuniform float size1;\nuniform float enable2;\nuniform float4 color2;\nuniform float2 point2;\nuniform float softness2;\nuniform float size2;\nuniform float enable3;\nuniform float4 color3;\nuniform float2 point3;\nuniform float softness3;\nuniform float size3;\nuniform float enable4;\nuniform float4 color4;\nuniform float2 point4;\nuniform float softness4;\nuniform float size4;\nuniform float enable5;\nuniform float4 color5;\nuniform float2 point5;\nuniform float softness5;\nuniform float size5;\nuniform float enable6;\nuniform float4 color6;\nuniform float2 point6;\nuniform float softness6;\nuniform float size6;\nuniform float bgBrightness;\nuniform float combine;\nuniform float outputOpacity;\n\nfloat2 passo32 (float2 x ){\nfloat2 a = max (abs (x ),float2 (1e-30 ));\nfloat2 ulp = exp2 (floor (log2 (a ))- 23.0 );\nreturn floor (1e-4 / ulp + 0.5 )* ulp ;\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nint2 T = int2(size);\nint2 pi = int2 (min (floor ((coord / max(size, float2(1.0))) * float2 (T )),float2 (T )- 1.0 ));\nfloat4 fonte = float4(unpremul(image.eval(clamp(float2(pi) + 0.5, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat2 L = float2 ((size.x / max(size.y, 1.0)) ,1.0 );\nfloat2 px = float2 (pi )+ float2 (0.0 ,1.0 );\nfloat2 q = (px / float2 (T ))* L ;\nfloat2 q2 = ((px + float2 (0.05 ))/ float2 (T ))* L ;\nbool on [6 ]= bool [6 ](enable1 ,enable2 ,enable3 ,enable4 ,enable5 ,enable6 );\nfloat2 pp [6 ]= float2 [6 ](point1 ,point2 ,point3 ,point4 ,point5 ,point6 );\nfloat4 cc [6 ]= float4 [6 ](color1 ,color2 ,color3 ,color4 ,color5 ,color6 );\nfloat ss [6 ]= float [6 ](softness1 ,softness2 ,softness3 ,softness4 ,softness5 ,softness6 );\nfloat zz [6 ]= float [6 ](size1 ,size2 ,size3 ,size4 ,size5 ,size6 );\nfloat2 B [6 ];\nfloat2 E [6 ];\nfloat2 P [6 ];\nfloat3 C [6 ];\nfloat S [6 ];\nfloat K [6 ];\nint n = 0 ;\nfloat soma = 0.0 ;\nfor (int i = 0 ;\ni < 6 ;\ni ++ ){\nif (! on [i ])continue ;\nfloat2 b = pp [i ]* L ;\nfloat2 e = float2 (0.0 );\nfloat2 bpx = pp [i ]* float2 (T )- float2 (0.0 ,1.0 );\nfor (int j = 0 ;\nj < 32 ;\nj ++ ){\nif (! (j < n )){\nbreak ;\n}\nif (B [j ]== b && E [j ]== e )e += passo32 (bpx + e );\n}\nB [n ]= b ;\nE [n ]= e ;\nP [n ]= b + e / float (T .y );\nC [n ]= floor (cc [i ].rgb * 255.0 + 0.5 + 1e-4 )/ 255.0 ;\nS [n ]= 1.0 / max (0.001 ,softness * ss [i ]);\nK [n ]= zz [i ];\nsoma += zz [i ];\nn ++ ;\n}\nfloat3 tex = float3 (0.0 );\nif (n > 0 ){\nfloat d [6 ];\nfloat dmin = - 1.0 ;\nint hit = - 1 ;\nfor (int i = 0 ;\ni < 32 ;\ni ++ ){\nif (! (i < n )){\nbreak ;\n}\nfloat r = length (q - P [i ]);\nd [i ]= r / max (0.1 ,K [i ]/ soma );\nif (dmin < 0.0 || d [i ]< dmin )dmin = d [i ];\nif (r < 1e-3 / float (T .y )){\nhit = i ;\nbreak ;\n}\n}\nif (hit >= 0 )tex = C [hit ];\nelse {\nfloat f0 = 10.0 * softnessFalloff ;\nfloat t = dmin / length (L )- 0.1 ;\nfloat F = (f0 <= 0.0 || t < 0.0 )? 1.0 : (t >= 0.05 ? f0 * (t - 0.0475 )+ 1.0 : f0 * t * t + 1.0 );\nfloat w [6 ];\nfloat sw = 0.0 ;\nfor (int i = 0 ;\ni < 32 ;\ni ++ ){\nif (! (i < n )){\nbreak ;\n}\nfloat wi = pow (dmin / d [i ],F * S [i ]);\nfor (int j = 0 ;\nj < 32 ;\nj ++ ){\nif (! (j < n )){\nbreak ;\n}\nif (j == i )continue ;\nfloat2 u = P [j ]- q2 ,v = (B [i ]- B [j ])+ (E [i ]- E [j ])/ float (T .y );\nfloat cs = dot (v ,u )/ (length (u )* length (v ));\nwi *= 1.0 - (cs + 1.0 )* 0.5 ;\n}\nw [i ]= wi ;\nsw += wi ;\n}\nfor (int i = 0 ;\ni < 32 ;\ni ++ ){\nif (! (i < n )){\nbreak ;\n}\ntex += w [i ]/ sw * C [i ];\n}\n}\n}\nfloat3 b = fonte .rgb * fonte .a * bgBrightness ;\nfloat3 cor ;\nif (combine == 1 )cor = tex * b ;\nelse if (combine == 2 )cor = tex + b ;\nelse if (combine == 3 )cor = 1.0 - (1.0 - tex )* (1.0 - b );\nelse if (combine == 4 )cor = abs (tex - b );\nelse if (combine == 5 )cor = mix (1.0 - 2.0 * (1.0 - tex )* (1.0 - b ),2.0 * tex * b ,float3 (lessThan (b ,float3 (0.5 ))));\nelse cor = tex ;\n{ float4 _nova_out = clamp(float4 (clamp (cor ,0.0 ,1.0 ),outputOpacity == 0 ? 1.0 : fonte .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+}

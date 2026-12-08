@@ -1,0 +1,114 @@
+{
+ "id": "novatojiskexnxxvhstape",
+ "name": "VHS Tape (Alight Motion)",
+ "category": "glitch",
+ "suite": "Alight Motion",
+ "description": "Amazing New Extra FX from the Modder.",
+ "params": [
+  {
+   "id": "progressa",
+   "label": "Evolution",
+   "type": "float",
+   "default": 1.0,
+   "min": -10.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "progressc",
+   "label": "Amount",
+   "type": "float",
+   "default": 240.0,
+   "min": 0.0,
+   "max": 500.0,
+   "step": 1.0
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 50.0,
+   "step": 0.01
+  },
+  {
+   "id": "position",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "bright",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Rotate",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "color1",
+   "label": "Color BG",
+   "type": "color",
+   "default": "#00000000"
+  },
+  {
+   "id": "color2",
+   "label": "Color FG",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "blendMode",
+   "label": "Blend Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "NORMAL",
+    "MULTIPLY",
+    "SCREEN"
+   ]
+  }
+ ],
+ "novaId": "com.alightcreative.effects.vhstape",
+ "novaSourceSha256": "037ca59e88a84694f15a6b6839fe3e3a4329659e5b50cad41f8d1fe8b241e146",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float progressa;\nuniform float progressc;\nuniform float scale;\nuniform float2 position;\nuniform float2 stretch;\nuniform float bright;\nuniform float alpha;\nuniform float angle;\nuniform float4 color1;\nuniform float4 color2;\nuniform float blendMode;\n\nfloat4 newLayer (float4 a ,float4 b ){\nreturn a * (1. - b .a )+ b ;\n}\nfloat2x2 rot2m (float a ){\nfloat s = sin (a );\nfloat c = cos (a );\nreturn float2x2 (c ,- s ,s ,c );\n}\nfloat2 l2s (float2 v ){\nreturn (float4 (v ,0. ,1. )* float4x4(1.0) ).xy ;\n}\nfloat4 hash42 (float2 p ){\nfloat4 p4 = fract (float4 (p .xyxy )* float4 (443.8975 ,397.2973 ,491.1871 ,470.7827 ));\np4 += dot (p4 .wzxy ,p4 + 19.19 );\nreturn fract (float4 (p4 .x * p4 .y ,p4 .x * p4 .z ,p4 .y * p4 .w ,p4 .x * p4 .w ));\n}\nfloat hash (float n ){\nreturn fract (sin (n )* 43758.5453123 );\n}\nfloat n (in float3 x ){\nfloat3 p = floor (x );\nfloat3 f = fract (x );\nf = f * f * (3.0 - 2.0 * f );\nfloat n = p .x + p .y * 57.0 + 113.0 * p .z ;\nfloat res = mix (mix (mix (hash (n + 0.0 ),hash (n + 1.0 ),f .x ),mix (hash (n + 57.0 ),hash (n + 58.0 ),f .x ),f .y ),mix (mix (hash (n + 113.0 ),hash (n + 114.0 ),f .x ),mix (hash (n + 170.0 ),hash (n + 171.0 ),f .x ),f .y ),f .z );\nreturn res ;\n}\nfloat nn (float2 p ){\nfloat y = p .y ;\nfloat s = progressa * 2. ;\nfloat v = (n (float3 (y * .01 + s ,1. ,1.0 ))+ .0 )* (n (float3 (y * .011 + 1000.0 + s ,1. ,1.0 ))+ .0 )* (n (float3 (y * .51 + 421.0 + s ,1. ,1.0 ))+ .0 );\nv *= hash42 (float2 (p .x + progressa * 0.01 ,p .y )).x + .3 ;\nv = pow (v + .3 ,1. );\nif (v < .7 )v = 0. ;\nreturn v ;\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nfloat4 texColor = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat4 texColorX = float4 (0.0 ,0.0 ,0.0 ,1.0 )* texColor .a ;\nfloat2 syamjaidtz ;\nsyamjaidtz = ((float2 ((coord / max(size, float2(1.0))) .x ,1.0 - (coord / max(size, float2(1.0))) .y )* size )- (size * 0.5) )/ layer ;\nsyamjaidtz .y *= layer .y / layer .x ;\nsyamjaidtz /= scale ;\nsyamjaidtz *= rot2m ((0.0 + angle )* 0.0174533 );\nsyamjaidtz += float2 ((0.0 + position .x ),(0.0 + position .y ))* float2 (- 1. ,1. )/ 500. ;\nfloat2 scaleVec ;\nscaleVec = float2 (scale * stretch .x ,scale * stretch .y );\nsyamjaidtz /= scaleVec ;\nfloat4 outColor;\nfloat2 uv = syamjaidtz ;\nfloat linesN = progressc ;\nfloat one_y = size .y / linesN ;\nuv = floor (uv * (float2 (size .x ,size .y ))/ one_y )* one_y ;\nfloat col = nn (uv );\nfloat4 bcol = mix (color1 ,color2 ,col );\noutColor = bcol ;\nfloat4 factor = mix (texColorX ,outColor,1.0 );\nfloat4 resultfinal ;\nif (blendMode == 0 ){\nresultfinal = (newLayer (texColor ,factor )* bright )* texColor .a ;\n}\nelse if (blendMode == 1 ){\nfactor *= bright ;\nfloat4 c = factor + float4 (1. )* (1. - factor .a );\nresultfinal = float4 ((texColor .rgb / max (texColor .a ,1e-5 ))* c .rgb ,1.0 )* texColor .a ;\n}\nelse if (blendMode == 2 ){\nfactor *= bright ;\nresultfinal = float4 (1. - ((1. - (texColor .rgb / max (texColor .a ,1e-5 )))* (1. - factor .rgb )),1.0 )* texColor .a ;\n}\noutColor = mix (texColor ,resultfinal ,alpha );\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n",
+ "thumbnail": "thumb/novatojiskexnxxvhstape.webp"
+}

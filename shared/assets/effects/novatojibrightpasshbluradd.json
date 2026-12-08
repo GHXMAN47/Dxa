@@ -1,0 +1,67 @@
+{
+ "id": "novatojibrightpasshbluradd",
+ "name": "Light streak (Alight Motion)",
+ "category": "blur",
+ "suite": "Alight Motion",
+ "description": "Single-pass port of multi-buffer bright-pass + horizontal blur + add (Shadertoy).",
+ "params": [
+  {
+   "id": "THRESH",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "RADIUS",
+   "label": "Radius",
+   "type": "float",
+   "default": 128.0,
+   "min": 0.0,
+   "max": 128.0,
+   "step": 1.0
+  },
+  {
+   "id": "SIZEX",
+   "label": "Kernel Base Size X",
+   "type": "float",
+   "default": 430.0,
+   "min": 8.0,
+   "max": 1024.0,
+   "step": 1.0
+  },
+  {
+   "id": "BLUR_GAIN",
+   "label": "Blur Gain",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.01
+  },
+  {
+   "id": "BASE_GAIN",
+   "label": "Base Gain",
+   "type": "float",
+   "default": 0.36,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "GAMMA",
+   "label": "Gamma",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.2,
+   "max": 2.2,
+   "step": 0.01
+  }
+ ],
+ "novaId": "com.alightcreative.effects.brightpass_hblur_add",
+ "novaSourceSha256": "d9ee16f1fce0b8d1d9c6650dba0f1c8824c279c81d9344e6ccf6f90f4d01a229",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float THRESH;\nuniform float RADIUS;\nuniform float SIZEX;\nuniform float BLUR_GAIN;\nuniform float BASE_GAIN;\nuniform float GAMMA;\n\nfloat4 BlurH__inputImg (float2 uv ,float radius ,float sizeX ){\nif (radius < 1.0 )return float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat width = 1.0 / max (sizeX ,1.0 );\nfloat3 C = float3 (0.0 );\nfloat divisor = 0.0 ;\nconst int MAX_R = 128 ;\nfloat rad = clamp (radius ,0.0 ,float (MAX_R ));\nfor (int i = - MAX_R ;\ni <= MAX_R ;\ni ++ ){\nfloat x = float (i );\nif (abs (x )> rad )continue ;\nfloat w = SCurve (1.0 - (abs (x )/ max (rad ,1e-3 )));\nfloat2 o = float2 (x * width ,0.0 );\nC += float4(unpremul(image.eval(clamp((clamp (uv + o ,0.0 ,1.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb * w ;\ndivisor += w ;\n}\nreturn float4 (C / max (divisor ,1e-6 ),1.0 );\n}\nfloat SCurve (float x ){\nx = x * 2.0 - 1.0 ;\nreturn - x * abs (x )* 0.5 + x + 0.5 ;\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat3 src = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ;\nfloat thresh = THRESH ;\nfloat b = dot (src ,float3 (0.2126 ,0.7152 ,0.0722 ));\nfloat3 bright = (b > thresh )? src : float3 (0.0 );\nfloat4 blurredSrc = BlurH__inputImg (uv ,RADIUS ,SIZEX );\nfloat3 blurredBright = blurredSrc .rgb * step (thresh ,b );\nfloat3 outc = src * BASE_GAIN + blurredBright * BLUR_GAIN ;\noutc = pow (max (outc ,0.0 ),float3 (GAMMA ));\n{ float4 _nova_out = clamp(float4 (outc ,1.0 ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novatojibrightpasshbluradd.webp"
+}

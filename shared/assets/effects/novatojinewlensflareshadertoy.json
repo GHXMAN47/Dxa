@@ -1,0 +1,123 @@
+{
+ "id": "novatojinewlensflareshadertoy",
+ "name": "New Lensflare (Alight Motion)",
+ "category": "glow",
+ "suite": "Alight Motion",
+ "description": "Lens flare port with controls matching New Lensflare UI.",
+ "params": [
+  {
+   "id": "position_x",
+   "label": "Position X",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "position_y",
+   "label": "Position Y",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "position_z",
+   "label": "Position Z",
+   "type": "float",
+   "default": 100.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "progressc",
+   "label": "Orient X",
+   "type": "float",
+   "default": 1.0,
+   "min": -10.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "progressd",
+   "label": "Orient Y",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.025
+  },
+  {
+   "id": "progresse",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.1,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "progressa",
+   "label": "Reflection",
+   "type": "float",
+   "default": 1.8,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 0.01
+  },
+  {
+   "id": "progressb",
+   "label": "Luminance",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "color1",
+   "label": "Flare Color",
+   "type": "color",
+   "default": "#ff703d33"
+  },
+  {
+   "id": "color3",
+   "label": "Base Color",
+   "type": "color",
+   "default": "#ff4c3305"
+  },
+  {
+   "id": "color4",
+   "label": "Secondary Color",
+   "type": "color",
+   "default": "#ff3380cc"
+  },
+  {
+   "id": "blendMode",
+   "label": "Blend Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "NORMAL",
+    "MULTIPLY",
+    "SCREEN"
+   ]
+  }
+ ],
+ "novaId": "com.alightcreative.effects.new_lensflare_shadertoy",
+ "novaSourceSha256": "f47532a3a95caa4e310d78dcb295e0160f293eea87abe0f3ce13b4043a3cc714",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float position_x;\nuniform float position_y;\nuniform float position_z;\nuniform float progressc;\nuniform float progressd;\nuniform float progresse;\nuniform float progressa;\nuniform float progressb;\nuniform float alpha;\nuniform float4 color1;\nuniform float4 color3;\nuniform float4 color4;\nuniform float blendMode;\n\nconst float PI = 3.14159265359 ;\nconst float3 suncolor = float3 (0.643 ,0.494 ,0.867 );\nfloat getSun (float2 uv ){\nreturn (length (uv )< 0.009 )? 1.0 : 0.0 ;\n}\nfloat3 lensflares (float2 uv ,float2 pos ,out float3 sunflare ,out float3 lensflare ){\nfloat2 main = uv - pos ;\nfloat2 uvd = uv * (length (uv ));\nfloat ang = atan (main .y ,main .x );\nfloat dist = length (main );\ndist = pow (dist ,0.1 );\nfloat f0 = 1.0 / (length (uv - pos )* 25.0 + 1.0 );\nf0 = pow (f0 ,2.0 );\nf0 = f0 + f0 * (sin ((ang + 1.0 / 18.0 )* 12.0 )* 0.1 + dist * 0.1 + 0.8 );\nfloat f2 = max (1.0 / (1.0 + 32.0 * pow (length (uvd + 0.8 * pos ),2.0 )),0.0 )* 0.25 ;\nfloat f22 = max (1.0 / (1.0 + 32.0 * pow (length (uvd + 0.85 * pos ),2.0 )),0.0 )* 0.23 ;\nfloat f23 = max (1.0 / (1.0 + 32.0 * pow (length (uvd + 0.9 * pos ),2.0 )),0.0 )* 0.21 ;\nfloat2 uvx = mix (uv ,uvd ,- 0.5 );\nfloat f4 = max (0.01 - pow (length (uvx + 0.4 * pos ),2.4 ),0.0 )* 6.0 ;\nfloat f42 = max (0.01 - pow (length (uvx + 0.45 * pos ),2.4 ),0.0 )* 5.0 ;\nfloat f43 = max (0.01 - pow (length (uvx + 0.5 * pos ),2.4 ),0.0 )* 3.0 ;\nuvx = mix (uv ,uvd ,- 0.4 );\nfloat f5 = max (0.01 - pow (length (uvx + 0.2 * pos ),5.5 ),0.0 )* 2.0 ;\nfloat f52 = max (0.01 - pow (length (uvx + 0.4 * pos ),5.5 ),0.0 )* 2.0 ;\nfloat f53 = max (0.01 - pow (length (uvx + 0.6 * pos ),5.5 ),0.0 )* 2.0 ;\nuvx = mix (uv ,uvd ,- 0.5 );\nfloat f6 = max (0.01 - pow (length (uvx - 0.3 * pos ),1.6 ),0.0 )* 6.0 ;\nfloat f62 = max (0.01 - pow (length (uvx - 0.325 * pos ),1.6 ),0.0 )* 3.0 ;\nfloat f63 = max (0.01 - pow (length (uvx - 0.35 * pos ),1.6 ),0.0 )* 5.0 ;\nsunflare = float3 (f0 );\nlensflare = float3 (f2 + f4 + f5 + f6 ,f22 + f42 + f52 + f62 ,f23 + f43 + f53 + f63 );\nreturn sunflare + lensflare ;\n}\nfloat3 anflares1 (float2 uv ,float intensity ,float stretch ,float brightness ){\nuv .x *= 1.0 / max (intensity * stretch ,1e-3 );\nuv .y *= 0.5 ;\nreturn float3 (smoothstep (0.009 ,0.0 ,length (uv )))* brightness ;\n}\nfloat3 anflares2 (float2 uv ,float threshold ,float intensity ,float stretch ,float brightness ){\nthreshold = 1.0 - threshold ;\nfloat3 hdr = float3 (getSun (uv ));\nhdr = float3 (floor (threshold + pow (hdr .r ,1.0 )));\nfloat d = max (intensity ,1e-3 );\nfloat c = max (intensity * stretch ,0.0 );\nconst int STEPS = 64 ;\nfor (int k = 0 ;\nk <= STEPS ;\nk ++ ){\nfloat i = float (k )* (c / float (STEPS ));\nfloat texL = getSun (uv + float2 (i / d ,0.0 ));\nfloat texR = getSun (uv - float2 (i / d ,0.0 ));\nfloat w = (c > 0.0 )? (1.0 - i / c ): 0.0 ;\nhdr += floor (threshold + pow (max (texL ,texR ),4.0 ))* max (w ,0.0 );\n}\nreturn hdr * brightness ;\n}\nfloat3 applyBlend (float3 base ,float3 over ,float a ,int mode ){\nfloat3 outc = base ;\nif (mode == 0 ){\noutc = mix (base ,over ,a );\n}\nelse if (mode == 1 ){\noutc = mix (base ,base * over ,a );\n}\nelse if (mode == 2 ){\nfloat3 screen = 1.0 - (1.0 - base )* (1.0 - over );\noutc = mix (base ,screen ,a );\n}\nreturn outc ;\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float3 position = float3(position_x, position_y, position_z);\nfloat2 R = size ;\nfloat2 uv = (coord / max(size, float2(1.0))) - 0.5 ;\nuv .x *= R .x / max (R .y ,1.0 );\nfloat2 pos01 = clamp (float2 (position .x ,position .y )/ 100.0 ,0.0 ,1.0 );\nfloat2 mouse = pos01 - 0.5 ;\nmouse .x *= R .x / max (R .y ,1.0 );\nmouse += float2 (progressc * 0.05 ,progressd * 0.05 );\nfloat3 col = float3 (0.0 );\nfloat3 sun ,sunflare ,lensflare ;\nfloat3 flare = lensflares (uv * 1.5 ,mouse * 1.5 ,sunflare ,lensflare );\nfloat3 anflare = pow (anflares2 (uv - mouse ,0.5 ,400.0 ,0.9 ,0.1 ),float3 (4.0 ));\nfloat3 tint1 = color1 .rgb ;\nfloat3 tintBase = color3 .rgb ;\nfloat3 tintSec = color4 .rgb ;\nfloat refl = progressa ;\nfloat lumin = progressb ;\nfloat Strength = progresse ;\nfloat3 flareCol = (flare + anflare )* suncolor * 2.0 ;\nflareCol *= lumin ;\nflareCol = mix (flareCol ,flareCol * tint1 ,0.6 );\nflareCol += sunflare * tintBase * 0.5 ;\nflareCol += lensflare * tintSec * 0.25 * refl ;\nfloat3 src = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ;\nflareCol = pow (max (flareCol ,0.0 ),float3 (1.0 / 2.2 ));\nfloat a = clamp (alpha * Strength ,0.0 ,1.0 );\nfloat bmode = float (blendMode );\nfloat wN = 1.0 - step (0.5 ,abs (bmode - 0.0 ));\nfloat wM = 1.0 - step (0.5 ,abs (bmode - 1.0 ));\nfloat wS = 1.0 - step (0.5 ,abs (bmode - 2.0 ));\nfloat3 colNormal = mix (src ,flareCol ,a );\nfloat3 colMultiply = mix (src ,src * flareCol ,a );\nfloat3 screenMix = 1.0 - (1.0 - src )* (1.0 - flareCol );\nfloat3 colScreen = mix (src ,screenMix ,a );\nfloat3 outc = colNormal * wN + colMultiply * wM + colScreen * wS ;\n{ float4 _nova_out = clamp(float4 (outc ,1.0 ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novatojinewlensflareshadertoy.webp"
+}

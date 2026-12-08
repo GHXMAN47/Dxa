@@ -1,0 +1,46 @@
+{
+ "id": "novatojiskexnxxpaperburn",
+ "name": "Paper Burn (Alight Motion)",
+ "category": "stylize",
+ "suite": "Alight Motion",
+ "description": "Amazing New Extra FX from the Modder.",
+ "params": [
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffff4444"
+  },
+  {
+   "id": "progressa",
+   "label": "Spread",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 7.0,
+   "min": 1.0,
+   "max": 200.0,
+   "step": 0.5
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "com.alightcreative.effects.paperburn",
+ "novaSourceSha256": "3c58c2cef7c94230bec44c652837e855a1a9f7b53aba02a2029ed155649fcb72",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float4 color;\nuniform float progressa;\nuniform float feather;\nuniform float alpha;\n\nfloat2x2 rot2m (float a ){\nfloat s = sin (a );\nfloat c = cos (a );\nreturn float2x2 (c ,- s ,s ,c );\n}\nfloat2 l2s (float2 v ){\nreturn (float4 (v ,0. ,1. )* float4x4(1.0) ).xy ;\n}\nfloat Hash (float2 p ){\nfloat3 p2 = float3 (p .xy ,1.0 );\nreturn fract (sin (dot (p2 ,float3 (37.1 ,61.7 ,12.4 )))* 3758.5453123 );\n}\nfloat noise (in float2 p ){\nfloat2 i = floor (p );\nfloat2 f = fract (p );\nf *= f * (3.0 - 2.0 * f );\nreturn mix (mix (Hash (i + float2 (0. ,0. )),Hash (i + float2 (1. ,0. )),f .x ),mix (Hash (i + float2 (0. ,1. )),Hash (i + float2 (1. ,1. )),f .x ),f .y );\n}\nfloat fbm (float2 p ){\nfloat v = 0.0 ;\nv += noise (p * 1. )* .5 ;\nv += noise (p * 2. )* .25 ;\nv += noise (p * 4. )* .125 ;\nv += noise (p * 8. )* .0625 ;\nv += noise (p * 16. )* .03125 ;\nreturn v ;\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 texColor = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat4 result ;\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat2 uvDisplace = uv ;\nbool apply = true ;\nfloat factor = (1. - (0.14 + progressa ));\nif (! apply )factor = 0.0 ;\nfloat factorInv = 1.0 - factor ;\nfloat2 p = uv * 10. ;\nfloat noiseControl = noise (uv * 3. + 2.5 )* 1.3 ;\nfloat noiseBurn = fbm (uv * 15. );\nfloat burn = (noiseBurn + factor );\nif (apply )burn = pow (burn ,feather );\nburn = clamp (burn ,0.0 ,1.0 );\nfloat displace = - mix (0.0 ,burn * 0.03 ,factor );\nuvDisplace += displace ;\nfloat3 src = float3 (color .rgb );\nfloat3 tgt = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ;\nfloat3 col = src ;\ncol = float3 (burn );\nif (apply )col = mix (src ,tgt ,burn );\nresult = float4 (col ,1.0 );\nfloat4 factorx = result * alpha ;\nfactorx *= texColor .a ;\nfloat4 resultfinal = factorx + (texColor * (1.0 - factorx .a ));\n{ float4 _nova_out = clamp(resultfinal, 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novatojiskexnxxpaperburn.webp"
+}

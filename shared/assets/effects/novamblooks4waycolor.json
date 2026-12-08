@@ -1,0 +1,225 @@
+{
+ "id": "novamblooks4waycolor",
+ "name": "Looks: 4-Way Color (Red Giant)",
+ "category": "color",
+ "suite": "Red Giant",
+ "description": "Magic Bullet Looks' 4-Way Color tool: a color and a saturation for the highlights, midtones and shadows, a Global for all of them, with exposure, contrast and the split between the ranges.",
+ "params": [
+  {
+   "id": "exposure",
+   "label": "Exposure",
+   "type": "float",
+   "default": 0.0,
+   "min": -10.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "contrast",
+   "label": "Contrast",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "highlightRed",
+   "label": "Red",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "highlightGreen",
+   "label": "Green",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "highlightBlue",
+   "label": "Blue",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "highlightSat",
+   "label": "Saturation",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "midtoneRed",
+   "label": "Red",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "midtoneGreen",
+   "label": "Green",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "midtoneBlue",
+   "label": "Blue",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "midtoneSat",
+   "label": "Saturation",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "shadowRed",
+   "label": "Red",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "shadowGreen",
+   "label": "Green",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "shadowBlue",
+   "label": "Blue",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "shadowSat",
+   "label": "Saturation",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "globalRed",
+   "label": "Red",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "globalGreen",
+   "label": "Green",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "globalBlue",
+   "label": "Blue",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "globalSat",
+   "label": "Saturation",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "midpoint",
+   "label": "Midpoint",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "width",
+   "label": "Width",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "parameter22",
+   "label": "Parameter 22",
+   "type": "float",
+   "default": 0.0,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 0.001
+  },
+  {
+   "id": "preview",
+   "label": "Preview",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "showRanges",
+   "label": "ShowRangesIndex",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nova.effect.mblooks.fourway",
+ "novaSourceSha256": "15f5efb26bbdcfa67b5b92e565b9ea6cf2d74ec43dc8347366bca82cd65a670d",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float exposure;\nuniform float contrast;\nuniform float strength;\nuniform float highlightRed;\nuniform float highlightGreen;\nuniform float highlightBlue;\nuniform float highlightSat;\nuniform float midtoneRed;\nuniform float midtoneGreen;\nuniform float midtoneBlue;\nuniform float midtoneSat;\nuniform float shadowRed;\nuniform float shadowGreen;\nuniform float shadowBlue;\nuniform float shadowSat;\nuniform float globalRed;\nuniform float globalGreen;\nuniform float globalBlue;\nuniform float globalSat;\nuniform float midpoint;\nuniform float width;\nuniform float parameter22;\nuniform float preview;\nuniform float showRanges;\n\n\nfloat3 _mb_srgb_to_lin(float3 c) {\n    float3 lo = max(c, float3(0.0)) * 0.07739938;\n    float3 hi = pow((max(c, float3(0.04045)) + 0.055) / 1.055, float3(2.4));\n    return mix(lo, hi, step(float3(0.04045), c));\n}\n\nfloat3 _mb_lin_to_srgb(float3 l) {\n    float3 c = max(l, float3(0.0));\n    float3 lo = c * 12.92;\n    float3 hi = pow(max(c, float3(0.0031308)), float3(0.41666667)) * 1.055 - 0.055;\n    return clamp(mix(lo, hi, step(float3(0.0031308), c)), 0.0, 1.0);\n}\n\nfloat _mb_luma(float3 c) {\n    return dot(c, float3(0.2126, 0.7152, 0.0722));\n}\n\nfloat3 _mb_rgb_to_hsl(float3 c) {\n    float mx = max(c.r, max(c.g, c.b));\n    float mn = min(c.r, min(c.g, c.b));\n    float l = (mx + mn) * 0.5;\n    float d = mx - mn;\n    if (d < 1e-6) return float3(0.0, 0.0, l);\n    float s = l <= 0.5 ? d / max(mx + mn, 1e-6) : d / max(2.0 - mx - mn, 1e-6);\n    float h = 0.0;\n    if (mx == c.r) h = mod((c.g - c.b) / d + 6.0, 6.0);\n    else if (mx == c.g) h = (c.b - c.r) / d + 2.0;\n    else h = (c.r - c.g) / d + 4.0;\n    return float3(h / 6.0, s, l);\n}\n\nfloat _mb_hue_chan(float p, float q, float t) {\n    t = fract(t);\n    if (t < 1.0 / 6.0) return p + (q - p) * 6.0 * t;\n    if (t < 0.5) return q;\n    if (t < 2.0 / 3.0) return p + (q - p) * (2.0 / 3.0 - t) * 6.0;\n    return p;\n}\n\nfloat3 _mb_hsl_to_rgb(float3 hsl) {\n    float h = fract(hsl.x);\n    float s = clamp(hsl.y, 0.0, 1.0);\n    float l = hsl.z;\n    if (s < 1e-6) return float3(l);\n    float q = l < 0.5 ? l * (1.0 + s) : l + s - l * s;\n    float p = 2.0 * l - q;\n    return float3(\n        _mb_hue_chan(p, q, h + 1.0 / 3.0),\n        _mb_hue_chan(p, q, h),\n        _mb_hue_chan(p, q, h - 1.0 / 3.0)\n    );\n}\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    half4 raw = image.eval(coord);\n    float4 src = float4(unpremul(raw));\n    float3 lin = _mb_srgb_to_lin(src.rgb);\n    float k = clamp(strength * 0.01, 0.0, 1.0);\n    float3 g = lin * exp2(clamp(exposure, -8.0, 8.0));\n    float c = contrast * 0.01 + 1.0;\n    g = pow(max(g / 0.18, float3(1e-5)), float3(c)) * 0.18;\n    float l = _mb_luma(g);\n    float mp = clamp(midpoint * 0.01, 0.05, 0.95);\n    float w = max(width * 0.01, 0.05);\n    float wSh = 1.0 - smoothstep(mp - w, mp, l);\n    float wHi = smoothstep(mp, mp + w, l);\n    float wMid = max(0.0, 1.0 - wSh - wHi);\n    float3 shT = (float3(shadowRed, shadowGreen, shadowBlue) - 0.5) * 0.6;\n    float3 mdT = (float3(midtoneRed, midtoneGreen, midtoneBlue) - 0.5) * 0.6;\n    float3 hiT = (float3(highlightRed, highlightGreen, highlightBlue) - 0.5) * 0.6;\n    float3 glT = (float3(globalRed, globalGreen, globalBlue) - 0.5) * 0.6;\n    float3 graded = max(g + glT + wSh * shT + wMid * mdT + wHi * hiT, float3(0.0));\n    float sat = (wSh * shadowSat + wMid * midtoneSat + wHi * highlightSat) * 0.01 * (globalSat * 0.01);\n    float lg = _mb_luma(graded);\n    graded = mix(float3(lg), graded, max(0.0, sat));\n    float _keep = (parameter22 + preview + showRanges) * 0.0;\n    if (showRanges > 1.5) graded = float3(wSh, wMid, wHi);\n    lin = mix(lin, graded + _keep, k);\n    float3 srgb = _mb_lin_to_srgb(lin);\n    float a = clamp(src.a, 0.0, 1.0);\n    return half4(half3(srgb * a), half(a));\n}\n"
+}

@@ -68,7 +68,7 @@ data class EffectCatalog(
                 { if (it.id.startsWith("afterz.")) 1 else 0 },
                 { if (it.shortcut == null) 0 else 1 },
             ),
-        ).distinctBy { normalizeEffectTitle(it.name) }
+        ).distinctBy { it.resolvedSuite to normalizeEffectTitle(it.name) }
 
     internal fun isShownInCategory(effect: EffectDefinition) = effect.category != null && effect.id in shownAddedEffects
 
@@ -114,7 +114,7 @@ data class EffectCatalog(
                     { it.name.lowercase() },
                 ),
             )
-        return (byName + rest).distinctBy { normalizeEffectTitle(it.name) }
+        return (byName + rest).distinctBy { it.resolvedSuite to normalizeEffectTitle(it.name) }
     }
 
     val categories: List<Pair<String, String>> get() =

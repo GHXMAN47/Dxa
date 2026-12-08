@@ -1,0 +1,57 @@
+{
+ "id": "novaumanamorphic",
+ "name": "Anamorphic Streak (Ultra Motion)",
+ "category": "glow",
+ "suite": "Ultra Motion",
+ "description": "Horizontal blue streak on highlights — cinema lens.",
+ "params": [
+  {
+   "id": "reach",
+   "label": "Comprimento",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.0,
+   "max": 0.6,
+   "step": 0.005
+  },
+  {
+   "id": "threshold",
+   "label": "Limiar",
+   "type": "float",
+   "default": 0.7,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 1.4,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.05
+  },
+  {
+   "id": "tint",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ff80bfff"
+  }
+ ],
+ "novaId": "nova.effect.ultramotion.anamorphic",
+ "novaSourceSha256": "0911fe3f04162990bc336f9530bc463c83ba078eedf0840454116bf7f57ed5ca",
+ "stages": [
+  {
+   "target": "hblur",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass = 0;\nuniform float reach;\nuniform float threshold;\nuniform float intensity;\nuniform float4 tint;\n\nconst float3 LUMA = float3 (0.2126 ,0.7152 ,0.0722 );\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nif (_nova_pass == 0 ){\nfloat3 soma = float3 (0.0 );\nfloat pt = 0.0 ;\nfor (int i = - 24 ;\ni <= 24 ;\ni ++ ){\nfloat t = float (i )/ 24.0 ;\nfloat2 off = float2 (t * reach ,0.0 );\nfloat3 c = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) + off) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ;\nfloat l = dot (c ,LUMA );\nfloat k = smoothstep (threshold ,threshold + 0.1 ,l );\nfloat w = exp (- t * t * 3.0 );\nsoma += c * k * w ;\npt += w ;\n}\noutColor = float4 (soma / pt ,1.0 );\n}\nelse {\nfloat3 soma = float3 (0.0 );\nfloat pt = 0.0 ;\nfor (int i = - 3 ;\ni <= 3 ;\ni ++ ){\nfloat2 off = float2 (0.0 ,float (i )* (1.0 / max(size, float2(1.0))) .y * 2.0 );\nsoma += float4(0.0).rgb ;\npt += 1.0 ;\n}\nfloat3 streak = (soma / pt )* tint .rgb * tint .a ;\nfloat4 orig = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\noutColor = float4 (orig .rgb + streak * intensity ,orig .a );\n}\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader hblur;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass = 1;\nuniform float reach;\nuniform float threshold;\nuniform float intensity;\nuniform float4 tint;\n\nconst float3 LUMA = float3 (0.2126 ,0.7152 ,0.0722 );\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nif (_nova_pass == 0 ){\nfloat3 soma = float3 (0.0 );\nfloat pt = 0.0 ;\nfor (int i = - 24 ;\ni <= 24 ;\ni ++ ){\nfloat t = float (i )/ 24.0 ;\nfloat2 off = float2 (t * reach ,0.0 );\nfloat3 c = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) + off) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ;\nfloat l = dot (c ,LUMA );\nfloat k = smoothstep (threshold ,threshold + 0.1 ,l );\nfloat w = exp (- t * t * 3.0 );\nsoma += c * k * w ;\npt += w ;\n}\noutColor = float4 (soma / pt ,1.0 );\n}\nelse {\nfloat3 soma = float3 (0.0 );\nfloat pt = 0.0 ;\nfor (int i = - 3 ;\ni <= 3 ;\ni ++ ){\nfloat2 off = float2 (0.0 ,float (i )* (1.0 / max(size, float2(1.0))) .y * 2.0 );\nsoma += float4(unpremul(hblur.eval(clamp(((coord / max(size, float2(1.0))) + off) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ;\npt += 1.0 ;\n}\nfloat3 streak = (soma / pt )* tint .rgb * tint .a ;\nfloat4 orig = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\noutColor = float4 (orig .rgb + streak * intensity ,orig .a );\n}\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  }
+ ],
+ "thumbnail": "thumb/novaumanamorphic.webp"
+}

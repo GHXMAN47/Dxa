@@ -1,0 +1,82 @@
+{
+ "id": "novadropshadow",
+ "name": "Drop Shadow",
+ "category": "glow",
+ "suite": "Nova",
+ "description": "Shadow cast from the layer alpha, with angle and softness.",
+ "params": [
+  {
+   "id": "reach",
+   "label": "Distância",
+   "type": "float",
+   "default": 16.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 1.0
+  },
+  {
+   "id": "angle",
+   "label": "Ângulo",
+   "type": "float",
+   "default": 135.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 1.0
+  },
+  {
+   "id": "softness",
+   "label": "Suavidade",
+   "type": "float",
+   "default": 12.0,
+   "min": 0.0,
+   "max": 80.0,
+   "step": 1.0
+  },
+  {
+   "id": "opacity",
+   "label": "Opacidade",
+   "type": "float",
+   "default": 0.6,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "shadowColor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "shadowOnly",
+   "label": "Só a sombra",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "novaId": "nova.effect.dropshadow",
+ "novaSourceSha256": "01be5d55d05c412b2c9706d21438fe3084bff2bf5a963f1c771a753e31168c6f",
+ "stages": [
+  {
+   "target": "shadowMask",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nconst int _nova_pass = 0;\nuniform float reach;\nuniform float angle;\nuniform float softness;\nuniform float opacity;\nuniform float4 shadowColor;\nuniform float shadowOnly;\n\nconst int TAPS = 5 ;\nconst float TAP_OFFSETS [5 ]= float [5 ](- 3.2307692308 ,- 1.3846153846 ,0.0 ,1.3846153846 ,3.2307692308 );\nconst float WEIGHTS [5 ]= float [5 ](0.0702702703 ,0.3162162162 ,0.2270270270 ,0.3162162162 ,0.0702702703 );\nfloat4 blurPass__shadowMask (float2 direction ){\nfloat2 stepUv = direction * (1.0 / max(size, float2(1.0))) * max (softness * pixel / 4.0 ,0.001 );\nfloat4 sum = float4 (0.0 );\nfor (int i = 0 ;\ni < TAPS ;\ni ++ ){\nsum += float4(0.0)* WEIGHTS [i ];\n}\nreturn sum ;\n}\nfloat4 blurPass__blurH (float2 direction ){\nfloat2 stepUv = direction * (1.0 / max(size, float2(1.0))) * max (softness * pixel / 4.0 ,0.001 );\nfloat4 sum = float4 (0.0 );\nfor (int i = 0 ;\ni < TAPS ;\ni ++ ){\nsum += float4(0.0)* WEIGHTS [i ];\n}\nreturn sum ;\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nif (_nova_pass == 0 ){\nfloat rad = radians (angle );\nfloat2 offset = float2 (cos (rad ),sin (rad ))* (reach * pixel )* (1.0 / max(size, float2(1.0))) ;\nfloat silhouette = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) - offset) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).a ;\noutColor = float4 (shadowColor .rgb ,silhouette * opacity * shadowColor .a );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nif (_nova_pass == 1 ){\noutColor = blurPass__shadowMask (float2 (1.0 ,0.0 ));\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nif (_nova_pass == 2 ){\noutColor = blurPass__blurH (float2 (0.0 ,1.0 ));\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nfloat4 shadow = float4(0.0);\nif (shadowOnly ){\noutColor = shadow ;\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nfloat4 base = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat outAlpha = base .a + shadow .a * (1.0 - base .a );\nfloat3 outRgb = outAlpha > 0.0 ? (base .rgb * base .a + shadow .rgb * shadow .a * (1.0 - base .a ))/ outAlpha : float3 (0.0 );\noutColor = float4 (outRgb ,outAlpha );\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "blurH",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader shadowMask;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nconst int _nova_pass = 1;\nuniform float reach;\nuniform float angle;\nuniform float softness;\nuniform float opacity;\nuniform float4 shadowColor;\nuniform float shadowOnly;\n\nconst int TAPS = 5 ;\nconst float TAP_OFFSETS [5 ]= float [5 ](- 3.2307692308 ,- 1.3846153846 ,0.0 ,1.3846153846 ,3.2307692308 );\nconst float WEIGHTS [5 ]= float [5 ](0.0702702703 ,0.3162162162 ,0.2270270270 ,0.3162162162 ,0.0702702703 );\nfloat4 blurPass__shadowMask (float2 direction ){\nfloat2 stepUv = direction * (1.0 / max(size, float2(1.0))) * max (softness * pixel / 4.0 ,0.001 );\nfloat4 sum = float4 (0.0 );\nfor (int i = 0 ;\ni < TAPS ;\ni ++ ){\nsum += float4(unpremul(shadowMask.eval(clamp(((coord / max(size, float2(1.0))) + stepUv * TAP_OFFSETS [i ]) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))))* WEIGHTS [i ];\n}\nreturn sum ;\n}\nfloat4 blurPass__blurH (float2 direction ){\nfloat2 stepUv = direction * (1.0 / max(size, float2(1.0))) * max (softness * pixel / 4.0 ,0.001 );\nfloat4 sum = float4 (0.0 );\nfor (int i = 0 ;\ni < TAPS ;\ni ++ ){\nsum += float4(0.0)* WEIGHTS [i ];\n}\nreturn sum ;\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nif (_nova_pass == 0 ){\nfloat rad = radians (angle );\nfloat2 offset = float2 (cos (rad ),sin (rad ))* (reach * pixel )* (1.0 / max(size, float2(1.0))) ;\nfloat silhouette = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) - offset) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).a ;\noutColor = float4 (shadowColor .rgb ,silhouette * opacity * shadowColor .a );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nif (_nova_pass == 1 ){\noutColor = blurPass__shadowMask (float2 (1.0 ,0.0 ));\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nif (_nova_pass == 2 ){\noutColor = blurPass__blurH (float2 (0.0 ,1.0 ));\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nfloat4 shadow = float4(0.0);\nif (shadowOnly ){\noutColor = shadow ;\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nfloat4 base = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat outAlpha = base .a + shadow .a * (1.0 - base .a );\nfloat3 outRgb = outAlpha > 0.0 ? (base .rgb * base .a + shadow .rgb * shadow .a * (1.0 - base .a ))/ outAlpha : float3 (0.0 );\noutColor = float4 (outRgb ,outAlpha );\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "blurV",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader blurH;\nuniform shader shadowMask;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nconst int _nova_pass = 2;\nuniform float reach;\nuniform float angle;\nuniform float softness;\nuniform float opacity;\nuniform float4 shadowColor;\nuniform float shadowOnly;\n\nconst int TAPS = 5 ;\nconst float TAP_OFFSETS [5 ]= float [5 ](- 3.2307692308 ,- 1.3846153846 ,0.0 ,1.3846153846 ,3.2307692308 );\nconst float WEIGHTS [5 ]= float [5 ](0.0702702703 ,0.3162162162 ,0.2270270270 ,0.3162162162 ,0.0702702703 );\nfloat4 blurPass__shadowMask (float2 direction ){\nfloat2 stepUv = direction * (1.0 / max(size, float2(1.0))) * max (softness * pixel / 4.0 ,0.001 );\nfloat4 sum = float4 (0.0 );\nfor (int i = 0 ;\ni < TAPS ;\ni ++ ){\nsum += float4(unpremul(shadowMask.eval(clamp(((coord / max(size, float2(1.0))) + stepUv * TAP_OFFSETS [i ]) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))))* WEIGHTS [i ];\n}\nreturn sum ;\n}\nfloat4 blurPass__blurH (float2 direction ){\nfloat2 stepUv = direction * (1.0 / max(size, float2(1.0))) * max (softness * pixel / 4.0 ,0.001 );\nfloat4 sum = float4 (0.0 );\nfor (int i = 0 ;\ni < TAPS ;\ni ++ ){\nsum += float4(unpremul(blurH.eval(clamp(((coord / max(size, float2(1.0))) + stepUv * TAP_OFFSETS [i ]) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))))* WEIGHTS [i ];\n}\nreturn sum ;\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nif (_nova_pass == 0 ){\nfloat rad = radians (angle );\nfloat2 offset = float2 (cos (rad ),sin (rad ))* (reach * pixel )* (1.0 / max(size, float2(1.0))) ;\nfloat silhouette = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) - offset) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).a ;\noutColor = float4 (shadowColor .rgb ,silhouette * opacity * shadowColor .a );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nif (_nova_pass == 1 ){\noutColor = blurPass__shadowMask (float2 (1.0 ,0.0 ));\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nif (_nova_pass == 2 ){\noutColor = blurPass__blurH (float2 (0.0 ,1.0 ));\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nfloat4 shadow = float4(0.0);\nif (shadowOnly ){\noutColor = shadow ;\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nfloat4 base = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat outAlpha = base .a + shadow .a * (1.0 - base .a );\nfloat3 outRgb = outAlpha > 0.0 ? (base .rgb * base .a + shadow .rgb * shadow .a * (1.0 - base .a ))/ outAlpha : float3 (0.0 );\noutColor = float4 (outRgb ,outAlpha );\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader blurH;\nuniform shader blurV;\nuniform shader shadowMask;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nconst int _nova_pass = 3;\nuniform float reach;\nuniform float angle;\nuniform float softness;\nuniform float opacity;\nuniform float4 shadowColor;\nuniform float shadowOnly;\n\nconst int TAPS = 5 ;\nconst float TAP_OFFSETS [5 ]= float [5 ](- 3.2307692308 ,- 1.3846153846 ,0.0 ,1.3846153846 ,3.2307692308 );\nconst float WEIGHTS [5 ]= float [5 ](0.0702702703 ,0.3162162162 ,0.2270270270 ,0.3162162162 ,0.0702702703 );\nfloat4 blurPass__shadowMask (float2 direction ){\nfloat2 stepUv = direction * (1.0 / max(size, float2(1.0))) * max (softness * pixel / 4.0 ,0.001 );\nfloat4 sum = float4 (0.0 );\nfor (int i = 0 ;\ni < TAPS ;\ni ++ ){\nsum += float4(unpremul(shadowMask.eval(clamp(((coord / max(size, float2(1.0))) + stepUv * TAP_OFFSETS [i ]) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))))* WEIGHTS [i ];\n}\nreturn sum ;\n}\nfloat4 blurPass__blurH (float2 direction ){\nfloat2 stepUv = direction * (1.0 / max(size, float2(1.0))) * max (softness * pixel / 4.0 ,0.001 );\nfloat4 sum = float4 (0.0 );\nfor (int i = 0 ;\ni < TAPS ;\ni ++ ){\nsum += float4(unpremul(blurH.eval(clamp(((coord / max(size, float2(1.0))) + stepUv * TAP_OFFSETS [i ]) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))))* WEIGHTS [i ];\n}\nreturn sum ;\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nif (_nova_pass == 0 ){\nfloat rad = radians (angle );\nfloat2 offset = float2 (cos (rad ),sin (rad ))* (reach * pixel )* (1.0 / max(size, float2(1.0))) ;\nfloat silhouette = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) - offset) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).a ;\noutColor = float4 (shadowColor .rgb ,silhouette * opacity * shadowColor .a );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nif (_nova_pass == 1 ){\noutColor = blurPass__shadowMask (float2 (1.0 ,0.0 ));\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nif (_nova_pass == 2 ){\noutColor = blurPass__blurH (float2 (0.0 ,1.0 ));\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nfloat4 shadow = float4(unpremul(blurV.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nif (shadowOnly ){\noutColor = shadow ;\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nfloat4 base = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat outAlpha = base .a + shadow .a * (1.0 - base .a );\nfloat3 outRgb = outAlpha > 0.0 ? (base .rgb * base .a + shadow .rgb * shadow .a * (1.0 - base .a ))/ outAlpha : float3 (0.0 );\noutColor = float4 (outRgb ,outAlpha );\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  }
+ ],
+ "thumbnail": "thumb/novadropshadow.webp"
+}

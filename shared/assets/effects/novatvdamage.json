@@ -1,0 +1,691 @@
+{
+ "id": "novatvdamage",
+ "name": "TV Damage",
+ "category": "glitch",
+ "suite": "Nova",
+ "description": "Old broken TV: static, ghosts, rolling picture, hum bars, VCR damage and the CRT turn-off.",
+ "params": [
+  {
+   "id": "effectMode",
+   "label": "Effect",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Color TV",
+    "Mono TV"
+   ]
+  },
+  {
+   "id": "reception",
+   "label": "Reception Master",
+   "type": "float",
+   "default": 0.4,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "staticAmp",
+   "label": "Static Amplitude",
+   "type": "float",
+   "default": 0.8,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "interferenceAmp",
+   "label": "Interference Amp",
+   "type": "float",
+   "default": 0.6,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "ghostAmp",
+   "label": "Ghost Amp",
+   "type": "float",
+   "default": 0.6,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "horizontalHold",
+   "label": "Horizontal Hold",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "verticalHold",
+   "label": "Vertical Hold",
+   "type": "float",
+   "default": 0.8,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "barsBrightness",
+   "label": "Bars Brightness",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "colorStripesAmp",
+   "label": "Color Stripes Amplitude",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "fastForward",
+   "label": "Fast Forward Amount",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "dropoutBrightness",
+   "label": "Tape Dropout Brightness",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "staticDensity",
+   "label": "Static Density",
+   "type": "float",
+   "default": 0.7,
+   "min": 0.01,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "interferenceFreq",
+   "label": "Interference Frequency",
+   "type": "float",
+   "default": 1.28,
+   "min": 0.0,
+   "max": 50.0,
+   "step": 0.01
+  },
+  {
+   "id": "dotsSpeedX",
+   "label": "Dots Speed X",
+   "type": "float",
+   "default": 100.0,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "dotsSpeedY",
+   "label": "Dots Speed Y",
+   "type": "float",
+   "default": -10.0,
+   "min": -200.0,
+   "max": 200.0,
+   "step": 0.5
+  },
+  {
+   "id": "jitterAmount",
+   "label": "Jitter Amount",
+   "type": "float",
+   "default": 10.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.5
+  },
+  {
+   "id": "numGhosts",
+   "label": "Num Ghosts",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 30.0,
+   "step": 1.0
+  },
+  {
+   "id": "negativeGhosts",
+   "label": "Negative Ghosts",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "ghostSpacing",
+   "label": "Spacing",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "varyPosition",
+   "label": "Vary Position",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "ghostShift",
+   "label": "Shift",
+   "type": "float",
+   "default": 0.5,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "ghostBlur",
+   "label": "Blur",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.05
+  },
+  {
+   "id": "hFrequency",
+   "label": "H Frequency",
+   "type": "float",
+   "default": 1.25,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "hTimeVary",
+   "label": "H Time Vary",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "hOctaves",
+   "label": "H Octaves",
+   "type": "float",
+   "default": 3.0,
+   "min": 1.0,
+   "max": 10.0,
+   "step": 1.0
+  },
+  {
+   "id": "borderWidth",
+   "label": "Border Width",
+   "type": "float",
+   "default": 0.05,
+   "min": 0.0,
+   "max": 0.5,
+   "step": 0.005
+  },
+  {
+   "id": "vFrequency",
+   "label": "V Frequency",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 20.0,
+   "step": 0.05
+  },
+  {
+   "id": "vSpeed",
+   "label": "V Speed",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.05
+  },
+  {
+   "id": "vRandom",
+   "label": "V Random",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "borderHeight",
+   "label": "Border Height",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 0.5,
+   "step": 0.005
+  },
+  {
+   "id": "borderData",
+   "label": "Border Data",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "barRollSpeed",
+   "label": "Bar Roll Speed",
+   "type": "float",
+   "default": 0.5,
+   "min": -10.0,
+   "max": 10.0,
+   "step": 0.05
+  },
+  {
+   "id": "barSharpness",
+   "label": "Bar Sharpness",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.05
+  },
+  {
+   "id": "barFrequency",
+   "label": "Bar Frequency",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 10.0,
+   "step": 0.05
+  },
+  {
+   "id": "bar1Width",
+   "label": "Bar1 Width",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "bar2RelFrequency",
+   "label": "Bar2 Rel Frequency",
+   "type": "float",
+   "default": 6.0,
+   "min": 1.0,
+   "max": 30.0,
+   "step": 0.1
+  },
+  {
+   "id": "bar2Sharpness",
+   "label": "Bar2 Sharpness",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.05
+  },
+  {
+   "id": "colorFrequency",
+   "label": "Color Frequency",
+   "type": "float",
+   "default": 10.0,
+   "min": 1.0,
+   "max": 40.0,
+   "step": 0.1
+  },
+  {
+   "id": "colorAngle",
+   "label": "Color Angle",
+   "type": "angle",
+   "default": 160.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "stripesRollSpeed",
+   "label": "Roll Speed",
+   "type": "float",
+   "default": 3.0,
+   "min": 0.0,
+   "max": 20.0,
+   "step": 0.05
+  },
+  {
+   "id": "ffBandFrequency",
+   "label": "FF Band Frequency",
+   "type": "float",
+   "default": 4.0,
+   "min": 0.0,
+   "max": 20.0,
+   "step": 0.05
+  },
+  {
+   "id": "ffBandShift",
+   "label": "FF Band Shift",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.005
+  },
+  {
+   "id": "ffBandHeight",
+   "label": "FF Band Height",
+   "type": "float",
+   "default": 0.16,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "dropoutLength",
+   "label": "Dropout Length",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "dropoutGap",
+   "label": "Dropout Gap Length",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "dropoutYFreq",
+   "label": "Dropout Y Freq",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 50.0,
+   "step": 0.1
+  },
+  {
+   "id": "dropoutYThreshold",
+   "label": "Dropout Y Threshold",
+   "type": "float",
+   "default": 0.75,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "dropoutsAlways",
+   "label": "Dropouts Always",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "scanlines",
+   "label": "Scanlines",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "scanlinesRelFreq",
+   "label": "Scanlines Rel Freq",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 4.0,
+   "step": 0.01
+  },
+  {
+   "id": "orthicon",
+   "label": "Orthicon",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "orthiconThreshold",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0.7,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "darksWidth",
+   "label": "Darks Width",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "turnOff",
+   "label": "Turn Off",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "flareWidth",
+   "label": "Flare Width",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "flareBrightness",
+   "label": "Flare Brightness",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.05
+  },
+  {
+   "id": "fadeOutTime",
+   "label": "Fade Out Time",
+   "type": "float",
+   "default": 0.7,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "vignetteDarkness",
+   "label": "Vignette Darkness",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "vignetteRadius",
+   "label": "Vignette Radius",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "vignetteSoftness",
+   "label": "Vignette Edge Softness",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "vignetteRelHeight",
+   "label": "Vignette Rel Height",
+   "type": "float",
+   "default": 0.75,
+   "min": 0.1,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "fishEye",
+   "label": "Fish Eye",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.5,
+   "max": 1.5,
+   "step": 0.01
+  },
+  {
+   "id": "hueShift",
+   "label": "Hue Shift",
+   "type": "angle",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 1.0
+  },
+  {
+   "id": "saturationAmt",
+   "label": "Saturation",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "scaleLights",
+   "label": "Scale Lights",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "offsetDarks",
+   "label": "Offset Darks",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "tintLights",
+   "label": "Tint Lights",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "tintDarks",
+   "label": "Tint Darks",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "tvPixels",
+   "label": "TV Pixels",
+   "type": "float",
+   "default": 720.0,
+   "min": 16.0,
+   "max": 3840.0,
+   "step": 1.0
+  },
+  {
+   "id": "downsample",
+   "label": "Downsample",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0.123,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.001
+  },
+  {
+   "id": "maskUse",
+   "label": "Mask Use",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Off",
+    "Luma",
+    "Alpha"
+   ]
+  },
+  {
+   "id": "blurMask",
+   "label": "Blur Mask",
+   "type": "float",
+   "default": 0.05,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "invertMask",
+   "label": "Invert Mask",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "novaId": "nova.effect.tvdamage",
+ "novaSourceSha256": "194baab9886b37eb22ef2f33776327754f32de522e56087009f59a20f772ca48",
+ "stages": [
+  {
+   "target": "claroA",
+   "downsample": 4.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nconst int _nova_pass = 0;\nuniform float effectMode;\nuniform float reception;\nuniform float staticAmp;\nuniform float interferenceAmp;\nuniform float ghostAmp;\nuniform float horizontalHold;\nuniform float verticalHold;\nuniform float barsBrightness;\nuniform float colorStripesAmp;\nuniform float fastForward;\nuniform float dropoutBrightness;\nuniform float staticDensity;\nuniform float interferenceFreq;\nuniform float dotsSpeedX;\nuniform float dotsSpeedY;\nuniform float jitterAmount;\nuniform float numGhosts;\nuniform float negativeGhosts;\nuniform float ghostSpacing;\nuniform float varyPosition;\nuniform float ghostShift;\nuniform float ghostBlur;\nuniform float hFrequency;\nuniform float hTimeVary;\nuniform float hOctaves;\nuniform float borderWidth;\nuniform float vFrequency;\nuniform float vSpeed;\nuniform float vRandom;\nuniform float borderHeight;\nuniform float borderData;\nuniform float barRollSpeed;\nuniform float barSharpness;\nuniform float barFrequency;\nuniform float bar1Width;\nuniform float bar2RelFrequency;\nuniform float bar2Sharpness;\nuniform float colorFrequency;\nuniform float colorAngle;\nuniform float stripesRollSpeed;\nuniform float ffBandFrequency;\nuniform float ffBandShift;\nuniform float ffBandHeight;\nuniform float dropoutLength;\nuniform float dropoutGap;\nuniform float dropoutYFreq;\nuniform float dropoutYThreshold;\nuniform float dropoutsAlways;\nuniform float scanlines;\nuniform float scanlinesRelFreq;\nuniform float orthicon;\nuniform float orthiconThreshold;\nuniform float darksWidth;\nuniform float turnOff;\nuniform float flareWidth;\nuniform float flareBrightness;\nuniform float fadeOutTime;\nuniform float vignetteDarkness;\nuniform float vignetteRadius;\nuniform float vignetteSoftness;\nuniform float vignetteRelHeight;\nuniform float fishEye;\nuniform float hueShift;\nuniform float saturationAmt;\nuniform float scaleLights;\nuniform float offsetDarks;\nuniform float4 tintLights;\nuniform float4 tintDarks;\nuniform float tvPixels;\nuniform float downsample;\nuniform float seed;\nuniform float maskUse;\nuniform float blurMask;\nuniform float invertMask;\n\nconst float TAU = 6.28318530718 ;\nconst float PI = 3.14159265359 ;\nfloat4 desfocar__claroA (float2 uv ){\nif (orthicon <= 0.0 )return float4 (0.0 );\nfloat2 d = (1.0 / max(size, float2(1.0))) * (1.0 + darksWidth * 5.0 );\nfloat s = float4(0.0).r * 0.25 ;\ns += (float4(0.0).r + float4(0.0).r + float4(0.0).r + float4(0.0).r )* 0.125 ;\ns += (float4(0.0).r + float4(0.0).r + float4(0.0).r + float4(0.0).r )* 0.0625 ;\nreturn float4 (s ,0.0 ,0.0 ,1.0 );\n}\nfloat4 desfocar__claroB (float2 uv ){\nif (orthicon <= 0.0 )return float4 (0.0 );\nfloat2 d = (1.0 / max(size, float2(1.0))) * (1.0 + darksWidth * 5.0 );\nfloat s = float4(0.0).r * 0.25 ;\ns += (float4(0.0).r + float4(0.0).r + float4(0.0).r + float4(0.0).r )* 0.125 ;\ns += (float4(0.0).r + float4(0.0).r + float4(0.0).r + float4(0.0).r )* 0.0625 ;\nreturn float4 (s ,0.0 ,0.0 ,1.0 );\n}\nfloat semente (){\nreturn seed * 1000.0 + 17.0 ;\n}\nfloat hash11 (float p ){\np = fract (p * 0.1031 );\np *= p + 33.33 ;\np *= p + p ;\nreturn fract (p );\n}\nfloat hash21 (float2 p ){\nfloat3 p3 = fract (float3 (p .xyx )* 0.1031 );\np3 += dot (p3 ,p3 .yzx + 33.33 );\nreturn fract ((p3 .x + p3 .y )* p3 .z );\n}\nfloat hash31 (float3 p ){\nfloat3 p3 = fract (p * 0.1031 );\np3 += dot (p3 ,p3 .zyx + 31.32 );\nreturn fract ((p3 .x + p3 .y )* p3 .z );\n}\nfloat3 hash33 (float3 p ){\nfloat3 p3 = fract (p * float3 (0.1031 ,0.1030 ,0.0973 ));\np3 += dot (p3 ,p3 .yxz + 33.33 );\nreturn fract ((p3 .xxy + p3 .yxx )* p3 .zyx );\n}\nfloat ruido1 (float x ){\nfloat i = floor (x );\nfloat f = fract (x );\nfloat u = f * f * (3.0 - 2.0 * f );\nfloat s = semente ();\nreturn mix (hash11 (i + s ),hash11 (i + 1.0 + s ),u )* 2.0 - 1.0 ;\n}\nfloat luma (float3 c ){\nreturn dot (c ,float3 (0.299 ,0.587 ,0.114 ));\n}\nfloat3 paraYiq (float3 c ){\nreturn float3 (dot (c ,float3 (0.299 ,0.587 ,0.114 )),dot (c ,float3 (0.596 ,- 0.274 ,- 0.322 )),dot (c ,float3 (0.211 ,- 0.523 ,0.312 )));\n}\nfloat3 deYiq (float3 q ){\nreturn float3 (q .x + 0.956 * q .y + 0.621 * q .z ,q .x - 0.272 * q .y - 0.647 * q .z ,q .x - 1.106 * q .y + 1.703 * q .z );\n}\nfloat3 girarCroma (float3 c ,float angulo ){\nfloat3 q = paraYiq (c );\nfloat cs = cos (angulo );\nfloat sn = sin (angulo );\nq .yz = float2 (cs * q .y - sn * q .z ,sn * q .y + cs * q .z );\nreturn deYiq (q );\n}\nfloat4 lerP (float2 uv ){\nif (uv .x < 0.0 || uv .y < 0.0 || uv .x > 1.0 || uv .y > 1.0 )return float4 (0.0 );\nfloat4 c = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nreturn float4 (c .rgb * c .a ,c .a );\n}\nfloat4 lerNaTv (float2 uv ,float2 tvRes ){\nfloat2 p = uv * tvRes - 0.5 ;\nfloat2 i = floor (p );\nfloat2 f = fract (p );\nfloat4 a = lerP ((i + float2 (0.5 ,0.5 ))/ tvRes );\nfloat4 b = lerP ((i + float2 (1.5 ,0.5 ))/ tvRes );\nfloat4 c = lerP ((i + float2 (0.5 ,1.5 ))/ tvRes );\nfloat4 d = lerP ((i + float2 (1.5 ,1.5 ))/ tvRes );\nreturn mix (mix (a ,b ,f .x ),mix (c ,d ,f .x ),f .y );\n}\nfloat4 claroParaOrthicon (){\nif (orthicon <= 0.0 )return float4 (0.0 );\nfloat2 d = (1.0 / max(size, float2(1.0))) * 0.25 ;\nfloat soma = 0.0 ;\nfor (int i = 0 ;\ni < 4 ;\ni ++ ){\nfloat2 o = float2 (i == 0 || i == 2 ? - d .x : d .x ,i < 2 ? - d .y : d .y );\nfloat4 c = float4(unpremul(image.eval(clamp(((_nova_coord / max(size, float2(1.0))) + o) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nsoma += smoothstep (orthiconThreshold ,orthiconThreshold + 0.15 ,luma (c .rgb ))* c .a ;\n}\nreturn float4 (soma * 0.25 ,0.0 ,0.0 ,1.0 );\n}\nfloat3 faixaDeServico (float y ,float x ,float2 tv ,float quadro ,float2 tvRes ){\nfloat s = semente ();\nfloat total = max (floor (borderHeight * tvRes .y ),1.0 );\nfloat linha = floor (y * total );\nfloat3 v = float3 (hash31 (float3 (floor (tv ),quadro + s ))* 0.1 );\nfloat quadroDoSinal = floor (time * 30.0 );\nif (abs (linha - floor (total * 0.4 ))< 0.5 && x > 0.08 && x < 0.9 ){\nfloat bloco = floor (x * 90.0 );\nfloat muda = bloco > 60.0 ? quadroDoSinal : floor (quadroDoSinal / 30.0 );\nv = float3 (step (0.5 ,hash21 (float2 (bloco ,muda + s )))* 0.75 );\n}\nif (abs (linha - floor (total * 0.72 ))< 0.5 && x > 0.03 && x < 0.92 ){\nif (x < 0.13 ){\nv = float3 (0.5 + 0.5 * sin (x * TAU * 55.0 ))* 0.8 ;\n}\nelse {\nfloat bit = floor (x * 48.0 );\nv = float3 (step (0.45 ,hash21 (float2 (bit ,floor (quadroDoSinal / 2.0 )+ s )))* 0.85 );\n}\n}\nreturn v * borderData ;\n}\nfloat4 aTv (){\nfloat2 uvTela = (_nova_coord / max(size, float2(1.0))) ;\nfloat4 naTela = float4(unpremul(image.eval(clamp((uvTela) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat s = semente ();\nfloat quadro = floor (time * 60.0 );\nfloat rec = max (reception ,0.0 );\nfloat pixelsDaTv = max (tvPixels ,8.0 );\nfloat2 tvRes = float2 (pixelsDaTv ,pixelsDaTv / max ((size.x / max(size.y, 1.0)) ,0.0001 ));\nfloat2 tv = uvTela * tvRes ;\nfloat2 uv = uvTela ;\nfloat escalaX = 1.0 ;\nbool apagada = false ;\nif (turnOff > 0.0 ){\nfloat escalaY = mix (1.0 ,0.004 ,pow (smoothstep (0.0 ,0.55 ,turnOff ),0.7 ));\nescalaX = mix (1.0 ,0.003 ,smoothstep (0.5 ,0.9 ,turnOff ));\nfloat2 c = uv - 0.5 ;\napagada = abs (c .y )> escalaY * 0.5 || abs (c .x )> escalaX * 0.5 ;\nuv = 0.5 + c / float2 (escalaX ,escalaY );\n}\nif (fishEye != 0.0 ){\nfloat2 q = (uv - 0.5 )* float2 ((size.x / max(size.y, 1.0)) ,1.0 );\nfloat r2 = clamp (dot (q ,q )/ (0.25 * ((size.x / max(size.y, 1.0)) * (size.x / max(size.y, 1.0)) + 1.0 )),0.0 ,1.0 );\nq *= max (1.0 - fishEye * 0.5 * (1.0 - r2 ),0.1 );\nuv = q / float2 ((size.x / max(size.y, 1.0)) ,1.0 )+ 0.5 ;\n}\nfloat yDaTela = uv .y ;\nbool naFaixaV = false ;\nfloat yNaFaixa = 0.0 ;\nfloat vAmt = clamp (verticalHold * rec ,0.0 ,1.0 );\nif (vAmt > 0.0 && vSpeed > 0.0 ){\nfloat duracao = 2.5 ;\nfloat episodio = floor (time / duracao );\nif (hash11 (episodio * 3.17 + s )< vAmt ){\nfloat t = time - episodio * duracao ;\nfloat f = max (vFrequency ,0.05 );\nfloat passos = t * f ;\nfloat tranco = smoothstep (0.0 ,1.0 ,fract (passos ));\nfloat pos = vSpeed * 0.35 * (floor (passos )+ tranco )/ f ;\npos += vRandom * 0.04 * ruido1 (t * 11.0 + episodio * 5.3 );\nfloat periodo = 1.0 + borderHeight ;\nfloat w = mod (uv .y + pos ,periodo );\nif (w > 1.0 ){\nnaFaixaV = true ;\nyNaFaixa = (w - 1.0 )/ max (borderHeight ,0.0001 );\n}\nuv .y = w ;\n}\n}\nbool naFaixaH = false ;\nfloat hAmp = horizontalHold * rec ;\nif (hAmp > 0.0 ){\nfloat soma = 0.0 ;\nfloat peso = 0.0 ;\nfloat a = 1.0 ;\nfloat fr = 1.0 ;\nfor (int o = 0 ;\no < 10 ;\no ++ ){\nif (float (o )>= hOctaves )break ;\nsoma += a * ruido1 (yDaTela * hFrequency * 3.0 * fr + time * 0.9 * fr + float (o )* 19.7 );\npeso += a ;\na *= 0.55 ;\nfr *= 2.1 ;\n}\nsoma /= max (peso ,0.0001 );\nfloat varia = 1.0 + hTimeVary * (hash11 (floor (time * 12.0 )* 1.3 + s )* 2.0 - 1.0 );\nfloat dx = soma * hAmp * 0.06 * max (varia ,0.0 );\nfloat periodo = 1.0 + borderWidth ;\nfloat w = mod (uv .x + dx ,periodo );\nif (w > 1.0 )naFaixaH = true ;\nuv .x = w ;\n}\nfloat3 cor ;\nfloat alfa ;\nbool naFaixa = naFaixaV || naFaixaH ;\nif (naFaixaV ){\ncor = faixaDeServico (yNaFaixa ,uv .x ,tv ,quadro ,tvRes )* naTela .a ;\nalfa = naTela .a ;\n}\nelse if (naFaixaH ){\ncor = float3 (0.0 );\nalfa = naTela .a ;\n}\nelse {\nbool reduz = downsample && tvRes .x < size .x * 0.95 ;\nfloat4 img = reduz ? lerNaTv (uv ,tvRes ): lerP (uv );\ncor = img .rgb ;\nalfa = img .a ;\n}\nif (effectMode == 1 )cor = float3 (luma (cor ));\nfloat gAmp = ghostAmp * rec ;\nif (gAmp > 0.0 && numGhosts >= 1.0 && ! naFaixa ){\nfloat3 soma = float3 (0.0 );\nfloat pesos = 0.0 ;\nfloat n = floor (numGhosts );\nfor (int i = 0 ;\ni < 30 ;\ni ++ ){\nfloat fi = float (i );\nif (fi >= n )break ;\nfloat base = mix ((fi + 0.5 )/ n ,hash11 (fi * 7.7 + s ),clamp (varyPosition ,0.0 ,1.0 ));\nfloat pos = (base - 0.5 + ghostShift * 0.5 )* ghostSpacing ;\nfloat queda = exp (- abs (pos )/ max (ghostSpacing ,0.001 )* 1.5 );\nfloat forca = queda * (0.45 + 0.55 * hash11 (fi * 1.93 + s + 11.0 ));\nfloat sinal = hash11 (fi * 3.31 + s + 5.0 )< negativeGhosts ? - 1.0 : 1.0 ;\nfloat2 uvG = float2 (uv .x - pos ,uv .y );\nfloat3 g ;\nif (ghostBlur > 0.0 ){\nfloat2 d = float2 (ghostBlur * 0.004 ,0.0 );\ng = (lerP (uvG ).rgb * 2.0 + lerP (uvG - d ).rgb + lerP (uvG + d ).rgb )* 0.25 ;\n}\nelse {\ng = lerP (uvG ).rgb ;\n}\nif (effectMode == 1 )g = float3 (luma (g ));\nsoma += sinal * forca * (g - cor );\npesos += forca ;\n}\ncor += soma * min (gAmp * 0.5 ,0.8 / max (pesos ,0.0001 ));\n}\nif (orthicon > 0.0 && ! naFaixa ){\nfloat halo = float4(0.0).r * 0.5 + float4(0.0).r ;\nfloat aqui = smoothstep (orthiconThreshold ,orthiconThreshold + 0.15 ,luma (cor / max (alfa ,0.0001 )));\ncor *= 1.0 - clamp (orthicon * max (halo - aqui ,0.0 )* 0.8 ,0.0 ,0.95 );\n}\nfloat listras = colorStripesAmp * rec ;\nif (listras > 0.0 ){\nfloat ang = radians (colorAngle );\nfloat2 pp = float2 ((uvTela .x - 0.5 )* (size.x / max(size.y, 1.0)) ,uvTela .y - 0.5 );\nfloat fase = dot (pp ,float2 (cos (ang ),sin (ang )))* colorFrequency + time * stripesRollSpeed ;\nif (effectMode == 0 ){\ncor = girarCroma (cor ,sin (fase * TAU )* listras * PI * 0.35 );\nfloat3 arco = 0.5 + 0.5 * cos (TAU * (fase + float3 (0.0 ,0.333 ,0.667 )));\ncor += (arco - 0.5 )* listras * 0.2 * alfa ;\n}\nelse {\ncor *= 1.0 + sin (fase * TAU )* listras * 0.25 ;\n}\n}\nfloat zumbido = barsBrightness * rec ;\nif (zumbido > 0.0 ){\nfloat f1 = fract (uvTela .y * barFrequency + time * barRollSpeed * 0.2 );\nfloat m1 = 0.5 / (1.0 + barSharpness * 8.0 );\nfloat b1 = smoothstep (0.0 ,m1 ,f1 )* (1.0 - smoothstep (bar1Width ,bar1Width + m1 ,f1 ));\nfloat g1 = 1.0 + zumbido * min (barSharpness * 10.0 ,1.0 )* (b1 - bar1Width )* 1.2 ;\nfloat f2 = fract (uvTela .y * barFrequency * bar2RelFrequency + time * barRollSpeed * 0.26 );\nfloat m2 = 0.5 / (1.0 + bar2Sharpness * 8.0 );\nfloat b2 = smoothstep (0.0 ,m2 ,f2 )* (1.0 - smoothstep (0.5 ,0.5 + m2 ,f2 ));\nfloat g2 = 1.0 + zumbido * min (bar2Sharpness * 10.0 ,1.0 )* (b2 - 0.5 )* 0.5 ;\ncor *= max (g1 * g2 ,0.0 );\n}\nfloat chuvisco = staticAmp * rec ;\nif (chuvisco > 0.0 ){\nfloat3 celula = float3 (floor (tv ),quadro + s );\nfloat tem = step (hash31 (celula + float3 (0.0 ,0.0 ,91.3 )),staticDensity );\nfloat3 neve = float3 (hash31 (celula ));\nif (effectMode == 0 )neve = mix (neve ,hash33 (celula ),0.25 );\ncor += (neve - 0.5 )* chuvisco * 0.9 * tem * max (alfa ,naTela .a );\n}\nfloat interf = interferenceAmp * rec ;\nif (interf > 0.0 ){\nfloat2 tremor = (float2 (hash11 (quadro * 1.31 + s ),hash11 (quadro * 2.77 + s ))- 0.5 )* jitterAmount * float2 (1.0 ,0.1 );\nfloat2 p = tv + float2 (dotsSpeedX ,dotsSpeedY )* time + tremor ;\nfloat fila = floor (p .y );\nfloat x = p .x / 9.0 + fila * interferenceFreq ;\nfloat celulaX = floor (x );\nfloat f = fract (x );\nfloat tem = step (hash21 (float2 (celulaX ,fila )+ s ),0.28 );\nfloat ponto = smoothstep (0.0 ,0.06 ,f )* (1.0 - smoothstep (0.14 ,0.26 ,f ));\nfloat rajada = smoothstep (- 0.2 ,0.6 ,ruido1 (p .y / tvRes .y * 4.0 + time * 0.7 ));\nfloat3 corDoPonto = effectMode == 0 ? 0.35 + 0.9 * hash33 (float3 (celulaX ,fila ,s )): float3 (1.0 );\ncor += corDoPonto * ponto * tem * rajada * interf * 0.8 * max (alfa ,naTela .a );\n}\nif (fastForward > 0.0 && ffBandFrequency > 0.0 ){\nfloat periodo = 1.0 / ffBandFrequency ;\nfloat yy = uvTela .y - ffBandShift ;\nfloat faixa = floor (yy / periodo );\nfloat d = abs (mod (yy ,periodo )- periodo * 0.5 );\nfloat meia = ffBandHeight * 0.5 ;\nfloat borda = meia * (1.0 + 0.35 * ruido1 (uvTela .x * 30.0 + quadro * 0.7 + faixa * 13.0 ));\nfloat dentro = 1.0 - smoothstep (borda * 0.8 ,borda ,d );\nif (dentro > 0.0 ){\nfloat fil = floor (tv .y );\nfloat rasgo = (hash21 (float2 (fil ,quadro + s ))- 0.5 )* 0.3 ;\nfloat3 rasgada = lerP (float2 (uv .x + rasgo ,uv .y )).rgb * 0.6 ;\nif (effectMode == 1 )rasgada = float3 (luma (rasgada ));\nfloat neve = hash31 (float3 (floor (tv .x * 0.5 ),fil ,quadro + s ));\nfloat3 banda = mix (rasgada ,float3 (neve )* naTela .a ,0.55 );\nbanda += smoothstep (borda * 0.5 ,borda ,d )* 0.35 * neve * naTela .a ;\ncor = mix (cor ,banda * max (fastForward ,1.0 ),dentro * clamp (fastForward ,0.0 ,1.0 ));\nalfa = mix (alfa ,max (alfa ,naTela .a ),dentro * clamp (fastForward ,0.0 ,1.0 ));\n}\n}\nif (dropoutBrightness > 0.0 ){\nfloat quadroDaFita = floor (time * 30.0 );\nif (hash11 (quadroDaFita * 1.37 + s + 3.0 )< dropoutsAlways ){\nfloat fil = floor (tv .y );\nfloat nY = ruido1 (uvTela .y * dropoutYFreq + quadroDaFita * 7.13 )* 0.5 + 0.5 ;\nfloat faixaRuim = smoothstep (1.0 - dropoutYThreshold * 0.6 ,1.02 - dropoutYThreshold * 0.6 ,nY );\nfloat linhaRuim = step (hash21 (float2 (fil ,quadroDaFita + s )),0.18 )* faixaRuim ;\nif (linhaRuim > 0.0 ){\nfloat ciclo = max (dropoutLength + dropoutGap ,0.001 );\nfloat xx = uvTela .x / ciclo + hash21 (float2 (fil * 1.7 ,quadroDaFita + s + 2.0 ));\nfloat pedaco = floor (xx );\nfloat f = fract (xx )* ciclo ;\nfloat comprimento = dropoutLength * (0.4 + 1.2 * hash21 (float2 (pedaco ,fil + quadroDaFita )));\nfloat risco = smoothstep (0.0 ,0.01 ,f )* (1.0 - smoothstep (comprimento * 0.8 ,comprimento ,f ));\nrisco *= step (hash21 (float2 (pedaco * 3.1 ,fil + s )),0.6 );\nfloat grao = 0.7 + 0.3 * hash31 (float3 (floor (tv ),quadro + s ));\ncor += float3 (risco * dropoutBrightness * grao )* max (alfa ,naTela .a );\n}\n}\n}\nif (scanlines > 0.0 ){\nfloat linhas = tvRes .y * max (scanlinesRelFreq ,0.01 );\nfloat fw = linhas * (1.0 / max(size, float2(1.0))) .y ;\nfloat perfil = 0.5 + 0.5 * cos (TAU * (fract (uvTela .y * linhas )- 0.5 ));\nfloat some = 1.0 - smoothstep (0.3 ,0.6 ,fw );\ncor *= clamp (1.0 - scanlines * (1.0 - perfil )* some ,0.0 ,1.0 );\n}\nif (hueShift != 0.0 )cor = girarCroma (cor ,radians (hueShift ));\nif (saturationAmt != 1.0 ){\nfloat l = luma (cor );\ncor = float3 (l )+ (cor - float3 (l ))* saturationAmt ;\n}\ncor *= scaleLights * tintLights .rgb ;\ncor += (float3 (offsetDarks )+ tintDarks .rgb )* max (alfa - cor ,float3 (0.0 ));\nif (vignetteDarkness > 0.0 ){\nfloat2 q = float2 ((uvTela .x - 0.5 )* 2.0 ,(uvTela .y - 0.5 )* 2.0 / max ((size.x / max(size.y, 1.0)) ,0.0001 ));\nfloat d = length (float2 (q .x ,q .y / max (vignetteRelHeight ,0.1 )));\nfloat v = smoothstep (vignetteRadius ,vignetteRadius + max (vignetteSoftness ,0.001 ),d );\ncor *= 1.0 - clamp (vignetteDarkness ,0.0 ,1.0 )* v ;\n}\nif (turnOff > 0.0 ){\ncor = mix (cor ,float3 (max (alfa ,naTela .a )),smoothstep (0.04 ,0.5 ,turnOff ));\nif (apagada )cor = float3 (0.0 );\nalfa = naTela .a ;\nfloat inicio = 1.0 - clamp (fadeOutTime ,0.0 ,1.0 );\nfloat apagando = smoothstep (inicio ,1.0 ,turnOff );\nfloat resta = fadeOutTime > 0.0 ? 1.0 - apagando * apagando : (turnOff >= 1.0 ? 0.0 : 1.0 );\ncor *= resta ;\nif (flareWidth > 0.0 && turnOff < 1.0 ){\nfloat2 c = (uvTela - 0.5 )* float2 ((size.x / max(size.y, 1.0)) ,1.0 );\nfloat quando = smoothstep (0.6 ,0.88 ,turnOff )* (1.0 - smoothstep (0.9 ,1.0 ,turnOff ));\nfloat w = 0.05 * flareWidth ;\nfloat redondo = exp (- dot (c ,c )/ (w * w ));\nfloat risco = exp (- abs (c .y )/ (0.006 * flareWidth ))* exp (- abs (c .x )/ (0.35 * flareWidth * max (escalaX ,0.05 )));\ncor += float3 (1.0 ,0.97 ,0.92 )* (redondo * 0.6 + risco * 0.4 )* quando * flareBrightness * 0.5 * alfa ;\n}\n}\nfloat quanto = 1.0 ;\nif (maskUse > 0 && int2(1, 1).x > 1 ){\nfloat r = blurMask * 0.02 ;\nfloat4 m = float4(0.0)* 0.4 + (float4(0.0)+ float4(0.0)+ float4(0.0)+ float4(0.0))* 0.15 ;\nfloat v = maskUse == 1 ? luma (m .rgb )* m .a : m .a ;\nquanto = invertMask ? 1.0 - v : v ;\n}\nfloat4 efeito = float4 (clamp (cor ,0.0 ,max (alfa ,0.0001 )),clamp (alfa ,0.0 ,1.0 ));\nfloat4 original = float4 (naTela .rgb * naTela .a ,naTela .a );\nfloat4 saida = mix (original ,efeito ,clamp (quanto ,0.0 ,1.0 ));\nreturn float4 (saida .a > 0.0001 ? saida .rgb / saida .a : float3 (0.0 ),saida .a );\n}\nhalf4 main(float2 coord){\n    float2 _nova_coord = coord * 4.0;\n    if (_nova_coord.x < visible.x || _nova_coord.x > visible.z || _nova_coord.y < visible.y || _nova_coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nif (_nova_pass == 0 ){\noutColor = claroParaOrthicon ();\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nif (_nova_pass == 1 ){\noutColor = desfocar__claroA ((_nova_coord / max(size, float2(1.0))) );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nif (_nova_pass == 2 ){\noutColor = desfocar__claroB ((_nova_coord / max(size, float2(1.0))) );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\noutColor = aTv ();\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "claroB",
+   "downsample": 8.0,
+   "sksl": "uniform shader image;\nuniform shader claroA;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nconst int _nova_pass = 1;\nuniform float effectMode;\nuniform float reception;\nuniform float staticAmp;\nuniform float interferenceAmp;\nuniform float ghostAmp;\nuniform float horizontalHold;\nuniform float verticalHold;\nuniform float barsBrightness;\nuniform float colorStripesAmp;\nuniform float fastForward;\nuniform float dropoutBrightness;\nuniform float staticDensity;\nuniform float interferenceFreq;\nuniform float dotsSpeedX;\nuniform float dotsSpeedY;\nuniform float jitterAmount;\nuniform float numGhosts;\nuniform float negativeGhosts;\nuniform float ghostSpacing;\nuniform float varyPosition;\nuniform float ghostShift;\nuniform float ghostBlur;\nuniform float hFrequency;\nuniform float hTimeVary;\nuniform float hOctaves;\nuniform float borderWidth;\nuniform float vFrequency;\nuniform float vSpeed;\nuniform float vRandom;\nuniform float borderHeight;\nuniform float borderData;\nuniform float barRollSpeed;\nuniform float barSharpness;\nuniform float barFrequency;\nuniform float bar1Width;\nuniform float bar2RelFrequency;\nuniform float bar2Sharpness;\nuniform float colorFrequency;\nuniform float colorAngle;\nuniform float stripesRollSpeed;\nuniform float ffBandFrequency;\nuniform float ffBandShift;\nuniform float ffBandHeight;\nuniform float dropoutLength;\nuniform float dropoutGap;\nuniform float dropoutYFreq;\nuniform float dropoutYThreshold;\nuniform float dropoutsAlways;\nuniform float scanlines;\nuniform float scanlinesRelFreq;\nuniform float orthicon;\nuniform float orthiconThreshold;\nuniform float darksWidth;\nuniform float turnOff;\nuniform float flareWidth;\nuniform float flareBrightness;\nuniform float fadeOutTime;\nuniform float vignetteDarkness;\nuniform float vignetteRadius;\nuniform float vignetteSoftness;\nuniform float vignetteRelHeight;\nuniform float fishEye;\nuniform float hueShift;\nuniform float saturationAmt;\nuniform float scaleLights;\nuniform float offsetDarks;\nuniform float4 tintLights;\nuniform float4 tintDarks;\nuniform float tvPixels;\nuniform float downsample;\nuniform float seed;\nuniform float maskUse;\nuniform float blurMask;\nuniform float invertMask;\n\nconst float TAU = 6.28318530718 ;\nconst float PI = 3.14159265359 ;\nfloat4 desfocar__claroA (float2 uv ){\nif (orthicon <= 0.0 )return float4 (0.0 );\nfloat2 d = (1.0 / max(size, float2(1.0))) * (1.0 + darksWidth * 5.0 );\nfloat s = float4(unpremul(claroA.eval(clamp((uv) * (size / 4.0), (visible.xy / 4.0 + 0.5), max(visible.xy / 4.0 + 0.5, visible.zw / 4.0 - 0.5))))).r * 0.25 ;\ns += (float4(unpremul(claroA.eval(clamp((uv + float2 (d .x ,0.0 )) * (size / 4.0), (visible.xy / 4.0 + 0.5), max(visible.xy / 4.0 + 0.5, visible.zw / 4.0 - 0.5))))).r + float4(unpremul(claroA.eval(clamp((uv - float2 (d .x ,0.0 )) * (size / 4.0), (visible.xy / 4.0 + 0.5), max(visible.xy / 4.0 + 0.5, visible.zw / 4.0 - 0.5))))).r + float4(unpremul(claroA.eval(clamp((uv + float2 (0.0 ,d .y )) * (size / 4.0), (visible.xy / 4.0 + 0.5), max(visible.xy / 4.0 + 0.5, visible.zw / 4.0 - 0.5))))).r + float4(unpremul(claroA.eval(clamp((uv - float2 (0.0 ,d .y )) * (size / 4.0), (visible.xy / 4.0 + 0.5), max(visible.xy / 4.0 + 0.5, visible.zw / 4.0 - 0.5))))).r )* 0.125 ;\ns += (float4(unpremul(claroA.eval(clamp((uv + d) * (size / 4.0), (visible.xy / 4.0 + 0.5), max(visible.xy / 4.0 + 0.5, visible.zw / 4.0 - 0.5))))).r + float4(unpremul(claroA.eval(clamp((uv - d) * (size / 4.0), (visible.xy / 4.0 + 0.5), max(visible.xy / 4.0 + 0.5, visible.zw / 4.0 - 0.5))))).r + float4(unpremul(claroA.eval(clamp((uv + float2 (d .x ,- d .y )) * (size / 4.0), (visible.xy / 4.0 + 0.5), max(visible.xy / 4.0 + 0.5, visible.zw / 4.0 - 0.5))))).r + float4(unpremul(claroA.eval(clamp((uv + float2 (- d .x ,d .y )) * (size / 4.0), (visible.xy / 4.0 + 0.5), max(visible.xy / 4.0 + 0.5, visible.zw / 4.0 - 0.5))))).r )* 0.0625 ;\nreturn float4 (s ,0.0 ,0.0 ,1.0 );\n}\nfloat4 desfocar__claroB (float2 uv ){\nif (orthicon <= 0.0 )return float4 (0.0 );\nfloat2 d = (1.0 / max(size, float2(1.0))) * (1.0 + darksWidth * 5.0 );\nfloat s = float4(0.0).r * 0.25 ;\ns += (float4(0.0).r + float4(0.0).r + float4(0.0).r + float4(0.0).r )* 0.125 ;\ns += (float4(0.0).r + float4(0.0).r + float4(0.0).r + float4(0.0).r )* 0.0625 ;\nreturn float4 (s ,0.0 ,0.0 ,1.0 );\n}\nfloat semente (){\nreturn seed * 1000.0 + 17.0 ;\n}\nfloat hash11 (float p ){\np = fract (p * 0.1031 );\np *= p + 33.33 ;\np *= p + p ;\nreturn fract (p );\n}\nfloat hash21 (float2 p ){\nfloat3 p3 = fract (float3 (p .xyx )* 0.1031 );\np3 += dot (p3 ,p3 .yzx + 33.33 );\nreturn fract ((p3 .x + p3 .y )* p3 .z );\n}\nfloat hash31 (float3 p ){\nfloat3 p3 = fract (p * 0.1031 );\np3 += dot (p3 ,p3 .zyx + 31.32 );\nreturn fract ((p3 .x + p3 .y )* p3 .z );\n}\nfloat3 hash33 (float3 p ){\nfloat3 p3 = fract (p * float3 (0.1031 ,0.1030 ,0.0973 ));\np3 += dot (p3 ,p3 .yxz + 33.33 );\nreturn fract ((p3 .xxy + p3 .yxx )* p3 .zyx );\n}\nfloat ruido1 (float x ){\nfloat i = floor (x );\nfloat f = fract (x );\nfloat u = f * f * (3.0 - 2.0 * f );\nfloat s = semente ();\nreturn mix (hash11 (i + s ),hash11 (i + 1.0 + s ),u )* 2.0 - 1.0 ;\n}\nfloat luma (float3 c ){\nreturn dot (c ,float3 (0.299 ,0.587 ,0.114 ));\n}\nfloat3 paraYiq (float3 c ){\nreturn float3 (dot (c ,float3 (0.299 ,0.587 ,0.114 )),dot (c ,float3 (0.596 ,- 0.274 ,- 0.322 )),dot (c ,float3 (0.211 ,- 0.523 ,0.312 )));\n}\nfloat3 deYiq (float3 q ){\nreturn float3 (q .x + 0.956 * q .y + 0.621 * q .z ,q .x - 0.272 * q .y - 0.647 * q .z ,q .x - 1.106 * q .y + 1.703 * q .z );\n}\nfloat3 girarCroma (float3 c ,float angulo ){\nfloat3 q = paraYiq (c );\nfloat cs = cos (angulo );\nfloat sn = sin (angulo );\nq .yz = float2 (cs * q .y - sn * q .z ,sn * q .y + cs * q .z );\nreturn deYiq (q );\n}\nfloat4 lerP (float2 uv ){\nif (uv .x < 0.0 || uv .y < 0.0 || uv .x > 1.0 || uv .y > 1.0 )return float4 (0.0 );\nfloat4 c = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nreturn float4 (c .rgb * c .a ,c .a );\n}\nfloat4 lerNaTv (float2 uv ,float2 tvRes ){\nfloat2 p = uv * tvRes - 0.5 ;\nfloat2 i = floor (p );\nfloat2 f = fract (p );\nfloat4 a = lerP ((i + float2 (0.5 ,0.5 ))/ tvRes );\nfloat4 b = lerP ((i + float2 (1.5 ,0.5 ))/ tvRes );\nfloat4 c = lerP ((i + float2 (0.5 ,1.5 ))/ tvRes );\nfloat4 d = lerP ((i + float2 (1.5 ,1.5 ))/ tvRes );\nreturn mix (mix (a ,b ,f .x ),mix (c ,d ,f .x ),f .y );\n}\nfloat4 claroParaOrthicon (){\nif (orthicon <= 0.0 )return float4 (0.0 );\nfloat2 d = (1.0 / max(size, float2(1.0))) * 0.25 ;\nfloat soma = 0.0 ;\nfor (int i = 0 ;\ni < 4 ;\ni ++ ){\nfloat2 o = float2 (i == 0 || i == 2 ? - d .x : d .x ,i < 2 ? - d .y : d .y );\nfloat4 c = float4(unpremul(image.eval(clamp(((_nova_coord / max(size, float2(1.0))) + o) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nsoma += smoothstep (orthiconThreshold ,orthiconThreshold + 0.15 ,luma (c .rgb ))* c .a ;\n}\nreturn float4 (soma * 0.25 ,0.0 ,0.0 ,1.0 );\n}\nfloat3 faixaDeServico (float y ,float x ,float2 tv ,float quadro ,float2 tvRes ){\nfloat s = semente ();\nfloat total = max (floor (borderHeight * tvRes .y ),1.0 );\nfloat linha = floor (y * total );\nfloat3 v = float3 (hash31 (float3 (floor (tv ),quadro + s ))* 0.1 );\nfloat quadroDoSinal = floor (time * 30.0 );\nif (abs (linha - floor (total * 0.4 ))< 0.5 && x > 0.08 && x < 0.9 ){\nfloat bloco = floor (x * 90.0 );\nfloat muda = bloco > 60.0 ? quadroDoSinal : floor (quadroDoSinal / 30.0 );\nv = float3 (step (0.5 ,hash21 (float2 (bloco ,muda + s )))* 0.75 );\n}\nif (abs (linha - floor (total * 0.72 ))< 0.5 && x > 0.03 && x < 0.92 ){\nif (x < 0.13 ){\nv = float3 (0.5 + 0.5 * sin (x * TAU * 55.0 ))* 0.8 ;\n}\nelse {\nfloat bit = floor (x * 48.0 );\nv = float3 (step (0.45 ,hash21 (float2 (bit ,floor (quadroDoSinal / 2.0 )+ s )))* 0.85 );\n}\n}\nreturn v * borderData ;\n}\nfloat4 aTv (){\nfloat2 uvTela = (_nova_coord / max(size, float2(1.0))) ;\nfloat4 naTela = float4(unpremul(image.eval(clamp((uvTela) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat s = semente ();\nfloat quadro = floor (time * 60.0 );\nfloat rec = max (reception ,0.0 );\nfloat pixelsDaTv = max (tvPixels ,8.0 );\nfloat2 tvRes = float2 (pixelsDaTv ,pixelsDaTv / max ((size.x / max(size.y, 1.0)) ,0.0001 ));\nfloat2 tv = uvTela * tvRes ;\nfloat2 uv = uvTela ;\nfloat escalaX = 1.0 ;\nbool apagada = false ;\nif (turnOff > 0.0 ){\nfloat escalaY = mix (1.0 ,0.004 ,pow (smoothstep (0.0 ,0.55 ,turnOff ),0.7 ));\nescalaX = mix (1.0 ,0.003 ,smoothstep (0.5 ,0.9 ,turnOff ));\nfloat2 c = uv - 0.5 ;\napagada = abs (c .y )> escalaY * 0.5 || abs (c .x )> escalaX * 0.5 ;\nuv = 0.5 + c / float2 (escalaX ,escalaY );\n}\nif (fishEye != 0.0 ){\nfloat2 q = (uv - 0.5 )* float2 ((size.x / max(size.y, 1.0)) ,1.0 );\nfloat r2 = clamp (dot (q ,q )/ (0.25 * ((size.x / max(size.y, 1.0)) * (size.x / max(size.y, 1.0)) + 1.0 )),0.0 ,1.0 );\nq *= max (1.0 - fishEye * 0.5 * (1.0 - r2 ),0.1 );\nuv = q / float2 ((size.x / max(size.y, 1.0)) ,1.0 )+ 0.5 ;\n}\nfloat yDaTela = uv .y ;\nbool naFaixaV = false ;\nfloat yNaFaixa = 0.0 ;\nfloat vAmt = clamp (verticalHold * rec ,0.0 ,1.0 );\nif (vAmt > 0.0 && vSpeed > 0.0 ){\nfloat duracao = 2.5 ;\nfloat episodio = floor (time / duracao );\nif (hash11 (episodio * 3.17 + s )< vAmt ){\nfloat t = time - episodio * duracao ;\nfloat f = max (vFrequency ,0.05 );\nfloat passos = t * f ;\nfloat tranco = smoothstep (0.0 ,1.0 ,fract (passos ));\nfloat pos = vSpeed * 0.35 * (floor (passos )+ tranco )/ f ;\npos += vRandom * 0.04 * ruido1 (t * 11.0 + episodio * 5.3 );\nfloat periodo = 1.0 + borderHeight ;\nfloat w = mod (uv .y + pos ,periodo );\nif (w > 1.0 ){\nnaFaixaV = true ;\nyNaFaixa = (w - 1.0 )/ max (borderHeight ,0.0001 );\n}\nuv .y = w ;\n}\n}\nbool naFaixaH = false ;\nfloat hAmp = horizontalHold * rec ;\nif (hAmp > 0.0 ){\nfloat soma = 0.0 ;\nfloat peso = 0.0 ;\nfloat a = 1.0 ;\nfloat fr = 1.0 ;\nfor (int o = 0 ;\no < 10 ;\no ++ ){\nif (float (o )>= hOctaves )break ;\nsoma += a * ruido1 (yDaTela * hFrequency * 3.0 * fr + time * 0.9 * fr + float (o )* 19.7 );\npeso += a ;\na *= 0.55 ;\nfr *= 2.1 ;\n}\nsoma /= max (peso ,0.0001 );\nfloat varia = 1.0 + hTimeVary * (hash11 (floor (time * 12.0 )* 1.3 + s )* 2.0 - 1.0 );\nfloat dx = soma * hAmp * 0.06 * max (varia ,0.0 );\nfloat periodo = 1.0 + borderWidth ;\nfloat w = mod (uv .x + dx ,periodo );\nif (w > 1.0 )naFaixaH = true ;\nuv .x = w ;\n}\nfloat3 cor ;\nfloat alfa ;\nbool naFaixa = naFaixaV || naFaixaH ;\nif (naFaixaV ){\ncor = faixaDeServico (yNaFaixa ,uv .x ,tv ,quadro ,tvRes )* naTela .a ;\nalfa = naTela .a ;\n}\nelse if (naFaixaH ){\ncor = float3 (0.0 );\nalfa = naTela .a ;\n}\nelse {\nbool reduz = downsample && tvRes .x < size .x * 0.95 ;\nfloat4 img = reduz ? lerNaTv (uv ,tvRes ): lerP (uv );\ncor = img .rgb ;\nalfa = img .a ;\n}\nif (effectMode == 1 )cor = float3 (luma (cor ));\nfloat gAmp = ghostAmp * rec ;\nif (gAmp > 0.0 && numGhosts >= 1.0 && ! naFaixa ){\nfloat3 soma = float3 (0.0 );\nfloat pesos = 0.0 ;\nfloat n = floor (numGhosts );\nfor (int i = 0 ;\ni < 30 ;\ni ++ ){\nfloat fi = float (i );\nif (fi >= n )break ;\nfloat base = mix ((fi + 0.5 )/ n ,hash11 (fi * 7.7 + s ),clamp (varyPosition ,0.0 ,1.0 ));\nfloat pos = (base - 0.5 + ghostShift * 0.5 )* ghostSpacing ;\nfloat queda = exp (- abs (pos )/ max (ghostSpacing ,0.001 )* 1.5 );\nfloat forca = queda * (0.45 + 0.55 * hash11 (fi * 1.93 + s + 11.0 ));\nfloat sinal = hash11 (fi * 3.31 + s + 5.0 )< negativeGhosts ? - 1.0 : 1.0 ;\nfloat2 uvG = float2 (uv .x - pos ,uv .y );\nfloat3 g ;\nif (ghostBlur > 0.0 ){\nfloat2 d = float2 (ghostBlur * 0.004 ,0.0 );\ng = (lerP (uvG ).rgb * 2.0 + lerP (uvG - d ).rgb + lerP (uvG + d ).rgb )* 0.25 ;\n}\nelse {\ng = lerP (uvG ).rgb ;\n}\nif (effectMode == 1 )g = float3 (luma (g ));\nsoma += sinal * forca * (g - cor );\npesos += forca ;\n}\ncor += soma * min (gAmp * 0.5 ,0.8 / max (pesos ,0.0001 ));\n}\nif (orthicon > 0.0 && ! naFaixa ){\nfloat halo = float4(0.0).r * 0.5 + float4(0.0).r ;\nfloat aqui = smoothstep (orthiconThreshold ,orthiconThreshold + 0.15 ,luma (cor / max (alfa ,0.0001 )));\ncor *= 1.0 - clamp (orthicon * max (halo - aqui ,0.0 )* 0.8 ,0.0 ,0.95 );\n}\nfloat listras = colorStripesAmp * rec ;\nif (listras > 0.0 ){\nfloat ang = radians (colorAngle );\nfloat2 pp = float2 ((uvTela .x - 0.5 )* (size.x / max(size.y, 1.0)) ,uvTela .y - 0.5 );\nfloat fase = dot (pp ,float2 (cos (ang ),sin (ang )))* colorFrequency + time * stripesRollSpeed ;\nif (effectMode == 0 ){\ncor = girarCroma (cor ,sin (fase * TAU )* listras * PI * 0.35 );\nfloat3 arco = 0.5 + 0.5 * cos (TAU * (fase + float3 (0.0 ,0.333 ,0.667 )));\ncor += (arco - 0.5 )* listras * 0.2 * alfa ;\n}\nelse {\ncor *= 1.0 + sin (fase * TAU )* listras * 0.25 ;\n}\n}\nfloat zumbido = barsBrightness * rec ;\nif (zumbido > 0.0 ){\nfloat f1 = fract (uvTela .y * barFrequency + time * barRollSpeed * 0.2 );\nfloat m1 = 0.5 / (1.0 + barSharpness * 8.0 );\nfloat b1 = smoothstep (0.0 ,m1 ,f1 )* (1.0 - smoothstep (bar1Width ,bar1Width + m1 ,f1 ));\nfloat g1 = 1.0 + zumbido * min (barSharpness * 10.0 ,1.0 )* (b1 - bar1Width )* 1.2 ;\nfloat f2 = fract (uvTela .y * barFrequency * bar2RelFrequency + time * barRollSpeed * 0.26 );\nfloat m2 = 0.5 / (1.0 + bar2Sharpness * 8.0 );\nfloat b2 = smoothstep (0.0 ,m2 ,f2 )* (1.0 - smoothstep (0.5 ,0.5 + m2 ,f2 ));\nfloat g2 = 1.0 + zumbido * min (bar2Sharpness * 10.0 ,1.0 )* (b2 - 0.5 )* 0.5 ;\ncor *= max (g1 * g2 ,0.0 );\n}\nfloat chuvisco = staticAmp * rec ;\nif (chuvisco > 0.0 ){\nfloat3 celula = float3 (floor (tv ),quadro + s );\nfloat tem = step (hash31 (celula + float3 (0.0 ,0.0 ,91.3 )),staticDensity );\nfloat3 neve = float3 (hash31 (celula ));\nif (effectMode == 0 )neve = mix (neve ,hash33 (celula ),0.25 );\ncor += (neve - 0.5 )* chuvisco * 0.9 * tem * max (alfa ,naTela .a );\n}\nfloat interf = interferenceAmp * rec ;\nif (interf > 0.0 ){\nfloat2 tremor = (float2 (hash11 (quadro * 1.31 + s ),hash11 (quadro * 2.77 + s ))- 0.5 )* jitterAmount * float2 (1.0 ,0.1 );\nfloat2 p = tv + float2 (dotsSpeedX ,dotsSpeedY )* time + tremor ;\nfloat fila = floor (p .y );\nfloat x = p .x / 9.0 + fila * interferenceFreq ;\nfloat celulaX = floor (x );\nfloat f = fract (x );\nfloat tem = step (hash21 (float2 (celulaX ,fila )+ s ),0.28 );\nfloat ponto = smoothstep (0.0 ,0.06 ,f )* (1.0 - smoothstep (0.14 ,0.26 ,f ));\nfloat rajada = smoothstep (- 0.2 ,0.6 ,ruido1 (p .y / tvRes .y * 4.0 + time * 0.7 ));\nfloat3 corDoPonto = effectMode == 0 ? 0.35 + 0.9 * hash33 (float3 (celulaX ,fila ,s )): float3 (1.0 );\ncor += corDoPonto * ponto * tem * rajada * interf * 0.8 * max (alfa ,naTela .a );\n}\nif (fastForward > 0.0 && ffBandFrequency > 0.0 ){\nfloat periodo = 1.0 / ffBandFrequency ;\nfloat yy = uvTela .y - ffBandShift ;\nfloat faixa = floor (yy / periodo );\nfloat d = abs (mod (yy ,periodo )- periodo * 0.5 );\nfloat meia = ffBandHeight * 0.5 ;\nfloat borda = meia * (1.0 + 0.35 * ruido1 (uvTela .x * 30.0 + quadro * 0.7 + faixa * 13.0 ));\nfloat dentro = 1.0 - smoothstep (borda * 0.8 ,borda ,d );\nif (dentro > 0.0 ){\nfloat fil = floor (tv .y );\nfloat rasgo = (hash21 (float2 (fil ,quadro + s ))- 0.5 )* 0.3 ;\nfloat3 rasgada = lerP (float2 (uv .x + rasgo ,uv .y )).rgb * 0.6 ;\nif (effectMode == 1 )rasgada = float3 (luma (rasgada ));\nfloat neve = hash31 (float3 (floor (tv .x * 0.5 ),fil ,quadro + s ));\nfloat3 banda = mix (rasgada ,float3 (neve )* naTela .a ,0.55 );\nbanda += smoothstep (borda * 0.5 ,borda ,d )* 0.35 * neve * naTela .a ;\ncor = mix (cor ,banda * max (fastForward ,1.0 ),dentro * clamp (fastForward ,0.0 ,1.0 ));\nalfa = mix (alfa ,max (alfa ,naTela .a ),dentro * clamp (fastForward ,0.0 ,1.0 ));\n}\n}\nif (dropoutBrightness > 0.0 ){\nfloat quadroDaFita = floor (time * 30.0 );\nif (hash11 (quadroDaFita * 1.37 + s + 3.0 )< dropoutsAlways ){\nfloat fil = floor (tv .y );\nfloat nY = ruido1 (uvTela .y * dropoutYFreq + quadroDaFita * 7.13 )* 0.5 + 0.5 ;\nfloat faixaRuim = smoothstep (1.0 - dropoutYThreshold * 0.6 ,1.02 - dropoutYThreshold * 0.6 ,nY );\nfloat linhaRuim = step (hash21 (float2 (fil ,quadroDaFita + s )),0.18 )* faixaRuim ;\nif (linhaRuim > 0.0 ){\nfloat ciclo = max (dropoutLength + dropoutGap ,0.001 );\nfloat xx = uvTela .x / ciclo + hash21 (float2 (fil * 1.7 ,quadroDaFita + s + 2.0 ));\nfloat pedaco = floor (xx );\nfloat f = fract (xx )* ciclo ;\nfloat comprimento = dropoutLength * (0.4 + 1.2 * hash21 (float2 (pedaco ,fil + quadroDaFita )));\nfloat risco = smoothstep (0.0 ,0.01 ,f )* (1.0 - smoothstep (comprimento * 0.8 ,comprimento ,f ));\nrisco *= step (hash21 (float2 (pedaco * 3.1 ,fil + s )),0.6 );\nfloat grao = 0.7 + 0.3 * hash31 (float3 (floor (tv ),quadro + s ));\ncor += float3 (risco * dropoutBrightness * grao )* max (alfa ,naTela .a );\n}\n}\n}\nif (scanlines > 0.0 ){\nfloat linhas = tvRes .y * max (scanlinesRelFreq ,0.01 );\nfloat fw = linhas * (1.0 / max(size, float2(1.0))) .y ;\nfloat perfil = 0.5 + 0.5 * cos (TAU * (fract (uvTela .y * linhas )- 0.5 ));\nfloat some = 1.0 - smoothstep (0.3 ,0.6 ,fw );\ncor *= clamp (1.0 - scanlines * (1.0 - perfil )* some ,0.0 ,1.0 );\n}\nif (hueShift != 0.0 )cor = girarCroma (cor ,radians (hueShift ));\nif (saturationAmt != 1.0 ){\nfloat l = luma (cor );\ncor = float3 (l )+ (cor - float3 (l ))* saturationAmt ;\n}\ncor *= scaleLights * tintLights .rgb ;\ncor += (float3 (offsetDarks )+ tintDarks .rgb )* max (alfa - cor ,float3 (0.0 ));\nif (vignetteDarkness > 0.0 ){\nfloat2 q = float2 ((uvTela .x - 0.5 )* 2.0 ,(uvTela .y - 0.5 )* 2.0 / max ((size.x / max(size.y, 1.0)) ,0.0001 ));\nfloat d = length (float2 (q .x ,q .y / max (vignetteRelHeight ,0.1 )));\nfloat v = smoothstep (vignetteRadius ,vignetteRadius + max (vignetteSoftness ,0.001 ),d );\ncor *= 1.0 - clamp (vignetteDarkness ,0.0 ,1.0 )* v ;\n}\nif (turnOff > 0.0 ){\ncor = mix (cor ,float3 (max (alfa ,naTela .a )),smoothstep (0.04 ,0.5 ,turnOff ));\nif (apagada )cor = float3 (0.0 );\nalfa = naTela .a ;\nfloat inicio = 1.0 - clamp (fadeOutTime ,0.0 ,1.0 );\nfloat apagando = smoothstep (inicio ,1.0 ,turnOff );\nfloat resta = fadeOutTime > 0.0 ? 1.0 - apagando * apagando : (turnOff >= 1.0 ? 0.0 : 1.0 );\ncor *= resta ;\nif (flareWidth > 0.0 && turnOff < 1.0 ){\nfloat2 c = (uvTela - 0.5 )* float2 ((size.x / max(size.y, 1.0)) ,1.0 );\nfloat quando = smoothstep (0.6 ,0.88 ,turnOff )* (1.0 - smoothstep (0.9 ,1.0 ,turnOff ));\nfloat w = 0.05 * flareWidth ;\nfloat redondo = exp (- dot (c ,c )/ (w * w ));\nfloat risco = exp (- abs (c .y )/ (0.006 * flareWidth ))* exp (- abs (c .x )/ (0.35 * flareWidth * max (escalaX ,0.05 )));\ncor += float3 (1.0 ,0.97 ,0.92 )* (redondo * 0.6 + risco * 0.4 )* quando * flareBrightness * 0.5 * alfa ;\n}\n}\nfloat quanto = 1.0 ;\nif (maskUse > 0 && int2(1, 1).x > 1 ){\nfloat r = blurMask * 0.02 ;\nfloat4 m = float4(0.0)* 0.4 + (float4(0.0)+ float4(0.0)+ float4(0.0)+ float4(0.0))* 0.15 ;\nfloat v = maskUse == 1 ? luma (m .rgb )* m .a : m .a ;\nquanto = invertMask ? 1.0 - v : v ;\n}\nfloat4 efeito = float4 (clamp (cor ,0.0 ,max (alfa ,0.0001 )),clamp (alfa ,0.0 ,1.0 ));\nfloat4 original = float4 (naTela .rgb * naTela .a ,naTela .a );\nfloat4 saida = mix (original ,efeito ,clamp (quanto ,0.0 ,1.0 ));\nreturn float4 (saida .a > 0.0001 ? saida .rgb / saida .a : float3 (0.0 ),saida .a );\n}\nhalf4 main(float2 coord){\n    float2 _nova_coord = coord * 8.0;\n    if (_nova_coord.x < visible.x || _nova_coord.x > visible.z || _nova_coord.y < visible.y || _nova_coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nif (_nova_pass == 0 ){\noutColor = claroParaOrthicon ();\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nif (_nova_pass == 1 ){\noutColor = desfocar__claroA ((_nova_coord / max(size, float2(1.0))) );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nif (_nova_pass == 2 ){\noutColor = desfocar__claroB ((_nova_coord / max(size, float2(1.0))) );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\noutColor = aTv ();\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "claroC",
+   "downsample": 16.0,
+   "sksl": "uniform shader image;\nuniform shader claroA;\nuniform shader claroB;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nconst int _nova_pass = 2;\nuniform float effectMode;\nuniform float reception;\nuniform float staticAmp;\nuniform float interferenceAmp;\nuniform float ghostAmp;\nuniform float horizontalHold;\nuniform float verticalHold;\nuniform float barsBrightness;\nuniform float colorStripesAmp;\nuniform float fastForward;\nuniform float dropoutBrightness;\nuniform float staticDensity;\nuniform float interferenceFreq;\nuniform float dotsSpeedX;\nuniform float dotsSpeedY;\nuniform float jitterAmount;\nuniform float numGhosts;\nuniform float negativeGhosts;\nuniform float ghostSpacing;\nuniform float varyPosition;\nuniform float ghostShift;\nuniform float ghostBlur;\nuniform float hFrequency;\nuniform float hTimeVary;\nuniform float hOctaves;\nuniform float borderWidth;\nuniform float vFrequency;\nuniform float vSpeed;\nuniform float vRandom;\nuniform float borderHeight;\nuniform float borderData;\nuniform float barRollSpeed;\nuniform float barSharpness;\nuniform float barFrequency;\nuniform float bar1Width;\nuniform float bar2RelFrequency;\nuniform float bar2Sharpness;\nuniform float colorFrequency;\nuniform float colorAngle;\nuniform float stripesRollSpeed;\nuniform float ffBandFrequency;\nuniform float ffBandShift;\nuniform float ffBandHeight;\nuniform float dropoutLength;\nuniform float dropoutGap;\nuniform float dropoutYFreq;\nuniform float dropoutYThreshold;\nuniform float dropoutsAlways;\nuniform float scanlines;\nuniform float scanlinesRelFreq;\nuniform float orthicon;\nuniform float orthiconThreshold;\nuniform float darksWidth;\nuniform float turnOff;\nuniform float flareWidth;\nuniform float flareBrightness;\nuniform float fadeOutTime;\nuniform float vignetteDarkness;\nuniform float vignetteRadius;\nuniform float vignetteSoftness;\nuniform float vignetteRelHeight;\nuniform float fishEye;\nuniform float hueShift;\nuniform float saturationAmt;\nuniform float scaleLights;\nuniform float offsetDarks;\nuniform float4 tintLights;\nuniform float4 tintDarks;\nuniform float tvPixels;\nuniform float downsample;\nuniform float seed;\nuniform float maskUse;\nuniform float blurMask;\nuniform float invertMask;\n\nconst float TAU = 6.28318530718 ;\nconst float PI = 3.14159265359 ;\nfloat4 desfocar__claroA (float2 uv ){\nif (orthicon <= 0.0 )return float4 (0.0 );\nfloat2 d = (1.0 / max(size, float2(1.0))) * (1.0 + darksWidth * 5.0 );\nfloat s = float4(unpremul(claroA.eval(clamp((uv) * (size / 4.0), (visible.xy / 4.0 + 0.5), max(visible.xy / 4.0 + 0.5, visible.zw / 4.0 - 0.5))))).r * 0.25 ;\ns += (float4(unpremul(claroA.eval(clamp((uv + float2 (d .x ,0.0 )) * (size / 4.0), (visible.xy / 4.0 + 0.5), max(visible.xy / 4.0 + 0.5, visible.zw / 4.0 - 0.5))))).r + float4(unpremul(claroA.eval(clamp((uv - float2 (d .x ,0.0 )) * (size / 4.0), (visible.xy / 4.0 + 0.5), max(visible.xy / 4.0 + 0.5, visible.zw / 4.0 - 0.5))))).r + float4(unpremul(claroA.eval(clamp((uv + float2 (0.0 ,d .y )) * (size / 4.0), (visible.xy / 4.0 + 0.5), max(visible.xy / 4.0 + 0.5, visible.zw / 4.0 - 0.5))))).r + float4(unpremul(claroA.eval(clamp((uv - float2 (0.0 ,d .y )) * (size / 4.0), (visible.xy / 4.0 + 0.5), max(visible.xy / 4.0 + 0.5, visible.zw / 4.0 - 0.5))))).r )* 0.125 ;\ns += (float4(unpremul(claroA.eval(clamp((uv + d) * (size / 4.0), (visible.xy / 4.0 + 0.5), max(visible.xy / 4.0 + 0.5, visible.zw / 4.0 - 0.5))))).r + float4(unpremul(claroA.eval(clamp((uv - d) * (size / 4.0), (visible.xy / 4.0 + 0.5), max(visible.xy / 4.0 + 0.5, visible.zw / 4.0 - 0.5))))).r + float4(unpremul(claroA.eval(clamp((uv + float2 (d .x ,- d .y )) * (size / 4.0), (visible.xy / 4.0 + 0.5), max(visible.xy / 4.0 + 0.5, visible.zw / 4.0 - 0.5))))).r + float4(unpremul(claroA.eval(clamp((uv + float2 (- d .x ,d .y )) * (size / 4.0), (visible.xy / 4.0 + 0.5), max(visible.xy / 4.0 + 0.5, visible.zw / 4.0 - 0.5))))).r )* 0.0625 ;\nreturn float4 (s ,0.0 ,0.0 ,1.0 );\n}\nfloat4 desfocar__claroB (float2 uv ){\nif (orthicon <= 0.0 )return float4 (0.0 );\nfloat2 d = (1.0 / max(size, float2(1.0))) * (1.0 + darksWidth * 5.0 );\nfloat s = float4(unpremul(claroB.eval(clamp((uv) * (size / 8.0), (visible.xy / 8.0 + 0.5), max(visible.xy / 8.0 + 0.5, visible.zw / 8.0 - 0.5))))).r * 0.25 ;\ns += (float4(unpremul(claroB.eval(clamp((uv + float2 (d .x ,0.0 )) * (size / 8.0), (visible.xy / 8.0 + 0.5), max(visible.xy / 8.0 + 0.5, visible.zw / 8.0 - 0.5))))).r + float4(unpremul(claroB.eval(clamp((uv - float2 (d .x ,0.0 )) * (size / 8.0), (visible.xy / 8.0 + 0.5), max(visible.xy / 8.0 + 0.5, visible.zw / 8.0 - 0.5))))).r + float4(unpremul(claroB.eval(clamp((uv + float2 (0.0 ,d .y )) * (size / 8.0), (visible.xy / 8.0 + 0.5), max(visible.xy / 8.0 + 0.5, visible.zw / 8.0 - 0.5))))).r + float4(unpremul(claroB.eval(clamp((uv - float2 (0.0 ,d .y )) * (size / 8.0), (visible.xy / 8.0 + 0.5), max(visible.xy / 8.0 + 0.5, visible.zw / 8.0 - 0.5))))).r )* 0.125 ;\ns += (float4(unpremul(claroB.eval(clamp((uv + d) * (size / 8.0), (visible.xy / 8.0 + 0.5), max(visible.xy / 8.0 + 0.5, visible.zw / 8.0 - 0.5))))).r + float4(unpremul(claroB.eval(clamp((uv - d) * (size / 8.0), (visible.xy / 8.0 + 0.5), max(visible.xy / 8.0 + 0.5, visible.zw / 8.0 - 0.5))))).r + float4(unpremul(claroB.eval(clamp((uv + float2 (d .x ,- d .y )) * (size / 8.0), (visible.xy / 8.0 + 0.5), max(visible.xy / 8.0 + 0.5, visible.zw / 8.0 - 0.5))))).r + float4(unpremul(claroB.eval(clamp((uv + float2 (- d .x ,d .y )) * (size / 8.0), (visible.xy / 8.0 + 0.5), max(visible.xy / 8.0 + 0.5, visible.zw / 8.0 - 0.5))))).r )* 0.0625 ;\nreturn float4 (s ,0.0 ,0.0 ,1.0 );\n}\nfloat semente (){\nreturn seed * 1000.0 + 17.0 ;\n}\nfloat hash11 (float p ){\np = fract (p * 0.1031 );\np *= p + 33.33 ;\np *= p + p ;\nreturn fract (p );\n}\nfloat hash21 (float2 p ){\nfloat3 p3 = fract (float3 (p .xyx )* 0.1031 );\np3 += dot (p3 ,p3 .yzx + 33.33 );\nreturn fract ((p3 .x + p3 .y )* p3 .z );\n}\nfloat hash31 (float3 p ){\nfloat3 p3 = fract (p * 0.1031 );\np3 += dot (p3 ,p3 .zyx + 31.32 );\nreturn fract ((p3 .x + p3 .y )* p3 .z );\n}\nfloat3 hash33 (float3 p ){\nfloat3 p3 = fract (p * float3 (0.1031 ,0.1030 ,0.0973 ));\np3 += dot (p3 ,p3 .yxz + 33.33 );\nreturn fract ((p3 .xxy + p3 .yxx )* p3 .zyx );\n}\nfloat ruido1 (float x ){\nfloat i = floor (x );\nfloat f = fract (x );\nfloat u = f * f * (3.0 - 2.0 * f );\nfloat s = semente ();\nreturn mix (hash11 (i + s ),hash11 (i + 1.0 + s ),u )* 2.0 - 1.0 ;\n}\nfloat luma (float3 c ){\nreturn dot (c ,float3 (0.299 ,0.587 ,0.114 ));\n}\nfloat3 paraYiq (float3 c ){\nreturn float3 (dot (c ,float3 (0.299 ,0.587 ,0.114 )),dot (c ,float3 (0.596 ,- 0.274 ,- 0.322 )),dot (c ,float3 (0.211 ,- 0.523 ,0.312 )));\n}\nfloat3 deYiq (float3 q ){\nreturn float3 (q .x + 0.956 * q .y + 0.621 * q .z ,q .x - 0.272 * q .y - 0.647 * q .z ,q .x - 1.106 * q .y + 1.703 * q .z );\n}\nfloat3 girarCroma (float3 c ,float angulo ){\nfloat3 q = paraYiq (c );\nfloat cs = cos (angulo );\nfloat sn = sin (angulo );\nq .yz = float2 (cs * q .y - sn * q .z ,sn * q .y + cs * q .z );\nreturn deYiq (q );\n}\nfloat4 lerP (float2 uv ){\nif (uv .x < 0.0 || uv .y < 0.0 || uv .x > 1.0 || uv .y > 1.0 )return float4 (0.0 );\nfloat4 c = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nreturn float4 (c .rgb * c .a ,c .a );\n}\nfloat4 lerNaTv (float2 uv ,float2 tvRes ){\nfloat2 p = uv * tvRes - 0.5 ;\nfloat2 i = floor (p );\nfloat2 f = fract (p );\nfloat4 a = lerP ((i + float2 (0.5 ,0.5 ))/ tvRes );\nfloat4 b = lerP ((i + float2 (1.5 ,0.5 ))/ tvRes );\nfloat4 c = lerP ((i + float2 (0.5 ,1.5 ))/ tvRes );\nfloat4 d = lerP ((i + float2 (1.5 ,1.5 ))/ tvRes );\nreturn mix (mix (a ,b ,f .x ),mix (c ,d ,f .x ),f .y );\n}\nfloat4 claroParaOrthicon (){\nif (orthicon <= 0.0 )return float4 (0.0 );\nfloat2 d = (1.0 / max(size, float2(1.0))) * 0.25 ;\nfloat soma = 0.0 ;\nfor (int i = 0 ;\ni < 4 ;\ni ++ ){\nfloat2 o = float2 (i == 0 || i == 2 ? - d .x : d .x ,i < 2 ? - d .y : d .y );\nfloat4 c = float4(unpremul(image.eval(clamp(((_nova_coord / max(size, float2(1.0))) + o) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nsoma += smoothstep (orthiconThreshold ,orthiconThreshold + 0.15 ,luma (c .rgb ))* c .a ;\n}\nreturn float4 (soma * 0.25 ,0.0 ,0.0 ,1.0 );\n}\nfloat3 faixaDeServico (float y ,float x ,float2 tv ,float quadro ,float2 tvRes ){\nfloat s = semente ();\nfloat total = max (floor (borderHeight * tvRes .y ),1.0 );\nfloat linha = floor (y * total );\nfloat3 v = float3 (hash31 (float3 (floor (tv ),quadro + s ))* 0.1 );\nfloat quadroDoSinal = floor (time * 30.0 );\nif (abs (linha - floor (total * 0.4 ))< 0.5 && x > 0.08 && x < 0.9 ){\nfloat bloco = floor (x * 90.0 );\nfloat muda = bloco > 60.0 ? quadroDoSinal : floor (quadroDoSinal / 30.0 );\nv = float3 (step (0.5 ,hash21 (float2 (bloco ,muda + s )))* 0.75 );\n}\nif (abs (linha - floor (total * 0.72 ))< 0.5 && x > 0.03 && x < 0.92 ){\nif (x < 0.13 ){\nv = float3 (0.5 + 0.5 * sin (x * TAU * 55.0 ))* 0.8 ;\n}\nelse {\nfloat bit = floor (x * 48.0 );\nv = float3 (step (0.45 ,hash21 (float2 (bit ,floor (quadroDoSinal / 2.0 )+ s )))* 0.85 );\n}\n}\nreturn v * borderData ;\n}\nfloat4 aTv (){\nfloat2 uvTela = (_nova_coord / max(size, float2(1.0))) ;\nfloat4 naTela = float4(unpremul(image.eval(clamp((uvTela) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat s = semente ();\nfloat quadro = floor (time * 60.0 );\nfloat rec = max (reception ,0.0 );\nfloat pixelsDaTv = max (tvPixels ,8.0 );\nfloat2 tvRes = float2 (pixelsDaTv ,pixelsDaTv / max ((size.x / max(size.y, 1.0)) ,0.0001 ));\nfloat2 tv = uvTela * tvRes ;\nfloat2 uv = uvTela ;\nfloat escalaX = 1.0 ;\nbool apagada = false ;\nif (turnOff > 0.0 ){\nfloat escalaY = mix (1.0 ,0.004 ,pow (smoothstep (0.0 ,0.55 ,turnOff ),0.7 ));\nescalaX = mix (1.0 ,0.003 ,smoothstep (0.5 ,0.9 ,turnOff ));\nfloat2 c = uv - 0.5 ;\napagada = abs (c .y )> escalaY * 0.5 || abs (c .x )> escalaX * 0.5 ;\nuv = 0.5 + c / float2 (escalaX ,escalaY );\n}\nif (fishEye != 0.0 ){\nfloat2 q = (uv - 0.5 )* float2 ((size.x / max(size.y, 1.0)) ,1.0 );\nfloat r2 = clamp (dot (q ,q )/ (0.25 * ((size.x / max(size.y, 1.0)) * (size.x / max(size.y, 1.0)) + 1.0 )),0.0 ,1.0 );\nq *= max (1.0 - fishEye * 0.5 * (1.0 - r2 ),0.1 );\nuv = q / float2 ((size.x / max(size.y, 1.0)) ,1.0 )+ 0.5 ;\n}\nfloat yDaTela = uv .y ;\nbool naFaixaV = false ;\nfloat yNaFaixa = 0.0 ;\nfloat vAmt = clamp (verticalHold * rec ,0.0 ,1.0 );\nif (vAmt > 0.0 && vSpeed > 0.0 ){\nfloat duracao = 2.5 ;\nfloat episodio = floor (time / duracao );\nif (hash11 (episodio * 3.17 + s )< vAmt ){\nfloat t = time - episodio * duracao ;\nfloat f = max (vFrequency ,0.05 );\nfloat passos = t * f ;\nfloat tranco = smoothstep (0.0 ,1.0 ,fract (passos ));\nfloat pos = vSpeed * 0.35 * (floor (passos )+ tranco )/ f ;\npos += vRandom * 0.04 * ruido1 (t * 11.0 + episodio * 5.3 );\nfloat periodo = 1.0 + borderHeight ;\nfloat w = mod (uv .y + pos ,periodo );\nif (w > 1.0 ){\nnaFaixaV = true ;\nyNaFaixa = (w - 1.0 )/ max (borderHeight ,0.0001 );\n}\nuv .y = w ;\n}\n}\nbool naFaixaH = false ;\nfloat hAmp = horizontalHold * rec ;\nif (hAmp > 0.0 ){\nfloat soma = 0.0 ;\nfloat peso = 0.0 ;\nfloat a = 1.0 ;\nfloat fr = 1.0 ;\nfor (int o = 0 ;\no < 10 ;\no ++ ){\nif (float (o )>= hOctaves )break ;\nsoma += a * ruido1 (yDaTela * hFrequency * 3.0 * fr + time * 0.9 * fr + float (o )* 19.7 );\npeso += a ;\na *= 0.55 ;\nfr *= 2.1 ;\n}\nsoma /= max (peso ,0.0001 );\nfloat varia = 1.0 + hTimeVary * (hash11 (floor (time * 12.0 )* 1.3 + s )* 2.0 - 1.0 );\nfloat dx = soma * hAmp * 0.06 * max (varia ,0.0 );\nfloat periodo = 1.0 + borderWidth ;\nfloat w = mod (uv .x + dx ,periodo );\nif (w > 1.0 )naFaixaH = true ;\nuv .x = w ;\n}\nfloat3 cor ;\nfloat alfa ;\nbool naFaixa = naFaixaV || naFaixaH ;\nif (naFaixaV ){\ncor = faixaDeServico (yNaFaixa ,uv .x ,tv ,quadro ,tvRes )* naTela .a ;\nalfa = naTela .a ;\n}\nelse if (naFaixaH ){\ncor = float3 (0.0 );\nalfa = naTela .a ;\n}\nelse {\nbool reduz = downsample && tvRes .x < size .x * 0.95 ;\nfloat4 img = reduz ? lerNaTv (uv ,tvRes ): lerP (uv );\ncor = img .rgb ;\nalfa = img .a ;\n}\nif (effectMode == 1 )cor = float3 (luma (cor ));\nfloat gAmp = ghostAmp * rec ;\nif (gAmp > 0.0 && numGhosts >= 1.0 && ! naFaixa ){\nfloat3 soma = float3 (0.0 );\nfloat pesos = 0.0 ;\nfloat n = floor (numGhosts );\nfor (int i = 0 ;\ni < 30 ;\ni ++ ){\nfloat fi = float (i );\nif (fi >= n )break ;\nfloat base = mix ((fi + 0.5 )/ n ,hash11 (fi * 7.7 + s ),clamp (varyPosition ,0.0 ,1.0 ));\nfloat pos = (base - 0.5 + ghostShift * 0.5 )* ghostSpacing ;\nfloat queda = exp (- abs (pos )/ max (ghostSpacing ,0.001 )* 1.5 );\nfloat forca = queda * (0.45 + 0.55 * hash11 (fi * 1.93 + s + 11.0 ));\nfloat sinal = hash11 (fi * 3.31 + s + 5.0 )< negativeGhosts ? - 1.0 : 1.0 ;\nfloat2 uvG = float2 (uv .x - pos ,uv .y );\nfloat3 g ;\nif (ghostBlur > 0.0 ){\nfloat2 d = float2 (ghostBlur * 0.004 ,0.0 );\ng = (lerP (uvG ).rgb * 2.0 + lerP (uvG - d ).rgb + lerP (uvG + d ).rgb )* 0.25 ;\n}\nelse {\ng = lerP (uvG ).rgb ;\n}\nif (effectMode == 1 )g = float3 (luma (g ));\nsoma += sinal * forca * (g - cor );\npesos += forca ;\n}\ncor += soma * min (gAmp * 0.5 ,0.8 / max (pesos ,0.0001 ));\n}\nif (orthicon > 0.0 && ! naFaixa ){\nfloat halo = float4(unpremul(claroB.eval(clamp((uv) * (size / 8.0), (visible.xy / 8.0 + 0.5), max(visible.xy / 8.0 + 0.5, visible.zw / 8.0 - 0.5))))).r * 0.5 + float4(0.0).r ;\nfloat aqui = smoothstep (orthiconThreshold ,orthiconThreshold + 0.15 ,luma (cor / max (alfa ,0.0001 )));\ncor *= 1.0 - clamp (orthicon * max (halo - aqui ,0.0 )* 0.8 ,0.0 ,0.95 );\n}\nfloat listras = colorStripesAmp * rec ;\nif (listras > 0.0 ){\nfloat ang = radians (colorAngle );\nfloat2 pp = float2 ((uvTela .x - 0.5 )* (size.x / max(size.y, 1.0)) ,uvTela .y - 0.5 );\nfloat fase = dot (pp ,float2 (cos (ang ),sin (ang )))* colorFrequency + time * stripesRollSpeed ;\nif (effectMode == 0 ){\ncor = girarCroma (cor ,sin (fase * TAU )* listras * PI * 0.35 );\nfloat3 arco = 0.5 + 0.5 * cos (TAU * (fase + float3 (0.0 ,0.333 ,0.667 )));\ncor += (arco - 0.5 )* listras * 0.2 * alfa ;\n}\nelse {\ncor *= 1.0 + sin (fase * TAU )* listras * 0.25 ;\n}\n}\nfloat zumbido = barsBrightness * rec ;\nif (zumbido > 0.0 ){\nfloat f1 = fract (uvTela .y * barFrequency + time * barRollSpeed * 0.2 );\nfloat m1 = 0.5 / (1.0 + barSharpness * 8.0 );\nfloat b1 = smoothstep (0.0 ,m1 ,f1 )* (1.0 - smoothstep (bar1Width ,bar1Width + m1 ,f1 ));\nfloat g1 = 1.0 + zumbido * min (barSharpness * 10.0 ,1.0 )* (b1 - bar1Width )* 1.2 ;\nfloat f2 = fract (uvTela .y * barFrequency * bar2RelFrequency + time * barRollSpeed * 0.26 );\nfloat m2 = 0.5 / (1.0 + bar2Sharpness * 8.0 );\nfloat b2 = smoothstep (0.0 ,m2 ,f2 )* (1.0 - smoothstep (0.5 ,0.5 + m2 ,f2 ));\nfloat g2 = 1.0 + zumbido * min (bar2Sharpness * 10.0 ,1.0 )* (b2 - 0.5 )* 0.5 ;\ncor *= max (g1 * g2 ,0.0 );\n}\nfloat chuvisco = staticAmp * rec ;\nif (chuvisco > 0.0 ){\nfloat3 celula = float3 (floor (tv ),quadro + s );\nfloat tem = step (hash31 (celula + float3 (0.0 ,0.0 ,91.3 )),staticDensity );\nfloat3 neve = float3 (hash31 (celula ));\nif (effectMode == 0 )neve = mix (neve ,hash33 (celula ),0.25 );\ncor += (neve - 0.5 )* chuvisco * 0.9 * tem * max (alfa ,naTela .a );\n}\nfloat interf = interferenceAmp * rec ;\nif (interf > 0.0 ){\nfloat2 tremor = (float2 (hash11 (quadro * 1.31 + s ),hash11 (quadro * 2.77 + s ))- 0.5 )* jitterAmount * float2 (1.0 ,0.1 );\nfloat2 p = tv + float2 (dotsSpeedX ,dotsSpeedY )* time + tremor ;\nfloat fila = floor (p .y );\nfloat x = p .x / 9.0 + fila * interferenceFreq ;\nfloat celulaX = floor (x );\nfloat f = fract (x );\nfloat tem = step (hash21 (float2 (celulaX ,fila )+ s ),0.28 );\nfloat ponto = smoothstep (0.0 ,0.06 ,f )* (1.0 - smoothstep (0.14 ,0.26 ,f ));\nfloat rajada = smoothstep (- 0.2 ,0.6 ,ruido1 (p .y / tvRes .y * 4.0 + time * 0.7 ));\nfloat3 corDoPonto = effectMode == 0 ? 0.35 + 0.9 * hash33 (float3 (celulaX ,fila ,s )): float3 (1.0 );\ncor += corDoPonto * ponto * tem * rajada * interf * 0.8 * max (alfa ,naTela .a );\n}\nif (fastForward > 0.0 && ffBandFrequency > 0.0 ){\nfloat periodo = 1.0 / ffBandFrequency ;\nfloat yy = uvTela .y - ffBandShift ;\nfloat faixa = floor (yy / periodo );\nfloat d = abs (mod (yy ,periodo )- periodo * 0.5 );\nfloat meia = ffBandHeight * 0.5 ;\nfloat borda = meia * (1.0 + 0.35 * ruido1 (uvTela .x * 30.0 + quadro * 0.7 + faixa * 13.0 ));\nfloat dentro = 1.0 - smoothstep (borda * 0.8 ,borda ,d );\nif (dentro > 0.0 ){\nfloat fil = floor (tv .y );\nfloat rasgo = (hash21 (float2 (fil ,quadro + s ))- 0.5 )* 0.3 ;\nfloat3 rasgada = lerP (float2 (uv .x + rasgo ,uv .y )).rgb * 0.6 ;\nif (effectMode == 1 )rasgada = float3 (luma (rasgada ));\nfloat neve = hash31 (float3 (floor (tv .x * 0.5 ),fil ,quadro + s ));\nfloat3 banda = mix (rasgada ,float3 (neve )* naTela .a ,0.55 );\nbanda += smoothstep (borda * 0.5 ,borda ,d )* 0.35 * neve * naTela .a ;\ncor = mix (cor ,banda * max (fastForward ,1.0 ),dentro * clamp (fastForward ,0.0 ,1.0 ));\nalfa = mix (alfa ,max (alfa ,naTela .a ),dentro * clamp (fastForward ,0.0 ,1.0 ));\n}\n}\nif (dropoutBrightness > 0.0 ){\nfloat quadroDaFita = floor (time * 30.0 );\nif (hash11 (quadroDaFita * 1.37 + s + 3.0 )< dropoutsAlways ){\nfloat fil = floor (tv .y );\nfloat nY = ruido1 (uvTela .y * dropoutYFreq + quadroDaFita * 7.13 )* 0.5 + 0.5 ;\nfloat faixaRuim = smoothstep (1.0 - dropoutYThreshold * 0.6 ,1.02 - dropoutYThreshold * 0.6 ,nY );\nfloat linhaRuim = step (hash21 (float2 (fil ,quadroDaFita + s )),0.18 )* faixaRuim ;\nif (linhaRuim > 0.0 ){\nfloat ciclo = max (dropoutLength + dropoutGap ,0.001 );\nfloat xx = uvTela .x / ciclo + hash21 (float2 (fil * 1.7 ,quadroDaFita + s + 2.0 ));\nfloat pedaco = floor (xx );\nfloat f = fract (xx )* ciclo ;\nfloat comprimento = dropoutLength * (0.4 + 1.2 * hash21 (float2 (pedaco ,fil + quadroDaFita )));\nfloat risco = smoothstep (0.0 ,0.01 ,f )* (1.0 - smoothstep (comprimento * 0.8 ,comprimento ,f ));\nrisco *= step (hash21 (float2 (pedaco * 3.1 ,fil + s )),0.6 );\nfloat grao = 0.7 + 0.3 * hash31 (float3 (floor (tv ),quadro + s ));\ncor += float3 (risco * dropoutBrightness * grao )* max (alfa ,naTela .a );\n}\n}\n}\nif (scanlines > 0.0 ){\nfloat linhas = tvRes .y * max (scanlinesRelFreq ,0.01 );\nfloat fw = linhas * (1.0 / max(size, float2(1.0))) .y ;\nfloat perfil = 0.5 + 0.5 * cos (TAU * (fract (uvTela .y * linhas )- 0.5 ));\nfloat some = 1.0 - smoothstep (0.3 ,0.6 ,fw );\ncor *= clamp (1.0 - scanlines * (1.0 - perfil )* some ,0.0 ,1.0 );\n}\nif (hueShift != 0.0 )cor = girarCroma (cor ,radians (hueShift ));\nif (saturationAmt != 1.0 ){\nfloat l = luma (cor );\ncor = float3 (l )+ (cor - float3 (l ))* saturationAmt ;\n}\ncor *= scaleLights * tintLights .rgb ;\ncor += (float3 (offsetDarks )+ tintDarks .rgb )* max (alfa - cor ,float3 (0.0 ));\nif (vignetteDarkness > 0.0 ){\nfloat2 q = float2 ((uvTela .x - 0.5 )* 2.0 ,(uvTela .y - 0.5 )* 2.0 / max ((size.x / max(size.y, 1.0)) ,0.0001 ));\nfloat d = length (float2 (q .x ,q .y / max (vignetteRelHeight ,0.1 )));\nfloat v = smoothstep (vignetteRadius ,vignetteRadius + max (vignetteSoftness ,0.001 ),d );\ncor *= 1.0 - clamp (vignetteDarkness ,0.0 ,1.0 )* v ;\n}\nif (turnOff > 0.0 ){\ncor = mix (cor ,float3 (max (alfa ,naTela .a )),smoothstep (0.04 ,0.5 ,turnOff ));\nif (apagada )cor = float3 (0.0 );\nalfa = naTela .a ;\nfloat inicio = 1.0 - clamp (fadeOutTime ,0.0 ,1.0 );\nfloat apagando = smoothstep (inicio ,1.0 ,turnOff );\nfloat resta = fadeOutTime > 0.0 ? 1.0 - apagando * apagando : (turnOff >= 1.0 ? 0.0 : 1.0 );\ncor *= resta ;\nif (flareWidth > 0.0 && turnOff < 1.0 ){\nfloat2 c = (uvTela - 0.5 )* float2 ((size.x / max(size.y, 1.0)) ,1.0 );\nfloat quando = smoothstep (0.6 ,0.88 ,turnOff )* (1.0 - smoothstep (0.9 ,1.0 ,turnOff ));\nfloat w = 0.05 * flareWidth ;\nfloat redondo = exp (- dot (c ,c )/ (w * w ));\nfloat risco = exp (- abs (c .y )/ (0.006 * flareWidth ))* exp (- abs (c .x )/ (0.35 * flareWidth * max (escalaX ,0.05 )));\ncor += float3 (1.0 ,0.97 ,0.92 )* (redondo * 0.6 + risco * 0.4 )* quando * flareBrightness * 0.5 * alfa ;\n}\n}\nfloat quanto = 1.0 ;\nif (maskUse > 0 && int2(1, 1).x > 1 ){\nfloat r = blurMask * 0.02 ;\nfloat4 m = float4(0.0)* 0.4 + (float4(0.0)+ float4(0.0)+ float4(0.0)+ float4(0.0))* 0.15 ;\nfloat v = maskUse == 1 ? luma (m .rgb )* m .a : m .a ;\nquanto = invertMask ? 1.0 - v : v ;\n}\nfloat4 efeito = float4 (clamp (cor ,0.0 ,max (alfa ,0.0001 )),clamp (alfa ,0.0 ,1.0 ));\nfloat4 original = float4 (naTela .rgb * naTela .a ,naTela .a );\nfloat4 saida = mix (original ,efeito ,clamp (quanto ,0.0 ,1.0 ));\nreturn float4 (saida .a > 0.0001 ? saida .rgb / saida .a : float3 (0.0 ),saida .a );\n}\nhalf4 main(float2 coord){\n    float2 _nova_coord = coord * 16.0;\n    if (_nova_coord.x < visible.x || _nova_coord.x > visible.z || _nova_coord.y < visible.y || _nova_coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nif (_nova_pass == 0 ){\noutColor = claroParaOrthicon ();\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nif (_nova_pass == 1 ){\noutColor = desfocar__claroA ((_nova_coord / max(size, float2(1.0))) );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nif (_nova_pass == 2 ){\noutColor = desfocar__claroB ((_nova_coord / max(size, float2(1.0))) );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\noutColor = aTv ();\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader claroA;\nuniform shader claroB;\nuniform shader claroC;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nconst int _nova_pass = 3;\nuniform float effectMode;\nuniform float reception;\nuniform float staticAmp;\nuniform float interferenceAmp;\nuniform float ghostAmp;\nuniform float horizontalHold;\nuniform float verticalHold;\nuniform float barsBrightness;\nuniform float colorStripesAmp;\nuniform float fastForward;\nuniform float dropoutBrightness;\nuniform float staticDensity;\nuniform float interferenceFreq;\nuniform float dotsSpeedX;\nuniform float dotsSpeedY;\nuniform float jitterAmount;\nuniform float numGhosts;\nuniform float negativeGhosts;\nuniform float ghostSpacing;\nuniform float varyPosition;\nuniform float ghostShift;\nuniform float ghostBlur;\nuniform float hFrequency;\nuniform float hTimeVary;\nuniform float hOctaves;\nuniform float borderWidth;\nuniform float vFrequency;\nuniform float vSpeed;\nuniform float vRandom;\nuniform float borderHeight;\nuniform float borderData;\nuniform float barRollSpeed;\nuniform float barSharpness;\nuniform float barFrequency;\nuniform float bar1Width;\nuniform float bar2RelFrequency;\nuniform float bar2Sharpness;\nuniform float colorFrequency;\nuniform float colorAngle;\nuniform float stripesRollSpeed;\nuniform float ffBandFrequency;\nuniform float ffBandShift;\nuniform float ffBandHeight;\nuniform float dropoutLength;\nuniform float dropoutGap;\nuniform float dropoutYFreq;\nuniform float dropoutYThreshold;\nuniform float dropoutsAlways;\nuniform float scanlines;\nuniform float scanlinesRelFreq;\nuniform float orthicon;\nuniform float orthiconThreshold;\nuniform float darksWidth;\nuniform float turnOff;\nuniform float flareWidth;\nuniform float flareBrightness;\nuniform float fadeOutTime;\nuniform float vignetteDarkness;\nuniform float vignetteRadius;\nuniform float vignetteSoftness;\nuniform float vignetteRelHeight;\nuniform float fishEye;\nuniform float hueShift;\nuniform float saturationAmt;\nuniform float scaleLights;\nuniform float offsetDarks;\nuniform float4 tintLights;\nuniform float4 tintDarks;\nuniform float tvPixels;\nuniform float downsample;\nuniform float seed;\nuniform float maskUse;\nuniform float blurMask;\nuniform float invertMask;\n\nconst float TAU = 6.28318530718 ;\nconst float PI = 3.14159265359 ;\nfloat4 desfocar__claroA (float2 uv ){\nif (orthicon <= 0.0 )return float4 (0.0 );\nfloat2 d = (1.0 / max(size, float2(1.0))) * (1.0 + darksWidth * 5.0 );\nfloat s = float4(unpremul(claroA.eval(clamp((uv) * (size / 4.0), (visible.xy / 4.0 + 0.5), max(visible.xy / 4.0 + 0.5, visible.zw / 4.0 - 0.5))))).r * 0.25 ;\ns += (float4(unpremul(claroA.eval(clamp((uv + float2 (d .x ,0.0 )) * (size / 4.0), (visible.xy / 4.0 + 0.5), max(visible.xy / 4.0 + 0.5, visible.zw / 4.0 - 0.5))))).r + float4(unpremul(claroA.eval(clamp((uv - float2 (d .x ,0.0 )) * (size / 4.0), (visible.xy / 4.0 + 0.5), max(visible.xy / 4.0 + 0.5, visible.zw / 4.0 - 0.5))))).r + float4(unpremul(claroA.eval(clamp((uv + float2 (0.0 ,d .y )) * (size / 4.0), (visible.xy / 4.0 + 0.5), max(visible.xy / 4.0 + 0.5, visible.zw / 4.0 - 0.5))))).r + float4(unpremul(claroA.eval(clamp((uv - float2 (0.0 ,d .y )) * (size / 4.0), (visible.xy / 4.0 + 0.5), max(visible.xy / 4.0 + 0.5, visible.zw / 4.0 - 0.5))))).r )* 0.125 ;\ns += (float4(unpremul(claroA.eval(clamp((uv + d) * (size / 4.0), (visible.xy / 4.0 + 0.5), max(visible.xy / 4.0 + 0.5, visible.zw / 4.0 - 0.5))))).r + float4(unpremul(claroA.eval(clamp((uv - d) * (size / 4.0), (visible.xy / 4.0 + 0.5), max(visible.xy / 4.0 + 0.5, visible.zw / 4.0 - 0.5))))).r + float4(unpremul(claroA.eval(clamp((uv + float2 (d .x ,- d .y )) * (size / 4.0), (visible.xy / 4.0 + 0.5), max(visible.xy / 4.0 + 0.5, visible.zw / 4.0 - 0.5))))).r + float4(unpremul(claroA.eval(clamp((uv + float2 (- d .x ,d .y )) * (size / 4.0), (visible.xy / 4.0 + 0.5), max(visible.xy / 4.0 + 0.5, visible.zw / 4.0 - 0.5))))).r )* 0.0625 ;\nreturn float4 (s ,0.0 ,0.0 ,1.0 );\n}\nfloat4 desfocar__claroB (float2 uv ){\nif (orthicon <= 0.0 )return float4 (0.0 );\nfloat2 d = (1.0 / max(size, float2(1.0))) * (1.0 + darksWidth * 5.0 );\nfloat s = float4(unpremul(claroB.eval(clamp((uv) * (size / 8.0), (visible.xy / 8.0 + 0.5), max(visible.xy / 8.0 + 0.5, visible.zw / 8.0 - 0.5))))).r * 0.25 ;\ns += (float4(unpremul(claroB.eval(clamp((uv + float2 (d .x ,0.0 )) * (size / 8.0), (visible.xy / 8.0 + 0.5), max(visible.xy / 8.0 + 0.5, visible.zw / 8.0 - 0.5))))).r + float4(unpremul(claroB.eval(clamp((uv - float2 (d .x ,0.0 )) * (size / 8.0), (visible.xy / 8.0 + 0.5), max(visible.xy / 8.0 + 0.5, visible.zw / 8.0 - 0.5))))).r + float4(unpremul(claroB.eval(clamp((uv + float2 (0.0 ,d .y )) * (size / 8.0), (visible.xy / 8.0 + 0.5), max(visible.xy / 8.0 + 0.5, visible.zw / 8.0 - 0.5))))).r + float4(unpremul(claroB.eval(clamp((uv - float2 (0.0 ,d .y )) * (size / 8.0), (visible.xy / 8.0 + 0.5), max(visible.xy / 8.0 + 0.5, visible.zw / 8.0 - 0.5))))).r )* 0.125 ;\ns += (float4(unpremul(claroB.eval(clamp((uv + d) * (size / 8.0), (visible.xy / 8.0 + 0.5), max(visible.xy / 8.0 + 0.5, visible.zw / 8.0 - 0.5))))).r + float4(unpremul(claroB.eval(clamp((uv - d) * (size / 8.0), (visible.xy / 8.0 + 0.5), max(visible.xy / 8.0 + 0.5, visible.zw / 8.0 - 0.5))))).r + float4(unpremul(claroB.eval(clamp((uv + float2 (d .x ,- d .y )) * (size / 8.0), (visible.xy / 8.0 + 0.5), max(visible.xy / 8.0 + 0.5, visible.zw / 8.0 - 0.5))))).r + float4(unpremul(claroB.eval(clamp((uv + float2 (- d .x ,d .y )) * (size / 8.0), (visible.xy / 8.0 + 0.5), max(visible.xy / 8.0 + 0.5, visible.zw / 8.0 - 0.5))))).r )* 0.0625 ;\nreturn float4 (s ,0.0 ,0.0 ,1.0 );\n}\nfloat semente (){\nreturn seed * 1000.0 + 17.0 ;\n}\nfloat hash11 (float p ){\np = fract (p * 0.1031 );\np *= p + 33.33 ;\np *= p + p ;\nreturn fract (p );\n}\nfloat hash21 (float2 p ){\nfloat3 p3 = fract (float3 (p .xyx )* 0.1031 );\np3 += dot (p3 ,p3 .yzx + 33.33 );\nreturn fract ((p3 .x + p3 .y )* p3 .z );\n}\nfloat hash31 (float3 p ){\nfloat3 p3 = fract (p * 0.1031 );\np3 += dot (p3 ,p3 .zyx + 31.32 );\nreturn fract ((p3 .x + p3 .y )* p3 .z );\n}\nfloat3 hash33 (float3 p ){\nfloat3 p3 = fract (p * float3 (0.1031 ,0.1030 ,0.0973 ));\np3 += dot (p3 ,p3 .yxz + 33.33 );\nreturn fract ((p3 .xxy + p3 .yxx )* p3 .zyx );\n}\nfloat ruido1 (float x ){\nfloat i = floor (x );\nfloat f = fract (x );\nfloat u = f * f * (3.0 - 2.0 * f );\nfloat s = semente ();\nreturn mix (hash11 (i + s ),hash11 (i + 1.0 + s ),u )* 2.0 - 1.0 ;\n}\nfloat luma (float3 c ){\nreturn dot (c ,float3 (0.299 ,0.587 ,0.114 ));\n}\nfloat3 paraYiq (float3 c ){\nreturn float3 (dot (c ,float3 (0.299 ,0.587 ,0.114 )),dot (c ,float3 (0.596 ,- 0.274 ,- 0.322 )),dot (c ,float3 (0.211 ,- 0.523 ,0.312 )));\n}\nfloat3 deYiq (float3 q ){\nreturn float3 (q .x + 0.956 * q .y + 0.621 * q .z ,q .x - 0.272 * q .y - 0.647 * q .z ,q .x - 1.106 * q .y + 1.703 * q .z );\n}\nfloat3 girarCroma (float3 c ,float angulo ){\nfloat3 q = paraYiq (c );\nfloat cs = cos (angulo );\nfloat sn = sin (angulo );\nq .yz = float2 (cs * q .y - sn * q .z ,sn * q .y + cs * q .z );\nreturn deYiq (q );\n}\nfloat4 lerP (float2 uv ){\nif (uv .x < 0.0 || uv .y < 0.0 || uv .x > 1.0 || uv .y > 1.0 )return float4 (0.0 );\nfloat4 c = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nreturn float4 (c .rgb * c .a ,c .a );\n}\nfloat4 lerNaTv (float2 uv ,float2 tvRes ){\nfloat2 p = uv * tvRes - 0.5 ;\nfloat2 i = floor (p );\nfloat2 f = fract (p );\nfloat4 a = lerP ((i + float2 (0.5 ,0.5 ))/ tvRes );\nfloat4 b = lerP ((i + float2 (1.5 ,0.5 ))/ tvRes );\nfloat4 c = lerP ((i + float2 (0.5 ,1.5 ))/ tvRes );\nfloat4 d = lerP ((i + float2 (1.5 ,1.5 ))/ tvRes );\nreturn mix (mix (a ,b ,f .x ),mix (c ,d ,f .x ),f .y );\n}\nfloat4 claroParaOrthicon (){\nif (orthicon <= 0.0 )return float4 (0.0 );\nfloat2 d = (1.0 / max(size, float2(1.0))) * 0.25 ;\nfloat soma = 0.0 ;\nfor (int i = 0 ;\ni < 4 ;\ni ++ ){\nfloat2 o = float2 (i == 0 || i == 2 ? - d .x : d .x ,i < 2 ? - d .y : d .y );\nfloat4 c = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) + o) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nsoma += smoothstep (orthiconThreshold ,orthiconThreshold + 0.15 ,luma (c .rgb ))* c .a ;\n}\nreturn float4 (soma * 0.25 ,0.0 ,0.0 ,1.0 );\n}\nfloat3 faixaDeServico (float y ,float x ,float2 tv ,float quadro ,float2 tvRes ){\nfloat s = semente ();\nfloat total = max (floor (borderHeight * tvRes .y ),1.0 );\nfloat linha = floor (y * total );\nfloat3 v = float3 (hash31 (float3 (floor (tv ),quadro + s ))* 0.1 );\nfloat quadroDoSinal = floor (time * 30.0 );\nif (abs (linha - floor (total * 0.4 ))< 0.5 && x > 0.08 && x < 0.9 ){\nfloat bloco = floor (x * 90.0 );\nfloat muda = bloco > 60.0 ? quadroDoSinal : floor (quadroDoSinal / 30.0 );\nv = float3 (step (0.5 ,hash21 (float2 (bloco ,muda + s )))* 0.75 );\n}\nif (abs (linha - floor (total * 0.72 ))< 0.5 && x > 0.03 && x < 0.92 ){\nif (x < 0.13 ){\nv = float3 (0.5 + 0.5 * sin (x * TAU * 55.0 ))* 0.8 ;\n}\nelse {\nfloat bit = floor (x * 48.0 );\nv = float3 (step (0.45 ,hash21 (float2 (bit ,floor (quadroDoSinal / 2.0 )+ s )))* 0.85 );\n}\n}\nreturn v * borderData ;\n}\nfloat4 aTv (){\nfloat2 uvTela = (coord / max(size, float2(1.0))) ;\nfloat4 naTela = float4(unpremul(image.eval(clamp((uvTela) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat s = semente ();\nfloat quadro = floor (time * 60.0 );\nfloat rec = max (reception ,0.0 );\nfloat pixelsDaTv = max (tvPixels ,8.0 );\nfloat2 tvRes = float2 (pixelsDaTv ,pixelsDaTv / max ((size.x / max(size.y, 1.0)) ,0.0001 ));\nfloat2 tv = uvTela * tvRes ;\nfloat2 uv = uvTela ;\nfloat escalaX = 1.0 ;\nbool apagada = false ;\nif (turnOff > 0.0 ){\nfloat escalaY = mix (1.0 ,0.004 ,pow (smoothstep (0.0 ,0.55 ,turnOff ),0.7 ));\nescalaX = mix (1.0 ,0.003 ,smoothstep (0.5 ,0.9 ,turnOff ));\nfloat2 c = uv - 0.5 ;\napagada = abs (c .y )> escalaY * 0.5 || abs (c .x )> escalaX * 0.5 ;\nuv = 0.5 + c / float2 (escalaX ,escalaY );\n}\nif (fishEye != 0.0 ){\nfloat2 q = (uv - 0.5 )* float2 ((size.x / max(size.y, 1.0)) ,1.0 );\nfloat r2 = clamp (dot (q ,q )/ (0.25 * ((size.x / max(size.y, 1.0)) * (size.x / max(size.y, 1.0)) + 1.0 )),0.0 ,1.0 );\nq *= max (1.0 - fishEye * 0.5 * (1.0 - r2 ),0.1 );\nuv = q / float2 ((size.x / max(size.y, 1.0)) ,1.0 )+ 0.5 ;\n}\nfloat yDaTela = uv .y ;\nbool naFaixaV = false ;\nfloat yNaFaixa = 0.0 ;\nfloat vAmt = clamp (verticalHold * rec ,0.0 ,1.0 );\nif (vAmt > 0.0 && vSpeed > 0.0 ){\nfloat duracao = 2.5 ;\nfloat episodio = floor (time / duracao );\nif (hash11 (episodio * 3.17 + s )< vAmt ){\nfloat t = time - episodio * duracao ;\nfloat f = max (vFrequency ,0.05 );\nfloat passos = t * f ;\nfloat tranco = smoothstep (0.0 ,1.0 ,fract (passos ));\nfloat pos = vSpeed * 0.35 * (floor (passos )+ tranco )/ f ;\npos += vRandom * 0.04 * ruido1 (t * 11.0 + episodio * 5.3 );\nfloat periodo = 1.0 + borderHeight ;\nfloat w = mod (uv .y + pos ,periodo );\nif (w > 1.0 ){\nnaFaixaV = true ;\nyNaFaixa = (w - 1.0 )/ max (borderHeight ,0.0001 );\n}\nuv .y = w ;\n}\n}\nbool naFaixaH = false ;\nfloat hAmp = horizontalHold * rec ;\nif (hAmp > 0.0 ){\nfloat soma = 0.0 ;\nfloat peso = 0.0 ;\nfloat a = 1.0 ;\nfloat fr = 1.0 ;\nfor (int o = 0 ;\no < 10 ;\no ++ ){\nif (float (o )>= hOctaves )break ;\nsoma += a * ruido1 (yDaTela * hFrequency * 3.0 * fr + time * 0.9 * fr + float (o )* 19.7 );\npeso += a ;\na *= 0.55 ;\nfr *= 2.1 ;\n}\nsoma /= max (peso ,0.0001 );\nfloat varia = 1.0 + hTimeVary * (hash11 (floor (time * 12.0 )* 1.3 + s )* 2.0 - 1.0 );\nfloat dx = soma * hAmp * 0.06 * max (varia ,0.0 );\nfloat periodo = 1.0 + borderWidth ;\nfloat w = mod (uv .x + dx ,periodo );\nif (w > 1.0 )naFaixaH = true ;\nuv .x = w ;\n}\nfloat3 cor ;\nfloat alfa ;\nbool naFaixa = naFaixaV || naFaixaH ;\nif (naFaixaV ){\ncor = faixaDeServico (yNaFaixa ,uv .x ,tv ,quadro ,tvRes )* naTela .a ;\nalfa = naTela .a ;\n}\nelse if (naFaixaH ){\ncor = float3 (0.0 );\nalfa = naTela .a ;\n}\nelse {\nbool reduz = downsample && tvRes .x < size .x * 0.95 ;\nfloat4 img = reduz ? lerNaTv (uv ,tvRes ): lerP (uv );\ncor = img .rgb ;\nalfa = img .a ;\n}\nif (effectMode == 1 )cor = float3 (luma (cor ));\nfloat gAmp = ghostAmp * rec ;\nif (gAmp > 0.0 && numGhosts >= 1.0 && ! naFaixa ){\nfloat3 soma = float3 (0.0 );\nfloat pesos = 0.0 ;\nfloat n = floor (numGhosts );\nfor (int i = 0 ;\ni < 30 ;\ni ++ ){\nfloat fi = float (i );\nif (fi >= n )break ;\nfloat base = mix ((fi + 0.5 )/ n ,hash11 (fi * 7.7 + s ),clamp (varyPosition ,0.0 ,1.0 ));\nfloat pos = (base - 0.5 + ghostShift * 0.5 )* ghostSpacing ;\nfloat queda = exp (- abs (pos )/ max (ghostSpacing ,0.001 )* 1.5 );\nfloat forca = queda * (0.45 + 0.55 * hash11 (fi * 1.93 + s + 11.0 ));\nfloat sinal = hash11 (fi * 3.31 + s + 5.0 )< negativeGhosts ? - 1.0 : 1.0 ;\nfloat2 uvG = float2 (uv .x - pos ,uv .y );\nfloat3 g ;\nif (ghostBlur > 0.0 ){\nfloat2 d = float2 (ghostBlur * 0.004 ,0.0 );\ng = (lerP (uvG ).rgb * 2.0 + lerP (uvG - d ).rgb + lerP (uvG + d ).rgb )* 0.25 ;\n}\nelse {\ng = lerP (uvG ).rgb ;\n}\nif (effectMode == 1 )g = float3 (luma (g ));\nsoma += sinal * forca * (g - cor );\npesos += forca ;\n}\ncor += soma * min (gAmp * 0.5 ,0.8 / max (pesos ,0.0001 ));\n}\nif (orthicon > 0.0 && ! naFaixa ){\nfloat halo = float4(unpremul(claroB.eval(clamp((uv) * (size / 8.0), (visible.xy / 8.0 + 0.5), max(visible.xy / 8.0 + 0.5, visible.zw / 8.0 - 0.5))))).r * 0.5 + float4(unpremul(claroC.eval(clamp((uv) * (size / 16.0), (visible.xy / 16.0 + 0.5), max(visible.xy / 16.0 + 0.5, visible.zw / 16.0 - 0.5))))).r ;\nfloat aqui = smoothstep (orthiconThreshold ,orthiconThreshold + 0.15 ,luma (cor / max (alfa ,0.0001 )));\ncor *= 1.0 - clamp (orthicon * max (halo - aqui ,0.0 )* 0.8 ,0.0 ,0.95 );\n}\nfloat listras = colorStripesAmp * rec ;\nif (listras > 0.0 ){\nfloat ang = radians (colorAngle );\nfloat2 pp = float2 ((uvTela .x - 0.5 )* (size.x / max(size.y, 1.0)) ,uvTela .y - 0.5 );\nfloat fase = dot (pp ,float2 (cos (ang ),sin (ang )))* colorFrequency + time * stripesRollSpeed ;\nif (effectMode == 0 ){\ncor = girarCroma (cor ,sin (fase * TAU )* listras * PI * 0.35 );\nfloat3 arco = 0.5 + 0.5 * cos (TAU * (fase + float3 (0.0 ,0.333 ,0.667 )));\ncor += (arco - 0.5 )* listras * 0.2 * alfa ;\n}\nelse {\ncor *= 1.0 + sin (fase * TAU )* listras * 0.25 ;\n}\n}\nfloat zumbido = barsBrightness * rec ;\nif (zumbido > 0.0 ){\nfloat f1 = fract (uvTela .y * barFrequency + time * barRollSpeed * 0.2 );\nfloat m1 = 0.5 / (1.0 + barSharpness * 8.0 );\nfloat b1 = smoothstep (0.0 ,m1 ,f1 )* (1.0 - smoothstep (bar1Width ,bar1Width + m1 ,f1 ));\nfloat g1 = 1.0 + zumbido * min (barSharpness * 10.0 ,1.0 )* (b1 - bar1Width )* 1.2 ;\nfloat f2 = fract (uvTela .y * barFrequency * bar2RelFrequency + time * barRollSpeed * 0.26 );\nfloat m2 = 0.5 / (1.0 + bar2Sharpness * 8.0 );\nfloat b2 = smoothstep (0.0 ,m2 ,f2 )* (1.0 - smoothstep (0.5 ,0.5 + m2 ,f2 ));\nfloat g2 = 1.0 + zumbido * min (bar2Sharpness * 10.0 ,1.0 )* (b2 - 0.5 )* 0.5 ;\ncor *= max (g1 * g2 ,0.0 );\n}\nfloat chuvisco = staticAmp * rec ;\nif (chuvisco > 0.0 ){\nfloat3 celula = float3 (floor (tv ),quadro + s );\nfloat tem = step (hash31 (celula + float3 (0.0 ,0.0 ,91.3 )),staticDensity );\nfloat3 neve = float3 (hash31 (celula ));\nif (effectMode == 0 )neve = mix (neve ,hash33 (celula ),0.25 );\ncor += (neve - 0.5 )* chuvisco * 0.9 * tem * max (alfa ,naTela .a );\n}\nfloat interf = interferenceAmp * rec ;\nif (interf > 0.0 ){\nfloat2 tremor = (float2 (hash11 (quadro * 1.31 + s ),hash11 (quadro * 2.77 + s ))- 0.5 )* jitterAmount * float2 (1.0 ,0.1 );\nfloat2 p = tv + float2 (dotsSpeedX ,dotsSpeedY )* time + tremor ;\nfloat fila = floor (p .y );\nfloat x = p .x / 9.0 + fila * interferenceFreq ;\nfloat celulaX = floor (x );\nfloat f = fract (x );\nfloat tem = step (hash21 (float2 (celulaX ,fila )+ s ),0.28 );\nfloat ponto = smoothstep (0.0 ,0.06 ,f )* (1.0 - smoothstep (0.14 ,0.26 ,f ));\nfloat rajada = smoothstep (- 0.2 ,0.6 ,ruido1 (p .y / tvRes .y * 4.0 + time * 0.7 ));\nfloat3 corDoPonto = effectMode == 0 ? 0.35 + 0.9 * hash33 (float3 (celulaX ,fila ,s )): float3 (1.0 );\ncor += corDoPonto * ponto * tem * rajada * interf * 0.8 * max (alfa ,naTela .a );\n}\nif (fastForward > 0.0 && ffBandFrequency > 0.0 ){\nfloat periodo = 1.0 / ffBandFrequency ;\nfloat yy = uvTela .y - ffBandShift ;\nfloat faixa = floor (yy / periodo );\nfloat d = abs (mod (yy ,periodo )- periodo * 0.5 );\nfloat meia = ffBandHeight * 0.5 ;\nfloat borda = meia * (1.0 + 0.35 * ruido1 (uvTela .x * 30.0 + quadro * 0.7 + faixa * 13.0 ));\nfloat dentro = 1.0 - smoothstep (borda * 0.8 ,borda ,d );\nif (dentro > 0.0 ){\nfloat fil = floor (tv .y );\nfloat rasgo = (hash21 (float2 (fil ,quadro + s ))- 0.5 )* 0.3 ;\nfloat3 rasgada = lerP (float2 (uv .x + rasgo ,uv .y )).rgb * 0.6 ;\nif (effectMode == 1 )rasgada = float3 (luma (rasgada ));\nfloat neve = hash31 (float3 (floor (tv .x * 0.5 ),fil ,quadro + s ));\nfloat3 banda = mix (rasgada ,float3 (neve )* naTela .a ,0.55 );\nbanda += smoothstep (borda * 0.5 ,borda ,d )* 0.35 * neve * naTela .a ;\ncor = mix (cor ,banda * max (fastForward ,1.0 ),dentro * clamp (fastForward ,0.0 ,1.0 ));\nalfa = mix (alfa ,max (alfa ,naTela .a ),dentro * clamp (fastForward ,0.0 ,1.0 ));\n}\n}\nif (dropoutBrightness > 0.0 ){\nfloat quadroDaFita = floor (time * 30.0 );\nif (hash11 (quadroDaFita * 1.37 + s + 3.0 )< dropoutsAlways ){\nfloat fil = floor (tv .y );\nfloat nY = ruido1 (uvTela .y * dropoutYFreq + quadroDaFita * 7.13 )* 0.5 + 0.5 ;\nfloat faixaRuim = smoothstep (1.0 - dropoutYThreshold * 0.6 ,1.02 - dropoutYThreshold * 0.6 ,nY );\nfloat linhaRuim = step (hash21 (float2 (fil ,quadroDaFita + s )),0.18 )* faixaRuim ;\nif (linhaRuim > 0.0 ){\nfloat ciclo = max (dropoutLength + dropoutGap ,0.001 );\nfloat xx = uvTela .x / ciclo + hash21 (float2 (fil * 1.7 ,quadroDaFita + s + 2.0 ));\nfloat pedaco = floor (xx );\nfloat f = fract (xx )* ciclo ;\nfloat comprimento = dropoutLength * (0.4 + 1.2 * hash21 (float2 (pedaco ,fil + quadroDaFita )));\nfloat risco = smoothstep (0.0 ,0.01 ,f )* (1.0 - smoothstep (comprimento * 0.8 ,comprimento ,f ));\nrisco *= step (hash21 (float2 (pedaco * 3.1 ,fil + s )),0.6 );\nfloat grao = 0.7 + 0.3 * hash31 (float3 (floor (tv ),quadro + s ));\ncor += float3 (risco * dropoutBrightness * grao )* max (alfa ,naTela .a );\n}\n}\n}\nif (scanlines > 0.0 ){\nfloat linhas = tvRes .y * max (scanlinesRelFreq ,0.01 );\nfloat fw = linhas * (1.0 / max(size, float2(1.0))) .y ;\nfloat perfil = 0.5 + 0.5 * cos (TAU * (fract (uvTela .y * linhas )- 0.5 ));\nfloat some = 1.0 - smoothstep (0.3 ,0.6 ,fw );\ncor *= clamp (1.0 - scanlines * (1.0 - perfil )* some ,0.0 ,1.0 );\n}\nif (hueShift != 0.0 )cor = girarCroma (cor ,radians (hueShift ));\nif (saturationAmt != 1.0 ){\nfloat l = luma (cor );\ncor = float3 (l )+ (cor - float3 (l ))* saturationAmt ;\n}\ncor *= scaleLights * tintLights .rgb ;\ncor += (float3 (offsetDarks )+ tintDarks .rgb )* max (alfa - cor ,float3 (0.0 ));\nif (vignetteDarkness > 0.0 ){\nfloat2 q = float2 ((uvTela .x - 0.5 )* 2.0 ,(uvTela .y - 0.5 )* 2.0 / max ((size.x / max(size.y, 1.0)) ,0.0001 ));\nfloat d = length (float2 (q .x ,q .y / max (vignetteRelHeight ,0.1 )));\nfloat v = smoothstep (vignetteRadius ,vignetteRadius + max (vignetteSoftness ,0.001 ),d );\ncor *= 1.0 - clamp (vignetteDarkness ,0.0 ,1.0 )* v ;\n}\nif (turnOff > 0.0 ){\ncor = mix (cor ,float3 (max (alfa ,naTela .a )),smoothstep (0.04 ,0.5 ,turnOff ));\nif (apagada )cor = float3 (0.0 );\nalfa = naTela .a ;\nfloat inicio = 1.0 - clamp (fadeOutTime ,0.0 ,1.0 );\nfloat apagando = smoothstep (inicio ,1.0 ,turnOff );\nfloat resta = fadeOutTime > 0.0 ? 1.0 - apagando * apagando : (turnOff >= 1.0 ? 0.0 : 1.0 );\ncor *= resta ;\nif (flareWidth > 0.0 && turnOff < 1.0 ){\nfloat2 c = (uvTela - 0.5 )* float2 ((size.x / max(size.y, 1.0)) ,1.0 );\nfloat quando = smoothstep (0.6 ,0.88 ,turnOff )* (1.0 - smoothstep (0.9 ,1.0 ,turnOff ));\nfloat w = 0.05 * flareWidth ;\nfloat redondo = exp (- dot (c ,c )/ (w * w ));\nfloat risco = exp (- abs (c .y )/ (0.006 * flareWidth ))* exp (- abs (c .x )/ (0.35 * flareWidth * max (escalaX ,0.05 )));\ncor += float3 (1.0 ,0.97 ,0.92 )* (redondo * 0.6 + risco * 0.4 )* quando * flareBrightness * 0.5 * alfa ;\n}\n}\nfloat quanto = 1.0 ;\nif (maskUse > 0 && int2(1, 1).x > 1 ){\nfloat r = blurMask * 0.02 ;\nfloat4 m = float4(0.0)* 0.4 + (float4(0.0)+ float4(0.0)+ float4(0.0)+ float4(0.0))* 0.15 ;\nfloat v = maskUse == 1 ? luma (m .rgb )* m .a : m .a ;\nquanto = invertMask ? 1.0 - v : v ;\n}\nfloat4 efeito = float4 (clamp (cor ,0.0 ,max (alfa ,0.0001 )),clamp (alfa ,0.0 ,1.0 ));\nfloat4 original = float4 (naTela .rgb * naTela .a ,naTela .a );\nfloat4 saida = mix (original ,efeito ,clamp (quanto ,0.0 ,1.0 ));\nreturn float4 (saida .a > 0.0001 ? saida .rgb / saida .a : float3 (0.0 ),saida .a );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nif (_nova_pass == 0 ){\noutColor = claroParaOrthicon ();\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nif (_nova_pass == 1 ){\noutColor = desfocar__claroA ((coord / max(size, float2(1.0))) );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nif (_nova_pass == 2 ){\noutColor = desfocar__claroB ((coord / max(size, float2(1.0))) );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\noutColor = aTv ();\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  }
+ ],
+ "thumbnail": "thumb/novatvdamage.webp"
+}

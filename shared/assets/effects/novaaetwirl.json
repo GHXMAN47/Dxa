@@ -1,0 +1,43 @@
+{
+ "id": "novaaetwirl",
+ "name": "Twirl (AE)",
+ "category": "distort",
+ "suite": "After Effects",
+ "description": "After Effects' Twirl: twists the image around a point, with Angle, Twirl Radius and Twirl Center.",
+ "params": [
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "twirlRadius",
+   "label": "Twirl Radius",
+   "type": "float",
+   "default": 30.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "twirlCenter",
+   "label": "Twirl Center",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.aetwirl",
+ "novaSourceSha256": "bbb979d080e897e4eab43a42e49db5dcd9b146b36bbf2f7343ce909413624a00",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nuniform float angle;\nuniform float twirlRadius;\nuniform float2 twirlCenter;\n\nconst float QUEDA [65 ]= float [65 ](1.000000 ,0.999349 ,0.997412 ,0.994209 ,0.989755 ,0.984066 ,0.977159 ,0.969054 ,0.959776 ,0.949355 ,0.937826 ,0.925225 ,0.911598 ,0.896989 ,0.881447 ,0.865025 ,0.847776 ,0.829754 ,0.811017 ,0.791621 ,0.771624 ,0.751084 ,0.730061 ,0.708613 ,0.686799 ,0.664680 ,0.642312 ,0.619756 ,0.597068 ,0.574305 ,0.551522 ,0.528773 ,0.506109 ,0.483579 ,0.461231 ,0.439109 ,0.417255 ,0.395707 ,0.374501 ,0.353670 ,0.333244 ,0.313252 ,0.293718 ,0.274664 ,0.256111 ,0.238076 ,0.220574 ,0.203619 ,0.187220 ,0.171385 ,0.156119 ,0.141425 ,0.127303 ,0.113750 ,0.100762 ,0.088332 ,0.076454 ,0.065120 ,0.054322 ,0.044053 ,0.034302 ,0.025055 ,0.016290 ,0.007964 ,0.000000 );\nfloat queda (float u ){\nif (u >= 1.0 )return 0.0 ;\nfloat x = max (u ,0.0 )* 64.0 ;\nint i = min (int (floor (x )),63 );\nfloat t = x - float (i );\nfloat p1 = QUEDA [i ],p2 = QUEDA [i + 1 ];\nfloat p0 = i == 0 ? QUEDA [1 ]: QUEDA [i - 1 ];\nfloat p3 = i == 63 ? 2.0 * QUEDA [64 ]- QUEDA [63 ]: QUEDA [i + 2 ];\nreturn 0.5 * (2.0 * p1 + (p2 - p0 )* t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3 )* t * t + (3.0 * p1 - p0 - 3.0 * p2 + p3 )* t * t * t );\n}\nfloat distancia (float2 dd ){\nint a = abs (int (floor (dd .x * 16.0 )));\nint b = abs (int (floor (dd .y * 16.0 )));\nint maior = max (a ,b ),menor = min (a ,b );\nif (maior == 0 )return 0.0 ;\nif (maior >= 32768 )return floor (length (float2 (float (a ),float (b )))+ 0.5 )/ 16.0 ;\nfloat r = float (((int (menor )* 256 ))/ maior )/ 256.0 ;\nint hip = int (floor (16384.0 * sqrt (1.0 + r * r )+ 0.5 ));\nreturn float ((int ((hip * maior ))/ 16384 ))/ 16.0 ;\n}\nfloat4 texel (int2 p ,int2 tamanho ){\nif (p .x < 0 || p .y < 0 || p .x >= tamanho .x || p .y >= tamanho .y )return float4 (0.0 );\nfloat4 c = float4(unpremul(image.eval(clamp(float2(p) + 0.5, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nreturn float4 (c .rgb * c .a ,c .a );\n}\nfloat4 media (float2 a ,float2 b ,int2 tamanho ){\nint2 de = int2 (floor (a ));\nint2 n = int2 (floor (b ))- de + 1 ;\nfloat4 soma = float4 (0.0 );\nif (n .x <= 12 && n .y <= 12 ){\nfor (int j = 0 ;\nj < 12 ;\nj ++ ){\nif (j >= n .y )break ;\nfloat py = float (de .y + j );\nfloat wy = max (min (py + 1.0 ,b .y )- max (py ,a .y ),0.0 );\nfor (int i = 0 ;\ni < 12 ;\ni ++ ){\nif (i >= n .x )break ;\nfloat px = float (de .x + i );\nfloat wx = max (min (px + 1.0 ,b .x )- max (px ,a .x ),0.0 );\nsoma += texel (int2 (de .x + i ,de .y + j ),tamanho )* (wx * wy );\n}\n}\nreturn soma / ((b .x - a .x )* (b .y - a .y ));\n}\nfor (int j = 0 ;\nj < 12 ;\nj ++ ){\nfor (int i = 0 ;\ni < 12 ;\ni ++ ){\nfloat2 p = mix (a ,b ,(float2 (float (i ),float (j ))+ 0.5 )/ 12.0 );\nsoma += texel (int2 (floor (p )),tamanho );\n}\n}\nreturn soma / 144.0 ;\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nfloat escala = pixel ;\nfloat2 tamanho = size / escala ;\nfloat2 centro = floor (twirlCenter * tamanho * 1024.0 + 0.5 )/ 1024.0 ;\nfloat2 dd = floor ((coord / max(size, float2(1.0))) * size )/ escala + (0.5 / escala - 0.5 )- centro ;\nfloat R = ceil (twirlRadius * 0.01 * length (tamanho )- 1.0e-4 );\nfloat d = distancia (dd );\nfloat voltas = radians (angle );\nif (R <= 0.0 || d > R || voltas == 0.0 ){\noutColor = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nfloat meio = floor (2.0 * d );\nfloat dq = (meio + 0.5 * (2.0 * d - meio ))* 0.5 ;\nfloat giro = - voltas * queda (dq / (0.875 * R ));\nfloat c = cos (giro ),s = sin (giro );\nfloat2 lido = float2 (dd .x * c - dd .y * s ,dd .y * c + dd .x * s )+ centro + 0.5 ;\nfloat meiaLargura = min (0.5 * queda (abs (2.0 * d / R - 1.0 ))* abs (voltas )+ 0.5 ,16.0 );\nfloat4 m = media ((lido - meiaLargura )* escala ,(lido + meiaLargura )* escala ,int2 (size + 0.5 ));\noutColor = m .a > 0.0 ? float4 (m .rgb / m .a ,m .a ): float4 (0.0 );\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n",
+ "thumbnail": "thumb/novaaetwirl.webp"
+}

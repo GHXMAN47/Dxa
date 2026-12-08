@@ -1,0 +1,213 @@
+{
+ "id": "novasapphireparallaxstrips",
+ "name": "S_ParallaxStrips (Boris FX)",
+ "category": "3d",
+ "suite": "Boris FX",
+ "description": "Sapphire's Parallax Strips: strips of the image moving at different speeds, as in After Effects.",
+ "params": [
+  {
+   "id": "mode",
+   "label": "Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Automatic",
+    "Manual"
+   ]
+  },
+  {
+   "id": "manualAmount",
+   "label": "Manual Amount",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "nStrips",
+   "label": "N Strips",
+   "type": "float",
+   "default": 50.0,
+   "min": 1.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "p_size",
+   "label": "Size",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "relHeight",
+   "label": "Rel Height",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.001,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "sizeVaryX",
+   "label": "Size Vary X",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "sizeVaryY",
+   "label": "Size Vary Y",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "depth",
+   "label": "Depth",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 20.0,
+   "step": 0.1
+  },
+  {
+   "id": "stripSpeed",
+   "label": "Strip Speed",
+   "type": "float",
+   "default": 0.4,
+   "min": -2.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "stripSpeedVary",
+   "label": "Strip Speed Vary",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "shiftAmount",
+   "label": "Shift Amount",
+   "type": "float",
+   "default": 0.6,
+   "min": -2.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "shiftVary",
+   "label": "Shift Vary",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "allShiftX",
+   "label": "All Strips Shift X",
+   "type": "float",
+   "default": 0.0,
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "allShiftY",
+   "label": "All Strips Shift Y",
+   "type": "float",
+   "default": 0.0,
+   "min": -2000.0,
+   "max": 2000.0,
+   "step": 1.0
+  },
+  {
+   "id": "zDist",
+   "label": "Z Dist",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.2,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "show",
+   "label": "Show",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Result",
+    "Strips Over Source",
+    "Strips Over Black"
+   ]
+  },
+  {
+   "id": "slowFade",
+   "label": "Slow Fade",
+   "type": "float",
+   "default": 0.9,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "fullHeight",
+   "label": "Full Height",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "fade",
+   "label": "Fade",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Start",
+    "End"
+   ]
+  },
+  {
+   "id": "wrap",
+   "label": "Wrap",
+   "type": "choice",
+   "default": 2,
+   "options": [
+    "No",
+    "Tile",
+    "Reflect"
+   ]
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0.123,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.001
+  }
+ ],
+ "novaId": "nova.effect.sparallaxstrips",
+ "novaSourceSha256": "b7cf0d749675ae8a6e21b8489f96c963e5f54c024d13790be2b8a4bd2a460ebe",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float duration;\nuniform float2 layer;\nuniform float pixel;\nuniform float mode;\nuniform float manualAmount;\nuniform float nStrips;\nuniform float p_size;\nuniform float relHeight;\nuniform float sizeVaryX;\nuniform float sizeVaryY;\nuniform float angle;\nuniform float depth;\nuniform float stripSpeed;\nuniform float stripSpeedVary;\nuniform float shiftAmount;\nuniform float shiftVary;\nuniform float allShiftX;\nuniform float allShiftY;\nuniform float zDist;\nuniform float show;\nuniform float slowFade;\nuniform float fullHeight;\nuniform float fade;\nuniform float wrap;\nuniform float seed;\n\nfloat _nova_trunc(float _vt) { return sign(_vt) * floor(abs(_vt)); }\nfloat2 _nova_trunc(float2 _vt) { return sign(_vt) * floor(abs(_vt)); }\nfloat3 _nova_trunc(float3 _vt) { return sign(_vt) * floor(abs(_vt)); }\nfloat4 _nova_trunc(float4 _vt) { return sign(_vt) * floor(abs(_vt)); }\nint _nova_bit_xor(int _ba, int _bb) {\n    float _ua = _ba < 0 ? float(_ba) + 4294967296.0 : float(_ba);\n    float _ub = _bb < 0 ? float(_bb) + 4294967296.0 : float(_bb);\n    float _res = 0.0;\n    float _bit = 1.0;\n    for (int _bi = 0; _bi < 24; _bi++) {\n        if (_ua < 0.5 && _ub < 0.5) break;\n        if ((mod(_ua, 2.0) > 0.5) != (mod(_ub, 2.0) > 0.5)) _res += _bit;\n        _ua = floor(_ua * 0.5);\n        _ub = floor(_ub * 0.5);\n        _bit *= 2.0;\n    }\n    return int(_res);\n}\n\nfloat q16 (float v ){\nreturn floor (v * 65536.0 + 0.5 )/ 65536.0 ;\n}\nfloat4 texel(int x, int y, int2 gN, int2 gInicio, bool gDePe){\nint yb = gDePe ? gN .y - 1 - y : y ;\nreturn float4(unpremul(image.eval(clamp(float2(gInicio + int2 (x ,yb )) + 0.5, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\n}\nfloat hA (float x ){\nreturn fract (sin (x * 12.9898 + 78.233 )* 43758.5453 );\n}\nfloat hB (float x ){\nreturn fract (sin (x * 12.9898 + 78.233 )* 43758.5453 );\n}\nfloat u01 (float h ){\nreturn fract (h );\n}\nfloat dobra (float u ,float n ){\nif (wrap == 2 ){\nu = u - 2.0 * n * floor (u / (2.0 * n ));\nreturn u > n ? 2.0 * n - u : u ;\n}\nif (wrap == 1 )return u - n * floor (u / n );\nreturn u ;\n}\nfloat4 pega(int x, int y, bool opaca, int2 gN, int2 gInicio, bool gDePe){\nif (wrap == 0 && (x < 0 || y < 0 || x >= gN .x || y >= gN .y ))return float4 (0.0 );\nfloat4 s = texel(clamp (x ,0 ,gN .x - 1 ), clamp (y ,0 ,gN .y - 1 ), gN, gInicio, gDePe);\nreturn opaca ? float4 (s .rgb ,1.0 ): float4 (s .rgb * s .a ,s .a );\n}\nfloat4 amostra(float2 P, bool opaca, int2 gN, int2 gInicio, bool gDePe){\nfloat W = float (gN .x ),H = float (gN .y );\nfloat px = dobra ((P .x + 1.0 )* W * 0.5 - 0.5 ,W );\nfloat py = dobra ((H / W - P .y )* W * 0.5 - 0.5 ,H );\nfloat fx0 = floor (px ),fy0 = floor (py );\nint x0 = int (fx0 ),y0 = int (fy0 );\nfloat fx = px - fx0 ,fy = py - fy0 ;\nfloat4 a = mix (pega(x0, y0, opaca, gN, gInicio, gDePe),pega(x0 + 1, y0, opaca, gN, gInicio, gDePe),fx );\nfloat4 b = mix (pega(x0, y0 + 1, opaca, gN, gInicio, gDePe),pega(x0 + 1, y0 + 1, opaca, gN, gInicio, gDePe),fx );\nreturn mix (a ,b ,fy );\n}\nfloat quanto (){\nif (mode == 1 )return 1.0 - q16 (manualAmount );\nfloat dq = (1.0 / 30.0) > 0.0 ? (1.0 / 30.0) : 1.0 / 30.0 ;\nint N = max (int (floor (duration / dq + 0.5 )),1 );\nfloat f = floor (time / dq + 0.5 );\nreturn N > 1 ? f / float (N - 1 ): 0.0 ;\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\n    int2 gT;\n    int2 gN;\n    int2 gInicio;\n    float gEscala;\n    bool gDePe;\n{\ngT = int2(size);\ngN = clamp (int2 (floor (max (clamp(layer / max(size, float2(1.0)), float2(0.001), float2(1.0)) ,float2 (0.001 ))* float2 (gT )+ 0.5 )),int2 (1 ),gT );\ngInicio = (gT - gN )/ 2 ;\ngEscala = pixel > 0.0 ? clamp (pixel ,1e-3 ,1.0 ): 1.0 ;\ngDePe = 1 == 1 ;\n}\nint2 t = min (int2 (floor ((coord / max(size, float2(1.0))) * float2 (gT ))),gT - int2 (1 ));\nint2 q = t - gInicio ;\nif (any (lessThan (q ,int2 (0 )))|| any (greaterThanEqual (q ,gN ))){\noutColor = float4(unpremul(image.eval(clamp(float2(t) + 0.5, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nif (gDePe )q .y = gN .y - 1 - q .y ;\nfloat W = float (gN .x );\nfloat Wcheia = W / gEscala ;\nfloat a = float (gN .y )/ W ;\nfloat2 X = float2 (float (q .x )* 2.0 / W - 1.0 ,a - float (q .y )* 2.0 / W );\nint n = clamp (int (floor (q16 (nStrips )+ 0.5 )),1 ,1000 );\nbool fim = fade == 1 ;\nfloat speed = fim ? - q16 (stripSpeed ): q16 (stripSpeed );\nfloat shift = fim ? - q16 (shiftAmount ): q16 (shiftAmount );\nfloat speedv = q16 (stripSpeedVary );\nfloat sd = _nova_trunc(q16 (seed )* 4096.0 )* (1.0 / 4096.0 );\nfloat sb = sd ;\nfloat sd9 = sd + 0.9 ;\nint sp = int (sd9 );\nfloat amount = quanto ();\nfloat rt = fim ? 1.0 - amount : amount ;\nfloat motion = rt ;\nfloat shp = pow (max (rt ,0.0 ),1.0 + q16 (slowFade ));\nfloat th = q16 (angle )/ 360.0 * 6.283185307179586 ;\nfloat c = cos (th ),s = sin (th );\nfloat2 Q = X - float2 (q16 (allShiftX ),q16 (allShiftY ))* 2.0 / Wcheia ;\nfloat2 S = float2 (Q .x * c + Q .y * s ,- Q .x * s + Q .y * c );\nint perm [100 ];\nfor (int k = 0 ;\nk < 100 ;\nk ++ ){\nperm [k ]= k ;\n}\nfor (int r = 99 ;\nr >= 1 ;\nr -- ){\nint h = hB (hA (int (float (r + 1 )))+ sp );\nint j = int (floor (float (h )* 2.3283064e-05 ))% (r + 1 );\nint tmp = perm [r ];\nperm [r ]= perm [j ];\nperm [j ]= tmp ;\n}\nfloat e = abs (speed )+ speedv ;\nfloat2 lo = float2 (- 1.1 - (speed >= 0.0 ? e : 0.0 ),- 1.1 );\nfloat2 hi = float2 (1.1 + (speed >= 0.0 ? 0.0 : e ),1.1 );\nfloat2 cel = (hi - lo )/ 10.0 ;\nfloat sz = q16 (p_size );\nfloat2 s2 = float2 (2.0 * sz ,2.0 * sz * q16 (relHeight ));\nfloat vx = q16 (sizeVaryX ),vy = q16 (sizeVaryY ),dep = q16 (depth ),shv = q16 (shiftVary );\nfloat base = sqrt (1.0 + dep );\nint dono = - 1 ;\nfloat shDono = 0.0 ;\n{\nint i = n - 1 ;\nfor (int _nova_w0 = 0 ;\n_nova_w0 < 32 ;\n_nova_w0 ++ ){\nif (! (i >= 0 )){\nbreak ;\n}\nfloat z = n > 1 ? float (i )/ float (n - 1 ): 0.0 ;\nfloat esc = pow (base ,2.0 * clamp (z ,0.0 ,1.0 )- 1.0 );\nint u = hA (int (float (i )));\nfloat spI = (speed + speedv * (- 1.0 + 2.0 * u01 (hB (_nova_bit_xor (int ((u + - 200999508 )),int (sb ))))))* esc ;\nfloat2 tam = float2 ((s2 .x + s2 .x * vx * (- 1.0 + 2.0 * u01 (hB (_nova_bit_xor (int ((u + - 960678877 )),int (sb ))))))* esc ,(s2 .y + s2 .y * vy * (- 1.0 + 2.0 * u01 (hB (_nova_bit_xor (int ((u + 1277930269 )),int (sb ))))))* esc );\nif (fullHeight )tam .y = 1000.0 ;\nint k = perm [i % 100 ];\nfloat2 pos = lo + float2 (float (k % 10 ),float (k / 10 ))* cel + cel * float2 (u01 (hB (_nova_bit_xor (int ((u + 1454362376 )),int (sp )))),u01 (hB (_nova_bit_xor (int ((u + 913452629 )),int (sp )))));\nfloat2 p0 = float2 (pos .x + motion * spI - tam .x * 0.5 ,pos .y - tam .y * 0.5 );\nfloat2 p1 = p0 + tam ;\nif (S .x >= p0 .x && S .x < p1 .x && S .y >= p0 .y && S .y < p1 .y ){\ndono = i ;\nshDono = (shift + shv * (- 1.0 + 2.0 * u01 (hB (_nova_bit_xor (int ((u + 1649784066 )),int (sb ))))))* esc ;\nbreak ;\n}\ni -- ;\n}\n}\nfloat zd = q16 (zDist );\nfloat4 r ;\nif (dono >= 0 ){\nif (show != 0 ){\nfloat g = float (dono + 1 )/ float (n );\nr = float4 (g ,g ,g ,1.0 );\n}\nelse {\nfloat off = - shDono * shp ;\nr = amostra((X + float2 (c ,s )* off )* zd, true, gN, gInicio, gDePe);\n}\n}\nelse if (show == 2 ){\nr = float4 (0.0 ,0.0 ,0.0 ,1.0 );\n}\nelse {\nfloat2 Xc = float2 ((float (q .x )+ 0.5 )* 2.0 / W - 1.0 ,a - (float (q .y )+ 0.5 )* 2.0 / W );\nr = amostra(Xc * zd, false, gN, gInicio, gDePe);\n}\nfloat al = clamp (r .a ,0.0 ,1.0 );\nfloat3 reta = al > 0.0 ? clamp (r .rgb / al ,0.0 ,1.0 ): float3 (0.0 );\noutColor = float4 (reta ,al );\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+}

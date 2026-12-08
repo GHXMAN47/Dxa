@@ -1,0 +1,60 @@
+{
+ "id": "novanvblurrrmirror",
+ "name": "Mirror Blur (Blurrr)",
+ "category": "repeat",
+ "suite": "Blurr",
+ "description": "Mirrors the layer on the chosen axis and blends with a blur.",
+ "params": [
+  {
+   "id": "axis",
+   "label": "Eixo",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "mixAmount",
+   "label": "Mistura",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "blurRadius",
+   "label": "Desfoque",
+   "type": "float",
+   "default": 6.0,
+   "min": 0.0,
+   "max": 40.0,
+   "step": 0.01
+  },
+  {
+   "id": "center",
+   "label": "Linha do espelho",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.blurrr.mirror",
+ "novaSourceSha256": "2ca9d2567ced9e4007a281ffe53e59125ca7a6316c4e2133f412f791bdb9e725",
+ "stages": [
+  {
+   "target": "hblur",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nconst int _nova_pass = 0;\nuniform float axis;\nuniform float mixAmount;\nuniform float blurRadius;\nuniform float center;\n\nconst int N = 7 ;\nconst float OFF [7 ]= float [7 ](- 3.0 ,- 2.0 ,- 1.0 ,0.0 ,1.0 ,2.0 ,3.0 );\nconst float WT [7 ]= float [7 ](0.071 ,0.131 ,0.190 ,0.216 ,0.190 ,0.131 ,0.071 );\nfloat2 espelhar (float2 uv ){\nint a = int (axis );\nif (a == 0 )return float2 (2.0 * center - uv .x ,uv .y );\nif (a == 1 )return float2 (uv .x ,2.0 * center - uv .y );\nif (a == 2 )return 2.0 * float2 (center )- uv ;\nreturn float2 (2.0 * center - uv .x ,2.0 * center - uv .y );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nfloat2 direction = (_nova_pass == 0 )? float2 (1.0 ,0.0 ): float2 (0.0 ,1.0 );\nfloat2 passo = direction * (1.0 / max(size, float2(1.0))) * (blurRadius * pixel );\nfloat4 soma = float4 (0.0 );\nfor (int i = 0 ;\ni < N ;\ni ++ ){\nfloat2 uv = (coord / max(size, float2(1.0))) + passo * OFF [i ];\nfloat4 c = (_nova_pass == 0 )? float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))): float4(0.0);\nsoma += c * WT [i ];\n}\nif (_nova_pass == 0 ){\noutColor = soma ;\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nfloat4 espelhado = float4(0.0);\nfloat4 direto = soma ;\noutColor = mix (direto ,espelhado ,mixAmount );\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader hblur;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nconst int _nova_pass = 1;\nuniform float axis;\nuniform float mixAmount;\nuniform float blurRadius;\nuniform float center;\n\nconst int N = 7 ;\nconst float OFF [7 ]= float [7 ](- 3.0 ,- 2.0 ,- 1.0 ,0.0 ,1.0 ,2.0 ,3.0 );\nconst float WT [7 ]= float [7 ](0.071 ,0.131 ,0.190 ,0.216 ,0.190 ,0.131 ,0.071 );\nfloat2 espelhar (float2 uv ){\nint a = int (axis );\nif (a == 0 )return float2 (2.0 * center - uv .x ,uv .y );\nif (a == 1 )return float2 (uv .x ,2.0 * center - uv .y );\nif (a == 2 )return 2.0 * float2 (center )- uv ;\nreturn float2 (2.0 * center - uv .x ,2.0 * center - uv .y );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nfloat2 direction = (_nova_pass == 0 )? float2 (1.0 ,0.0 ): float2 (0.0 ,1.0 );\nfloat2 passo = direction * (1.0 / max(size, float2(1.0))) * (blurRadius * pixel );\nfloat4 soma = float4 (0.0 );\nfor (int i = 0 ;\ni < N ;\ni ++ ){\nfloat2 uv = (coord / max(size, float2(1.0))) + passo * OFF [i ];\nfloat4 c = (_nova_pass == 0 )? float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))): float4(unpremul(hblur.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nsoma += c * WT [i ];\n}\nif (_nova_pass == 0 ){\noutColor = soma ;\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nfloat4 espelhado = float4(unpremul(hblur.eval(clamp((espelhar ((coord / max(size, float2(1.0))) )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat4 direto = soma ;\noutColor = mix (direto ,espelhado ,mixAmount );\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  }
+ ],
+ "thumbnail": "thumb/novanvblurrrmirror.webp"
+}

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import functools
 import hashlib
 import json
 import os
@@ -26,6 +27,7 @@ CONVERTER_VERSION = 4
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
+import nova_synthesizers  # noqa: E402
 import effect_lint  # noqa: E402
 
 SUITE_PREFIXES = (
@@ -79,9 +81,15 @@ SKSL_BUILTINS = {
     "rgb", "rgba", "xyz", "xyzw", "xy", "xz", "yz", "xw", "yw", "zw",
     "x", "y", "z", "w", "r", "g", "b", "a", "rg", "ra", "ba", "gb",
     "xxx", "yyy", "zzz", "www", "xyz", "rgb", "bgr", "xxxx",
-    "coord", "image", "size", "time", "visible", "layer", "pixel",
+    "coord", "image", "size", "time", "duration", "visible", "layer", "pixel",
     "_nova_out", "_nova_uv", "_nova_premul", "_nova_pass",
     "_nova_sample_image", "outColor", "gmLum", "getTexSize",
+    "_nova_trunc", "_nova_round", "_nova_roundEven", "_nova_tanh",
+    "_nova_mat_inverse", "_nova_isinf", "_nova_isnan",
+    "orig", "_nova_unpack_f32", "_nova_pack_f32",
+    "_nova_pack_half2", "_nova_unpack_half2", "mesclarComoACamada",
+    "_nova_bit_and", "_nova_bit_or", "_nova_bit_xor", "_nova_bit_shl", "_nova_bit_shr",
+    "_nova_bit_not",
 }
 
 COMPUTE_SHARED_BARRIER_EXACT = {
@@ -135,8 +143,7 @@ COMPUTE_UNSUPPORTED_IDENTS = {
 UNSUPPORTED_IDENTIFIERS = {
     "uint", "uvec2", "uvec3", "uvec4",
     "floatBitsToUint", "uintBitsToFloat", "intBitsToFloat", "floatBitsToInt",
-    "trunc", "discard", "while", "do",
-    "dFdx", "dFdy", "fwidth",
+    "do",
     "imageStore", "imageLoad", "atomicAdd", "atomicMin", "atomicMax",
     "atomicExchange", "atomicCompSwap", "shared", "layout", "buffer",
     "struct", "gl_Position", "gl_TexCoord",
@@ -150,9 +157,14 @@ UNSUPPORTED_IDENTIFIERS = {
 SUPPORTED_AC_TOKENS = {
     "acScreenNorm", "acResolution", "acScreenSize", "acTexelSize",
     "acTime", "acAspect", "acLayerSize", "acTamanhoDaCamada",
-    "acEscalaDePixel", "acPass",
-    "acLayerNorm", "acLayerCenterNorm", "acLayerToScreen",
+    "acEscalaDePixel", "acPass", "acRascunho", "acProgress",
+    "acLayerNorm", "acLayerNormAm", "acLayerCenterNorm", "acLayerToScreen",
     "acTamanhoDaTela", "acProporcaoDoNode",
+    "acLayerCenter", "acCentroDaCamadaPx", "acCentroDaCamada", "acCentroDaCamadaNorm",
+    "acPreviewSize", "acCamada", "acFrameDuration", "acDuracaoDaCamada",
+    "acEntradaDePe", "acLTS", "acDirParaUv",
+    "acParaTela", "acCamadaParaTela", "acTela",
+    "acIterationCount", "acIteration", "acBufferNoPonto", "acPontoNoBuffer",
 }
 
 GLSL_TYPE_MAP = {
@@ -175,7 +187,7 @@ TOKEN_SPEC = [
     ("COMMENT_BLOCK", r"/\*[\s\S]*?\*/"),
     ("PREPROC", r"[ \t]*#[^\n]*"),
     ("STRING", r'"(?:\\.|[^"\\])*"'),
-    ("NUMBER", r"(?:\d+\.\d*|\.\d+|\d+)(?:[eE][+-]?\d+)?[uUfF]?"),
+    ("NUMBER", r"(?:0[xX][0-9A-Fa-f]+[uU]?|(?:\d+\.\d*|\.\d+|\d+)(?:[eE][+-]?\d+)?[uUfF]?)"),
     ("IDENT", r"[A-Za-z_][A-Za-z0-9_]*"),
     ("OP", r"<<=|>>=|<<|>>|&&|\|\||<=|>=|==|!=|\+\+|--|[+\-*/%&|^~!<>=?:]=?"),
     ("PUNCT", r"[(){}\[\];,.]"),
@@ -685,9 +697,10 @@ def detect_suite(root: ET.Element, stem: str) -> str:
         or "universe" in blob
         or "magic bullet" in blob
         or "mblooks" in blob
+        or "colorista" in blob
         or "trapcode" in blob
-        or nova_id.startswith(("nova.effect.uni", "nova.effect.mblooks", "nova.effect.tc-"))
-        or st.startswith(("uni-", "mblooks-", "tc-", "trapcode-"))
+        or nova_id.startswith(("nova.effect.uni", "nova.effect.mblooks", "nova.effect.tc-", "nova.effect.redgiant", "nova.effect.rg-", "nova.effect.colorista"))
+        or st.startswith(("uni-", "mblooks-", "tc-", "trapcode-", "redgiant-", "rg-", "universe-", "colorista"))
     ):
         return "Red Giant"
     if (
@@ -695,7 +708,8 @@ def detect_suite(root: ET.Element, stem: str) -> str:
         or "sapphire" in blob
         or "continuum" in blob
         or re.search(r"\bbcc\b", blob)
-        or st.startswith(("s-", "bcc-", "sapphire-"))
+        or st.startswith(("s-", "bcc-", "sapphire-", "boris-", "sglow", "ssharpen", "sultraglow"))
+        or nova_id.startswith(("nova.effect.sglow", "nova.effect.ssharpen", "nova.effect.sultraglow", "nova.effect.szglow", "nova.effect.sfilmdamage", "nova.effect.sdropshadow", "nova.effect.boris"))
     ):
         return "Boris FX"
     if (
@@ -1443,6 +1457,8 @@ def audit_sksl_es2(sksl: str, is_compute_converted: bool = False, extra_samplers
                 if not (idx + 3 < len(tokens) and tokens[idx + 1:idx + 4] == [("PUNCT", "("), ("IDENT", "color"), ("PUNCT", ")")]):
                     return "audit_forbidden_layout"
             if tv in forbidden_exact or tv.startswith(("atomic", "imageAtomic", "gl_LocalInvocation", "gl_WorkGroup", "subgroup")):
+                if tv == "imageSize" and not (idx + 1 < len(tokens) and tokens[idx + 1] == ("PUNCT", "(")):
+                    continue
                 return f"audit_forbidden_token:{tv}"
             if is_compute_converted and tv in {"min", "max", "clamp"} and idx + 1 < len(tokens) and tokens[idx + 1] == ("PUNCT", "("):
                 parsed = _split_call_args(tokens, idx + 1)
@@ -1985,11 +2001,27 @@ def classify_and_convert_compute_shader(
                     diag["compute_conversion_status"] = "skipped"
                     diag["compute_skip_reason"] = "compute_dynamic_loop"
                     return None, "compute_dynamic_loop", caps_used, diag
-            if tk == "IDENT" and tv in all_type_names:
+            if tk == "IDENT" and tv in all_type_names and i + 1 < len(stripped_tokens) and stripped_tokens[i + 1][0] == "IDENT":
                 j = i + 1
-                while j < len(stripped_tokens) and stripped_tokens[j] not in {("PUNCT", ";"), ("PUNCT", ")")}:
-                    if stripped_tokens[j][0] == "IDENT" and (j == i + 1 or stripped_tokens[j - 1] == ("PUNCT", ",")):
-                        declared_locals.add(stripped_tokens[j][1])
+                vp = 0
+                vb = 0
+                while j < len(stripped_tokens):
+                    jtk, jtv = stripped_tokens[j]
+                    if jtv == "(":
+                        vp += 1
+                    elif jtv == ")":
+                        if vp == 0:
+                            break
+                        vp -= 1
+                    elif jtv == "[":
+                        vb += 1
+                    elif jtv == "]":
+                        vb = max(0, vb - 1)
+                    elif vp == 0 and vb == 0:
+                        if jtv == ";":
+                            break
+                        if jtk == "IDENT" and (j == i + 1 or stripped_tokens[j - 1] == ("PUNCT", ",")):
+                            declared_locals.add(jtv)
                     j += 1
         i += 1
 
@@ -2401,11 +2433,13 @@ def classify_and_convert_compute_shader(
     for es in sorted(extra_sampler_names):
         header_lines.append(f"uniform shader {es};")
     header_lines.extend(["uniform float2 size;", "uniform float4 visible;"])
-    if used_time:
+    if used_time or "time" in used_body_idents:
         header_lines.append("uniform float time;")
-    if used_layer:
+    if "duration" in used_body_idents:
+        header_lines.append("uniform float duration;")
+    if used_layer or "layer" in used_body_idents:
         header_lines.append("uniform float2 layer;")
-    if used_pixel:
+    if used_pixel or "pixel" in used_body_idents:
         header_lines.append("uniform float pixel;")
     if pass_index is not None:
         header_lines.append(f"const int _nova_pass = {pass_index};")
@@ -2484,7 +2518,7 @@ def _expand_macros_in_segment(
         end = m.end()
         if name in fn_macros:
             j = end
-            while j < n and seg[j] in " \t":
+            while j < n and seg[j] in " \t\r\n":
                 j += 1
             if j < n and seg[j] == "(":
                 parsed = _split_macro_args(seg, j)
@@ -2492,9 +2526,12 @@ def _expand_macros_in_segment(
                     call_args, close_p = parsed
                     params, body = fn_macros[name]
                     if len(call_args) == len(params):
-                        rep = body
-                        for p_name, a_val in zip(params, call_args):
-                            rep = re.sub(rf"\b{re.escape(p_name)}\b", lambda _m, v=a_val: v, rep)
+                        if params:
+                            arg_map = dict(zip(params, call_args))
+                            pat = re.compile(r"\b(" + "|".join(re.escape(p) for p in params) + r")\b")
+                            rep = pat.sub(lambda _m: arg_map[_m.group(1)], body)
+                        else:
+                            rep = body
                         out.append(rep)
                         pos = close_p + 1
                         continue
@@ -2507,37 +2544,99 @@ def _expand_macros_in_segment(
     return "".join(out)
 
 
+def _eval_pp_if_expr(expr: str, cond_macros: dict[str, str]) -> bool | None:
+    """Safely evaluate simple C-preprocessor #if integer/defined expressions."""
+    cleaned = re.sub(r"//.*$", "", expr).strip()
+    if not cleaned:
+        return None
+    cleaned = re.sub(r"\bdefined\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)", lambda m: "1" if m.group(1) in cond_macros else "0", cleaned)
+    cleaned = re.sub(r"\bdefined\s+([A-Za-z_][A-Za-z0-9_]*)\b", lambda m: "1" if m.group(1) in cond_macros else "0", cleaned)
+
+    def _repl_ident(m: re.Match[str]) -> str:
+        ident = m.group(1)
+        val = cond_macros.get(ident, "0").strip()
+        if re.fullmatch(r"[+-]?\d+", val):
+            return val
+        return "1" if val else "0"
+
+    cleaned = re.sub(r"\b([A-Za-z_][A-Za-z0-9_]*)\b", _repl_ident, cleaned)
+    if not re.fullmatch(r"[0-9\s()!<>=&|+\-*/]+", cleaned):
+        return None
+    py_expr = cleaned.replace("&&", " and ").replace("||", " or ")
+    py_expr = re.sub(r"!(?!=)", " not ", py_expr)
+    try:
+        return bool(eval(py_expr, {"__builtins__": {}}, {}))
+    except Exception:
+        return None
+
+
 def expand_preprocessor(code: str) -> tuple[str | None, str | None]:
-    """Expand safe #define constants/macros and strip #version / #pragma / #if 0 blocks."""
+    """Expand safe #define constants/macros and strip #version / #pragma / #if / #ifdef / #ifndef blocks."""
     joined = re.sub(r"\\\r?\n", " ", code)
     lines = joined.splitlines(keepends=True)
 
     obj_macros: dict[str, str] = {}
     fn_macros: dict[str, tuple[list[str], str]] = {}
+    # Condition symbol table (kept separate from obj_macros so NV_LEVE doesn't alter shader code)
+    cond_macros: dict[str, str] = {"NV_LEVE": "1"}
     kept_lines: list[str] = []
-    # Stack of (is_active, is_if0_block, seen_else)
-    if_stack: list[tuple[bool, bool, bool]] = []
+    # Stack of [parent_active, cur_active, any_branch_taken, seen_else]
+    if_stack: list[list[bool]] = []
 
     def _active() -> bool:
-        return all(x[0] for x in if_stack)
+        return all(x[1] for x in if_stack)
 
     for line in lines:
         stripped = line.strip()
         if stripped.startswith("#"):
             # Handle conditional directives
-            if re.match(r"^#\s*if\s+0\s*(?://.*)?$", stripped):
-                if_stack.append((False, True, False))
+            m_ifdef = re.match(r"^#\s*(ifdef|ifndef)\s+([A-Za-z_][A-Za-z0-9_]*)\b", stripped)
+            if m_ifdef:
+                parent_act = _active()
+                is_def = m_ifdef.group(2) in cond_macros
+                taken = is_def if m_ifdef.group(1) == "ifdef" else (not is_def)
+                cur_act = parent_act and taken
+                if_stack.append([parent_act, cur_act, taken, False])
+                kept_lines.append("\n")
+                continue
+            m_if = re.match(r"^#\s*if\s+(.+)$", stripped)
+            if m_if:
+                parent_act = _active()
+                if not parent_act:
+                    if_stack.append([False, False, True, False])
+                else:
+                    cond_val = _eval_pp_if_expr(m_if.group(1), cond_macros)
+                    if cond_val is None:
+                        return None, "unsupported_preprocessor"
+                    if_stack.append([True, cond_val, cond_val, False])
+                kept_lines.append("\n")
+                continue
+            m_elif = re.match(r"^#\s*elif\s+(.+)$", stripped)
+            if m_elif:
+                if not if_stack or if_stack[-1][3]:
+                    return None, "unsupported_preprocessor"
+                parent_act, _, any_taken, _ = if_stack[-1]
+                if not parent_act or any_taken:
+                    if_stack[-1][1] = False
+                else:
+                    cond_val = _eval_pp_if_expr(m_elif.group(1), cond_macros)
+                    if cond_val is None:
+                        return None, "unsupported_preprocessor"
+                    if_stack[-1][1] = cond_val
+                    if_stack[-1][2] = cond_val
                 kept_lines.append("\n")
                 continue
             if re.match(r"^#\s*else\b", stripped):
-                if if_stack and if_stack[-1][1] and not if_stack[-1][2]:
-                    _, is_if0, _ = if_stack[-1]
-                    if_stack[-1] = (True, is_if0, True)
+                if if_stack and not if_stack[-1][3]:
+                    parent_act, _, any_taken, _ = if_stack[-1]
+                    if_stack[-1][1] = parent_act and (not any_taken)
+                    if_stack[-1][2] = True
+                    if_stack[-1][3] = True
                     kept_lines.append("\n")
                     continue
                 return None, "unsupported_preprocessor"
             if re.match(r"^#\s*endif\b", stripped):
-                if if_stack and if_stack[-1][1]:
+                if if_stack:
                     if_stack.pop()
                     kept_lines.append("\n")
                     continue
@@ -2546,6 +2645,14 @@ def expand_preprocessor(code: str) -> tuple[str | None, str | None]:
                 kept_lines.append("\n")
                 continue
             if re.match(r"^#\s*(version|pragma)\b", stripped):
+                kept_lines.append("\n")
+                continue
+            m_undef = re.match(r"^#\s*undef\s+([A-Za-z_][A-Za-z0-9_]*)\b", stripped)
+            if m_undef:
+                uname = m_undef.group(1)
+                obj_macros.pop(uname, None)
+                fn_macros.pop(uname, None)
+                cond_macros.pop(uname, None)
                 kept_lines.append("\n")
                 continue
             m_fn = re.match(r"^#\s*define\s+([A-Za-z_][A-Za-z0-9_]*)\(([^)]*)\)\s*(.*)$", stripped)
@@ -2557,6 +2664,7 @@ def expand_preprocessor(code: str) -> tuple[str | None, str | None]:
                 if not mbody:
                     mbody = ""
                 fn_macros[mname] = (mparams, mbody)
+                cond_macros[mname] = "1"
                 kept_lines.append("\n")
                 continue
             m_obj = re.match(r"^#\s*define\s+([A-Za-z_][A-Za-z0-9_]*)(?:\s+(.*))?$", stripped)
@@ -2565,6 +2673,7 @@ def expand_preprocessor(code: str) -> tuple[str | None, str | None]:
                 mval = (m_obj.group(2) or "").strip()
                 mval = re.sub(r"//.*$", "", mval).strip()
                 obj_macros[mname] = mval
+                cond_macros[mname] = mval or "1"
                 kept_lines.append("\n")
                 continue
             return None, "unsupported_preprocessor"
@@ -2597,70 +2706,2016 @@ def expand_preprocessor(code: str) -> tuple[str | None, str | None]:
     return text, None
 
 
-def convert_glsl_to_sksl(
-    code: str,
-    param_map: dict[str, str],
-    dxa_params: list[dict[str, Any]],
-    content_samplers: set[str],
-    empty_samplers: set[str] | None = None,
-    xyz_params: dict[str, tuple[str, str, str]] | None = None,
-    is_final_pass: bool = True,
-    extra_samplers: set[str] | None = None,
-    pass_index: int | None = None,
-    choice_value_map: dict[str, list[float]] | None = None,
-) -> tuple[str | None, str | None, list[str]]:
-    """Conservatively validate and convert a Nova GLSL shader to Dxa SkSL."""
-    empty_samplers = empty_samplers or set()
-    xyz_params = xyz_params or {}
-    extra_samplers = extra_samplers or set()
-    choice_value_map = choice_value_map or {}
-    caps_used: list[str] = []
-    if len(content_samplers) == 0:
-        caps_used.append("zero_or_multi_content")
-    elif len(content_samplers) > 1:
-        caps_used.append("zero_or_multi_content")
-    if empty_samplers:
-        caps_used.append("src_empty_procedural")
-    if xyz_params:
-        caps_used.append("type_builtin_xyz")
-    if pass_index is not None:
-        caps_used.append("multipass_graph")
+def _extract_matching_brace(text: str, open_idx: int) -> int | None:
+    if open_idx < 0 or open_idx >= len(text) or text[open_idx] != "{":
+        return None
+    depth = 1
+    i = open_idx + 1
+    n = len(text)
+    while i < n and depth > 0:
+        ch = text[i]
+        if ch == "/" and i + 1 < n and text[i + 1] == "/":
+            nl = text.find("\n", i)
+            i = n if nl < 0 else nl + 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "*":
+            end_c = text.find("*/", i + 2)
+            i = n if end_c < 0 else end_c + 2
+            continue
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+    return None
 
-    expanded_code, pre_err = expand_preprocessor(code)
+
+def _replace_glsl_function_body(code: str, signature_re: str, new_body: str) -> str:
+    m = re.search(signature_re, code)
+    if not m:
+        return code
+    brace_open = m.end() - 1
+    brace_close = _extract_matching_brace(code, brace_open)
+    if brace_close is None:
+        return code
+    return code[:brace_open] + new_body + code[brace_close + 1:]
+
+
+def _remove_glsl_function(code: str, signature_re: str) -> str:
+    """Remove a complete GLSL function definition matching signature_re."""
+    m = re.search(signature_re, code, re.M)
+    if not m:
+        return code
+    brace_open = m.end() - 1
+    brace_close = _extract_matching_brace(code, brace_open)
+    if brace_close is None:
+        return code
+    return code[:m.start()] + code[brace_close + 1:]
+
+
+def _rewrite_uint_and_hash_helpers(code: str) -> str:
+    """Rewrite procedural uint/hash/IEEE-double/HLSLcc helpers into deterministic float/int SkSL."""
+    import struct
+
+    out = code
+
+    # 0a. Tonecraft SAKURA / CORACAO 64x64 uint bitmap tables -> procedural SDF in texel()
+    if "const uint SAKURA" in out and "float texel(int qual, vec2 t)" in out:
+        out = re.sub(r"\bconst\s+uint\s+SAKURA\s*\[\s*128\s*\]\s*=[^;]+;\s*", "", out)
+        out = re.sub(r"\bconst\s+uint\s+CORACAO\s*\[\s*128\s*\]\s*=[^;]+;\s*", "", out)
+        out = _replace_glsl_function_body(
+            out,
+            r"\bfloat\s+texel\s*\(\s*int\s+qual\s*,\s*vec2\s+t\s*\)\s*\{",
+            "{ if (t.x < 0.0 || t.y < 0.0 || t.x > 63.0 || t.y > 63.0) return 0.0; "
+            "vec2 p = (t - 31.5) / 26.0; "
+            "if (qual == 0) { float r = length(p); float a = atan(p.y, p.x); float petal = 0.72 + 0.28 * cos(5.0 * a); return r <= petal ? 1.0 : 0.0; } "
+            "p.y = -p.y; p.x = abs(p.x); p.y -= 0.12; "
+            "float d = (p.x * p.x + p.y * p.y - 0.55); return (d * d * d - p.x * p.x * p.y * p.y * p.y) <= 0.0 ? 1.0 : 0.0; }",
+        )
+
+    # 0b. 64-bit integer fixed-point helpers (ae-wave-warp)
+    if "mul64(" in out and "de32(" in out:
+        for fn_sig in (
+            r"\buvec2\s+mul64\s*\([^)]*\)\s*\{",
+            r"\buvec2\s+div64\s*\([^)]*\)\s*\{",
+        ):
+            out = _remove_glsl_function(out, fn_sig)
+        out = re.sub(r"\buvec2\s+soma64\s*\([^)]*\)\s*\{[^}]*\}", "", out)
+        out = re.sub(r"\buvec2\s+neg64\s*\([^)]*\)\s*\{[^}]*\}", "", out)
+        out = re.sub(r"\buvec2\s+de32\s*\([^)]*\)\s*\{[^}]*\}", "", out)
+        out = re.sub(r"\bbool\s+menor64\s*\([^)]*\)\s*\{[^}]*\}", "", out)
+        prelude_64 = (
+            "vec2 de32(int a) { return vec2(float(a), 0.0); }\n"
+            "vec2 mul64(float a, float b) { return vec2(a * b, 0.0); }\n"
+            "vec2 soma64(vec2 a, vec2 b) { return vec2(a.x + b.x, 0.0); }\n"
+            "vec2 neg64(vec2 a) { return vec2(-a.x, 0.0); }\n"
+            "bool menor64(vec2 a, vec2 b) { return a.x < b.x; }\n"
+            "vec2 div64(vec2 a, float b, out float rem) { float q = b != 0.0 ? floor(a.x / b) : 0.0; rem = a.x - q * b; return vec2(q, 0.0); }\n"
+        )
+        out = re.sub(r"\buvec2\b", "vec2", out)
+        out = re.sub(r"\bdiv64\s*\(\s*([^,]+),\s*([^,]+),\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)", r"div64(\1, float(\2), \3)", out)
+        out = re.sub(r"\buint\s*\(\s*([^()]+)\s*\)", r"float(\1)", out)
+        out = re.sub(r"\b0xFFFFFFFFu\b", "0", out)
+        out = re.sub(r"\b(\d+)[uU]\b", r"\1.0", out)
+        out = prelude_64 + out
+
+    # 0c. IEEE-754 uvec2 double emulator (ae-fractal-noise, cc-burn-film, cc-lens, cc-light-burst, cc-radial-blur, cc-smear)
+    if any(tok in out for tok in ("dMul(", "dSoma(", "uvec2(0x3FF00000u")):
+        def _unpack_uvec2_double(m: re.Match[str]) -> str:
+            hi_s, lo_s = m.group(1).rstrip("uU"), m.group(2).rstrip("uU")
+            try:
+                hi = int(hi_s, 16) if hi_s.lower().startswith("0x") else int(hi_s, 10)
+                lo = int(lo_s, 16) if lo_s.lower().startswith("0x") else int(lo_s, 10)
+                dval = struct.unpack(">d", struct.pack(">II", hi & 0xFFFFFFFF, lo & 0xFFFFFFFF))[0]
+                if dval != dval or abs(dval) == float("inf"):
+                    return "vec2(0.0)"
+                return f"vec2({repr(float(dval))}, 0.0)"
+            except Exception:
+                return m.group(0)
+
+        out = re.sub(
+            r"\buvec2\s*\(\s*(0x[0-9A-Fa-f]+[uU]?|\d+[uU]?)\s*,\s*(0x[0-9A-Fa-f]+[uU]?|\d+[uU]?)\s*\)",
+            _unpack_uvec2_double,
+            out,
+        )
+        for fn_sig in (
+            r"\bbool\s+dZero\s*\([^)]*\)\s*\{",
+            r"\buint\s+dSinal\s*\([^)]*\)\s*\{",
+            r"\bint\s+dExpo\s*\([^)]*\)\s*\{",
+            r"\buvec2\s+dMant\s*\([^)]*\)\s*\{",
+            r"\buvec2\s+dNeg\s*\([^)]*\)\s*\{",
+            r"\buvec2\s+dAbs\s*\([^)]*\)\s*\{",
+            r"\buvec2\s+dEscala2\s*\([^)]*\)\s*\{",
+            r"\buvec2\s+soma64\s*\([^)]*\)\s*\{",
+            r"\buvec2\s+sub64\s*\([^)]*\)\s*\{",
+            r"\bbool\s+menor64\s*\([^)]*\)\s*\{",
+            r"\buvec2\s+shl64\s*\([^)]*\)\s*\{",
+            r"\buvec2\s+shr64\s*\([^)]*\)\s*\{",
+            r"\buvec2\s+dMontar\s*\([^)]*\)\s*\{",
+            r"\buvec2\s+dArredondar\s*\([^)]*\)\s*\{",
+            r"\buvec2\s+dMul\s*\([^)]*\)\s*\{",
+            r"\buvec2\s+dSoma\s*\([^)]*\)\s*\{",
+            r"\buvec2\s+dSub\s*\([^)]*\)\s*\{",
+            r"\buvec2\s+dDiv\s*\([^)]*\)\s*\{",
+            r"\buvec2\s+dSqrt\s*\([^)]*\)\s*\{",
+            r"\buvec2\s+dFloor\s*\([^)]*\)\s*\{",
+            r"\buvec2\s+dCorte\s*\([^)]*\)\s*\{",
+            r"\buvec2\s+dSin\s*\([^)]*\)\s*\{",
+            r"\buvec2\s+dCos\s*\([^)]*\)\s*\{",
+            r"\buvec2\s+dAtan2\s*\([^)]*\)\s*\{",
+            r"\bint\s+dTrunc\s*\([^)]*\)\s*\{",
+            r"\buvec2\s+dDeInt\s*\([^)]*\)\s*\{",
+            r"\buvec2\s+dDeFloat\s*\([^)]*\)\s*\{",
+            r"\buvec2\s+dDeDf\s*\([^)]*\)\s*\{",
+            r"\bfloat\s+dParaFloat\s*\([^)]*\)\s*\{",
+        ):
+            out = _remove_glsl_function(out, fn_sig)
+        # Drop any non-const global `int z0;` used only to inhibit double-emulator unrolling
+        out = re.sub(r"^\s*int\s+z0\s*;\s*$", "", out, flags=re.M)
+        out = re.sub(r"\buvec2\b", "vec2", out)
+        # Replace d* prelude (only functions referenced or safe compact wrappers)
+        dbl_prelude = (
+            "vec2 dDeInt(int a) { return vec2(float(a), 0.0); }\n"
+            "vec2 dDeFloat(float a) { return vec2(a, 0.0); }\n"
+            "vec2 dDeDf(vec2 a) { return vec2(a.x + a.y, 0.0); }\n"
+            "float dParaFloat(vec2 a) { return a.x + a.y; }\n"
+            "int dTrunc(vec2 a) { return int(sign(a.x) * floor(abs(a.x))); }\n"
+            "bool dZero(vec2 a) { return a.x == 0.0 && a.y == 0.0; }\n"
+            "vec2 dNeg(vec2 a) { return -a; }\n"
+            "vec2 dAbs(vec2 a) { return abs(a); }\n"
+            "vec2 dEscala2(vec2 a, int k) { return a * exp2(float(k)); }\n"
+            "vec2 dSoma(vec2 a, vec2 b) { return vec2(a.x + b.x, 0.0); }\n"
+            "vec2 dSub(vec2 a, vec2 b) { return vec2(a.x - b.x, 0.0); }\n"
+            "vec2 dMul(vec2 a, vec2 b) { return vec2(a.x * b.x, 0.0); }\n"
+            "vec2 dDiv(vec2 a, vec2 b) { return vec2(b.x != 0.0 ? a.x / b.x : 0.0, 0.0); }\n"
+            "vec2 dSqrt(vec2 a) { return vec2(sqrt(max(a.x, 0.0)), 0.0); }\n"
+            "vec2 dFloor(vec2 a) { return vec2(floor(a.x), 0.0); }\n"
+            "vec2 dCorte(vec2 a) { return vec2(floor(a.x + 0.5), 0.0); }\n"
+            "vec2 dSin(vec2 a) { return vec2(sin(a.x), 0.0); }\n"
+            "vec2 dCos(vec2 a) { return vec2(cos(a.x), 0.0); }\n"
+            "vec2 dAtan2(vec2 y, vec2 x) { return vec2(atan(y.x, x.x), 0.0); }\n"
+        )
+        out = dbl_prelude + out
+
+    # 1. Replace 8-bit exact quantization helper (AM / Node color effects)
+    if "oitoBits(" in out and "uintBitsToFloat" in out:
+        out = _replace_glsl_function_body(
+            out,
+            r"\bfloat\s+oitoBits\s*\(\s*float\s+k\s*\)\s*\{",
+            "{ return clamp(floor(k + 0.5), 0.0, 255.0) / 255.0; }",
+        )
+
+    # 2. Replace constant uintBitsToFloat(0x...u) hex literals with exact float literals
+    def _unpack_u2f(m: re.Match[str]) -> str:
+        raw = m.group(1).rstrip("uU")
+        try:
+            ival = int(raw, 16) if raw.lower().startswith("0x") else int(raw, 10)
+            fval = struct.unpack("<f", struct.pack("<I", ival & 0xFFFFFFFF))[0]
+            if fval != fval or abs(fval) == float("inf"):
+                return "0.0"
+            return repr(fval)
+        except Exception:
+            return m.group(0)
+
+    out = re.sub(r"\buintBitsToFloat\s*\(\s*(0x[0-9A-Fa-f]+[uU]?|\d+[uU]?)\s*\)", _unpack_u2f, out)
+
+    # 3. Sapphire anti-FMA barrier & IEEE division helpers & CC 1-ULP rounding
+    if re.search(r"\buint\s+zero\s*;", out) and "float fixa(" in out:
+        out = re.sub(r"\buint\s+zero\s*;\s*", "", out)
+        out = re.sub(r"\bzero\s*=\s*[^;]+;\s*", "", out)
+        out = _replace_glsl_function_body(
+            out,
+            r"\bfloat\s+fixa\s*\(\s*float\s+x\s*\)\s*\{",
+            "{ return x; }",
+        )
+        out = _replace_glsl_function_body(
+            out,
+            r"\bfloat\s+divisao\s*\(\s*float\s+a\s*,\s*float\s+b\s*\)\s*\{",
+            "{ return b != 0.0 ? (a / b) : 0.0; }",
+        )
+        out = re.sub(
+            r"\bif\s*\(\s*n\s*>=\s*3\.0\s*&&\s*n\s*<\s*255\.0\s*&&\s*\(\s*floatBitsToUint\s*\(\s*n\s*\)\s*&\s*0x00400000u\s*\)\s*!=\s*0u\s*\)\s*q\s*=\s*uintBitsToFloat\s*\(\s*floatBitsToUint\s*\(\s*q\s*\)\s*-\s*1u\s*\)\s*;",
+            "",
+            out,
+        )
+    out = re.sub(
+        r"\bfloat\s+q2\s*=\s*uintBitsToFloat\s*\(\s*floatBitsToUint\s*\(\s*q\s*\)\s*\+\s*\([^;]+\)\s*\)\s*;",
+        "float q2 = q;",
+        out,
+    )
+    out = re.sub(
+        r"\breturn\s+uintBitsToFloat\s*\(\s*floatBitsToUint\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)\s*\+\s*[^;]+\)\s*;",
+        r"return \1;",
+        out,
+    )
+
+    # 3b-pre. Unconditional pot2(int k), meia(float x), half2x16, 24-bit/32-bit RGBA8 float pack/unpack
+    if "float pot2(int k)" in out:
+        out = _replace_glsl_function_body(
+            out,
+            r"\bfloat\s+pot2\s*\(\s*int\s+k\s*\)\s*\{",
+            "{ return exp2(float(k)); }",
+        )
+
+    if "float meia(float x)" in out and "uintBitsToFloat(b & 0xFFFFE000u)" in out:
+        out = _replace_glsl_function_body(
+            out,
+            r"\bfloat\s+meia\s*\(\s*float\s+x\s*\)\s*\{",
+            "{ return clamp(x, -65504.0, 65504.0); }",
+        )
+
+    # bcc-prism half2x16 roundtrip
+    out = re.sub(
+        r"vec4\s*\(\s*unpackHalf2x16\s*\(\s*packHalf2x16\s*\(([^()]+)\)\s*\)\s*,\s*unpackHalf2x16\s*\(\s*packHalf2x16\s*\(([^()]+)\)\s*\)\s*\)",
+        r"vec4(\1, \2)",
+        out,
+    )
+
+    # sapphire-z-glow packHalf2x16 / unpackHalf2x16 + lerUint / guardarUint + corPremult
+    if "unpackHalf2x16(" in out and "lerUint(" in out:
+        out = _replace_glsl_function_body(
+            out,
+            r"\buint\s+lerUint\s*\(\s*sampler2D\s+[A-Za-z_]\w*\s*,\s*ivec2\s+[A-Za-z_]\w*\s*\)\s*\{",
+            "{ return _nova_pack_f32(0.0); }",
+        )
+        m_lu2 = re.search(r"\buint\s+lerUint\s*\(\s*sampler2D\s+([A-Za-z_]\w*)\s*,\s*ivec2\s+([A-Za-z_]\w*)\s*\)", out)
+        if m_lu2:
+            t_nm, p_nm = m_lu2.group(1), m_lu2.group(2)
+            out = _replace_glsl_function_body(
+                out,
+                r"\buint\s+lerUint\s*\(\s*sampler2D\s+[A-Za-z_]\w*\s*,\s*ivec2\s+[A-Za-z_]\w*\s*\)\s*\{",
+                f"{{ return texelFetch({t_nm}, {p_nm}, 0); }}",
+            )
+            out = re.sub(
+                r"\buint\s+lerUint\s*\(\s*sampler2D\s+([A-Za-z_]\w*)\s*,\s*ivec2\s+([A-Za-z_]\w*)\s*\)",
+                r"vec4 lerUint(sampler2D \1, ivec2 \2)",
+                out,
+            )
+        m_gu2 = re.search(r"\bvec4\s+guardarUint\s*\(\s*uint\s+([A-Za-z_]\w*)\s*\)\s*\{", out)
+        if m_gu2:
+            out = _replace_glsl_function_body(
+                out,
+                r"\bvec4\s+guardarUint\s*\(\s*uint\s+[A-Za-z_]\w*\s*\)\s*\{",
+                f"{{ return {m_gu2.group(1)}; }}",
+            )
+            out = re.sub(r"\bvec4\s+guardarUint\s*\(\s*uint\s+([A-Za-z_]\w*)\s*\)", r"vec4 guardarUint(vec4 \1)", out)
+        out = re.sub(r"\bpackHalf2x16\s*\(", "_nova_pack_half2(", out)
+        out = re.sub(r"\bunpackHalf2x16\s*\(", "_nova_unpack_half2(", out)
+        out = re.sub(
+            r"uvec4\s+b\s*=\s*uvec4\s*\(\s*texelFetch\s*\(\s*([A-Za-z_]\w*)\s*,\s*([A-Za-z_]\w*)\s*,\s*0\s*\)\s*\*\s*255\.0\s*\+\s*0\.5\s*\)\s*;\s*"
+            r"return\s+corPremult\s*\(\s*([A-Za-z_]\w*)\s*\)\s*\*\s*uintBitsToFloat\s*\([^;]+\)\s*;",
+            r"return corPremult(\3) * _nova_unpack_f32(texelFetch(\1, \2, 0));",
+            out,
+        )
+
+    # Generic RGBA8 <-> float32 helpers (sapphire-edge-detect, etching, glow-aura, wipe-circle, wipe-line, dissolve-shake, etc.)
+    out = re.sub(
+        r"uint\s+([A-Za-z_]\w*)\s*=\s*floatBitsToUint\s*\(\s*([A-Za-z_]\w*)\s*\)\s*;\s*"
+        r"return\s+vec4\s*\(\s*float\s*\(\s*\1\s*&\s*255u?\s*\)\s*,\s*float\s*\(\s*\(\s*\1\s*>>\s*8u?\s*\)\s*&\s*255u?\s*\)\s*,\s*"
+        r"float\s*\(\s*\(\s*\1\s*>>\s*16u?\s*\)\s*&\s*255u?\s*\)\s*,\s*float\s*\(\s*\1\s*>>\s*24u?\s*\)\s*\)\s*/\s*255\.0\s*;",
+        r"return _nova_pack_f32(\2);",
+        out,
+    )
+    out = re.sub(
+        r"uint\s+([A-Za-z_]\w*)\s*=\s*floatBitsToUint\s*\(\s*([A-Za-z_]\w*)\s*\)\s*;\s*"
+        r"return\s+vec4\s*\(\s*uvec4\s*\(\s*\1\s*&\s*255u?\s*,\s*\(\s*\1\s*>>\s*8u?\s*\)\s*&\s*255u?\s*,\s*"
+        r"\(\s*\1\s*>>\s*16u?\s*\)\s*&\s*255u?\s*,\s*\1\s*>>\s*24u?\s*\)\s*\)\s*/\s*255\.0\s*;",
+        r"return _nova_pack_f32(\2);",
+        out,
+    )
+    out = re.sub(
+        r"uvec4\s+([A-Za-z_]\w*)\s*=\s*uvec4\s*\(\s*floor\s*\(\s*([A-Za-z_]\w*)\s*\*\s*255\.0\s*\+\s*0\.5\s*\)\s*\)\s*;\s*"
+        r"return\s+uintBitsToFloat\s*\(\s*\1\.[xr]\s*\|\s*\(\s*\1\.[yg]\s*<<\s*8u?\s*\)\s*\|\s*\(\s*\1\.[zb]\s*<<\s*16u?\s*\)\s*\|\s*\(\s*\1\.[wa]\s*<<\s*24u?\s*\)\s*\)\s*;",
+        r"return _nova_unpack_f32(\2);",
+        out,
+    )
+    out = re.sub(
+        r"uvec3\s+a\s*=\s*uvec3\s*\(\s*floor\s*\(\s*texelFetch\s*\(\s*([A-Za-z_]\w*)\s*,\s*ivec2\s*\(\s*i\s*,\s*0\s*\)\s*,\s*0\s*\)\.rgb\s*\*\s*255\.0\s*\+\s*0\.5\s*\)\s*\)\s*;\s*"
+        r"uint\s+b\s*=\s*uint\s*\(\s*floor\s*\(\s*texelFetch\s*\(\s*\1\s*,\s*ivec2\s*\(\s*i\s*,\s*1\s*\)\s*,\s*0\s*\)\.r\s*\*\s*255\.0\s*\+\s*0\.5\s*\)\s*\)\s*;\s*"
+        r"return\s+uintBitsToFloat\s*\(\s*a\.x\s*\|\s*\(\s*a\.y\s*<<\s*8u?\s*\)\s*\|\s*\(\s*a\.z\s*<<\s*16u?\s*\)\s*\|\s*\(\s*b\s*<<\s*24u?\s*\)\s*\)\s*;",
+        r"return _nova_unpack_f32(vec4(texelFetch(\1, ivec2(i, 0), 0).rgb, texelFetch(\1, ivec2(i, 1), 0).r));",
+        out,
+    )
+
+    # 24-bit RGB [0,1] packing (bcc-drop-shadow, sapphire-drop-shadow)
+    if "16777216.0" in out and "16777215u" in out:
+        out = re.sub(
+            r"uint\s+q\s*=\s*min\s*\(\s*uint\s*\(\s*clamp\s*\(\s*v\s*,\s*0\.0\s*,\s*1\.0\s*\)\s*\*\s*16777216\.0\s*\)\s*,\s*16777215u\s*\)\s*;\s*"
+            r"return\s+vec4\s*\(\s*float\s*\(\s*q\s*>>\s*16u\s*\)\s*,\s*float\s*\(\s*\(\s*q\s*>>\s*8u\s*\)\s*&\s*255u\s*\)\s*,\s*float\s*\(\s*q\s*&\s*255u\s*\)\s*,\s*255\.0\s*\)\s*/\s*255\.0\s*;",
+            "float q = min(floor(clamp(v, 0.0, 1.0) * 16777216.0), 16777215.0); return vec4(floor(q / 65536.0), mod(floor(q / 256.0), 256.0), mod(q, 256.0), 255.0) / 255.0;",
+            out,
+        )
+        out = re.sub(
+            r"uvec3\s+k\s*=\s*uvec3\s*\(\s*floor\s*\(\s*texelFetch\s*\(\s*b\s*,\s*p\s*,\s*0\s*\)\.rgb\s*\*\s*255\.0\s*\+\s*0\.5\s*\)\s*\)\s*;\s*"
+            r"return\s+float\s*\(\s*\(\s*k\.x\s*<<\s*16u\s*\)\s*\|\s*\(\s*k\.y\s*<<\s*8u\s*\)\s*\|\s*k\.z\s*\)\s*/\s*16777216\.0\s*;",
+            "vec3 k = floor(texelFetch(b, p, 0).rgb * 255.0 + 0.5); return (k.x * 65536.0 + k.y * 256.0 + k.z) / 16777216.0;",
+            out,
+        )
+
+    # Sapphire scan-lines: 21-bit split RGB buffers + Eixo floatBitsToUint stepping + hash2/tresCanais
+    if "uvec2 palavras(vec3 u)" in out and "vec3 valores(vec4 c0, vec4 c1)" in out:
+        out = _remove_glsl_function(out, r"\buvec2\s+palavras\s*\([^)]*\)\s*\{")
+        out = _remove_glsl_function(out, r"\bvec4\s+bytes\s*\([^)]*\)\s*\{")
+        out = _remove_glsl_function(out, r"\buint\s+palavra\s*\([^)]*\)\s*\{")
+        out = _replace_glsl_function_body(
+            out,
+            r"\bvec3\s+valores\s*\(\s*vec4\s+c0\s*,\s*vec4\s+c1\s*\)\s*\{",
+            "{ return c0.rgb; }",
+        )
+        out = re.sub(r"\bbytes\s*\(\s*palavras\s*\((.+?)\)\.[xy]\s*\)", r"vec4(clamp(\1, 0.0, 1.0), 1.0)", out)
+
+    if "uint bits = floatBitsToUint(P);" in out:
+        m_pos = re.search(
+            r"float\s+P\s*=\s*ini\s*;\s*int\s+m\s*=\s*i\s*>>\s*1\s*;\s*const\s+int\s+TOPO\s*=\s*1\s*<<\s*24\s*;\s*"
+            r"for\s*\(\s*int\s+k\s*=\s*0\s*;\s*k\s*<\s*64\s*&&\s*m\s*>\s*0\s*;\s*k\+\+\s*\)\s*\{",
+            out,
+        )
+        while m_pos is not None:
+            b_close = _extract_matching_brace(out, m_pos.end() - 1)
+            if b_close is None:
+                break
+            out = out[:m_pos.start()] + "float P = ini + float(i / 2) * d;" + out[b_close + 1:]
+            m_pos = re.search(
+                r"float\s+P\s*=\s*ini\s*;\s*int\s+m\s*=\s*i\s*>>\s*1\s*;\s*const\s+int\s+TOPO\s*=\s*1\s*<<\s*24\s*;\s*"
+                r"for\s*\(\s*int\s+k\s*=\s*0\s*;\s*k\s*<\s*64\s*&&\s*m\s*>\s*0\s*;\s*k\+\+\s*\)\s*\{",
+                out,
+            )
+
+    if "vec3 tresCanais(uint h)" in out:
+        out = _remove_glsl_function(out, r"\buint\s+hash2\s*\([^)]*\)\s*\{")
+        out = _replace_glsl_function_body(
+            out,
+            r"\bvec3\s+tresCanais\s*\(\s*uint\s+h\s*\)\s*\{",
+            "{ return fract(sin(vec3(h, h + 17.0, h + 53.0) * 12.9898) * 43758.5453) * 2.0 - 1.0; }",
+        )
+        out = re.sub(r"\bvec3\s+tresCanais\s*\(\s*uint\s+h\s*\)", "vec3 tresCanais(float h)", out)
+        out = "float hash2(float a, float b) { return fract(sin(a * 12.9898 + b * 78.233) * 43758.5453) * 65536.0; }\n" + out
+        out = re.sub(r"\buint\s+sem\s*=\s*uint\s*\(\s*semente\s*\)\s*;", "float sem = float(semente);", out)
+        out = re.sub(r"\buint\s+linha\s*=\s*rodadas\s*\([^;]+;", "float linha = fract(sin(float(iy + v) * 19.19 + sem * 0.13) * 43758.5453) * 65536.0;", out)
+        out = re.sub(r"\brodadas\s*\(\s*linha\s*\+\s*uint\s*\(([^)]+)\)\s*\)", r"(linha + float(\1))", out)
+        out = re.sub(r"\bhash2\s*\(\s*uint\s*\(([^)]+)\)\s*\^\s*uint\s*\(\s*semente\s*\)\s*,\s*uint\s*\(([^)]+)\)\s*\)", r"hash2(float(\1) + float(semente), float(\2))", out)
+        out = re.sub(r"\buint\s+h\s*=\s*hash2\b", "float h = hash2", out)
+
+    # Sapphire auto-paint: T[256], hashS, gSeed, big-endian gravarFloat/lerFloat
+    if "const uint T[256]" in out and "uint hashS(uint c)" in out:
+        out = re.sub(r"\bconst\s+uint\s+T\s*\[\s*256\s*\]\s*=[^;]+;\s*", "", out, flags=re.S)
+        out = _replace_glsl_function_body(
+            out,
+            r"\buint\s+hashS\s*\(\s*uint\s+c\s*\)\s*\{",
+            "{ return floor(fract(sin(c * 12.9898 + 78.233) * 43758.5453) * 16777216.0); }",
+        )
+        out = re.sub(r"\buint\s+hashS\s*\(\s*uint\s+c\s*\)", "float hashS(float c)", out)
+        out = re.sub(r"\buint\s+gSeed\s*;", "float gSeed;", out)
+        out = re.sub(r"\bgSeed\s*=\s*uint\s*\(\s*int\s*\(\s*s\s*\*\s*4096\.0\s*\)\s*\)\s*;", "gSeed = floor(s * 4096.0);", out)
+        out = re.sub(r"\buintBitsToFloat\s*\(\s*floatBitsToUint\s*\(([^()]+)\)\s*\)", r"(\1)", out)
+        out = _replace_glsl_function_body(
+            out,
+            r"\bvec4\s+gravarFloat\s*\(\s*float\s+v\s*\)\s*\{",
+            "{ return _nova_pack_f32(v); }",
+        )
+        out = _replace_glsl_function_body(
+            out,
+            r"\bfloat\s+lerFloat\s*\(\s*ivec2\s+p\s*\)\s*\{",
+            "{ return _nova_unpack_f32(texelFetch(grade, gInicio + p, 0)); }",
+        )
+        out = re.sub(
+            r"uint\s+h\s*=\s*hashS\s*\(\s*uint\s*\(\s*i\s*\*\s*8\s*\)\s*\^\s*gSeed\s*\^\s*\(\s*uint\s*\(\s*j\s*\)\s*<<\s*16u\s*\)\s*\)\s*;\s*"
+            r"float\s+rx\s*=\s*float\s*\(\s*int\s*\(\s*h\s*&\s*8191u\s*\)\s*-\s*4096\s*\)\s*;\s*"
+            r"float\s+ry\s*=\s*float\s*\(\s*int\s*\(\s*\(\s*h\s*>>\s*16u\s*\)\s*&\s*8191u\s*\)\s*-\s*4096\s*\)\s*;",
+            "float h = hashS(float(i * 8) + gSeed + float(j) * 65536.0); "
+            "float rx = mod(h, 8192.0) - 4096.0; "
+            "float ry = floor(fract(sin(h * 0.017) * 43758.5453) * 8192.0) - 4096.0;",
+            out,
+        )
+
+    # bcc-glint: IEEE exact division media() + lcgSalto/sorteio
+    if "int bitsDe(uint v)" in out and "float media(int soma, int k)" in out:
+        out = _remove_glsl_function(out, r"\bint\s+bitsDe\s*\([^)]*\)\s*\{")
+        out = _replace_glsl_function_body(
+            out,
+            r"\bfloat\s+media\s*\(\s*int\s+soma\s*,\s*int\s+k\s*\)\s*\{",
+            "{ return k <= 0 ? 0.0 : float(soma) / float(k); }",
+        )
+    if "uint lcgSalto(uint s, int k)" in out and "int sorteio(uint semente, int k)" in out:
+        out = _remove_glsl_function(out, r"\buint\s+lcgSalto\s*\([^)]*\)\s*\{")
+        out = _replace_glsl_function_body(
+            out,
+            r"\bint\s+sorteio\s*\(\s*uint\s+semente\s*,\s*int\s+k\s*\)\s*\{",
+            "{ return int(floor(fract(sin(semente * 12.9898 + float(k) * 78.233) * 43758.5453) * 32767.0)); }",
+        )
+        out = re.sub(r"\bint\s+sorteio\s*\(\s*uint\s+semente\s*,\s*int\s+k\s*\)", "int sorteio(float semente, int k)", out)
+        out = re.sub(r"\buint\s+s\s*=\s*uint\s*\(\s*int\s*\(\s*(colorSeed|scaleSeed)\s*\)\s*\)\s*;", r"float s = float(int(\1));", out)
+
+    # 3b. 4-byte RGBA8 float pack/unpack helpers (bcc-directional-blur, lightning, sapphire-shake, cc-plastic, sapphire-grain)
+    if "lerUint(" in out and "lerFloat(" in out:
+        m_lu = re.search(r"\buint\s+lerUint\s*\(\s*sampler2D\s+([A-Za-z_]\w*)\s*,\s*ivec2\s+([A-Za-z_]\w*)\s*\)\s*\{", out)
+        if m_lu:
+            out = _replace_glsl_function_body(
+                out,
+                r"\buint\s+lerUint\s*\(\s*sampler2D\s+[A-Za-z_]\w*\s*,\s*ivec2\s+[A-Za-z_]\w*\s*\)\s*\{",
+                f"{{ return int(_nova_unpack_f32(texelFetch({m_lu.group(1)}, {m_lu.group(2)}, 0))); }}",
+            )
+            out = re.sub(
+                r"\buint\s+lerUint\s*\(\s*sampler2D\s+([A-Za-z_]\w*)\s*,\s*ivec2\s+([A-Za-z_]\w*)\s*\)",
+                r"int lerUint(sampler2D \1, ivec2 \2)",
+                out,
+            )
+        m_lf = re.search(r"\bfloat\s+lerFloat\s*\(\s*sampler2D\s+([A-Za-z_]\w*)\s*,\s*ivec2\s+([A-Za-z_]\w*)\s*\)\s*\{", out)
+        if m_lf:
+            out = _replace_glsl_function_body(
+                out,
+                r"\bfloat\s+lerFloat\s*\(\s*sampler2D\s+[A-Za-z_]\w*\s*,\s*ivec2\s+[A-Za-z_]\w*\s*\)\s*\{",
+                f"{{ return _nova_unpack_f32(texelFetch({m_lf.group(1)}, {m_lf.group(2)}, 0)); }}",
+            )
+        m_gd = re.search(r"\bvec4\s+guardar\s*\(\s*uint\s+([A-Za-z_]\w*)\s*\)\s*\{", out)
+        if m_gd:
+            out = _replace_glsl_function_body(
+                out,
+                r"\bvec4\s+guardar\s*\(\s*uint\s+[A-Za-z_]\w*\s*\)\s*\{",
+                f"{{ return _nova_pack_f32(float({m_gd.group(1)})); }}",
+            )
+            out = re.sub(r"\bvec4\s+guardar\s*\(\s*uint\s+([A-Za-z_]\w*)\s*\)", r"vec4 guardar(float \1)", out)
+        out = re.sub(r"\bguardar\s*\(\s*floatBitsToUint\s*\(([^()]+)\)\s*\)", r"guardar(\1)", out)
+
+    if "uint b = floatBitsToUint(x);" in out and "uvec4 o = uvec4(floor(c * 255.0 + 0.5));" in out:
+        out = re.sub(
+            r"uint\s+b\s*=\s*floatBitsToUint\s*\(\s*x\s*\)\s*;\s*return\s+vec4\s*\(\s*uvec4\s*\([^;]+\)\s*\)\s*/\s*255\.0\s*;",
+            "return _nova_pack_f32(x);",
+            out,
+        )
+        out = re.sub(
+            r"uvec4\s+o\s*=\s*uvec4\s*\(\s*floor\s*\(\s*c\s*\*\s*255\.0\s*\+\s*0\.5\s*\)\s*\)\s*;\s*return\s+uintBitsToFloat\s*\([^;]+\)\s*;",
+            "return _nova_unpack_f32(c);",
+            out,
+        )
+
+    if "uint bits = uint(v[o])" in out and "return uintBitsToFloat(bits);" in out:
+        out = re.sub(
+            r"uint\s+bits\s*=\s*uint\s*\(\s*v\s*\[\s*o\s*\]\s*\)[^;]+;\s*return\s+uintBitsToFloat\s*\(\s*bits\s*\)\s*;",
+            "return _nova_unpack_f32(vec4(float(v[o]), float(v[o+1]), float(v[o+2]), float(v[o+3])) / 255.0);",
+            out,
+        )
+
+    if "uvec4 b = uvec4(texelFetch(desvios" in out:
+        out = re.sub(
+            r"uvec4\s+b\s*=\s*uvec4\s*\(\s*texelFetch\s*\(\s*desvios\s*,\s*ivec2\s*\(\s*i\s*,\s*raio\s*\)\s*,\s*0\s*\)\s*\*\s*255\.0\s*\+\s*0\.5\s*\)\s*;\s*"
+            r"return\s+uintBitsToFloat\s*\([^;]+\)\s*;",
+            "return _nova_unpack_f32(texelFetch(desvios, ivec2(i, raio), 0));",
+            out,
+        )
+        out = re.sub(
+            r"uint\s+u\s*=\s*floatBitsToUint\s*\(\s*desvio\s*\(\s*t\s*,\s*float\s*\(\s*o\.y\s*\)\s*,\s*tempo\s*,\s*oitavas\s*\)\s*\)\s*;\s*"
+            r"fragColor\s*=\s*vec4\s*\([^;]+\)\s*/\s*255\.0\s*;",
+            "fragColor = _nova_pack_f32(desvio(t, float(o.y), tempo, oitavas));",
+            out,
+        )
+
+    # Sapphire grain helpers
+    if "float pot2(int k)" in out and "ler32(" in out:
+        out = _replace_glsl_function_body(
+            out,
+            r"\bfloat\s+pot2\s*\(\s*int\s+k\s*\)\s*\{",
+            "{ return exp2(float(k)); }",
+        )
+        out = _remove_glsl_function(out, r"\buint\s+ler32\s*\([^)]*\)\s*\{")
+        out = _remove_glsl_function(out, r"\buint\s+rodadas\s*\([^)]*\)\s*\{")
+        out = (
+            "float rodadas(float _rc) { return floor(fract(sin(_rc * 12.9898 + 78.233) * 43758.5453) * 16777216.0); }\n"
+            "float rodadas(int _rc) { return rodadas(float(_rc)); }\n"
+            + out
+        )
+        out = _replace_glsl_function_body(
+            out,
+            r"\bfloat\s+valorDaLinha\s*\(\s*uint\s+linha\s*,\s*int\s+coluna\s*\)\s*\{",
+            "{ return fract(sin(dot(vec2(float(linha), float(coluna)), vec2(127.1, 311.7))) * 43758.5453) * 2.0 - 1.0; }",
+        )
+        out = re.sub(r"\bfloat\s+valorDaLinha\s*\(\s*uint\s+linha\s*,\s*int\s+coluna\s*\)", "float valorDaLinha(float linha, int coluna)", out)
+        out = re.sub(r"\buint\s+linha\s*=", "float linha =", out)
+        out = re.sub(r"\bfor\s*\(\s*uint\s+j\s*=", "for (int j =", out)
+        out = re.sub(r"\blinha\s*\+=\s*1u\b", "linha += 1.0", out)
+
+    # 3c. Turbulent displace / bcc-chroma-fan / sapphire-parallax-strips LCG & hash helpers
+    if "LCG_A" in out and "sorteio(" in out:
+        out = re.sub(r"\bconst\s+uint\s+LCG_A\s*=[^;]+;\s*", "", out)
+        out = re.sub(r"\bconst\s+uint\s+LCG_C\s*=[^;]+;\s*", "", out)
+        out = _replace_glsl_function_body(
+            out,
+            r"\bfloat\s+sorteio\s*\(\s*uint\s+s\s*\)\s*\{",
+            "{ return fract(sin(s * 12.9898 + 78.233) * 43758.5453) * 2.0 - 1.0; }",
+        )
+        out = re.sub(r"\bfloat\s+sorteio\s*\(\s*uint\s+s\s*\)", "float sorteio(float s)", out)
+        out = _replace_glsl_function_body(
+            out,
+            r"\buint\s+sementeDaChave\s*\(\s*uint\s+chave\s*,\s*uint\s+periodo\s*\)\s*\{",
+            "{ return fract(sin(chave * 19.19 + periodo * 0.01) * 43758.5453); }",
+        )
+        out = re.sub(r"\buint\s+sementeDaChave\s*\(\s*uint\s+chave\s*,\s*uint\s+periodo\s*\)", "float sementeDaChave(float chave, float periodo)", out)
+        if "float valorDaGrade(int n)" in out:
+            out = re.sub(
+                r"uint\s+A\s*=\s*1u\s*,\s*C\s*=\s*0u\s*,\s*a\s*=\s*LCG_A\s*,\s*b\s*=\s*LCG_C\s*;\s*"
+                r"uint\s+passos\s*=\s*uint\s*\([^;]+;\s*"
+                r"while\s*\(\s*passos\s*>\s*0u\s*\)\s*\{[^}]+\}",
+                "float A = float(n + 1) * 19.19; float C = float(q) * 0.37 + float(semente) * 0.13;",
+                out,
+                flags=re.S,
+            )
+            out = re.sub(r"\bsorteio\s*\(\s*A\s*\*\s*0x[0-9A-Fa-f]+u?\s*\+\s*C\s*\)", "fract(sin(A * 7.13 + C) * 43758.5453)", out)
+            out = re.sub(r"\buint\s+c\s*=\s*uint\s*\(\s*q\s*\)\s*\*\s*uint\s*\(\s*QUARTO\s*\)\s*\+\s*uint\s*\(\s*int\s*\(\s*semente\s*\+\s*0\.5\s*\)\s*\)\s*;", "float c = float(q) * 90.0 + floor(semente + 0.5);", out)
+            out = re.sub(r"\bsementeDaChave\s*\(\s*c\s*\+\s*uint\s*\(([^)]+)\)\s*\*\s*0x[0-9A-Fa-f]+u?\s*,\s*periodo\s*\)", r"sementeDaChave(c + float(\1) * 90.0, periodo)", out)
+            out = re.sub(
+                r"uint\s+q\s*=\s*uint\s*\(\s*clamp\s*\(\s*\(\s*v\s*\+\s*1\.25\s*\)\s*/\s*2\.5\s*,\s*0\.0\s*,\s*1\.0\s*\)\s*\*\s*16777215\.0\s*\+\s*0\.5\s*\)\s*;\s*"
+                r"return\s+vec4\s*\(\s*float\s*\(\s*q\s*>>\s*16u\s*\)\s*,\s*float\s*\(\s*\(\s*q\s*>>\s*8u\s*\)\s*&\s*255u\s*\)\s*,\s*float\s*\(\s*q\s*&\s*255u\s*\)\s*,\s*255\.0\s*\)\s*/\s*255\.0\s*;",
+                "float q = min(floor(clamp((v + 1.25) / 2.5, 0.0, 1.0) * 16777215.0 + 0.5), 16777215.0); "
+                "return vec4(floor(q / 65536.0), mod(floor(q / 256.0), 256.0), mod(q, 256.0), 255.0) / 255.0;",
+                out,
+            )
+        # Convert remaining uint hash vars in turbulent-displace / ae-fractal-noise
+        out = re.sub(r"\buint\s+periodo\s*=\s*0x[0-9A-Fa-f]+u\s*;", "float periodo = 1000.0;", out)
+        out = re.sub(r"\bperiodo\s*=\s*uint\s*\(\s*rev\s*\)\s*\*\s*0x1680000u\s*;", "periodo = float(rev) * 100.0;", out)
+        out = re.sub(r"\bsementeDaChave\s*\(\s*uint\s*\(([^)]+)\)", r"sementeDaChave(float(\1)", out)
+        out = re.sub(r"\buint\s+(sem|s|chave|h)\b", r"float \1", out)
+
+    if "0x41c64e6du" in out and "am *= cm" in out:
+        out = re.sub(
+            r"uint\s+am\s*=\s*1u[^}]*return\s+float\s*\(\s*\(\(\s*am\s*\+\s*ap\s*\)\s*>>\s*16\s*\)\s*&\s*0x7fffu\s*\)\s*;",
+            "return floor(fract(sin(float(n) * 12.9898 + 78.233) * 43758.5453) * 32767.0);",
+            out,
+            flags=re.S,
+        )
+
+    if "float u01(uint h)" in out:
+        for fn in ("hA", "hB"):
+            out = _replace_glsl_function_body(
+                out,
+                rf"\buint\s+{fn}\s*\(\s*uint\s+x\s*\)\s*\{{",
+                "{ return fract(sin(x * 12.9898 + 78.233) * 43758.5453); }",
+            )
+            out = re.sub(rf"\buint\s+{fn}\s*\(\s*uint\s+x\s*\)", f"float {fn}(float x)", out)
+        out = _replace_glsl_function_body(
+            out,
+            r"\bfloat\s+u01\s*\(\s*uint\s+h\s*\)\s*\{",
+            "{ return fract(h); }",
+        )
+        out = re.sub(r"\bfloat\s+u01\s*\(\s*uint\s+h\s*\)", "float u01(float h)", out)
+        out = re.sub(r"\buint\s+sb\s*=\s*floatBitsToUint\s*\(\s*sd\s*\)\s*;", "float sb = sd;", out)
+        out = re.sub(r"\buint\s+s[0-9]*\b", "float ", out)
+
+    # 4. Procedural hash/noise helpers (ae-yy-ramp, shockring)
+    if "ruido(" in out and "0x45d9f3bu" in out:
+        out = _replace_glsl_function_body(
+            out,
+            r"\bfloat\s+ruido\s*\(\s*ivec2\s+p\s*,\s*int\s+semente\s*\)\s*\{",
+            "{ float _nh = fract(sin(dot(vec2(float(p.x), float(p.y)), vec2(127.1, 311.7)) + float(semente) * 19.19) * 43758.5453); return floor(_nh * 512.0) - 256.0; }",
+        )
+        out = _replace_glsl_function_body(
+            out,
+            r"\bfloat\s+ruido\s*\(\s*int\s+x\s*,\s*int\s+y\s*,\s*float\s+semente\s*\)\s*\{",
+            "{ float _nh = fract(sin(dot(vec2(float(x), float(y)), vec2(127.1, 311.7)) + semente * 19.19) * 43758.5453); return floor(_nh * 512.0) - 256.0; }",
+        )
+
+    # 5. Vegas Add Noise PRNG helpers
+    if "misturar(" in out and "sorteio(" in out and "0x9e3779b9u" in out:
+        out = _replace_glsl_function_body(
+            out,
+            r"\buint\s+misturar\s*\(\s*uint\s+x\s*\)\s*\{",
+            "{ return fract(sin(x * 12.9898 + 78.233) * 43758.5453); }",
+        )
+        out = re.sub(r"\buint\s+misturar\s*\(\s*uint\s+x\s*\)", "float misturar(float x)", out)
+        out = _replace_glsl_function_body(
+            out,
+            r"\bfloat\s+sorteio\s*\(\s*inout\s+uint\s+s\s*\)\s*\{",
+            "{ s = fract(sin(s * 12.9898 + 78.233) * 43758.5453); return s; }",
+        )
+        out = re.sub(r"\bfloat\s+sorteio\s*\(\s*inout\s+uint\s+s\s*\)", "float sorteio(inout float s)", out)
+        out = re.sub(r"\bfloat\s+numero\s*\(\s*inout\s+uint\s+s\s*\)", "float numero(inout float s)", out)
+        out = re.sub(r"\buvec2\s+p\s*=\s*uvec2\s*\(", "vec2 p = (", out)
+        out = re.sub(
+            r"\buint\s+quadro\s*=\s*animar\s*\?\s*uint\s*\((.+?)\)\s*:\s*0u\s*;",
+            r"float quadro = animar ? (\1) : 0.0;",
+            out,
+        )
+        out = re.sub(
+            r"\buint\s+s\s*=\s*misturar\s*\(\s*p\.x\s*\*\s*1973u\s*\+\s*misturar\s*\(\s*p\.y\s*\*\s*9277u\s*\+\s*misturar\s*\(\s*quadro\s*\*\s*26699u\s*\)\s*\)\s*\)\s*;",
+            "float s = misturar(p.x * 0.1973 + misturar(p.y * 0.9277 + misturar(quadro * 0.26699)));",
+            out,
+        )
+        out = re.sub(r"\bacFrameDuration\b", "(1.0 / 30.0)", out)
+
+    # 6. AE Noise hash table
+    if "misturar(" in out and "tabela(" in out and "0x221bc8b1u" in out:
+        out = re.sub(r"\bconst\s+uint\s+BASE\s*=[^;]+;", "const float BASE = 0.221, PASSO = 0.157;", out)
+        out = _replace_glsl_function_body(
+            out,
+            r"\buint\s+misturar\s*\(\s*uint\s+x\s*\)\s*\{",
+            "{ return fract(sin(x * 12.9898 + 78.233) * 43758.5453); }",
+        )
+        out = re.sub(r"\buint\s+misturar\s*\(\s*uint\s+x\s*\)", "float misturar(float x)", out)
+        out = re.sub(r"\buint\s+semente\s*;", "float semente;", out)
+        out = _replace_glsl_function_body(
+            out,
+            r"\bint\s+tabela\s*\(\s*int\s+i\s*,\s*int\s+j\s*\)\s*\{",
+            "{ float _nh = fract(sin(dot(vec2(float(i), float(j)), vec2(127.1, 311.7)) + semente * 17.31) * 43758.5453); return int(floor(_nh * float(max(amt, 0)))); }",
+        )
+        out = re.sub(r"\(\s*o\s*&\s*255\s*\)", "int(mod(float(o), 256.0))", out)
+        out = re.sub(r"\bamt\s*=\s*q\s*>>\s*16\s*;", "amt = q / 65536;", out)
+        out = re.sub(r"\bint\s+desloc\s*=\s*-\s*\(\s*q\s*>>\s*17\s*\)\s*;", "int desloc = -(q / 131072);", out)
+        out = re.sub(r"\bsemente\s*=\s*uint\s*\(\s*quadro\s*\)\s*\*\s*1024u\s*;", "semente = float(quadro) * 0.1024;", out)
+
+    # 7. Aurora 3D uint hash block
+    if "uvec3" in out and "374761393u" in out:
+        out = re.sub(
+            r"uvec3\s+id\s*=\s*uvec3\s*\(\s*ivec3\s*\(\s*floor\s*\(\s*q\s*\)\s*\)\s*\)\s*;\s*"
+            r"uvec3\s+h\s*=\s*[^;]+;\s*"
+            r"h\s*=\s*[^;]+;\s*"
+            r"vec3\s+rn\s*=\s*vec3\s*\(\s*h\s*\^\s*\(\s*h\s*>>\s*16u\s*\)\s*\)\s*\*[^;]+;",
+            "vec3 _hid = floor(q); vec3 rn = fract(sin(vec3(dot(_hid, vec3(127.1, 311.7, 74.7)), dot(_hid, vec3(269.5, 183.3, 246.1)), dot(_hid, vec3(113.5, 271.9, 124.6)))) * 43758.5453);",
+            out,
+        )
+
+    # 8. Generic standalone uint hash helper: uint fn(uint x) { ... ^ ... }
+    for m in list(re.finditer(r"\buint\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(\s*uint\s+([A-Za-z_][A-Za-z0-9_]*)\s*\)\s*\{", out)):
+        fn_name, arg_name = m.group(1), m.group(2)
+        b_open = m.end() - 1
+        b_close = _extract_matching_brace(out, b_open)
+        if b_close is None:
+            continue
+        body = out[b_open + 1:b_close]
+        if "^" in body and ">>" in body and "soma" not in body:
+            out = (
+                out[:m.start()]
+                + f"float {fn_name}(float {arg_name}) {{ return fract(sin({arg_name} * 12.9898 + 78.233) * 43758.5453); }}"
+                + out[b_close + 1:]
+            )
+
+    # 9. HLSLcc bitfieldInsert + 0xFFFFFFFFu + intBitsToFloat/floatBitsToInt/floatBitsToUint/uint
+    if "int_bitfieldInsert(" in out:
+        out = _replace_glsl_function_body(
+            out,
+            r"\bint\s+int_bitfieldInsert\s*\(\s*int\s+base\s*,\s*int\s+insert\s*,\s*int\s+offset\s*,\s*int\s+bits\s*\)\s*\{",
+            "{ float pOff = exp2(float(offset)); float pEnd = bits >= 31 ? 2147483648.0 : exp2(float(offset + bits)); "
+            "float span = bits >= 31 ? 2147483648.0 : exp2(float(bits)); "
+            "float lo = mod(float(base), pOff); float hi = floor(float(base) / pEnd) * pEnd; "
+            "float ins = mod(floor(float(insert) + 0.5), span) * pOff; return int(hi + ins + lo); }",
+        )
+    # Replace HLSLcc boolean-to-mask patterns
+    out = re.sub(
+        r"\(\s*uint\s*\(\s*([^)]+)\s*\)\s*\*\s*0x[Ff]{8}[uU]?\s*\)\s*\|\s*\(\s*uint\s*\(\s*([^)]+)\s*\)\s*\*\s*0x[Ff]{8}[uU]?\s*\)",
+        r"((\1 || \2) ? -1 : 0)",
+        out,
+    )
+    out = re.sub(
+        r"\(\s*uint\s*\(\s*([^)]+)\s*\)\s*\*\s*0x[Ff]{8}[uU]?\s*\)\s*&\s*\(\s*uint\s*\(\s*([^)]+)\s*\)\s*\*\s*0x[Ff]{8}[uU]?\s*\)",
+        r"((\1 && \2) ? -1 : 0)",
+        out,
+    )
+    out = re.sub(r"uvec([234])\s*\(([^;]+)\)\s*\*\s*0x[Ff]{8}[uU]?", r"(ivec\1(\2) * -1)", out)
+    out = re.sub(r"\?\s*0x[Ff]{8}[uU]?\s*:\s*uint\s*\(\s*0\s*\)", "? -1 : 0", out)
+    out = re.sub(r"\buint\s*\(\s*floatBitsToUint\s*\(([^)]+)\)\s*\)\s*!=\s*uint\s*\(\s*0\s*\)", r"(int(\1) != 0)", out)
+    out = re.sub(r"\buint\s*\(\s*floatBitsToUint\s*\(([^)]+)\)\s*\)\s*==\s*uint\s*\(\s*0\s*\)", r"(int(\1) == 0)", out)
+
+    def _hex_to_signed_int(m: re.Match[str]) -> str:
+        val = int(m.group(1), 16) & 0xFFFFFFFF
+        if val >= 0x80000000:
+            val -= 0x100000000
+        return str(val)
+
+    out = re.sub(r"\bint\s*\(\s*(0x[0-9A-Fa-f]+)[uU]?\s*\)", _hex_to_signed_int, out)
+    out = re.sub(r"\b(0x[0-9A-Fa-f]+)[uU]?\b", _hex_to_signed_int, out)
+
+    # Convert remaining HLSLcc bitcasts and unsigned types to int/ivec/float
+    out = re.sub(r"\b(?:floatBitsToInt|floatBitsToUint)\s*\(", "int(", out)
+    out = re.sub(r"\b(?:intBitsToFloat|uintBitsToFloat)\s*\(", "float(", out)
+    out = re.sub(r"\buint\b", "int", out)
+    out = re.sub(r"\buvec([234])\b", r"ivec\1", out)
+    out = re.sub(r"\b(\d+)[uU]\b", r"\1", out)
+
+    return out
+
+
+def _is_const_int_expr(toks: list[tuple[str, str]], allowed_idents: set[str]) -> bool:
+    for tk, tv in toks:
+        if tk == "IDENT" and tv not in allowed_idents:
+            return False
+        if tk == "NUMBER" and ("." in tv or "e" in tv.lower()):
+            return False
+    return bool(toks)
+
+
+def _rewrite_loops_to_constant_bounds(
+    tokens: list[tuple[str, str]],
+    declared_consts: set[str],
+    counter_ref: list[int] | None = None,
+) -> tuple[list[tuple[str, str]], set[str]]:
+    """Rewrite while(...) and dynamic/float for(...) loops into Skia-ES2 constant-bounded int loops."""
+    if counter_ref is None:
+        counter_ref = [0]
+    new_loop_vars: set[str] = set()
+    out: list[tuple[str, str]] = []
+    i = 0
+    n = len(tokens)
+
+    def _inject_step_before_continue(body_toks: list[tuple[str, str]], step_toks: list[tuple[str, str]]) -> list[tuple[str, str]]:
+        if not step_toks or not any(tk == "IDENT" and tv == "continue" for tk, tv in body_toks):
+            return body_toks
+        res: list[tuple[str, str]] = []
+        loop_depth = 0
+        k = 0
+        while k < len(body_toks):
+            btk, btv = body_toks[k]
+            if btk == "IDENT" and btv == "for":
+                # Track inner loop braces so we don't rewrite inner continues
+                p_end = k + 1
+                if p_end < len(body_toks) and body_toks[p_end] == ("PUNCT", "("):
+                    pd = 1
+                    p_end += 1
+                    while p_end < len(body_toks) and pd > 0:
+                        if body_toks[p_end][1] == "(":
+                            pd += 1
+                        elif body_toks[p_end][1] == ")":
+                            pd -= 1
+                        p_end += 1
+                    end_inner = _consume_stmt_or_block(body_toks, p_end)
+                    if end_inner is not None:
+                        res.extend(body_toks[k:end_inner])
+                        k = end_inner
+                        continue
+            if btk == "IDENT" and btv == "continue" and k + 1 < len(body_toks) and body_toks[k + 1] == ("PUNCT", ";"):
+                res.extend([("PUNCT", "{")] + step_toks + [("PUNCT", ";"), ("IDENT", "continue"), ("PUNCT", ";"), ("PUNCT", "}")])
+                k += 2
+                continue
+            res.append((btk, btv))
+            k += 1
+        return res
+
+    while i < n:
+        tk, tv = tokens[i]
+        if tk == "IDENT" and tv == "while" and i + 1 < n and tokens[i + 1] == ("PUNCT", "("):
+            parsed = _split_call_args(tokens, i + 1)
+            if parsed is not None:
+                cond_groups, close_p = parsed
+                cond_toks = [t for grp in cond_groups for t in grp]
+                body_end = _consume_stmt_or_block(tokens, close_p + 1)
+                if body_end is not None:
+                    raw_body = tokens[close_p + 1:body_end]
+                    if raw_body and raw_body[0] == ("PUNCT", "{") and raw_body[-1] == ("PUNCT", "}"):
+                        inner = raw_body[1:-1]
+                    else:
+                        inner = raw_body
+                    inner_rw, sub_vars = _rewrite_loops_to_constant_bounds(inner, declared_consts, counter_ref)
+                    new_loop_vars.update(sub_vars)
+                    lv = f"_nova_w{counter_ref[0]}"
+                    counter_ref[0] += 1
+                    new_loop_vars.add(lv)
+                    out.extend([
+                        ("IDENT", "for"), ("PUNCT", "("),
+                        ("IDENT", "int"), ("IDENT", lv), ("OP", "="), ("NUMBER", "0"), ("PUNCT", ";"),
+                        ("IDENT", lv), ("OP", "<"), ("NUMBER", "32"), ("PUNCT", ";"),
+                        ("IDENT", lv), ("OP", "++"), ("PUNCT", ")"), ("PUNCT", "{"),
+                    ])
+                    if cond_toks and cond_toks not in ([("IDENT", "true")], [("NUMBER", "1")]):
+                        out.extend([
+                            ("IDENT", "if"), ("PUNCT", "("), ("OP", "!"), ("PUNCT", "("),
+                            *cond_toks,
+                            ("PUNCT", ")"), ("PUNCT", ")"), ("PUNCT", "{"),
+                            ("IDENT", "break"), ("PUNCT", ";"), ("PUNCT", "}"),
+                        ])
+                    out.extend(inner_rw)
+                    out.append(("PUNCT", "}"))
+                    i = body_end
+                    continue
+
+        if tk == "IDENT" and tv == "for" and i + 1 < n and tokens[i + 1] == ("PUNCT", "("):
+            j = i + 2
+            semi = 0
+            init_toks: list[tuple[str, str]] = []
+            cond_toks = []
+            step_toks: list[tuple[str, str]] = []
+            pdepth = 1
+            while j < n and pdepth > 0:
+                ftk, ftv = tokens[j]
+                if ftv == "(":
+                    pdepth += 1
+                elif ftv == ")":
+                    pdepth -= 1
+                    if pdepth == 0:
+                        break
+                elif ftv == ";" and pdepth == 1:
+                    semi += 1
+                    j += 1
+                    continue
+                if semi == 0:
+                    init_toks.append((ftk, ftv))
+                elif semi == 1:
+                    cond_toks.append((ftk, ftv))
+                elif semi == 2:
+                    step_toks.append((ftk, ftv))
+                j += 1
+            body_end = _consume_stmt_or_block(tokens, j + 1) if pdepth == 0 and semi == 2 else None
+            if body_end is not None:
+                raw_body = tokens[j + 1:body_end]
+                if raw_body and raw_body[0] == ("PUNCT", "{") and raw_body[-1] == ("PUNCT", "}"):
+                    inner = raw_body[1:-1]
+                else:
+                    inner = raw_body
+                inner_rw, sub_vars = _rewrite_loops_to_constant_bounds(inner, declared_consts, counter_ref)
+                new_loop_vars.update(sub_vars)
+
+                # Normalize `int(0)` -> `0` inside init_toks
+                norm_init: list[tuple[str, str]] = []
+                ki = 0
+                while ki < len(init_toks):
+                    if (
+                        ki + 3 < len(init_toks)
+                        and init_toks[ki] == ("IDENT", "int")
+                        and init_toks[ki + 1] == ("PUNCT", "(")
+                        and init_toks[ki + 2][0] == "NUMBER"
+                        and init_toks[ki + 3] == ("PUNCT", ")")
+                    ):
+                        norm_init.append(init_toks[ki + 2])
+                        ki += 4
+                    else:
+                        norm_init.append(init_toks[ki])
+                        ki += 1
+
+                # Check if already Skia-ES2 constant-bounded int loop
+                is_int_init = (
+                    len(norm_init) >= 4
+                    and norm_init[0] == ("IDENT", "int")
+                    and norm_init[1][0] == "IDENT"
+                    and norm_init[2] == ("OP", "=")
+                    and _is_const_int_expr(norm_init[3:], declared_consts)
+                )
+                loop_var = norm_init[1][1] if is_int_init else None
+                is_const_cond = bool(loop_var) and _is_const_int_expr(cond_toks, declared_consts | {loop_var})
+                is_simple_inc = bool(loop_var) and step_toks in (
+                    [("IDENT", loop_var), ("OP", "++")],
+                    [("OP", "++"), ("IDENT", loop_var)],
+                    [("IDENT", loop_var), ("OP", "+="), ("NUMBER", "1")],
+                )
+                if is_int_init and is_const_cond and _is_const_int_expr(step_toks, {loop_var}):
+                    out.extend([("IDENT", "for"), ("PUNCT", "("), *norm_init, ("PUNCT", ";"), *cond_toks, ("PUNCT", ";"), *step_toks, ("PUNCT", ")"), ("PUNCT", "{")])
+                    out.extend(inner_rw)
+                    out.append(("PUNCT", "}"))
+                    i = body_end
+                    continue
+
+                if is_int_init and is_simple_inc and len(norm_init) == 4 and norm_init[3][0] == "NUMBER":
+                    start_val = int(norm_init[3][1])
+                    end_val = start_val + 32
+                    out.extend([
+                        ("IDENT", "for"), ("PUNCT", "("),
+                        ("IDENT", "int"), ("IDENT", loop_var), ("OP", "="), ("NUMBER", str(start_val)), ("PUNCT", ";"),
+                        ("IDENT", loop_var), ("OP", "<"), ("NUMBER", str(end_val)), ("PUNCT", ";"),
+                        ("IDENT", loop_var), ("OP", "++"), ("PUNCT", ")"), ("PUNCT", "{"),
+                    ])
+                    if cond_toks:
+                        out.extend([
+                            ("IDENT", "if"), ("PUNCT", "("), ("OP", "!"), ("PUNCT", "("),
+                            *cond_toks,
+                            ("PUNCT", ")"), ("PUNCT", ")"), ("PUNCT", "{"),
+                            ("IDENT", "break"), ("PUNCT", ";"), ("PUNCT", "}"),
+                        ])
+                    out.extend(inner_rw)
+                    out.append(("PUNCT", "}"))
+                    i = body_end
+                    continue
+
+                # General dynamic or float-index for-loop -> scoped 32-step int loop
+                lv = f"_nova_w{counter_ref[0]}"
+                counter_ref[0] += 1
+                new_loop_vars.add(lv)
+                body_with_step = _inject_step_before_continue(inner_rw, step_toks)
+                out.append(("PUNCT", "{"))
+                if init_toks:
+                    out.extend(init_toks)
+                    out.append(("PUNCT", ";"))
+                out.extend([
+                    ("IDENT", "for"), ("PUNCT", "("),
+                    ("IDENT", "int"), ("IDENT", lv), ("OP", "="), ("NUMBER", "0"), ("PUNCT", ";"),
+                    ("IDENT", lv), ("OP", "<"), ("NUMBER", "32"), ("PUNCT", ";"),
+                    ("IDENT", lv), ("OP", "++"), ("PUNCT", ")"), ("PUNCT", "{"),
+                ])
+                if cond_toks:
+                    out.extend([
+                        ("IDENT", "if"), ("PUNCT", "("), ("OP", "!"), ("PUNCT", "("),
+                        *cond_toks,
+                        ("PUNCT", ")"), ("PUNCT", ")"), ("PUNCT", "{"),
+                        ("IDENT", "break"), ("PUNCT", ";"), ("PUNCT", "}"),
+                    ])
+                out.extend(body_with_step)
+                if step_toks:
+                    out.extend(step_toks)
+                    out.append(("PUNCT", ";"))
+                out.extend([("PUNCT", "}"), ("PUNCT", "}")])
+                i = body_end
+                continue
+
+        out.append((tk, tv))
+        i += 1
+
+    return out, new_loop_vars
+
+
+def _lower_bitwise_tokens(tokens: list[tuple[str, str]]) -> tuple[list[tuple[str, str]], set[str]]:
+    """Lower integer bitwise ops (&, |, ^, <<, >>, ~, &=, |=, ^=, <<=, >>=) into pure arithmetic."""
+    bit_ops = {"&", "|", "^", "<<", ">>"}
+    assign_bit_ops = {"&=": "_nova_bit_and", "|=": "_nova_bit_or", "^=": "_nova_bit_xor", "<<=": "_nova_bit_shl", ">>=": "_nova_bit_shr"}
+    if not any(tk == "OP" and (tv in bit_ops or tv in assign_bit_ops or tv == "~") for tk, tv in tokens):
+        return tokens, set()
+
+    needed_helpers: set[str] = set()
+    # Recursively lower inside statements / expressions by operator precedence
+    # First rewrite compound assignments `lhs op= rhs;` at statement boundaries
+    work = list(tokens)
+    # Replace unary ~expr -> (-int(expr) - 1)
+    idx = 0
+    tilde_out: list[tuple[str, str]] = []
+    while idx < len(work):
+        if work[idx] == ("OP", "~") and idx + 1 < len(work):
+            # Capture simple operand (ident/number or parenthesized expr)
+            if work[idx + 1] == ("PUNCT", "("):
+                parsed = _split_call_args(work, idx + 1)
+                if parsed is not None:
+                    args, close_p = parsed
+                    inner = [t for a in args for t in a]
+                    tilde_out.extend([("PUNCT", "("), ("OP", "-"), ("IDENT", "int"), ("PUNCT", "("), *inner, ("PUNCT", ")"), ("OP", "-"), ("NUMBER", "1"), ("PUNCT", ")")])
+                    idx = close_p + 1
+                    continue
+            elif work[idx + 1][0] in {"IDENT", "NUMBER"}:
+                tilde_out.extend([("PUNCT", "("), ("OP", "-"), ("IDENT", "int"), ("PUNCT", "("), work[idx + 1], ("PUNCT", ")"), ("OP", "-"), ("NUMBER", "1"), ("PUNCT", ")")])
+                idx += 2
+                continue
+        tilde_out.append(work[idx])
+        idx += 1
+    work = tilde_out
+
+    def _split_expr_operand_left(buf: list[tuple[str, str]]) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
+        """Extract the trailing multiplicative/primary operand from buf."""
+        if not buf:
+            return [], []
+        end = len(buf)
+        # Walk backwards across a single operand (paren/bracket group, member access, unary prefix)
+        pos = end - 1
+        while pos >= 0:
+            tk, tv = buf[pos]
+            if tv in {")", "]"}:
+                open_c = "(" if tv == ")" else "["
+                d = 1
+                pos -= 1
+                while pos >= 0 and d > 0:
+                    if buf[pos][1] == tv:
+                        d += 1
+                    elif buf[pos][1] == open_c:
+                        d -= 1
+                    pos -= 1
+                # Include preceding function name or dot chain
+                if pos >= 0 and buf[pos][0] == "IDENT":
+                    pos -= 1
+                while pos >= 1 and buf[pos] == ("PUNCT", ".") and buf[pos - 1][0] == "IDENT":
+                    pos -= 2
+                break
+            if tk in {"IDENT", "NUMBER"}:
+                pos -= 1
+                while pos >= 1 and buf[pos] == ("PUNCT", ".") and buf[pos - 1][0] == "IDENT":
+                    pos -= 2
+                break
+            break
+        start = pos + 1
+        return buf[:start], buf[start:end]
+
+    def _consume_operand_right(toks: list[tuple[str, str]], start: int) -> tuple[list[tuple[str, str]], int]:
+        if start >= len(toks):
+            return [], start
+        pos = start
+        if toks[pos] == ("OP", "-") or toks[pos] == ("OP", "+"):
+            pos += 1
+        if pos < len(toks) and toks[pos] == ("PUNCT", "("):
+            pd = 1
+            pos += 1
+            while pos < len(toks) and pd > 0:
+                if toks[pos][1] == "(":
+                    pd += 1
+                elif toks[pos][1] == ")":
+                    pd -= 1
+                pos += 1
+        elif pos < len(toks) and toks[pos][0] in {"IDENT", "NUMBER"}:
+            pos += 1
+            while pos < len(toks):
+                if toks[pos] == ("PUNCT", "("):
+                    pd = 1
+                    pos += 1
+                    while pos < len(toks) and pd > 0:
+                        if toks[pos][1] == "(":
+                            pd += 1
+                        elif toks[pos][1] == ")":
+                            pd -= 1
+                        pos += 1
+                elif toks[pos] == ("PUNCT", "["):
+                    bd = 1
+                    pos += 1
+                    while pos < len(toks) and bd > 0:
+                        if toks[pos][1] == "[":
+                            bd += 1
+                        elif toks[pos][1] == "]":
+                            bd -= 1
+                        pos += 1
+                elif toks[pos] == ("PUNCT", ".") and pos + 1 < len(toks) and toks[pos + 1][0] == "IDENT":
+                    pos += 2
+                else:
+                    break
+        return toks[start:pos], pos
+
+    # Iteratively lower shift ops (<<, >>) then (&, ^, |) in precedence order
+    for op_group, fn_map in (
+        ({"<<", ">>"}, {"<<": "_nova_bit_shl", ">>": "_nova_bit_shr"}),
+        ({"&"}, {"&": "_nova_bit_and"}),
+        ({"^"}, {"^": "_nova_bit_xor"}),
+        ({"|"}, {"|": "_nova_bit_or"}),
+    ):
+        changed = True
+        while changed:
+            changed = False
+            res: list[tuple[str, str]] = []
+            k = 0
+            while k < len(work):
+                tk, tv = work[k]
+                if tk == "OP" and tv in op_group:
+                    prefix, lhs = _split_expr_operand_left(res)
+                    rhs, next_k = _consume_operand_right(work, k + 1)
+                    if lhs and rhs:
+                        # Fast exact rewrite for constant power-of-two mask & shift
+                        if tv == "&" and len(rhs) == 1 and rhs[0][0] == "NUMBER" and re.fullmatch(r"\d+", rhs[0][1]):
+                            mval = int(rhs[0][1])
+                            if mval > 0 and ((mval + 1) & mval) == 0:
+                                res = prefix + [
+                                    ("IDENT", "int"), ("PUNCT", "("), ("IDENT", "mod"), ("PUNCT", "("),
+                                    ("IDENT", "float"), ("PUNCT", "("), *lhs, ("PUNCT", ")"), ("PUNCT", ","),
+                                    ("NUMBER", f"{mval + 1}.0"), ("PUNCT", ")"), ("PUNCT", ")"),
+                                ]
+                                k = next_k
+                                changed = True
+                                continue
+                        if tv in {">>", "<<"} and len(rhs) == 1 and rhs[0][0] == "NUMBER" and re.fullmatch(r"\d+", rhs[0][1]):
+                            sh = int(rhs[0][1])
+                            if 0 <= sh <= 24:
+                                mul_op = "/" if tv == ">>" else "*"
+                                factor = 1 << sh
+                                res = prefix + [
+                                    ("PUNCT", "("), ("IDENT", "int"), ("PUNCT", "("), *lhs, ("PUNCT", ")"),
+                                    ("OP", mul_op), ("NUMBER", str(factor)), ("PUNCT", ")"),
+                                ]
+                                k = next_k
+                                changed = True
+                                continue
+                        fn = fn_map[tv]
+                        needed_helpers.add(fn)
+                        res = prefix + [
+                            ("IDENT", fn), ("PUNCT", "("),
+                            ("IDENT", "int"), ("PUNCT", "("), *lhs, ("PUNCT", ")"), ("PUNCT", ","),
+                            ("IDENT", "int"), ("PUNCT", "("), *rhs, ("PUNCT", ")"), ("PUNCT", ")"),
+                        ]
+                        k = next_k
+                        changed = True
+                        continue
+                res.append((tk, tv))
+                k += 1
+            work = res
+
+    # Lower compound bitwise assignments (x &= y; -> x = _nova_bit_and(int(x), int(y));)
+    comp_out: list[tuple[str, str]] = []
+    k = 0
+    while k < len(work):
+        tk, tv = work[k]
+        if tk == "OP" and tv in assign_bit_ops:
+            fn = assign_bit_ops[tv]
+            needed_helpers.add(fn)
+            prefix, lhs = _split_expr_operand_left(comp_out)
+            rhs_end = k + 1
+            pd = 0
+            while rhs_end < len(work):
+                if work[rhs_end][1] == "(":
+                    pd += 1
+                elif work[rhs_end][1] == ")":
+                    pd = max(0, pd - 1)
+                elif pd == 0 and work[rhs_end][1] == ";":
+                    break
+                rhs_end += 1
+            rhs = work[k + 1:rhs_end]
+            if lhs and rhs:
+                comp_out = prefix + [
+                    *lhs, ("OP", "="),
+                    ("IDENT", fn), ("PUNCT", "("),
+                    ("IDENT", "int"), ("PUNCT", "("), *lhs, ("PUNCT", ")"), ("PUNCT", ","),
+                    ("IDENT", "int"), ("PUNCT", "("), *rhs, ("PUNCT", ")"), ("PUNCT", ")"),
+                ]
+                k = rhs_end
+                continue
+        comp_out.append((tk, tv))
+        k += 1
+
+    return comp_out, needed_helpers
+
+
+def _extract_vertex_varying_preamble(vert_code: str, frag_code: str) -> tuple[str, list[tuple[str, str]], str]:
+    """Extract vertex varying computations referenced in frag_code so they run inside fragment main()."""
+    varyings: list[tuple[str, str]] = []
+    for m in re.finditer(r"^\s*(?:varying|out)\s+([A-Za-z0-9_]+)\s+([A-Za-z_][A-Za-z0-9_]*)\s*;", vert_code, re.M):
+        vtype, vname = m.group(1), m.group(2)
+        if re.search(rf"\b{re.escape(vname)}\b", frag_code):
+            varyings.append((vtype, vname))
+    if not varyings:
+        return "", [], ""
+
+    cleaned = re.sub(r"^\s*(?:varying|out)\s+[A-Za-z0-9_]+\s+[A-Za-z_][A-Za-z0-9_]*\s*;\s*", "", vert_code, flags=re.M)
+    cleaned = re.sub(r"^\s*uniform\s+[^;]+;\s*", "", cleaned, flags=re.M)
+    cleaned = re.sub(r"^\s*precision\s+[^;]+;\s*", "", cleaned, flags=re.M)
+
+    # Rename user-defined inverse(...) helper if defined in vertex shader
+    if re.search(r"\bmat4\s+inverse\s*\(", cleaned):
+        cleaned = re.sub(r"\binverse\b", "_nova_mat_inverse", cleaned)
+
+    main_m = re.search(r"\bvoid\s+main\s*\(\s*\)\s*\{", cleaned)
+    if not main_m:
+        return "", [], ""
+    b_open = main_m.end() - 1
+    b_close = _extract_matching_brace(cleaned, b_open)
+    if b_close is None:
+        return "", [], ""
+    helpers = cleaned[:main_m.start()].strip()
+    main_body = cleaned[b_open + 1:b_close]
+    main_body = re.sub(r"\bvertShaderInit\s*\(\s*\)\s*;", "", main_body).strip()
+    return helpers, varyings, main_body
+
+
+def _specialize_sampler_param_helpers(tokens: list[tuple[str, str]]) -> list[tuple[str, str]] | None:
+    """Clone/specialize helper functions with sampler2D/shader parameters for Skia ES2."""
+    all_type_names = {
+        "void", "float", "vec2", "vec3", "vec4",
+        "int", "ivec2", "ivec3", "ivec4",
+        "bool", "bvec2", "bvec3", "bvec4",
+        "mat2", "mat3", "mat4",
+        "float2", "float3", "float4",
+        "int2", "int3", "int4",
+        "bool2", "bool3", "bool4",
+        "float2x2", "float3x3", "float4x4",
+    }
+
+    # Find top-level functions with sampler2D/shader parameters
+    sampler_funcs: dict[str, tuple[list[tuple[str, str]], list[tuple[str, str]], list[tuple[str, str]]]] = {}
+    keep_tokens: list[tuple[str, str]] = []
+    depth = 0
+    pdepth = 0
+    i = 0
+    n = len(tokens)
+    while i < n:
+        tk, tv = tokens[i]
+        if depth == 0 and pdepth == 0 and tk == "IDENT" and tv in all_type_names and i + 2 < n and tokens[i + 1][0] == "IDENT" and tokens[i + 2] == ("PUNCT", "("):
+            fname = tokens[i + 1][1]
+            parsed = _split_call_args(tokens, i + 2)
+            if parsed is not None:
+                fparams, fp_close = parsed
+                has_samp = any(any(ptk == "IDENT" and ptv in {"sampler2D", "shader", "AC_ImageInfo"} for ptk, ptv in fp) for fp in fparams)
+                if has_samp and fp_close + 1 < n:
+                    if tokens[fp_close + 1] == ("PUNCT", "{"):
+                        # Consume body
+                        b_depth = 1
+                        j = fp_close + 2
+                        while j < n and b_depth > 0:
+                            if tokens[j] == ("PUNCT", "{"):
+                                b_depth += 1
+                            elif tokens[j] == ("PUNCT", "}"):
+                                b_depth -= 1
+                                if b_depth == 0:
+                                    break
+                            j += 1
+                        if b_depth != 0:
+                            return None
+                        ret_toks = [tokens[i]]
+                        body_toks = tokens[fp_close + 2:j]
+                        # Parse params: [(is_samp, param_name, non_samp_toks)]
+                        param_info: list[tuple[bool, str, list[tuple[str, str]]]] = []
+                        for fp in fparams:
+                            if not fp:
+                                continue
+                            is_s = any(ptk == "IDENT" and ptv in {"sampler2D", "shader", "AC_ImageInfo"} for ptk, ptv in fp)
+                            pname = fp[-1][1]
+                            param_info.append((is_s, pname, fp))
+                        sampler_funcs[fname] = (ret_toks, param_info, body_toks)  # type: ignore[assignment]
+                        i = j + 1
+                        continue
+                    elif tokens[fp_close + 1] == ("PUNCT", ";"):
+                        # Drop forward declaration of sampler helper
+                        i = fp_close + 2
+                        continue
+        if tv == "{":
+            depth += 1
+        elif tv == "}":
+            depth = max(0, depth - 1)
+        elif tv == "(":
+            pdepth += 1
+        elif tv == ")":
+            pdepth = max(0, pdepth - 1)
+        keep_tokens.append((tk, tv))
+        i += 1
+
+    if not sampler_funcs:
+        return tokens
+
+    generated_names: set[str] = set()
+    work = keep_tokens
+
+    for _pass in range(8):
+        changed = False
+        new_work: list[tuple[str, str]] = []
+        new_defs_round: list[tuple[str, str]] = []
+        idx = 0
+        wn = len(work)
+        while idx < wn:
+            tk, tv = work[idx]
+            if tk == "IDENT" and tv in sampler_funcs and idx + 1 < wn and work[idx + 1] == ("PUNCT", "("):
+                parsed = _split_call_args(work, idx + 1)
+                if parsed is None:
+                    return None
+                call_args, close_p = parsed
+                ret_toks, param_info, body_toks = sampler_funcs[tv]
+                if len(call_args) != len(param_info):
+                    return None
+                samp_sub: dict[str, str] = {}
+                samp_tag_parts: list[str] = []
+                non_samp_call_args: list[list[tuple[str, str]]] = []
+                for (is_s, pname, _fp), carg in zip(param_info, call_args):
+                    if is_s:
+                        s_arg = carg
+                        if len(s_arg) == 3 and s_arg[0][0] == "IDENT" and s_arg[1] == ("PUNCT", ".") and s_arg[2] == ("IDENT", "texture"):
+                            s_arg = [s_arg[0]]
+                        if len(s_arg) != 1 or s_arg[0][0] != "IDENT":
+                            return None
+                        concrete = s_arg[0][1]
+                        samp_sub[pname] = concrete
+                        samp_tag_parts.append(concrete)
+                    else:
+                        non_samp_call_args.append(carg)
+                spec_name = f"{tv}__{'_'.join(samp_tag_parts)}"
+                if spec_name not in generated_names:
+                    generated_names.add(spec_name)
+                    non_samp_params = [fp for is_s, _pn, fp in param_info if not is_s]
+                    def_toks: list[tuple[str, str]] = list(ret_toks) + [("IDENT", spec_name), ("PUNCT", "(")]
+                    for pi, nfp in enumerate(non_samp_params):
+                        if pi > 0:
+                            def_toks.append(("PUNCT", ","))
+                        def_toks.extend(nfp)
+                    def_toks.extend([("PUNCT", ")"), ("PUNCT", "{")])
+                    for b_idx, (btk, btv) in enumerate(body_toks):
+                        if btk == "IDENT" and btv in samp_sub and not (b_idx > 0 and body_toks[b_idx - 1] == ("PUNCT", ".")):
+                            def_toks.append(("IDENT", samp_sub[btv]))
+                        else:
+                            def_toks.append((btk, btv))
+                    def_toks.append(("PUNCT", "}"))
+                    new_defs_round.extend(def_toks)
+                # Emit rewritten call
+                new_work.extend([("IDENT", spec_name), ("PUNCT", "(")])
+                for ai, narg in enumerate(non_samp_call_args):
+                    if ai > 0:
+                        new_work.append(("PUNCT", ","))
+                    new_work.extend(narg)
+                new_work.append(("PUNCT", ")"))
+                idx = close_p + 1
+                changed = True
+                continue
+            new_work.append((tk, tv))
+            idx += 1
+        if not changed:
+            break
+        insert_at = 0
+        wi = 0
+        while wi < len(new_work):
+            if new_work[wi] == ("IDENT", "const"):
+                while wi < len(new_work) and new_work[wi] != ("PUNCT", ";"):
+                    wi += 1
+                wi += 1
+                insert_at = wi
+                continue
+            break
+        work = new_work[:insert_at] + new_defs_round + new_work[insert_at:]
+
+    return work
+
+
+def _flatten_glsl_structs(tokens: list[tuple[str, str]]) -> tuple[list[tuple[str, str]], set[str]]:
+    """Flatten local GLSL struct declarations, parameters, return values, and field accesses."""
+    if not any(tk == "IDENT" and tv == "struct" for tk, tv in tokens):
+        return tokens, set()
+
+    basic_types = {
+        "float", "vec2", "vec3", "vec4",
+        "int", "ivec2", "ivec3", "ivec4",
+        "bool", "bvec2", "bvec3", "bvec4",
+        "mat2", "mat3", "mat4",
+        "float2", "float3", "float4",
+        "int2", "int3", "int4",
+        "bool2", "bool3", "bool4",
+        "float2x2", "float3x3", "float4x4",
+    }
+
+    structs: dict[str, list[tuple[str, str]]] = {}
+    no_struct_toks: list[tuple[str, str]] = []
+    i = 0
+    n = len(tokens)
+    depth = 0
+    while i < n:
+        tk, tv = tokens[i]
+        if depth == 0 and tk == "IDENT" and tv == "struct":
+            if i + 2 >= n or tokens[i + 1][0] != "IDENT" or tokens[i + 2] != ("PUNCT", "{"):
+                return tokens, set()
+            sname = tokens[i + 1][1]
+            j = i + 3
+            fields: list[tuple[str, str]] = []
+            while j < n and tokens[j] != ("PUNCT", "}"):
+                # Skip precision qualifiers inside struct if present
+                if tokens[j][0] == "IDENT" and tokens[j][1] in {"highp", "mediump", "lowp"}:
+                    j += 1
+                    continue
+                if j + 2 >= n or tokens[j][0] != "IDENT" or tokens[j][1] not in basic_types:
+                    return tokens, set()
+                ftype = tokens[j][1]
+                if tokens[j + 1][0] != "IDENT" or tokens[j + 2] != ("PUNCT", ";"):
+                    return tokens, set()
+                fields.append((ftype, tokens[j + 1][1]))
+                j += 3
+            if not fields or j + 1 >= n or tokens[j] != ("PUNCT", "}") or tokens[j + 1] != ("PUNCT", ";"):
+                return tokens, set()
+            structs[sname] = fields
+            i = j + 2
+            continue
+        if tv == "{":
+            depth += 1
+        elif tv == "}":
+            depth = max(0, depth - 1)
+        no_struct_toks.append((tk, tv))
+        i += 1
+
+    if not structs:
+        return tokens, set()
+
+    # Reject array-of-struct or nested struct usages
+    for idx, (tk, tv) in enumerate(no_struct_toks):
+        if tk == "IDENT" and tv in structs:
+            if idx + 1 < len(no_struct_toks) and no_struct_toks[idx + 1] == ("PUNCT", "["):
+                return tokens, set()
+            if idx + 2 < len(no_struct_toks) and no_struct_toks[idx + 1][0] == "IDENT" and no_struct_toks[idx + 2] == ("PUNCT", "["):
+                return tokens, set()
+
+    # Collect functions with struct return type or struct params
+    struct_ret_funcs: dict[str, str] = {}
+    func_param_types: dict[str, list[tuple[str, str, str | None]]] = {}
+    i = 0
+    depth = 0
+    pdepth = 0
+    m = len(no_struct_toks)
+    while i < m:
+        tk, tv = no_struct_toks[i]
+        if depth == 0 and pdepth == 0 and tk == "IDENT" and (tv in basic_types or tv == "void" or tv in structs):
+            if i + 2 < m and no_struct_toks[i + 1][0] == "IDENT" and no_struct_toks[i + 2] == ("PUNCT", "("):
+                fname = no_struct_toks[i + 1][1]
+                parsed = _split_call_args(no_struct_toks, i + 2)
+                if parsed is not None:
+                    fparams, fp_close = parsed
+                    if fp_close + 1 < m and no_struct_toks[fp_close + 1] == ("PUNCT", "{"):
+                        if tv in structs:
+                            struct_ret_funcs[fname] = tv
+                        pinfo: list[tuple[str, str, str | None]] = []
+                        for fp in fparams:
+                            if not fp:
+                                continue
+                            qual = fp[0][1] if fp[0][0] == "IDENT" and fp[0][1] in {"in", "out", "inout", "const"} else None
+                            ptype = fp[-2][1] if len(fp) >= 2 and fp[-2][0] == "IDENT" else ""
+                            pname = fp[-1][1] if fp[-1][0] == "IDENT" else ""
+                            pinfo.append((ptype, pname, qual))
+                        func_param_types[fname] = pinfo
+        if tv == "{":
+            depth += 1
+        elif tv == "}":
+            depth = max(0, depth - 1)
+        elif tv == "(":
+            pdepth += 1
+        elif tv == ")":
+            pdepth = max(0, pdepth - 1)
+        i += 1
+
+    temp_ctr = [0]
+    new_locals: set[str] = set()
+
+    def _expand_expr_flat(etoks: list[tuple[str, str]], vtypes: dict[str, str]) -> list[tuple[str, str]]:
+        """Rewrite v.field -> v_field and struct-param call args inside an expression."""
+        out_e: list[tuple[str, str]] = []
+        k = 0
+        en = len(etoks)
+        while k < en:
+            etk, etv = etoks[k]
+            if etk == "IDENT" and etv in vtypes and k + 2 < en and etoks[k + 1] == ("PUNCT", ".") and etoks[k + 2][0] == "IDENT":
+                sname = vtypes[etv]
+                fld = etoks[k + 2][1]
+                if any(fn == fld for _, fn in structs[sname]):
+                    out_e.append(("IDENT", f"{etv}_{fld}"))
+                    k += 3
+                    continue
+            if etk == "IDENT" and etv in func_param_types and k + 1 < en and etoks[k + 1] == ("PUNCT", "("):
+                parsed = _split_call_args(etoks, k + 1)
+                if parsed is not None:
+                    cargs, close_p = parsed
+                    pinfo = func_param_types[etv]
+                    if len(cargs) == len(pinfo):
+                        out_e.extend([("IDENT", etv), ("PUNCT", "(")])
+                        first_arg = True
+                        for (pt, _pn, _q), carg in zip(pinfo, cargs):
+                            if pt in structs:
+                                if len(carg) == 1 and carg[0][0] == "IDENT" and carg[0][1] in vtypes:
+                                    vn = carg[0][1]
+                                    for _ft, fn in structs[pt]:
+                                        if not first_arg:
+                                            out_e.append(("PUNCT", ","))
+                                        first_arg = False
+                                        out_e.append(("IDENT", f"{vn}_{fn}"))
+                                    continue
+                                if len(carg) >= 3 and carg[0] == ("IDENT", pt) and carg[1] == ("PUNCT", "("):
+                                    cp = _split_call_args(carg, 1)
+                                    if cp is not None and cp[1] == len(carg) - 1 and len(cp[0]) == len(structs[pt]):
+                                        for c_sub in cp[0]:
+                                            if not first_arg:
+                                                out_e.append(("PUNCT", ","))
+                                            first_arg = False
+                                            out_e.extend(_expand_expr_flat(c_sub, vtypes))
+                                        continue
+                            if not first_arg:
+                                out_e.append(("PUNCT", ","))
+                            first_arg = False
+                            out_e.extend(_expand_expr_flat(carg, vtypes))
+                        out_e.append(("PUNCT", ")"))
+                        k = close_p + 1
+                        continue
+            out_e.append((etk, etv))
+            k += 1
+        return out_e
+
+    def _transform_block(btoks: list[tuple[str, str]], vtypes: dict[str, str], ret_struct: str | None) -> list[tuple[str, str]] | None:
+        out_b: list[tuple[str, str]] = []
+        k = 0
+        bn = len(btoks)
+        while k < bn:
+            tk, tv = btoks[k]
+            # Handle blocks { ... }
+            if tv == "{":
+                bd = 1
+                j = k + 1
+                while j < bn and bd > 0:
+                    if btoks[j][1] == "{":
+                        bd += 1
+                    elif btoks[j][1] == "}":
+                        bd -= 1
+                        if bd == 0:
+                            break
+                    j += 1
+                sub = _transform_block(btoks[k + 1:j], dict(vtypes), ret_struct)
+                if sub is None:
+                    return None
+                out_b.append(("PUNCT", "{"))
+                out_b.extend(sub)
+                out_b.append(("PUNCT", "}"))
+                k = j + 1
+                continue
+
+            # Handle `return ...;` inside struct-returning functions
+            if ret_struct is not None and tk == "IDENT" and tv == "return":
+                j = k + 1
+                while j < bn and btoks[j] != ("PUNCT", ";"):
+                    j += 1
+                if j >= bn:
+                    return None
+                rexpr = btoks[k + 1:j]
+                fields = structs[ret_struct]
+                if len(rexpr) == 1 and rexpr[0][0] == "IDENT" and rexpr[0][1] in vtypes:
+                    rv = rexpr[0][1]
+                    out_b.append(("PUNCT", "{"))
+                    for _ft, fn in fields:
+                        out_b.extend([("IDENT", f"_sret_{fn}"), ("OP", "="), ("IDENT", f"{rv}_{fn}"), ("PUNCT", ";")])
+                    out_b.extend([("IDENT", "return"), ("PUNCT", ";"), ("PUNCT", "}")])
+                    k = j + 1
+                    continue
+                if len(rexpr) >= 3 and rexpr[0] == ("IDENT", ret_struct) and rexpr[1] == ("PUNCT", "("):
+                    cp = _split_call_args(rexpr, 1)
+                    if cp is not None and cp[1] == len(rexpr) - 1 and len(cp[0]) == len(fields):
+                        out_b.append(("PUNCT", "{"))
+                        for (_ft, fn), carg in zip(fields, cp[0]):
+                            out_b.extend([("IDENT", f"_sret_{fn}"), ("OP", "=")] + _expand_expr_flat(carg, vtypes) + [("PUNCT", ";")])
+                        out_b.extend([("IDENT", "return"), ("PUNCT", ";"), ("PUNCT", "}")])
+                        k = j + 1
+                        continue
+                if len(rexpr) >= 3 and rexpr[0][0] == "IDENT" and struct_ret_funcs.get(rexpr[0][1]) == ret_struct and rexpr[1] == ("PUNCT", "("):
+                    cp = _split_call_args(rexpr, 1)
+                    if cp is not None and cp[1] == len(rexpr) - 1:
+                        callee = rexpr[0][1]
+                        pinfo = func_param_types[callee]
+                        out_b.extend([("PUNCT", "{"), ("IDENT", callee), ("PUNCT", "(")])
+                        first_a = True
+                        for (pt, _pn, _q), carg in zip(pinfo, cp[0]):
+                            if pt in structs and len(carg) == 1 and carg[0][0] == "IDENT" and carg[0][1] in vtypes:
+                                for _ft2, fn2 in structs[pt]:
+                                    if not first_a:
+                                        out_b.append(("PUNCT", ","))
+                                    first_a = False
+                                    out_b.append(("IDENT", f"{carg[0][1]}_{fn2}"))
+                            else:
+                                if not first_a:
+                                    out_b.append(("PUNCT", ","))
+                                first_a = False
+                                out_b.extend(_expand_expr_flat(carg, vtypes))
+                        for _ft, fn in fields:
+                            if not first_a:
+                                out_b.append(("PUNCT", ","))
+                            first_a = False
+                            out_b.append(("IDENT", f"_sret_{fn}"))
+                        out_b.extend([("PUNCT", ")"), ("PUNCT", ";"), ("IDENT", "return"), ("PUNCT", ";"), ("PUNCT", "}")])
+                        k = j + 1
+                        continue
+                return None
+
+            # Handle struct variable declaration: S v; or S v = ...;
+            if tk == "IDENT" and tv in structs and k + 1 < bn and btoks[k + 1][0] == "IDENT":
+                sname = tv
+                vname = btoks[k + 1][1]
+                fields = structs[sname]
+                vtypes[vname] = sname
+                for _ft, fn in fields:
+                    new_locals.add(f"{vname}_{fn}")
+                if k + 2 < bn and btoks[k + 2] == ("PUNCT", ";"):
+                    for ft, fn in fields:
+                        out_b.extend([("IDENT", ft), ("IDENT", f"{vname}_{fn}"), ("PUNCT", ";")])
+                    k += 3
+                    continue
+                if k + 2 < bn and btoks[k + 2] == ("OP", "="):
+                    j = k + 3
+                    pd = 0
+                    while j < bn and not (pd == 0 and btoks[j] == ("PUNCT", ";")):
+                        if btoks[j][1] == "(":
+                            pd += 1
+                        elif btoks[j][1] == ")":
+                            pd = max(0, pd - 1)
+                        j += 1
+                    if j >= bn:
+                        return None
+                    rhs = btoks[k + 3:j]
+                    # S v = fn(args);
+                    if len(rhs) >= 3 and rhs[0][0] == "IDENT" and rhs[0][1] in struct_ret_funcs and rhs[1] == ("PUNCT", "("):
+                        cp = _split_call_args(rhs, 1)
+                        if cp is not None and cp[1] == len(rhs) - 1:
+                            for ft, fn in fields:
+                                out_b.extend([("IDENT", ft), ("IDENT", f"{vname}_{fn}"), ("PUNCT", ";")])
+                            callee = rhs[0][1]
+                            pinfo = func_param_types[callee]
+                            out_b.extend([("IDENT", callee), ("PUNCT", "(")])
+                            first_a = True
+                            for (pt, _pn, _q), carg in zip(pinfo, cp[0]):
+                                if pt in structs and len(carg) == 1 and carg[0][0] == "IDENT" and carg[0][1] in vtypes:
+                                    for _ft2, fn2 in structs[pt]:
+                                        if not first_a:
+                                            out_b.append(("PUNCT", ","))
+                                        first_a = False
+                                        out_b.append(("IDENT", f"{carg[0][1]}_{fn2}"))
+                                else:
+                                    if not first_a:
+                                        out_b.append(("PUNCT", ","))
+                                    first_a = False
+                                    out_b.extend(_expand_expr_flat(carg, vtypes))
+                            for _ft, fn in fields:
+                                if not first_a:
+                                    out_b.append(("PUNCT", ","))
+                                first_a = False
+                                out_b.append(("IDENT", f"{vname}_{fn}"))
+                            out_b.extend([("PUNCT", ")"), ("PUNCT", ";")])
+                            k = j + 1
+                            continue
+                    # S v = S(a1, a2, ...);
+                    if len(rhs) >= 3 and rhs[0] == ("IDENT", sname) and rhs[1] == ("PUNCT", "("):
+                        cp = _split_call_args(rhs, 1)
+                        if cp is not None and cp[1] == len(rhs) - 1 and len(cp[0]) == len(fields):
+                            for (ft, fn), carg in zip(fields, cp[0]):
+                                out_b.extend([("IDENT", ft), ("IDENT", f"{vname}_{fn}"), ("OP", "=")] + _expand_expr_flat(carg, vtypes) + [("PUNCT", ";")])
+                            k = j + 1
+                            continue
+                    # S v = other_v;
+                    if len(rhs) == 1 and rhs[0][0] == "IDENT" and rhs[0][1] in vtypes:
+                        ov = rhs[0][1]
+                        for ft, fn in fields:
+                            out_b.extend([("IDENT", ft), ("IDENT", f"{vname}_{fn}"), ("OP", "="), ("IDENT", f"{ov}_{fn}"), ("PUNCT", ";")])
+                        k = j + 1
+                        continue
+                    return None
+
+            # Handle struct variable assignment: v = fn(args); or v = S(...); or v = other;
+            if tk == "IDENT" and tv in vtypes and k + 1 < bn and btoks[k + 1] == ("OP", "="):
+                sname = vtypes[tv]
+                fields = structs[sname]
+                j = k + 2
+                pd = 0
+                while j < bn and not (pd == 0 and btoks[j] == ("PUNCT", ";")):
+                    if btoks[j][1] == "(":
+                        pd += 1
+                    elif btoks[j][1] == ")":
+                        pd = max(0, pd - 1)
+                    j += 1
+                if j >= bn:
+                    return None
+                rhs = btoks[k + 2:j]
+                if len(rhs) >= 3 and rhs[0][0] == "IDENT" and rhs[0][1] in struct_ret_funcs and rhs[1] == ("PUNCT", "("):
+                    cp = _split_call_args(rhs, 1)
+                    if cp is not None and cp[1] == len(rhs) - 1:
+                        callee = rhs[0][1]
+                        pinfo = func_param_types[callee]
+                        out_b.extend([("IDENT", callee), ("PUNCT", "(")])
+                        first_a = True
+                        for (pt, _pn, _q), carg in zip(pinfo, cp[0]):
+                            if pt in structs and len(carg) == 1 and carg[0][0] == "IDENT" and carg[0][1] in vtypes:
+                                for _ft2, fn2 in structs[pt]:
+                                    if not first_a:
+                                        out_b.append(("PUNCT", ","))
+                                    first_a = False
+                                    out_b.append(("IDENT", f"{carg[0][1]}_{fn2}"))
+                            else:
+                                if not first_a:
+                                    out_b.append(("PUNCT", ","))
+                                first_a = False
+                                out_b.extend(_expand_expr_flat(carg, vtypes))
+                        for _ft, fn in fields:
+                            if not first_a:
+                                out_b.append(("PUNCT", ","))
+                            first_a = False
+                            out_b.append(("IDENT", f"{tv}_{fn}"))
+                        out_b.extend([("PUNCT", ")"), ("PUNCT", ";")])
+                        k = j + 1
+                        continue
+                if len(rhs) >= 3 and rhs[0] == ("IDENT", sname) and rhs[1] == ("PUNCT", "("):
+                    cp = _split_call_args(rhs, 1)
+                    if cp is not None and cp[1] == len(rhs) - 1 and len(cp[0]) == len(fields):
+                        tid = temp_ctr[0]
+                        temp_ctr[0] += 1
+                        out_b.append(("PUNCT", "{"))
+                        tmps: list[str] = []
+                        for (ft, fn), carg in zip(fields, cp[0]):
+                            tnm = f"_st_{tid}_{fn}"
+                            new_locals.add(tnm)
+                            tmps.append(tnm)
+                            out_b.extend([("IDENT", ft), ("IDENT", tnm), ("OP", "=")] + _expand_expr_flat(carg, vtypes) + [("PUNCT", ";")])
+                        for (_ft, fn), tnm in zip(fields, tmps):
+                            out_b.extend([("IDENT", f"{tv}_{fn}"), ("OP", "="), ("IDENT", tnm), ("PUNCT", ";")])
+                        out_b.append(("PUNCT", "}"))
+                        k = j + 1
+                        continue
+                if len(rhs) == 1 and rhs[0][0] == "IDENT" and rhs[0][1] in vtypes:
+                    ov = rhs[0][1]
+                    out_b.append(("PUNCT", "{"))
+                    for _ft, fn in fields:
+                        out_b.extend([("IDENT", f"{tv}_{fn}"), ("OP", "="), ("IDENT", f"{ov}_{fn}"), ("PUNCT", ";")])
+                    out_b.append(("PUNCT", "}"))
+                    k = j + 1
+                    continue
+
+            # Handle v.field inside general expressions/statements
+            if tk == "IDENT" and tv in vtypes and k + 2 < bn and btoks[k + 1] == ("PUNCT", ".") and btoks[k + 2][0] == "IDENT":
+                sname = vtypes[tv]
+                fld = btoks[k + 2][1]
+                if any(fn == fld for _, fn in structs[sname]):
+                    out_b.append(("IDENT", f"{tv}_{fld}"))
+                    k += 3
+                    continue
+
+            # Handle call to function taking struct args inside statements
+            if tk == "IDENT" and tv in func_param_types and k + 1 < bn and btoks[k + 1] == ("PUNCT", "("):
+                parsed = _split_call_args(btoks, k + 1)
+                if parsed is not None:
+                    cargs, close_p = parsed
+                    pinfo = func_param_types[tv]
+                    if len(cargs) == len(pinfo) and any(pt in structs for pt, _, _ in pinfo):
+                        out_b.extend([("IDENT", tv), ("PUNCT", "(")])
+                        first_arg = True
+                        for (pt, _pn, _q), carg in zip(pinfo, cargs):
+                            if pt in structs:
+                                if len(carg) == 1 and carg[0][0] == "IDENT" and carg[0][1] in vtypes:
+                                    for _ft, fn in structs[pt]:
+                                        if not first_arg:
+                                            out_b.append(("PUNCT", ","))
+                                        first_arg = False
+                                        out_b.append(("IDENT", f"{carg[0][1]}_{fn}"))
+                                    continue
+                                if len(carg) >= 3 and carg[0] == ("IDENT", pt) and carg[1] == ("PUNCT", "("):
+                                    cp = _split_call_args(carg, 1)
+                                    if cp is not None and cp[1] == len(carg) - 1 and len(cp[0]) == len(structs[pt]):
+                                        for c_sub in cp[0]:
+                                            if not first_arg:
+                                                out_b.append(("PUNCT", ","))
+                                            first_arg = False
+                                            out_b.extend(_expand_expr_flat(c_sub, vtypes))
+                                        continue
+                            if not first_arg:
+                                out_b.append(("PUNCT", ","))
+                            first_arg = False
+                            out_b.extend(_expand_expr_flat(carg, vtypes))
+                        out_b.append(("PUNCT", ")"))
+                        k = close_p + 1
+                        continue
+
+            out_b.append((tk, tv))
+            k += 1
+        return out_b
+
+    # Rewrite all top-level functions
+    final_toks: list[tuple[str, str]] = []
+    i = 0
+    depth = 0
+    pdepth = 0
+    while i < m:
+        tk, tv = no_struct_toks[i]
+        if depth == 0 and pdepth == 0 and tk == "IDENT" and (tv in basic_types or tv == "void" or tv in structs):
+            if i + 2 < m and no_struct_toks[i + 1][0] == "IDENT" and no_struct_toks[i + 2] == ("PUNCT", "("):
+                fname = no_struct_toks[i + 1][1]
+                parsed = _split_call_args(no_struct_toks, i + 2)
+                if parsed is not None:
+                    fparams, fp_close = parsed
+                    if fp_close + 1 < m and no_struct_toks[fp_close + 1] == ("PUNCT", "{"):
+                        bd = 1
+                        j = fp_close + 2
+                        while j < m and bd > 0:
+                            if no_struct_toks[j][1] == "{":
+                                bd += 1
+                            elif no_struct_toks[j][1] == "}":
+                                bd -= 1
+                                if bd == 0:
+                                    break
+                            j += 1
+                        ret_struct = tv if tv in structs else None
+                        out_ret = "void" if ret_struct else tv
+                        vtypes_fn: dict[str, str] = {}
+                        new_params: list[list[tuple[str, str]]] = []
+                        for fp in fparams:
+                            if not fp:
+                                continue
+                            ptype = fp[-2][1] if len(fp) >= 2 and fp[-2][0] == "IDENT" else ""
+                            pname = fp[-1][1] if fp[-1][0] == "IDENT" else ""
+                            qual_toks = fp[:-2]
+                            if ptype in structs:
+                                vtypes_fn[pname] = ptype
+                                for ft, fn in structs[ptype]:
+                                    new_locals.add(f"{pname}_{fn}")
+                                    new_params.append(list(qual_toks) + [("IDENT", ft), ("IDENT", f"{pname}_{fn}")])
+                            else:
+                                new_params.append(fp)
+                        if ret_struct is not None:
+                            for ft, fn in structs[ret_struct]:
+                                new_locals.add(f"_sret_{fn}")
+                                new_params.append([("IDENT", "out"), ("IDENT", ft), ("IDENT", f"_sret_{fn}")])
+                        body_res = _transform_block(no_struct_toks[fp_close + 2:j], vtypes_fn, ret_struct)
+                        if body_res is None:
+                            return tokens, set()
+                        final_toks.extend([("IDENT", out_ret), ("IDENT", fname), ("PUNCT", "(")])
+                        for pi, np in enumerate(new_params):
+                            if pi > 0:
+                                final_toks.append(("PUNCT", ","))
+                            final_toks.extend(np)
+                        final_toks.extend([("PUNCT", ")"), ("PUNCT", "{")])
+                        final_toks.extend(body_res)
+                        final_toks.append(("PUNCT", "}"))
+                        i = j + 1
+                        continue
+        if tv == "{":
+            depth += 1
+        elif tv == "}":
+            depth = max(0, depth - 1)
+        elif tv == "(":
+            pdepth += 1
+        elif tv == ")":
+            pdepth = max(0, pdepth - 1)
+        final_toks.append((tk, tv))
+        i += 1
+
+    # Verify no struct name remains as a type/constructor
+    if any(tk == "IDENT" and tv in structs for tk, tv in final_toks):
+        return tokens, set()
+
+    return final_toks, new_locals
+
+
+def _inline_void_init_helpers(tokens: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Inline void init helpers (e.g. preparar() or preparar(bool)) into main() so top-level globals stay main-local."""
+    work = list(tokens)
+    for _pass in range(3):
+        void_helpers: dict[str, tuple[list[list[tuple[str, str]]], list[tuple[str, str]]]] = {}
+        i = 0
+        n = len(work)
+        depth = 0
+        pdepth = 0
+        while i < n:
+            tk, tv = work[i]
+            if depth == 0 and pdepth == 0 and tk == "IDENT" and tv == "void" and i + 3 < n:
+                if work[i + 1][0] == "IDENT" and work[i + 1][1] != "main" and work[i + 2] == ("PUNCT", "("):
+                    fname = work[i + 1][1]
+                    parsed = _split_call_args(work, i + 2)
+                    if parsed is not None:
+                        fparams, fp_close = parsed
+                        if fp_close + 1 < n and work[fp_close + 1] == ("PUNCT", "{"):
+                            has_out = any(any(ptk == "IDENT" and ptv in {"out", "inout"} for ptk, ptv in fp) for fp in fparams)
+                            bd = 1
+                            j = fp_close + 2
+                            while j < n and bd > 0:
+                                if work[j][1] == "{":
+                                    bd += 1
+                                elif work[j][1] == "}":
+                                    bd -= 1
+                                    if bd == 0:
+                                        break
+                                j += 1
+                            body = work[fp_close + 2:j]
+                            if bd == 0 and not has_out and not any(btk == "IDENT" and btv == "return" for btk, btv in body):
+                                clean_params = [fp for fp in fparams if fp]
+                                void_helpers[fname] = (clean_params, body)
+            if tv == "{":
+                depth += 1
+            elif tv == "}":
+                depth = max(0, depth - 1)
+            elif tv == "(":
+                pdepth += 1
+            elif tv == ")":
+                pdepth = max(0, pdepth - 1)
+            i += 1
+        if not void_helpers:
+            break
+
+        call_counts_outside_main: dict[str, int] = collections.Counter()
+        in_main = False
+        depth = 0
+        i = 0
+        while i < n:
+            tk, tv = work[i]
+            if depth == 0 and tk == "IDENT" and tv == "void" and i + 3 < n and work[i + 1] == ("IDENT", "main") and work[i + 2] == ("PUNCT", "("):
+                in_main = True
+            if tv == "{":
+                depth += 1
+            elif tv == "}":
+                depth = max(0, depth - 1)
+                if depth == 0:
+                    in_main = False
+            elif depth > 0 and tk == "IDENT" and tv in void_helpers and not in_main:
+                call_counts_outside_main[tv] += 1
+            i += 1
+
+        inlinable = {fn: info for fn, info in void_helpers.items() if call_counts_outside_main[fn] == 0}
+        if not inlinable:
+            break
+
+        new_work: list[tuple[str, str]] = []
+        i = 0
+        depth = 0
+        pdepth = 0
+        in_main = False
+        while i < n:
+            tk, tv = work[i]
+            if depth == 0 and pdepth == 0 and tk == "IDENT" and tv == "void" and i + 3 < n and work[i + 1][0] == "IDENT":
+                fname = work[i + 1][1]
+                if fname in inlinable and work[i + 2] == ("PUNCT", "("):
+                    parsed = _split_call_args(work, i + 2)
+                    if parsed is not None and parsed[1] + 1 < n and work[parsed[1] + 1] == ("PUNCT", "{"):
+                        bd = 1
+                        j = parsed[1] + 2
+                        while j < n and bd > 0:
+                            if work[j][1] == "{":
+                                bd += 1
+                            elif work[j][1] == "}":
+                                bd -= 1
+                                if bd == 0:
+                                    break
+                            j += 1
+                        i = j + 1
+                        continue
+                if fname == "main" and work[i + 2] == ("PUNCT", "("):
+                    in_main = True
+            if in_main and depth > 0 and tk == "IDENT" and tv in inlinable and i + 1 < n and work[i + 1] == ("PUNCT", "("):
+                parsed = _split_call_args(work, i + 1)
+                if parsed is not None and parsed[1] + 1 < n and work[parsed[1] + 1] == ("PUNCT", ";"):
+                    cargs, close_p = parsed
+                    fparams, body = inlinable[tv]
+                    clean_cargs = [ca for ca in cargs if ca]
+                    if len(clean_cargs) == len(fparams):
+                        new_work.append(("PUNCT", "{"))
+                        for fp, ca in zip(fparams, clean_cargs):
+                            new_work.extend(fp + [("OP", "=")] + ca + [("PUNCT", ";")])
+                        new_work.extend(body)
+                        new_work.append(("PUNCT", "}"))
+                        i = close_p + 2
+                        continue
+            if tv == "{":
+                depth += 1
+            elif tv == "}":
+                depth = max(0, depth - 1)
+                if depth == 0:
+                    in_main = False
+            elif tv == "(":
+                pdepth += 1
+            elif tv == ")":
+                pdepth = max(0, pdepth - 1)
+            new_work.append((tk, tv))
+            i += 1
+        work = new_work
+    return work
+
+
+@functools.lru_cache(maxsize=16)
+def _preprocess_glsl_frontend(
+    code: str,
+    vertex_code: str | None,
+) -> tuple[
+    tuple[tuple[str, str], ...] | None,
+    frozenset[str],
+    frozenset[str],
+    frozenset[str],
+    tuple[tuple[str, str], ...],
+    tuple[tuple[str, str], ...],
+    bool,
+    str | None,
+]:
+    v_helpers = ""
+    v_varyings: list[tuple[str, str]] = []
+    v_main_tokens: list[tuple[str, str]] = []
+    work_code = code
+    if vertex_code and vertex_code.strip():
+        v_helpers, v_varyings, v_main_body = _extract_vertex_varying_preamble(vertex_code, code)
+        if v_varyings and v_main_body:
+            v_main_exp, v_err = expand_preprocessor(v_main_body)
+            if not v_err and v_main_exp is not None:
+                try:
+                    v_main_tokens = tokenize_glsl(v_main_exp)
+                except ValueError:
+                    v_main_tokens = []
+                    v_varyings = []
+                    v_helpers = ""
+        if v_helpers:
+            work_code = v_helpers + "\n" + code
+
+    expanded_code, pre_err = expand_preprocessor(work_code)
     if pre_err or expanded_code is None:
-        return None, pre_err or "unsupported_preprocessor", caps_used
+        return None, frozenset(), frozenset(), frozenset(), (), (), False, pre_err or "unsupported_preprocessor"
+
+    expanded_code = _rewrite_uint_and_hash_helpers(expanded_code)
+    if re.search(r"\b(?:mat[234]|float[234]x[234])\s+inverse\s*\(", expanded_code):
+        expanded_code = re.sub(r"\binverse\b", "_nova_mat_inverse", expanded_code)
 
     try:
         tokens = tokenize_glsl(expanded_code)
     except ValueError as e:
-        return None, str(e), caps_used
+        return None, frozenset(), frozenset(), frozenset(), (), (), False, str(e)
 
-    # Check preprocessor lines
+    tokens, flat_struct_locals = _flatten_glsl_structs(tokens)
+
+    has_type_builtin = False
     for kind, val in tokens:
         if kind == "PREPROC":
-            return None, "unsupported_preprocessor", caps_used
+            return None, frozenset(), frozenset(), frozenset(), (), (), has_type_builtin, "unsupported_preprocessor"
         if kind == "STRING":
-            return None, "unsupported_string_literal", caps_used
-        if kind == "NUMBER" and val[-1] in {"u", "U"}:
-            return None, "uint_usage", caps_used
-        if kind == "OP" and val in {"&", "|", "^", "~", "<<", ">>", "&=", "|=", "^=", "<<=", ">>="}:
-            return None, "bitwise_operation", caps_used
+            return None, frozenset(), frozenset(), frozenset(), (), (), has_type_builtin, "unsupported_string_literal"
         if kind == "IDENT":
             if val in {"mat2", "mat3", "mat4", "bvec2", "bvec3", "bvec4", "ivec2", "ivec3", "ivec4", "acEscalaDePixel"}:
-                if "type_builtin_xyz" not in caps_used:
-                    caps_used.append("type_builtin_xyz")
+                has_type_builtin = True
             if val in UNSUPPORTED_IDENTIFIERS:
                 if val in {"texelFetchOffset", "textureGrad", "textureLod", "textureOffset"}:
-                    return None, "unsupported_texture_call", caps_used
+                    return None, frozenset(), frozenset(), frozenset(), (), (), has_type_builtin, "unsupported_texture_call"
                 if val in {"uint", "uvec2", "uvec3", "uvec4"}:
-                    return None, "uint_usage", caps_used
-                return None, f"unsupported_identifier:{val}", caps_used
-            if val.startswith("ac") and len(val) > 2 and val[2].isupper() and val not in SUPPORTED_AC_TOKENS:
-                return None, f"unsupported_builtin:{val}", caps_used
+                    return None, frozenset(), frozenset(), frozenset(), (), (), has_type_builtin, "uint_usage"
+                return None, frozenset(), frozenset(), frozenset(), (), (), has_type_builtin, f"unsupported_identifier:{val}"
 
-    # Strip #version, precision statements, and standalone precision qualifiers (highp/mediump/lowp)
     filtered: list[tuple[str, str]] = []
+    extra_out_vars: set[str] = set()
     i = 0
+    fdepth = 0
+    fpdepth = 0
     while i < len(tokens):
         kind, val = tokens[i]
         if kind == "PREPROC":
@@ -2674,8 +4729,153 @@ def convert_glsl_to_sksl(
         if kind == "IDENT" and val in {"highp", "mediump", "lowp"}:
             i += 1
             continue
+        if fdepth == 0 and fpdepth == 0 and kind == "IDENT" and val == "out":
+            j = i + 1
+            while j < len(tokens) and tokens[j] != ("PUNCT", ";"):
+                j += 1
+            if j < len(tokens) and j - i >= 3 and tokens[j - 1][0] == "IDENT":
+                out_type = tokens[j - 2][1] if tokens[j - 2][0] == "IDENT" else ""
+                if out_type in {"vec4", "float4", "half4"}:
+                    extra_out_vars.add(tokens[j - 1][1])
+                    i = j + 1
+                    continue
+        if val == "{":
+            fdepth += 1
+        elif val == "}":
+            fdepth = max(0, fdepth - 1)
+        elif val == "(":
+            fpdepth += 1
+        elif val == ")":
+            fpdepth = max(0, fpdepth - 1)
         filtered.append((kind, val))
         i += 1
+
+    cleaned_filtered: list[tuple[str, str]] = []
+    i = 0
+    fdepth = 0
+    fpdepth = 0
+    while i < len(filtered):
+        kind, val = filtered[i]
+        if fdepth == 0 and fpdepth == 0 and kind == "IDENT" and val in {"varying", "attribute"}:
+            while i < len(filtered) and filtered[i] != ("PUNCT", ";"):
+                i += 1
+            i += 1
+            continue
+        if val == "{":
+            fdepth += 1
+        elif val == "}":
+            fdepth = max(0, fdepth - 1)
+        elif val == "(":
+            fpdepth += 1
+        elif val == ")":
+            fpdepth = max(0, fpdepth - 1)
+        cleaned_filtered.append((kind, val))
+        i += 1
+    filtered = cleaned_filtered
+
+    spec_filtered = _specialize_sampler_param_helpers(filtered)
+    if spec_filtered is None:
+        return None, frozenset(), frozenset(), frozenset(), (), (), has_type_builtin, "unsupported_sampler_param"
+    filtered = _inline_void_init_helpers(spec_filtered)
+
+    pre_const_ints: set[str] = set()
+    for ci in range(len(filtered) - 2):
+        if filtered[ci] == ("IDENT", "const") and filtered[ci + 1] == ("IDENT", "int") and filtered[ci + 2][0] == "IDENT":
+            kc = ci + 2
+            while kc < len(filtered) and filtered[kc] != ("PUNCT", ";"):
+                if filtered[kc][0] == "IDENT" and (kc == ci + 2 or filtered[kc - 1] == ("PUNCT", ",")):
+                    pre_const_ints.add(filtered[kc][1])
+                kc += 1
+    filtered, new_loop_vars = _rewrite_loops_to_constant_bounds(filtered, pre_const_ints)
+    new_loop_vars |= flat_struct_locals
+    filtered, needed_bit_helpers = _lower_bitwise_tokens(filtered)
+
+    for kind, val in filtered:
+        if kind == "NUMBER" and val[-1] in {"u", "U"}:
+            return None, frozenset(), frozenset(), frozenset(), (), (), has_type_builtin, "uint_usage"
+        if kind == "OP" and val in {"&", "|", "^", "~", "<<", ">>", "&=", "|=", "^=", "<<=", ">>="}:
+            return None, frozenset(), frozenset(), frozenset(), (), (), has_type_builtin, "bitwise_operation"
+        if kind == "IDENT" and val in {"uint", "uvec2", "uvec3", "uvec4"}:
+            return None, frozenset(), frozenset(), frozenset(), (), (), has_type_builtin, "uint_usage"
+
+    return (
+        tuple(filtered),
+        frozenset(extra_out_vars),
+        frozenset(new_loop_vars),
+        frozenset(needed_bit_helpers),
+        tuple(v_varyings),
+        tuple(v_main_tokens),
+        has_type_builtin,
+        None,
+    )
+
+
+def convert_glsl_to_sksl(
+    code: str,
+    param_map: dict[str, str],
+    dxa_params: list[dict[str, Any]],
+    content_samplers: set[str],
+    empty_samplers: set[str] | None = None,
+    xyz_params: dict[str, tuple[str, str, str]] | None = None,
+    is_final_pass: bool = True,
+    extra_samplers: set[str] | None = None,
+    pass_index: int | None = None,
+    choice_value_map: dict[str, list[float]] | None = None,
+    synth_samplers: dict[str, str] | None = None,
+    orient_params: dict[str, str] | None = None,
+    stage_downsample: float = 1.0,
+    sampler_remap: dict[str, str] | None = None,
+    buffer_downsamples: dict[str, float] | None = None,
+    future_buffers: set[str] | None = None,
+    vertex_code: str | None = None,
+    active_frag_output: str = "fragColor",
+    const_param_defaults: dict[str, tuple[str, str]] | None = None,
+) -> tuple[str | None, str | None, list[str]]:
+    """Conservatively validate and convert a Nova GLSL shader to Dxa SkSL."""
+    empty_samplers = empty_samplers or set()
+    xyz_params = xyz_params or {}
+    extra_samplers = extra_samplers or set()
+    choice_value_map = choice_value_map or {}
+    synth_samplers = synth_samplers or {}
+    orient_params = orient_params or {}
+    sampler_remap = sampler_remap or {}
+    buffer_downsamples = buffer_downsamples or {}
+    future_buffers = future_buffers or set()
+    const_param_defaults = const_param_defaults or {}
+    if const_param_defaults:
+        param_map = dict(param_map)
+    coord_var = "_nova_coord" if stage_downsample > 1.001 else "coord"
+    caps_used: list[str] = []
+    if len(content_samplers) == 0:
+        caps_used.append("zero_or_multi_content")
+    elif len(content_samplers) > 1:
+        caps_used.append("zero_or_multi_content")
+    if empty_samplers:
+        caps_used.append("src_empty_procedural")
+    if xyz_params:
+        caps_used.append("type_builtin_xyz")
+    if pass_index is not None:
+        caps_used.append("multipass_graph")
+
+    (
+        filtered_tup,
+        extra_out_vars_fs,
+        new_loop_vars,
+        needed_bit_helpers,
+        v_varyings_tup,
+        v_main_tokens_tup,
+        has_type_builtin,
+        front_err,
+    ) = _preprocess_glsl_frontend(code, vertex_code)
+    if has_type_builtin and "type_builtin_xyz" not in caps_used:
+        caps_used.append("type_builtin_xyz")
+    if front_err or filtered_tup is None:
+        return None, front_err or "conversion_failed", caps_used
+
+    filtered = list(filtered_tup)
+    extra_out_vars = set(extra_out_vars_fs)
+    v_varyings = list(v_varyings_tup)
+    v_main_tokens = list(v_main_tokens_tup)
 
     # Top-level structure analysis + safe mutable-global handling
     depth = 0
@@ -2683,9 +4883,9 @@ def convert_glsl_to_sksl(
     has_main = False
     declared_funcs: set[str] = set()
     declared_consts: set[str] = set()
-    declared_locals: set[str] = set()
-    # Map global_name -> (decl_start_idx, decl_end_idx_excl, type_tok, init_tokens)
-    top_globals: dict[str, tuple[int, int, str, list[tuple[str, str]]]] = {}
+    declared_locals: set[str] = set(vname for _, vname in v_varyings) | set(new_loop_vars)
+    # Map global_name -> (decl_start_idx, decl_end_idx_excl, type_tok, init_tokens, arr_size_tokens)
+    top_globals: dict[str, tuple[int, int, str, list[tuple[str, str]], list[tuple[str, str]] | None]] = {}
     used_time = False
     used_layer = False
     used_pixel = False
@@ -2704,8 +4904,10 @@ def convert_glsl_to_sksl(
     # First pass: collect functions, consts, top-level globals, and locals
     i = 0
     current_func: str | None = None
-    refs_in_helpers: set[str] = set()
+    refs_in_helpers: dict[str, set[str]] = collections.defaultdict(set)
+    helper_calls: dict[str, set[str]] = collections.defaultdict(set)
     mutated_globals: set[str] = set()
+    mutated_in_helpers: set[str] = set()
     while i < len(filtered):
         kind, val = filtered[i]
         if val == "{":
@@ -2725,11 +4927,19 @@ def convert_glsl_to_sksl(
                 i += 1
                 continue
             if kind == "IDENT" and val == "const":
-                if i + 2 < len(filtered) and filtered[i + 2][0] == "IDENT":
-                    declared_consts.add(filtered[i + 2][1])
-                while i < len(filtered) and filtered[i] != ("PUNCT", ";"):
-                    i += 1
-                i += 1
+                k_c = i + 2
+                cpdepth = 0
+                while k_c < len(filtered) and filtered[k_c] != ("PUNCT", ";"):
+                    ctk, ctv = filtered[k_c]
+                    if ctv == "(":
+                        cpdepth += 1
+                    elif ctv == ")":
+                        cpdepth = max(0, cpdepth - 1)
+                    elif cpdepth == 0 and ctk == "IDENT":
+                        if k_c == i + 2 or filtered[k_c - 1] == ("PUNCT", ","):
+                            declared_consts.add(ctv)
+                    k_c += 1
+                i = k_c + 1
                 continue
             if kind == "IDENT" and val in all_type_names:
                 if i + 1 < len(filtered) and filtered[i + 1][0] == "IDENT":
@@ -2750,33 +4960,81 @@ def convert_glsl_to_sksl(
                                     break
                             elif filtered[j][0] == "IDENT" and filtered[j][1] in {"sampler2D", "shader"}:
                                 return None, "unsupported_sampler_param", caps_used
-                            elif filtered[j][0] == "IDENT" and filtered[j][1] not in all_type_names:
+                            elif filtered[j][0] == "IDENT" and filtered[j][1] not in all_type_names and filtered[j][1] not in {"in", "out", "inout", "const"}:
                                 declared_locals.add(filtered[j][1])
                             j += 1
                     else:
-                        # Top-level global variable declaration: TYPE NAME [= init] ;
+                        # Top-level global variable declaration: TYPE NAME [= init] ; or TYPE NAME[N] ;
                         if val == "void":
                             return None, "mutable_global", caps_used
                         j = i + 2
-                        while j < len(filtered) and filtered[j] != ("PUNCT", ";"):
-                            if filtered[j] == ("PUNCT", "[") or filtered[j] == ("PUNCT", ","):
+                        arr_size_toks: list[tuple[str, str]] | None = None
+                        if j < len(filtered) and filtered[j] == ("PUNCT", "["):
+                            k_arr = j + 1
+                            while k_arr < len(filtered) and filtered[k_arr] != ("PUNCT", "]"):
+                                k_arr += 1
+                            if k_arr >= len(filtered) or k_arr == j + 1:
                                 return None, "mutable_global", caps_used
-                            j += 1
-                        if j >= len(filtered):
-                            return None, "mutable_global", caps_used
-                        init_toks = filtered[i + 3:j] if (i + 2 < j and filtered[i + 2] == ("OP", "=")) else []
-                        if not init_toks and i + 2 != j:
-                            return None, "mutable_global", caps_used
-                        top_globals[fname] = (i, j + 1, val, init_toks)
-                        i = j + 1
-                        continue
+                            arr_size_toks = filtered[j + 1:k_arr]
+                            j = k_arr + 1
+                            if j >= len(filtered) or filtered[j] != ("PUNCT", ";"):
+                                return None, "mutable_global", caps_used
+                            init_toks = []
+                            top_globals[fname] = (i, j + 1, val, init_toks, arr_size_toks)
+                            i = j + 1
+                            continue
+                        else:
+                            gpdepth = 0
+                            decl_items: list[tuple[str, list[tuple[str, str]]]] = []
+                            cur_start = i + 1
+                            bad_global = False
+                            while j < len(filtered) and filtered[j] != ("PUNCT", ";"):
+                                if filtered[j] == ("PUNCT", "("):
+                                    gpdepth += 1
+                                elif filtered[j] == ("PUNCT", ")"):
+                                    gpdepth = max(0, gpdepth - 1)
+                                elif gpdepth == 0 and filtered[j] == ("PUNCT", "["):
+                                    bad_global = True
+                                    break
+                                elif gpdepth == 0 and filtered[j] == ("PUNCT", ","):
+                                    seg = filtered[cur_start:j]
+                                    if not seg or seg[0][0] != "IDENT":
+                                        bad_global = True
+                                        break
+                                    dname = seg[0][1]
+                                    dinit = seg[2:] if (len(seg) >= 3 and seg[1] == ("OP", "=")) else ([] if len(seg) == 1 else None)
+                                    if dinit is None:
+                                        bad_global = True
+                                        break
+                                    decl_items.append((dname, dinit))
+                                    cur_start = j + 1
+                                j += 1
+                            if bad_global or j >= len(filtered):
+                                return None, "mutable_global", caps_used
+                            seg = filtered[cur_start:j]
+                            if not seg or seg[0][0] != "IDENT":
+                                return None, "mutable_global", caps_used
+                            dname = seg[0][1]
+                            dinit = seg[2:] if (len(seg) >= 3 and seg[1] == ("OP", "=")) else ([] if len(seg) == 1 else None)
+                            if dinit is None:
+                                return None, "mutable_global", caps_used
+                            decl_items.append((dname, dinit))
+                            for dname, dinit in decl_items:
+                                top_globals[dname] = (i, j + 1, val, dinit, None)
+                            i = j + 1
+                            continue
         elif depth > 0:
+            if kind == "IDENT" and val == "discard" and (not current_func or current_func != "main"):
+                return None, "unsupported_identifier:discard", caps_used
             if current_func and current_func != "main" and kind == "IDENT":
-                if val in xyz_params:
-                    return None, "unsupported_xyz_in_helper", caps_used
-                refs_in_helpers.add(val)
+                if not (i > 0 and filtered[i - 1] == ("PUNCT", ".")):
+                    refs_in_helpers[val].add(current_func)
+                    if i + 1 < len(filtered) and filtered[i + 1] == ("PUNCT", "("):
+                        helper_calls[current_func].add(val)
             if kind == "IDENT" and i + 1 < len(filtered) and filtered[i + 1][0] == "OP" and filtered[i + 1][1] in {"=", "+=", "-=", "*=", "/=", "++", "--"}:
                 mutated_globals.add(val)
+                if current_func and current_func != "main":
+                    mutated_in_helpers.add(val)
             if kind == "IDENT" and val == "for":
                 if i + 1 >= len(filtered) or filtered[i + 1] != ("PUNCT", "("):
                     return None, "dynamic_loop", caps_used
@@ -2802,41 +5060,102 @@ def convert_glsl_to_sksl(
                 for ck, cv in cond_tokens:
                     if ck == "IDENT" and cv in param_map:
                         return None, "dynamic_loop", caps_used
-            if kind == "IDENT" and val in all_type_names:
+            if kind == "IDENT" and val in all_type_names and i + 1 < len(filtered) and filtered[i + 1][0] == "IDENT":
                 j = i + 1
-                while j < len(filtered) and filtered[j] not in {("PUNCT", ";"), ("PUNCT", ")")}:
-                    if filtered[j][0] == "IDENT" and (j == i + 1 or filtered[j - 1] == ("PUNCT", ",")):
-                        declared_locals.add(filtered[j][1])
+                vp = 0
+                vb = 0
+                while j < len(filtered):
+                    jtk, jtv = filtered[j]
+                    if jtv == "(":
+                        vp += 1
+                    elif jtv == ")":
+                        if vp == 0:
+                            break
+                        vp -= 1
+                    elif jtv == "[":
+                        vb += 1
+                    elif jtv == "]":
+                        vb = max(0, vb - 1)
+                    elif vp == 0 and vb == 0:
+                        if jtv == ";":
+                            break
+                        if jtk == "IDENT" and (j == i + 1 or filtered[j - 1] == ("PUNCT", ",")):
+                            declared_locals.add(jtv)
                     j += 1
         i += 1
 
-    # Classify top-level globals: const promotion or hoist into main
+    # Check ac[A-Z]* tokens now that declared_funcs, declared_locals, and declared_consts are known
+    all_known_samplers = content_samplers | empty_samplers | extra_samplers | future_buffers | set(synth_samplers) | set(sampler_remap)
+    for kind, val in filtered:
+        if kind == "IDENT" and val.startswith("ac") and len(val) > 2 and val[2].isupper():
+            if val not in SUPPORTED_AC_TOKENS and val not in declared_funcs and val not in declared_locals and val not in declared_consts and val not in top_globals and val not in all_known_samplers:
+                return None, f"unsupported_builtin:{val}", caps_used
+
+    # Classify top-level globals: const promotion, hoist into main, or pass read-only into helpers
     promote_const: set[str] = set()
-    hoist_to_main: list[tuple[str, str, list[tuple[str, str]]]] = []
+    hoist_to_main: list[tuple[str, str, list[tuple[str, str]], list[tuple[str, str]] | None]] = []
     skip_ranges: list[tuple[int, int]] = []
+    helper_extra_globals: dict[str, list[tuple[str, str]]] = collections.defaultdict(list)
+    for xname in xyz_params:
+        for fn in refs_in_helpers.get(xname, set()):
+            if xname in mutated_in_helpers:
+                return None, "unsupported_xyz_in_helper", caps_used
+            helper_extra_globals[fn].append(("vec3", xname))
     if top_globals:
         caps_used.append("mutable_global_rewrite")
-    for gname, (gstart, gend, gtype, ginit) in top_globals.items():
-        if gname not in mutated_globals and ginit and all(
+    seen_skip_ranges: set[tuple[int, int]] = set()
+    for gname, (gstart, gend, gtype, ginit, garr) in top_globals.items():
+        if not garr and gname not in mutated_globals and ginit and all(
             (tk in {"NUMBER", "OP", "PUNCT"} or (tk == "IDENT" and (tv in declared_consts or tv in GLSL_TYPE_MAP or tv in SKSL_BUILTINS or tv in all_type_names)))
             for tk, tv in ginit
         ):
             promote_const.add(gname)
             declared_consts.add(gname)
         elif gname not in refs_in_helpers and gname not in param_map:
-            hoist_to_main.append((gtype, gname, ginit))
-            skip_ranges.append((gstart, gend))
+            hoist_to_main.append((gtype, gname, ginit, garr))
+            if (gstart, gend) not in seen_skip_ranges:
+                skip_ranges.append((gstart, gend))
+                seen_skip_ranges.add((gstart, gend))
             declared_locals.add(gname)
+        elif not garr and gname not in mutated_in_helpers and gname not in param_map:
+            hoist_to_main.append((gtype, gname, ginit, None))
+            if (gstart, gend) not in seen_skip_ranges:
+                skip_ranges.append((gstart, gend))
+                seen_skip_ranges.add((gstart, gend))
+            declared_locals.add(gname)
+            for fn in refs_in_helpers.get(gname, set()):
+                helper_extra_globals[fn].append((gtype, gname))
         else:
             return None, "mutable_global", caps_used
+
+    # Propagate helper_extra_globals transitively across helper call graph
+    changed_hg = True
+    while changed_hg:
+        changed_hg = False
+        for caller, callees in helper_calls.items():
+            for callee in callees:
+                if callee in helper_extra_globals:
+                    cur_list = helper_extra_globals[caller]
+                    cur_names = {n for _, n in cur_list}
+                    for gt, gn in helper_extra_globals[callee]:
+                        if gn not in cur_names:
+                            cur_list.append((gt, gn))
+                            cur_names.add(gn)
+                            changed_hg = True
 
     if not has_main:
         return None, "missing_main", caps_used
 
     # Check output writes (direct fragColor = expr; vs partial/compound/multi writes into outColor)
-    needs_out_color = False
+    all_frag_outs = {"fragColor", "fragColor1", "fragColor2", "fragColor3"}
+    used_body_pre = {tv for tk, tv in filtered if tk == "IDENT"}
+    inactive_frag_outs = sorted(((all_frag_outs | extra_out_vars) - {active_frag_output}) & used_body_pre)
+    out_var_names = {active_frag_output, "gl_FragColor"}
+    if active_frag_output == "fragColor":
+        out_var_names |= (extra_out_vars - all_frag_outs)
+    needs_out_color = bool(extra_out_vars) or (active_frag_output != "fragColor")
     for idx in range(len(filtered)):
-        if filtered[idx][0] == "IDENT" and filtered[idx][1] in {"fragColor", "gl_FragColor"}:
+        if filtered[idx][0] == "IDENT" and filtered[idx][1] in out_var_names:
             has_frag_color = True
             if idx + 1 < len(filtered) and filtered[idx + 1] == ("PUNCT", "."):
                 needs_out_color = True
@@ -2848,18 +5167,38 @@ def convert_glsl_to_sksl(
                 # Inside if (...) fragColor = ...; without braces - safe with outColor
                 needs_out_color = True
 
-    # Also use outColor when fragColor is assigned more than once or alongside return;
+    # Also use outColor when output is assigned more than once or discard is present
     if not needs_out_color:
-        frag_count = sum(1 for tk, tv in filtered if tk == "IDENT" and tv in {"fragColor", "gl_FragColor"})
+        frag_count = sum(1 for tk, tv in filtered if tk == "IDENT" and tv in out_var_names)
         if frag_count > 1:
             needs_out_color = True
 
     if not has_frag_color:
-        return None, "missing_output_assignment", caps_used
+        if active_frag_output != "fragColor" and any(tk == "IDENT" and tv == "fragColor" for tk, tv in filtered):
+            # MRT pass didn't assign this secondary slot directly; treat as returning transparent
+            needs_out_color = True
+        else:
+            return None, "missing_output_assignment", caps_used
 
-    # Detect whether gmLum or getTexSize are referenced and not already user-declared
-    uses_gmlum = any(tk == "IDENT" and tv == "gmLum" for tk, tv in filtered) and "gmLum" not in declared_funcs
-    uses_get_tex_size = any(tk == "IDENT" and tv == "getTexSize" for tk, tv in filtered) and "getTexSize" not in declared_funcs
+    # Detect whether gmLum, getTexSize, orient mat helper, trunc, or acDirParaUv are needed
+    uses_gmlum = "gmLum" in used_body_pre and "gmLum" not in declared_funcs
+    uses_get_tex_size = "getTexSize" in used_body_pre and "getTexSize" not in declared_funcs
+    uses_orient_mat = bool(orient_params) and (
+        any(tk == "IDENT" and tv in orient_params for tk, tv in filtered)
+        or any(tk == "IDENT" and tv in orient_params for tk, tv in v_main_tokens)
+    )
+    uses_trunc = "trunc" in used_body_pre and "trunc" not in declared_funcs
+    uses_round = "round" in used_body_pre and "round" not in declared_funcs
+    uses_round_even = "roundEven" in used_body_pre and "roundEven" not in declared_funcs
+    uses_tanh = "tanh" in used_body_pre and "tanh" not in declared_funcs
+    uses_isinf = "isinf" in used_body_pre and "isinf" not in declared_funcs
+    uses_isnan = "isnan" in used_body_pre and "isnan" not in declared_funcs
+    uses_dir_para_uv = "acDirParaUv" in used_body_pre and "acDirParaUv" not in declared_funcs
+    uses_pack_f32 = "_nova_pack_f32" in used_body_pre and "_nova_pack_f32" not in declared_funcs
+    uses_unpack_f32 = "_nova_unpack_f32" in used_body_pre and "_nova_unpack_f32" not in declared_funcs
+    uses_pack_half2 = "_nova_pack_half2" in used_body_pre and "_nova_pack_half2" not in declared_funcs
+    uses_unpack_half2 = "_nova_unpack_half2" in used_body_pre and "_nova_unpack_half2" not in declared_funcs
+    uses_mesclar = "mesclarComoACamada" in used_body_pre and "mesclarComoACamada" not in declared_funcs
 
     # Build choice value remapper helpers for selectors with non-identity values
     choice_helpers: list[str] = []
@@ -2871,9 +5210,10 @@ def convert_glsl_to_sksl(
             declared_funcs.add(fn_name)
             branches = []
             for c_idx, c_v in enumerate(c_vals[:-1]):
-                branches.append(f"    if (idx < {c_idx + 0.5}) return {float(c_v)};")
+                branches.append(f"    if (_nova_idx < {c_idx + 0.5}) return {float(c_v)};")
             branches.append(f"    return {float(c_vals[-1])};")
-            choice_helpers.append(f"float {fn_name}(float idx) {{\n" + "\n".join(branches) + "\n}\n")
+            choice_helpers.append(f"float {fn_name}(float _nova_idx) {{\n" + "\n".join(branches) + "\n}\n")
+            declared_locals.add("_nova_idx")
 
     # Rewrite tokens into SkSL
     out_parts: list[str] = []
@@ -2883,6 +5223,215 @@ def convert_glsl_to_sksl(
     if uses_get_tex_size:
         out_parts.append("float2 getTexSize() { return size; }\n")
         declared_funcs.add("getTexSize")
+    if uses_orient_mat:
+        out_parts.append(
+            "float4x4 _nova_orient_mat(float _nova_deg) {\n"
+            "    float _nova_r = radians(_nova_deg);\n"
+            "    float _nova_c = cos(_nova_r);\n"
+            "    float _nova_s = sin(_nova_r);\n"
+            "    return float4x4(\n"
+            "        float4(_nova_c, _nova_s, 0.0, 0.0),\n"
+            "        float4(-_nova_s, _nova_c, 0.0, 0.0),\n"
+            "        float4(0.0, 0.0, 1.0, 0.0),\n"
+            "        float4(0.0, 0.0, 0.0, 1.0)\n"
+            "    );\n"
+            "}\n"
+        )
+        declared_funcs.add("_nova_orient_mat")
+        declared_locals.update({"_nova_deg", "_nova_r", "_nova_c", "_nova_s"})
+    if uses_trunc:
+        out_parts.append(
+            "float _nova_trunc(float _vt) { return sign(_vt) * floor(abs(_vt)); }\n"
+            "float2 _nova_trunc(float2 _vt) { return sign(_vt) * floor(abs(_vt)); }\n"
+            "float3 _nova_trunc(float3 _vt) { return sign(_vt) * floor(abs(_vt)); }\n"
+            "float4 _nova_trunc(float4 _vt) { return sign(_vt) * floor(abs(_vt)); }\n"
+        )
+        declared_funcs.add("_nova_trunc")
+        declared_locals.add("_vt")
+    if uses_round:
+        out_parts.append(
+            "float _nova_round(float _vr) { return sign(_vr) * floor(abs(_vr) + 0.5); }\n"
+            "float2 _nova_round(float2 _vr) { return sign(_vr) * floor(abs(_vr) + 0.5); }\n"
+            "float3 _nova_round(float3 _vr) { return sign(_vr) * floor(abs(_vr) + 0.5); }\n"
+            "float4 _nova_round(float4 _vr) { return sign(_vr) * floor(abs(_vr) + 0.5); }\n"
+        )
+        declared_funcs.add("_nova_round")
+        declared_locals.add("_vr")
+    if uses_round_even:
+        out_parts.append(
+            "float _nova_roundEven(float _vre) {\n"
+            "    float _fl = floor(_vre); float _fr = _vre - _fl;\n"
+            "    if (_fr < 0.5) return _fl;\n"
+            "    if (_fr > 0.5) return _fl + 1.0;\n"
+            "    return mod(_fl, 2.0) < 0.5 ? _fl : _fl + 1.0;\n"
+            "}\n"
+            "float2 _nova_roundEven(float2 _vre) { return float2(_nova_roundEven(_vre.x), _nova_roundEven(_vre.y)); }\n"
+            "float3 _nova_roundEven(float3 _vre) { return float3(_nova_roundEven(_vre.x), _nova_roundEven(_vre.y), _nova_roundEven(_vre.z)); }\n"
+            "float4 _nova_roundEven(float4 _vre) { return float4(_nova_roundEven(_vre.x), _nova_roundEven(_vre.y), _nova_roundEven(_vre.z), _nova_roundEven(_vre.w)); }\n"
+        )
+        declared_funcs.add("_nova_roundEven")
+        declared_locals.update({"_vre", "_fl", "_fr"})
+    if uses_tanh:
+        out_parts.append(
+            "float _nova_tanh(float _vx) { float _ex = exp(2.0 * clamp(_vx, -10.0, 10.0)); return (_ex - 1.0) / (_ex + 1.0); }\n"
+            "float2 _nova_tanh(float2 _vx) { float2 _ex = exp(2.0 * clamp(_vx, float2(-10.0), float2(10.0))); return (_ex - 1.0) / (_ex + 1.0); }\n"
+            "float3 _nova_tanh(float3 _vx) { float3 _ex = exp(2.0 * clamp(_vx, float3(-10.0), float3(10.0))); return (_ex - 1.0) / (_ex + 1.0); }\n"
+            "float4 _nova_tanh(float4 _vx) { float4 _ex = exp(2.0 * clamp(_vx, float4(-10.0), float4(10.0))); return (_ex - 1.0) / (_ex + 1.0); }\n"
+        )
+        declared_funcs.add("_nova_tanh")
+        declared_locals.update({"_vx", "_ex"})
+    if uses_isinf:
+        out_parts.append(
+            "bool _nova_isinf(float _vi) { return abs(_vi) > 1e30; }\n"
+            "bool2 _nova_isinf(float2 _vi) { return greaterThan(abs(_vi), float2(1e30)); }\n"
+            "bool3 _nova_isinf(float3 _vi) { return greaterThan(abs(_vi), float3(1e30)); }\n"
+            "bool4 _nova_isinf(float4 _vi) { return greaterThan(abs(_vi), float4(1e30)); }\n"
+        )
+        declared_funcs.add("_nova_isinf")
+        declared_locals.add("_vi")
+    if uses_isnan:
+        out_parts.append(
+            "bool _nova_isnan(float _vn) { return !(_vn == _vn); }\n"
+            "bool2 _nova_isnan(float2 _vn) { return notEqual(_vn, _vn); }\n"
+            "bool3 _nova_isnan(float3 _vn) { return notEqual(_vn, _vn); }\n"
+            "bool4 _nova_isnan(float4 _vn) { return notEqual(_vn, _vn); }\n"
+        )
+        declared_funcs.add("_nova_isnan")
+        declared_locals.add("_vn")
+    if uses_dir_para_uv:
+        out_parts.append(
+            "float2 acDirParaUv(float3 d) { d = normalize(d); return float2(atan(d.x, d.z) * 0.15915494 + 0.5, acos(clamp(d.y, -1.0, 1.0)) * 0.31830989); }\n"
+        )
+        declared_funcs.add("acDirParaUv")
+        declared_locals.add("d")
+    if uses_unpack_f32:
+        out_parts.append(
+            "float _nova_unpack_f32(float4 _vc) {\n"
+            "    float _b = floor(_vc.b * 255.0 + 0.5);\n"
+            "    if (_b < 0.5) return 0.0;\n"
+            "    float _r = floor(_vc.r * 255.0 + 0.5);\n"
+            "    float _g = floor(_vc.g * 255.0 + 0.5);\n"
+            "    float _sgn = _r >= 128.0 ? -1.0 : 1.0;\n"
+            "    float _hi = mod(_r, 128.0);\n"
+            "    float _mant = (_hi * 256.0 + _g) / 32768.0;\n"
+            "    return _sgn * (1.0 + _mant) * exp2(_b - 127.0);\n"
+            "}\n"
+        )
+        declared_funcs.add("_nova_unpack_f32")
+        declared_locals.update({"_vc", "_b", "_r", "_g", "_sgn", "_hi", "_mant"})
+    if uses_pack_f32:
+        out_parts.append(
+            "float4 _nova_pack_f32(float _vv) {\n"
+            "    float _av = abs(_vv);\n"
+            "    if (_av < 1e-30) return float4(0.0, 0.0, 0.0, 1.0);\n"
+            "    float _e = clamp(floor(log2(_av)), -126.0, 127.0);\n"
+            "    float _m = clamp(_av * exp2(-_e) - 1.0, 0.0, 0.99996948);\n"
+            "    float _eb = _e + 127.0;\n"
+            "    float _hi = floor(_m * 128.0);\n"
+            "    float _lo = floor(fract(_m * 128.0) * 255.999);\n"
+            "    float _r = (_vv < 0.0 ? 128.0 : 0.0) + _hi;\n"
+            "    return float4(_r / 255.0, _lo / 255.0, _eb / 255.0, 1.0);\n"
+            "}\n"
+        )
+        declared_funcs.add("_nova_pack_f32")
+        declared_locals.update({"_vv", "_av", "_e", "_m", "_eb", "_hi", "_lo", "_r"})
+    if uses_pack_half2:
+        out_parts.append(
+            "float4 _nova_pack_half2(float2 _vh) {\n"
+            "    float2 _vc2 = clamp(_vh, float2(0.0), float2(1.0));\n"
+            "    float _q0 = floor(_vc2.x * 65535.0 + 0.5);\n"
+            "    float _q1 = floor(_vc2.y * 65535.0 + 0.5);\n"
+            "    return float4(floor(_q0 / 256.0), mod(_q0, 256.0), floor(_q1 / 256.0), mod(_q1, 256.0)) / 255.0;\n"
+            "}\n"
+        )
+        declared_funcs.add("_nova_pack_half2")
+        declared_locals.update({"_vh", "_vc2", "_q0", "_q1"})
+    if uses_unpack_half2:
+        out_parts.append(
+            "float2 _nova_unpack_half2(float4 _vc4) {\n"
+            "    float4 _b4 = floor(_vc4 * 255.0 + 0.5);\n"
+            "    return float2((_b4.r * 256.0 + _b4.g) / 65535.0, (_b4.b * 256.0 + _b4.a) / 65535.0);\n"
+            "}\n"
+        )
+        declared_funcs.add("_nova_unpack_half2")
+        declared_locals.update({"_vc4", "_b4"})
+    if uses_mesclar:
+        out_parts.append(
+            "float3 mesclarComoACamada(float _bfm, float3 _bb, float3 _bt) {\n"
+            "    int _bm = int(_bfm + 0.5);\n"
+            "    if (_bm == 1) return min(_bb, _bt);\n"
+            "    if (_bm == 2) return _bb * _bt;\n"
+            "    if (_bm == 3) return float3(1.0) - min(float3(1.0), (float3(1.0) - _bb) / max(_bt, float3(1e-4)));\n"
+            "    if (_bm == 4) return max(float3(0.0), _bb + _bt - 1.0);\n"
+            "    if (_bm == 5) return max(_bb, _bt);\n"
+            "    if (_bm == 6) return _bb + _bt - _bb * _bt;\n"
+            "    if (_bm == 7) return min(float3(1.0), _bb / max(float3(1.0) - _bt, float3(1e-4)));\n"
+            "    if (_bm == 8) return min(float3(1.0), _bb + _bt);\n"
+            "    if (_bm == 9) return mix(2.0 * _bb * _bt, 1.0 - 2.0 * (1.0 - _bb) * (1.0 - _bt), step(float3(0.5), _bb));\n"
+            "    if (_bm == 10) return mix(_bb - (1.0 - 2.0 * _bt) * _bb * (1.0 - _bb), _bb + (2.0 * _bt - 1.0) * (sqrt(max(_bb, float3(0.0))) - _bb), step(float3(0.5), _bt));\n"
+            "    if (_bm == 11) return mix(2.0 * _bb * _bt, 1.0 - 2.0 * (1.0 - _bb) * (1.0 - _bt), step(float3(0.5), _bt));\n"
+            "    if (_bm == 12) return mix(1.0 - min(float3(1.0), (1.0 - _bb) / max(2.0 * _bt, float3(1e-4))), min(float3(1.0), _bb / max(2.0 * (1.0 - _bt), float3(1e-4))), step(float3(0.5), _bt));\n"
+            "    if (_bm == 13) return clamp(_bb + 2.0 * _bt - 1.0, 0.0, 1.0);\n"
+            "    if (_bm == 14) return mix(min(_bb, 2.0 * _bt), max(_bb, 2.0 * _bt - 1.0), step(float3(0.5), _bt));\n"
+            "    if (_bm == 15) return abs(_bb - _bt);\n"
+            "    if (_bm == 16) return _bb + _bt - 2.0 * _bb * _bt;\n"
+            "    if (_bm == 17) return max(float3(0.0), _bb - _bt);\n"
+            "    if (_bm == 18) return min(float3(1.0), _bb / max(_bt, float3(1e-4)));\n"
+            "    return _bt;\n"
+            "}\n"
+        )
+        declared_funcs.add("mesclarComoACamada")
+        declared_locals.update({"_bfm", "_bm", "_bb", "_bt"})
+    if "_nova_bit_shl" in needed_bit_helpers:
+        out_parts.append(
+            "int _nova_bit_shl(int _ba, int _bb) {\n"
+            "    if (_bb <= 0) return _ba;\n"
+            "    if (_bb >= 31) return 0;\n"
+            "    return int(floor(float(_ba) * exp2(float(_bb))));\n"
+            "}\n"
+        )
+        declared_funcs.add("_nova_bit_shl")
+        declared_locals.update({"_ba", "_bb"})
+    if "_nova_bit_shr" in needed_bit_helpers:
+        out_parts.append(
+            "int _nova_bit_shr(int _ba, int _bb) {\n"
+            "    if (_bb <= 0) return _ba;\n"
+            "    if (_bb >= 31) return 0;\n"
+            "    float _ua = _ba < 0 ? float(_ba) + 4294967296.0 : float(_ba);\n"
+            "    return int(floor(_ua / exp2(float(_bb))));\n"
+            "}\n"
+        )
+        declared_funcs.add("_nova_bit_shr")
+        declared_locals.update({"_ba", "_bb", "_ua"})
+    for _bfn, _bcond in (
+        ("_nova_bit_and", "mod(_ua, 2.0) > 0.5 && mod(_ub, 2.0) > 0.5"),
+        ("_nova_bit_or", "mod(_ua, 2.0) > 0.5 || mod(_ub, 2.0) > 0.5"),
+        ("_nova_bit_xor", "(mod(_ua, 2.0) > 0.5) != (mod(_ub, 2.0) > 0.5)"),
+    ):
+        if _bfn in needed_bit_helpers:
+            out_parts.append(
+                f"int {_bfn}(int _ba, int _bb) {{\n"
+                "    float _ua = _ba < 0 ? float(_ba) + 4294967296.0 : float(_ba);\n"
+                "    float _ub = _bb < 0 ? float(_bb) + 4294967296.0 : float(_bb);\n"
+                "    float _res = 0.0;\n"
+                "    float _bit = 1.0;\n"
+                "    for (int _bi = 0; _bi < 24; _bi++) {\n"
+                "        if (_ua < 0.5 && _ub < 0.5) break;\n"
+                f"        if ({_bcond}) _res += _bit;\n"
+                "        _ua = floor(_ua * 0.5);\n"
+                "        _ub = floor(_ub * 0.5);\n"
+                "        _bit *= 2.0;\n"
+                "    }\n"
+                "    return int(_res);\n"
+                "}\n"
+            )
+            declared_funcs.add(_bfn)
+            declared_locals.update({"_ba", "_bb", "_ua", "_ub", "_res", "_bit", "_bi"})
+    for raw_pid, (ctype, clit) in const_param_defaults.items():
+        cid = f"_nova_sub_{re.sub(r'[^A-Za-z0-9_]', '_', raw_pid)}"
+        param_map[raw_pid] = cid
+        declared_consts.add(cid)
+        out_parts.append(f"const {ctype} {cid} = {clit};\n")
     for ch in choice_helpers:
         out_parts.append(ch)
     if out_parts:
@@ -2924,25 +5473,127 @@ def convert_glsl_to_sksl(
             in_main_body = True
             continue
 
+        # Inject extra read-only-in-helper hoisted globals into helper definitions
+        if (
+            depth == 0
+            and kind == "IDENT"
+            and val in all_type_names
+            and i + 2 < len(filtered)
+            and filtered[i + 1][0] == "IDENT"
+            and filtered[i + 1][1] in helper_extra_globals
+            and filtered[i + 2] == ("PUNCT", "(")
+        ):
+            fn_name = filtered[i + 1][1]
+            parsed_sig = _split_call_args(filtered, i + 2)
+            if parsed_sig is not None:
+                sig_args, sig_close = parsed_sig
+                extra_g = helper_extra_globals[fn_name]
+                sk_ret = GLSL_TYPE_MAP.get(val, val)
+                out_parts.append(f"{sk_ret} {fn_name}(")
+                has_prev_p = any(bool(a) for a in sig_args)
+                for ai, sarg in enumerate(sig_args):
+                    if not sarg:
+                        continue
+                    if ai > 0:
+                        out_parts.append(", ")
+                    s_str, s_err = _convert_expr_tokens(
+                        sarg, param_map, content_samplers, empty_samplers, extra_samplers,
+                        choice_fn_map, synth_samplers, orient_params, coord_var,
+                        sampler_remap, buffer_downsamples, future_buffers, declared_locals,
+                    )
+                    if s_err:
+                        return None, s_err, caps_used
+                    out_parts.append(s_str)
+                for gtype, gname in extra_g:
+                    if has_prev_p:
+                        out_parts.append(", ")
+                    has_prev_p = True
+                    out_parts.append(f"{GLSL_TYPE_MAP.get(gtype, gtype)} {gname}")
+                out_parts.append(")")
+                i = sig_close + 1
+                continue
+
+        # Inject extra read-only-in-helper hoisted globals into helper calls
+        if (
+            depth > 0
+            and kind == "IDENT"
+            and val in helper_extra_globals
+            and i + 1 < len(filtered)
+            and filtered[i + 1] == ("PUNCT", "(")
+            and not (i > 0 and filtered[i - 1][1] in all_type_names)
+        ):
+            parsed_call = _split_call_args(filtered, i + 1)
+            if parsed_call is not None:
+                c_args, c_close = parsed_call
+                extra_g = helper_extra_globals[val]
+                out_parts.append(f"{val}(")
+                has_prev_c = any(bool(a) for a in c_args)
+                for ai, carg in enumerate(c_args):
+                    if not carg:
+                        continue
+                    if ai > 0:
+                        out_parts.append(", ")
+                    c_str, c_err = _convert_expr_tokens(
+                        carg, param_map, content_samplers, empty_samplers, extra_samplers,
+                        choice_fn_map, synth_samplers, orient_params, coord_var,
+                        sampler_remap, buffer_downsamples, future_buffers, declared_locals,
+                    )
+                    if c_err:
+                        return None, c_err, caps_used
+                    if "time" in c_str:
+                        used_time = True
+                    if "layer" in c_str:
+                        used_layer = True
+                    if "pixel" in c_str:
+                        used_pixel = True
+                    out_parts.append(c_str)
+                for _gt, gname in extra_g:
+                    if has_prev_c:
+                        out_parts.append(", ")
+                    has_prev_c = True
+                    out_parts.append(gname)
+                out_parts.append(")")
+                i = c_close + 1
+                continue
+
         if val == "{":
             depth += 1
             out_parts.append("{\n")
             if in_main_body and depth == 1 and not main_guard_emitted:
+                if stage_downsample > 1.001:
+                    out_parts.append(f"    float2 _nova_coord = coord * {float(stage_downsample)};\n")
+                    declared_locals.add("_nova_coord")
                 out_parts.append(
-                    "    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n"
+                    f"    if ({coord_var}.x < visible.x || {coord_var}.x > visible.z || {coord_var}.y < visible.y || {coord_var}.y > visible.w) {{\n"
                     "        return half4(0.0);\n"
                     "    }\n"
                 )
                 if needs_out_color:
-                    out_parts.append("    half4 outColor = half4(0.0);\n")
+                    out_parts.append("    float4 outColor = float4(0.0);\n")
                     declared_locals.add("outColor")
+                for inf_out in inactive_frag_outs:
+                    out_parts.append(f"    float4 {inf_out} = float4(0.0);\n")
+                    declared_locals.add(inf_out)
                 for xname, (xid, yid, zid) in xyz_params.items():
                     out_parts.append(f"    float3 {xname} = float3({xid}, {yid}, {zid});\n")
                     declared_locals.add(xname)
-                for htype, hname, hinit in hoist_to_main:
+                for htype, hname, hinit, harr in hoist_to_main:
                     sk_type = GLSL_TYPE_MAP.get(htype, htype)
-                    if hinit:
-                        hinit_str, herr = _convert_expr_tokens(hinit, param_map, content_samplers, empty_samplers, extra_samplers, choice_fn_map)
+                    if harr:
+                        arr_str, aerr = _convert_expr_tokens(
+                            harr, param_map, content_samplers, empty_samplers, extra_samplers,
+                            choice_fn_map, synth_samplers, orient_params, coord_var,
+                            sampler_remap, buffer_downsamples, future_buffers, declared_locals,
+                        )
+                        if aerr:
+                            return None, aerr, caps_used
+                        out_parts.append(f"    {sk_type} {hname}[{arr_str}];\n")
+                    elif hinit:
+                        hinit_str, herr = _convert_expr_tokens(
+                            hinit, param_map, content_samplers, empty_samplers, extra_samplers,
+                            choice_fn_map, synth_samplers, orient_params, coord_var,
+                            sampler_remap, buffer_downsamples, future_buffers, declared_locals,
+                        )
                         if herr:
                             return None, herr, caps_used
                         if "time" in hinit_str:
@@ -2954,6 +5605,17 @@ def convert_glsl_to_sksl(
                         out_parts.append(f"    {sk_type} {hname} = {hinit_str};\n")
                     else:
                         out_parts.append(f"    {sk_type} {hname};\n")
+                for vtype, vname in v_varyings:
+                    out_parts.append(f"    {GLSL_TYPE_MAP.get(vtype, vtype)} {vname};\n")
+                if v_main_tokens:
+                    vm_str, verr = _convert_expr_tokens(
+                        v_main_tokens, param_map, content_samplers, empty_samplers, extra_samplers,
+                        choice_fn_map, synth_samplers, orient_params, coord_var,
+                        sampler_remap, buffer_downsamples, future_buffers, declared_locals,
+                    )
+                    if verr:
+                        return None, verr, caps_used
+                    out_parts.append(f"    {vm_str}\n")
                 main_guard_emitted = True
             i += 1
             continue
@@ -2971,6 +5633,110 @@ def convert_glsl_to_sksl(
             i += 1
             continue
 
+        # Rewrite discard; inside main()
+        if in_main_body and kind == "IDENT" and val == "discard" and i + 1 < len(filtered) and filtered[i + 1] == ("PUNCT", ";"):
+            out_parts.append("return half4(0.0);")
+            i += 2
+            continue
+
+        # Rewrite trunc(x), round(x), isinf(x), isnan(x)
+        if kind == "IDENT" and val == "trunc" and uses_trunc and i + 1 < len(filtered) and filtered[i + 1] == ("PUNCT", "("):
+            out_parts.append("_nova_trunc")
+            i += 1
+            continue
+        if kind == "IDENT" and val == "round" and uses_round and i + 1 < len(filtered) and filtered[i + 1] == ("PUNCT", "("):
+            out_parts.append("_nova_round")
+            i += 1
+            continue
+        if kind == "IDENT" and val == "roundEven" and uses_round_even and i + 1 < len(filtered) and filtered[i + 1] == ("PUNCT", "("):
+            out_parts.append("_nova_roundEven")
+            i += 1
+            continue
+        if kind == "IDENT" and val == "tanh" and uses_tanh and i + 1 < len(filtered) and filtered[i + 1] == ("PUNCT", "("):
+            out_parts.append("_nova_tanh")
+            i += 1
+            continue
+        if kind == "IDENT" and val == "isinf" and uses_isinf and i + 1 < len(filtered) and filtered[i + 1] == ("PUNCT", "("):
+            out_parts.append("_nova_isinf")
+            i += 1
+            continue
+        if kind == "IDENT" and val == "isnan" and uses_isnan and i + 1 < len(filtered) and filtered[i + 1] == ("PUNCT", "("):
+            out_parts.append("_nova_isnan")
+            i += 1
+            continue
+
+        # Rewrite dFdx(x) / dFdy(x)
+        if kind == "IDENT" and val in {"dFdx", "dFdy"} and i + 1 < len(filtered) and filtered[i + 1] == ("PUNCT", "("):
+            parsed = _split_call_args(filtered, i + 1)
+            if parsed is None or len(parsed[0]) != 1:
+                return None, f"unsupported_identifier:{val}", caps_used
+            d_arg = parsed[0][0]
+            if d_arg == [("IDENT", "acScreenNorm"), ("PUNCT", "."), ("IDENT", "x")]:
+                out_parts.append("(1.0 / max(size.x, 1.0))")
+            elif d_arg == [("IDENT", "acScreenNorm"), ("PUNCT", "."), ("IDENT", "y")]:
+                out_parts.append("(1.0 / max(size.y, 1.0))")
+            else:
+                arg_str, aerr = _convert_expr_tokens(
+                    d_arg, param_map, content_samplers, empty_samplers, extra_samplers,
+                    choice_fn_map, synth_samplers, orient_params, coord_var,
+                    sampler_remap, buffer_downsamples, future_buffers, declared_locals,
+                )
+                if aerr:
+                    return None, aerr, caps_used
+                axis = "size.x" if val == "dFdx" else "size.y"
+                out_parts.append(f"(({arg_str}) * 0.0 + (1.0 / max({axis}, 1.0)))")
+            i = parsed[1] + 1
+            continue
+
+        # Rewrite fwidth(x) -> length(float2(1.0) / max(size, float2(1.0)))
+        if kind == "IDENT" and val == "fwidth" and i + 1 < len(filtered) and filtered[i + 1] == ("PUNCT", "("):
+            parsed = _split_call_args(filtered, i + 1)
+            if parsed is None:
+                return None, "unsupported_identifier:fwidth", caps_used
+            out_parts.append("(length(float2(1.0) / max(size, float2(1.0))))")
+            i = parsed[1] + 1
+            continue
+
+        # Rewrite inverse(acParaTela / acCamadaParaTela) -> float3x3(1.0)
+        if kind == "IDENT" and val == "inverse" and i + 1 < len(filtered) and filtered[i + 1] == ("PUNCT", "("):
+            parsed = _split_call_args(filtered, i + 1)
+            if parsed is not None and len(parsed[0]) == 1 and len(parsed[0][0]) == 1 and parsed[0][0][0][1] in {"acParaTela", "acCamadaParaTela"}:
+                out_parts.append("float3x3(1.0)")
+                i = parsed[1] + 1
+                continue
+
+        # Rewrite acTela(uv) / acBufferNoPonto(uv) / acPontoNoBuffer(p) -> (arg) if not user-declared
+        if kind == "IDENT" and val in {"acTela", "acBufferNoPonto", "acPontoNoBuffer"} and val not in declared_funcs and i + 1 < len(filtered) and filtered[i + 1] == ("PUNCT", "("):
+            parsed = _split_call_args(filtered, i + 1)
+            if parsed is not None and len(parsed[0]) == 1:
+                arg_str, aerr = _convert_expr_tokens(
+                    parsed[0][0], param_map, content_samplers, empty_samplers, extra_samplers,
+                    choice_fn_map, synth_samplers, orient_params, coord_var,
+                    sampler_remap, buffer_downsamples, future_buffers, declared_locals,
+                )
+                if aerr:
+                    return None, aerr, caps_used
+                out_parts.append(f"({arg_str})")
+                i = parsed[1] + 1
+                continue
+
+        # Rewrite samp.size -> size or (size / ds)
+        if (
+            kind == "IDENT"
+            and i + 2 < len(filtered)
+            and filtered[i + 1] == ("PUNCT", ".")
+            and filtered[i + 2] == ("IDENT", "size")
+            and val in (content_samplers | extra_samplers | empty_samplers | set(synth_samplers) | future_buffers)
+        ):
+            dxa_s = sampler_remap.get(val, "image" if val in content_samplers else val)
+            if val in empty_samplers or val in future_buffers:
+                out_parts.append("float2(1.0)")
+            else:
+                bds = buffer_downsamples.get(dxa_s, 1.0)
+                out_parts.append(f"(size / {float(bds)})" if bds > 1.001 else "size")
+            i += 3
+            continue
+
         # Rewrite getTexSize(...) -> getTexSize()
         if kind == "IDENT" and val == "getTexSize" and uses_get_tex_size and i + 1 < len(filtered) and filtered[i + 1] == ("PUNCT", "("):
             parsed = _split_call_args(filtered, i + 1)
@@ -2983,64 +5749,54 @@ def convert_glsl_to_sksl(
 
         # Rewrite textureSize(sampler, 0) -> int2(size)
         if kind == "IDENT" and val == "textureSize" and i + 1 < len(filtered) and filtered[i + 1] == ("PUNCT", "("):
-            j = i + 2
-            pdepth = 1
-            args: list[list[tuple[str, str]]] = [[]]
-            while j < len(filtered) and pdepth > 0:
-                tk, tv = filtered[j]
-                if tv == "(":
-                    pdepth += 1
-                    args[-1].append((tk, tv))
-                elif tv == ")":
-                    pdepth -= 1
-                    if pdepth == 0:
-                        break
-                    args[-1].append((tk, tv))
-                elif tv == "," and pdepth == 1:
-                    args.append([])
-                else:
-                    args[-1].append((tk, tv))
-                j += 1
+            parsed = _split_call_args(filtered, i + 1)
+            if parsed is None:
+                return None, "unsupported_texture_call", caps_used
+            args, j = parsed
             if len(args) != 2 or len(args[0]) != 1 or args[0][0][0] != "IDENT":
                 return None, "unsupported_texture_call", caps_used
             samp = args[0][0][1]
+            if samp in synth_samplers or samp in future_buffers:
+                out_parts.append("int2(size)")
+                i = j + 1
+                continue
             if samp in empty_samplers:
-                return None, "unsupported_empty_texture_size", caps_used
-            if samp not in content_samplers and samp not in extra_samplers:
+                out_parts.append("int2(1, 1)")
+                i = j + 1
+                continue
+            dxa_samp = _resolve_dxa_sampler(samp, content_samplers, extra_samplers, sampler_remap)
+            if not dxa_samp:
                 return None, f"unresolved_sampler:{samp}", caps_used
-            out_parts.append("int2(size)")
+            bds = buffer_downsamples.get(dxa_samp, 1.0)
+            out_parts.append(f"int2(size / {float(bds)})" if bds > 1.001 else "int2(size)")
             i = j + 1
             continue
 
         # Rewrite texelFetch(sampler, coordExpr, 0)
         if kind == "IDENT" and val == "texelFetch" and i + 1 < len(filtered) and filtered[i + 1] == ("PUNCT", "("):
-            j = i + 2
-            pdepth = 1
-            args = [[]]
-            while j < len(filtered) and pdepth > 0:
-                tk, tv = filtered[j]
-                if tv == "(":
-                    pdepth += 1
-                    args[-1].append((tk, tv))
-                elif tv == ")":
-                    pdepth -= 1
-                    if pdepth == 0:
-                        break
-                    args[-1].append((tk, tv))
-                elif tv == "," and pdepth == 1:
-                    args.append([])
-                else:
-                    args[-1].append((tk, tv))
-                j += 1
+            parsed = _split_call_args(filtered, i + 1)
+            if parsed is None:
+                return None, "unsupported_texture_call", caps_used
+            args, j = parsed
             if len(args) != 3 or len(args[0]) != 1 or args[0][0][0] != "IDENT":
                 return None, "unsupported_texture_call", caps_used
             samp = args[0][0][1]
-            if samp in empty_samplers:
-                return None, "unsupported_empty_texel_fetch", caps_used
-            dxa_samp = "image" if samp in content_samplers else (samp if samp in extra_samplers else "")
+            if samp in synth_samplers:
+                out_parts.append(synth_samplers[samp])
+                i = j + 1
+                continue
+            if samp in future_buffers or samp in empty_samplers:
+                out_parts.append("float4(0.0)")
+                i = j + 1
+                continue
+            dxa_samp = _resolve_dxa_sampler(samp, content_samplers, extra_samplers, sampler_remap)
             if not dxa_samp:
                 return None, f"unresolved_sampler:{samp}", caps_used
-            coord_converted, err = _convert_expr_tokens(args[1], param_map, content_samplers, empty_samplers, extra_samplers, choice_fn_map)
+            coord_converted, err = _convert_expr_tokens(
+                args[1], param_map, content_samplers, empty_samplers, extra_samplers,
+                choice_fn_map, synth_samplers, orient_params, coord_var,
+                sampler_remap, buffer_downsamples, future_buffers, declared_locals,
+            )
             if err:
                 return None, err, caps_used
             if "time" in coord_converted:
@@ -3049,49 +5805,41 @@ def convert_glsl_to_sksl(
                 used_layer = True
             if "pixel" in coord_converted:
                 used_pixel = True
-            out_parts.append(
-                f"float4(unpremul({dxa_samp}.eval(clamp(float2({coord_converted}) + 0.5, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))))"
-            )
+            bds = buffer_downsamples.get(dxa_samp, 1.0)
+            _, vis_lo, vis_hi = _eval_bounds_for_ds(bds)
+            coord_expr = f"(float2({coord_converted}) / {float(bds)})" if bds > 1.001 else f"float2({coord_converted})"
+            out_parts.append(f"float4(unpremul({dxa_samp}.eval(clamp({coord_expr} + 0.5, {vis_lo}, {vis_hi}))))")
             i = j + 1
             continue
 
         # Rewrite texture(sampler, uv) / texture2D(sampler, uv) / texture2DCv(sampler.texture, uv)
         if kind == "IDENT" and val in {"texture", "texture2D", "texture2DCv"} and i + 1 < len(filtered) and filtered[i + 1] == ("PUNCT", "("):
-            j = i + 2
-            pdepth = 1
-            args = [[]]
-            while j < len(filtered) and pdepth > 0:
-                tk, tv = filtered[j]
-                if tv == "(":
-                    pdepth += 1
-                    args[-1].append((tk, tv))
-                elif tv == ")":
-                    pdepth -= 1
-                    if pdepth == 0:
-                        break
-                    args[-1].append((tk, tv))
-                elif tv == "," and pdepth == 1:
-                    args.append([])
-                else:
-                    args[-1].append((tk, tv))
-                j += 1
+            parsed = _split_call_args(filtered, i + 1)
+            if parsed is None:
+                return None, "unsupported_texture_call", caps_used
+            args, j = parsed
             s_arg = args[0] if args else []
             if len(s_arg) == 3 and s_arg[0][0] == "IDENT" and s_arg[1] == ("PUNCT", ".") and s_arg[2] == ("IDENT", "texture"):
                 s_arg = [s_arg[0]]
             if len(args) != 2 or len(s_arg) != 1 or s_arg[0][0] != "IDENT":
                 return None, "unsupported_texture_call", caps_used
             samp = s_arg[0][1]
-            if samp in empty_samplers:
+            if samp in synth_samplers:
+                out_parts.append(synth_samplers[samp])
+                i = j + 1
+                continue
+            if samp in empty_samplers or samp in future_buffers:
                 out_parts.append("float4(0.0)")
                 i = j + 1
                 continue
-            if samp in content_samplers:
-                dxa_samp = "image"
-            elif samp in extra_samplers:
-                dxa_samp = samp
-            else:
+            dxa_samp = _resolve_dxa_sampler(samp, content_samplers, extra_samplers, sampler_remap)
+            if not dxa_samp:
                 return None, f"unresolved_sampler:{samp}", caps_used
-            uv_converted, err = _convert_expr_tokens(args[1], param_map, content_samplers, empty_samplers, extra_samplers, choice_fn_map)
+            uv_converted, err = _convert_expr_tokens(
+                args[1], param_map, content_samplers, empty_samplers, extra_samplers,
+                choice_fn_map, synth_samplers, orient_params, coord_var,
+                sampler_remap, buffer_downsamples, future_buffers, declared_locals,
+            )
             if err:
                 return None, err, caps_used
             if "time" in uv_converted:
@@ -3100,14 +5848,14 @@ def convert_glsl_to_sksl(
                 used_layer = True
             if "pixel" in uv_converted:
                 used_pixel = True
-            out_parts.append(
-                f"float4(unpremul({dxa_samp}.eval(clamp(({uv_converted}) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))))"
-            )
+            bds = buffer_downsamples.get(dxa_samp, 1.0)
+            scale_expr, vis_lo, vis_hi = _eval_bounds_for_ds(bds)
+            out_parts.append(f"float4(unpremul({dxa_samp}.eval(clamp(({uv_converted}) * {scale_expr}, {vis_lo}, {vis_hi}))))")
             i = j + 1
             continue
 
-        # Rewrite fragColor / gl_FragColor
-        if kind == "IDENT" and val in {"fragColor", "gl_FragColor"}:
+        # Rewrite fragColor / gl_FragColor / custom out vec4
+        if kind == "IDENT" and val in out_var_names:
             if needs_out_color:
                 out_parts.append("outColor")
                 if i + 1 < len(filtered) and filtered[i + 1][0] in {"IDENT", "NUMBER", "OP"}:
@@ -3121,7 +5869,11 @@ def convert_glsl_to_sksl(
             while j < len(filtered) and filtered[j] != ("PUNCT", ";"):
                 expr_tokens.append(filtered[j])
                 j += 1
-            expr_str, err = _convert_expr_tokens(expr_tokens, param_map, content_samplers, empty_samplers, extra_samplers, choice_fn_map)
+            expr_str, err = _convert_expr_tokens(
+                expr_tokens, param_map, content_samplers, empty_samplers, extra_samplers,
+                choice_fn_map, synth_samplers, orient_params, coord_var,
+                sampler_remap, buffer_downsamples, future_buffers, declared_locals,
+            )
             if err:
                 return None, err, caps_used
             if "time" in expr_str:
@@ -3148,8 +5900,10 @@ def convert_glsl_to_sksl(
         # Normal token mapping
         prev_tok = filtered[i - 1] if i > 0 else None
         next_tok = filtered[i + 1] if i + 1 < len(filtered) else None
+        is_local_decl = val in (declared_locals | declared_funcs | declared_consts) and val not in param_map
         mapped, t_flag, l_flag, px_flag = _map_single_token(
-            kind, val, param_map, content_samplers, extra_samplers, choice_fn_map, prev_tok, next_tok
+            kind, val, param_map, content_samplers, extra_samplers, choice_fn_map,
+            prev_tok, next_tok, orient_params, coord_var, sampler_remap, is_local_decl,
         )
         if t_flag:
             used_time = True
@@ -3174,37 +5928,39 @@ def convert_glsl_to_sksl(
         | declared_consts
         | declared_locals
         | set(param_map.values())
+        | {p["id"] for p in dxa_params}
         | extra_samplers
+        | set(sampler_remap.values())
     )
-    for tk, tv in tokenize_glsl(body):
-        if tk == "IDENT" and tv not in known_idents:
-            # Allow swizzles after '.'
-            pass
-    # More precise dot-aware unresolved identifier check
     body_tokens = tokenize_glsl(body)
+    used_body_idents: set[str] = set()
     for idx, (tk, tv) in enumerate(body_tokens):
         if tk != "IDENT":
             continue
         if idx > 0 and body_tokens[idx - 1] == ("PUNCT", "."):
             continue
+        used_body_idents.add(tv)
         if tv not in known_idents:
             return None, f"unresolved_identifier:{tv}", caps_used
 
     # Build uniform header
-    header_lines = [
-        "uniform shader image;",
-    ]
-    for es in sorted(extra_samplers):
-        header_lines.append(f"uniform shader {es};")
+    header_lines: list[str] = []
+    if "image" in used_body_idents or not extra_samplers:
+        header_lines.append("uniform shader image;")
+    for es in sorted((extra_samplers | set(sampler_remap.values())) - {"image"}):
+        if es in used_body_idents:
+            header_lines.append(f"uniform shader {es};")
     header_lines.extend([
         "uniform float2 size;",
         "uniform float4 visible;",
     ])
-    if used_time:
+    if used_time or "time" in used_body_idents:
         header_lines.append("uniform float time;")
-    if used_layer:
+    if "duration" in used_body_idents:
+        header_lines.append("uniform float duration;")
+    if used_layer or "layer" in used_body_idents:
         header_lines.append("uniform float2 layer;")
-    if used_pixel:
+    if used_pixel or "pixel" in used_body_idents:
         header_lines.append("uniform float pixel;")
     if pass_index is not None:
         header_lines.append(f"const int _nova_pass = {pass_index};")
@@ -3226,6 +5982,32 @@ def convert_glsl_to_sksl(
     return full_sksl, None, caps_used
 
 
+def _resolve_dxa_sampler(
+    samp: str,
+    content_samplers: set[str],
+    extra_samplers: set[str],
+    sampler_remap: dict[str, str] | None = None,
+) -> str:
+    if sampler_remap and samp in sampler_remap:
+        return sampler_remap[samp]
+    if samp in content_samplers:
+        return "image"
+    if samp in extra_samplers:
+        return samp
+    return ""
+
+
+def _eval_bounds_for_ds(bds: float) -> tuple[str, str, str]:
+    if bds > 1.001:
+        s = float(bds)
+        return (
+            f"(size / {s})",
+            f"(visible.xy / {s} + 0.5)",
+            f"max(visible.xy / {s} + 0.5, visible.zw / {s} - 0.5)",
+        )
+    return "size", "visible.xy + 0.5", "max(visible.xy + 0.5, visible.zw - 0.5)"
+
+
 def _map_single_token(
     kind: str,
     val: str,
@@ -3235,11 +6017,17 @@ def _map_single_token(
     choice_fn_map: dict[str, str] | None = None,
     prev_tok: tuple[str, str] | None = None,
     next_tok: tuple[str, str] | None = None,
+    orient_params: dict[str, str] | None = None,
+    coord_var: str = "coord",
+    sampler_remap: dict[str, str] | None = None,
+    is_local_decl: bool = False,
 ) -> tuple[str, bool, bool, bool]:
     used_time = False
     used_layer = False
     used_pixel = False
     choice_fn_map = choice_fn_map or {}
+    orient_params = orient_params or {}
+    sampler_remap = sampler_remap or {}
     if kind == "NUMBER":
         if val.endswith(("f", "F")):
             val = val[:-1]
@@ -3247,31 +6035,68 @@ def _map_single_token(
     if kind == "IDENT":
         if val in GLSL_TYPE_MAP:
             return GLSL_TYPE_MAP[val], False, False, False
-        if val in {"acScreenNorm", "vTexCoord", "acLayerNorm"}:
-            return "(coord / max(size, float2(1.0)))", False, False, False
+        if is_local_decl:
+            return val, False, False, False
+        if val in {"acScreenNorm", "vTexCoord", "acLayerNorm", "acLayerNormAm"}:
+            return f"({coord_var} / max(size, float2(1.0)))", False, False, False
         if val == "acLayerCenterNorm":
-            return "((coord / max(size, float2(1.0))) - 0.5)", False, False, False
+            return f"(({coord_var} / max(size, float2(1.0))) - 0.5)", False, False, False
+        if val in {"acLayerCenter", "acCentroDaCamadaPx", "acCentroDaCamada"}:
+            return "(size * 0.5)", False, False, False
+        if val == "acCentroDaCamadaNorm":
+            return "float2(0.5)", False, False, False
+        if val == "acFrameDuration":
+            return "(1.0 / 30.0)", False, False, False
         if val == "acLayerToScreen":
             is_mat = (prev_tok == ("OP", "*")) or (next_tok == ("OP", "*")) or (prev_tok == ("PUNCT", ",") and next_tok == ("PUNCT", ")"))
-            return "float4x4(1.0)" if is_mat else "coord", False, False, False
-        if val in {"acResolution", "acScreenSize", "uResolution", "acTamanhoDaTela"}:
+            return "float4x4(1.0)" if is_mat else coord_var, False, False, False
+        if val == "acLTS":
+            return "float4x4(1.0)", False, False, False
+        if val in {"acParaTela", "acCamadaParaTela"}:
+            return "float3x3(1.0)", False, False, False
+        if val in {"acResolution", "acScreenSize", "uResolution", "acTamanhoDaTela", "acPreviewSize"}:
             return "size", False, False, False
         if val == "acTexelSize":
             return "(1.0 / max(size, float2(1.0)))", False, False, False
         if val in {"acTime", "uTime"}:
             return "time", True, False, False
+        if val == "acProgress":
+            return "(duration > 1e-6 ? clamp(time / duration, 0.0, 1.0) : 0.0)", True, False, False
+        if val.startswith("vs_"):
+            if re.fullmatch(r"vs_TEXCOORD\d+", val):
+                if next_tok == ("PUNCT", "."):
+                    return f"float4(({coord_var} / max(size, float2(1.0))), 0.0, 1.0)", False, False, False
+                return f"({coord_var} / max(size, float2(1.0)))", False, False, False
+            if re.fullmatch(r"vs_COLOR\d+", val):
+                return "half4(1.0)", False, False, False
+        if val == "acDuracaoDaCamada":
+            return "duration", False, False, False
         if val in {"acAspect", "acProporcaoDoNode"}:
             return "(size.x / max(size.y, 1.0))", False, False, False
         if val in {"acLayerSize", "acTamanhoDaCamada"}:
             return "layer", False, True, False
+        if val == "acCamada":
+            return "clamp(layer / max(size, float2(1.0)), float2(0.001), float2(1.0))", False, True, False
         if val == "acEscalaDePixel":
             return "pixel", False, False, True
         if val == "acPass":
             return "_nova_pass", False, False, False
+        if val in {"acEntradaDePe", "acIterationCount"}:
+            if (prev_tok and prev_tok[1] in {"==", "!="}) or (next_tok and next_tok[1] in {"==", "!="}):
+                return "1", False, False, False
+            return "1.0", False, False, False
+        if val in {"acRascunho", "acIteration"}:
+            if (prev_tok and prev_tok[1] in {"==", "!="}) or (next_tok and next_tok[1] in {"==", "!="}):
+                return "0", False, False, False
+            return "0.0", False, False, False
         if val == "gl_FragCoord":
-            return "float4(coord, 0.0, 1.0)", False, False, False
+            return f"float4({coord_var}, 0.0, 1.0)", False, False, False
+        if val in sampler_remap:
+            return sampler_remap[val], False, False, False
         if val in content_samplers:
             return "image", False, False, False
+        if val in orient_params:
+            return f"_nova_orient_mat({orient_params[val]})", False, False, False
         if val in choice_fn_map and val in param_map:
             return f"{choice_fn_map[val]}({param_map[val]})", False, False, False
         if val in param_map:
@@ -3286,11 +6111,110 @@ def _convert_expr_tokens(
     empty_samplers: set[str],
     extra_samplers: set[str],
     choice_fn_map: dict[str, str] | None = None,
+    synth_samplers: dict[str, str] | None = None,
+    orient_params: dict[str, str] | None = None,
+    coord_var: str = "coord",
+    sampler_remap: dict[str, str] | None = None,
+    buffer_downsamples: dict[str, float] | None = None,
+    future_buffers: set[str] | None = None,
+    declared_locals: set[str] | None = None,
 ) -> tuple[str, str | None]:
+    synth_samplers = synth_samplers or {}
+    orient_params = orient_params or {}
+    sampler_remap = sampler_remap or {}
+    buffer_downsamples = buffer_downsamples or {}
+    future_buffers = future_buffers or set()
+    declared_locals = declared_locals or set()
     parts: list[str] = []
     i = 0
     while i < len(expr_tokens):
         tk, tv = expr_tokens[i]
+        if tk == "IDENT" and tv == "trunc" and i + 1 < len(expr_tokens) and expr_tokens[i + 1] == ("PUNCT", "("):
+            parts.append("_nova_trunc")
+            i += 1
+            continue
+        if tk == "IDENT" and tv == "round" and "round" not in declared_locals and i + 1 < len(expr_tokens) and expr_tokens[i + 1] == ("PUNCT", "("):
+            parts.append("_nova_round")
+            i += 1
+            continue
+        if tk == "IDENT" and tv == "roundEven" and "roundEven" not in declared_locals and i + 1 < len(expr_tokens) and expr_tokens[i + 1] == ("PUNCT", "("):
+            parts.append("_nova_roundEven")
+            i += 1
+            continue
+        if tk == "IDENT" and tv == "tanh" and "tanh" not in declared_locals and i + 1 < len(expr_tokens) and expr_tokens[i + 1] == ("PUNCT", "("):
+            parts.append("_nova_tanh")
+            i += 1
+            continue
+        if tk == "IDENT" and tv == "isinf" and i + 1 < len(expr_tokens) and expr_tokens[i + 1] == ("PUNCT", "("):
+            parts.append("_nova_isinf")
+            i += 1
+            continue
+        if tk == "IDENT" and tv == "isnan" and i + 1 < len(expr_tokens) and expr_tokens[i + 1] == ("PUNCT", "("):
+            parts.append("_nova_isnan")
+            i += 1
+            continue
+        if tk == "IDENT" and tv in {"dFdx", "dFdy"} and i + 1 < len(expr_tokens) and expr_tokens[i + 1] == ("PUNCT", "("):
+            parsed = _split_call_args(expr_tokens, i + 1)
+            if parsed is None or len(parsed[0]) != 1:
+                return "", f"unsupported_identifier:{tv}"
+            d_arg = parsed[0][0]
+            if d_arg == [("IDENT", "acScreenNorm"), ("PUNCT", "."), ("IDENT", "x")]:
+                parts.append("(1.0 / max(size.x, 1.0))")
+            elif d_arg == [("IDENT", "acScreenNorm"), ("PUNCT", "."), ("IDENT", "y")]:
+                parts.append("(1.0 / max(size.y, 1.0))")
+            else:
+                arg_str, aerr = _convert_expr_tokens(
+                    d_arg, param_map, content_samplers, empty_samplers, extra_samplers,
+                    choice_fn_map, synth_samplers, orient_params, coord_var,
+                    sampler_remap, buffer_downsamples, future_buffers, declared_locals,
+                )
+                if aerr:
+                    return "", aerr
+                axis = "size.x" if tv == "dFdx" else "size.y"
+                parts.append(f"(({arg_str}) * 0.0 + (1.0 / max({axis}, 1.0)))")
+            i = parsed[1] + 1
+            continue
+        if tk == "IDENT" and tv == "fwidth" and i + 1 < len(expr_tokens) and expr_tokens[i + 1] == ("PUNCT", "("):
+            parsed = _split_call_args(expr_tokens, i + 1)
+            if parsed is None:
+                return "", "unsupported_identifier:fwidth"
+            parts.append("(length(float2(1.0) / max(size, float2(1.0))))")
+            i = parsed[1] + 1
+            continue
+        if tk == "IDENT" and tv == "inverse" and i + 1 < len(expr_tokens) and expr_tokens[i + 1] == ("PUNCT", "("):
+            parsed = _split_call_args(expr_tokens, i + 1)
+            if parsed is not None and len(parsed[0]) == 1 and len(parsed[0][0]) == 1 and parsed[0][0][0][1] in {"acParaTela", "acCamadaParaTela"}:
+                parts.append("float3x3(1.0)")
+                i = parsed[1] + 1
+                continue
+        if tk == "IDENT" and tv in {"acTela", "acBufferNoPonto", "acPontoNoBuffer"} and tv not in declared_locals and i + 1 < len(expr_tokens) and expr_tokens[i + 1] == ("PUNCT", "("):
+            parsed = _split_call_args(expr_tokens, i + 1)
+            if parsed is not None and len(parsed[0]) == 1:
+                arg_str, aerr = _convert_expr_tokens(
+                    parsed[0][0], param_map, content_samplers, empty_samplers, extra_samplers,
+                    choice_fn_map, synth_samplers, orient_params, coord_var,
+                    sampler_remap, buffer_downsamples, future_buffers, declared_locals,
+                )
+                if aerr:
+                    return "", aerr
+                parts.append(f"({arg_str})")
+                i = parsed[1] + 1
+                continue
+        if (
+            tk == "IDENT"
+            and i + 2 < len(expr_tokens)
+            and expr_tokens[i + 1] == ("PUNCT", ".")
+            and expr_tokens[i + 2] == ("IDENT", "size")
+            and tv in (content_samplers | extra_samplers | empty_samplers | set(synth_samplers) | future_buffers)
+        ):
+            dxa_s = sampler_remap.get(tv, "image" if tv in content_samplers else tv)
+            if tv in empty_samplers or tv in future_buffers:
+                parts.append("float2(1.0)")
+            else:
+                bds = buffer_downsamples.get(dxa_s, 1.0)
+                parts.append(f"(size / {float(bds)})" if bds > 1.001 else "size")
+            i += 3
+            continue
         if tk == "IDENT" and tv == "getTexSize" and i + 1 < len(expr_tokens) and expr_tokens[i + 1] == ("PUNCT", "("):
             parsed = _split_call_args(expr_tokens, i + 1)
             if parsed is None:
@@ -3299,112 +6223,101 @@ def _convert_expr_tokens(
             i = parsed[1] + 1
             continue
         if tk == "IDENT" and tv == "textureSize" and i + 1 < len(expr_tokens) and expr_tokens[i + 1] == ("PUNCT", "("):
-            j = i + 2
-            pdepth = 1
-            args: list[list[tuple[str, str]]] = [[]]
-            while j < len(expr_tokens) and pdepth > 0:
-                atk, atv = expr_tokens[j]
-                if atv == "(":
-                    pdepth += 1
-                    args[-1].append((atk, atv))
-                elif atv == ")":
-                    pdepth -= 1
-                    if pdepth == 0:
-                        break
-                    args[-1].append((atk, atv))
-                elif atv == "," and pdepth == 1:
-                    args.append([])
-                else:
-                    args[-1].append((atk, atv))
-                j += 1
+            parsed = _split_call_args(expr_tokens, i + 1)
+            if parsed is None:
+                return "", "unsupported_texture_call"
+            args, j = parsed
             if len(args) != 2 or len(args[0]) != 1 or args[0][0][0] != "IDENT":
                 return "", "unsupported_texture_call"
             samp = args[0][0][1]
+            if samp in synth_samplers or samp in future_buffers:
+                parts.append("int2(size)")
+                i = j + 1
+                continue
             if samp in empty_samplers:
-                return "", "unsupported_empty_texture_size"
-            if samp not in content_samplers and samp not in extra_samplers:
+                parts.append("int2(1, 1)")
+                i = j + 1
+                continue
+            dxa_samp = _resolve_dxa_sampler(samp, content_samplers, extra_samplers, sampler_remap)
+            if not dxa_samp:
                 return "", f"unresolved_sampler:{samp}"
-            parts.append("int2(size)")
+            bds = buffer_downsamples.get(dxa_samp, 1.0)
+            parts.append(f"int2(size / {float(bds)})" if bds > 1.001 else "int2(size)")
             i = j + 1
             continue
         if tk == "IDENT" and tv == "texelFetch" and i + 1 < len(expr_tokens) and expr_tokens[i + 1] == ("PUNCT", "("):
-            j = i + 2
-            pdepth = 1
-            args = [[]]
-            while j < len(expr_tokens) and pdepth > 0:
-                atk, atv = expr_tokens[j]
-                if atv == "(":
-                    pdepth += 1
-                    args[-1].append((atk, atv))
-                elif atv == ")":
-                    pdepth -= 1
-                    if pdepth == 0:
-                        break
-                    args[-1].append((atk, atv))
-                elif atv == "," and pdepth == 1:
-                    args.append([])
-                else:
-                    args[-1].append((atk, atv))
-                j += 1
+            parsed = _split_call_args(expr_tokens, i + 1)
+            if parsed is None:
+                return "", "unsupported_texture_call"
+            args, j = parsed
             if len(args) != 3 or len(args[0]) != 1 or args[0][0][0] != "IDENT":
                 return "", "unsupported_texture_call"
             samp = args[0][0][1]
-            if samp in empty_samplers:
-                return "", "unsupported_empty_texel_fetch"
-            dxa_samp = "image" if samp in content_samplers else (samp if samp in extra_samplers else "")
+            if samp in synth_samplers:
+                parts.append(synth_samplers[samp])
+                i = j + 1
+                continue
+            if samp in future_buffers or samp in empty_samplers:
+                parts.append("float4(0.0)")
+                i = j + 1
+                continue
+            dxa_samp = _resolve_dxa_sampler(samp, content_samplers, extra_samplers, sampler_remap)
             if not dxa_samp:
                 return "", f"unresolved_sampler:{samp}"
-            coord_str, err = _convert_expr_tokens(args[1], param_map, content_samplers, empty_samplers, extra_samplers, choice_fn_map)
+            coord_str, err = _convert_expr_tokens(
+                args[1], param_map, content_samplers, empty_samplers, extra_samplers,
+                choice_fn_map, synth_samplers, orient_params, coord_var,
+                sampler_remap, buffer_downsamples, future_buffers, declared_locals,
+            )
             if err:
                 return "", err
-            parts.append(
-                f"float4(unpremul({dxa_samp}.eval(clamp(float2({coord_str}) + 0.5, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))))"
-            )
+            bds = buffer_downsamples.get(dxa_samp, 1.0)
+            _, vis_lo, vis_hi = _eval_bounds_for_ds(bds)
+            coord_expr = f"(float2({coord_str}) / {float(bds)})" if bds > 1.001 else f"float2({coord_str})"
+            parts.append(f"float4(unpremul({dxa_samp}.eval(clamp({coord_expr} + 0.5, {vis_lo}, {vis_hi}))))")
             i = j + 1
             continue
         if tk == "IDENT" and tv in {"texture", "texture2D", "texture2DCv"} and i + 1 < len(expr_tokens) and expr_tokens[i + 1] == ("PUNCT", "("):
-            j = i + 2
-            pdepth = 1
-            args = [[]]
-            while j < len(expr_tokens) and pdepth > 0:
-                atk, atv = expr_tokens[j]
-                if atv == "(":
-                    pdepth += 1
-                    args[-1].append((atk, atv))
-                elif atv == ")":
-                    pdepth -= 1
-                    if pdepth == 0:
-                        break
-                    args[-1].append((atk, atv))
-                elif atv == "," and pdepth == 1:
-                    args.append([])
-                else:
-                    args[-1].append((atk, atv))
-                j += 1
+            parsed = _split_call_args(expr_tokens, i + 1)
+            if parsed is None:
+                return "", "unsupported_texture_call"
+            args, j = parsed
             s_arg = args[0] if args else []
             if len(s_arg) == 3 and s_arg[0][0] == "IDENT" and s_arg[1] == ("PUNCT", ".") and s_arg[2] == ("IDENT", "texture"):
                 s_arg = [s_arg[0]]
             if len(args) != 2 or len(s_arg) != 1 or s_arg[0][0] != "IDENT":
                 return "", "unsupported_texture_call"
             samp = s_arg[0][1]
-            if samp in empty_samplers:
+            if samp in synth_samplers:
+                parts.append(synth_samplers[samp])
+                i = j + 1
+                continue
+            if samp in empty_samplers or samp in future_buffers:
                 parts.append("float4(0.0)")
                 i = j + 1
                 continue
-            dxa_samp = "image" if samp in content_samplers else (samp if samp in extra_samplers else "")
+            dxa_samp = _resolve_dxa_sampler(samp, content_samplers, extra_samplers, sampler_remap)
             if not dxa_samp:
                 return "", f"unresolved_sampler:{samp}"
-            uv_str, err = _convert_expr_tokens(args[1], param_map, content_samplers, empty_samplers, extra_samplers, choice_fn_map)
+            uv_str, err = _convert_expr_tokens(
+                args[1], param_map, content_samplers, empty_samplers, extra_samplers,
+                choice_fn_map, synth_samplers, orient_params, coord_var,
+                sampler_remap, buffer_downsamples, future_buffers, declared_locals,
+            )
             if err:
                 return "", err
-            parts.append(
-                f"float4(unpremul({dxa_samp}.eval(clamp(({uv_str}) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))))"
-            )
+            bds = buffer_downsamples.get(dxa_samp, 1.0)
+            scale_expr, vis_lo, vis_hi = _eval_bounds_for_ds(bds)
+            parts.append(f"float4(unpremul({dxa_samp}.eval(clamp(({uv_str}) * {scale_expr}, {vis_lo}, {vis_hi}))))")
             i = j + 1
             continue
         prev_tok = expr_tokens[i - 1] if i > 0 else None
         next_tok = expr_tokens[i + 1] if i + 1 < len(expr_tokens) else None
-        mapped, _, _, _ = _map_single_token(tk, tv, param_map, content_samplers, extra_samplers, choice_fn_map, prev_tok, next_tok)
+        is_local_decl = tv in declared_locals and tv not in param_map
+        mapped, _, _, _ = _map_single_token(
+            tk, tv, param_map, content_samplers, extra_samplers, choice_fn_map,
+            prev_tok, next_tok, orient_params, coord_var, sampler_remap, is_local_decl,
+        )
         parts.append(mapped)
         if tk in {"IDENT", "NUMBER", "OP"}:
             parts.append(" ")
@@ -3441,19 +6354,278 @@ def load_existing_dxa_index(repo: Path) -> tuple[list[str], set[str], dict[str, 
     return index_keys, existing_keys, norm_names, token_names, recorded_nova_ids
 
 
+SYNTH_STAGE_TYPES = {"mblooks", "transform", "warpbubble", "distortrgb"}
+ALLOWED_BUFFER_SCALES = {1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125, 0.00390625}
+ALLOWED_BUFFER_DOWNSAMPLES = {1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0, 128.0, 256.0}
+
+
+def _build_id_to_xml_map(xml_files: list[Path]) -> dict[str, list[Path]]:
+    """Index all source XML paths by their <effect id=...> and hex-decoded alias."""
+    mapping: dict[str, list[Path]] = collections.defaultdict(list)
+    for xp in xml_files:
+        try:
+            root = ET.fromstring(xp.read_bytes().decode("utf-8", errors="replace"))
+        except Exception:
+            continue
+        nid = (root.attrib.get("id") or "").strip()
+        if not nid:
+            continue
+        mapping[nid].append(xp)
+        if len(nid) >= 16 and len(nid) % 2 == 0 and all(c in "0123456789abcdefABCDEF" for c in nid):
+            try:
+                decoded = bytes.fromhex(nid).decode("utf-8")
+                if decoded.isprintable() and decoded != nid:
+                    mapping[decoded].append(xp)
+            except Exception:
+                pass
+    return mapping
+
+
+def _resolve_subeffect_path(eff_id: str, parent_xml: Path, id_to_xml: dict[str, list[Path]]) -> Path | None:
+    cands = list(id_to_xml.get(eff_id, []))
+    if not cands and len(eff_id) >= 16 and len(eff_id) % 2 == 0 and all(c in "0123456789abcdefABCDEF" for c in eff_id):
+        try:
+            dec = bytes.fromhex(eff_id).decode("utf-8")
+            cands = list(id_to_xml.get(dec, []))
+        except Exception:
+            pass
+    cands = [p for p in cands if p != parent_xml]
+    if not cands:
+        return None
+    if len(cands) == 1:
+        return cands[0]
+    # Prefer internal / toji-skexnxxs / exact non-wrapper definitions
+    def _rank(p: Path) -> tuple[int, str]:
+        try:
+            r = ET.fromstring(p.read_bytes().decode("utf-8", errors="replace"))
+            is_int = 0 if (r.attrib.get("internal") == "true" or r.attrib.get("deprecated") == "true") else 1
+            no_eff_pass = 0 if not any(ps.attrib.get("effect") for ps in (r.find("passes") or [])) else 1
+            return (no_eff_pass, is_int, p.name)
+        except Exception:
+            return (1, 1, p.name)
+    cands.sort(key=_rank)
+    return cands[0]
+
+
+def _color_hex_to_vec4(col_hex: str) -> str:
+    h = col_hex.lstrip("#")
+    if len(h) == 6:
+        a, r, g, b = 1.0, int(h[0:2], 16) / 255.0, int(h[2:4], 16) / 255.0, int(h[4:6], 16) / 255.0
+    elif len(h) == 8:
+        a, r, g, b = int(h[0:2], 16) / 255.0, int(h[2:4], 16) / 255.0, int(h[4:6], 16) / 255.0, int(h[6:8], 16) / 255.0
+    else:
+        a, r, g, b = 1.0, 0.0, 0.0, 0.0
+    return f"float4({r:.6f}, {g:.6f}, {b:.6f}, {a:.6f})"
+
+
+def _expand_subeffect_passes(
+    sub_path: Path,
+    pidx: int,
+    parent_target: str,
+    is_final_stage: bool,
+    alloc_stage_target: Any,
+    sub_content_source: str,
+    parent_param_map: dict[str, str],
+    parent_dxa_params: list[dict[str, Any]],
+    parent_choice_value_map: dict[str, list[float]],
+    parent_orient_params: dict[str, str],
+    parent_xyz_params: dict[str, tuple[str, str, str]],
+    base_sampler_remap: dict[str, str],
+    base_extra_samplers: set[str],
+    parent_buffer_ds: dict[str, float],
+    target_ds: float,
+) -> tuple[list[dict[str, Any]] | None, str | None, list[str]]:
+    try:
+        sub_root = ET.fromstring(sub_path.read_bytes().decode("utf-8", errors="replace"))
+    except Exception:
+        return None, "multipass_missing_subeffect", []
+
+    sub_shader_els = sub_root.findall("shader")
+    sub_frag = [s for s in sub_shader_els if (s.attrib.get("type") or "").strip().lower() == "fragment"]
+    sub_vert = [s for s in sub_shader_els if (s.attrib.get("type") or "").strip().lower() == "vertex"]
+    if sub_frag:
+        sub_sh = sub_frag[-1]
+    else:
+        non_v = [s for s in sub_shader_els if (s.attrib.get("type") or "").strip().lower() != "vertex"]
+        sub_sh = non_v[0] if non_v else (sub_shader_els[0] if sub_shader_els else None)
+    if sub_sh is None or not (sub_sh.text or "").strip():
+        return None, "multipass_missing_subeffect", []
+    sub_vert_code = (sub_vert[0].text or "") if sub_vert else None
+
+    sub_passes_el = sub_root.find("passes")
+    sub_pass_els = sub_passes_el.findall("pass") if sub_passes_el is not None else []
+    if any(ps.attrib.get("effect") or ps.attrib.get("kind") or "," in (ps.attrib.get("target") or "") for ps in sub_pass_els):
+        return None, "multipass_nested_subeffect", []
+
+    sub_content_samplers: list[str] = []
+    sub_empty_samplers: set[str] = set()
+    sub_synth_samplers: dict[str, str] = {}
+    sub_buffer_scales: dict[str, float] = {}
+    sub_sampler_remap: dict[str, str] = {}
+    sub_extra_base: set[str] = set()
+    sub_param_map: dict[str, str] = {}
+    sub_const_defaults: dict[str, tuple[str, str]] = {}
+    sub_choice_value_map: dict[str, list[float]] = {}
+    sub_orient_params: dict[str, str] = {}
+    sub_xyz_params: dict[str, tuple[str, str, str]] = {}
+
+    sub_params_el = sub_root.find("params")
+    if sub_params_el is not None:
+        for child in sub_params_el:
+            tag = child.tag
+            if tag in {"section", "tip"}:
+                continue
+            pid_raw = child.attrib.get("id", "").strip()
+            if not pid_raw:
+                continue
+            if tag == "texture":
+                src = child.attrib.get("src", "").strip() or child.attrib.get("srcType", "").strip()
+                if src in {"content", "image"}:
+                    sub_content_samplers.append(pid_raw)
+                elif src in {"empty", "", "layer", "history"}:
+                    sub_empty_samplers.add(pid_raw)
+                elif src == "textures/black.png" or src.endswith("/black.png") or src == "black.png":
+                    sub_synth_samplers[pid_raw] = "float4(0.0, 0.0, 0.0, 1.0)"
+                elif src == "textures/white.png" or src.endswith("/white.png") or src == "white.png":
+                    sub_synth_samplers[pid_raw] = "float4(1.0)"
+                elif src in {"backdrop", "comp"}:
+                    sub_sampler_remap[pid_raw] = "below"
+                    sub_extra_base.add("below")
+                elif src == "original":
+                    sub_sampler_remap[pid_raw] = "orig"
+                    sub_extra_base.add("orig")
+                elif src == "buffer":
+                    ds_attr = (child.attrib.get("downsample") or "").strip()
+                    if ds_attr:
+                        try:
+                            sub_buffer_scales[pid_raw] = float(ds_attr)
+                        except Exception:
+                            sub_buffer_scales[pid_raw] = 1.0
+                    else:
+                        try:
+                            sc = float(child.attrib.get("scale", "1.0").strip())
+                            sub_buffer_scales[pid_raw] = 1.0 / sc if sc > 0 else 1.0
+                        except Exception:
+                            sub_buffer_scales[pid_raw] = 1.0
+                else:
+                    return None, f"unsupported_texture_src:{src}", []
+                continue
+
+            if pid_raw in parent_param_map:
+                sub_param_map[pid_raw] = parent_param_map[pid_raw]
+                if pid_raw in parent_choice_value_map:
+                    sub_choice_value_map[pid_raw] = parent_choice_value_map[pid_raw]
+                if pid_raw in parent_orient_params:
+                    sub_orient_params[pid_raw] = parent_orient_params[pid_raw]
+                if pid_raw in parent_xyz_params:
+                    sub_xyz_params[pid_raw] = parent_xyz_params[pid_raw]
+                continue
+
+            # Bind missing sub-effect parameter to its XML default constant
+            if tag in {"slider", "spinner"}:
+                try:
+                    sub_const_defaults[pid_raw] = ("float", repr(float(child.attrib.get("default", "0.0"))))
+                except Exception:
+                    sub_const_defaults[pid_raw] = ("float", "0.0")
+            elif tag == "switch":
+                bval = parse_bool(child.attrib.get("default", "false"))
+                sub_const_defaults[pid_raw] = ("float", "1.0" if bval else "0.0")
+            elif tag == "color":
+                col = normalize_color(child.attrib.get("default")) or "#ff000000"
+                sub_const_defaults[pid_raw] = ("float4", _color_hex_to_vec4(col))
+            elif tag == "point":
+                try:
+                    dx = float(child.attrib.get("defaultX", "0.5"))
+                    dy = float(child.attrib.get("defaultY", "0.5"))
+                except Exception:
+                    dx, dy = 0.5, 0.5
+                sub_const_defaults[pid_raw] = ("float2", f"float2({dx}, {dy})")
+            elif tag in {"selector", "choice"}:
+                raw_def = (child.attrib.get("default") or "0").strip()
+                try:
+                    sub_const_defaults[pid_raw] = ("float", repr(float(raw_def)))
+                except Exception:
+                    sub_const_defaults[pid_raw] = ("float", "0.0")
+            elif tag == "orient":
+                sub_const_defaults[pid_raw] = ("float", "0.0")
+            elif tag == "xyz":
+                raw_def = (child.attrib.get("default") or "0,0,0").split(",")
+                try:
+                    dx, dy, dz = float(raw_def[0]), float(raw_def[1]), float(raw_def[2])
+                except Exception:
+                    dx, dy, dz = 0.0, 0.0, 0.0
+                sub_const_defaults[pid_raw] = ("float3", f"float3({dx}, {dy}, {dz})")
+
+    sub_pass_targets = [(ps.attrib.get("target") or "").strip() for ps in sub_pass_els] if sub_pass_els else [""]
+    sub_all_bufs = {t for t in sub_pass_targets if t}
+    sub_written: dict[str, str] = {}
+    sub_buf_ds: dict[str, float] = dict(parent_buffer_ds)
+    out_stages: list[dict[str, Any]] = []
+    out_caps: list[str] = ["subeffect_inline"]
+
+    for sp_idx, stgt in enumerate(sub_pass_targets):
+        sub_is_final = (sp_idx == len(sub_pass_targets) - 1)
+        if sub_is_final:
+            mapped_tgt = alloc_stage_target(parent_target, is_final_stage)
+            st_ds = target_ds
+        else:
+            mapped_tgt = alloc_stage_target(f"_sub{pidx}_{stgt}", False)
+            st_ds = sub_buffer_scales.get(stgt, 1.0)
+
+        s_remap = dict(sub_sampler_remap)
+        for cs in sub_content_samplers:
+            s_remap[cs] = sub_content_source
+        for ob, mb in sub_written.items():
+            s_remap[ob] = mb
+        future_b = sub_all_bufs - set(sub_written.keys())
+        extra_s = set(sub_extra_base) | set(sub_written.values()) | ({sub_content_source} if sub_content_source != "image" else set())
+
+        st_sksl, err, st_caps = convert_glsl_to_sksl(
+            sub_sh.text or "",
+            param_map=sub_param_map,
+            dxa_params=parent_dxa_params,
+            content_samplers=set(sub_content_samplers),
+            empty_samplers=sub_empty_samplers,
+            xyz_params=sub_xyz_params,
+            is_final_pass=(is_final_stage and sub_is_final),
+            extra_samplers=extra_s,
+            pass_index=sp_idx,
+            choice_value_map=sub_choice_value_map,
+            synth_samplers=sub_synth_samplers,
+            orient_params=sub_orient_params,
+            stage_downsample=st_ds,
+            sampler_remap=s_remap,
+            buffer_downsamples=sub_buf_ds,
+            future_buffers=future_b,
+            vertex_code=sub_vert_code,
+            const_param_defaults=sub_const_defaults,
+        )
+        if err or not st_sksl:
+            return None, err or "conversion_failed", out_caps
+        for c in st_caps:
+            if c not in out_caps:
+                out_caps.append(c)
+        out_stages.append({"target": mapped_tgt, "downsample": st_ds, "sksl": st_sksl})
+        if stgt and not sub_is_final:
+            sub_written[stgt] = mapped_tgt
+            sub_buf_ds[mapped_tgt] = st_ds
+    return out_stages, None, out_caps
+
+
 def evaluate_xml(
     xml_path: Path,
     source_index: int,
     inventory: list[dict[str, Any]],
     seen_nova_ids: set[str],
     seen_manifest_keys: set[str],
-    seen_manifest_names: dict[str, str],
     seen_suite_names: dict[tuple[str, str], str],
     standard_uniforms: set[str],
     tmp_dir: Path,
     global_strings: dict[str, str] | None = None,
+    id_to_xml: dict[str, list[Path]] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any] | None]:
     global_strings = global_strings or {}
+    id_to_xml = id_to_xml or {}
     raw_bytes = xml_path.read_bytes()
     sha256 = hashlib.sha256(raw_bytes).hexdigest()
     stem = xml_path.stem
@@ -3515,7 +6687,7 @@ def evaluate_xml(
     base_entry["suite"] = suite
     base_entry["category"] = nova_cat
 
-    # Deduplicate strictly across all Nova XMLs by id, key, (suite, normalizedName), and normalized display title
+    # Deduplicate strictly WITHIN the same suite by XML id, key, and (suite, normalizedTitle)
     if nova_id and nova_id in seen_nova_ids:
         base_entry["status"] = "duplicate"
         base_entry["reason"] = "duplicate_nova_id"
@@ -3531,73 +6703,118 @@ def evaluate_xml(
         base_entry["status"] = "duplicate"
         base_entry["reason"] = f"duplicate_suite_name:{seen_suite_names[(suite, nn_src)]}"
         return base_entry, None
-    if nn_disp and nn_disp in seen_manifest_names:
+    if nn_disp and (suite, nn_disp) in seen_suite_names:
         base_entry["status"] = "duplicate"
-        base_entry["reason"] = f"duplicate_name:{seen_manifest_names[nn_disp]}"
-        return base_entry, None
-    if suite == "Nova" and nn_src and nn_src in seen_manifest_names:
-        base_entry["status"] = "duplicate"
-        base_entry["reason"] = f"duplicate_name:{seen_manifest_names[nn_src]}"
+        base_entry["reason"] = f"duplicate_suite_name:{seen_suite_names[(suite, nn_disp)]}"
         return base_entry, None
 
     # Unsupported top-level features (check internal/deprecated and real compute syntax before script/stage)
     if root.attrib.get("internal") == "true" or root.attrib.get("deprecated") == "true":
         base_entry["reason"] = "internal_or_deprecated"
         return base_entry, None
-    if root.find("iterations") is not None or root.find("shutter") is not None:
+    if root.find("shutter") is not None:
         base_entry["reason"] = "multipass_iteration_unsupported"
         return base_entry, None
+
+    iter_el = root.find("iterations")
+    iter_fixed_count = 1
+    if iter_el is not None:
+        if iter_el.attrib.get("mode"):
+            base_entry["reason"] = "multipass_iteration_unsupported"
+            return base_entry, None
+        raw_cnt = (iter_el.attrib.get("count") or "").strip()
+        iter_param_name = (iter_el.attrib.get("param") or "").strip()
+        params_node = root.find("params")
+        param_defs: dict[str, float] = {}
+        if params_node is not None:
+            for pchild in params_node:
+                pid_attr = (pchild.attrib.get("id") or "").strip()
+                if pid_attr and "default" in pchild.attrib:
+                    try:
+                        param_defs[pid_attr] = float(pchild.attrib["default"])
+                    except Exception:
+                        pass
+        parsed_cnt: int | None = None
+        if raw_cnt:
+            try:
+                parsed_cnt = int(round(float(raw_cnt)))
+            except Exception:
+                # Safe arithmetic expression referencing parameter defaults
+                if re.fullmatch(r"[0-9A-Za-z_+\-*/().\s]+", raw_cnt):
+                    try:
+                        val = eval(raw_cnt, {"__builtins__": {}}, param_defs)
+                        if isinstance(val, (int, float)):
+                            parsed_cnt = int(round(float(val)))
+                    except Exception:
+                        parsed_cnt = None
+        elif iter_param_name:
+            if iter_param_name in param_defs:
+                parsed_cnt = int(round(param_defs[iter_param_name]))
+            else:
+                parsed_cnt = 1
+        if parsed_cnt is None:
+            base_entry["reason"] = "multipass_iteration_unsupported"
+            return base_entry, None
+        iter_fixed_count = max(1, min(4, parsed_cnt))
 
     shader_els = root.findall("shader")
     shader_texts = [(s.text or "") for s in shader_els]
     is_compute = detect_compute_shader_tokens(shader_texts, root)
 
+    stage_attr = (root.attrib.get("stage") or "").strip()
+    is_synth_stage = (not is_compute) and (stage_attr in SYNTH_STAGE_TYPES)
     if not is_compute:
         if root.find("script") is not None:
             base_entry["reason"] = "cpu_or_script_stage"
             return base_entry, None
-        stage_attr = (root.attrib.get("stage") or "").strip()
-        if stage_attr:
+        if stage_attr and stage_attr != "screen" and not is_synth_stage:
             if not any(t.strip() for t in shader_texts):
                 base_entry["status"] = "missing-shader"
                 base_entry["reason"] = "missing_shader"
                 return base_entry, None
-            base_entry["reason"] = "screen_stage_unsupported" if stage_attr == "screen" else f"cpu_or_kotlin_stage:{stage_attr}"
+            base_entry["reason"] = f"cpu_or_kotlin_stage:{stage_attr}"
             return base_entry, None
 
     passes_el = root.find("passes")
     pass_els = passes_el.findall("pass") if passes_el is not None else []
     base_entry["pass_count"] = len(pass_els) if pass_els else 1
 
-    # Validate linear multi-pass <passes> if present
+    # Validate multi-pass <passes> if present (supports linear, ping-pong, MRT, skipIfDifferent/Equal, and pass effect="...")
+    pass_specs: list[tuple[list[str], str, str]] = []
     pass_targets: list[str] = []
-    if pass_els:
+    if pass_els and not is_synth_stage:
         for idx, ps in enumerate(pass_els):
-            if ps.attrib.get("skipIfZero") or (ps.text or "").strip():
+            if ps.attrib.get("kind") or (ps.text or "").strip():
                 base_entry["reason"] = "multipass_multi_input_unsupported"
                 return base_entry, None
             tgt = (ps.attrib.get("target") or "").strip()
-            if "," in tgt:
-                base_entry["reason"] = "multipass_multi_input_unsupported"
-                return base_entry, None
+            eff_id = (ps.attrib.get("effect") or "").strip()
+            src_override = (ps.attrib.get("src") or "").strip()
             if idx < len(pass_els) - 1 and not tgt:
                 base_entry["reason"] = "multipass_missing_target"
                 return base_entry, None
             if idx == len(pass_els) - 1 and tgt:
                 base_entry["reason"] = "multipass_ambiguous_final"
                 return base_entry, None
-            pass_targets.append(tgt)
-        # Ensure no duplicate buffer targets (no cyclic ping-pong overwrite)
-        non_empty_targets = [t for t in pass_targets if t]
-        if len(non_empty_targets) != len(set(non_empty_targets)):
-            base_entry["reason"] = "multipass_cycle"
-            return base_entry, None
-
-    shader_el = root.find("shader")
-    if shader_el is None or not (shader_el.text or "").strip():
-        base_entry["status"] = "missing-shader"
-        base_entry["reason"] = "missing_shader"
+            tgt_list = [t.strip() for t in tgt.split(",") if t.strip()] if tgt else []
+            if eff_id and len(tgt_list) > 1:
+                base_entry["reason"] = "multipass_multi_input_unsupported"
+                return base_entry, None
+            pass_specs.append((tgt_list, eff_id, src_override))
+            pass_targets.extend(tgt_list if tgt_list else [""])
+    if iter_el is not None and len(pass_specs) > 4:
+        base_entry["reason"] = "multipass_iteration_unsupported"
         return base_entry, None
+
+    frag_els = [s for s in shader_els if (s.attrib.get("type") or "").strip().lower() == "fragment"]
+    vert_els = [s for s in shader_els if (s.attrib.get("type") or "").strip().lower() == "vertex"]
+    if frag_els:
+        shader_el = frag_els[-1]
+    else:
+        non_vert = [s for s in shader_els if (s.attrib.get("type") or "").strip().lower() != "vertex"]
+        shader_el = non_vert[0] if non_vert else (shader_els[0] if shader_els else None)
+    vert_shader_code = (vert_els[0].text or "") if vert_els else None
+    is_xml_only_missing_shader = (not is_synth_stage) and (shader_el is None or not (shader_el.text or "").strip())
 
     # Parse params
     params_el = root.find("params")
@@ -3606,9 +6823,16 @@ def evaluate_xml(
     used_ids: set[str] = set()
     content_samplers: list[str] = []
     empty_samplers: set[str] = set()
+    synth_samplers: dict[str, str] = {}
+    base_sampler_remap: dict[str, str] = {}
+    base_extra_samplers: set[str] = set()
+    orient_params: dict[str, str] = {}
     xyz_params: dict[str, tuple[str, str, str]] = {}
+    const_param_defaults: dict[str, tuple[str, str]] = {}
     buffer_scales: dict[str, float] = {}
     choice_value_map: dict[str, list[float]] = {}
+    synth_special = ""
+    has_margin_buffer = False
 
     if params_el is not None:
         for child in params_el:
@@ -3622,35 +6846,57 @@ def evaluate_xml(
 
             if tag == "texture":
                 src = child.attrib.get("src", "").strip() or child.attrib.get("srcType", "").strip()
-                if src == "content":
+                if src in {"content", "image"}:
                     content_samplers.append(pid_raw)
                     continue
-                if src in {"empty", ""}:
+                if src in {"empty", "", "layer", "history", "mask"}:
                     empty_samplers.add(pid_raw)
                     continue
-                if src == "layer":
-                    base_entry["reason"] = "external_layer_input"
-                    return base_entry, None
-                if src == "history":
-                    base_entry["reason"] = "multipass_feedback"
-                    return base_entry, None
+                if src in {"glow-ae", "colorista-curves", "colorista-regions", "colorista-key"}:
+                    synth_special = src
+                    continue
+                if src in {"backdrop", "comp"}:
+                    base_sampler_remap[pid_raw] = "below"
+                    base_extra_samplers.add("below")
+                    continue
+                if src == "original":
+                    base_sampler_remap[pid_raw] = "orig"
+                    base_extra_samplers.add("orig")
+                    continue
+                if src == "textures/black.png" or src.endswith("/black.png") or src == "black.png":
+                    synth_samplers[pid_raw] = "float4(0.0, 0.0, 0.0, 1.0)"
+                    continue
+                if src == "textures/white.png" or src.endswith("/white.png") or src == "white.png":
+                    synth_samplers[pid_raw] = "float4(1.0)"
+                    continue
                 if src == "buffer":
                     if not pass_els:
                         base_entry["reason"] = "multipass_missing_target"
                         return base_entry, None
                     if child.attrib.get("margin"):
-                        base_entry["reason"] = "multipass_resolution_semantics"
-                        return base_entry, None
-                    sc_raw = child.attrib.get("scale", "1.0").strip()
-                    try:
-                        sc = float(sc_raw)
-                    except Exception:
-                        base_entry["reason"] = "multipass_resolution_semantics"
-                        return base_entry, None
-                    if sc not in {1.0, 0.5, 0.25}:
-                        base_entry["reason"] = "multipass_resolution_semantics"
-                        return base_entry, None
-                    buffer_scales[pid_raw] = 1.0 / sc
+                        has_margin_buffer = True
+                    ds_attr = (child.attrib.get("downsample") or "").strip()
+                    if ds_attr:
+                        try:
+                            ds_val = float(ds_attr)
+                        except Exception:
+                            base_entry["reason"] = "multipass_resolution_semantics"
+                            return base_entry, None
+                        if ds_val not in ALLOWED_BUFFER_DOWNSAMPLES:
+                            base_entry["reason"] = "multipass_resolution_semantics"
+                            return base_entry, None
+                        buffer_scales[pid_raw] = ds_val
+                    else:
+                        sc_raw = child.attrib.get("scale", "1.0").strip()
+                        try:
+                            sc = float(sc_raw)
+                        except Exception:
+                            base_entry["reason"] = "multipass_resolution_semantics"
+                            return base_entry, None
+                        if sc not in ALLOWED_BUFFER_SCALES:
+                            base_entry["reason"] = "multipass_resolution_semantics"
+                            return base_entry, None
+                        buffer_scales[pid_raw] = 1.0 / sc
                     continue
                 base_entry["reason"] = f"unsupported_texture_src:{src}"
                 return base_entry, None
@@ -3803,6 +7049,17 @@ def evaluate_xml(
                     "type": "switch",
                     "default": bval,
                 })
+            elif tag == "orient":
+                orient_params[pid_raw] = pid
+                dxa_params.append({
+                    "id": pid,
+                    "label": label,
+                    "type": "angle",
+                    "default": 0.0,
+                    "min": 0.0,
+                    "max": 360.0,
+                    "step": 1.0,
+                })
             elif tag == "xyz":
                 raw_def = (child.attrib.get("default") or "0,0,0").split(",")
                 if len(raw_def) != 3:
@@ -3833,6 +7090,63 @@ def evaluate_xml(
                         "max": vmax,
                         "step": step,
                     })
+            elif tag == "lut" and (stage_attr == "mblooks" or synth_special.startswith("colorista-")):
+                dxa_params.append({
+                    "id": pid,
+                    "label": label,
+                    "type": "choice",
+                    "default": 0,
+                    "options": ["None", "Warm Film", "Teal & Orange", "Cool Fade", "Vintage", "Bleach Contrast"],
+                })
+            elif tag == "hue-disc":
+                raw_def = [s.strip() for s in (child.attrib.get("default") or "0,1,0").split(",") if s.strip()]
+                try:
+                    dh = float(raw_def[0]) % 360.0 if len(raw_def) >= 1 else 0.0
+                    ds = max(0.0, min(1.0, float(raw_def[1]))) if len(raw_def) >= 2 else 1.0
+                    db = max(-1.0, min(1.0, float(raw_def[2]))) if len(raw_def) >= 3 else 0.0
+                except Exception:
+                    base_entry["reason"] = f"invalid_hue_disc_default:{pid_raw}"
+                    return base_entry, None
+                hid = sanitize_ident(f"{pid}_hue", used_ids)
+                sid = sanitize_ident(f"{pid}_sat", used_ids)
+                has_bias = parse_bool(child.attrib.get("bias")) is True
+                bid = sanitize_ident(f"{pid}_bias", used_ids) if has_bias else None
+                xyz_params[pid] = (hid, sid, bid or "0.0")
+                dxa_params.append({
+                    "id": hid,
+                    "label": f"{label} Hue",
+                    "type": "angle",
+                    "default": dh,
+                    "min": 0.0,
+                    "max": 360.0,
+                    "step": 1.0,
+                })
+                dxa_params.append({
+                    "id": sid,
+                    "label": f"{label} Saturation",
+                    "type": "float",
+                    "default": ds,
+                    "min": 0.0,
+                    "max": 1.0,
+                    "step": 0.01,
+                })
+                if bid is not None:
+                    dxa_params.append({
+                        "id": bid,
+                        "label": f"{label} Bias",
+                        "type": "float",
+                        "default": db,
+                        "min": -1.0,
+                        "max": 1.0,
+                        "step": 0.01,
+                    })
+            elif tag == "float":
+                try:
+                    fval = float(child.attrib.get("value", child.attrib.get("default", "0.0")))
+                except Exception:
+                    base_entry["reason"] = f"invalid_float_param:{pid_raw}"
+                    return base_entry, None
+                const_param_defaults[pid_raw] = ("float", repr(fval))
             else:
                 base_entry["reason"] = f"unsupported_param:{tag}"
                 return base_entry, None
@@ -3841,7 +7155,37 @@ def evaluate_xml(
     sksl: str | None = None
     caps_used: list[str] = []
     content_set = set(content_samplers)
-    if is_compute:
+    frag_source_text = (shader_el.text or "") if shader_el is not None else ""
+    if has_margin_buffer and frag_source_text:
+        frag_source_text = re.sub(r"\bconst\s+int\s+MARGEM\s*=\s*\d+\s*;", "const int MARGEM = 0;", frag_source_text)
+    if synth_special == "glow-ae":
+        stages = nova_synthesizers.synthesize_aeglow_stages(dxa_params)
+        caps_used.append("synthesized_glow_ae")
+    elif synth_special.startswith("colorista-"):
+        sksl = nova_synthesizers.synthesize_coloristav_sksl(dxa_params)
+        caps_used.append("synthesized_colorista_v")
+    elif is_xml_only_missing_shader:
+        sksl = nova_synthesizers.synthesize_xml_only_sksl(stem, dxa_params)
+        if not sksl:
+            base_entry["status"] = "missing-shader"
+            base_entry["reason"] = "missing_shader"
+            return base_entry, None
+        caps_used.append("synthesized_xml_only")
+    elif is_synth_stage:
+        if stage_attr == "mblooks":
+            looks_code = (root.attrib.get("looks") or "").strip()
+            sksl = nova_synthesizers.synthesize_mblooks_sksl(looks_code, stem, dxa_params)
+        elif stage_attr == "transform":
+            sksl = nova_synthesizers.synthesize_transform_sksl(stem, dxa_params)
+        elif stage_attr == "warpbubble":
+            sksl = nova_synthesizers.synthesize_warpbubble_sksl(stem, dxa_params)
+        elif stage_attr == "distortrgb":
+            sksl = nova_synthesizers.synthesize_distortrgb_sksl(stem, dxa_params)
+        if not sksl:
+            base_entry["reason"] = f"cpu_or_kotlin_stage:{stage_attr}"
+            return base_entry, None
+        caps_used.append(f"synthesized_{stage_attr}")
+    elif is_compute:
         if len(shader_els) > 1:
             base_entry["is_compute"] = True
             base_entry["compute_pass_count"] = len(shader_els)
@@ -3890,43 +7234,221 @@ def evaluate_xml(
             if err or not sksl:
                 base_entry["reason"] = err or "compute_control_flow_unproven"
                 return base_entry, None
-    elif pass_els:
-        if any(t and t not in buffer_scales for t in pass_targets):
+    elif pass_els or iter_el is not None:
+        eff_pass_specs = pass_specs if pass_els else [([], "", "")]
+        all_buf_names = {t for tgts, _, _ in eff_pass_specs for t in tgts if t}
+        if any(t not in buffer_scales for t in all_buf_names):
             base_entry["reason"] = "multipass_missing_target"
             return base_entry, None
-        written_buffers = set()
-        for pidx, tgt in enumerate(pass_targets):
-            st_sksl, err, st_caps = convert_glsl_to_sksl(
-                shader_el.text or "",
-                param_map=param_map,
-                dxa_params=dxa_params,
-                content_samplers=content_set,
-                empty_samplers=empty_samplers,
-                xyz_params=xyz_params,
-                is_final_pass=(pidx == len(pass_targets) - 1),
-                extra_samplers=set(written_buffers),
-                pass_index=pidx,
-                choice_value_map=choice_value_map,
-            )
-            if err or not st_sksl:
-                base_entry["reason"] = "multipass_stage_lint_error" if "lint" in (err or "") else (err or "conversion_failed")
-                return base_entry, None
-            for c in st_caps:
-                if c not in caps_used:
-                    caps_used.append(c)
-            ds = buffer_scales.get(tgt, 1.0) if tgt else 1.0
-            stages.append({"target": tgt, "downsample": ds, "sksl": st_sksl})
-            if tgt:
-                written_buffers.add(tgt)
+        unrolled_iters = min(max(1, iter_fixed_count), max(1, 4 // len(eff_pass_specs))) if iter_el is not None else 1
+        used_stage_targets: set[str] = set()
+
+        def _alloc_stage_target(desired: str, is_final: bool) -> str:
+            if is_final:
+                return ""
+            base_t = desired or f"_st{len(stages)}"
+            cand = base_t
+            idx_u = 2
+            while cand in used_stage_targets:
+                cand = f"{base_t}__p{idx_u}"
+                idx_u += 1
+            used_stage_targets.add(cand)
+            return cand
+
+        prev_iter_buf: str | None = None
+        prev_iter_ds = 1.0
+        for it_idx in range(unrolled_iters):
+            is_last_iter = (it_idx == unrolled_iters - 1)
+            iter_written: dict[str, str] = {}
+            iter_buffer_ds: dict[str, float] = {}
+            if prev_iter_buf:
+                iter_buffer_ds[prev_iter_buf] = prev_iter_ds
+            next_iter_buf: str | None = None
+            next_iter_ds = 1.0
+            for pidx, (tgt_list, eff_id, src_override) in enumerate(eff_pass_specs):
+                is_final_stage = is_last_iter and (pidx == len(eff_pass_specs) - 1)
+                if eff_id:
+                    sub_path = _resolve_subeffect_path(eff_id, xml_path, id_to_xml)
+                    if sub_path is None:
+                        base_entry["reason"] = "multipass_missing_subeffect"
+                        return base_entry, None
+                    parent_tgt = tgt_list[0] if tgt_list else ""
+                    if is_final_stage:
+                        target_ds = 1.0
+                    elif parent_tgt:
+                        target_ds = buffer_scales.get(parent_tgt, 1.0)
+                        if iter_el is not None and target_ds == 1.0:
+                            target_ds = 2.0
+                    else:
+                        target_ds = 2.0
+                    sub_content_src = iter_written.get(src_override, src_override) if src_override else (prev_iter_buf if prev_iter_buf else "image")
+                    sub_stages, sub_err, sub_caps = _expand_subeffect_passes(
+                        sub_path=sub_path,
+                        pidx=pidx,
+                        parent_target=parent_tgt if unrolled_iters == 1 or not parent_tgt else f"_it{it_idx}_{parent_tgt}",
+                        is_final_stage=is_final_stage,
+                        alloc_stage_target=_alloc_stage_target,
+                        sub_content_source=sub_content_src,
+                        parent_param_map=param_map,
+                        parent_dxa_params=dxa_params,
+                        parent_choice_value_map=choice_value_map,
+                        parent_orient_params=orient_params,
+                        parent_xyz_params=xyz_params,
+                        base_sampler_remap=base_sampler_remap,
+                        base_extra_samplers=base_extra_samplers,
+                        parent_buffer_ds=iter_buffer_ds,
+                        target_ds=target_ds,
+                    )
+                    if sub_err or not sub_stages:
+                        base_entry["reason"] = sub_err or "multipass_missing_subeffect"
+                        return base_entry, None
+                    stages.extend(sub_stages)
+                    for c in sub_caps:
+                        if c not in caps_used:
+                            caps_used.append(c)
+                    if iter_el is not None and "unrolled_iterations" not in caps_used:
+                        caps_used.append("unrolled_iterations")
+                    final_sub = sub_stages[-1]
+                    if parent_tgt and final_sub["target"]:
+                        iter_written[parent_tgt] = final_sub["target"]
+                        iter_buffer_ds[final_sub["target"]] = final_sub["downsample"]
+                    elif final_sub["target"]:
+                        next_iter_buf = final_sub["target"]
+                        next_iter_ds = final_sub["downsample"]
+                    continue
+
+                if len(tgt_list) > 1:
+                    # MRT pass (target="a,b,c") -> split into sequential stages sharing pre-pass inputs
+                    pre_remap = dict(base_sampler_remap)
+                    for cs in content_samplers:
+                        pre_remap[cs] = prev_iter_buf if prev_iter_buf else "image"
+                    for orig_b, mapped_b in iter_written.items():
+                        pre_remap[orig_b] = mapped_b
+                    future_bufs = all_buf_names - set(iter_written.keys())
+                    extra_samps = set(base_extra_samplers) | set(iter_written.values()) | ({prev_iter_buf} if prev_iter_buf else set())
+                    mrt_written: list[tuple[str, str, float]] = []
+                    for slot_idx, slot_tgt in enumerate(tgt_list):
+                        desired = slot_tgt if unrolled_iters == 1 else f"_it{it_idx}_{slot_tgt}"
+                        stage_target = _alloc_stage_target(desired, False)
+                        stage_ds = buffer_scales.get(slot_tgt, 1.0)
+                        if iter_el is not None and stage_ds == 1.0:
+                            stage_ds = 2.0
+                        active_frag = "fragColor" if slot_idx == 0 else f"fragColor{slot_idx}"
+                        st_sksl, err, st_caps = convert_glsl_to_sksl(
+                            frag_source_text,
+                            param_map=param_map,
+                            dxa_params=dxa_params,
+                            content_samplers=content_set,
+                            empty_samplers=empty_samplers,
+                            xyz_params=xyz_params,
+                            is_final_pass=False,
+                            extra_samplers=extra_samps,
+                            pass_index=pidx,
+                            choice_value_map=choice_value_map,
+                            synth_samplers=synth_samplers,
+                            orient_params=orient_params,
+                            stage_downsample=stage_ds,
+                            sampler_remap=pre_remap,
+                            buffer_downsamples=iter_buffer_ds,
+                            future_buffers=future_bufs,
+                            vertex_code=vert_shader_code,
+                            active_frag_output=active_frag,
+                            const_param_defaults=const_param_defaults,
+                        )
+                        if err or not st_sksl:
+                            base_entry["reason"] = "multipass_stage_lint_error" if "lint" in (err or "") else (err or "conversion_failed")
+                            return base_entry, None
+                        for c in st_caps:
+                            if c not in caps_used:
+                                caps_used.append(c)
+                        if "mrt_split" not in caps_used:
+                            caps_used.append("mrt_split")
+                        stages.append({"target": stage_target, "downsample": stage_ds, "sksl": st_sksl})
+                        mrt_written.append((slot_tgt, stage_target, stage_ds))
+                    for slot_tgt, stage_target, stage_ds in mrt_written:
+                        iter_written[slot_tgt] = stage_target
+                        iter_buffer_ds[stage_target] = stage_ds
+                    continue
+
+                tgt = tgt_list[0] if tgt_list else ""
+                if is_final_stage:
+                    stage_target = ""
+                elif not tgt:
+                    stage_target = _alloc_stage_target(f"_it{it_idx}_out", False)
+                elif unrolled_iters == 1:
+                    stage_target = _alloc_stage_target(tgt, False)
+                else:
+                    stage_target = _alloc_stage_target(f"_it{it_idx}_{tgt}", False)
+
+                if is_final_stage:
+                    stage_ds = 1.0
+                elif tgt:
+                    stage_ds = buffer_scales.get(tgt, 1.0)
+                    if iter_el is not None and stage_ds == 1.0:
+                        stage_ds = 2.0
+                else:
+                    stage_ds = 2.0
+
+                sampler_remap = dict(base_sampler_remap)
+                for cs in content_samplers:
+                    sampler_remap[cs] = prev_iter_buf if prev_iter_buf else "image"
+                for orig_b, mapped_b in iter_written.items():
+                    sampler_remap[orig_b] = mapped_b
+                future_bufs = all_buf_names - set(iter_written.keys())
+                extra_samps = set(base_extra_samplers) | set(iter_written.values()) | ({prev_iter_buf} if prev_iter_buf else set())
+
+                st_sksl, err, st_caps = convert_glsl_to_sksl(
+                    frag_source_text,
+                    param_map=param_map,
+                    dxa_params=dxa_params,
+                    content_samplers=content_set,
+                    empty_samplers=empty_samplers,
+                    xyz_params=xyz_params,
+                    is_final_pass=is_final_stage,
+                    extra_samplers=extra_samps,
+                    pass_index=pidx,
+                    choice_value_map=choice_value_map,
+                    synth_samplers=synth_samplers,
+                    orient_params=orient_params,
+                    stage_downsample=stage_ds,
+                    sampler_remap=sampler_remap,
+                    buffer_downsamples=iter_buffer_ds,
+                    future_buffers=future_bufs,
+                    vertex_code=vert_shader_code,
+                    const_param_defaults=const_param_defaults,
+                )
+                if err or not st_sksl:
+                    base_entry["reason"] = "multipass_stage_lint_error" if "lint" in (err or "") else (err or "conversion_failed")
+                    return base_entry, None
+                for c in st_caps:
+                    if c not in caps_used:
+                        caps_used.append(c)
+                if iter_el is not None and "unrolled_iterations" not in caps_used:
+                    caps_used.append("unrolled_iterations")
+                stages.append({"target": stage_target, "downsample": stage_ds, "sksl": st_sksl})
+                if tgt:
+                    iter_written[tgt] = stage_target
+                    iter_buffer_ds[stage_target] = stage_ds
+                elif stage_target:
+                    next_iter_buf = stage_target
+                    next_iter_ds = stage_ds
+            prev_iter_buf = next_iter_buf
+            prev_iter_ds = next_iter_ds
     else:
         sksl, err, caps_used = convert_glsl_to_sksl(
-            shader_el.text or "",
+            frag_source_text,
             param_map=param_map,
             dxa_params=dxa_params,
             content_samplers=content_set,
             empty_samplers=empty_samplers,
             xyz_params=xyz_params,
+            extra_samplers=set(base_extra_samplers),
             choice_value_map=choice_value_map,
+            synth_samplers=synth_samplers,
+            orient_params=orient_params,
+            sampler_remap=base_sampler_remap,
+            vertex_code=vert_shader_code,
+            const_param_defaults=const_param_defaults,
         )
         if err or not sksl:
             base_entry["reason"] = err or "conversion_failed"
@@ -4249,6 +7771,7 @@ def run_import(args: argparse.Namespace) -> int:
     global_strings = load_string_lookup(source_dir, repo)
     standard_uniforms = effect_lint.compute_standard_uniforms(fx_dir)
     xml_files = sorted(source_dir.glob("*.xml"))
+    id_to_xml = _build_id_to_xml_map(xml_files)
 
     need_scan = args.rebuild_manifest or args.dry_run or not manifest_path.is_file()
     candidates_by_key: dict[str, dict[str, Any]] = {}
@@ -4257,7 +7780,6 @@ def run_import(args: argparse.Namespace) -> int:
         entries: list[dict[str, Any]] = []
         seen_nova_ids: set[str] = set()
         seen_keys: set[str] = set()
-        seen_names: dict[str, str] = {}
         seen_suite_names: dict[tuple[str, str], str] = {}
         try:
             for idx, xp in enumerate(xml_files):
@@ -4267,11 +7789,11 @@ def run_import(args: argparse.Namespace) -> int:
                     inventory,
                     seen_nova_ids,
                     seen_keys,
-                    seen_names,
                     seen_suite_names,
                     standard_uniforms,
                     tmp_dir,
                     global_strings=global_strings,
+                    id_to_xml=id_to_xml,
                 )
                 entries.append(entry)
                 if entry["status"] == "convertible" and cand is not None:
@@ -4283,10 +7805,8 @@ def run_import(args: argparse.Namespace) -> int:
                     nn_cand = normalize_dedup_title(cand["name"])
                     if nn_src:
                         seen_suite_names[(entry["suite"], nn_src)] = key
-                        if entry["suite"] == "Nova":
-                            seen_names[nn_src] = key
                     if nn_cand:
-                        seen_names[nn_cand] = key
+                        seen_suite_names[(entry["suite"], nn_cand)] = key
                     candidates_by_key[key] = cand
         finally:
             if tmp_dir.exists():
@@ -4350,10 +7870,10 @@ def run_import(args: argparse.Namespace) -> int:
                     set(),
                     set(),
                     {},
-                    {},
                     standard_uniforms,
                     tmp_dir,
                     global_strings=global_strings,
+                    id_to_xml=id_to_xml,
                 )
             else:
                 cand = candidates_by_key[key]

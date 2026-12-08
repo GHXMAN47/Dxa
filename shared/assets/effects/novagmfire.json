@@ -1,0 +1,58 @@
+{
+ "id": "novagmfire",
+ "name": "Procedural Fire (Gold Motion)",
+ "category": "procedural",
+ "suite": "Gold Motion",
+ "description": "Rising fractal flames blended over the layer. Speed, scale and heat are all live.",
+ "params": [
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 4.0,
+   "min": 0.5,
+   "max": 20.0,
+   "step": 0.1
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 1.2,
+   "min": 0.0,
+   "max": 6.0,
+   "step": 0.05
+  },
+  {
+   "id": "heat",
+   "label": "Heat",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "amount",
+   "label": "Amount",
+   "type": "float",
+   "default": 0.8,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "gm.custom.fire",
+ "novaSourceSha256": "0b9c4e4a2b325eb8887300abbddc7b837d86c06f47515d8ddbe209b86fa940e0",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float scale;\nuniform float speed;\nuniform float heat;\nuniform float amount;\nuniform float mixAmt;\n\nfloat gmHash (float2 p ){\nreturn fract (sin (dot (p ,float2 (127.1 ,311.7 )))* 43758.5453123 );\n}\nfloat gmNoise (float2 p ){\nfloat2 i = floor (p ),f = fract (p );\nfloat2 u = f * f * (3.0 - 2.0 * f );\nreturn mix (mix (gmHash (i ),gmHash (i + float2 (1.0 ,0.0 )),u .x ),mix (gmHash (i + float2 (0.0 ,1.0 )),gmHash (i + float2 (1.0 ,1.0 )),u .x ),u .y );\n}\nfloat gmFbm (float2 p ){\nfloat a = 0.5 ,s = 0.0 ;\nfor (int i = 0 ;\ni < 5 ;\ni ++ ){\ns += a * gmNoise (p );\np *= 2.03 ;\na *= 0.5 ;\n}\nreturn s ;\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat4 src = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat a = max (src .a ,1e-4 );\nfloat3 c = src .rgb / a ;\nfloat2 p = uv * scale ;\np .y -= time * speed ;\nfloat n = gmFbm (p + float2 (0.0 ,- uv .y * 3.0 ));\nfloat flame = pow (clamp (1.0 - uv .y ,0.0 ,1.0 ),1.6 )* n * heat ;\nfloat3 fire = mix (float3 (1.0 ,0.15 ,0.0 ),float3 (1.0 ,0.95 ,0.4 ),clamp (flame ,0.0 ,1.0 ));\nfire *= clamp (flame ,0.0 ,1.5 );\nfloat3 col = c + fire * amount * mixAmt ;\n{ float4 _nova_out = clamp(float4 (clamp (col ,0.0 ,1.0 )* a ,a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novagmfire.webp"
+}

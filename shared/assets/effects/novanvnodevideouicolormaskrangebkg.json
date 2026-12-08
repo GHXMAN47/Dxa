@@ -1,0 +1,60 @@
+{
+ "id": "novanvnodevideouicolormaskrangebkg",
+ "name": "Ui Color Mask Range Bkg (NV)",
+ "category": "color",
+ "suite": "Node Video",
+ "description": "NodeVideo effect 'NodeVideo/UI_color_mask_range_bkg', decompiled do bundle .unity3d.",
+ "params": [
+  {
+   "id": "_CenterColor",
+   "label": "Centercolor",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "_FeatherColor",
+   "label": "Feathercolor",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "_center",
+   "label": "Center",
+   "type": "float",
+   "default": 0.5,
+   "min": -1.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "_radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "_feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_loop",
+   "label": "Loop",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nv.effect.nodevideo-ui-color-mask-range-bkg",
+ "novaSourceSha256": "49ca74830f08a89b03e689d798192c84314503da757eda36252aecb3d643035c",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float4 _CenterColor;\nuniform float4 _FeatherColor;\nuniform float _center;\nuniform float _radius;\nuniform float _feather;\nuniform float _loop;\n\nint _nova_bit_and(int _ba, int _bb) {\n    float _ua = _ba < 0 ? float(_ba) + 4294967296.0 : float(_ba);\n    float _ub = _bb < 0 ? float(_bb) + 4294967296.0 : float(_bb);\n    float _res = 0.0;\n    float _bit = 1.0;\n    for (int _bi = 0; _bi < 24; _bi++) {\n        if (_ua < 0.5 && _ub < 0.5) break;\n        if (mod(_ua, 2.0) > 0.5 && mod(_ub, 2.0) > 0.5) _res += _bit;\n        _ua = floor(_ua * 0.5);\n        _ub = floor(_ub * 0.5);\n        _bit *= 2.0;\n    }\n    return int(_res);\n}\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\n    float4 u_xlat0;\n    int3 u_xlati0;\n    bool3 u_xlatb0;\n    float3 u_xlat1;\n    bool3 u_xlatb1;\n    float4 u_xlat2;\n    bool4 u_xlatb2;\n    int2 u_xlati3;\n    bool2 u_xlatb3;\n    int3 u_xlati4;\n    bool3 u_xlatb4;\n    float u_xlat5;\n    float u_xlat6;\n    bool u_xlatb6;\n    float2 u_xlat9;\n    bool u_xlatb9;\n    float2 u_xlat10;\n    bool2 u_xlatb11;\n    bool u_xlatb13;\nu_xlat0 .x = (coord / max(size, float2(1.0))) .x + (- _center );\nu_xlatb0 .x = abs (u_xlat0 .x )< 0.00499999989 ;\nif (u_xlatb0 .x ){\noutColor = float4 (1.0 ,1.0 ,1.0 ,1.0 );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nu_xlat0 .x = (- _radius )+ _center ;\nu_xlat0 .y = u_xlat0 .x + (- _feather );\nu_xlat0 .z = _radius + _center ;\nu_xlat0 .w = u_xlat0 .z + _feather ;\nu_xlat1 .xz = (- u_xlat0 .yz )+ (coord / max(size, float2(1.0))) .xx ;\nu_xlat5 = (- u_xlat0 .y )+ u_xlat0 .x ;\nu_xlat1 .x = u_xlat1 .x / u_xlat5 ;\nu_xlat9 .x = u_xlat1 .z / _feather ;\nu_xlat1 .z = (- u_xlat9 .x )+ 1.0 ;\nu_xlatb13 = u_xlat0 .y < (coord / max(size, float2(1.0))) .x ;\nu_xlatb2 .xyz = lessThan ((coord / max(size, float2(1.0))) .xxxx ,u_xlat0 .xwzx ).xyz ;\nu_xlatb13 = u_xlatb13 && u_xlatb2 .x ;\nu_xlatb1 .xz = greaterThanEqual (u_xlat1 .xxzx ,(coord / max(size, float2(1.0))) .yyyy ).xz ;\nu_xlatb2 .x = u_xlat0 .z < (coord / max(size, float2(1.0))) .x ;\nu_xlatb2 .x = u_xlatb2 .y && u_xlatb2 .x ;\nu_xlat1 .x = u_xlatb1 .x ? float (1.0 ): 0.0 ;\nu_xlat1 .z = u_xlatb1 .z ? float (1.0 ): 0.0 ;\n;\nu_xlat1 .xz = u_xlat1 .xz * _FeatherColor .xx ;\nu_xlatb6 = u_xlat0 .x < (coord / max(size, float2(1.0))) .x ;\nu_xlatb6 = u_xlatb2 .z && u_xlatb6 ;\nu_xlat6 = u_xlatb6 ? _CenterColor .x : float (0.0 );\nu_xlat9 .x = (u_xlatb2 .x )? u_xlat1 .z : u_xlat6 ;\nu_xlat1 .x = (u_xlatb13 )? u_xlat1 .x : u_xlat9 .x ;\nu_xlatb9 = int (_loop )== 1 ;\nif (u_xlatb9 ){\nu_xlat9 .xy = (coord / max(size, float2(1.0))) .xx + float2 (- 1.0 ,1.0 );\nu_xlat2 = (- u_xlat0 .yyzz )+ u_xlat9 .xyxy ;\nu_xlat2 .xy = u_xlat2 .xy / float2 (u_xlat5 );\nu_xlat10 .xy = u_xlat2 .zw / float2 (float2 (_feather ,_feather ));\nu_xlat2 .zw = (- u_xlat10 .xy )+ float2 (1.0 ,1.0 );\nu_xlatb3 .xy = lessThan (u_xlat0 .yyyy ,u_xlat9 .xyxx ).xy ;\nu_xlatb11 .xy = lessThan (u_xlat9 .xyxy ,u_xlat0 .xxxx ).xy ;\nu_xlati3 .xy = int2 (int2 (((u_xlatb11 .x && u_xlatb3 .x )? - 1 : 0 ),((u_xlatb11 .y && u_xlatb3 .y )? - 1 : 0 )));\nu_xlatb2 = greaterThanEqual (u_xlat2 ,(coord / max(size, float2(1.0))) .yyyy );\nu_xlatb11 .xy = lessThan (u_xlat0 .zzzz ,u_xlat9 .xyxy ).xy ;\nu_xlatb4 .xz = lessThan (u_xlat9 .xxyy ,u_xlat0 .wwww ).xz ;\nu_xlati4 .xz = int2 (int2 (((u_xlatb4 .x && u_xlatb11 .x )? - 1 : 0 ),((u_xlatb4 .z && u_xlatb11 .y )? - 1 : 0 )));\nu_xlat2 .x = u_xlatb2 .x ? float (1.0 ): 0.0 ;\nu_xlat2 .y = u_xlatb2 .y ? float (1.0 ): 0.0 ;\nu_xlat2 .z = u_xlatb2 .z ? float (1.0 ): 0.0 ;\nu_xlat2 .w = u_xlatb2 .w ? float (1.0 ): 0.0 ;\n;\nu_xlat2 = u_xlat2 * _FeatherColor .xxxx ;\nu_xlatb11 .xy = lessThan (u_xlat0 .xxxx ,u_xlat9 .xyxy ).xy ;\nu_xlatb0 .xz = lessThan (u_xlat9 .xxyx ,u_xlat0 .zzzz ).xz ;\nu_xlati0 .xz = int2 (int2 (((u_xlatb0 .x && u_xlatb11 .x )? - 1 : 0 ),((u_xlatb0 .z && u_xlatb11 .y )? - 1 : 0 )));\nu_xlat0 .xz = float (int2 (_nova_bit_and (int (int (u_xlati0 .x )),int (int (int (_CenterColor .x )))),_nova_bit_and (int (int (u_xlati0 .z )),int (int (int (_CenterColor .x ))))));\n{\nfloat4 hlslcc_movcTemp = u_xlat0 ;\nhlslcc_movcTemp .x = (u_xlati4 .x != 0 )? u_xlat2 .z : u_xlat0 .x ;\nhlslcc_movcTemp .y = (u_xlati4 .z != 0 )? u_xlat2 .w : u_xlat0 .z ;\nu_xlat0 = hlslcc_movcTemp ;\n}\n{\nfloat4 hlslcc_movcTemp = u_xlat0 ;\nhlslcc_movcTemp .x = (u_xlati3 .x != 0 )? u_xlat2 .x : u_xlat0 .x ;\nhlslcc_movcTemp .y = (u_xlati3 .y != 0 )? u_xlat2 .y : u_xlat0 .y ;\nu_xlat0 = hlslcc_movcTemp ;\n}\n}\nelse {\nu_xlat0 .x = float (0.0 );\nu_xlat0 .y = float (0.0 );\n}\nu_xlat0 .x = u_xlat0 .x + u_xlat1 .x ;\noutColor = u_xlat0 .yyyy + u_xlat0 .xxxx ;\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+}

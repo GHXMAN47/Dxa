@@ -1,0 +1,101 @@
+{
+ "id": "novasapphiredropshadow",
+ "name": "S_DropShadow (Boris FX)",
+ "category": "glow",
+ "suite": "Boris FX",
+ "description": "Sapphire-style drop shadow: the layer's shadow, offset and softened, with color and opacity.",
+ "params": [
+  {
+   "id": "shadowColor",
+   "label": "Shadow Color",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "shadowOpacity",
+   "label": "Shadow Opacity",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.01
+  },
+  {
+   "id": "shadowBlur",
+   "label": "Shadow Blur",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.001
+  },
+  {
+   "id": "shiftX",
+   "label": "Shift X",
+   "type": "float",
+   "default": 0.042,
+   "min": -2.0,
+   "max": 2.0,
+   "step": 0.001
+  },
+  {
+   "id": "shiftY",
+   "label": "Shift Y",
+   "type": "float",
+   "default": -0.042,
+   "min": -2.0,
+   "max": 2.0,
+   "step": 0.001
+  },
+  {
+   "id": "fgOpacity",
+   "label": "Fg Opacity",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "matteUse",
+   "label": "Matte Use",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Luma",
+    "Alpha"
+   ]
+  },
+  {
+   "id": "invertMatte",
+   "label": "Invert Matte",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "novaId": "nova.effect.sdropshadow",
+ "novaSourceSha256": "78f29ade7fd39cc2847f55f5fc45951bbb9623fbeab75a14f09c5608556b2864",
+ "stages": [
+  {
+   "target": "dsA",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass = 0;\nuniform float4 shadowColor;\nuniform float shadowOpacity;\nuniform float shadowBlur;\nuniform float shiftX;\nuniform float shiftY;\nuniform float fgOpacity;\nuniform float matteUse;\nuniform float invertMatte;\n\nconst int MARGEM = 0 ;\nconst int META = 32 ;\nfloat abrir__dsA (int2 c ){\nint2 p = c + MARGEM ;\nint2 n = int2(size);\nif (any (lessThan (p ,int2 (0 )))|| any (greaterThanEqual (p ,n )))return 0.0 ;\nfloat3 k = floor (float4(0.0).rgb * 255.0 + 0.5 );\nreturn (k .x * 65536.0 + k .y * 256.0 + k .z )/ 16777216.0 ;\n}\nfloat abrir__dsB (int2 c ){\nint2 p = c + MARGEM ;\nint2 n = int2(size);\nif (any (lessThan (p ,int2 (0 )))|| any (greaterThanEqual (p ,n )))return 0.0 ;\nfloat3 k = floor (float4(0.0).rgb * 255.0 + 0.5 );\nreturn (k .x * 65536.0 + k .y * 256.0 + k .z )/ 16777216.0 ;\n}\nfloat2 deslocamento (){\nfloat W = float (int2(size).x );\nfloat2 v = float2 (shiftX ,- shiftY )* (W * 0.5 );\nreturn float2 (v .x ,1 == 1 ? - v .y : v .y );\n}\nfloat sigma (){\nreturn max (shadowBlur ,0.0 )* float (int2(size).x )* 0.25 ;\n}\nfloat matte (int2 c ){\nint2 t = int2(size);\nif (any (lessThan (c ,int2 (0 )))|| any (greaterThanEqual (c ,t )))return 0.0 ;\nfloat4 s = float4(unpremul(image.eval(clamp(float2(c) + 0.5, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat m = matteUse == 1 ? s .a : dot (s .rgb * s .a ,float3 (0.3125 ,0.5 ,0.1875 ));\nreturn invertMatte ? 1.0 - m : m ;\n}\nfloat4 guardar (float v ){\nfloat q = min (floor (clamp (v ,0.0 ,1.0 )* 16777216.0 ),16777215.0 );\nreturn float4 (floor (q / 65536.0 ),mod (floor (q / 256.0 ),256.0 ),mod (q ,256.0 ),255.0 )/ 255.0 ;\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nif (_nova_pass == 0 ){\nfloat2 p = float2 (int2 (float4(coord, 0.0, 1.0) .xy )- MARGEM )- deslocamento ();\nfloat2 b = floor (p );\nfloat2 f = p - b ;\nint2 i = int2 (b );\nfloat m = mix (mix (matte (i ),matte (i + int2 (1 ,0 )),f .x ),mix (matte (i + int2 (0 ,1 )),matte (i + int2 (1 ,1 )),f .x ),f .y );\noutColor = guardar (m );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nif (_nova_pass < 3 ){\nint2 c = int2 (float4(coord, 0.0, 1.0) .xy )- MARGEM ;\nfloat2 eixo = _nova_pass == 1 ? float2 (1.0 ,0.0 ): float2 (0.0 ,1.0 );\nfloat s = max (sigma (),0.05 );\nfloat passo = max (1.0 ,3.0 * s / float (META ));\nfloat soma = 0.0 ;\nfloat peso = 0.0 ;\nfor (int k = - META ;\nk <= META ;\nk ++ ){\nfloat d = float (k )* passo ;\nfloat w = exp (- 0.5 * d * d / (s * s ));\nint2 q = c + int2 (floor (eixo * d + 0.5 ));\nsoma += w * (_nova_pass == 1 ? abrir__dsA (q ): abrir__dsB (q ));\npeso += w ;\n}\noutColor = guardar (soma / peso );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nint2 c = int2 (float4(coord, 0.0, 1.0) .xy );\nfloat m = clamp (abrir__dsA (c )* max (shadowOpacity ,0.0 ),0.0 ,1.0 );\nfloat4 l = float4(unpremul(image.eval(clamp(float2(c) + 0.5, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat la = l .a * clamp (fgOpacity ,0.0 ,1.0 );\nfloat sa = m * (1.0 - la );\nfloat a = la + sa ;\nfloat3 rgb = a > 0.0 ? (l .rgb * la + shadowColor .rgb * sa )/ a : shadowColor .rgb ;\noutColor = float4 (clamp (rgb ,0.0 ,1.0 ),clamp (a ,0.0 ,1.0 ));\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "dsB",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader dsA;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass = 1;\nuniform float4 shadowColor;\nuniform float shadowOpacity;\nuniform float shadowBlur;\nuniform float shiftX;\nuniform float shiftY;\nuniform float fgOpacity;\nuniform float matteUse;\nuniform float invertMatte;\n\nconst int MARGEM = 0 ;\nconst int META = 32 ;\nfloat abrir__dsA (int2 c ){\nint2 p = c + MARGEM ;\nint2 n = int2(size);\nif (any (lessThan (p ,int2 (0 )))|| any (greaterThanEqual (p ,n )))return 0.0 ;\nfloat3 k = floor (float4(unpremul(dsA.eval(clamp(float2(p) + 0.5, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb * 255.0 + 0.5 );\nreturn (k .x * 65536.0 + k .y * 256.0 + k .z )/ 16777216.0 ;\n}\nfloat abrir__dsB (int2 c ){\nint2 p = c + MARGEM ;\nint2 n = int2(size);\nif (any (lessThan (p ,int2 (0 )))|| any (greaterThanEqual (p ,n )))return 0.0 ;\nfloat3 k = floor (float4(0.0).rgb * 255.0 + 0.5 );\nreturn (k .x * 65536.0 + k .y * 256.0 + k .z )/ 16777216.0 ;\n}\nfloat2 deslocamento (){\nfloat W = float (int2(size).x );\nfloat2 v = float2 (shiftX ,- shiftY )* (W * 0.5 );\nreturn float2 (v .x ,1 == 1 ? - v .y : v .y );\n}\nfloat sigma (){\nreturn max (shadowBlur ,0.0 )* float (int2(size).x )* 0.25 ;\n}\nfloat matte (int2 c ){\nint2 t = int2(size);\nif (any (lessThan (c ,int2 (0 )))|| any (greaterThanEqual (c ,t )))return 0.0 ;\nfloat4 s = float4(unpremul(image.eval(clamp(float2(c) + 0.5, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat m = matteUse == 1 ? s .a : dot (s .rgb * s .a ,float3 (0.3125 ,0.5 ,0.1875 ));\nreturn invertMatte ? 1.0 - m : m ;\n}\nfloat4 guardar (float v ){\nfloat q = min (floor (clamp (v ,0.0 ,1.0 )* 16777216.0 ),16777215.0 );\nreturn float4 (floor (q / 65536.0 ),mod (floor (q / 256.0 ),256.0 ),mod (q ,256.0 ),255.0 )/ 255.0 ;\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nif (_nova_pass == 0 ){\nfloat2 p = float2 (int2 (float4(coord, 0.0, 1.0) .xy )- MARGEM )- deslocamento ();\nfloat2 b = floor (p );\nfloat2 f = p - b ;\nint2 i = int2 (b );\nfloat m = mix (mix (matte (i ),matte (i + int2 (1 ,0 )),f .x ),mix (matte (i + int2 (0 ,1 )),matte (i + int2 (1 ,1 )),f .x ),f .y );\noutColor = guardar (m );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nif (_nova_pass < 3 ){\nint2 c = int2 (float4(coord, 0.0, 1.0) .xy )- MARGEM ;\nfloat2 eixo = _nova_pass == 1 ? float2 (1.0 ,0.0 ): float2 (0.0 ,1.0 );\nfloat s = max (sigma (),0.05 );\nfloat passo = max (1.0 ,3.0 * s / float (META ));\nfloat soma = 0.0 ;\nfloat peso = 0.0 ;\nfor (int k = - META ;\nk <= META ;\nk ++ ){\nfloat d = float (k )* passo ;\nfloat w = exp (- 0.5 * d * d / (s * s ));\nint2 q = c + int2 (floor (eixo * d + 0.5 ));\nsoma += w * (_nova_pass == 1 ? abrir__dsA (q ): abrir__dsB (q ));\npeso += w ;\n}\noutColor = guardar (soma / peso );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nint2 c = int2 (float4(coord, 0.0, 1.0) .xy );\nfloat m = clamp (abrir__dsA (c )* max (shadowOpacity ,0.0 ),0.0 ,1.0 );\nfloat4 l = float4(unpremul(image.eval(clamp(float2(c) + 0.5, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat la = l .a * clamp (fgOpacity ,0.0 ,1.0 );\nfloat sa = m * (1.0 - la );\nfloat a = la + sa ;\nfloat3 rgb = a > 0.0 ? (l .rgb * la + shadowColor .rgb * sa )/ a : shadowColor .rgb ;\noutColor = float4 (clamp (rgb ,0.0 ,1.0 ),clamp (a ,0.0 ,1.0 ));\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "dsA__p2",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader dsA;\nuniform shader dsB;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass = 2;\nuniform float4 shadowColor;\nuniform float shadowOpacity;\nuniform float shadowBlur;\nuniform float shiftX;\nuniform float shiftY;\nuniform float fgOpacity;\nuniform float matteUse;\nuniform float invertMatte;\n\nconst int MARGEM = 0 ;\nconst int META = 32 ;\nfloat abrir__dsA (int2 c ){\nint2 p = c + MARGEM ;\nint2 n = int2(size);\nif (any (lessThan (p ,int2 (0 )))|| any (greaterThanEqual (p ,n )))return 0.0 ;\nfloat3 k = floor (float4(unpremul(dsA.eval(clamp(float2(p) + 0.5, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb * 255.0 + 0.5 );\nreturn (k .x * 65536.0 + k .y * 256.0 + k .z )/ 16777216.0 ;\n}\nfloat abrir__dsB (int2 c ){\nint2 p = c + MARGEM ;\nint2 n = int2(size);\nif (any (lessThan (p ,int2 (0 )))|| any (greaterThanEqual (p ,n )))return 0.0 ;\nfloat3 k = floor (float4(unpremul(dsB.eval(clamp(float2(p) + 0.5, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb * 255.0 + 0.5 );\nreturn (k .x * 65536.0 + k .y * 256.0 + k .z )/ 16777216.0 ;\n}\nfloat2 deslocamento (){\nfloat W = float (int2(size).x );\nfloat2 v = float2 (shiftX ,- shiftY )* (W * 0.5 );\nreturn float2 (v .x ,1 == 1 ? - v .y : v .y );\n}\nfloat sigma (){\nreturn max (shadowBlur ,0.0 )* float (int2(size).x )* 0.25 ;\n}\nfloat matte (int2 c ){\nint2 t = int2(size);\nif (any (lessThan (c ,int2 (0 )))|| any (greaterThanEqual (c ,t )))return 0.0 ;\nfloat4 s = float4(unpremul(image.eval(clamp(float2(c) + 0.5, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat m = matteUse == 1 ? s .a : dot (s .rgb * s .a ,float3 (0.3125 ,0.5 ,0.1875 ));\nreturn invertMatte ? 1.0 - m : m ;\n}\nfloat4 guardar (float v ){\nfloat q = min (floor (clamp (v ,0.0 ,1.0 )* 16777216.0 ),16777215.0 );\nreturn float4 (floor (q / 65536.0 ),mod (floor (q / 256.0 ),256.0 ),mod (q ,256.0 ),255.0 )/ 255.0 ;\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nif (_nova_pass == 0 ){\nfloat2 p = float2 (int2 (float4(coord, 0.0, 1.0) .xy )- MARGEM )- deslocamento ();\nfloat2 b = floor (p );\nfloat2 f = p - b ;\nint2 i = int2 (b );\nfloat m = mix (mix (matte (i ),matte (i + int2 (1 ,0 )),f .x ),mix (matte (i + int2 (0 ,1 )),matte (i + int2 (1 ,1 )),f .x ),f .y );\noutColor = guardar (m );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nif (_nova_pass < 3 ){\nint2 c = int2 (float4(coord, 0.0, 1.0) .xy )- MARGEM ;\nfloat2 eixo = _nova_pass == 1 ? float2 (1.0 ,0.0 ): float2 (0.0 ,1.0 );\nfloat s = max (sigma (),0.05 );\nfloat passo = max (1.0 ,3.0 * s / float (META ));\nfloat soma = 0.0 ;\nfloat peso = 0.0 ;\nfor (int k = - META ;\nk <= META ;\nk ++ ){\nfloat d = float (k )* passo ;\nfloat w = exp (- 0.5 * d * d / (s * s ));\nint2 q = c + int2 (floor (eixo * d + 0.5 ));\nsoma += w * (_nova_pass == 1 ? abrir__dsA (q ): abrir__dsB (q ));\npeso += w ;\n}\noutColor = guardar (soma / peso );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nint2 c = int2 (float4(coord, 0.0, 1.0) .xy );\nfloat m = clamp (abrir__dsA (c )* max (shadowOpacity ,0.0 ),0.0 ,1.0 );\nfloat4 l = float4(unpremul(image.eval(clamp(float2(c) + 0.5, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat la = l .a * clamp (fgOpacity ,0.0 ,1.0 );\nfloat sa = m * (1.0 - la );\nfloat a = la + sa ;\nfloat3 rgb = a > 0.0 ? (l .rgb * la + shadowColor .rgb * sa )/ a : shadowColor .rgb ;\noutColor = float4 (clamp (rgb ,0.0 ,1.0 ),clamp (a ,0.0 ,1.0 ));\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader dsA__p2;\nuniform shader dsB;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass = 3;\nuniform float4 shadowColor;\nuniform float shadowOpacity;\nuniform float shadowBlur;\nuniform float shiftX;\nuniform float shiftY;\nuniform float fgOpacity;\nuniform float matteUse;\nuniform float invertMatte;\n\nconst int MARGEM = 0 ;\nconst int META = 32 ;\nfloat abrir__dsA (int2 c ){\nint2 p = c + MARGEM ;\nint2 n = int2(size);\nif (any (lessThan (p ,int2 (0 )))|| any (greaterThanEqual (p ,n )))return 0.0 ;\nfloat3 k = floor (float4(unpremul(dsA__p2.eval(clamp(float2(p) + 0.5, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb * 255.0 + 0.5 );\nreturn (k .x * 65536.0 + k .y * 256.0 + k .z )/ 16777216.0 ;\n}\nfloat abrir__dsB (int2 c ){\nint2 p = c + MARGEM ;\nint2 n = int2(size);\nif (any (lessThan (p ,int2 (0 )))|| any (greaterThanEqual (p ,n )))return 0.0 ;\nfloat3 k = floor (float4(unpremul(dsB.eval(clamp(float2(p) + 0.5, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb * 255.0 + 0.5 );\nreturn (k .x * 65536.0 + k .y * 256.0 + k .z )/ 16777216.0 ;\n}\nfloat2 deslocamento (){\nfloat W = float (int2(size).x );\nfloat2 v = float2 (shiftX ,- shiftY )* (W * 0.5 );\nreturn float2 (v .x ,1 == 1 ? - v .y : v .y );\n}\nfloat sigma (){\nreturn max (shadowBlur ,0.0 )* float (int2(size).x )* 0.25 ;\n}\nfloat matte (int2 c ){\nint2 t = int2(size);\nif (any (lessThan (c ,int2 (0 )))|| any (greaterThanEqual (c ,t )))return 0.0 ;\nfloat4 s = float4(unpremul(image.eval(clamp(float2(c) + 0.5, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat m = matteUse == 1 ? s .a : dot (s .rgb * s .a ,float3 (0.3125 ,0.5 ,0.1875 ));\nreturn invertMatte ? 1.0 - m : m ;\n}\nfloat4 guardar (float v ){\nfloat q = min (floor (clamp (v ,0.0 ,1.0 )* 16777216.0 ),16777215.0 );\nreturn float4 (floor (q / 65536.0 ),mod (floor (q / 256.0 ),256.0 ),mod (q ,256.0 ),255.0 )/ 255.0 ;\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nif (_nova_pass == 0 ){\nfloat2 p = float2 (int2 (float4(coord, 0.0, 1.0) .xy )- MARGEM )- deslocamento ();\nfloat2 b = floor (p );\nfloat2 f = p - b ;\nint2 i = int2 (b );\nfloat m = mix (mix (matte (i ),matte (i + int2 (1 ,0 )),f .x ),mix (matte (i + int2 (0 ,1 )),matte (i + int2 (1 ,1 )),f .x ),f .y );\noutColor = guardar (m );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nif (_nova_pass < 3 ){\nint2 c = int2 (float4(coord, 0.0, 1.0) .xy )- MARGEM ;\nfloat2 eixo = _nova_pass == 1 ? float2 (1.0 ,0.0 ): float2 (0.0 ,1.0 );\nfloat s = max (sigma (),0.05 );\nfloat passo = max (1.0 ,3.0 * s / float (META ));\nfloat soma = 0.0 ;\nfloat peso = 0.0 ;\nfor (int k = - META ;\nk <= META ;\nk ++ ){\nfloat d = float (k )* passo ;\nfloat w = exp (- 0.5 * d * d / (s * s ));\nint2 q = c + int2 (floor (eixo * d + 0.5 ));\nsoma += w * (_nova_pass == 1 ? abrir__dsA (q ): abrir__dsB (q ));\npeso += w ;\n}\noutColor = guardar (soma / peso );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nint2 c = int2 (float4(coord, 0.0, 1.0) .xy );\nfloat m = clamp (abrir__dsA (c )* max (shadowOpacity ,0.0 ),0.0 ,1.0 );\nfloat4 l = float4(unpremul(image.eval(clamp(float2(c) + 0.5, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat la = l .a * clamp (fgOpacity ,0.0 ,1.0 );\nfloat sa = m * (1.0 - la );\nfloat a = la + sa ;\nfloat3 rgb = a > 0.0 ? (l .rgb * la + shadowColor .rgb * sa )/ a : shadowColor .rgb ;\noutColor = float4 (clamp (rgb ,0.0 ,1.0 ),clamp (a ,0.0 ,1.0 ));\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  }
+ ],
+ "thumbnail": "thumb/novasapphiredropshadow.webp"
+}

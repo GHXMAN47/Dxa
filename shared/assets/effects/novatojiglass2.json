@@ -1,0 +1,108 @@
+{
+ "id": "novatojiglass2",
+ "name": "Glass (Alight Motion)",
+ "category": "distort",
+ "suite": "Alight Motion",
+ "description": "Applies Glass to the layer.",
+ "params": [
+  {
+   "id": "radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 45.0,
+   "min": 0.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "elevation",
+   "label": "Elevation",
+   "type": "float",
+   "default": 2.5,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "color_d",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "color_s",
+   "label": "Shine",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "refract",
+   "label": "Refraction",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "shine",
+   "label": "Shine",
+   "type": "float",
+   "default": 0.8,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "spec",
+   "label": "Specularity",
+   "type": "float",
+   "default": 30.0,
+   "min": 1.0,
+   "max": 50.0,
+   "step": 0.5
+  },
+  {
+   "id": "fill",
+   "label": "Fill",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "com.alightcreative.effect.glass2",
+ "novaSourceSha256": "2d3f3121a4fb6495497397b90829a2fc1764ddc63e44a56dfa5a673d3911d89d",
+ "stages": [
+  {
+   "target": "xDistBuf",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader below;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass = 0;\nuniform float radius;\nuniform float angle;\nuniform float elevation;\nuniform float intensity;\nuniform float4 color_d;\nuniform float4 color_s;\nuniform float refract;\nuniform float shine;\nuniform float spec;\nuniform float fill;\n\nfloat2 getTexSize() { return size; }\n\nfloat2 encodeFloat (float v ){\nfloat2 enc = fract (float2 (1.0 ,255.0 )* v );\nenc .x -= enc .y / 255.0 ;\nreturn enc ;\n}\nfloat decodeFloat (float2 v ){\nreturn dot (v ,float2 (1.0 ,1.0 / 255.0 ));\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nfloat angle_d = angle ;\nfloat angle_s = angle ;\nfloat elevation_d = elevation ;\nfloat elevation_s = elevation ;\nfloat intensity_d = intensity * (1. - shine );\nfloat intensity_s = intensity * shine ;\nfloat radius2 = radius * length (getTexSize())/ length (float2 (1024 ,1024 ));\nint from = - max (1 ,int (radius2 ));\nint to = max (1 ,int (radius2 ));\nfloat2 imgSize = getTexSize();\nfloat px = (1.0 / imgSize .x );\nfloat py = (1.0 / imgSize .y );\nif (_nova_pass == 0 ){\nfloat nearestLeft = 16383.0 ;\nfloat nearestRight = 16383.0 ;\n{\nint i = from ;\nfor (int _nova_w0 = 0 ;\n_nova_w0 < 32 ;\n_nova_w0 ++ ){\nif (! (i < 0 )){\nbreak ;\n}\nfloat x = float (i );\nfloat4 sample = float4(unpremul(image.eval(clamp((float2 ((coord / max(size, float2(1.0))) .s + x * (px / 1.0 ),(coord / max(size, float2(1.0))) .t )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat dist = sample .a < 0.003 ? abs (x ): radius2 * 2.0 ;\nnearestLeft = min (nearestLeft ,dist );\ni ++ ;\n}\n}\nfor (int i = 0 ;\ni < 32 ;\ni ++ ){\nif (! (i < to )){\nbreak ;\n}\nfloat x = float (i );\nfloat4 sample = float4(unpremul(image.eval(clamp((float2 ((coord / max(size, float2(1.0))) .s + x * (px / 1.0 ),(coord / max(size, float2(1.0))) .t )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat dist = sample .a < 0.003 ? abs (x ): radius2 * 2.0 ;\nnearestRight = min (nearestRight ,dist );\n}\noutColor = float4 (encodeFloat (nearestLeft / 16383.0 ),encodeFloat (nearestRight / 16383.0 ));\n}\nelse {\nfloat as = angle_s * 0.0174533 ;\nfloat ad = angle_d * 0.0174533 ;\nfloat3 light_s = float3 (cos (as ),- sin (as ),- elevation_s );\nfloat3 light_d = float3 (cos (ad ),- sin (ad ),- elevation_d );\nfloat nearestTopLeft = 16383.0 ;\nfloat nearestTopRight = 16383.0 ;\nfloat nearestBottomLeft = 16383.0 ;\nfloat nearestBottomRight = 16383.0 ;\n{\nint i = from ;\nfor (int _nova_w1 = 0 ;\n_nova_w1 < 32 ;\n_nova_w1 ++ ){\nif (! (i < 0 )){\nbreak ;\n}\nfloat y = float (i );\nfloat4 sample = float4(0.0);\nfloat nearestLeft = decodeFloat (sample .rg )* 16383.0 ;\nfloat nearestRight = decodeFloat (sample .ba )* 16383.0 ;\nfloat ydist = abs (y );\nfloat ldist = length (float2 (nearestLeft ,ydist ));\nfloat rdist = length (float2 (nearestRight ,ydist ));\nnearestBottomLeft = min (nearestBottomLeft ,ldist );\nnearestBottomRight = min (nearestBottomRight ,rdist );\ni ++ ;\n}\n}\nfor (int i = 0 ;\ni < 32 ;\ni ++ ){\nif (! (i < to )){\nbreak ;\n}\nfloat y = float (i );\nfloat4 sample = float4(0.0);\nfloat nearestLeft = decodeFloat (sample .rg )* 16383.0 ;\nfloat nearestRight = decodeFloat (sample .ba )* 16383.0 ;\nfloat ydist = abs (y );\nfloat ldist = length (float2 (nearestLeft ,ydist ));\nfloat rdist = length (float2 (nearestRight ,ydist ));\nnearestTopLeft = min (nearestTopLeft ,ldist );\nnearestTopRight = min (nearestTopRight ,rdist );\n}\nfloat nearestInside = nearestTopRight ;\nfloat4 original = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) .st) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nnearestTopLeft = smoothstep (0.0 ,1.0 ,nearestTopLeft / (radius2 / 1.0 ));\nnearestTopRight = smoothstep (0.0 ,1.0 ,nearestTopRight / (radius2 / 1.0 ));\nnearestBottomLeft = smoothstep (0.0 ,1.0 ,nearestBottomLeft / (radius2 / 1.0 ));\nnearestBottomRight = smoothstep (0.0 ,1.0 ,nearestBottomRight / (radius2 / 1.0 ));\nfloat3 v = (float3 (- 1.0 ,- 1.0 ,- 1.0 )* nearestBottomLeft + float3 (1.0 ,- 1.0 ,- 1.0 )* nearestBottomRight + float3 (- 1.0 ,1.0 ,- 1.0 )* nearestTopLeft + float3 (1.0 ,1.0 ,- 1.0 )* nearestTopRight )/ 4.0 ;\nfloat4 refractColor = float4(unpremul(below.eval(clamp(((coord / max(size, float2(1.0))) .st + v .xy * refract) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat lum_s = pow (dot (normalize (v ),normalize (light_s )),spec );\nfloat lum_d = dot (normalize (v ),normalize (light_d ));\nfloat4 lit_color_s = color_s * lum_s * intensity_s * original .a ;\nfloat4 lit_color_d = color_d * lum_d * intensity_d * original .a ;\nfloat4 over_a = original * fill ;\nfloat4 result = refractColor * original .a ;\nresult = over_a + result * (1.0 - over_a .a );\nresult = lit_color_d + result * (1.0 - lit_color_d .a );\nresult = lit_color_s + result * (1.0 - lit_color_s .a );\noutColor = result ;\n}\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader below;\nuniform shader xDistBuf;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass = 1;\nuniform float radius;\nuniform float angle;\nuniform float elevation;\nuniform float intensity;\nuniform float4 color_d;\nuniform float4 color_s;\nuniform float refract;\nuniform float shine;\nuniform float spec;\nuniform float fill;\n\nfloat2 getTexSize() { return size; }\n\nfloat2 encodeFloat (float v ){\nfloat2 enc = fract (float2 (1.0 ,255.0 )* v );\nenc .x -= enc .y / 255.0 ;\nreturn enc ;\n}\nfloat decodeFloat (float2 v ){\nreturn dot (v ,float2 (1.0 ,1.0 / 255.0 ));\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nfloat angle_d = angle ;\nfloat angle_s = angle ;\nfloat elevation_d = elevation ;\nfloat elevation_s = elevation ;\nfloat intensity_d = intensity * (1. - shine );\nfloat intensity_s = intensity * shine ;\nfloat radius2 = radius * length (getTexSize())/ length (float2 (1024 ,1024 ));\nint from = - max (1 ,int (radius2 ));\nint to = max (1 ,int (radius2 ));\nfloat2 imgSize = getTexSize();\nfloat px = (1.0 / imgSize .x );\nfloat py = (1.0 / imgSize .y );\nif (_nova_pass == 0 ){\nfloat nearestLeft = 16383.0 ;\nfloat nearestRight = 16383.0 ;\n{\nint i = from ;\nfor (int _nova_w0 = 0 ;\n_nova_w0 < 32 ;\n_nova_w0 ++ ){\nif (! (i < 0 )){\nbreak ;\n}\nfloat x = float (i );\nfloat4 sample = float4(unpremul(image.eval(clamp((float2 ((coord / max(size, float2(1.0))) .s + x * (px / 1.0 ),(coord / max(size, float2(1.0))) .t )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat dist = sample .a < 0.003 ? abs (x ): radius2 * 2.0 ;\nnearestLeft = min (nearestLeft ,dist );\ni ++ ;\n}\n}\nfor (int i = 0 ;\ni < 32 ;\ni ++ ){\nif (! (i < to )){\nbreak ;\n}\nfloat x = float (i );\nfloat4 sample = float4(unpremul(image.eval(clamp((float2 ((coord / max(size, float2(1.0))) .s + x * (px / 1.0 ),(coord / max(size, float2(1.0))) .t )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat dist = sample .a < 0.003 ? abs (x ): radius2 * 2.0 ;\nnearestRight = min (nearestRight ,dist );\n}\noutColor = float4 (encodeFloat (nearestLeft / 16383.0 ),encodeFloat (nearestRight / 16383.0 ));\n}\nelse {\nfloat as = angle_s * 0.0174533 ;\nfloat ad = angle_d * 0.0174533 ;\nfloat3 light_s = float3 (cos (as ),- sin (as ),- elevation_s );\nfloat3 light_d = float3 (cos (ad ),- sin (ad ),- elevation_d );\nfloat nearestTopLeft = 16383.0 ;\nfloat nearestTopRight = 16383.0 ;\nfloat nearestBottomLeft = 16383.0 ;\nfloat nearestBottomRight = 16383.0 ;\n{\nint i = from ;\nfor (int _nova_w1 = 0 ;\n_nova_w1 < 32 ;\n_nova_w1 ++ ){\nif (! (i < 0 )){\nbreak ;\n}\nfloat y = float (i );\nfloat4 sample = float4(unpremul(xDistBuf.eval(clamp((float2 ((coord / max(size, float2(1.0))) .s ,(coord / max(size, float2(1.0))) .t + y * (py / 1.0 ))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat nearestLeft = decodeFloat (sample .rg )* 16383.0 ;\nfloat nearestRight = decodeFloat (sample .ba )* 16383.0 ;\nfloat ydist = abs (y );\nfloat ldist = length (float2 (nearestLeft ,ydist ));\nfloat rdist = length (float2 (nearestRight ,ydist ));\nnearestBottomLeft = min (nearestBottomLeft ,ldist );\nnearestBottomRight = min (nearestBottomRight ,rdist );\ni ++ ;\n}\n}\nfor (int i = 0 ;\ni < 32 ;\ni ++ ){\nif (! (i < to )){\nbreak ;\n}\nfloat y = float (i );\nfloat4 sample = float4(unpremul(xDistBuf.eval(clamp((float2 ((coord / max(size, float2(1.0))) .s ,(coord / max(size, float2(1.0))) .t + y * (py / 1.0 ))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat nearestLeft = decodeFloat (sample .rg )* 16383.0 ;\nfloat nearestRight = decodeFloat (sample .ba )* 16383.0 ;\nfloat ydist = abs (y );\nfloat ldist = length (float2 (nearestLeft ,ydist ));\nfloat rdist = length (float2 (nearestRight ,ydist ));\nnearestTopLeft = min (nearestTopLeft ,ldist );\nnearestTopRight = min (nearestTopRight ,rdist );\n}\nfloat nearestInside = nearestTopRight ;\nfloat4 original = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) .st) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nnearestTopLeft = smoothstep (0.0 ,1.0 ,nearestTopLeft / (radius2 / 1.0 ));\nnearestTopRight = smoothstep (0.0 ,1.0 ,nearestTopRight / (radius2 / 1.0 ));\nnearestBottomLeft = smoothstep (0.0 ,1.0 ,nearestBottomLeft / (radius2 / 1.0 ));\nnearestBottomRight = smoothstep (0.0 ,1.0 ,nearestBottomRight / (radius2 / 1.0 ));\nfloat3 v = (float3 (- 1.0 ,- 1.0 ,- 1.0 )* nearestBottomLeft + float3 (1.0 ,- 1.0 ,- 1.0 )* nearestBottomRight + float3 (- 1.0 ,1.0 ,- 1.0 )* nearestTopLeft + float3 (1.0 ,1.0 ,- 1.0 )* nearestTopRight )/ 4.0 ;\nfloat4 refractColor = float4(unpremul(below.eval(clamp(((coord / max(size, float2(1.0))) .st + v .xy * refract) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat lum_s = pow (dot (normalize (v ),normalize (light_s )),spec );\nfloat lum_d = dot (normalize (v ),normalize (light_d ));\nfloat4 lit_color_s = color_s * lum_s * intensity_s * original .a ;\nfloat4 lit_color_d = color_d * lum_d * intensity_d * original .a ;\nfloat4 over_a = original * fill ;\nfloat4 result = refractColor * original .a ;\nresult = over_a + result * (1.0 - over_a .a );\nresult = lit_color_d + result * (1.0 - lit_color_d .a );\nresult = lit_color_s + result * (1.0 - lit_color_s .a );\noutColor = result ;\n}\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  }
+ ],
+ "thumbnail": "thumb/novatojiglass2.webp"
+}

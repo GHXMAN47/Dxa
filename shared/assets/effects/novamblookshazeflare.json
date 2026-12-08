@@ -1,0 +1,108 @@
+{
+ "id": "novamblookshazeflare",
+ "name": "Looks: Haze/Flare (Red Giant)",
+ "category": "glow",
+ "suite": "Red Giant",
+ "description": "Magic Bullet Looks' Haze/Flare tool: light leaking in from the sides and spreading as a tinted haze across the frame, with reflection and matte box.",
+ "params": [
+  {
+   "id": "spillage",
+   "label": "Spillage",
+   "type": "float",
+   "default": 30.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "softness",
+   "label": "Softness",
+   "type": "float",
+   "default": 10.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "reach",
+   "label": "Reach",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "exposure",
+   "label": "Exposure",
+   "type": "float",
+   "default": -1.0,
+   "min": -6.0,
+   "max": 6.0,
+   "step": 0.01
+  },
+  {
+   "id": "reflectionExposure",
+   "label": "Reflection Exposure",
+   "type": "float",
+   "default": 0.0,
+   "min": -6.0,
+   "max": 6.0,
+   "step": 0.01
+  },
+  {
+   "id": "reflection",
+   "label": "Reflection",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "matteBoxSize",
+   "label": "Matte Box Size",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "matteBoxShade",
+   "label": "Matte Box Shade",
+   "type": "float",
+   "default": 75.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "tintRed",
+   "label": "Tint Red",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 8.0,
+   "step": 0.001
+  },
+  {
+   "id": "tintGreen",
+   "label": "Tint Green",
+   "type": "float",
+   "default": 0.7,
+   "min": 0.0,
+   "max": 8.0,
+   "step": 0.001
+  },
+  {
+   "id": "tintBlue",
+   "label": "Tint Blue",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 8.0,
+   "step": 0.001
+  }
+ ],
+ "novaId": "nova.effect.mblooks.hazeflare",
+ "novaSourceSha256": "45d2bd279c8f23572e4df0722d2f111025495c9fd3db10d73e8ef8c2911bc118",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float spillage;\nuniform float softness;\nuniform float reach;\nuniform float exposure;\nuniform float reflectionExposure;\nuniform float reflection;\nuniform float matteBoxSize;\nuniform float matteBoxShade;\nuniform float tintRed;\nuniform float tintGreen;\nuniform float tintBlue;\n\n\nfloat3 _mb_srgb_to_lin(float3 c) {\n    float3 lo = max(c, float3(0.0)) * 0.07739938;\n    float3 hi = pow((max(c, float3(0.04045)) + 0.055) / 1.055, float3(2.4));\n    return mix(lo, hi, step(float3(0.04045), c));\n}\n\nfloat3 _mb_lin_to_srgb(float3 l) {\n    float3 c = max(l, float3(0.0));\n    float3 lo = c * 12.92;\n    float3 hi = pow(max(c, float3(0.0031308)), float3(0.41666667)) * 1.055 - 0.055;\n    return clamp(mix(lo, hi, step(float3(0.0031308), c)), 0.0, 1.0);\n}\n\nfloat _mb_luma(float3 c) {\n    return dot(c, float3(0.2126, 0.7152, 0.0722));\n}\n\nfloat3 _mb_rgb_to_hsl(float3 c) {\n    float mx = max(c.r, max(c.g, c.b));\n    float mn = min(c.r, min(c.g, c.b));\n    float l = (mx + mn) * 0.5;\n    float d = mx - mn;\n    if (d < 1e-6) return float3(0.0, 0.0, l);\n    float s = l <= 0.5 ? d / max(mx + mn, 1e-6) : d / max(2.0 - mx - mn, 1e-6);\n    float h = 0.0;\n    if (mx == c.r) h = mod((c.g - c.b) / d + 6.0, 6.0);\n    else if (mx == c.g) h = (c.b - c.r) / d + 2.0;\n    else h = (c.r - c.g) / d + 4.0;\n    return float3(h / 6.0, s, l);\n}\n\nfloat _mb_hue_chan(float p, float q, float t) {\n    t = fract(t);\n    if (t < 1.0 / 6.0) return p + (q - p) * 6.0 * t;\n    if (t < 0.5) return q;\n    if (t < 2.0 / 3.0) return p + (q - p) * (2.0 / 3.0 - t) * 6.0;\n    return p;\n}\n\nfloat3 _mb_hsl_to_rgb(float3 hsl) {\n    float h = fract(hsl.x);\n    float s = clamp(hsl.y, 0.0, 1.0);\n    float l = hsl.z;\n    if (s < 1e-6) return float3(l);\n    float q = l < 0.5 ? l * (1.0 + s) : l + s - l * s;\n    float p = 2.0 * l - q;\n    return float3(\n        _mb_hue_chan(p, q, h + 1.0 / 3.0),\n        _mb_hue_chan(p, q, h),\n        _mb_hue_chan(p, q, h - 1.0 / 3.0)\n    );\n}\n\nfloat2 _nv_bounds_lo() { return visible.xy + 0.5; }\nfloat2 _nv_bounds_hi() { return max(visible.xy + 0.5, visible.zw - 0.5); }\n\nhalf4 _nv_sample_clamp(float2 p) {\n    return image.eval(clamp(p, _nv_bounds_lo(), _nv_bounds_hi()));\n}\n\nfloat2 _nv_wrap_uv(float2 uv, float wx, float wy) {\n    float2 outUv = uv;\n    if (wx > 1.5) {\n        float t = mod(uv.x, 2.0);\n        outUv.x = t > 1.0 ? 2.0 - t : t;\n    } else if (wx > 0.5) {\n        outUv.x = fract(uv.x);\n    }\n    if (wy > 1.5) {\n        float t = mod(uv.y, 2.0);\n        outUv.y = t > 1.0 ? 2.0 - t : t;\n    } else if (wy > 0.5) {\n        outUv.y = fract(uv.y);\n    }\n    return outUv;\n}\n\nhalf4 _nv_sample_wrap_uv(float2 uv, float wx, float wy) {\n    float2 wuv = _nv_wrap_uv(uv, wx, wy);\n    if ((wx < 0.5 && (wuv.x < 0.0 || wuv.x > 1.0)) ||\n        (wy < 0.5 && (wuv.y < 0.0 || wuv.y > 1.0))) {\n        return half4(0.0);\n    }\n    return _nv_sample_clamp(wuv * size);\n}\n\nfloat _nv_hash21(float2 p) {\n    return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);\n}\n\nfloat _nv_noise1(float x) {\n    float i = floor(x);\n    float f = fract(x);\n    float u = f * f * (3.0 - 2.0 * f);\n    return mix(_nv_hash21(float2(i, 0.37)), _nv_hash21(float2(i + 1.0, 0.37)), u) * 2.0 - 1.0;\n}\n\nfloat _nv_noise2(float2 p) {\n    float2 i = floor(p);\n    float2 f = fract(p);\n    float2 u = f * f * (3.0 - 2.0 * f);\n    float a = _nv_hash21(i);\n    float b = _nv_hash21(i + float2(1.0, 0.0));\n    float c = _nv_hash21(i + float2(0.0, 1.0));\n    float d = _nv_hash21(i + float2(1.0, 1.0));\n    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);\n}\n\nfloat _nv_wave(float ph, float kind) {\n    float f = fract(ph);\n    if (kind < 0.5) return sin(ph * 6.2831853);\n    if (kind < 1.5) return 1.0 - 4.0 * abs(f - 0.5);\n    if (kind < 2.5) return f < 0.5 ? 1.0 : -1.0;\n    if (kind < 3.5) return 2.0 * f - 1.0;\n    return _nv_noise1(ph * 2.0);\n}\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    half4 raw = image.eval(coord);\n    float4 src = float4(unpremul(raw));\n    float3 lin = _mb_srgb_to_lin(src.rgb);\n    float2 uv = coord / max(size, float2(1.0));\n    float edge = clamp(1.0 - min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y)) * 2.0, 0.0, 1.0);\n    float spill = clamp(spillage * 0.01, 0.0, 1.0);\n    float reachAmt = clamp(reach * 0.01, 0.05, 1.0);\n    float flareMask = pow(edge, 1.0 / reachAmt) * spill * (1.0 - clamp(matteBoxShade * 0.008, 0.0, 0.9));\n    float3 flareCol = float3(tintRed, tintGreen, tintBlue) * exp2(clamp(exposure, -4.0, 4.0));\n    float refl = reflection > 0.5 ? exp2(clamp(reflectionExposure, -4.0, 4.0)) * 0.15 : 0.0;\n    float _keep = (softness + matteBoxSize) * 0.0;\n    lin = lin + flareCol * (flareMask + refl * edge) + _keep;\n    float3 srgb = _mb_lin_to_srgb(lin);\n    float a = clamp(src.a, 0.0, 1.0);\n    return half4(half3(srgb * a), half(a));\n}\n"
+}

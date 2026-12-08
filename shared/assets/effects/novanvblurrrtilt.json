@@ -1,0 +1,69 @@
+{
+ "id": "novanvblurrrtilt",
+ "name": "Tilt-Shift Blur (Blurrr)",
+ "category": "blur",
+ "suite": "Blurr",
+ "description": "Sharp band in the middle, blurred edges — miniature effect.",
+ "params": [
+  {
+   "id": "radius",
+   "label": "Raio máximo",
+   "type": "float",
+   "default": 18.0,
+   "min": 0.0,
+   "max": 64.0,
+   "step": 0.01
+  },
+  {
+   "id": "bandCenter",
+   "label": "Centro da faixa",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "bandWidth",
+   "label": "Largura nítida",
+   "type": "float",
+   "default": 0.18,
+   "min": 0.0,
+   "max": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "falloff",
+   "label": "Suavidade da borda",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.01,
+   "max": 0.6,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Inclinação",
+   "type": "angle",
+   "default": 0.0,
+   "min": -90.0,
+   "max": 90.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.blurrr.tilt",
+ "novaSourceSha256": "c24b94356a8c35444f91c1b5b0cd849c8091f4c4ff7369da2687aa98a691c3a3",
+ "stages": [
+  {
+   "target": "hblur",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nconst int _nova_pass = 0;\nuniform float radius;\nuniform float bandCenter;\nuniform float bandWidth;\nuniform float falloff;\nuniform float angle;\n\nconst float PI = 3.14159265 ;\nconst int N = 9 ;\nconst float OFF [9 ]= float [9 ](- 4.0 ,- 3.0 ,- 2.0 ,- 1.0 ,0.0 ,1.0 ,2.0 ,3.0 ,4.0 );\nconst float WT [9 ]= float [9 ](0.028 ,0.065 ,0.121 ,0.175 ,0.198 ,0.175 ,0.121 ,0.065 ,0.028 );\nfloat mascaraFoco (float2 uv ){\nfloat a = angle * PI / 180.0 ;\nfloat2 n = float2 (- sin (a ),cos (a ));\nfloat d = abs (dot (uv - float2 (0.5 ,bandCenter ),n ));\nfloat meiaFaixa = bandWidth * 0.5 ;\nreturn smoothstep (meiaFaixa ,meiaFaixa + falloff ,d );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nfloat4 original = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat fora = mascaraFoco ((coord / max(size, float2(1.0))) );\nfloat raio = radius * fora ;\nif (raio <= 0.0 && _nova_pass == 1 ){\noutColor = original ;\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nfloat2 direction = (_nova_pass == 0 )? float2 (1.0 ,0.0 ): float2 (0.0 ,1.0 );\nfloat2 passo = direction * (1.0 / max(size, float2(1.0))) * (raio * pixel );\nfloat4 soma = float4 (0.0 );\nfor (int i = 0 ;\ni < N ;\ni ++ ){\nfloat2 uv = (coord / max(size, float2(1.0))) + passo * OFF [i ];\nfloat4 c = (_nova_pass == 0 )? float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))): float4(0.0);\nsoma += c * WT [i ];\n}\nif (_nova_pass == 0 ){\noutColor = soma ;\n}\nelse {\noutColor = mix (original ,soma ,clamp (fora ,0.0 ,1.0 ));\n}\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader hblur;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nconst int _nova_pass = 1;\nuniform float radius;\nuniform float bandCenter;\nuniform float bandWidth;\nuniform float falloff;\nuniform float angle;\n\nconst float PI = 3.14159265 ;\nconst int N = 9 ;\nconst float OFF [9 ]= float [9 ](- 4.0 ,- 3.0 ,- 2.0 ,- 1.0 ,0.0 ,1.0 ,2.0 ,3.0 ,4.0 );\nconst float WT [9 ]= float [9 ](0.028 ,0.065 ,0.121 ,0.175 ,0.198 ,0.175 ,0.121 ,0.065 ,0.028 );\nfloat mascaraFoco (float2 uv ){\nfloat a = angle * PI / 180.0 ;\nfloat2 n = float2 (- sin (a ),cos (a ));\nfloat d = abs (dot (uv - float2 (0.5 ,bandCenter ),n ));\nfloat meiaFaixa = bandWidth * 0.5 ;\nreturn smoothstep (meiaFaixa ,meiaFaixa + falloff ,d );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nfloat4 original = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat fora = mascaraFoco ((coord / max(size, float2(1.0))) );\nfloat raio = radius * fora ;\nif (raio <= 0.0 && _nova_pass == 1 ){\noutColor = original ;\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nfloat2 direction = (_nova_pass == 0 )? float2 (1.0 ,0.0 ): float2 (0.0 ,1.0 );\nfloat2 passo = direction * (1.0 / max(size, float2(1.0))) * (raio * pixel );\nfloat4 soma = float4 (0.0 );\nfor (int i = 0 ;\ni < N ;\ni ++ ){\nfloat2 uv = (coord / max(size, float2(1.0))) + passo * OFF [i ];\nfloat4 c = (_nova_pass == 0 )? float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))): float4(unpremul(hblur.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nsoma += c * WT [i ];\n}\nif (_nova_pass == 0 ){\noutColor = soma ;\n}\nelse {\noutColor = mix (original ,soma ,clamp (fora ,0.0 ,1.0 ));\n}\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  }
+ ],
+ "thumbnail": "thumb/novanvblurrrtilt.webp"
+}

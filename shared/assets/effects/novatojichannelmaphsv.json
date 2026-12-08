@@ -1,0 +1,68 @@
+{
+ "id": "novatojichannelmaphsv",
+ "name": "Channel Remap (HSV)",
+ "category": "color",
+ "suite": "Alight Motion",
+ "description": "Applies Channelmaphsv to the layer.",
+ "params": [
+  {
+   "id": "hue",
+   "label": "H",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "H",
+    "S",
+    "V",
+    "A",
+    "0",
+    "1"
+   ]
+  },
+  {
+   "id": "sat",
+   "label": "S",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "H",
+    "S",
+    "V",
+    "A",
+    "0",
+    "1"
+   ]
+  },
+  {
+   "id": "val",
+   "label": "V",
+   "type": "choice",
+   "default": 2,
+   "options": [
+    "H",
+    "S",
+    "V",
+    "A",
+    "0",
+    "1"
+   ]
+  },
+  {
+   "id": "alpha",
+   "label": "A",
+   "type": "choice",
+   "default": 3,
+   "options": [
+    "H",
+    "S",
+    "V",
+    "A",
+    "0",
+    "1"
+   ]
+  }
+ ],
+ "novaId": "com.alightcreative.effects.channelmaphsv",
+ "novaSourceSha256": "4bd7dea967125c19b157e737d268ffde4a0e316e6079d1869e0d2260e650fc15",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float hue;\nuniform float sat;\nuniform float val;\nuniform float alpha;\n\nfloat _nova_choice_hue(float _nova_idx) {\n    if (_nova_idx < 0.5) return 0.0;\n    if (_nova_idx < 1.5) return 1.0;\n    if (_nova_idx < 2.5) return 2.0;\n    if (_nova_idx < 3.5) return 3.0;\n    if (_nova_idx < 4.5) return 5.0;\n    return 6.0;\n}\nfloat _nova_choice_sat(float _nova_idx) {\n    if (_nova_idx < 0.5) return 0.0;\n    if (_nova_idx < 1.5) return 1.0;\n    if (_nova_idx < 2.5) return 2.0;\n    if (_nova_idx < 3.5) return 3.0;\n    if (_nova_idx < 4.5) return 5.0;\n    return 6.0;\n}\nfloat _nova_choice_val(float _nova_idx) {\n    if (_nova_idx < 0.5) return 0.0;\n    if (_nova_idx < 1.5) return 1.0;\n    if (_nova_idx < 2.5) return 2.0;\n    if (_nova_idx < 3.5) return 3.0;\n    if (_nova_idx < 4.5) return 5.0;\n    return 6.0;\n}\nfloat _nova_choice_alpha(float _nova_idx) {\n    if (_nova_idx < 0.5) return 0.0;\n    if (_nova_idx < 1.5) return 1.0;\n    if (_nova_idx < 2.5) return 2.0;\n    if (_nova_idx < 3.5) return 3.0;\n    if (_nova_idx < 4.5) return 5.0;\n    return 6.0;\n}\n\nconst float3 luminanceWeighting = float3 (0.2126 ,0.7152 ,0.0722 );\nfloat3 hsv2rgb (float3 c ){\nfloat4 K = float4 (1.0 ,2.0 / 3.0 ,1.0 / 3.0 ,3.0 );\nfloat3 p = abs (fract (c .xxx + K .xyz )* 6.0 - K .www );\nreturn c .z * mix (K .xxx ,clamp (p - K .xxx ,0.0 ,1.0 ),c .y );\n}\nfloat3 rgb2hsv (float3 c ){\nfloat4 K = float4 (0.0 ,- 1.0 / 3.0 ,2.0 / 3.0 ,- 1.0 );\nfloat4 p = mix (float4 (c .bg ,K .wz ),float4 (c .gb ,K .xy ),step (c .b ,c .g ));\nfloat4 q = mix (float4 (p .xyw ,c .r ),float4 (c .r ,p .yzx ),step (p .x ,c .r ));\nfloat d = q .x - min (q .w ,q .y );\nfloat e = 1.0e-10 ;\nreturn float3 (abs (q .z + (q .w - q .y )/ (6.0 * d + e )),d / (q .x + e ),q .x );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 texColor = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat luminance = dot (texColor .rgb ,luminanceWeighting );\nfloat2 s = step (float2 (0. ,0. ),(coord / max(size, float2(1.0))) )- step (float2 (1. ,1. ),(coord / max(size, float2(1.0))) );\nfloat maskFactor = s .x * s .y ;\nfloat4 outColor = float4 (0.0 );\nif (texColor .a > 0.0 )texColor .rgb /= texColor .a ;\ntexColor .rgb = rgb2hsv (texColor .rgb );\nif (_nova_choice_hue(hue) == 0 ){\noutColor .r = texColor .r ;\n}\nelse if (_nova_choice_hue(hue) == 1 ){\noutColor .r = texColor .g ;\n}\nelse if (_nova_choice_hue(hue) == 2 ){\noutColor .r = texColor .b ;\n}\nelse if (_nova_choice_hue(hue) == 3 ){\noutColor .r = texColor .a ;\n}\nelse if (_nova_choice_hue(hue) == 4 ){\noutColor .r = luminance ;\n}\nelse if (_nova_choice_hue(hue) == 5 ){\noutColor .r = 0.0 ;\n}\nelse {\noutColor .r = 1.0 ;\n}\nif (_nova_choice_sat(sat) == 0 ){\noutColor .g = texColor .r ;\n}\nelse if (_nova_choice_sat(sat) == 1 ){\noutColor .g = texColor .g ;\n}\nelse if (_nova_choice_sat(sat) == 2 ){\noutColor .g = texColor .b ;\n}\nelse if (_nova_choice_sat(sat) == 3 ){\noutColor .g = texColor .a ;\n}\nelse if (_nova_choice_sat(sat) == 4 ){\noutColor .g = luminance ;\n}\nelse if (_nova_choice_sat(sat) == 5 ){\noutColor .g = 0.0 ;\n}\nelse {\noutColor .g = 1.0 ;\n}\nif (_nova_choice_val(val) == 0 ){\noutColor .b = texColor .r ;\n}\nelse if (_nova_choice_val(val) == 1 ){\noutColor .b = texColor .g ;\n}\nelse if (_nova_choice_val(val) == 2 ){\noutColor .b = texColor .b ;\n}\nelse if (_nova_choice_val(val) == 3 ){\noutColor .b = texColor .a ;\n}\nelse if (_nova_choice_val(val) == 4 ){\noutColor .b = luminance ;\n}\nelse if (_nova_choice_val(val) == 5 ){\noutColor .b = 0.0 ;\n}\nelse {\noutColor .b = 1.0 ;\n}\nif (_nova_choice_alpha(alpha) == 0 ){\noutColor .a = texColor .r ;\n}\nelse if (_nova_choice_alpha(alpha) == 1 ){\noutColor .a = texColor .g ;\n}\nelse if (_nova_choice_alpha(alpha) == 2 ){\noutColor .a = texColor .b ;\n}\nelse if (_nova_choice_alpha(alpha) == 3 ){\noutColor .a = texColor .a ;\n}\nelse if (_nova_choice_alpha(alpha) == 4 ){\noutColor .a = luminance ;\n}\nelse if (_nova_choice_alpha(alpha) == 5 ){\noutColor .a = 0.0 ;\n}\nelse {\noutColor .a = 1.0 ;\n}\noutColor .rgb = hsv2rgb (outColor .rgb );\noutColor .rgb *= outColor .a ;\n{ float4 _nova_out = clamp(outColor * maskFactor, 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+}

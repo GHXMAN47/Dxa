@@ -1,0 +1,178 @@
+{
+ "id": "novatcstarglow",
+ "name": "Starglow (Red Giant)",
+ "category": "glow",
+ "suite": "Red Giant",
+ "description": "Star-shaped glow with eight light streaks from the bright spots. Inspired by Trapcode Starglow.",
+ "params": [
+  {
+   "id": "threshold",
+   "label": "Threshold",
+   "type": "float",
+   "default": 60.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "thresholdSoft",
+   "label": "Threshold Softness",
+   "type": "float",
+   "default": 20.0,
+   "min": 1.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "streakLength",
+   "label": "Streak Length",
+   "type": "float",
+   "default": 60.0,
+   "min": 0.0,
+   "max": 400.0,
+   "step": 1.0
+  },
+  {
+   "id": "boostLight",
+   "label": "Boost Light",
+   "type": "float",
+   "default": 10.0,
+   "min": 0.0,
+   "max": 50.0,
+   "step": 0.1
+  },
+  {
+   "id": "lenUp",
+   "label": "Up",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.05
+  },
+  {
+   "id": "lenDown",
+   "label": "Down",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.05
+  },
+  {
+   "id": "lenLeft",
+   "label": "Left",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.05
+  },
+  {
+   "id": "lenRight",
+   "label": "Right",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.05
+  },
+  {
+   "id": "lenUpLeft",
+   "label": "Up Left",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.05
+  },
+  {
+   "id": "lenUpRight",
+   "label": "Up Right",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.05
+  },
+  {
+   "id": "lenDownLeft",
+   "label": "Down Left",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.05
+  },
+  {
+   "id": "lenDownRight",
+   "label": "Down Right",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.05
+  },
+  {
+   "id": "colorize",
+   "label": "Colorize",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "None",
+    "One Color",
+    "Three Colors"
+   ]
+  },
+  {
+   "id": "highlightsColor",
+   "label": "Highlights Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "midtonesColor",
+   "label": "Midtones Color",
+   "type": "color",
+   "default": "#ffffc864"
+  },
+  {
+   "id": "shadowsColor",
+   "label": "Shadows Color",
+   "type": "color",
+   "default": "#ffff4000"
+  },
+  {
+   "id": "transferMode",
+   "label": "Transfer Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Add",
+    "Screen",
+    "Lighten",
+    "Glow Only"
+   ]
+  }
+ ],
+ "novaId": "nova.effect.tc-starglow",
+ "novaSourceSha256": "9462738f68bc134f45e371fab0a4c12321ab4393964cf4ef5081e038380402e3",
+ "stages": [
+  {
+   "target": "preBuf",
+   "downsample": 2.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nconst int _nova_pass = 0;\nuniform float threshold;\nuniform float thresholdSoft;\nuniform float streakLength;\nuniform float boostLight;\nuniform float lenUp;\nuniform float lenDown;\nuniform float lenLeft;\nuniform float lenRight;\nuniform float lenUpLeft;\nuniform float lenUpRight;\nuniform float lenDownLeft;\nuniform float lenDownRight;\nuniform float colorize;\nuniform float4 highlightsColor;\nuniform float4 midtonesColor;\nuniform float4 shadowsColor;\nuniform float transferMode;\n\nconst int PASSOS = 16 ;\nfloat luma (float3 c ){\nreturn dot (c ,float3 (0.299 ,0.587 ,0.114 ));\n}\nfloat3 risco (float2 dir ,float mult ){\nif (mult <= 0.0 )return float3 (0.0 );\nfloat2 tam = float2 (int2(size));\nfloat2 passoUv = dir / tam * (streakLength * pixel * mult );\nfloat3 soma = float3 (0.0 );\nfor (int k = 0 ;\nk < PASSOS ;\nk ++ ){\nfloat t = float (k )/ float (PASSOS );\nfloat w = (1.0 - t )* (1.0 - t );\nfloat2 uv = (_nova_coord / max(size, float2(1.0))) - passoUv * t ;\nif (uv .x < 0.0 || uv .y < 0.0 || uv .x > 1.0 || uv .y > 1.0 )continue ;\nsoma += float4(0.0).rgb * w ;\n}\nreturn soma / float (PASSOS )* 2.5 ;\n}\nhalf4 main(float2 coord){\n    float2 _nova_coord = coord * 2.0;\n    if (_nova_coord.x < visible.x || _nova_coord.x > visible.z || _nova_coord.y < visible.y || _nova_coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nif (_nova_pass == 0 ){\nfloat4 s = float4(unpremul(image.eval(clamp(((_nova_coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat t = threshold / 100.0 ;\nfloat suave = max (thresholdSoft / 100.0 ,0.01 );\nfloat k = smoothstep (t ,min (t + suave ,1.0 ),luma (s .rgb ));\noutColor = float4 (s .rgb * k * s .a ,1.0 );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nif (_nova_pass == 1 ){\nconst float d = 0.70710678 ;\nfloat3 soma = float4(0.0).rgb * 0.5 ;\nsoma += risco (float2 (0.0 ,1.0 ),lenUp );\nsoma += risco (float2 (0.0 ,- 1.0 ),lenDown );\nsoma += risco (float2 (- 1.0 ,0.0 ),lenLeft );\nsoma += risco (float2 (1.0 ,0.0 ),lenRight );\nsoma += risco (float2 (- d ,d ),lenUpLeft );\nsoma += risco (float2 (d ,d ),lenUpRight );\nsoma += risco (float2 (- d ,- d ),lenDownLeft );\nsoma += risco (float2 (d ,- d ),lenDownRight );\noutColor = float4 (soma ,1.0 );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nfloat4 original = float4(unpremul(image.eval(clamp(((_nova_coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat3 brilho = float4(0.0).rgb * (boostLight / 10.0 );\nif (colorize > 0 ){\nfloat l = clamp (luma (brilho ),0.0 ,1.0 );\nfloat3 cor ;\nif (colorize == 1 ){\ncor = highlightsColor .rgb ;\n}\nelse {\ncor = l < 0.5 ? mix (shadowsColor .rgb ,midtonesColor .rgb ,l * 2.0 ): mix (midtonesColor .rgb ,highlightsColor .rgb ,(l - 0.5 )* 2.0 );\n}\nbrilho = cor * luma (brilho );\n}\nfloat3 o = original .rgb ;\nfloat3 resultado ;\nif (transferMode == 1 ){\nresultado = 1.0 - (1.0 - o )* (1.0 - clamp (brilho ,0.0 ,1.0 ));\n}\nelse if (transferMode == 2 ){\nresultado = max (o ,brilho );\n}\nelse if (transferMode == 3 ){\nresultado = brilho ;\n}\nelse {\nresultado = o + brilho ;\n}\nfloat alfa = max (original .a ,clamp (luma (brilho ),0.0 ,1.0 ));\noutColor = float4 (clamp (resultado ,0.0 ,1.0 ),alfa );\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "streakBuf",
+   "downsample": 2.0,
+   "sksl": "uniform shader image;\nuniform shader preBuf;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nconst int _nova_pass = 1;\nuniform float threshold;\nuniform float thresholdSoft;\nuniform float streakLength;\nuniform float boostLight;\nuniform float lenUp;\nuniform float lenDown;\nuniform float lenLeft;\nuniform float lenRight;\nuniform float lenUpLeft;\nuniform float lenUpRight;\nuniform float lenDownLeft;\nuniform float lenDownRight;\nuniform float colorize;\nuniform float4 highlightsColor;\nuniform float4 midtonesColor;\nuniform float4 shadowsColor;\nuniform float transferMode;\n\nconst int PASSOS = 16 ;\nfloat luma (float3 c ){\nreturn dot (c ,float3 (0.299 ,0.587 ,0.114 ));\n}\nfloat3 risco (float2 dir ,float mult ){\nif (mult <= 0.0 )return float3 (0.0 );\nfloat2 tam = float2 (int2(size));\nfloat2 passoUv = dir / tam * (streakLength * pixel * mult );\nfloat3 soma = float3 (0.0 );\nfor (int k = 0 ;\nk < PASSOS ;\nk ++ ){\nfloat t = float (k )/ float (PASSOS );\nfloat w = (1.0 - t )* (1.0 - t );\nfloat2 uv = (_nova_coord / max(size, float2(1.0))) - passoUv * t ;\nif (uv .x < 0.0 || uv .y < 0.0 || uv .x > 1.0 || uv .y > 1.0 )continue ;\nsoma += float4(unpremul(preBuf.eval(clamp((uv) * (size / 2.0), (visible.xy / 2.0 + 0.5), max(visible.xy / 2.0 + 0.5, visible.zw / 2.0 - 0.5))))).rgb * w ;\n}\nreturn soma / float (PASSOS )* 2.5 ;\n}\nhalf4 main(float2 coord){\n    float2 _nova_coord = coord * 2.0;\n    if (_nova_coord.x < visible.x || _nova_coord.x > visible.z || _nova_coord.y < visible.y || _nova_coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nif (_nova_pass == 0 ){\nfloat4 s = float4(unpremul(image.eval(clamp(((_nova_coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat t = threshold / 100.0 ;\nfloat suave = max (thresholdSoft / 100.0 ,0.01 );\nfloat k = smoothstep (t ,min (t + suave ,1.0 ),luma (s .rgb ));\noutColor = float4 (s .rgb * k * s .a ,1.0 );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nif (_nova_pass == 1 ){\nconst float d = 0.70710678 ;\nfloat3 soma = float4(unpremul(preBuf.eval(clamp(((_nova_coord / max(size, float2(1.0)))) * (size / 2.0), (visible.xy / 2.0 + 0.5), max(visible.xy / 2.0 + 0.5, visible.zw / 2.0 - 0.5))))).rgb * 0.5 ;\nsoma += risco (float2 (0.0 ,1.0 ),lenUp );\nsoma += risco (float2 (0.0 ,- 1.0 ),lenDown );\nsoma += risco (float2 (- 1.0 ,0.0 ),lenLeft );\nsoma += risco (float2 (1.0 ,0.0 ),lenRight );\nsoma += risco (float2 (- d ,d ),lenUpLeft );\nsoma += risco (float2 (d ,d ),lenUpRight );\nsoma += risco (float2 (- d ,- d ),lenDownLeft );\nsoma += risco (float2 (d ,- d ),lenDownRight );\noutColor = float4 (soma ,1.0 );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nfloat4 original = float4(unpremul(image.eval(clamp(((_nova_coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat3 brilho = float4(0.0).rgb * (boostLight / 10.0 );\nif (colorize > 0 ){\nfloat l = clamp (luma (brilho ),0.0 ,1.0 );\nfloat3 cor ;\nif (colorize == 1 ){\ncor = highlightsColor .rgb ;\n}\nelse {\ncor = l < 0.5 ? mix (shadowsColor .rgb ,midtonesColor .rgb ,l * 2.0 ): mix (midtonesColor .rgb ,highlightsColor .rgb ,(l - 0.5 )* 2.0 );\n}\nbrilho = cor * luma (brilho );\n}\nfloat3 o = original .rgb ;\nfloat3 resultado ;\nif (transferMode == 1 ){\nresultado = 1.0 - (1.0 - o )* (1.0 - clamp (brilho ,0.0 ,1.0 ));\n}\nelse if (transferMode == 2 ){\nresultado = max (o ,brilho );\n}\nelse if (transferMode == 3 ){\nresultado = brilho ;\n}\nelse {\nresultado = o + brilho ;\n}\nfloat alfa = max (original .a ,clamp (luma (brilho ),0.0 ,1.0 ));\noutColor = float4 (clamp (resultado ,0.0 ,1.0 ),alfa );\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader preBuf;\nuniform shader streakBuf;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nconst int _nova_pass = 2;\nuniform float threshold;\nuniform float thresholdSoft;\nuniform float streakLength;\nuniform float boostLight;\nuniform float lenUp;\nuniform float lenDown;\nuniform float lenLeft;\nuniform float lenRight;\nuniform float lenUpLeft;\nuniform float lenUpRight;\nuniform float lenDownLeft;\nuniform float lenDownRight;\nuniform float colorize;\nuniform float4 highlightsColor;\nuniform float4 midtonesColor;\nuniform float4 shadowsColor;\nuniform float transferMode;\n\nconst int PASSOS = 16 ;\nfloat luma (float3 c ){\nreturn dot (c ,float3 (0.299 ,0.587 ,0.114 ));\n}\nfloat3 risco (float2 dir ,float mult ){\nif (mult <= 0.0 )return float3 (0.0 );\nfloat2 tam = float2 (int2(size));\nfloat2 passoUv = dir / tam * (streakLength * pixel * mult );\nfloat3 soma = float3 (0.0 );\nfor (int k = 0 ;\nk < PASSOS ;\nk ++ ){\nfloat t = float (k )/ float (PASSOS );\nfloat w = (1.0 - t )* (1.0 - t );\nfloat2 uv = (coord / max(size, float2(1.0))) - passoUv * t ;\nif (uv .x < 0.0 || uv .y < 0.0 || uv .x > 1.0 || uv .y > 1.0 )continue ;\nsoma += float4(unpremul(preBuf.eval(clamp((uv) * (size / 2.0), (visible.xy / 2.0 + 0.5), max(visible.xy / 2.0 + 0.5, visible.zw / 2.0 - 0.5))))).rgb * w ;\n}\nreturn soma / float (PASSOS )* 2.5 ;\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nif (_nova_pass == 0 ){\nfloat4 s = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat t = threshold / 100.0 ;\nfloat suave = max (thresholdSoft / 100.0 ,0.01 );\nfloat k = smoothstep (t ,min (t + suave ,1.0 ),luma (s .rgb ));\noutColor = float4 (s .rgb * k * s .a ,1.0 );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nif (_nova_pass == 1 ){\nconst float d = 0.70710678 ;\nfloat3 soma = float4(unpremul(preBuf.eval(clamp(((coord / max(size, float2(1.0)))) * (size / 2.0), (visible.xy / 2.0 + 0.5), max(visible.xy / 2.0 + 0.5, visible.zw / 2.0 - 0.5))))).rgb * 0.5 ;\nsoma += risco (float2 (0.0 ,1.0 ),lenUp );\nsoma += risco (float2 (0.0 ,- 1.0 ),lenDown );\nsoma += risco (float2 (- 1.0 ,0.0 ),lenLeft );\nsoma += risco (float2 (1.0 ,0.0 ),lenRight );\nsoma += risco (float2 (- d ,d ),lenUpLeft );\nsoma += risco (float2 (d ,d ),lenUpRight );\nsoma += risco (float2 (- d ,- d ),lenDownLeft );\nsoma += risco (float2 (d ,- d ),lenDownRight );\noutColor = float4 (soma ,1.0 );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nfloat4 original = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat3 brilho = float4(unpremul(streakBuf.eval(clamp(((coord / max(size, float2(1.0)))) * (size / 2.0), (visible.xy / 2.0 + 0.5), max(visible.xy / 2.0 + 0.5, visible.zw / 2.0 - 0.5))))).rgb * (boostLight / 10.0 );\nif (colorize > 0 ){\nfloat l = clamp (luma (brilho ),0.0 ,1.0 );\nfloat3 cor ;\nif (colorize == 1 ){\ncor = highlightsColor .rgb ;\n}\nelse {\ncor = l < 0.5 ? mix (shadowsColor .rgb ,midtonesColor .rgb ,l * 2.0 ): mix (midtonesColor .rgb ,highlightsColor .rgb ,(l - 0.5 )* 2.0 );\n}\nbrilho = cor * luma (brilho );\n}\nfloat3 o = original .rgb ;\nfloat3 resultado ;\nif (transferMode == 1 ){\nresultado = 1.0 - (1.0 - o )* (1.0 - clamp (brilho ,0.0 ,1.0 ));\n}\nelse if (transferMode == 2 ){\nresultado = max (o ,brilho );\n}\nelse if (transferMode == 3 ){\nresultado = brilho ;\n}\nelse {\nresultado = o + brilho ;\n}\nfloat alfa = max (original .a ,clamp (luma (brilho ),0.0 ,1.0 ));\noutColor = float4 (clamp (resultado ,0.0 ,1.0 ),alfa );\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+  }
+ ],
+ "thumbnail": "thumb/novatcstarglow.webp"
+}

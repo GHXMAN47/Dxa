@@ -1,0 +1,151 @@
+{
+ "id": "novasapphirewarppuddle",
+ "name": "S_WarpPuddle (Boris FX)",
+ "category": "distort",
+ "suite": "Boris FX",
+ "description": "Sapphire's Warp Puddle: circular ripples around a centre, with inner and outer radius, as in After Effects.",
+ "params": [
+  {
+   "id": "amplitude",
+   "label": "Amplitude",
+   "type": "float",
+   "default": 0.09999084,
+   "min": -10.0,
+   "max": 10.0,
+   "step": 0.001
+  },
+  {
+   "id": "frequency",
+   "label": "Frequency",
+   "type": "float",
+   "default": 8.0,
+   "min": 0.01,
+   "max": 200.0,
+   "step": 0.01
+  },
+  {
+   "id": "center",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "relHeight",
+   "label": "Rel Height",
+   "type": "float",
+   "default": 0.75,
+   "min": 0.01,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "rotatePuddle",
+   "label": "Rotate Puddle",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.1
+  },
+  {
+   "id": "phaseStart",
+   "label": "Phase Start",
+   "type": "float",
+   "default": 0.0,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 0.01
+  },
+  {
+   "id": "phaseSpeed",
+   "label": "Phase Speed",
+   "type": "float",
+   "default": 1.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "innerRadius",
+   "label": "Inner Radius",
+   "type": "float",
+   "default": 0.0,
+   "min": -4000.0,
+   "max": 4000.0,
+   "step": 1.0
+  },
+  {
+   "id": "innerSoftness",
+   "label": "Inner Softness",
+   "type": "float",
+   "default": 96.0,
+   "min": 10.752,
+   "max": 4000.0,
+   "step": 1.0
+  },
+  {
+   "id": "outerRadius",
+   "label": "Outer Radius",
+   "type": "float",
+   "default": 1344.0,
+   "min": 0.0,
+   "max": 8000.0,
+   "step": 1.0
+  },
+  {
+   "id": "outerSoftness",
+   "label": "Outer Softness",
+   "type": "float",
+   "default": 403.2,
+   "min": 10.752,
+   "max": 4000.0,
+   "step": 1.0
+  },
+  {
+   "id": "zDist",
+   "label": "Z Dist",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 20.0,
+   "step": 0.001
+  },
+  {
+   "id": "wrapX",
+   "label": "Wrap X",
+   "type": "choice",
+   "default": 2,
+   "options": [
+    "No",
+    "Tile",
+    "Reflect"
+   ]
+  },
+  {
+   "id": "wrapY",
+   "label": "Wrap Y",
+   "type": "choice",
+   "default": 2,
+   "options": [
+    "No",
+    "Tile",
+    "Reflect"
+   ]
+  },
+  {
+   "id": "useFilter",
+   "label": "Filter",
+   "type": "switch",
+   "default": true
+  }
+ ],
+ "novaId": "nova.effect.swarppuddle",
+ "novaSourceSha256": "618d0a1bd82a2d3f55a9a767f9f1ee46116c7978fa55d941e9671af0d525fc57",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float amplitude;\nuniform float frequency;\nuniform float2 center;\nuniform float relHeight;\nuniform float rotatePuddle;\nuniform float phaseStart;\nuniform float phaseSpeed;\nuniform float innerRadius;\nuniform float innerSoftness;\nuniform float outerRadius;\nuniform float outerSoftness;\nuniform float zDist;\nuniform float wrapX;\nuniform float wrapY;\nuniform float useFilter;\n\n\nfloat2 _nv_bounds_lo() { return visible.xy + 0.5; }\nfloat2 _nv_bounds_hi() { return max(visible.xy + 0.5, visible.zw - 0.5); }\n\nhalf4 _nv_sample_clamp(float2 p) {\n    return image.eval(clamp(p, _nv_bounds_lo(), _nv_bounds_hi()));\n}\n\nfloat2 _nv_wrap_uv(float2 uv, float wx, float wy) {\n    float2 outUv = uv;\n    if (wx > 1.5) {\n        float t = mod(uv.x, 2.0);\n        outUv.x = t > 1.0 ? 2.0 - t : t;\n    } else if (wx > 0.5) {\n        outUv.x = fract(uv.x);\n    }\n    if (wy > 1.5) {\n        float t = mod(uv.y, 2.0);\n        outUv.y = t > 1.0 ? 2.0 - t : t;\n    } else if (wy > 0.5) {\n        outUv.y = fract(uv.y);\n    }\n    return outUv;\n}\n\nhalf4 _nv_sample_wrap_uv(float2 uv, float wx, float wy) {\n    float2 wuv = _nv_wrap_uv(uv, wx, wy);\n    if ((wx < 0.5 && (wuv.x < 0.0 || wuv.x > 1.0)) ||\n        (wy < 0.5 && (wuv.y < 0.0 || wuv.y > 1.0))) {\n        return half4(0.0);\n    }\n    return _nv_sample_clamp(wuv * size);\n}\n\nfloat _nv_hash21(float2 p) {\n    return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);\n}\n\nfloat _nv_noise1(float x) {\n    float i = floor(x);\n    float f = fract(x);\n    float u = f * f * (3.0 - 2.0 * f);\n    return mix(_nv_hash21(float2(i, 0.37)), _nv_hash21(float2(i + 1.0, 0.37)), u) * 2.0 - 1.0;\n}\n\nfloat _nv_noise2(float2 p) {\n    float2 i = floor(p);\n    float2 f = fract(p);\n    float2 u = f * f * (3.0 - 2.0 * f);\n    float a = _nv_hash21(i);\n    float b = _nv_hash21(i + float2(1.0, 0.0));\n    float c = _nv_hash21(i + float2(0.0, 1.0));\n    float d = _nv_hash21(i + float2(1.0, 1.0));\n    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);\n}\n\nfloat _nv_wave(float ph, float kind) {\n    float f = fract(ph);\n    if (kind < 0.5) return sin(ph * 6.2831853);\n    if (kind < 1.5) return 1.0 - 4.0 * abs(f - 0.5);\n    if (kind < 2.5) return f < 0.5 ? 1.0 : -1.0;\n    if (kind < 3.5) return 2.0 * f - 1.0;\n    return _nv_noise1(ph * 2.0);\n}\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float2 uv = (coord / max(size, float2(1.0)) - 0.5) * zDist + 0.5;\n    float2 d = uv - center;\n    float rad = radians(rotatePuddle);\n    float c = cos(rad), s = sin(rad);\n    float2 dr = float2(d.x * c + d.y * s, -d.x * s + d.y * c);\n    dr.y /= max(relHeight, 0.05);\n    float r = length(dr);\n    float rPx = r * min(size.x, size.y);\n    float maskIn = smoothstep(innerRadius, innerRadius + max(innerSoftness, 1.0), rPx);\n    float maskOut = 1.0 - smoothstep(max(outerRadius - outerSoftness, 0.0), max(outerRadius, 1.0), rPx);\n    float ph = r * frequency * 6.2831853 - (phaseStart + phaseSpeed * time) * 6.2831853;\n    float2 disp = normalize(d + float2(1e-5)) * (sin(ph) * amplitude * 0.1 * maskIn * maskOut);\n    float _keep = useFilter * 0.0;\n    return _nv_sample_wrap_uv(uv + disp + _keep, wrapX, wrapY);\n}\n"
+}

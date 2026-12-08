@@ -430,12 +430,12 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
     val byPreset = remember(audio, searching, catalog, query, byName) {
         if (audio || !searching || query.isBlank()) emptyList()
         else {
-            val seenNames = byName.mapTo(HashSet()) { normalizeEffectTitle(it.name) }
+            val seenNames = byName.mapTo(HashSet()) { it.resolvedSuite to normalizeEffectTitle(it.name) }
             catalog.definitions.filter { d ->
                 d !in byName &&
-                    normalizeEffectTitle(d.name) !in seenNames &&
+                    (d.resolvedSuite to normalizeEffectTitle(d.name)) !in seenNames &&
                     d.presets.any { matchesSearch(query, it.name) }
-            }.distinctBy { normalizeEffectTitle(it.name) }
+            }.distinctBy { it.resolvedSuite to normalizeEffectTitle(it.name) }
         }
     }
     val addedPage = !searching && selectedTab == AddedEffectCategory && creatorPage == null
@@ -449,7 +449,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
 
     val results = remember(searching, byName, byPreset, creatorPage, folderCategories, packCategory, creators, addedPage, selectedTab, catalog, selectedSubCategory) {
         when {
-            searching -> (byName + byPreset).distinctBy { normalizeEffectTitle(it.name) }
+            searching -> (byName + byPreset).distinctBy { it.resolvedSuite to normalizeEffectTitle(it.name) }
             creatorPage != null && folderCategories != null -> packCategory?.let { folderCategories[it] }.orEmpty()
             creatorPage != null -> creators[creatorPage].orEmpty()
             addedPage || selectedTab == "ai" || selectedTab == TabFavorites || selectedTab == TabRecent -> emptyList()
@@ -775,6 +775,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                                             { detail = effect },
                                             true,
                                             preset,
+                                            showSuiteBadge = !effect.isAdded,
                                         )
                                     }
                                 }
@@ -786,7 +787,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                                     }
                                 } else {
                                     items(recentList, key = { "recent:${it.id}" }) { effect ->
-                                        EffectTile(catalog, effect, 100f, { pick(effect) }, { detail = effect }, effect.id in favourites)
+                                        EffectTile(catalog, effect, 100f, { pick(effect) }, { detail = effect }, effect.id in favourites, showSuiteBadge = !effect.isAdded)
                                     }
                                 }
                             }
@@ -798,6 +799,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                                     { if (effect in byPreset) detail = effect else pick(effect) },
                                     { detail = effect },
                                     effect.id in favourites,
+                                    showSuiteBadge = !effect.isAdded && (searching || selectedTab == TabAll),
                                 )
                             }
                         }
@@ -823,6 +825,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                                 { detail = effect },
                                 true,
                                 preset,
+                                showSuiteBadge = !effect.isAdded,
                             )
                         }
                     }
@@ -974,6 +977,35 @@ private fun BrowserButton(icon: ImageVector, description: String, onClick: () ->
     }
 }
 
+private fun suiteShortLabel(suite: String): String = when (suite) {
+    "After Effects" -> "AE"
+    "Alight Motion" -> "AM"
+    "Node Video" -> "Node"
+    "Boris FX" -> "Boris"
+    "Red Giant" -> "Red Giant"
+    "Blurr" -> "Blurr"
+    "Ultra Motion" -> "Ultra"
+    "Gold Motion" -> "Gold"
+    else -> "Nova"
+}
+
+@Composable
+private fun SuiteBadgePill(suite: String, modifier: Modifier = Modifier) {
+    Text(
+        text = suiteShortLabel(suite),
+        modifier = modifier
+            .clip(RoundedCornerShape(4.dp))
+            .background(Color.Black.copy(alpha = 0.68f))
+            .border(0.5.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(4.dp))
+            .padding(horizontal = 4.dp, vertical = 1.dp),
+        color = Am.OnDark.copy(alpha = 0.92f),
+        fontSize = if (deskLayout) 10.sp else 7.sp,
+        lineHeight = if (deskLayout) 12.sp else 9.sp,
+        fontWeight = FontWeight.SemiBold,
+        maxLines = 1,
+    )
+}
+
 @Composable
 private fun EffectTile(
     catalog: EffectCatalog,
@@ -983,6 +1015,7 @@ private fun EffectTile(
     onLongClick: () -> Unit,
     favourite: Boolean,
     preset: EffectPreset? = null,
+    showSuiteBadge: Boolean = false,
 ) {
     val press = remember { MutableInteractionSource() }
     val importer = LocalAddedEffectImport.current
@@ -1033,6 +1066,12 @@ private fun EffectTile(
                 }
             }
             if (favourite) Icon(PanelIcons.StarFilled, null, Modifier.align(Alignment.TopEnd).padding(3.dp).size(14.dp), tint = Am.Favorite)
+            if (showSuiteBadge && !effect.isAdded) {
+                SuiteBadgePill(
+                    suite = effect.resolvedSuite,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(3.dp),
+                )
+            }
             if (preset == null && catalog.isNew(effect)) {
                 Text(
                     stringResource(R.string.t_new),

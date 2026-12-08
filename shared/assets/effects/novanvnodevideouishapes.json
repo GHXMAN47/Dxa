@@ -1,0 +1,21 @@
+{
+ "id": "novanvnodevideouishapes",
+ "name": "Ui Shapes (NV)",
+ "category": "stylize",
+ "suite": "Node Video",
+ "description": "NodeVideo effect 'NodeVideo/UI_shapes', decompiled do bundle .unity3d.",
+ "params": [
+  {
+   "id": "_Radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nv.effect.nodevideo-ui-shapes",
+ "novaSourceSha256": "79c52da54108a85be1e534898fa27ad53b8267b9aabedb6881924e5559b489a2",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _Radius;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 u_xlat0;\n    float2 u_xlat16_0;\n    float u_xlat1;\n    float u_xlat3;\n    float u_xlat5;\nu_xlat16_0 .xy = (coord / max(size, float2(1.0))) .xy + float2 (- 0.5 ,- 0.5 );\nu_xlat16_0 .xy = u_xlat16_0 .xy + u_xlat16_0 .xy ;\nu_xlat1 = dot (u_xlat16_0 .xy ,u_xlat16_0 .xy );\nu_xlat1 = sqrt (u_xlat1 );\nu_xlat1 = u_xlat1 + (- _Radius );\nu_xlat3 = ((u_xlat1) * 0.0 + (1.0 / max(size.x, 1.0)));\nu_xlat5 = ((u_xlat1) * 0.0 + (1.0 / max(size.y, 1.0)));\nu_xlat3 = abs (u_xlat5 )+ abs (u_xlat3 );\nu_xlat1 = (- u_xlat3 )* 0.5 + u_xlat1 ;\nu_xlat3 = float (1.0 )/ (- u_xlat3 );\nu_xlat1 = u_xlat3 * u_xlat1 ;\nu_xlat1 = clamp (u_xlat1 ,0.0 ,1.0 );\nu_xlat3 = u_xlat1 * - 2.0 + 3.0 ;\nu_xlat1 = u_xlat1 * u_xlat1 ;\nu_xlat0 .w = u_xlat1 * u_xlat3 ;\nu_xlat0 .x = float (1.0 );\nu_xlat0 .y = float (1.0 );\nu_xlat0 .z = float (1.0 );\n{ float4 _nova_out = clamp(u_xlat0 * half4(1.0), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }return half4(0.0);}\n"
+}

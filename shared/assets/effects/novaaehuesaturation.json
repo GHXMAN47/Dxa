@@ -1,0 +1,451 @@
+{
+ "id": "novaaehuesaturation",
+ "name": "Hue/Saturation (AE)",
+ "category": "color",
+ "suite": "After Effects",
+ "description": "After Effects' Hue/Saturation: master hue, saturation and lightness, per color (Reds, Yellows...) and Colorize.",
+ "params": [
+  {
+   "id": "masterHue",
+   "label": "Master Hue",
+   "type": "angle",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "masterSaturation",
+   "label": "Master Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "masterLightness",
+   "label": "Master Lightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "colorize",
+   "label": "Colorize",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "colorizeHue",
+   "label": "Colorize Hue",
+   "type": "angle",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "colorizeSaturation",
+   "label": "Colorize Saturation",
+   "type": "float",
+   "default": 25.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "colorizeLightness",
+   "label": "Colorize Lightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "redsHue",
+   "label": "Red Hue",
+   "type": "angle",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "redsSaturation",
+   "label": "Red Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "redsLightness",
+   "label": "Red Lightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "redsRange0",
+   "label": "Range: ramp start",
+   "type": "float",
+   "default": 315.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "redsRange1",
+   "label": "Range: full start",
+   "type": "float",
+   "default": 345.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "redsRange2",
+   "label": "Range: full end",
+   "type": "float",
+   "default": 15.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "redsRange3",
+   "label": "Range: ramp end",
+   "type": "float",
+   "default": 45.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "yellowsHue",
+   "label": "Yellow Hue",
+   "type": "angle",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "yellowsSaturation",
+   "label": "Yellow Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "yellowsLightness",
+   "label": "Yellow Lightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "yellowsRange0",
+   "label": "Range: ramp start",
+   "type": "float",
+   "default": 15.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "yellowsRange1",
+   "label": "Range: full start",
+   "type": "float",
+   "default": 45.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "yellowsRange2",
+   "label": "Range: full end",
+   "type": "float",
+   "default": 75.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "yellowsRange3",
+   "label": "Range: ramp end",
+   "type": "float",
+   "default": 105.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "greensHue",
+   "label": "Green Hue",
+   "type": "angle",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "greensSaturation",
+   "label": "Green Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "greensLightness",
+   "label": "Green Lightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "greensRange0",
+   "label": "Range: ramp start",
+   "type": "float",
+   "default": 75.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "greensRange1",
+   "label": "Range: full start",
+   "type": "float",
+   "default": 105.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "greensRange2",
+   "label": "Range: full end",
+   "type": "float",
+   "default": 135.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "greensRange3",
+   "label": "Range: ramp end",
+   "type": "float",
+   "default": 165.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "cyansHue",
+   "label": "Cyan Hue",
+   "type": "angle",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "cyansSaturation",
+   "label": "Cyan Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "cyansLightness",
+   "label": "Cyan Lightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "cyansRange0",
+   "label": "Range: ramp start",
+   "type": "float",
+   "default": 135.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "cyansRange1",
+   "label": "Range: full start",
+   "type": "float",
+   "default": 165.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "cyansRange2",
+   "label": "Range: full end",
+   "type": "float",
+   "default": 195.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "cyansRange3",
+   "label": "Range: ramp end",
+   "type": "float",
+   "default": 225.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "bluesHue",
+   "label": "Blue Hue",
+   "type": "angle",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "bluesSaturation",
+   "label": "Blue Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "bluesLightness",
+   "label": "Blue Lightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "bluesRange0",
+   "label": "Range: ramp start",
+   "type": "float",
+   "default": 195.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "bluesRange1",
+   "label": "Range: full start",
+   "type": "float",
+   "default": 225.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "bluesRange2",
+   "label": "Range: full end",
+   "type": "float",
+   "default": 255.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "bluesRange3",
+   "label": "Range: ramp end",
+   "type": "float",
+   "default": 285.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "magentasHue",
+   "label": "Magenta Hue",
+   "type": "angle",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "magentasSaturation",
+   "label": "Magenta Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "magentasLightness",
+   "label": "Magenta Lightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "magentasRange0",
+   "label": "Range: ramp start",
+   "type": "float",
+   "default": 255.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "magentasRange1",
+   "label": "Range: full start",
+   "type": "float",
+   "default": 285.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "magentasRange2",
+   "label": "Range: full end",
+   "type": "float",
+   "default": 315.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "magentasRange3",
+   "label": "Range: ramp end",
+   "type": "float",
+   "default": 345.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nova.effect.aehuesat",
+ "novaSourceSha256": "13eb09148766c1e37acff8b4a3794fca91929a30a4192a9a5377e28e1af44560",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float masterHue;\nuniform float masterSaturation;\nuniform float masterLightness;\nuniform float colorize;\nuniform float colorizeHue;\nuniform float colorizeSaturation;\nuniform float colorizeLightness;\nuniform float redsHue;\nuniform float redsSaturation;\nuniform float redsLightness;\nuniform float redsRange0;\nuniform float redsRange1;\nuniform float redsRange2;\nuniform float redsRange3;\nuniform float yellowsHue;\nuniform float yellowsSaturation;\nuniform float yellowsLightness;\nuniform float yellowsRange0;\nuniform float yellowsRange1;\nuniform float yellowsRange2;\nuniform float yellowsRange3;\nuniform float greensHue;\nuniform float greensSaturation;\nuniform float greensLightness;\nuniform float greensRange0;\nuniform float greensRange1;\nuniform float greensRange2;\nuniform float greensRange3;\nuniform float cyansHue;\nuniform float cyansSaturation;\nuniform float cyansLightness;\nuniform float cyansRange0;\nuniform float cyansRange1;\nuniform float cyansRange2;\nuniform float cyansRange3;\nuniform float bluesHue;\nuniform float bluesSaturation;\nuniform float bluesLightness;\nuniform float bluesRange0;\nuniform float bluesRange1;\nuniform float bluesRange2;\nuniform float bluesRange3;\nuniform float magentasHue;\nuniform float magentasSaturation;\nuniform float magentasLightness;\nuniform float magentasRange0;\nuniform float magentasRange1;\nuniform float magentasRange2;\nuniform float magentasRange3;\n\nconst float FATOR [201 ]= float [201 ](0.0 ,3.0 ,6.0 ,8.0 ,11.0 ,13.0 ,16.0 ,18.0 ,21.0 ,24.0 ,26.0 ,29.0 ,31.0 ,34.0 ,36.0 ,39.0 ,41.0 ,44.0 ,47.0 ,49.0 ,52.0 ,54.0 ,57.0 ,59.0 ,62.0 ,64.0 ,67.0 ,70.0 ,72.0 ,75.0 ,77.0 ,80.0 ,82.0 ,85.0 ,88.0 ,90.0 ,93.0 ,95.0 ,98.0 ,100.0 ,103.0 ,105.0 ,108.0 ,111.0 ,113.0 ,116.0 ,118.0 ,121.0 ,123.0 ,126.0 ,128.0 ,131.0 ,134.0 ,136.0 ,139.0 ,141.0 ,144.0 ,146.0 ,149.0 ,152.0 ,154.0 ,157.0 ,159.0 ,162.0 ,164.0 ,167.0 ,169.0 ,172.0 ,175.0 ,177.0 ,180.0 ,182.0 ,185.0 ,187.0 ,190.0 ,192.0 ,195.0 ,198.0 ,200.0 ,203.0 ,205.0 ,208.0 ,210.0 ,213.0 ,216.0 ,218.0 ,221.0 ,223.0 ,226.0 ,228.0 ,231.0 ,233.0 ,236.0 ,239.0 ,241.0 ,244.0 ,246.0 ,249.0 ,251.0 ,254.0 ,256.0 ,258.0 ,261.0 ,263.0 ,266.0 ,268.0 ,272.0 ,274.0 ,277.0 ,280.0 ,283.0 ,286.0 ,290.0 ,294.0 ,296.0 ,300.0 ,303.0 ,307.0 ,310.0 ,315.0 ,318.0 ,323.0 ,326.0 ,331.0 ,334.0 ,340.0 ,345.0 ,349.0 ,354.0 ,358.0 ,364.0 ,368.0 ,375.0 ,379.0 ,386.0 ,390.0 ,398.0 ,402.0 ,410.0 ,418.0 ,423.0 ,432.0 ,438.0 ,447.0 ,453.0 ,462.0 ,469.0 ,480.0 ,487.0 ,498.0 ,510.0 ,518.0 ,530.0 ,539.0 ,553.0 ,562.0 ,577.0 ,588.0 ,604.0 ,615.0 ,633.0 ,646.0 ,666.0 ,687.0 ,701.0 ,725.0 ,741.0 ,768.0 ,786.0 ,816.0 ,836.0 ,870.0 ,894.0 ,932.0 ,960.0 ,1004.0 ,1052.0 ,1088.0 ,1145.0 ,1186.0 ,1255.0 ,1305.0 ,1388.0 ,1450.0 ,1554.0 ,1632.0 ,1764.0 ,1865.0 ,2040.0 ,2251.0 ,2417.0 ,2720.0 ,2967.0 ,3435.0 ,3840.0 ,4662.0 ,5440.0 ,7253.0 ,9325.0 ,16320.0 ,65280.0 );\nfloat fator (float v ){\nfloat x = clamp (v + 100.0 ,0.0 ,200.0 );\nint i = min (int (floor (x )),199 );\nreturn mix (FATOR [i ],FATOR [i + 1 ],x - float (i ))/ 256.0 ;\n}\nfloat3 paraHsl (float3 c ){\nfloat mx = max (c .r ,max (c .g ,c .b )),mn = min (c .r ,min (c .g ,c .b )),d = mx - mn ;\nfloat l = 0.5 * (mx + mn );\nif (d <= 0.0 )return float3 (0.0 ,0.0 ,l );\nfloat s = d / (l <= 0.5 ? max (mx + mn ,1e-9 ): max (2.0 - mx - mn ,1e-9 ));\nfloat h = mx == c .r ? mod ((c .g - c .b )/ d ,6.0 ): (mx == c .g ? (c .b - c .r )/ d + 2.0 : (c .r - c .g )/ d + 4.0 );\nreturn float3 (h / 6.0 ,s ,l );\n}\nfloat canalDoHsl (float p ,float q ,float t ){\nt = fract (t );\nif (t < 1.0 / 6.0 )return p + (q - p )* 6.0 * t ;\nif (t < 0.5 )return q ;\nif (t < 2.0 / 3.0 )return p + (q - p )* (2.0 / 3.0 - t )* 6.0 ;\nreturn p ;\n}\nfloat3 deHsl (float3 hsl ){\nfloat q = hsl .z <= 0.5 ? hsl .z * (1.0 + hsl .y ): hsl .z + hsl .y - hsl .z * hsl .y ;\nfloat p = 2.0 * hsl .z - q ;\nreturn float3 (canalDoHsl (p ,q ,hsl .x + 1.0 / 3.0 ),canalDoHsl (p ,q ,hsl .x ),canalDoHsl (p ,q ,hsl .x - 1.0 / 3.0 ));\n}\nfloat3 clarear (float3 c ,float v ){\nreturn v >= 0.0 ? c + (1.0 - c )* v : c * (1.0 + v );\n}\nfloat ponto (float g ){\nreturn floor (g * 1540.0 / 360.0 + 0.5 )* 360.0 / 1536.0 ;\n}\nfloat peso (float hg ,float4 faixa ){\nfloat a = ponto (faixa .x );\nfloat x = mod (hg - a ,360.0 );\nfloat b = mod (ponto (faixa .y )- a ,360.0 ),c = mod (ponto (faixa .z )- a ,360.0 ),d = mod (ponto (faixa .w )- a ,360.0 );\nif (x >= d )return 0.0 ;\nif (x < b )return clamp (x / max (b ,1e-6 ),0.0 ,1.0 );\nif (x > c )return clamp ((d - x )/ max (d - c ,1e-6 ),0.0 ,1.0 );\nreturn 1.0 ;\n}\nvoid somar (float hg ,float4 faixa ,float3 hsl ,inout float3 soma ){\nif (hsl == float3 (0.0 ))return ;\nfloat w = peso (hg ,faixa );\nsoma += w * float3 (hsl .x / 360.0 ,hsl .z / 100.0 ,fator (hsl .y )- 1.0 );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nfloat4 cor = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat3 c = cor .rgb ;\nif (colorize ){\nfloat l = paraHsl (clarear (c ,colorizeLightness / 100.0 )).z ;\noutColor = float4 (deHsl (float3 (colorizeHue / 360.0 ,clamp (colorizeSaturation / 100.0 ,0.0 ,1.0 ),l )),cor .a );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nfloat3 hsl0 = paraHsl (c );\nif (hsl0 .y > 0.0 ){\nfloat hg = hsl0 .x * 360.0 ;\nfloat3 soma = float3 (0.0 );\nsomar (hg ,float4 (redsRange0 ,redsRange1 ,redsRange2 ,redsRange3 ),float3 (redsHue ,redsSaturation ,redsLightness ),soma );\nsomar (hg ,float4 (yellowsRange0 ,yellowsRange1 ,yellowsRange2 ,yellowsRange3 ),float3 (yellowsHue ,yellowsSaturation ,yellowsLightness ),soma );\nsomar (hg ,float4 (greensRange0 ,greensRange1 ,greensRange2 ,greensRange3 ),float3 (greensHue ,greensSaturation ,greensLightness ),soma );\nsomar (hg ,float4 (cyansRange0 ,cyansRange1 ,cyansRange2 ,cyansRange3 ),float3 (cyansHue ,cyansSaturation ,cyansLightness ),soma );\nsomar (hg ,float4 (bluesRange0 ,bluesRange1 ,bluesRange2 ,bluesRange3 ),float3 (bluesHue ,bluesSaturation ,bluesLightness ),soma );\nsomar (hg ,float4 (magentasRange0 ,magentasRange1 ,magentasRange2 ,magentasRange3 ),float3 (magentasHue ,magentasSaturation ,magentasLightness ),soma );\nif (soma != float3 (0.0 )){\nfloat mx = max (c .r ,max (c .g ,c .b )),mn = min (c .r ,min (c .g ,c .b ));\nc = soma .y >= 0.0 ? c + (mx - c )* soma .y : c - (c - mn )* (- soma .y );\nfloat3 h = paraHsl (c );\nc = deHsl (float3 (h .x + soma .x ,clamp (h .y * max (1.0 + soma .z ,0.0 ),0.0 ,1.0 ),h .z ));\n}\n}\nfloat3 h = paraHsl (clarear (c ,masterLightness / 100.0 ));\noutColor = float4 (clamp (deHsl (float3 (h .x + masterHue / 360.0 ,clamp (h .y * fator (masterSaturation ),0.0 ,1.0 ),h .z )),0.0 ,1.0 ),cor .a );\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n",
+ "thumbnail": "thumb/novaaehuesaturation.webp"
+}

@@ -1,0 +1,95 @@
+{
+ "id": "novatojiskexnxxnewcolortemp",
+ "name": "New ColorTemp (Alight Motion)",
+ "category": "color",
+ "suite": "Alight Motion",
+ "description": "Amazing New Extra FX from the Modder.",
+ "params": [
+  {
+   "id": "color1",
+   "label": "Cool Color",
+   "type": "color",
+   "default": "#ff0d6eff"
+  },
+  {
+   "id": "color2",
+   "label": "Warm Color",
+   "type": "color",
+   "default": "#ffed8a0d"
+  },
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 0.0,
+   "min": -2.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "bright",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "blendMode",
+   "label": "Blend Mode",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "NORMAL",
+    "NEWLAYER",
+    "MULTIPLY",
+    "SCREEN",
+    "OVERLAY",
+    "COLOR",
+    "DARKEN",
+    "LIGHTEN",
+    "LINEAR DODGE",
+    "HUE",
+    "SOFT LIGHT",
+    "SOFT OVERLAY",
+    "LIGHTEN COLOR",
+    "DARKEN COLOR",
+    "COLOR DODGE",
+    "COLOR BURN",
+    "LINEAR BURN",
+    "LINEAR LIGHT",
+    "HARD LIGHT",
+    "VIVID LIGHT",
+    "PIN LIGHT",
+    "DIFFERENT",
+    "LUMINANCE",
+    "SATURATION",
+    "DIVIDE",
+    "SUBSTRACT"
+   ]
+  },
+  {
+   "id": "alphab",
+   "label": "Alpha Blend",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "com.alightcreative.effects.newcolortemp",
+ "novaSourceSha256": "87fbd6c0a7553a5c02089c5b2a23a3c4518e1a43d9b1fce5db3aa2b19df3eea3",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float4 color1;\nuniform float4 color2;\nuniform float intensity;\nuniform float alpha;\nuniform float bright;\nuniform float blendMode;\nuniform float alphab;\n\nfloat2 getTexSize() { return size; }\nfloat _nova_choice_blendMode(float _nova_idx) {\n    if (_nova_idx < 0.5) return 0.0;\n    if (_nova_idx < 1.5) return 25.0;\n    if (_nova_idx < 2.5) return 1.0;\n    if (_nova_idx < 3.5) return 2.0;\n    if (_nova_idx < 4.5) return 3.0;\n    if (_nova_idx < 5.5) return 4.0;\n    if (_nova_idx < 6.5) return 11.0;\n    if (_nova_idx < 7.5) return 5.0;\n    if (_nova_idx < 8.5) return 8.0;\n    if (_nova_idx < 9.5) return 17.0;\n    if (_nova_idx < 10.5) return 14.0;\n    if (_nova_idx < 11.5) return 15.0;\n    if (_nova_idx < 12.5) return 13.0;\n    if (_nova_idx < 13.5) return 12.0;\n    if (_nova_idx < 14.5) return 6.0;\n    if (_nova_idx < 15.5) return 7.0;\n    if (_nova_idx < 16.5) return 9.0;\n    if (_nova_idx < 17.5) return 10.0;\n    if (_nova_idx < 18.5) return 16.0;\n    if (_nova_idx < 19.5) return 21.0;\n    if (_nova_idx < 20.5) return 22.0;\n    if (_nova_idx < 21.5) return 18.0;\n    if (_nova_idx < 22.5) return 19.0;\n    if (_nova_idx < 23.5) return 20.0;\n    if (_nova_idx < 24.5) return 23.0;\n    return 24.0;\n}\n\nfloat4 newLayer (float4 a ,float4 b ){\nreturn a * (1. - b .a )+ b ;\n}\nfloat2x2 rot2m (float a ){\nfloat s = sin (a );\nfloat c = cos (a );\nreturn float2x2 (c ,- s ,s ,c );\n}\nfloat2 l2s (float2 v ){\nreturn (float4 (v ,0. ,1. )* float4x4(1.0) ).xy ;\n}\nconst float3 luminanceWeighting = float3 (0.2126 ,0.7152 ,0.0722 );\nfloat3 hsv2rgb (float3 c ){\nfloat4 K = float4 (1.0 ,2.0 / 3.0 ,1.0 / 3.0 ,3.0 );\nfloat3 p = abs (fract (c .xxx + K .xyz )* 6.0 - K .www );\nreturn c .z * mix (K .xxx ,clamp (p - K .xxx ,0.0 ,1.0 ),c .y );\n}\nfloat3 rgb2hsv (float3 c ){\nfloat4 K = float4 (0.0 ,- 1.0 / 3.0 ,2.0 / 3.0 ,- 1.0 );\nfloat4 p = mix (float4 (c .bg ,K .wz ),float4 (c .gb ,K .xy ),step (c .b ,c .g ));\nfloat4 q = mix (float4 (p .xyw ,c .r ),float4 (c .r ,p .yzx ),step (p .x ,c .r ));\nfloat d = q .x - min (q .w ,q .y );\nfloat e = 1.0e-10 ;\nreturn float3 (abs (q .z + (q .w - q .y )/ (6.0 * d + e )),d / (q .x + e ),q .x );\n}\nconst float3x3 rgb2yuv = float3x3 (0.299 ,0.587 ,0.114 ,- 0.14713 ,- 0.28886 ,0.436 ,0.615 ,- 0.51499 ,- 0.10001 );\nconst float3x3 yuv2rgb = float3x3 (1.0 ,0.0 ,1.13983 ,1.0 ,- 0.39465 ,- 0.58060 ,1.0 ,2.03211 ,0.0 );\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\nfloat4 texColor = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat4 texColorX = float4 (0.0 ,0.0 ,0.0 ,1.0 )* texColor .a ;\nfloat2 image_size = getTexSize();\nfloat2 iResolution = float2 (size .x ,size .y );\nfloat2 iMouse = float2 (0.5 ,0.5 );\nfloat4 outColor;\nfloat4 dst ;\nfloat4 rgbaColor ;\nfloat4 yiqaColor ;\nfloat3 yiqaTempColor ;\nfloat4 rgbaTempColor ;\nfloat factorx ;\nfloat negFactor ;\nfloat posFactor ;\nfloat3 coolRGBColor = color1 .rgb ;\nfloat3 warmRGBColor = color2 .rgb ;\nconst float4x4 YIQMatrix = float4x4 (0.299 ,0.596 ,0.212 ,0.000 ,0.587 ,- 0.275 ,- 0.523 ,0.000 ,0.114 ,- 0.321 ,0.311 ,0.000 ,0.000 ,0.000 ,0.000 ,1.000 );\nconst float4x4 inverseYIQ = float4x4 (1.0 ,1.0 ,1.0 ,0.0 ,0.956 ,- 0.272 ,- 1.10 ,0.0 ,0.621 ,- 0.647 ,1.70 ,0.0 ,0.0 ,0.0 ,0.0 ,1.0 );\nconst float3 YIQVy = float3 (0.596 ,- 0.275 ,- 0.321 );\nconst float3 YIQVz = float3 (0.212 ,- 0.523 ,0.311 );\nnegFactor = sign (max (- intensity ,0.0 ));\nposFactor = step (0.0 ,intensity );\nrgbaColor = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) .st) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nyiqaColor = YIQMatrix * rgbaColor ;\nyiqaTempColor = coolRGBColor * negFactor + warmRGBColor * posFactor ;\nfactorx = abs (intensity );\nyiqaColor .y = dot (YIQVy ,yiqaTempColor );\nyiqaColor .z = dot (YIQVz ,yiqaTempColor );\nrgbaTempColor = inverseYIQ * yiqaColor ;\ndst .xyz = mix (rgbaColor .xyz ,rgbaTempColor .xyz ,factorx * 0.25 );\ndst .w = rgbaColor .w ;\noutColor.rgb = min (dst .rgb ,dst .a );\noutColor.a = dst .a ;\nfloat4 factor = mix (texColorX ,outColor,1.0 );\nfloat4 resultfinal ;\nif (_nova_choice_blendMode(blendMode) == 0 ){\nresultfinal = (factor * bright )* texColor .a ;\n}\nelse if (_nova_choice_blendMode(blendMode) == 1 ){\nfactor *= bright ;\nfloat4 c = factor + float4 (1. )* (1. - factor .a );\nresultfinal = float4 ((texColor .rgb / max (texColor .a ,1e-5 ))* c .rgb ,1.0 )* texColor .a ;\n}\nelse if (_nova_choice_blendMode(blendMode) == 2 ){\nfactor *= bright ;\nresultfinal = float4 (1. - ((1. - (texColor .rgb / max (texColor .a ,1e-5 )))* (1. - factor .rgb )),1.0 )* texColor .a ;\n}\nelse if (_nova_choice_blendMode(blendMode) == 3 ){\nfactor *= bright ;\nfloat3 t = step (0.5 ,texColor .rgb );\nfloat3 result = t * (1. - (1. - 2. * (texColor .rgb - 0.5 ))* (1. - factor .rgb ))+ (1. - t )* ((2. * texColor .rgb )* factor .rgb );\nresultfinal = float4 (result ,texColor .a )* texColor .a ;\n}\nelse if (_nova_choice_blendMode(blendMode) == 4 ){\nfloat3 colorBlend = float3 ((texColor .rgb * rgb2yuv ).r ,(factor .rgb * rgb2yuv ).gb )* yuv2rgb ;\nresultfinal = float4 (colorBlend ,texColor .a )* texColor .a ;\n}\nelse if (_nova_choice_blendMode(blendMode) == 5 ){\nfactor *= bright ;\nresultfinal = max (factor ,texColor )* texColor .a ;\n}\nelse if (_nova_choice_blendMode(blendMode) == 6 ){\nfactor *= bright ;\nresultfinal = texColor / max (1.0 - factor ,float4 (1e-4 ))* texColor .a ;\n}\nelse if (_nova_choice_blendMode(blendMode) == 7 ){\nfactor *= bright ;\nresultfinal = (1. - (1. - texColor )/ max (factor ,float4 (1e-4 )))* texColor .a ;\n}\nelse if (_nova_choice_blendMode(blendMode) == 8 ){\nfactor *= bright ;\nresultfinal = (texColor + factor )* texColor .a ;\n}\nelse if (_nova_choice_blendMode(blendMode) == 9 ){\nfactor *= bright ;\nresultfinal = (texColor + factor - 1.0 )* texColor .a ;\n}\nelse if (_nova_choice_blendMode(blendMode) == 10 ){\nfloat3 t = step (0.5 ,factor .rgb );\nfloat3 linearLight = t * (texColor .rgb + 2. * (factor .rgb - 0.5 ))+ (1. - t )* (texColor .rgb + 2. * factor .rgb - 1. );\nresultfinal = float4 (linearLight ,texColor .a )* texColor .a ;\n}\nelse if (_nova_choice_blendMode(blendMode) == 11 ){\nfactor *= bright ;\nresultfinal = min (factor ,texColor )* texColor .a ;\n}\nelse if (_nova_choice_blendMode(blendMode) == 12 ){\nfactor *= bright ;\nfloat3 darkenColor = length (luminanceWeighting * factor .rgb )> length (luminanceWeighting * texColor .rgb )? texColor .rgb : factor .rgb ;\nresultfinal = float4 (darkenColor ,texColor .a )* texColor .a ;\n}\nelse if (_nova_choice_blendMode(blendMode) == 13 ){\nfactor *= bright ;\nfloat3 lightenColor = length (luminanceWeighting * factor .rgb )> length (luminanceWeighting * texColor .rgb )? factor .rgb : texColor .rgb ;\nresultfinal = float4 (lightenColor ,texColor .a )* texColor .a ;\n}\nelse if (_nova_choice_blendMode(blendMode) == 14 ){\nfactor *= bright ;\nfloat3 t = step (0.5 ,factor .rgb );\nfloat3 softLight = t * (1. - (1. - texColor .rgb )* (1. - (factor .rgb - 0.5 )))+ (1. - t )* (texColor .rgb * (factor .rgb + 0.5 ));\nresultfinal = float4 (softLight ,texColor .a )* texColor .a ;\n}\nelse if (_nova_choice_blendMode(blendMode) == 15 ){\nfactor *= bright ;\nfloat3 t = step (0.5 ,texColor .rgb );\nfloat3 softOver = t * (1. - (1. - texColor .rgb )* (1. - (factor .rgb - 0.5 )))+ (1. - t )* (texColor .rgb * (factor .rgb + 0.5 ));\nresultfinal = float4 (softOver ,texColor .a )* texColor .a ;\n}\nelse if (_nova_choice_blendMode(blendMode) == 16 ){\nfactor *= bright ;\nfloat3 t = step (0.5 ,factor .rgb );\nfloat3 hardLight = t * (1. - (1. - texColor .rgb )* (1. - 2. * (factor .rgb - 0.5 )))+ (1. - t )* (texColor .rgb * (2. * factor .rgb ));\nresultfinal = float4 (hardLight ,texColor .a )* texColor .a ;\n}\nelse if (_nova_choice_blendMode(blendMode) == 17 ){\nfactor *= bright ;\nfloat3 hueB = hsv2rgb (float3 (rgb2hsv (factor .rgb ).r ,rgb2hsv (texColor .rgb ).gb ));\nresultfinal = float4 (hueB ,texColor .a )* texColor .a ;\n}\nelse if (_nova_choice_blendMode(blendMode) == 18 ){\nfactor *= bright ;\nresultfinal = float4 (abs (texColor .rgb * texColor .a - factor .rgb ),texColor .a );\n}\nelse if (_nova_choice_blendMode(blendMode) == 19 ){\nfactor *= bright ;\nfloat3 lumin = float3 ((factor .rgb * rgb2yuv ).r ,(texColor .rgb * rgb2yuv ).gb )* yuv2rgb ;\nresultfinal = float4 (lumin ,texColor .a )* texColor .a ;\n}\nelse if (_nova_choice_blendMode(blendMode) == 20 ){\nfactor *= bright ;\nfloat3 bot_hsv = rgb2hsv (texColor .rgb );\nfloat3 satBlend = hsv2rgb (float3 (bot_hsv .r ,rgb2hsv (factor .rgb ).g ,bot_hsv .b ));\nresultfinal = float4 (satBlend ,texColor .a )* texColor .a ;\n}\nelse if (_nova_choice_blendMode(blendMode) == 21 ){\nfactor *= bright ;\nfloat3 t = step (0.5 ,factor .rgb );\nfloat3 vividLight = t * (1. - (1. - texColor .rgb )* (2. * (factor .rgb - 0.5 )))+ (1. - t )* (texColor .rgb * (1. - 2. * factor .rgb ));\nresultfinal = float4 (vividLight ,texColor .a )* texColor .a ;\n}\nelse if (_nova_choice_blendMode(blendMode) == 22 ){\nfactor *= bright ;\nfloat3 t = step (0.5 ,factor .rgb );\nfloat3 pinLight = t * (max (texColor .rgb ,2. * (factor .rgb - 0.5 )))+ (1. - t )* (min (texColor .rgb ,2. * factor .rgb ));\nresultfinal = float4 (pinLight ,texColor .a )* texColor .a ;\n}\nelse if (_nova_choice_blendMode(blendMode) == 23 ){\nfactor *= bright ;\nresultfinal = (texColor / max (factor ,float4 (1e-4 )))* texColor .a ;\n}\nelse if (_nova_choice_blendMode(blendMode) == 24 ){\nfactor *= bright ;\nresultfinal = (texColor - factor )* texColor .a ;\n}\nelse if (_nova_choice_blendMode(blendMode) == 25 ){\nfactor *= bright ;\nresultfinal = newLayer (texColor ,factor )* texColor .a ;\n}\nfloat4 satriyhaidfx = mix (factor ,resultfinal ,alphab );\noutColor = mix (texColor ,satriyhaidfx ,alpha )* texColor .a ;\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n",
+ "thumbnail": "thumb/novatojiskexnxxnewcolortemp.webp"
+}

@@ -1,0 +1,133 @@
+{
+ "id": "novasapphirewarptransform",
+ "name": "S_WarpTransform (Boris FX)",
+ "category": "distort",
+ "suite": "Boris FX",
+ "description": "Sapphire's Warp Transform: scale, shift, rotation, perspective tilt and shear, as in After Effects.",
+ "params": [
+  {
+   "id": "scaleX",
+   "label": "Scale X",
+   "type": "float",
+   "default": 1.0,
+   "min": -20.0,
+   "max": 20.0,
+   "step": 0.001
+  },
+  {
+   "id": "scaleY",
+   "label": "Scale Y",
+   "type": "float",
+   "default": 1.0,
+   "min": -20.0,
+   "max": 20.0,
+   "step": 0.001
+  },
+  {
+   "id": "shift",
+   "label": "Shift",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "zDist",
+   "label": "Z Dist",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.001,
+   "max": 20.0,
+   "step": 0.001
+  },
+  {
+   "id": "rotate",
+   "label": "Rotate",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.1
+  },
+  {
+   "id": "swivel",
+   "label": "Swivel",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.1
+  },
+  {
+   "id": "tilt",
+   "label": "Tilt",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.1
+  },
+  {
+   "id": "perspectiveAmount",
+   "label": "Perspective Amount",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.25,
+   "max": 4.0,
+   "step": 0.01
+  },
+  {
+   "id": "shearX",
+   "label": "Shear X",
+   "type": "float",
+   "default": 0.0,
+   "min": -10.0,
+   "max": 10.0,
+   "step": 0.001
+  },
+  {
+   "id": "shearY",
+   "label": "Shear Y",
+   "type": "float",
+   "default": 0.0,
+   "min": -10.0,
+   "max": 10.0,
+   "step": 0.001
+  },
+  {
+   "id": "wrapX",
+   "label": "Wrap X",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "No",
+    "Tile",
+    "Reflect"
+   ]
+  },
+  {
+   "id": "wrapY",
+   "label": "Wrap Y",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "No",
+    "Tile",
+    "Reflect"
+   ]
+  },
+  {
+   "id": "useFilter",
+   "label": "Filter",
+   "type": "switch",
+   "default": true
+  }
+ ],
+ "novaId": "nova.effect.swarptransform",
+ "novaSourceSha256": "dd681456c0dafbe31425c02e805130a707fb61f46838dfc52118546cdc4efa62",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float scaleX;\nuniform float scaleY;\nuniform float2 shift;\nuniform float zDist;\nuniform float rotate;\nuniform float swivel;\nuniform float tilt;\nuniform float perspectiveAmount;\nuniform float shearX;\nuniform float shearY;\nuniform float wrapX;\nuniform float wrapY;\nuniform float useFilter;\n\n\nfloat2 _nv_bounds_lo() { return visible.xy + 0.5; }\nfloat2 _nv_bounds_hi() { return max(visible.xy + 0.5, visible.zw - 0.5); }\n\nhalf4 _nv_sample_clamp(float2 p) {\n    return image.eval(clamp(p, _nv_bounds_lo(), _nv_bounds_hi()));\n}\n\nfloat2 _nv_wrap_uv(float2 uv, float wx, float wy) {\n    float2 outUv = uv;\n    if (wx > 1.5) {\n        float t = mod(uv.x, 2.0);\n        outUv.x = t > 1.0 ? 2.0 - t : t;\n    } else if (wx > 0.5) {\n        outUv.x = fract(uv.x);\n    }\n    if (wy > 1.5) {\n        float t = mod(uv.y, 2.0);\n        outUv.y = t > 1.0 ? 2.0 - t : t;\n    } else if (wy > 0.5) {\n        outUv.y = fract(uv.y);\n    }\n    return outUv;\n}\n\nhalf4 _nv_sample_wrap_uv(float2 uv, float wx, float wy) {\n    float2 wuv = _nv_wrap_uv(uv, wx, wy);\n    if ((wx < 0.5 && (wuv.x < 0.0 || wuv.x > 1.0)) ||\n        (wy < 0.5 && (wuv.y < 0.0 || wuv.y > 1.0))) {\n        return half4(0.0);\n    }\n    return _nv_sample_clamp(wuv * size);\n}\n\nfloat _nv_hash21(float2 p) {\n    return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);\n}\n\nfloat _nv_noise1(float x) {\n    float i = floor(x);\n    float f = fract(x);\n    float u = f * f * (3.0 - 2.0 * f);\n    return mix(_nv_hash21(float2(i, 0.37)), _nv_hash21(float2(i + 1.0, 0.37)), u) * 2.0 - 1.0;\n}\n\nfloat _nv_noise2(float2 p) {\n    float2 i = floor(p);\n    float2 f = fract(p);\n    float2 u = f * f * (3.0 - 2.0 * f);\n    float a = _nv_hash21(i);\n    float b = _nv_hash21(i + float2(1.0, 0.0));\n    float c = _nv_hash21(i + float2(0.0, 1.0));\n    float d = _nv_hash21(i + float2(1.0, 1.0));\n    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);\n}\n\nfloat _nv_wave(float ph, float kind) {\n    float f = fract(ph);\n    if (kind < 0.5) return sin(ph * 6.2831853);\n    if (kind < 1.5) return 1.0 - 4.0 * abs(f - 0.5);\n    if (kind < 2.5) return f < 0.5 ? 1.0 : -1.0;\n    if (kind < 3.5) return 2.0 * f - 1.0;\n    return _nv_noise1(ph * 2.0);\n}\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float2 uv = coord / max(size, float2(1.0)) - 0.5;\n    uv -= (shift - 0.5);\n    uv *= zDist;\n    float persp = 1.0 + (uv.x * sin(radians(swivel)) + uv.y * sin(radians(tilt))) * perspectiveAmount;\n    uv /= max(persp, 0.1);\n    float rad = radians(-rotate);\n    float c = cos(rad), s = sin(rad);\n    uv = float2(uv.x * c - uv.y * s, uv.x * s + uv.y * c);\n    uv = float2(uv.x - uv.y * shearX, uv.y - uv.x * shearY);\n    uv /= max(float2(scaleX, scaleY), float2(0.01));\n    float _keep = useFilter * 0.0;\n    return _nv_sample_wrap_uv(uv + 0.5 + _keep, wrapX, wrapY);\n}\n"
+}

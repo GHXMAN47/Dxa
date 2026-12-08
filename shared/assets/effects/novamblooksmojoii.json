@@ -1,0 +1,120 @@
+{
+ "id": "novamblooksmojoii",
+ "name": "Looks: Mojo II (Red Giant)",
+ "category": "color",
+ "suite": "Red Giant",
+ "description": "Magic Bullet Looks' Mojo II tool: the blockbuster look — warm skin, cool shadows, with punch, bleach and fade.",
+ "params": [
+  {
+   "id": "mojo",
+   "label": "Mojo",
+   "type": "float",
+   "default": 25.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "tint",
+   "label": "Tint",
+   "type": "float",
+   "default": 50.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "punch",
+   "label": "Punch",
+   "type": "float",
+   "default": 25.0,
+   "min": -100.0,
+   "max": 150.0,
+   "step": 0.1
+  },
+  {
+   "id": "bleach",
+   "label": "Bleach",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 120.0,
+   "step": 0.1
+  },
+  {
+   "id": "fade",
+   "label": "Fade",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "blueSqueeze",
+   "label": "Blue Squeeze",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "skinSqueeze",
+   "label": "Skin Squeeze",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "exposure",
+   "label": "Exposure",
+   "type": "float",
+   "default": 0.0,
+   "min": -5.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "coolWarm",
+   "label": "Cool/Warm",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "greenMagenta",
+   "label": "Green/Magenta",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "skinYellowPink",
+   "label": "Skin Yellow/Pink",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  }
+ ],
+ "novaId": "nova.effect.mblooks.mojo2",
+ "novaSourceSha256": "9b57c0b55849bb0dbcff768110ea30ad0b4dd1d6675e750b9de68d36f0f5dde5",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float mojo;\nuniform float tint;\nuniform float punch;\nuniform float bleach;\nuniform float fade;\nuniform float blueSqueeze;\nuniform float skinSqueeze;\nuniform float exposure;\nuniform float coolWarm;\nuniform float greenMagenta;\nuniform float skinYellowPink;\nuniform float strength;\n\n\nfloat3 _mb_srgb_to_lin(float3 c) {\n    float3 lo = max(c, float3(0.0)) * 0.07739938;\n    float3 hi = pow((max(c, float3(0.04045)) + 0.055) / 1.055, float3(2.4));\n    return mix(lo, hi, step(float3(0.04045), c));\n}\n\nfloat3 _mb_lin_to_srgb(float3 l) {\n    float3 c = max(l, float3(0.0));\n    float3 lo = c * 12.92;\n    float3 hi = pow(max(c, float3(0.0031308)), float3(0.41666667)) * 1.055 - 0.055;\n    return clamp(mix(lo, hi, step(float3(0.0031308), c)), 0.0, 1.0);\n}\n\nfloat _mb_luma(float3 c) {\n    return dot(c, float3(0.2126, 0.7152, 0.0722));\n}\n\nfloat3 _mb_rgb_to_hsl(float3 c) {\n    float mx = max(c.r, max(c.g, c.b));\n    float mn = min(c.r, min(c.g, c.b));\n    float l = (mx + mn) * 0.5;\n    float d = mx - mn;\n    if (d < 1e-6) return float3(0.0, 0.0, l);\n    float s = l <= 0.5 ? d / max(mx + mn, 1e-6) : d / max(2.0 - mx - mn, 1e-6);\n    float h = 0.0;\n    if (mx == c.r) h = mod((c.g - c.b) / d + 6.0, 6.0);\n    else if (mx == c.g) h = (c.b - c.r) / d + 2.0;\n    else h = (c.r - c.g) / d + 4.0;\n    return float3(h / 6.0, s, l);\n}\n\nfloat _mb_hue_chan(float p, float q, float t) {\n    t = fract(t);\n    if (t < 1.0 / 6.0) return p + (q - p) * 6.0 * t;\n    if (t < 0.5) return q;\n    if (t < 2.0 / 3.0) return p + (q - p) * (2.0 / 3.0 - t) * 6.0;\n    return p;\n}\n\nfloat3 _mb_hsl_to_rgb(float3 hsl) {\n    float h = fract(hsl.x);\n    float s = clamp(hsl.y, 0.0, 1.0);\n    float l = hsl.z;\n    if (s < 1e-6) return float3(l);\n    float q = l < 0.5 ? l * (1.0 + s) : l + s - l * s;\n    float p = 2.0 * l - q;\n    return float3(\n        _mb_hue_chan(p, q, h + 1.0 / 3.0),\n        _mb_hue_chan(p, q, h),\n        _mb_hue_chan(p, q, h - 1.0 / 3.0)\n    );\n}\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    half4 raw = image.eval(coord);\n    float4 src = float4(unpremul(raw));\n    float3 lin = _mb_srgb_to_lin(src.rgb);\n    float k = clamp(strength * 0.01, 0.0, 1.0);\n    float3 g = lin * exp2(clamp(exposure, -8.0, 8.0));\n    float cw = coolWarm * 0.01;\n    float gm = greenMagenta * 0.01;\n    g *= float3(exp2(cw - gm), exp2(gm), exp2(-cw - gm));\n    float3 col = _mb_lin_to_srgb(g);\n    float l = _mb_luma(col);\n    float mj = clamp(mojo * 0.01, 0.0, 1.0);\n    float tn = clamp(tint * 0.01, 0.0, 1.0);\n    float3 splitCol = mix(float3(0.08, 0.28, 0.42), float3(1.0, 0.72, 0.45), smoothstep(0.15, 0.85, l));\n    col = mix(col, mix(col, col * splitCol * 1.35, tn), mj * 0.65);\n    float pn = clamp(punch * 0.01, 0.0, 2.0);\n    col = mix(col, smoothstep(0.0, 1.0, col), pn * 0.5);\n    float bl = clamp(bleach * 0.01, 0.0, 1.0);\n    float3 ov = mix(2.0 * col * l, 1.0 - 2.0 * (1.0 - col) * (1.0 - l), step(0.5, l));\n    col = mix(col, ov, bl);\n    float fd = clamp(fade * 0.005, 0.0, 0.4);\n    col = col * (1.0 - fd) + fd;\n    float3 hsl = _mb_rgb_to_hsl(col);\n    float skinW = exp(-pow(fract(hsl.x - 0.07 + 0.5) - 0.5, 2.0) * 40.0);\n    float blueW = exp(-pow(fract(hsl.x - 0.60 + 0.5) - 0.5, 2.0) * 35.0);\n    hsl.x = fract(hsl.x + skinW * skinYellowPink * 0.001 + blueW * blueSqueeze * 0.001);\n    hsl.y = clamp(hsl.y * (1.0 - skinW * skinSqueeze * 0.004), 0.0, 1.0);\n    col = _mb_hsl_to_rgb(hsl);\n    lin = mix(lin, _mb_srgb_to_lin(col), k);\n    float3 srgb = _mb_lin_to_srgb(lin);\n    float a = clamp(src.a, 0.0, 1.0);\n    return half4(half3(srgb * a), half(a));\n}\n"
+}

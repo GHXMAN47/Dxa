@@ -1,0 +1,287 @@
+{
+ "id": "novasapphiretexturemoire",
+ "name": "S_TextureMoire (Boris FX)",
+ "category": "procedural",
+ "suite": "Boris FX",
+ "description": "Sapphire's Texture Moire: two sets of rings crossing into a colored moire, as in After Effects.",
+ "params": [
+  {
+   "id": "frequency",
+   "label": "Frequency",
+   "type": "float",
+   "default": 20.0,
+   "min": 0.5,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "relFreqRed",
+   "label": "Rel Freq Red",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "relFreqGreen",
+   "label": "Rel Freq Green",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "relFreqBlue",
+   "label": "Rel Freq Blue",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "doubleSpaceRings",
+   "label": "Double Space Rings",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "phaseStart",
+   "label": "Phase Start",
+   "type": "float",
+   "default": 0.0,
+   "min": -5.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "phaseSpeed",
+   "label": "Phase Speed",
+   "type": "float",
+   "default": 1.0,
+   "min": -10.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "phaseRed",
+   "label": "Phase Red",
+   "type": "float",
+   "default": 0.2,
+   "min": -5.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "phaseGreen",
+   "label": "Phase Green",
+   "type": "float",
+   "default": 0.1,
+   "min": -5.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "phaseBlue",
+   "label": "Phase Blue",
+   "type": "float",
+   "default": 0.0,
+   "min": -5.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "moirePhase",
+   "label": "Moire Phase",
+   "type": "float",
+   "default": 0.0,
+   "min": -5.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "moireSpeed",
+   "label": "Moire Speed",
+   "type": "float",
+   "default": 1.0,
+   "min": -10.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "aCenter",
+   "label": "A Center",
+   "type": "point",
+   "default": [
+    0.45,
+    0.56
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "aBrightness",
+   "label": "A Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "aColor",
+   "label": "A Color",
+   "type": "color",
+   "default": "#ff7f7f7f"
+  },
+  {
+   "id": "aRelFreq",
+   "label": "A Rel Freq",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "aRelWidth",
+   "label": "A Rel Width",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.2,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "aRotate",
+   "label": "A Rotate",
+   "type": "angle",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "bCenter",
+   "label": "B Center",
+   "type": "point",
+   "default": [
+    0.54,
+    0.43
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "bBrightness",
+   "label": "B Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "bColor",
+   "label": "B Color",
+   "type": "color",
+   "default": "#ff7f7f7f"
+  },
+  {
+   "id": "bRelFreq",
+   "label": "B Rel Freq",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "bRelWidth",
+   "label": "B Rel Width",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.2,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "bRotate",
+   "label": "B Rotate",
+   "type": "angle",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "brightness1",
+   "label": "Brightness1",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "color1",
+   "label": "Color1",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "color0",
+   "label": "Color0",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "offset0",
+   "label": "Offset0",
+   "type": "float",
+   "default": 0.0,
+   "min": -8.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "saturation",
+   "label": "Saturation",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "bgBrightness",
+   "label": "Bg Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "combine",
+   "label": "Combine",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Texture Only",
+    "Mult",
+    "Add",
+    "Screen",
+    "Difference",
+    "Overlay"
+   ]
+  }
+ ],
+ "novaId": "nova.effect.stexturemoire",
+ "novaSourceSha256": "cb8206cb17a99d276ff05fdf5c30a1a960104431a61dd0160ccfafda69b70cd4",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float2 layer;\nuniform float frequency;\nuniform float relFreqRed;\nuniform float relFreqGreen;\nuniform float relFreqBlue;\nuniform float doubleSpaceRings;\nuniform float phaseStart;\nuniform float phaseSpeed;\nuniform float phaseRed;\nuniform float phaseGreen;\nuniform float phaseBlue;\nuniform float moirePhase;\nuniform float moireSpeed;\nuniform float2 aCenter;\nuniform float aBrightness;\nuniform float4 aColor;\nuniform float aRelFreq;\nuniform float aRelWidth;\nuniform float aRotate;\nuniform float2 bCenter;\nuniform float bBrightness;\nuniform float4 bColor;\nuniform float bRelFreq;\nuniform float bRelWidth;\nuniform float bRotate;\nuniform float brightness1;\nuniform float4 color1;\nuniform float4 color0;\nuniform float offset0;\nuniform float saturation;\nuniform float bgBrightness;\nuniform float combine;\n\nconst float DOIS_PI = 6.283185307179586 ;\nfloat q16 (float v ){\nreturn floor (v * 65536.0 + 0.5 )/ 65536.0 ;\n}\nfloat3 cor8 (float4 c ){\nreturn floor (c .rgb * 255.0 + 0.5 )/ 255.0 ;\n}\nfloat2 xyDoPonto(float2 p, int2 gT, int2 gN, int2 gIni, bool gDePe){\nfloat W = float (gN .x );\nfloat2 cq = p * float2 (gT )- float2 (gIni );\nif (gDePe )cq .y = float (gN .y )- cq .y ;\nreturn float2 (cq .x * 2.0 / W - 1.0 ,float (gN .y )/ W - cq .y * 2.0 / W );\n}\nfloat distancia (float2 xy ,float2 c ,float relW ,float giro ){\nfloat th = q16 (giro )/ 360.0 * DOIS_PI ;\nfloat2 d = xy - c ;\nfloat2 r = float2 (d .x * cos (th )- d .y * sin (th ),d .x * sin (th )+ d .y * cos (th ));\nreturn length (r * float2 (1.0 / max (q16 (relW ),1e-4 ),1.0 ));\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\n    int2 gT;\n    int2 gN;\n    int2 gIni;\n    bool gDePe;\ngT = int2(size);\ngN = clamp (int2 (floor (max (clamp(layer / max(size, float2(1.0)), float2(0.001), float2(1.0)) ,float2 (0.001 ))* float2 (gT )+ 0.5 )),int2 (1 ),gT );\ngIni = (gT - gN )/ 2 ;\ngDePe = 1 == 1 ;\nint2 t = min (int2 (floor ((coord / max(size, float2(1.0))) * float2 (gT ))),gT - int2 (1 ));\nfloat4 src = float4(unpremul(image.eval(clamp(float2(t) + 0.5, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nint2 q = t - gIni ;\nif (any (lessThan (q ,int2 (0 )))|| any (greaterThanEqual (q ,gN ))){\noutColor = src ;\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nif (gDePe )q .y = gN .y - 1 - q .y ;\nfloat W = float (gN .x );\nfloat2 xy = float2 ((float (q .x )+ 0.5 )* 2.0 / W - 1.0 ,float (gN .y )/ W - (float (q .y )+ 0.5 )* 2.0 / W );\nfloat dA = distancia (xy ,xyDoPonto(aCenter, gT, gN, gIni, gDePe),aRelWidth ,aRotate );\nfloat dB = distancia (xy ,xyDoPonto(bCenter, gT, gN, gIni, gDePe),bRelWidth ,bRotate );\nfloat3 f = q16 (frequency )* 0.5 * float3 (q16 (relFreqRed ),q16 (relFreqGreen ),q16 (relFreqBlue ));\nfloat tempo = time ;\nfloat3 fase = float3 (q16 (phaseStart )+ q16 (phaseSpeed )* tempo )+ float3 (q16 (phaseRed ),q16 (phaseGreen ),q16 (phaseBlue ));\nfloat m = q16 (moirePhase )+ q16 (moireSpeed )* tempo ;\nfloat3 mo = sin (DOIS_PI * (dA * q16 (aRelFreq )* f - (fase + m )))* cor8 (aColor )* q16 (aBrightness )+ sin (DOIS_PI * (dB * q16 (bRelFreq )* f - (fase - m )))* cor8 (bColor )* q16 (bBrightness );\nfloat3 k = doubleSpaceRings ? mo : abs (mo );\nfloat3 c0 = cor8 (color0 )+ q16 (offset0 );\nfloat3 c1 = cor8 (color1 )* q16 (brightness1 );\nfloat3 tex = c0 + (c1 - c0 )* k ;\nfloat sat = q16 (saturation );\nif (sat != 1.0 )tex = tex * sat + (1.0 - sat )* dot (tex ,float3 (0.3125 ,0.5 ,0.1875 ));\nfloat A = src .a ;\nfloat3 b = src .rgb * A * q16 (bgBrightness );\nfloat3 rgb = tex ;\nif (combine == 1 )rgb = tex * b ;\nelse if (combine == 2 )rgb = tex + b ;\nelse if (combine == 3 )rgb = max (tex ,max (b ,tex + (1.0 - tex )* b ));\nelse if (combine == 4 )rgb = abs (tex - b );\nelse if (combine == 5 ){\nfor (int i = 0 ;\ni < 3 ;\ni ++ ){\nfloat x = tex [i ],y = b [i ];\nrgb [i ]= (x > 1.0 || y > 1.0 )? max (x ,y ): (y <= 0.5 ? 2.0 * x * y : 1.0 - 2.0 * (1.0 - x )* (1.0 - y ));\n}\n}\noutColor = float4 (floor (clamp (rgb ,0.0 ,1.0 )* 255.0 + 0.5 )/ 255.0 ,A );\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+}

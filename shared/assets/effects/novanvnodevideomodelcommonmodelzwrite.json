@@ -1,0 +1,11 @@
+{
+ "id": "novanvnodevideomodelcommonmodelzwrite",
+ "name": "Model Common Model Zwrite (NV)",
+ "category": "stylize",
+ "suite": "Node Video",
+ "description": "NodeVideo effect 'NodeVideo/Model_common_model_zwrite', decompiled do bundle .unity3d.",
+ "params": [],
+ "novaId": "nv.effect.nodevideo-model-common-model-zwrite",
+ "novaSourceSha256": "8423ea13024ab7d7c4adc04adca686c8a32a48d216540b083a2f6572b34654fc",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 u_xlat0;\n    bool u_xlatb0;\n    float u_xlat1;\nu_xlat0 = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) .xy) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nu_xlat1 = u_xlat0 .w + - 0.100000001 ;\n{ float4 _nova_out = clamp(u_xlat0, 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }u_xlatb0 = u_xlat1 < 0.0 ;\nif (u_xlatb0 ){\nreturn half4(0.0);}\nreturn half4(0.0);}\n"
+}

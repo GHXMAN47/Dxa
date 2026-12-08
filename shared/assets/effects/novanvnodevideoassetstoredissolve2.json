@@ -1,0 +1,133 @@
+{
+ "id": "novanvnodevideoassetstoredissolve2",
+ "name": "Dissolve2 (NV)",
+ "category": "stylize",
+ "suite": "Node Video",
+ "description": "NodeVideo Asset Store effect 'dissolve2', decompiled do bundle .unity3d.",
+ "params": [
+  {
+   "id": "_use_inner_mask",
+   "label": "Use Inner Mask",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_b_clip_mask",
+   "label": "B Clip Mask",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_show_inner_mask",
+   "label": "Show Inner Mask",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_trans_center",
+   "label": "Trans Center",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_trans_scale",
+   "label": "Trans Scale",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_trans_rotation",
+   "label": "Trans Rotation",
+   "type": "float",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 1.0
+  },
+  {
+   "id": "_edge_behaviour",
+   "label": "Edge Behaviour",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  },
+  {
+   "id": "_interpolation",
+   "label": "Interpolation",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_edge_width",
+   "label": "Edge Width",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_edge_intensity",
+   "label": "Edge Intensity",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_edge_color",
+   "label": "Edge Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "_direction",
+   "label": "Direction",
+   "type": "float",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 1.0
+  },
+  {
+   "id": "_inverse",
+   "label": "Inverse",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nv.effect.nodevideo-assetstore-dissolve2",
+ "novaSourceSha256": "f60dcc8bf309ff29f3e16a7cfdd16658654740bea5e1632575cd146300a31aa3",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _use_inner_mask;\nuniform float _b_clip_mask;\nuniform float _show_inner_mask;\nuniform float2 _trans_center;\nuniform float2 _trans_scale;\nuniform float _trans_rotation;\nuniform float _edge_behaviour;\nuniform float _interpolation;\nuniform float _edge_width;\nuniform float _edge_intensity;\nuniform float4 _edge_color;\nuniform float _direction;\nuniform float _inverse;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\n    float4 u_xlat0;\n    float4 u_xlat1;\n    bool4 u_xlatb1;\n    float4 u_xlat2;\n    bool2 u_xlatb2;\n    float4 u_xlat3;\n    float4 u_xlat4;\n    float4 u_xlat5;\n    float3 u_xlat6;\n    float2 u_xlat12;\n    bool u_xlatb12;\n    float2 u_xlat13;\n    int2 u_xlati13;\n    bool2 u_xlatb13;\n    float2 u_xlat14;\n    bool2 u_xlatb14;\n    float u_xlat18;\n    bool u_xlatb18;\n    float u_xlat20;\nu_xlat0 .xy = (coord / max(size, float2(1.0))) .xy + float2 (- 0.5 ,- 0.5 );\nu_xlat12 .xy = float2 (1.0 ,1.0 )/ float2 (_trans_scale .x ,_trans_scale .y );\nu_xlat0 .xy = u_xlat12 .xy * u_xlat0 .xy ;\nu_xlat12 .x = _trans_rotation * 0.0174532942 ;\nu_xlat1 .x = sin (u_xlat12 .x );\nu_xlat2 .x = cos (u_xlat12 .x );\nu_xlat3 .x = sin ((- u_xlat12 .x ));\nu_xlat3 .y = u_xlat2 .x ;\nu_xlat3 .z = u_xlat1 .x ;\nu_xlat1 .x = dot (u_xlat0 .xy ,u_xlat3 .yz );\nu_xlat1 .y = dot (u_xlat0 .xy ,u_xlat3 .xy );\nu_xlat0 .xy = u_xlat1 .xy + _trans_center .xy ;\nif (int (_edge_behaviour )!= 0 ){\nu_xlatb12 = int (_edge_behaviour )== 1 ;\nu_xlatb1 .xy = greaterThanEqual (u_xlat0 .xyxx ,(- u_xlat0 .xyxx )).xy ;\nu_xlat13 .xy = fract (abs (u_xlat0 .xy ));\nu_xlat1 .x = (u_xlatb1 .x )? u_xlat13 .x : (- u_xlat13 .x );\nu_xlat1 .y = (u_xlatb1 .y )? u_xlat13 .y : (- u_xlat13 .y );\nu_xlatb13 .xy = lessThan (u_xlat0 .xyxy ,float4 (0.0 ,0.0 ,0.0 ,0.0 )).xy ;\nu_xlat2 .xy = fract (u_xlat0 .xy );\nu_xlat2 .xy = (- u_xlat2 .xy )+ float2 (1.0 ,1.0 );\nu_xlatb14 .xy = lessThan (float4 (1.0 ,1.0 ,1.0 ,1.0 ),u_xlat0 .xyxy ).xy ;\nu_xlati13 .xy = int2 (int2 (((u_xlatb13 .x || u_xlatb14 .x )? - 1 : 0 ),((u_xlatb13 .y || u_xlatb14 .y )? - 1 : 0 )));\nu_xlat13 .x = (u_xlati13 .x != 0 )? u_xlat2 .x : u_xlat0 .x ;\nu_xlat13 .y = (u_xlati13 .y != 0 )? u_xlat2 .y : u_xlat0 .y ;\nu_xlat0 .xy = (bool (u_xlatb12 ))? abs (u_xlat1 .xy ): u_xlat13 .xy ;\n}\nu_xlat0 .x = float4(unpremul(image.eval(clamp((u_xlat0 .xy) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).x ;\nu_xlat6 .xy = (coord / max(size, float2(1.0))) .xy + (- _trans_center .xy );\nu_xlatb1 = equal (int4 (int (_direction )),int4 (1 ,2 ,3 ,4 ));\nu_xlat6 .xy = abs (u_xlat6 .xy )+ abs (u_xlat6 .xy );\nu_xlatb2 .xy = equal (int4 (int (_direction ),int (_inverse ),int (_direction ),int (_direction )),int4 (5 ,1 ,0 ,0 )).xy ;\nu_xlat14 .xy = float2 ((size.x / max(size.y, 1.0)) .x ,(size.x / max(size.y, 1.0)) .y )* _trans_center .xy ;\nu_xlat14 .xy = (coord / max(size, float2(1.0))) .xy * float2 ((size.x / max(size.y, 1.0)) .x ,(size.x / max(size.y, 1.0)) .y )+ (- u_xlat14 .xy );\nu_xlat18 = dot (u_xlat14 .xy ,u_xlat14 .xy );\nu_xlat18 = sqrt (u_xlat18 );\nu_xlat18 = u_xlat18 + u_xlat18 ;\nu_xlat12 .x = (u_xlatb1 .w )? u_xlat6 .y : u_xlat18 ;\nu_xlatb18 = u_xlatb1 .w || u_xlatb2 .x ;\nu_xlat6 .x = (u_xlatb1 .z )? u_xlat6 .x : u_xlat12 .x ;\nu_xlatb12 = u_xlatb18 || u_xlatb1 .z ;\nu_xlat6 .x = (u_xlatb1 .y )? (coord / max(size, float2(1.0))) .y : u_xlat6 .x ;\nu_xlatb12 = u_xlatb12 || u_xlatb1 .y ;\nu_xlat6 .x = (u_xlatb1 .x )? (coord / max(size, float2(1.0))) .x : u_xlat6 .x ;\nu_xlatb12 = u_xlatb12 || u_xlatb1 .x ;\nu_xlat6 .x = u_xlatb12 ? u_xlat6 .x : float (0.0 );\nu_xlat12 .x = (- u_xlat6 .x )+ 1.0 ;\nu_xlat6 .x = (u_xlatb2 .y )? u_xlat12 .x : u_xlat6 .x ;\nu_xlat6 .x = u_xlat6 .x + u_xlat0 .x ;\nu_xlat6 .x = u_xlat6 .x * 0.5 ;\nu_xlat0 .x = (int (_direction )!= 0 )? u_xlat6 .x : u_xlat0 .x ;\nu_xlat1 = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) .xy) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nu_xlat6 .xyz = _edge_color .xyz * float3 (0.305306017 ,0.305306017 ,0.305306017 )+ float3 (0.682171106 ,0.682171106 ,0.682171106 );\nu_xlat6 .xyz = _edge_color .xyz * u_xlat6 .xyz + float3 (0.0125228781 ,0.0125228781 ,0.0125228781 );\nu_xlat2 .xyz = u_xlat6 .xyz * _edge_color .xyz ;\nu_xlat20 = (- _edge_color .w )+ 1.0 ;\nu_xlat6 .xyz = (- _edge_color .xyz )* u_xlat6 .xyz + u_xlat1 .xyz ;\nu_xlat2 .xyz = float3 (u_xlat20 )* u_xlat6 .xyz + u_xlat2 .xyz ;\nu_xlat6 .x = u_xlat0 .x + (- _interpolation );\nu_xlat12 .x = float (1.0 )/ _edge_width ;\nu_xlat6 .x = u_xlat12 .x * u_xlat6 .x ;\nu_xlat6 .x = clamp (u_xlat6 .x ,0.0 ,1.0 );\nu_xlat12 .x = u_xlat6 .x * - 2.0 + 3.0 ;\nu_xlat6 .x = u_xlat6 .x * u_xlat6 .x ;\nu_xlat6 .x = u_xlat6 .x * u_xlat12 .x ;\nu_xlat12 .x = (- _edge_width )+ _interpolation ;\nu_xlat18 = (- u_xlat12 .x )+ _interpolation ;\nu_xlat0 .x = (- u_xlat12 .x )+ u_xlat0 .x ;\nu_xlat12 .x = float (1.0 )/ u_xlat18 ;\nu_xlat0 .x = u_xlat12 .x * u_xlat0 .x ;\nu_xlat0 .x = clamp (u_xlat0 .x ,0.0 ,1.0 );\nu_xlat12 .x = u_xlat0 .x * - 2.0 + 3.0 ;\nu_xlat0 .x = u_xlat0 .x * u_xlat0 .x ;\nu_xlat18 = _edge_intensity * 4.0 ;\nu_xlat6 .x = log2 (u_xlat6 .x );\nu_xlat6 .x = u_xlat6 .x * u_xlat18 ;\nu_xlat6 .x = exp2 (u_xlat6 .x );\nu_xlat0 .x = (- u_xlat12 .x )* u_xlat0 .x + 1.0 ;\nu_xlat0 .x = log2 (u_xlat0 .x );\nu_xlat0 .x = u_xlat0 .x * u_xlat18 ;\nu_xlat0 .x = exp2 (u_xlat0 .x );\nu_xlat2 .w = u_xlat1 .w ;\nu_xlat3 = u_xlat1 + (- u_xlat2 );\nu_xlat3 = u_xlat6 .xxxx * u_xlat3 + u_xlat2 ;\nu_xlat0 = u_xlat0 .xxxx * (- u_xlat3 )+ u_xlat3 ;\nu_xlat0 .w = u_xlat2 .w * u_xlat0 .w ;\nu_xlat0 = u_xlat0 .wwww * u_xlat0 ;\nif (int (_use_inner_mask )!= 0 ){\nu_xlatb2 .xy = equal (int4 (int (_show_inner_mask ),int (_b_clip_mask ),int (_show_inner_mask ),int (_show_inner_mask )),int4 (1 ,1 ,0 ,0 )).xy ;\nu_xlat3 = (u_xlatb2 .x )? float4 (1.0 ,0.0 ,1.0 ,1.0 ): u_xlat0 ;\nu_xlat4 = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) .xy) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nu_xlat5 = (- u_xlat4 )+ float4 (1.0 ,1.0 ,1.0 ,1.0 );\nu_xlat1 = u_xlat1 * u_xlat5 ;\nu_xlat1 = u_xlat3 * u_xlat4 + u_xlat1 ;\nu_xlat2 .x = u_xlat4 .x * u_xlat1 .w ;\noutColor.w = (u_xlatb2 .y )? u_xlat2 .x : u_xlat1 .w ;\noutColor.xyz = u_xlat1 .xyz ;\n}\nelse {\noutColor = u_xlat0 ;\n}\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n",
+ "thumbnail": "thumb/novanvnodevideoassetstoredissolve2.webp"
+}

@@ -1,0 +1,90 @@
+{
+ "id": "novahalftone",
+ "name": "Halftone",
+ "category": "stylize",
+ "suite": "Nova",
+ "description": "Print screen: dots, lines, squares or diamonds — two-tone, image colors or CMYK.",
+ "params": [
+  {
+   "id": "shape",
+   "label": "Forma",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Pontos",
+    "Linhas",
+    "Quadrados",
+    "Losangos"
+   ]
+  },
+  {
+   "id": "colorMode",
+   "label": "Cor",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Duas cores",
+    "Cores da imagem",
+    "CMYK"
+   ]
+  },
+  {
+   "id": "dotSize",
+   "label": "Tamanho da célula",
+   "type": "float",
+   "default": 7.0,
+   "min": 2.0,
+   "max": 60.0,
+   "step": 0.5
+  },
+  {
+   "id": "gridAngle",
+   "label": "Ângulo da grade",
+   "type": "angle",
+   "default": 45.0,
+   "min": 0.0,
+   "max": 90.0,
+   "step": 1.0
+  },
+  {
+   "id": "phase",
+   "label": "Deslocar a grade",
+   "type": "float",
+   "default": 0.0,
+   "min": -4.0,
+   "max": 4.0,
+   "step": 0.01
+  },
+  {
+   "id": "softness",
+   "label": "Borda macia",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "inkColor",
+   "label": "Tinta",
+   "type": "color",
+   "default": "#ff101014"
+  },
+  {
+   "id": "paperColor",
+   "label": "Papel",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "transparentPaper",
+   "label": "Papel transparente",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "novaId": "nova.effect.halftone",
+ "novaSourceSha256": "d2d6b5e87d506d7da07fe572c0849f4c901838cfabbc260f63a8633bc6db0518",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nuniform float shape;\nuniform float colorMode;\nuniform float dotSize;\nuniform float gridAngle;\nuniform float phase;\nuniform float softness;\nuniform float4 inkColor;\nuniform float4 paperColor;\nuniform float transparentPaper;\n\nconst float PI = 3.14159265 ;\nfloat luminancia (float3 c ){\nreturn dot (c ,float3 (0.299 ,0.587 ,0.114 ));\n}\nvoid celulaEm (float2 uv ,float anguloGraus ,bool continuaNoComprimento ,out float2 _sret_local ,out float2 _sret_uvDoCentro ){\nfloat porAltura = size .y / (max (dotSize ,1.0 )* pixel );\nfloat2 p = float2 (uv .x * (size.x / max(size.y, 1.0)) ,uv .y )* porAltura ;\nfloat ang = radians (anguloGraus );\nfloat c = cos (ang );\nfloat s = sin (ang );\nfloat2 r = float2 (p .x * c - p .y * s ,p .x * s + p .y * c )+ float2 (phase ,0.0 );\nfloat2 centro = floor (r )+ 0.5 ;\nif (continuaNoComprimento )centro .x = r .x ;\nfloat2 rc = centro - float2 (phase ,0.0 );\nfloat2 pc = float2 (rc .x * c + rc .y * s ,- rc .x * s + rc .y * c );\nfloat2 cel_local ;\nfloat2 cel_uvDoCentro ;\ncel_local = r - centro ;\ncel_uvDoCentro = float2 (pc .x / porAltura / max ((size.x / max(size.y, 1.0)) ,1e-4 ),pc .y / porAltura );\n{\n_sret_local = cel_local ;\n_sret_uvDoCentro = cel_uvDoCentro ;\nreturn ;\n}\n}\nfloat cobertura (float2 local ,float tinta ,int forma ,float borda ){\nfloat t = clamp (tinta ,0.0 ,1.0 );\nfloat metrica ;\nfloat limite ;\nif (forma == 1 ){\nmetrica = abs (local .y );\nlimite = t * 0.5 ;\n}\nelse if (forma == 2 ){\nmetrica = max (abs (local .x ),abs (local .y ));\nlimite = sqrt (t )* 0.5 ;\n}\nelse if (forma == 3 ){\nmetrica = abs (local .x )+ abs (local .y );\nlimite = t <= 0.5 ? sqrt (t * 0.5 ): 1.0 - sqrt ((1.0 - t )* 0.5 );\n}\nelse {\nmetrica = length (local );\nfloat encosta = PI * 0.25 ;\nlimite = t <= encosta ? sqrt (t / PI ): mix (0.5 ,0.7072 ,(t - encosta )/ (1.0 - encosta ));\n}\nif (t <= 0.0 )return 0.0 ;\nreturn 1.0 - smoothstep (limite - borda ,limite + borda ,metrica );\n}\nfloat4 paraCmyk (float3 cor ){\nfloat k = 1.0 - max (max (cor .r ,cor .g ),cor .b );\nfloat resto = max (1.0 - k ,1e-4 );\nreturn float4 ((1.0 - cor .r - k )/ resto ,(1.0 - cor .g - k )/ resto ,(1.0 - cor .b - k )/ resto ,k );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 original = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nbool linhas = shape == 1 ;\nfloat borda = 0.75 / (max (dotSize ,1.0 )* pixel )+ softness * 0.5 ;\nfloat3 sobrePapel ;\nfloat3 soTinta ;\nfloat quantaTinta ;\nif (colorMode == 2 ){\nfloat base = gridAngle - 45.0 ;\nfloat2 cC_local ;\nfloat2 cC_uvDoCentro ;\ncelulaEm ((coord / max(size, float2(1.0))) ,base + 15.0 ,linhas ,cC_local ,cC_uvDoCentro );\nfloat2 cM_local ;\nfloat2 cM_uvDoCentro ;\ncelulaEm ((coord / max(size, float2(1.0))) ,base + 75.0 ,linhas ,cM_local ,cM_uvDoCentro );\nfloat2 cY_local ;\nfloat2 cY_uvDoCentro ;\ncelulaEm ((coord / max(size, float2(1.0))) ,base + 0.0 ,linhas ,cY_local ,cY_uvDoCentro );\nfloat2 cK_local ;\nfloat2 cK_uvDoCentro ;\ncelulaEm ((coord / max(size, float2(1.0))) ,base + 45.0 ,linhas ,cK_local ,cK_uvDoCentro );\nfloat4 aC = float4(unpremul(image.eval(clamp((cC_uvDoCentro) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat4 aM = float4(unpremul(image.eval(clamp((cM_uvDoCentro) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat4 aY = float4(unpremul(image.eval(clamp((cY_uvDoCentro) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat4 aK = float4(unpremul(image.eval(clamp((cK_uvDoCentro) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat covC = cobertura (cC_local ,paraCmyk (aC .rgb ).x * aC .a ,shape ,borda );\nfloat covM = cobertura (cM_local ,paraCmyk (aM .rgb ).y * aM .a ,shape ,borda );\nfloat covY = cobertura (cY_local ,paraCmyk (aY .rgb ).z * aY .a ,shape ,borda );\nfloat covK = cobertura (cK_local ,paraCmyk (aK .rgb ).w * aK .a ,shape ,borda );\nfloat3 filtro = mix (float3 (1.0 ),float3 (0.0 ,1.0 ,1.0 ),covC )* mix (float3 (1.0 ),float3 (1.0 ,0.0 ,1.0 ),covM )* mix (float3 (1.0 ),float3 (1.0 ,1.0 ,0.0 ),covY )* mix (float3 (1.0 ),float3 (0.0 ),covK );\nsobrePapel = paperColor .rgb * filtro ;\nquantaTinta = 1.0 - (1.0 - covC )* (1.0 - covM )* (1.0 - covY )* (1.0 - covK );\nsoTinta = quantaTinta > 0.0 ? (filtro - (1.0 - quantaTinta ))/ quantaTinta : float3 (0.0 );\n}\nelse {\nfloat2 cel_local ;\nfloat2 cel_uvDoCentro ;\ncelulaEm ((coord / max(size, float2(1.0))) ,gridAngle ,linhas ,cel_local ,cel_uvDoCentro );\nfloat4 lida = float4(unpremul(image.eval(clamp((cel_uvDoCentro) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat lumaPapel = luminancia (paperColor .rgb );\nfloat3 corDaTinta = colorMode == 1 ? lida .rgb : inkColor .rgb ;\nfloat lumaTinta = colorMode == 1 ? (lumaPapel > 0.5 ? 0.0 : 1.0 ): luminancia (inkColor .rgb );\nfloat faixa = lumaTinta - lumaPapel ;\nfloat tinta = abs (faixa )< 0.02 ? 1.0 - luminancia (lida .rgb ): (luminancia (lida .rgb )- lumaPapel )/ faixa ;\nquantaTinta = cobertura (cel_local ,tinta * lida .a ,shape ,borda );\nsobrePapel = mix (paperColor .rgb ,corDaTinta ,quantaTinta );\nsoTinta = corDaTinta ;\n}\nfloat4 impresso = transparentPaper ? float4 (clamp (soTinta ,0.0 ,1.0 ),quantaTinta * original .a ): float4 (sobrePapel ,original .a );\n{ float4 _nova_out = clamp(impresso, 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novahalftone.webp"
+}

@@ -1,0 +1,115 @@
+{
+ "id": "novanvnodevideoeffectblurdirectionalblur",
+ "name": "Effect Blur Directional Blur (NV)",
+ "category": "blur",
+ "suite": "Node Video",
+ "description": "NodeVideo effect 'NodeVideo/Effect_Blur_directional_blur', decompiled do bundle .unity3d.",
+ "params": [
+  {
+   "id": "_use_inner_mask",
+   "label": "Use Inner Mask",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_b_clip_mask",
+   "label": "B Clip Mask",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_show_inner_mask",
+   "label": "Show Inner Mask",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_samples",
+   "label": "Samples",
+   "type": "float",
+   "default": 128.0,
+   "min": 1.0,
+   "max": 500.0,
+   "step": 1.0
+  },
+  {
+   "id": "_radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_direction",
+   "label": "Direction",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "_enable_turbulence",
+   "label": "Enable Turbulence",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_evolution",
+   "label": "Evolution",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.01
+  },
+  {
+   "id": "_strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "_scale",
+   "label": "Scale",
+   "type": "point",
+   "default": [
+    1.0,
+    1.0
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_dispersion",
+   "label": "Dispersion",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nv.effect.nodevideo-effect-blur-directional-blur",
+ "novaSourceSha256": "5922178f7bd03cb470c8adc73a1f2035aaa0a296281ad00de05b942be59dedb3",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _use_inner_mask;\nuniform float _b_clip_mask;\nuniform float _show_inner_mask;\nuniform float _samples;\nuniform float _radius;\nuniform float _direction;\nuniform float _enable_turbulence;\nuniform float _evolution;\nuniform float _strength;\nuniform float2 _scale;\nuniform float _dispersion;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\n    float4 u_xlat0;\n    bool u_xlatb0;\n    float4 u_xlat1;\n    float4 u_xlat2;\n    bool3 u_xlatb2;\n    float4 u_xlat3;\n    float4 u_xlat4;\n    float4 u_xlat5;\n    float3 u_xlat6;\n    float4 u_xlat7;\n    float4 u_xlat8;\n    float4 u_xlat9;\n    bool4 u_xlatb9;\n    float4 u_xlat10;\n    float u_xlat11;\n    int u_xlati11;\n    float u_xlat12;\n    int u_xlati13;\n    float u_xlat23;\n    float u_xlat24;\n    bool u_xlatb24;\n    float u_xlat33;\n    float u_xlat35;\nu_xlatb0 = 0 < int (_enable_turbulence );\nif (u_xlatb0 ){\nu_xlat0 .xy = (coord / max(size, float2(1.0))) .xy * float2 (_scale .x ,_scale .y );\nu_xlat0 .z = _evolution ;\nu_xlat33 = dot (u_xlat0 .xyz ,float3 (0.333333343 ,0.333333343 ,0.333333343 ));\nu_xlat1 .xyz = float3 (u_xlat33 )+ u_xlat0 .xyz ;\nu_xlat1 .xyz = floor (u_xlat1 .xyz );\nu_xlat0 .xyz = u_xlat0 .xyz + (- u_xlat1 .xyz );\nu_xlat33 = dot (u_xlat1 .xyz ,float3 (0.166666672 ,0.166666672 ,0.166666672 ));\nu_xlat0 .xyz = float3 (u_xlat33 )+ u_xlat0 .xyz ;\nu_xlatb2 .xyz = greaterThanEqual (u_xlat0 .zxyz ,u_xlat0 .xyzx ).xyz ;\nu_xlat3 .x = u_xlatb2 .y ? float (1.0 ): 0.0 ;\nu_xlat3 .y = u_xlatb2 .z ? float (1.0 ): 0.0 ;\nu_xlat3 .z = u_xlatb2 .x ? float (1.0 ): 0.0 ;\n;\nu_xlat2 .x = (u_xlatb2 .x )? float (0.0 ): float (1.0 );\nu_xlat2 .y = (u_xlatb2 .y )? float (0.0 ): float (1.0 );\nu_xlat2 .z = (u_xlatb2 .z )? float (0.0 ): float (1.0 );\nu_xlat4 .xyz = min (u_xlat2 .xyz ,u_xlat3 .xyz );\nu_xlat2 .xyz = max (u_xlat2 .yzx ,u_xlat3 .yzx );\nu_xlat3 .xyz = u_xlat0 .xyz + (- u_xlat4 .xyz );\nu_xlat3 .xyz = u_xlat3 .xyz + float3 (0.166666672 ,0.166666672 ,0.166666672 );\nu_xlat5 .xyz = u_xlat0 .xyz + (- u_xlat2 .zxy );\nu_xlat5 .xyz = u_xlat5 .xyz + float3 (0.333333343 ,0.333333343 ,0.333333343 );\nu_xlat6 .xyz = u_xlat0 .xyz + float3 (- 0.5 ,- 0.5 ,- 0.5 );\nu_xlat7 .xyz = u_xlat1 .xyz * float3 (0.00346020772 ,0.00346020772 ,0.00346020772 );\nu_xlat7 .xyz = floor (u_xlat7 .xyz );\nu_xlat1 .xyz = (- u_xlat7 .xyz )* float3 (289.0 ,289.0 ,289.0 )+ u_xlat1 .xyz ;\nu_xlat7 .x = float (0.0 );\nu_xlat7 .w = float (1.0 );\nu_xlat7 .y = u_xlat4 .z ;\nu_xlat7 .z = u_xlat2 .y ;\nu_xlat7 = u_xlat1 .zzzz + u_xlat7 ;\nu_xlat8 = u_xlat7 * u_xlat7 ;\nu_xlat7 = u_xlat8 * float4 (34.0 ,34.0 ,34.0 ,34.0 )+ u_xlat7 ;\nu_xlat8 = u_xlat7 * float4 (0.00346020772 ,0.00346020772 ,0.00346020772 ,0.00346020772 );\nu_xlat8 = floor (u_xlat8 );\nu_xlat7 = (- u_xlat8 )* float4 (289.0 ,289.0 ,289.0 ,289.0 )+ u_xlat7 ;\nu_xlat7 = u_xlat1 .yyyy + u_xlat7 ;\nu_xlat8 .x = float (0.0 );\nu_xlat8 .w = float (1.0 );\nu_xlat8 .y = u_xlat4 .y ;\nu_xlat8 .z = u_xlat2 .x ;\nu_xlat7 = u_xlat7 + u_xlat8 ;\nu_xlat8 = u_xlat7 * u_xlat7 ;\nu_xlat7 = u_xlat8 * float4 (34.0 ,34.0 ,34.0 ,34.0 )+ u_xlat7 ;\nu_xlat8 = u_xlat7 * float4 (0.00346020772 ,0.00346020772 ,0.00346020772 ,0.00346020772 );\nu_xlat8 = floor (u_xlat8 );\nu_xlat7 = (- u_xlat8 )* float4 (289.0 ,289.0 ,289.0 ,289.0 )+ u_xlat7 ;\nu_xlat1 = u_xlat1 .xxxx + u_xlat7 ;\nu_xlat2 .x = float (0.0 );\nu_xlat2 .w = float (1.0 );\nu_xlat2 .y = u_xlat4 .x ;\nu_xlat1 = u_xlat1 + u_xlat2 ;\nu_xlat2 = u_xlat1 * u_xlat1 ;\nu_xlat1 = u_xlat2 * float4 (34.0 ,34.0 ,34.0 ,34.0 )+ u_xlat1 ;\nu_xlat2 = u_xlat1 * float4 (0.00346020772 ,0.00346020772 ,0.00346020772 ,0.00346020772 );\nu_xlat2 = floor (u_xlat2 );\nu_xlat1 = (- u_xlat2 )* float4 (289.0 ,289.0 ,289.0 ,289.0 )+ u_xlat1 ;\nu_xlat2 = u_xlat1 * float4 (0.0204081647 ,0.0204081647 ,0.0204081647 ,0.0204081647 );\nu_xlat2 = floor (u_xlat2 );\nu_xlat1 = (- u_xlat2 )* float4 (49.0 ,49.0 ,49.0 ,49.0 )+ u_xlat1 ;\nu_xlat2 = u_xlat1 * float4 (0.142857149 ,0.142857149 ,0.142857149 ,0.142857149 );\nu_xlat2 = floor (u_xlat2 );\nu_xlat1 = (- u_xlat2 )* float4 (7.0 ,7.0 ,7.0 ,7.0 )+ u_xlat1 ;\nu_xlat2 = u_xlat2 * float4 (0.285714298 ,0.285714298 ,0.285714298 ,0.285714298 )+ float4 (- 0.928571403 ,- 0.928571403 ,- 0.928571403 ,- 0.928571403 );\nu_xlat1 = u_xlat1 .xzyw * float4 (0.285714298 ,0.285714298 ,0.285714298 ,0.285714298 )+ float4 (- 0.928571403 ,- 0.928571403 ,- 0.928571403 ,- 0.928571403 );\nu_xlat4 = - abs (u_xlat2 )+ float4 (1.0 ,1.0 ,1.0 ,1.0 );\nu_xlat4 = - abs (u_xlat1 .xzwy )+ u_xlat4 .xywz ;\nu_xlat7 .xz = floor (u_xlat2 .xy );\nu_xlat7 .yw = floor (u_xlat1 .xz );\nu_xlat7 = u_xlat7 * float4 (2.0 ,2.0 ,2.0 ,2.0 )+ float4 (1.0 ,1.0 ,1.0 ,1.0 );\nu_xlat8 .xz = floor (u_xlat2 .zw );\nu_xlat8 .yw = floor (u_xlat1 .yw );\nu_xlat8 = u_xlat8 * float4 (2.0 ,2.0 ,2.0 ,2.0 )+ float4 (1.0 ,1.0 ,1.0 ,1.0 );\nu_xlatb9 = greaterThanEqual (float4 (0.0 ,0.0 ,0.0 ,0.0 ),u_xlat4 .xywz );\nu_xlat9 .x = (u_xlatb9 .x )? float (- 1.0 ): float (- 0.0 );\nu_xlat9 .y = (u_xlatb9 .y )? float (- 1.0 ): float (- 0.0 );\nu_xlat9 .z = (u_xlatb9 .z )? float (- 1.0 ): float (- 0.0 );\nu_xlat9 .w = (u_xlatb9 .w )? float (- 1.0 ): float (- 0.0 );\nu_xlat10 .xz = u_xlat2 .xy ;\nu_xlat10 .yw = u_xlat1 .xz ;\nu_xlat7 = u_xlat7 .zwxy * u_xlat9 .yyxx + u_xlat10 .zwxy ;\nu_xlat1 .xz = u_xlat2 .zw ;\nu_xlat1 = u_xlat8 * u_xlat9 .zzww + u_xlat1 ;\nu_xlat2 .xy = u_xlat7 .zw ;\nu_xlat2 .z = u_xlat4 .x ;\nu_xlat33 = dot (u_xlat2 .xyz ,u_xlat2 .xyz );\nu_xlat7 .z = u_xlat4 .y ;\nu_xlat35 = dot (u_xlat7 .xyz ,u_xlat7 .xyz );\nu_xlat8 .xy = u_xlat1 .xy ;\nu_xlat8 .z = u_xlat4 .w ;\nu_xlat1 .x = dot (u_xlat8 .xyz ,u_xlat8 .xyz );\nu_xlat4 .xy = u_xlat1 .zw ;\nu_xlat12 = dot (u_xlat4 .xyz ,u_xlat4 .xyz );\nu_xlat33 = inversesqrt (u_xlat33 );\nu_xlat23 = inversesqrt (u_xlat35 );\nu_xlat1 .x = inversesqrt (u_xlat1 .x );\nu_xlat12 = inversesqrt (u_xlat12 );\nu_xlat2 .xyz = float3 (u_xlat33 )* u_xlat2 .xyz ;\nu_xlat7 .xyz = float3 (u_xlat23 )* u_xlat7 .xyz ;\nu_xlat1 .xzw = u_xlat1 .xxx * u_xlat8 .xyz ;\nu_xlat4 .xyz = float3 (u_xlat12 )* u_xlat4 .xyz ;\nu_xlat8 .x = dot (u_xlat0 .xyz ,u_xlat0 .xyz );\nu_xlat8 .y = dot (u_xlat3 .xyz ,u_xlat3 .xyz );\nu_xlat8 .z = dot (u_xlat5 .xyz ,u_xlat5 .xyz );\nu_xlat8 .w = dot (u_xlat6 .xyz ,u_xlat6 .xyz );\nu_xlat8 = (- u_xlat8 )+ float4 (0.600000024 ,0.600000024 ,0.600000024 ,0.600000024 );\nu_xlat8 = max (u_xlat8 ,float4 (0.0 ,0.0 ,0.0 ,0.0 ));\nu_xlat8 = u_xlat8 * u_xlat8 ;\nu_xlat8 = u_xlat8 * u_xlat8 ;\nu_xlat0 .x = dot (u_xlat2 .xyz ,u_xlat0 .xyz );\nu_xlat0 .y = dot (u_xlat7 .xyz ,u_xlat3 .xyz );\nu_xlat0 .z = dot (u_xlat1 .xzw ,u_xlat5 .xyz );\nu_xlat0 .w = dot (u_xlat4 .xyz ,u_xlat6 .xyz );\nu_xlat0 .x = dot (u_xlat8 ,u_xlat0 );\nu_xlat0 .x = u_xlat0 .x * 42.0 ;\n}\nelse {\nu_xlat0 .x = 1.0 ;\n}\nu_xlati11 = int (_samples )+ - 1 ;\nu_xlat11 = float (u_xlati11 );\nu_xlat0 .x = u_xlat0 .x * _strength ;\nu_xlat0 .x = u_xlat0 .x * 90.0 + _direction ;\nu_xlat0 .x = u_xlat0 .x * 0.0174532942 ;\nu_xlat1 .x = sin ((- u_xlat0 .x ));\nu_xlat1 .y = cos (u_xlat0 .x );\nu_xlat0 .xz = u_xlat1 .xy * float2 (float2 (_radius ,_radius ));\nu_xlat33 = _radius * _dispersion ;\nu_xlat1 .x = float (0.0 );\nu_xlat1 .y = float (0.0 );\nu_xlat1 .z = float (0.0 );\nu_xlat1 .w = float (0.0 );\nu_xlat2 .x = float (0.0 );\nfor (int u_xlati_loop_1 = 0 ;\nu_xlati_loop_1 < 32 ;\nu_xlati_loop_1 ++ ){\nif (! (u_xlati_loop_1 < int (_samples ))){\nbreak ;\n}\nu_xlat24 = float (u_xlati_loop_1 );\nu_xlat24 = u_xlat24 / u_xlat11 ;\nu_xlat24 = u_xlat24 + - 0.5 ;\nu_xlat35 = - abs (u_xlat24 )* 2.0 + 1.0 ;\nu_xlat3 .xy = u_xlat0 .xz * float2 (u_xlat24 )+ (coord / max(size, float2(1.0))) .xy ;\nu_xlat3 = float4(unpremul(image.eval(clamp((u_xlat3 .xy) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nu_xlat3 = float4 (u_xlat35 )* u_xlat3 ;\nu_xlat2 .x = u_xlat35 + u_xlat2 .x ;\nu_xlat24 = (- u_xlat35 )+ 1.0 ;\nu_xlat4 .z = u_xlat24 * 3.0 + - 1.5 ;\nu_xlat4 .y = - abs (u_xlat4 .z )+ 1.0 ;\nu_xlat4 .x = (- u_xlat4 .z );\nu_xlat4 .xyz = u_xlat4 .xyz ;\nu_xlat4 .xyz = clamp (u_xlat4 .xyz ,0.0 ,1.0 );\nu_xlat4 .xyz = u_xlat3 .xyz * u_xlat4 .xyz ;\nu_xlat4 .xyz = u_xlat4 .xyz * float3 (3.0 ,3.0 ,3.0 )+ (- u_xlat3 .xyz );\nu_xlat3 .xyz = float3 (u_xlat33 )* u_xlat4 .xyz + u_xlat3 .xyz ;\nu_xlat1 = u_xlat1 + u_xlat3 ;\n}\nu_xlat0 = u_xlat1 / u_xlat2 .xxxx ;\nif (int (_use_inner_mask )!= 0 ){\nu_xlat1 = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) .xy) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nu_xlatb2 .xy = equal (int4 (int (_show_inner_mask ),int (_b_clip_mask ),int (_show_inner_mask ),int (_show_inner_mask )),int4 (1 ,1 ,0 ,0 )).xy ;\nu_xlat3 = (u_xlatb2 .x )? float4 (1.0 ,0.0 ,1.0 ,1.0 ): u_xlat0 ;\nu_xlat4 = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) .xy) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nu_xlat5 = (- u_xlat4 )+ float4 (1.0 ,1.0 ,1.0 ,1.0 );\nu_xlat1 = u_xlat1 * u_xlat5 ;\nu_xlat1 = u_xlat3 * u_xlat4 + u_xlat1 ;\nu_xlat2 .x = u_xlat4 .x * u_xlat1 .w ;\noutColor.w = (u_xlatb2 .y )? u_xlat2 .x : u_xlat1 .w ;\noutColor.xyz = u_xlat1 .xyz ;\n}\nelse {\noutColor = u_xlat0 ;\n}\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n",
+ "thumbnail": "thumb/novanvnodevideoeffectblurdirectionalblur.webp"
+}

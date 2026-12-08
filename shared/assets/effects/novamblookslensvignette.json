@@ -1,0 +1,72 @@
+{
+ "id": "novamblookslensvignette",
+ "name": "Looks: Lens Vignette (Red Giant)",
+ "category": "color",
+ "suite": "Red Giant",
+ "description": "Magic Bullet Looks' Lens Vignette tool: a lens's edge darkening, protecting the highlights.",
+ "params": [
+  {
+   "id": "vignette",
+   "label": "Vignette",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "amount",
+   "label": "Amount",
+   "type": "float",
+   "default": 50.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "highlights",
+   "label": "Highlights",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "centerX",
+   "label": "Center X",
+   "type": "float",
+   "default": 0.0,
+   "min": -60.0,
+   "max": 60.0,
+   "step": 0.1
+  },
+  {
+   "id": "centerY",
+   "label": "Center Y",
+   "type": "float",
+   "default": 0.0,
+   "min": -60.0,
+   "max": 60.0,
+   "step": 0.1
+  },
+  {
+   "id": "aspect",
+   "label": "Aspect",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 3.0,
+   "step": 0.001
+  },
+  {
+   "id": "anamorphic",
+   "label": "Anamorphic",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "novaId": "nova.effect.mblooks.lensvignette",
+ "novaSourceSha256": "07b9471b13a7d0218a95aa2e6c659215d966c6164749f689c7d21e16cea01046",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float vignette;\nuniform float amount;\nuniform float highlights;\nuniform float centerX;\nuniform float centerY;\nuniform float aspect;\nuniform float anamorphic;\n\n\nfloat3 _mb_srgb_to_lin(float3 c) {\n    float3 lo = max(c, float3(0.0)) * 0.07739938;\n    float3 hi = pow((max(c, float3(0.04045)) + 0.055) / 1.055, float3(2.4));\n    return mix(lo, hi, step(float3(0.04045), c));\n}\n\nfloat3 _mb_lin_to_srgb(float3 l) {\n    float3 c = max(l, float3(0.0));\n    float3 lo = c * 12.92;\n    float3 hi = pow(max(c, float3(0.0031308)), float3(0.41666667)) * 1.055 - 0.055;\n    return clamp(mix(lo, hi, step(float3(0.0031308), c)), 0.0, 1.0);\n}\n\nfloat _mb_luma(float3 c) {\n    return dot(c, float3(0.2126, 0.7152, 0.0722));\n}\n\nfloat3 _mb_rgb_to_hsl(float3 c) {\n    float mx = max(c.r, max(c.g, c.b));\n    float mn = min(c.r, min(c.g, c.b));\n    float l = (mx + mn) * 0.5;\n    float d = mx - mn;\n    if (d < 1e-6) return float3(0.0, 0.0, l);\n    float s = l <= 0.5 ? d / max(mx + mn, 1e-6) : d / max(2.0 - mx - mn, 1e-6);\n    float h = 0.0;\n    if (mx == c.r) h = mod((c.g - c.b) / d + 6.0, 6.0);\n    else if (mx == c.g) h = (c.b - c.r) / d + 2.0;\n    else h = (c.r - c.g) / d + 4.0;\n    return float3(h / 6.0, s, l);\n}\n\nfloat _mb_hue_chan(float p, float q, float t) {\n    t = fract(t);\n    if (t < 1.0 / 6.0) return p + (q - p) * 6.0 * t;\n    if (t < 0.5) return q;\n    if (t < 2.0 / 3.0) return p + (q - p) * (2.0 / 3.0 - t) * 6.0;\n    return p;\n}\n\nfloat3 _mb_hsl_to_rgb(float3 hsl) {\n    float h = fract(hsl.x);\n    float s = clamp(hsl.y, 0.0, 1.0);\n    float l = hsl.z;\n    if (s < 1e-6) return float3(l);\n    float q = l < 0.5 ? l * (1.0 + s) : l + s - l * s;\n    float p = 2.0 * l - q;\n    return float3(\n        _mb_hue_chan(p, q, h + 1.0 / 3.0),\n        _mb_hue_chan(p, q, h),\n        _mb_hue_chan(p, q, h - 1.0 / 3.0)\n    );\n}\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    half4 raw = image.eval(coord);\n    float4 src = float4(unpremul(raw));\n    float3 lin = _mb_srgb_to_lin(src.rgb);\n    float2 p = (coord - size * 0.5) / max(min(size.x, size.y), 1.0);\n    p -= float2(centerX, centerY) * 0.5;\n    p.x *= max(aspect, 0.1) * (anamorphic > 0.5 ? 1.5 : 1.0);\n    float d = length(p) * 1.414;\n    float amt = clamp(amount * 0.01, 0.0, 2.0);\n    float vig = clamp(vignette * 0.01, 0.0, 1.0);\n    float fall = clamp(1.0 - d * amt, 0.0, 1.0);\n    float m = pow(max(fall, 1e-4), 1.0 + vig * 2.5);\n    float hiProt = smoothstep(0.5, 1.0, _mb_luma(lin)) * clamp(highlights * 0.01, 0.0, 1.0);\n    lin = lin * mix(m, 1.0, hiProt * 0.75);\n    float3 srgb = _mb_lin_to_srgb(lin);\n    float a = clamp(src.a, 0.0, 1.0);\n    return half4(half3(srgb * a), half(a));\n}\n"
+}

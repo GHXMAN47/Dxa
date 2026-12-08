@@ -1,0 +1,87 @@
+{
+ "id": "novanvnodevideorendercommandcustommodelmask",
+ "name": "Rendercommand Custom Model Mask (NV)",
+ "category": "stylize",
+ "suite": "Node Video",
+ "description": "NodeVideo effect 'NodeVideo/RenderCommand_custom_model_mask', decompiled do bundle .unity3d.",
+ "params": [
+  {
+   "id": "_reflection",
+   "label": "Reflection",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_material",
+   "label": "Material",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  },
+  {
+   "id": "_opacity",
+   "label": "Opacity",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_panoramic_upside_down",
+   "label": "Panoramic Upside Down",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  },
+  {
+   "id": "_reflection_mode",
+   "label": "Reflection Mode",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  },
+  {
+   "id": "_tex_offset",
+   "label": "Tex Offset",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_tex_scale",
+   "label": "Tex Scale",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_tint",
+   "label": "Tint",
+   "type": "color",
+   "default": "#ffffffff"
+  }
+ ],
+ "novaId": "nv.effect.nodevideo-rendercommand-custom-model-mask",
+ "novaSourceSha256": "aa110545de4244a117be4ee3cdc41255e772f439c154e8973467a5491067e5e1",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _reflection;\nuniform float _material;\nuniform float _opacity;\nuniform float _panoramic_upside_down;\nuniform float _reflection_mode;\nuniform float2 _tex_offset;\nuniform float2 _tex_scale;\nuniform float4 _tint;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 outColor = float4(0.0);\n    float3 u_xlat0;\n    float4 u_xlat1;\n    float3 u_xlat16_1;\n    float4 u_xlat2;\n    bool u_xlatb2;\n    float3 u_xlat3;\n    bool u_xlatb4;\n    float u_xlat7;\n    bool u_xlatb7;\n    float u_xlat8;\n    float u_xlat12;\n    bool u_xlatb12;\n    float u_xlat13;\n    bool2 u_xlatb13;\n    int u_xlati15;\n    float u_xlat17;\nif (_material == 0 ){\nu_xlat0 .xyz = float4(unpremul(image.eval(clamp((float4((coord / max(size, float2(1.0))), 0.0, 1.0) .xy) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).xyz ;\nu_xlat16_1 .xyz = max (u_xlat0 .xyz ,float3 (0.0 ,0.0 ,0.0 ));\nu_xlat0 .xyz = log2 (u_xlat16_1 .xyz );\nu_xlat0 .xyz = u_xlat0 .xyz * float3 (0.416666657 ,0.416666657 ,0.416666657 );\nu_xlat0 .xyz = exp2 (u_xlat0 .xyz );\nu_xlat0 .xyz = u_xlat0 .xyz * float3 (1.05499995 ,1.05499995 ,1.05499995 )+ float3 (- 0.0549999997 ,- 0.0549999997 ,- 0.0549999997 );\nu_xlat0 .xyz = max (u_xlat0 .xyz ,float3 (0.0 ,0.0 ,0.0 ));\nu_xlati15 = 0 ;\n}\nelse {\nu_xlatb2 = _material == 1 ;\nif (u_xlatb2 ){\nu_xlat0 .xyz = float4(unpremul(image.eval(clamp((float4((coord / max(size, float2(1.0))), 0.0, 1.0) .xyz) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).xyz ;\n}\nelse {\nu_xlat2 .x = dot (float4((coord / max(size, float2(1.0))), 0.0, 1.0) .xyz ,float4((coord / max(size, float2(1.0))), 0.0, 1.0) .xyz );\nu_xlat2 .x = inversesqrt (u_xlat2 .x );\nu_xlat2 .xyz = u_xlat2 .xxx * float4((coord / max(size, float2(1.0))), 0.0, 1.0) .yzx ;\nu_xlat17 = - abs (u_xlat2 .x )+ 1.0 ;\nu_xlat17 = sqrt (u_xlat17 );\nu_xlat3 .x = abs (u_xlat2 .x )* - 0.0187292993 + 0.0742610022 ;\nu_xlat3 .x = u_xlat3 .x * abs (u_xlat2 .x )+ - 0.212114394 ;\nu_xlat3 .x = u_xlat3 .x * abs (u_xlat2 .x )+ 1.57072878 ;\nu_xlat8 = u_xlat17 * u_xlat3 .x ;\nu_xlat8 = u_xlat8 * - 2.0 + 3.14159274 ;\nu_xlatb13 .xy = lessThan (u_xlat2 .xzxz ,(- u_xlat2 .xzxz )).xy ;\nu_xlat2 .x = u_xlatb13 .x ? u_xlat8 : float (0.0 );\nu_xlat3 .y = u_xlat3 .x * u_xlat17 + u_xlat2 .x ;\nu_xlat2 .x = min (abs (u_xlat2 .z ),abs (u_xlat2 .y ));\nu_xlat17 = max (abs (u_xlat2 .z ),abs (u_xlat2 .y ));\nu_xlat17 = float (1.0 )/ u_xlat17 ;\nu_xlat2 .x = u_xlat17 * u_xlat2 .x ;\nu_xlat17 = u_xlat2 .x * u_xlat2 .x ;\nu_xlat13 = u_xlat17 * 0.0208350997 + - 0.0851330012 ;\nu_xlat13 = u_xlat17 * u_xlat13 + 0.180141002 ;\nu_xlat13 = u_xlat17 * u_xlat13 + - 0.330299497 ;\nu_xlat17 = u_xlat17 * u_xlat13 + 0.999866009 ;\nu_xlat13 = u_xlat17 * u_xlat2 .x ;\nu_xlatb4 = abs (u_xlat2 .z )< abs (u_xlat2 .y );\nu_xlat13 = u_xlat13 * - 2.0 + 1.57079637 ;\nu_xlat13 = u_xlatb4 ? u_xlat13 : float (0.0 );\nu_xlat2 .x = u_xlat2 .x * u_xlat17 + u_xlat13 ;\nu_xlat17 = u_xlatb13 .y ? - 3.14159274 : float (0.0 );\nu_xlat2 .x = u_xlat17 + u_xlat2 .x ;\nu_xlat17 = min (u_xlat2 .z ,u_xlat2 .y );\nu_xlat7 = max (u_xlat2 .z ,u_xlat2 .y );\nu_xlatb12 = u_xlat17 < (- u_xlat17 );\nu_xlatb7 = u_xlat7 >= (- u_xlat7 );\nu_xlatb7 = u_xlatb7 && u_xlatb12 ;\nu_xlat3 .x = (u_xlatb7 )? (- u_xlat2 .x ): u_xlat2 .x ;\nu_xlat2 .xy = (- u_xlat3 .xy )* float2 (0.159154937 ,0.318309873 )+ float2 (0.5 ,1.0 );\nu_xlatb12 = 1.0 < u_xlat2 .x ;\nif (u_xlatb12 ){\noutColor = float4 (0.0 ,0.0 ,0.0 ,1.0 );\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nu_xlatb12 = u_xlat2 .x >= (- u_xlat2 .x );\nu_xlat2 .x = fract (abs (u_xlat2 .x ));\nu_xlat3 .x = (u_xlatb12 )? u_xlat2 .x : (- u_xlat2 .x );\nu_xlatb2 = 0 < _panoramic_upside_down ;\nu_xlat12 = (- u_xlat2 .y )+ 1.0 ;\nu_xlat3 .y = (u_xlatb2 )? u_xlat12 : u_xlat2 .y ;\nu_xlat0 .xyz = float4(unpremul(image.eval(clamp((u_xlat3 .xy) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).xyz ;\n}\nu_xlati15 = _reflection_mode ;\n}\nu_xlat2 .xy = (coord / max(size, float2(1.0))) .xy + float2 (- 0.5 ,- 0.5 );\nu_xlat2 .xy = u_xlat2 .xy * _tex_scale .xy + float2 (0.5 ,0.5 );\nu_xlat2 .xy = u_xlat2 .xy + (- float2 (_tex_offset .x ,_tex_offset .y ));\nu_xlat2 .xy = fract (u_xlat2 .xy );\nu_xlat1 = float4(unpremul(image.eval(clamp((u_xlat2 .xy) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nu_xlat2 .x = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) .xy) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).x ;\nu_xlatb2 = u_xlat2 .x >= 0.5 ;\nu_xlat7 = u_xlatb2 ? 1.0 : float (0.0 );\nu_xlat2 .xzw = (bool (u_xlatb2 ))? float3 (0.0 ,0.0 ,0.0 ): _tint .xyz ;\nu_xlat2 .xyz = u_xlat1 .xyz * float3 (u_xlat7 )+ u_xlat2 .xzw ;\nu_xlat3 .xyz = u_xlat0 .xyz * u_xlat2 .xyz ;\nu_xlat3 .xyz = u_xlat3 .xyz * float3 (_reflection );\nu_xlat3 .xyz = u_xlat3 .xyz + u_xlat3 .xyz ;\nu_xlat0 .xyz = u_xlat0 .xyz * u_xlat0 .xyz ;\nu_xlat0 .xyz = u_xlat0 .xyz * float3 (_reflection )+ u_xlat2 .xyz ;\noutColor.xyz = (int (u_xlati15 )!= 0 )? u_xlat0 .xyz : u_xlat3 .xyz ;\noutColor.w = u_xlat1 .w * _opacity ;\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+}

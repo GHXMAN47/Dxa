@@ -1,0 +1,255 @@
+{
+ "id": "novamblookshslcolors",
+ "name": "Looks: HSL Colors (Red Giant)",
+ "category": "color",
+ "suite": "Red Giant",
+ "description": "Magic Bullet Looks' HSL Colors tool: shifts the hue, saturation and luminance of each of the 8 colors (red to magenta) separately.",
+ "params": [
+  {
+   "id": "masterHue",
+   "label": "Master Hue",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "masterSat",
+   "label": "Master Sat",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "masterLum",
+   "label": "Master Lum",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "hueRed",
+   "label": "Red Hue",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "hueOrange",
+   "label": "Orange Hue",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "hueYellow",
+   "label": "Yellow Hue",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "hueGreen",
+   "label": "Green Hue",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "hueCyan",
+   "label": "Cyan Hue",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "hueBlue",
+   "label": "Blue Hue",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "huePurple",
+   "label": "Purple Hue",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "hueMagenta",
+   "label": "Magenta Hue",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "satRed",
+   "label": "Red Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "satOrange",
+   "label": "Orange Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "satYellow",
+   "label": "Yellow Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "satGreen",
+   "label": "Green Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "satCyan",
+   "label": "Cyan Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "satBlue",
+   "label": "Blue Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "satPurple",
+   "label": "Purple Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "satMagenta",
+   "label": "Magenta Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "lumRed",
+   "label": "Red Luminance",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "lumOrange",
+   "label": "Orange Luminance",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "lumYellow",
+   "label": "Yellow Luminance",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "lumGreen",
+   "label": "Green Luminance",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "lumCyan",
+   "label": "Cyan Luminance",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "lumBlue",
+   "label": "Blue Luminance",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "lumPurple",
+   "label": "Purple Luminance",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "lumMagenta",
+   "label": "Magenta Luminance",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  }
+ ],
+ "novaId": "nova.effect.mblooks.hslcolors",
+ "novaSourceSha256": "b2ef12259e4609bc53c1f5539c201dd5a63f362cb91a2aa1bac36dc1b85f7720",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float masterHue;\nuniform float masterSat;\nuniform float masterLum;\nuniform float hueRed;\nuniform float hueOrange;\nuniform float hueYellow;\nuniform float hueGreen;\nuniform float hueCyan;\nuniform float hueBlue;\nuniform float huePurple;\nuniform float hueMagenta;\nuniform float satRed;\nuniform float satOrange;\nuniform float satYellow;\nuniform float satGreen;\nuniform float satCyan;\nuniform float satBlue;\nuniform float satPurple;\nuniform float satMagenta;\nuniform float lumRed;\nuniform float lumOrange;\nuniform float lumYellow;\nuniform float lumGreen;\nuniform float lumCyan;\nuniform float lumBlue;\nuniform float lumPurple;\nuniform float lumMagenta;\n\n\nfloat3 _mb_srgb_to_lin(float3 c) {\n    float3 lo = max(c, float3(0.0)) * 0.07739938;\n    float3 hi = pow((max(c, float3(0.04045)) + 0.055) / 1.055, float3(2.4));\n    return mix(lo, hi, step(float3(0.04045), c));\n}\n\nfloat3 _mb_lin_to_srgb(float3 l) {\n    float3 c = max(l, float3(0.0));\n    float3 lo = c * 12.92;\n    float3 hi = pow(max(c, float3(0.0031308)), float3(0.41666667)) * 1.055 - 0.055;\n    return clamp(mix(lo, hi, step(float3(0.0031308), c)), 0.0, 1.0);\n}\n\nfloat _mb_luma(float3 c) {\n    return dot(c, float3(0.2126, 0.7152, 0.0722));\n}\n\nfloat3 _mb_rgb_to_hsl(float3 c) {\n    float mx = max(c.r, max(c.g, c.b));\n    float mn = min(c.r, min(c.g, c.b));\n    float l = (mx + mn) * 0.5;\n    float d = mx - mn;\n    if (d < 1e-6) return float3(0.0, 0.0, l);\n    float s = l <= 0.5 ? d / max(mx + mn, 1e-6) : d / max(2.0 - mx - mn, 1e-6);\n    float h = 0.0;\n    if (mx == c.r) h = mod((c.g - c.b) / d + 6.0, 6.0);\n    else if (mx == c.g) h = (c.b - c.r) / d + 2.0;\n    else h = (c.r - c.g) / d + 4.0;\n    return float3(h / 6.0, s, l);\n}\n\nfloat _mb_hue_chan(float p, float q, float t) {\n    t = fract(t);\n    if (t < 1.0 / 6.0) return p + (q - p) * 6.0 * t;\n    if (t < 0.5) return q;\n    if (t < 2.0 / 3.0) return p + (q - p) * (2.0 / 3.0 - t) * 6.0;\n    return p;\n}\n\nfloat3 _mb_hsl_to_rgb(float3 hsl) {\n    float h = fract(hsl.x);\n    float s = clamp(hsl.y, 0.0, 1.0);\n    float l = hsl.z;\n    if (s < 1e-6) return float3(l);\n    float q = l < 0.5 ? l * (1.0 + s) : l + s - l * s;\n    float p = 2.0 * l - q;\n    return float3(\n        _mb_hue_chan(p, q, h + 1.0 / 3.0),\n        _mb_hue_chan(p, q, h),\n        _mb_hue_chan(p, q, h - 1.0 / 3.0)\n    );\n}\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    half4 raw = image.eval(coord);\n    float4 src = float4(unpremul(raw));\n    float3 lin = _mb_srgb_to_lin(src.rgb);\n    float3 col = _mb_lin_to_srgb(lin);\n    float3 hsl = _mb_rgb_to_hsl(col);\n    float h = hsl.x;\n    float wR = exp(-pow(fract(h - 0.00 + 0.5) - 0.5, 2.0) * 60.0);\n    float wO = exp(-pow(fract(h - 0.08 + 0.5) - 0.5, 2.0) * 60.0);\n    float wY = exp(-pow(fract(h - 0.16 + 0.5) - 0.5, 2.0) * 60.0);\n    float wG = exp(-pow(fract(h - 0.33 + 0.5) - 0.5, 2.0) * 60.0);\n    float wC = exp(-pow(fract(h - 0.50 + 0.5) - 0.5, 2.0) * 60.0);\n    float wB = exp(-pow(fract(h - 0.66 + 0.5) - 0.5, 2.0) * 60.0);\n    float wP = exp(-pow(fract(h - 0.76 + 0.5) - 0.5, 2.0) * 60.0);\n    float wM = exp(-pow(fract(h - 0.86 + 0.5) - 0.5, 2.0) * 60.0);\n    float dh = masterHue + wR*hueRed + wO*hueOrange + wY*hueYellow + wG*hueGreen + wC*hueCyan + wB*hueBlue + wP*huePurple + wM*hueMagenta;\n    float ds = masterSat + wR*satRed + wO*satOrange + wY*satYellow + wG*satGreen + wC*satCyan + wB*satBlue + wP*satPurple + wM*satMagenta;\n    float dl = masterLum + wR*lumRed + wO*lumOrange + wY*lumYellow + wG*lumGreen + wC*lumCyan + wB*lumBlue + wP*lumPurple + wM*lumMagenta;\n    hsl.x = fract(hsl.x + dh / 360.0);\n    hsl.y = clamp(hsl.y * (1.0 + ds * 0.01), 0.0, 1.0);\n    hsl.z = clamp(hsl.z + dl * 0.005, 0.0, 1.0);\n    lin = _mb_srgb_to_lin(_mb_hsl_to_rgb(hsl));\n    float3 srgb = _mb_lin_to_srgb(lin);\n    float a = clamp(src.a, 0.0, 1.0);\n    return half4(half3(srgb * a), half(a));\n}\n"
+}
