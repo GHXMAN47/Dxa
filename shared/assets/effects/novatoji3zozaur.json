@@ -1,8 +1,8 @@
 {
  "id": "novatoji3zozaur",
  "name": "Cosine Web (Zozuar)",
- "category": "custom",
- "suite": "Nova",
+ "category": "procedural",
+ "suite": "Alight Motion",
  "description": "Rotating cosine web pattern with iterative accumulation (Shadertoy port).",
  "params": [
   {

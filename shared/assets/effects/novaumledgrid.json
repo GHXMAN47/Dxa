@@ -1,7 +1,7 @@
 {
  "id": "novaumledgrid",
  "name": "LED Grid (Ultra Motion)",
- "category": "custom",
+ "category": "repeat",
  "suite": "Ultra Motion",
  "description": "Turns the image into an LED panel — pixel + glow + gap.",
  "params": [

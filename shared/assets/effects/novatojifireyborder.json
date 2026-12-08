@@ -1,8 +1,8 @@
 {
  "id": "novatojifireyborder",
- "name": "Firey Border (Nova)",
- "category": "custom",
- "suite": "Nova",
+ "name": "Firey Border (Alight Motion)",
+ "category": "glow",
+ "suite": "Alight Motion",
  "description": "Animated fire border effect.",
  "params": [
   {

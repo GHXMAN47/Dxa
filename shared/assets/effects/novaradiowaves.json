@@ -1,7 +1,7 @@
 {
  "id": "novaradiowaves",
  "name": "Radio Waves (Nova)",
- "category": "custom",
+ "category": "procedural",
  "suite": "Nova",
  "description": "Concentric rings that emerge from a point and spread outward.",
  "params": [

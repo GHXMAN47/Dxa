@@ -1,7 +1,7 @@
 {
  "id": "novaoldfilm",
  "name": "Old Film (Nova)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Nova",
  "description": "Sepia, grain, flicker and scratches in a single pass.",
  "params": [

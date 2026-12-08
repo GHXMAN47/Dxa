@@ -1,7 +1,7 @@
 {
  "id": "novacapcutmosaic",
  "name": "Mosaic (CapCut)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Nova",
  "description": "Uniform mosaic grid; each cell samples its center color.",
  "params": [

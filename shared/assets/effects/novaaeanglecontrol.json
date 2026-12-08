@@ -1,0 +1,21 @@
+{
+ "id": "novaaeanglecontrol",
+ "name": "Angle Control (After Effects)",
+ "category": "stylize",
+ "suite": "After Effects",
+ "description": "After Effects' Angle Control: an angle an expression on the layer can read. Draws nothing.",
+ "params": [
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "float",
+   "default": 0.0,
+   "min": -100000.0,
+   "max": 100000.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nova.effect.aeanglecontrol",
+ "novaSourceSha256": "863a7459e7c24c578c7cb0d84db6eb78e9271292c9d500b05990bc4ba42cf6e3",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float angle;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nint2 T = int2(size);\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp(float2(int2 (min (floor ((coord / max(size, float2(1.0))) * float2 (T )),float2 (T )- 1.0 ))) + 0.5, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+}

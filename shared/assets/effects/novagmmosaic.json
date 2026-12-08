@@ -1,8 +1,8 @@
 {
  "id": "novagmmosaic",
- "name": "Mosaic Tiles (Nova)",
- "category": "custom",
- "suite": "Nova",
+ "name": "Mosaic Tiles (Gold Motion)",
+ "category": "procedural",
+ "suite": "Gold Motion",
  "description": "Voronoi cells flattened to one colour each, with optional grout lines. A clean mosaic.",
  "params": [
   {

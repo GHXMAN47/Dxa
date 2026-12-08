@@ -1,8 +1,8 @@
 {
  "id": "novasapphirewarppuddle",
- "name": "S_WarpPuddle (Sapphire)",
- "category": "custom",
- "suite": "Sapphire",
+ "name": "S_WarpPuddle (Boris FX)",
+ "category": "distort",
+ "suite": "Boris FX",
  "description": "Warps the layer like a puddle: a lens at the centre with concentric ripples on top. Best-effort approximation, not a measured port.",
  "params": [
   {
@@ -74,8 +74,5 @@
  ],
  "novaId": "nova.effect.swarppuddle",
  "novaSourceSha256": "e25e4237e61e7b7d30952b33ae4ad821637abdbd9e2fd8efe267ad4cd5b6e704",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float2 center;\nuniform float radius;\nuniform float bulge;\nuniform float rippleAmount;\nuniform float rippleCount;\nuniform float speed;\nuniform float twist;\n\nconst float TAU = 6.28318530718 ;\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 toCenter = ((coord / max(size, float2(1.0))) - center )* float2 ((size.x / max(size.y, 1.0)) ,1.0 );\nfloat dist = length (toCenter );\nfloat r = max (radius ,0.001 );\nfloat inside = 1.0 - smoothstep (0.0 ,r ,dist );\nif (inside <= 0.0 ){\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }return half4(0.0);}\nfloat norm = clamp (dist / r ,0.0 ,1.0 );\nfloat lens = mix (1.0 ,1.0 - bulge * (1.0 - norm ),inside );\nfloat wave = sin (dist * rippleCount - time * speed * TAU )* rippleAmount * 0.01 * inside ;\nfloat2 dir = dist > 0.0001 ? toCenter / dist : float2 (0.0 );\nfloat angle = radians (twist )* (1.0 - norm )* inside ;\nfloat c = cos (angle );\nfloat s = sin (angle );\nfloat2 twisted = float2x2 (c ,- s ,s ,c )* dir ;\nfloat2 warped = twisted * (dist * lens + wave );\nfloat2 sampleUv = warped / float2 ((size.x / max(size.y, 1.0)) ,1.0 )+ center ;\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((clamp (sampleUv ,0.0 ,1.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
- "also": [
-  "distort"
- ]
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float2 center;\nuniform float radius;\nuniform float bulge;\nuniform float rippleAmount;\nuniform float rippleCount;\nuniform float speed;\nuniform float twist;\n\nconst float TAU = 6.28318530718 ;\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 toCenter = ((coord / max(size, float2(1.0))) - center )* float2 ((size.x / max(size.y, 1.0)) ,1.0 );\nfloat dist = length (toCenter );\nfloat r = max (radius ,0.001 );\nfloat inside = 1.0 - smoothstep (0.0 ,r ,dist );\nif (inside <= 0.0 ){\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }return half4(0.0);}\nfloat norm = clamp (dist / r ,0.0 ,1.0 );\nfloat lens = mix (1.0 ,1.0 - bulge * (1.0 - norm ),inside );\nfloat wave = sin (dist * rippleCount - time * speed * TAU )* rippleAmount * 0.01 * inside ;\nfloat2 dir = dist > 0.0001 ? toCenter / dist : float2 (0.0 );\nfloat angle = radians (twist )* (1.0 - norm )* inside ;\nfloat c = cos (angle );\nfloat s = sin (angle );\nfloat2 twisted = float2x2 (c ,- s ,s ,c )* dir ;\nfloat2 warped = twisted * (dist * lens + wave );\nfloat2 sampleUv = warped / float2 ((size.x / max(size.y, 1.0)) ,1.0 )+ center ;\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((clamp (sampleUv ,0.0 ,1.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
 }

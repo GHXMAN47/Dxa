@@ -1,7 +1,7 @@
 {
  "id": "novacelshade",
  "name": "Cel Shading (Nova)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Nova",
  "description": "Flat colors in a few steps + dark outline: anime-style shading.",
  "params": [

@@ -1,8 +1,8 @@
 {
  "id": "novanvblurrrglitch",
  "name": "Glitch Blur (Blurrr)",
- "category": "custom",
- "suite": "Node Video",
+ "category": "glitch",
+ "suite": "Blurr",
  "description": "Sliced offsets, RGB split and motion trail — glitch with a blur.",
  "params": [
   {
@@ -68,9 +68,6 @@
    "downsample": 1.0,
    "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nconst int _nova_pass = 0;\nuniform float sliceAmount;\nuniform float sliceCount;\nuniform float rgbSplit;\nuniform float blurAmount;\nuniform float samples;\nuniform float seed;\n\nfloat ruido (float2 p ){\nreturn fract (sin (dot (p ,float2 (12.9898 ,78.233 )))* 43758.5453 );\n}\nfloat canalComRastro (float2 uv ,float2 dir ,float raio ,int canal ,int n ){\nfloat soma = 0.0 ;\nfor (int i = 0 ;\ni <= 24 ;\ni ++ ){\nif (i > n )break ;\nfloat t = float (i )/ float (n )- 0.5 ;\nsoma += float4(unpremul(image.eval(clamp((uv + dir * raio * t) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))))[canal ];\n}\nreturn soma / float (n + 1 );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 original = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat linha = floor ((coord / max(size, float2(1.0))) .y * sliceCount );\nfloat deslocamento = (ruido (float2 (linha ,seed + floor (time * 8.0 )))- 0.5 )* 2.0 * sliceAmount ;\nfloat2 uv = (coord / max(size, float2(1.0))) + float2 (deslocamento ,0.0 );\nfloat2 dirRastro = float2 (sign (deslocamento + 1e-5 ),0.0 );\nint n = clamp (int (samples ),2 ,24 );\nfloat r = canalComRastro (uv + float2 (rgbSplit ,0.0 ),dirRastro ,blurAmount ,0 ,n );\nfloat g = canalComRastro (uv ,dirRastro ,blurAmount ,1 ,n );\nfloat b = canalComRastro (uv + float2 (- rgbSplit ,0.0 ),dirRastro ,blurAmount ,2 ,n );\n{ float4 _nova_out = clamp(float4 (r ,g ,b ,original .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
   }
- ],
- "also": [
-  "blur"
  ],
  "thumbnail": "thumb/novanvblurrrglitch.webp"
 }

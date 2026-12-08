@@ -1,0 +1,40 @@
+{
+ "id": "novagradientmap",
+ "name": "Gradient Map (Nova)",
+ "category": "procedural",
+ "suite": "Nova",
+ "description": "Maps luminance onto a colour gradient.",
+ "params": [
+  {
+   "id": "shadows",
+   "label": "Sombras",
+   "type": "color",
+   "default": "#ff1b1f3b"
+  },
+  {
+   "id": "midtones",
+   "label": "Meios-tons",
+   "type": "color",
+   "default": "#ff8c5a78"
+  },
+  {
+   "id": "highlights",
+   "label": "Luzes",
+   "type": "color",
+   "default": "#ffffd9a0"
+  },
+  {
+   "id": "midPoint",
+   "label": "Ponto médio",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.05,
+   "max": 0.95,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.gradientmap",
+ "novaSourceSha256": "f2744271906b59a941bbe3d150276cfaf3d70c331b41a91d13d5bd01edea802e",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float4 shadows;\nuniform float4 midtones;\nuniform float4 highlights;\nuniform float midPoint;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 color = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat luma = dot (color .rgb ,float3 (0.299 ,0.587 ,0.114 ));\nfloat3 mapped ;\nif (luma < midPoint ){\nmapped = mix (shadows .rgb ,midtones .rgb ,luma / midPoint );\n}\nelse {\nmapped = mix (midtones .rgb ,highlights .rgb ,(luma - midPoint )/ (1.0 - midPoint ));\n}\n{ float4 _nova_out = clamp(float4 (clamp (mapped ,0.0 ,1.0 ),color .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novagradientmap.webp"
+}

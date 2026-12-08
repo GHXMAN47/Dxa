@@ -1,8 +1,8 @@
 {
  "id": "novatchorizon",
- "name": "Horizon (Nova)",
- "category": "custom",
- "suite": "Nova",
+ "name": "Horizon (Red Giant)",
+ "category": "3d",
+ "suite": "Red Giant",
  "description": "Turns the layer into an endless floor in perspective, with sky, fog and scrolling. Inspired by Trapcode Horizon.",
  "params": [
   {

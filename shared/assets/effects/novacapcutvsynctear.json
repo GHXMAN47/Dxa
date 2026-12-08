@@ -1,7 +1,7 @@
 {
  "id": "novacapcutvsynctear",
  "name": "VSync Tear (CapCut)",
- "category": "custom",
+ "category": "glitch",
  "suite": "Nova",
  "description": "Horizontal tear, TV lost vsync.",
  "params": [

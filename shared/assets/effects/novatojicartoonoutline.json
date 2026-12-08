@@ -1,8 +1,8 @@
 {
  "id": "novatojicartoonoutline",
- "name": "Cartoon Outline (Nova)",
- "category": "custom",
- "suite": "Nova",
+ "name": "Cartoon Outline (Alight Motion)",
+ "category": "glow",
+ "suite": "Alight Motion",
  "description": "Creates a black outline around edges with customizable width and intensity.",
  "params": [
   {

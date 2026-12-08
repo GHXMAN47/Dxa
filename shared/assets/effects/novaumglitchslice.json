@@ -1,7 +1,7 @@
 {
  "id": "novaumglitchslice",
  "name": "Glitch Slice (Ultra Motion)",
- "category": "custom",
+ "category": "glitch",
  "suite": "Ultra Motion",
  "description": "Horizontal slices shifted randomly per interval.",
  "params": [

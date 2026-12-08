@@ -1,8 +1,8 @@
 {
  "id": "novatojispectralmap",
- "name": "@am:string/effect_spectralmap_name (Nova)",
- "category": "custom",
- "suite": "Nova",
+ "name": "@am:string/effect_spectralmap_name (Alight Motion)",
+ "category": "color",
+ "suite": "Alight Motion",
  "description": "@am:string/effect_spectralmap_desc.",
  "params": [
   {
@@ -84,8 +84,5 @@
  "novaId": "com.alightcreative.spectralmap",
  "novaSourceSha256": "b9526d289c4a7d720563c49967ca1f52e0d183c096d7a42302a7554dcee06936",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float phase;\nuniform float repeat;\nuniform float alpha;\nuniform float squeeze;\nuniform float saturation;\nuniform float4 redColor;\nuniform float4 greenColor;\nuniform float4 blueColor;\nuniform float reverse;\nuniform float scaleBrightness;\n\nconst float3 luminanceWeighting = float3 (0.2126 ,0.7152 ,0.0722 );\nfloat mapChannel (float p ,float f ){\nfloat t = mod (p + 10. ,1. );\nreturn clamp (abs (t - 0.5 )* 4. - f ,0. ,1. );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat3x3 rgb2yuv = float3x3 (0.299 ,0.587 ,0.114 ,- 0.14713 ,- 0.28886 ,0.436 ,0.615 ,- 0.51499 ,- 0.10001 );\nfloat3x3 yuv2rgb = float3x3 (1.0 ,0.0 ,1.13983 ,1.0 ,- 0.39465 ,- 0.58060 ,1.0 ,2.03211 ,0.0 );\nfloat4 texColor = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat luminance = dot (texColor .rgb ,luminanceWeighting );\nfloat bscale = scaleBrightness ? luminance : 1.0 ;\nif (reverse ){\nluminance = 1.0 - luminance ;\n}\nluminance = (luminance * repeat )+ phase ;\nfloat f = mix (0.333 ,0.1 ,squeeze );\nfloat4 aa = mapChannel (luminance ,f )* redColor ;\nfloat4 bb = mapChannel (luminance - 1. / 3.0 ,f )* greenColor ;\nfloat4 cc = mapChannel (luminance - 2. / 3.0 ,f )* blueColor ;\nfloat4 result = (aa + bb + cc );\nfloat3 yuv = result .rgb * rgb2yuv ;\nyuv .yz = yuv .yz * (saturation + 1.0 );\nresult .rgb = yuv * yuv2rgb ;\n{ float4 _nova_out = clamp(mix (texColor ,result * float4 (bscale ,bscale ,bscale ,1. )* texColor .a ,alpha ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
- "also": [
-  "color"
- ],
  "thumbnail": "thumb/novatojispectralmap.webp"
 }

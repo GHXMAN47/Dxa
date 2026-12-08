@@ -1,7 +1,7 @@
 {
  "id": "novacapcutpagecurl",
  "name": "Page Curl (CapCut)",
- "category": "custom",
+ "category": "3d",
  "suite": "Nova",
  "description": "Page curling at the corner.",
  "params": [
@@ -15,8 +15,8 @@
    "step": 0.01
   }
  ],
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float progress;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat diag = (uv .x + (1.0 - uv .y ));\nfloat fold = 2.0 - progress * 2.0 ;\nif (diag > fold ){\nfloat d = diag - fold ;\nfloat2 back = float2 (uv .x - d ,uv .y + d );\nif (all (greaterThanEqual (back ,float2 (0.0 )))&& all (lessThanEqual (back ,float2 (1.0 )))){\nfloat4 col = float4(unpremul(image.eval(clamp((back) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat shade = 1.0 - d * 0.6 ;\n{ float4 _nova_out = clamp(float4 (col .rgb * shade ,col .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nelse {\n{ float4 _nova_out = clamp(float4 (0.1 ,0.1 ,0.1 ,1.0 ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n}\nelse {\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n}\n",
  "novaId": "nova.effect.capcut.page.curl",
  "novaSourceSha256": "bb3ee3c78ac51609b5b9aed5dc1287058086d959853db026319b251cdacc384b",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float progress;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat diag = (uv .x + (1.0 - uv .y ));\nfloat fold = 2.0 - progress * 2.0 ;\nif (diag > fold ){\nfloat d = diag - fold ;\nfloat2 back = float2 (uv .x - d ,uv .y + d );\nif (all (greaterThanEqual (back ,float2 (0.0 )))&& all (lessThanEqual (back ,float2 (1.0 )))){\nfloat4 col = float4(unpremul(image.eval(clamp((back) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat shade = 1.0 - d * 0.6 ;\n{ float4 _nova_out = clamp(float4 (col .rgb * shade ,col .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nelse {\n{ float4 _nova_out = clamp(float4 (0.1 ,0.1 ,0.1 ,1.0 ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n}\nelse {\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n}\n",
  "thumbnail": "thumb/novacapcutpagecurl.webp"
 }

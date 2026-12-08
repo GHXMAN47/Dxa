@@ -1,0 +1,43 @@
+{
+ "id": "novaduotone",
+ "name": "Duotone (Nova)",
+ "category": "color",
+ "suite": "Nova",
+ "description": "Maps the image onto two colours.",
+ "params": [
+  {
+   "id": "shadowColor",
+   "label": "Sombras",
+   "type": "color",
+   "default": "#ff1b1b4b"
+  },
+  {
+   "id": "highlightColor",
+   "label": "Luzes",
+   "type": "color",
+   "default": "#ffff6b6b"
+  },
+  {
+   "id": "blackPoint",
+   "label": "Ponto de preto",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 0.9,
+   "step": 0.01
+  },
+  {
+   "id": "whitePoint",
+   "label": "Ponto de branco",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.duotone",
+ "novaSourceSha256": "2572efcd1fcf23a7ec99c23fc5d34a21cb948162782faacd13cd69333c62b611",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float4 shadowColor;\nuniform float4 highlightColor;\nuniform float blackPoint;\nuniform float whitePoint;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 color = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat luma = dot (color .rgb ,float3 (0.299 ,0.587 ,0.114 ));\nfloat range = max (whitePoint - blackPoint ,0.001 );\nluma = clamp ((luma - blackPoint )/ range ,0.0 ,1.0 );\nfloat3 duo = mix (shadowColor .rgb ,highlightColor .rgb ,luma );\n{ float4 _nova_out = clamp(float4 (duo ,color .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novaduotone.webp"
+}

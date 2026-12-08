@@ -1,7 +1,7 @@
 {
  "id": "novaumrainbowflares",
  "name": "Rainbow Flares (Ultra Motion)",
- "category": "custom",
+ "category": "glitch",
  "suite": "Ultra Motion",
  "description": "Colored discs offset from the source — spectral flare.",
  "params": [
@@ -53,9 +53,6 @@
    "downsample": 1.0,
    "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass = 0;\nuniform float2 source;\nuniform float spacing;\nuniform float p_size;\nuniform float intensity;\n\nconst int N_FLARES = 7 ;\nfloat3 corDoDisco (int i ){\nif (i == 0 )return float3 (1.0 ,0.0 ,0.0 );\nif (i == 1 )return float3 (1.0 ,0.5 ,0.0 );\nif (i == 2 )return float3 (1.0 ,1.0 ,0.0 );\nif (i == 3 )return float3 (0.0 ,1.0 ,0.2 );\nif (i == 4 )return float3 (0.0 ,0.7 ,1.0 );\nif (i == 5 )return float3 (0.3 ,0.2 ,1.0 );\nreturn float3 (0.8 ,0.0 ,1.0 );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 orig = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat2 centro = float2 (0.5 );\nfloat2 dir = source - centro ;\nfloat3 soma = float3 (0.0 );\nfor (int i = 0 ;\ni < N_FLARES ;\ni ++ ){\nfloat t = (float (i )+ 1.0 )/ float (N_FLARES + 1 );\nfloat2 pos = source - dir * (1.0 + t )* spacing * float (N_FLARES );\nfloat2 p = (coord / max(size, float2(1.0))) - pos ;\np .x *= (size.x / max(size.y, 1.0)) ;\nfloat d = length (p );\nfloat disco = smoothstep (p_size ,0.0 ,d );\nsoma += corDoDisco (i )* disco ;\n}\n{ float4 _nova_out = clamp(float4 (orig .rgb + soma * intensity ,orig .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
   }
- ],
- "also": [
-  "drawing"
  ],
  "thumbnail": "thumb/novaumrainbowflares.webp"
 }

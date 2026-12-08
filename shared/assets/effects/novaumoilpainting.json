@@ -1,7 +1,7 @@
 {
  "id": "novaumoilpainting",
  "name": "Oil Painting (Ultra Motion)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Ultra Motion",
  "description": "Simplified Kuwahara — square brush strokes like oil paint.",
  "params": [

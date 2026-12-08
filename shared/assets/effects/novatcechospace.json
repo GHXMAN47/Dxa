@@ -1,8 +1,8 @@
 {
  "id": "novatcechospace",
- "name": "Echospace (Nova)",
- "category": "custom",
- "suite": "Nova",
+ "name": "Echospace (Red Giant)",
+ "category": "repeat",
+ "suite": "Red Giant",
  "description": "Copies of the layer with growing offset, rotation, scale and fade. Inspired by Trapcode Echospace.",
  "params": [
   {

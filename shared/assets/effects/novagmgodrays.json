@@ -1,8 +1,8 @@
 {
  "id": "novagmgodrays",
- "name": "God Rays (Nova)",
- "category": "custom",
- "suite": "Nova",
+ "name": "God Rays (Gold Motion)",
+ "category": "glow",
+ "suite": "Gold Motion",
  "description": "Radial light streaks pulled from the bright areas toward a light position.",
  "params": [
   {
@@ -60,8 +60,5 @@
  "novaId": "gm.custom.god_rays",
  "novaSourceSha256": "23c4521423b63d838c0813efca5f2c8b00899455279bbade5fd3441b52b52a02",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float centerX;\nuniform float centerY;\nuniform float intensity;\nuniform float decay;\nuniform float4 rayColor;\nuniform float mixAmt;\n\nconst int TAPS = 24 ;\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat4 src = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat a = max (src .a ,1e-4 );\nfloat3 c = src .rgb / a ;\nfloat2 light = float2 (centerX ,centerY );\nfloat2 delta = (uv - light )/ float (TAPS );\nfloat2 p = uv ;\nfloat w = 1.0 ;\nfloat3 acc = float3 (0.0 );\nfor (int i = 0 ;\ni < TAPS ;\ni ++ ){\np -= delta ;\nfloat4 s = float4(unpremul(image.eval(clamp((p) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nacc += (s .rgb / max (s .a ,1e-4 ))* w ;\nw *= decay ;\n}\nacc /= float (TAPS );\nfloat3 col = c + acc * rayColor .rgb * intensity * mixAmt ;\n{ float4 _nova_out = clamp(float4 (clamp (col ,0.0 ,1.0 )* a ,a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
- "also": [
-  "drawing"
- ],
  "thumbnail": "thumb/novagmgodrays.webp"
 }

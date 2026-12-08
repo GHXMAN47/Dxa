@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideomodelcommoncull",
  "name": "Model Common Cull (NV)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Model_common_cull', decompiled do bundle .unity3d.",
  "params": [],

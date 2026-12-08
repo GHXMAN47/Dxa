@@ -1,8 +1,8 @@
 {
  "id": "novagmblockglitch",
- "name": "Block Glitch (Nova)",
- "category": "custom",
- "suite": "Nova",
+ "name": "Block Glitch (Gold Motion)",
+ "category": "glitch",
+ "suite": "Gold Motion",
  "description": "Random horizontal slabs get shifted and tinted. Animate the seed for a stutter.",
  "params": [
   {

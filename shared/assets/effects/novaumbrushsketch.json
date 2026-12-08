@@ -1,7 +1,7 @@
 {
  "id": "novaumbrushsketch",
  "name": "Brush Sketch (Ultra Motion)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Ultra Motion",
  "description": "Converts the layer into a sketch with diagonal hatching.",
  "params": [

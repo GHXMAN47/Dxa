@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideorendercommandclear",
  "name": "Rendercommand  Clear (NV)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/RenderCommand__clear', decompiled do bundle .unity3d.",
  "params": [],

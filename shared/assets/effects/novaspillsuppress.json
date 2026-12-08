@@ -1,7 +1,7 @@
 {
  "id": "novaspillsuppress",
  "name": "Spill Suppress (Nova)",
- "category": "custom",
+ "category": "color",
  "suite": "Nova",
  "description": "Removes the green the background threw on the subject edge.",
  "params": [

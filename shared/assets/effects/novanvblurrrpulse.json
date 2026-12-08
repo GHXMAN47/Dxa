@@ -1,8 +1,8 @@
 {
  "id": "novanvblurrrpulse",
  "name": "Pulse (Blurrr)",
- "category": "custom",
- "suite": "Node Video",
+ "category": "time",
+ "suite": "Blurr",
  "description": "Zoom pulsing on the layer's time — steady beat.",
  "params": [
   {

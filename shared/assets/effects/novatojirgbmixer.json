@@ -1,8 +1,8 @@
 {
  "id": "novatojirgbmixer",
- "name": "@am:string/effect_rgb_mixer_name (Nova)",
- "category": "custom",
- "suite": "Nova",
+ "name": "@am:string/effect_rgb_mixer_name (Alight Motion)",
+ "category": "blur",
+ "suite": "Alight Motion",
  "description": "@am:string/effect_rgb_mixer_desc.",
  "params": [
   {
@@ -45,9 +45,5 @@
  "novaId": "com.alightcreative.effects.rgb-mixer",
  "novaSourceSha256": "d91dc566460cda4e6588d8466f15f2f285043a49abd89f300dc340567c8ad2c1",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float4 rmix;\nuniform float4 gmix;\nuniform float4 bmix;\nuniform float gamma;\nuniform float offset;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 texColor = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat3 rgb = texColor .rgb / max (texColor .a ,0.00001 );\nfloat4 result = rgb .r * rmix + rgb .g * gmix + rgb .b * bmix ;\nresult .rgb = pow (result .rgb ,float3 (1.0 / gamma ));\nresult .rgb += offset ;\n{ float4 _nova_out = clamp(float4 (saturate (result .rgb ),1. )* texColor .a, 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
- "also": [
-  "blur",
-  "color"
- ],
  "thumbnail": "thumb/novatojirgbmixer.webp"
 }

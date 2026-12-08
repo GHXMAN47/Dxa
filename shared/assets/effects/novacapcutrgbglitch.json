@@ -1,7 +1,7 @@
 {
  "id": "novacapcutrgbglitch",
  "name": "RGB Glitch (CapCut)",
- "category": "custom",
+ "category": "glitch",
  "suite": "Nova",
  "description": "Intermittent RGB glitch, CapCut style.",
  "params": [

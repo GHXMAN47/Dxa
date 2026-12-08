@@ -1,7 +1,7 @@
 {
  "id": "novaumscanwave",
  "name": "Scan Wave (Ultra Motion)",
- "category": "custom",
+ "category": "glitch",
  "suite": "Ultra Motion",
  "description": "Bright band sweeping the screen — radar, HUD, hologram.",
  "params": [

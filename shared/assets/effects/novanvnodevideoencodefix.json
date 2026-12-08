@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoencodefix",
  "name": "Encode Fix (NV)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/encode_fix', decompiled do bundle .unity3d.",
  "params": [],

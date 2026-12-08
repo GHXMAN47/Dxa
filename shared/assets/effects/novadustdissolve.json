@@ -1,7 +1,7 @@
 {
  "id": "novadustdissolve",
  "name": "Dust Dissolve (Nova)",
- "category": "custom",
+ "category": "procedural",
  "suite": "Nova",
  "description": "The layer tears apart along organic dust veins — not a gradient, not a block grid.",
  "params": [

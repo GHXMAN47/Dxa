@@ -1,7 +1,7 @@
 {
  "id": "novaumbioscanner",
  "name": "Bioscanner (Ultra Motion)",
- "category": "custom",
+ "category": "glitch",
  "suite": "Ultra Motion",
  "description": "Scan line sweeping across the layer — futuristic overlay.",
  "params": [

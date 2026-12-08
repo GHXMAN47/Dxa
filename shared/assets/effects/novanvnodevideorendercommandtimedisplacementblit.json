@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideorendercommandtimedisplacementblit",
  "name": "Rendercommand  Time Displacement Blit (NV)",
- "category": "custom",
+ "category": "time",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/RenderCommand__time_displacement_blit', decompiled do bundle .unity3d.",
  "params": [],

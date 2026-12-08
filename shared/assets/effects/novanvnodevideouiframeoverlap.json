@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideouiframeoverlap",
  "name": "Ui Frame Overlap (NV)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/UI_frame_overlap', decompiled do bundle .unity3d.",
  "params": [

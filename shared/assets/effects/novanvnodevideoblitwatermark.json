@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoblitwatermark",
  "name": "Blit Watermark (NV)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/blit_watermark', decompiled do bundle .unity3d.",
  "params": [

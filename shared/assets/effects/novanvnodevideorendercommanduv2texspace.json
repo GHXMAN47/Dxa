@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideorendercommanduv2texspace",
  "name": "Rendercommand Uv2Texspace (NV)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/RenderCommand_uv2texspace', decompiled do bundle .unity3d.",
  "params": [],

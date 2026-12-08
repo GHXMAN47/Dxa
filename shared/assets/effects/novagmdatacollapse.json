@@ -1,8 +1,8 @@
 {
  "id": "novagmdatacollapse",
- "name": "Data Collapse Pro (Nova)",
- "category": "custom",
- "suite": "Nova",
+ "name": "Data Collapse Pro (Gold Motion)",
+ "category": "glitch",
+ "suite": "Gold Motion",
  "description": "Hard slab displacement, row dropouts, RGB tearing and colour corruption in one aggressive digital failure.",
  "params": [
   {

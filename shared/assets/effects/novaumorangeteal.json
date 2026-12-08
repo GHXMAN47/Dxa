@@ -1,7 +1,7 @@
 {
  "id": "novaumorangeteal",
  "name": "Orange and Teal (Ultra Motion)",
- "category": "custom",
+ "category": "color",
  "suite": "Ultra Motion",
  "description": "Hollywood grade — orange skin, teal shadows.",
  "params": [
@@ -27,8 +27,5 @@
  "novaId": "nova.effect.ultramotion.orange_teal",
  "novaSourceSha256": "8023e77fdd5c0aa8e4a469897b110a2fa261177cfa5bc27482bee9422cf8a316",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float strength;\nuniform float split;\n\nconst float3 LUMA = float3 (0.2126 ,0.7152 ,0.0722 );\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 src = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat l = dot (src .rgb ,LUMA );\nfloat3 orange = float3 (1.1 ,0.75 ,0.4 );\nfloat3 teal = float3 (0.45 ,0.85 ,1.05 );\nfloat3 tint = mix (teal ,orange ,smoothstep (split - 0.3 ,split + 0.3 ,l ));\nfloat3 col = src .rgb * mix (float3 (1.0 ),tint ,strength );\n{ float4 _nova_out = clamp(float4 (col ,src .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
- "also": [
-  "color"
- ],
  "thumbnail": "thumb/novaumorangeteal.webp"
 }

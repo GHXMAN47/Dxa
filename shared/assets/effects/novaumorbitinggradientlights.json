@@ -1,7 +1,7 @@
 {
  "id": "novaumorbitinggradientlights",
  "name": "Orbiting Gradient Lights (Ultra Motion)",
- "category": "custom",
+ "category": "procedural",
  "suite": "Ultra Motion",
  "description": "Colored lights orbiting the center — animated gradient.",
  "params": [

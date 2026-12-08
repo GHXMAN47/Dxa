@@ -1,8 +1,8 @@
 {
  "id": "novatojilumakey3",
- "name": "@am:string/effect_lumakey_name (Nova)",
- "category": "custom",
- "suite": "Nova",
+ "name": "@am:string/effect_lumakey_name (Alight Motion)",
+ "category": "glitch",
+ "suite": "Alight Motion",
  "description": "@am:string/effect_lumakey_desc.",
  "params": [
   {

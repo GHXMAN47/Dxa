@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoeffectblobtracer",
  "name": "Effect Blob Tracer (NV)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Effect_blob_tracer', decompiled do bundle .unity3d.",
  "params": [

@@ -1,7 +1,7 @@
 {
  "id": "novaumbreaktransition",
  "name": "Break Transition (Ultra Motion)",
- "category": "custom",
+ "category": "distort",
  "suite": "Ultra Motion",
  "description": "Cracks radiating from center reveal the background.",
  "params": [

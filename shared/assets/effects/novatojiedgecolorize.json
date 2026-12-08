@@ -1,8 +1,8 @@
 {
  "id": "novatojiedgecolorize",
- "name": "Edge Colorize (Nova)",
- "category": "custom",
- "suite": "Nova",
+ "name": "Edge Colorize (Alight Motion)",
+ "category": "glow",
+ "suite": "Alight Motion",
  "description": "Pre-blur + Sobel edge detection with directional colorization and rotation.",
  "params": [
   {

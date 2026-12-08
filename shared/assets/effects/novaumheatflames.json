@@ -1,7 +1,7 @@
 {
  "id": "novaumheatflames",
  "name": "Heat Flames (Ultra Motion)",
- "category": "custom",
+ "category": "procedural",
  "suite": "Ultra Motion",
  "description": "Procedural flames rising from the bottom of the layer.",
  "params": [

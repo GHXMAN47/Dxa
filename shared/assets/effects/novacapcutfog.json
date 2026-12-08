@@ -1,7 +1,7 @@
 {
  "id": "novacapcutfog",
  "name": "Fog (CapCut)",
- "category": "custom",
+ "category": "procedural",
  "suite": "Nova",
  "description": "Static grey fog overlay with vertical bias.",
  "params": [

@@ -1,7 +1,7 @@
 {
  "id": "novastreaks",
  "name": "Streaks (Nova)",
- "category": "custom",
+ "category": "blur",
  "suite": "Nova",
  "description": "Streaks light from the bright parts of the image — linear, spin or zoom.",
  "params": [

@@ -128,6 +128,7 @@ data class EffectDefinition(
 ) {
     val available: Boolean get() = status == "ok"
     val isAdded: Boolean get() = id.startsWith(AddedEffectPrefix)
+    val resolvedSuite: String get() = suite?.takeIf { it.isNotBlank() } ?: "Nova"
     val thumbnail: String get() = if (isAdded) addedPicture ?: "added/$key.webp" else "thumb/${shortcut ?: key}.webp"
     val hero: String get() = if (isAdded) addedHero ?: thumbnail else "thumb/${shortcut ?: key}.hero.avif"
 
@@ -249,7 +250,7 @@ data class EffectDefinition(
                 aliases = List(aliases.length()) { aliases.optString(it) }.filter { it.isNotBlank() },
             stages = stages,
                 pad = json.optString("pad").takeIf { it.isNotBlank() },
-                suite = json.optString("suite").takeIf { it.isNotBlank() },
+                suite = json.optString("suite").takeIf { it.isNotBlank() } ?: "Nova",
                 alsoIn = (json.optJSONArray("also") ?: JSONArray()).let { a -> List(a.length()) { a.getString(it) } }.onEach { require(it in EffectCatalog.Categories && it != category) { "$key: unknown also category $it" } },
                 shortcuts = List(shortcuts.length()) { i ->
                     shortcuts.getJSONObject(i).let { s ->

@@ -1,7 +1,7 @@
 {
  "id": "novapageturn",
  "name": "Page Turn (Nova)",
- "category": "custom",
+ "category": "3d",
  "suite": "Nova",
  "description": "Reveals or hides the layer like a real page turn — a rolling paper tube, with the back of the page showing through.",
  "params": [

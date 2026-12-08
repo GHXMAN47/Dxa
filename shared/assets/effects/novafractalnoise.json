@@ -1,0 +1,100 @@
+{
+ "id": "novafractalnoise",
+ "name": "Fractal Noise (Nova)",
+ "category": "procedural",
+ "suite": "Nova",
+ "description": "Layered noise — smoke, clouds, texture, displacement source.",
+ "params": [
+  {
+   "id": "p_size",
+   "label": "Tamanho",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.05,
+   "max": 8.0,
+   "step": 0.01
+  },
+  {
+   "id": "octaves",
+   "label": "Complexidade",
+   "type": "float",
+   "default": 5.0,
+   "min": 1.0,
+   "max": 8.0,
+   "step": 1.0
+  },
+  {
+   "id": "roughness",
+   "label": "Aspereza",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.1,
+   "max": 0.9,
+   "step": 0.01
+  },
+  {
+   "id": "evolution",
+   "label": "Evolução",
+   "type": "float",
+   "default": 0.0,
+   "min": -20.0,
+   "max": 20.0,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.0,
+   "min": -4.0,
+   "max": 4.0,
+   "step": 0.05
+  },
+  {
+   "id": "contrast",
+   "label": "Contraste",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 6.0,
+   "step": 0.05
+  },
+  {
+   "id": "brightness",
+   "label": "Brilho",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "invertNoise",
+   "label": "Inverter",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "ridged",
+   "label": "Nervurado (fumaça)",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "lowColor",
+   "label": "Cor do escuro",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "highColor",
+   "label": "Cor do claro",
+   "type": "color",
+   "default": "#ffffffff"
+  }
+ ],
+ "novaId": "nova.effect.fractalnoise",
+ "novaSourceSha256": "ec2c7c20d7b2bd8fec639b89e2f0e4ff5da6da41e50f434ceca5bf80d6d9eb59",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float p_size;\nuniform float octaves;\nuniform float roughness;\nuniform float evolution;\nuniform float speed;\nuniform float contrast;\nuniform float brightness;\nuniform float invertNoise;\nuniform float ridged;\nuniform float4 lowColor;\nuniform float4 highColor;\n\nconst int MAX_OCTAVES = 8 ;\nfloat hash21 (float2 p ){\np = fract (p * float2 (127.1 ,311.7 ));\np += dot (p ,p + 34.23 );\nreturn fract (p .x * p .y );\n}\nfloat valueNoise (float2 p ){\nfloat2 cell = floor (p );\nfloat2 f = fract (p );\nfloat2 w = f * f * (3.0 - 2.0 * f );\nfloat a = hash21 (cell );\nfloat b = hash21 (cell + float2 (1.0 ,0.0 ));\nfloat c = hash21 (cell + float2 (0.0 ,1.0 ));\nfloat d = hash21 (cell + float2 (1.0 ,1.0 ));\nreturn mix (mix (a ,b ,w .x ),mix (c ,d ,w .x ),w .y );\n}\nfloat fbm (float2 p ,int levels ,float gain ){\nfloat sum = 0.0 ;\nfloat amplitude = 1.0 ;\nfloat norm = 0.0 ;\nfor (int i = 0 ;\ni < MAX_OCTAVES ;\ni ++ ){\nif (i >= levels )break ;\nfloat n = valueNoise (p );\nif (ridged ){\nn = 1.0 - abs (n * 2.0 - 1.0 );\n}\nsum += n * amplitude ;\nnorm += amplitude ;\np *= 2.0 ;\namplitude *= gain ;\n}\nreturn sum / max (norm ,0.0001 );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 original = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat2 p = (coord / max(size, float2(1.0))) * float2 ((size.x / max(size.y, 1.0)) ,1.0 )/ max (p_size ,0.01 )* 4.0 ;\np += float2 (evolution + time * speed ,evolution * 0.7 );\nfloat n = fbm (p ,clamp (int (octaves + 0.5 ),1 ,MAX_OCTAVES ),roughness );\nif (invertNoise )n = 1.0 - n ;\nn = clamp ((n - 0.5 )* contrast + 0.5 + brightness ,0.0 ,1.0 );\nfloat3 tinted = mix (lowColor .rgb ,highColor .rgb ,n );\nfloat alpha = mix (lowColor .a ,highColor .a ,n );\n{ float4 _nova_out = clamp(float4 (tinted ,alpha * original .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novafractalnoise.webp"
+}

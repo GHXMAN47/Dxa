@@ -1,7 +1,7 @@
 {
  "id": "novablurrflash",
  "name": "Flash (Blurrr)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Blurr",
  "description": "White light burst over the layer.",
  "params": [
@@ -33,8 +33,5 @@
  "novaId": "nova.effect.blurr.flash",
  "novaSourceSha256": "f5511daf92485797c097d2a7f3814732b719daedf7dda5fa0c59bc8f1c9115b9",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float strength;\nuniform float speed;\nuniform float4 color;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 src = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat pulse = pow (0.5 + 0.5 * sin (time * speed ),4.0 );\nfloat3 flash = color .rgb * color .a * pulse * strength ;\n{ float4 _nova_out = clamp(float4 (src .rgb + flash ,src .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
- "also": [
-  "drawing"
- ],
  "thumbnail": "thumb/novablurrflash.webp"
 }

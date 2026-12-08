@@ -1,7 +1,7 @@
 {
  "id": "novaumchromaticabradial",
  "name": "Radial Chromatic Aberration (Ultra Motion)",
- "category": "custom",
+ "category": "glitch",
  "suite": "Ultra Motion",
  "description": "Chromatic shift that grows from the center — broken edges.",
  "params": [
@@ -44,9 +44,6 @@
    "downsample": 1.0,
    "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass = 0;\nuniform float amount;\nuniform float power;\nuniform float2 center;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 p = (coord / max(size, float2(1.0))) - center ;\np .x *= (size.x / max(size.y, 1.0)) ;\nfloat r = pow (length (p )/ 0.7071 ,power );\nfloat2 dir = normalize (p + float2 (1e-6 ));\ndir .x /= (size.x / max(size.y, 1.0)) ;\nfloat2 off = dir * amount * r ;\nfloat rr = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) + off) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).r ;\nfloat gg = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).g ;\nfloat bb = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) - off) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).b ;\nfloat aa = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).a ;\n{ float4 _nova_out = clamp(float4 (rr ,gg ,bb ,aa ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
   }
- ],
- "also": [
-  "color"
  ],
  "thumbnail": "thumb/novaumchromaticabradial.webp"
 }

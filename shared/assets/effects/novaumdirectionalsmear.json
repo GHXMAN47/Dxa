@@ -1,7 +1,7 @@
 {
  "id": "novaumdirectionalsmear",
  "name": "Directional Smear (Ultra Motion)",
- "category": "custom",
+ "category": "time",
  "suite": "Ultra Motion",
  "description": "Trail on one side only — asymmetric motion blur.",
  "params": [
@@ -50,9 +50,6 @@
    "downsample": 1.0,
    "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass = 0;\nuniform float len;\nuniform float angle;\nuniform float falloff;\nuniform float samples;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nif (len <= 0.0 ){\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }return half4(0.0);}\nint n = clamp (int (samples ),4 ,48 );\nfloat rad = radians (angle );\nfloat2 dir = float2 (cos (rad ),sin (rad ));\ndir .x /= (size.x / max(size.y, 1.0)) ;\nfloat4 soma = float4 (0.0 );\nfloat pesoTot = 0.0 ;\nfor (int i = 0 ;\ni <= 48 ;\ni ++ ){\nif (i > n )break ;\nfloat t = float (i )/ float (n );\nfloat w = pow (1.0 - t ,falloff );\nsoma += float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) - dir * len * t) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))))* w ;\npesoTot += w ;\n}\n{ float4 _nova_out = clamp(soma / max (pesoTot ,1e-4 ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
   }
- ],
- "also": [
-  "blur"
  ],
  "thumbnail": "thumb/novaumdirectionalsmear.webp"
 }

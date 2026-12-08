@@ -1,0 +1,46 @@
+{
+ "id": "novadirectionalblur",
+ "name": "Directional Blur (Nova)",
+ "category": "blur",
+ "suite": "Nova",
+ "description": "Blur along one direction — the classic motion streak.",
+ "params": [
+  {
+   "id": "angle",
+   "label": "Direção",
+   "type": "angle",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 1.0
+  },
+  {
+   "id": "reach",
+   "label": "Comprimento",
+   "type": "float",
+   "default": 40.0,
+   "min": 0.0,
+   "max": 400.0,
+   "step": 1.0
+  },
+  {
+   "id": "quality",
+   "label": "Amostras",
+   "type": "float",
+   "default": 48.0,
+   "min": 2.0,
+   "max": 48.0,
+   "step": 1.0
+  },
+  {
+   "id": "trail",
+   "label": "Rastro para um lado só",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "novaId": "nova.effect.directionalblur",
+ "novaSourceSha256": "46322d3b451f5b11f784d0b07a5e858bb7e705a3d6387c01409190b5ef1ad94d",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nuniform float angle;\nuniform float reach;\nuniform float quality;\nuniform float trail;\n\nconst int MAX_TAPS = 48 ;\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat rad = radians (angle );\nfloat2 stride = float2 (cos (rad ),sin (rad ))* (reach * pixel )* (1.0 / max(size, float2(1.0))) ;\nint taps = clamp (int (quality + 0.5 ),1 ,MAX_TAPS );\nif (taps == 1 || reach <= 0.0 ){\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }return half4(0.0);}\nfloat4 total = float4 (0.0 );\nfor (int i = 0 ;\ni < MAX_TAPS ;\ni ++ ){\nif (i >= taps )break ;\nfloat t = float (i )/ float (taps - 1 );\nfloat offset = trail ? - t : (t - 0.5 );\ntotal += float4(unpremul(image.eval(clamp((clamp ((coord / max(size, float2(1.0))) + stride * offset ,0.0 ,1.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\n}\n{ float4 _nova_out = clamp(total / float (taps ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novadirectionalblur.webp"
+}

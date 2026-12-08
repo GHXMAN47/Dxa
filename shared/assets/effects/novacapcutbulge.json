@@ -1,7 +1,7 @@
 {
  "id": "novacapcutbulge",
  "name": "Bulge (CapCut)",
- "category": "custom",
+ "category": "distort",
  "suite": "Nova",
  "description": "Radial outward bulge distortion.",
  "params": [
@@ -44,8 +44,5 @@
  ],
  "novaId": "nova.effect.capcut.bulge",
  "novaSourceSha256": "9c7c45becd31f356eedc27306eb82293ff04fa07b11d15e125dbb1531c85595b",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float centerX;\nuniform float centerY;\nuniform float radius;\nuniform float strength;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat2 c = float2 (centerX ,centerY );\nfloat2 d = uv - c ;\nfloat r = length (d )/ radius ;\nif (r < 1.0 ){\nfloat k = 1.0 - pow (1.0 - r ,2.0 )* strength ;\nuv = c + d * k ;\n}\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
- "also": [
-  "distort"
- ]
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float centerX;\nuniform float centerY;\nuniform float radius;\nuniform float strength;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat2 c = float2 (centerX ,centerY );\nfloat2 d = uv - c ;\nfloat r = length (d )/ radius ;\nif (r < 1.0 ){\nfloat k = 1.0 - pow (1.0 - r ,2.0 )* strength ;\nuv = c + d * k ;\n}\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
 }

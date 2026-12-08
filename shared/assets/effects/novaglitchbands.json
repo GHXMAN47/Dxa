@@ -1,7 +1,7 @@
 {
  "id": "novaglitchbands",
  "name": "Glitch Bands (Nova)",
- "category": "custom",
+ "category": "glitch",
  "suite": "Nova",
  "description": "Horizontal bands jumping sideways with RGB channel splitting.",
  "params": [

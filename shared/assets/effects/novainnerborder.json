@@ -1,7 +1,7 @@
 {
  "id": "novainnerborder",
  "name": "Inner Border (Nova)",
- "category": "custom",
+ "category": "glow",
  "suite": "Nova",
  "description": "Outline drawn inside the layer's alpha.",
  "params": [

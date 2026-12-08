@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideorendercommandshapemask",
  "name": "Rendercommand Shape Mask (NV)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/RenderCommand_shape_mask', decompiled do bundle .unity3d.",
  "params": [

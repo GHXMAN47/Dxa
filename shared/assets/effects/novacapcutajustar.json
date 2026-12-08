@@ -1,7 +1,7 @@
 {
  "id": "novacapcutajustar",
  "name": "Adjust (CapCut)",
- "category": "custom",
+ "category": "color",
  "suite": "Nova",
  "description": "Brightness, contrast, saturation, exposure, sharpen, clarity, highlights, shadows, whites, temperature, tint, fade and vignette, like CapCut's Adjust.",
  "params": [

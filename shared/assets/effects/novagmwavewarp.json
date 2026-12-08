@@ -1,0 +1,67 @@
+{
+ "id": "novagmwavewarp",
+ "name": "Wave Warp (Gold Motion)",
+ "category": "distort",
+ "suite": "Gold Motion",
+ "description": "Horizontal and vertical sine displacement with independent amplitude and frequency.",
+ "params": [
+  {
+   "id": "ampX",
+   "label": "Horizontal Amplitude",
+   "type": "float",
+   "default": 0.02,
+   "min": 0.0,
+   "max": 0.2,
+   "step": 0.001
+  },
+  {
+   "id": "ampY",
+   "label": "Vertical Amplitude",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 0.2,
+   "step": 0.001
+  },
+  {
+   "id": "freqX",
+   "label": "Horizontal Frequency",
+   "type": "float",
+   "default": 12.0,
+   "min": 0.5,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "freqY",
+   "label": "Vertical Frequency",
+   "type": "float",
+   "default": 12.0,
+   "min": 0.5,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.05
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "gm.custom.wave_warp",
+ "novaSourceSha256": "686117f40f677518702877a67b37601c07e58b5fc91a568c090eb58e63fc5736",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float ampX;\nuniform float ampY;\nuniform float freqX;\nuniform float freqY;\nuniform float speed;\nuniform float mixAmt;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat t = time * speed * 6.2831853 ;\nfloat2 o ;\no .x = sin (uv .y * freqY + t )* ampX ;\no .y = sin (uv .x * freqX + t )* ampY ;\nuv += o * mixAmt ;\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novagmwavewarp.webp"
+}

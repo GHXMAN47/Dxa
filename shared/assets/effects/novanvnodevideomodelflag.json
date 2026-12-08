@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideomodelflag",
  "name": "Model Flag (NV)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Model_flag', decompiled do bundle .unity3d.",
  "params": [],

@@ -1,7 +1,7 @@
 {
  "id": "novaumdeadpixel",
  "name": "Dead Pixel (Ultra Motion)",
- "category": "custom",
+ "category": "glitch",
  "suite": "Ultra Motion",
  "description": "Random pixels stuck black, white or red.",
  "params": [

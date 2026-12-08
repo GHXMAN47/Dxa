@@ -1,8 +1,8 @@
 {
  "id": "novatojiburningtexturefade2",
- "name": "Burning Texture Fade (Nova)",
- "category": "custom",
- "suite": "Nova",
+ "name": "Burning Texture Fade (Alight Motion)",
+ "category": "color",
+ "suite": "Alight Motion",
  "description": "Burn-to-black with noisy edge burn and optional moving smoky background.",
  "params": [
   {

@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideorendercommandblendmode",
  "name": "Rendercommand  Blend Mode (NV)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/RenderCommand__blend_mode', decompiled do bundle .unity3d.",
  "params": [

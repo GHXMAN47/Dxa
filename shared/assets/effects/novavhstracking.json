@@ -1,7 +1,7 @@
 {
  "id": "novavhstracking",
  "name": "VHS Tracking (Nova)",
- "category": "custom",
+ "category": "glitch",
  "suite": "Nova",
  "description": "Horizontal misaligned band rolling across the screen, classic VHS.",
  "params": [

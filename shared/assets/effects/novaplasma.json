@@ -1,7 +1,7 @@
 {
  "id": "novaplasma",
  "name": "Plasma (Nova)",
- "category": "custom",
+ "category": "procedural",
  "suite": "Nova",
  "description": "Liquid colors from summed sines across directions, animated.",
  "params": [

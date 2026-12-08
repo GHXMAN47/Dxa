@@ -1,7 +1,7 @@
 {
  "id": "novacapcutsmoke",
  "name": "Smoke (CapCut)",
- "category": "custom",
+ "category": "procedural",
  "suite": "Nova",
  "description": "Rising smoke from fBm noise.",
  "params": [

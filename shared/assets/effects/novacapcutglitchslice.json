@@ -1,7 +1,7 @@
 {
  "id": "novacapcutglitchslice",
  "name": "Glitch Slice (CapCut)",
- "category": "custom",
+ "category": "glitch",
  "suite": "Nova",
  "description": "Shuffled slices with random inversion.",
  "params": [

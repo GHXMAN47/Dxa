@@ -1,7 +1,7 @@
 {
  "id": "novaumfireworks",
  "name": "Fireworks (Ultra Motion)",
- "category": "custom",
+ "category": "distort",
  "suite": "Ultra Motion",
  "description": "Radial bursts of colorful sparks.",
  "params": [

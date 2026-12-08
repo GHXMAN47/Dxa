@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideomodelbottom",
  "name": "Model Bottom (NV)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Model_bottom', decompiled do bundle .unity3d.",
  "params": [],

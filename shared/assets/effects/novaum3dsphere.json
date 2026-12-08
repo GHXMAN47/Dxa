@@ -1,7 +1,7 @@
 {
  "id": "novaum3dsphere",
  "name": "3D Sphere (Ultra Motion)",
- "category": "custom",
+ "category": "3d",
  "suite": "Ultra Motion",
  "description": "Wraps the layer around a sphere — spherical map.",
  "params": [
@@ -39,9 +39,5 @@
  "novaId": "nova.effect.ultramotion.sphere_3d",
  "novaSourceSha256": "051c7052915731e3e67b4f3c2bf887f68a510c44cb4c7abdfef8f41f6311c9e2",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float radius;\nuniform float spin;\nuniform float2 center;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat2 p = uv - center ;\nfloat d = length (p );\nif (d > radius ){\n{ float4 _nova_out = clamp(float4 (0.0 ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }return half4(0.0);}\nfloat z = sqrt (radius * radius - d * d );\nfloat3 n = float3 (p / radius ,z / radius );\nfloat theta = atan (n .x ,n .z )+ time * spin ;\nfloat phi = asin (n .y );\nfloat2 amostra = float2 (fract (theta / 6.28318530718 + 0.5 ),0.5 + phi / 3.14159 );\nfloat4 c = float4(unpremul(image.eval(clamp((amostra) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat shade = n .z * 0.5 + 0.5 ;\n{ float4 _nova_out = clamp(float4 (c .rgb * shade ,c .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
- "also": [
-  "distort",
-  "3d"
- ],
  "thumbnail": "thumb/novaum3dsphere.webp"
 }

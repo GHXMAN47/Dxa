@@ -1,0 +1,67 @@
+{
+ "id": "novatojispotexposure",
+ "name": "Spot Exposure (Alight Motion)",
+ "category": "color",
+ "suite": "Alight Motion",
+ "description": "Adjusts exposure within a circular region.",
+ "params": [
+  {
+   "id": "exposure",
+   "label": "Base Exposure",
+   "type": "float",
+   "default": 0.85,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "spotBoost",
+   "label": "Spot Boost",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "spotRadius",
+   "label": "Spot Radius",
+   "type": "float",
+   "default": 0.38,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "spotSoftness",
+   "label": "Spot Softness",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.001,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "centerX",
+   "label": "Center X",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "centerY",
+   "label": "Center Y",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  }
+ ],
+ "novaId": "com.alightcreative.effects.spot_exposure",
+ "novaSourceSha256": "7678f8d36648a4c6b629ed5d3c720f24f4f65b5f71f1fa457b6731171c35ac6b",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float exposure;\nuniform float spotBoost;\nuniform float spotRadius;\nuniform float spotSoftness;\nuniform float centerX;\nuniform float centerY;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat aspect = size .x / size .y ;\nfloat2 p = uv ;\np .x *= aspect ;\nfloat2 m = float2 (centerX ,centerY );\nm .x *= aspect ;\nfloat dist = length (p - m );\nfloat spotMask = smoothstep (spotRadius + spotSoftness ,spotRadius ,dist );\nfloat4 texColor = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat currentExposure = exposure + (spotBoost * spotMask );\nfloat3 finalColor = texColor .rgb * currentExposure ;\n{ float4 _nova_out = clamp(float4 (finalColor ,texColor .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novatojispotexposure.webp"
+}

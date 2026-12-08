@@ -1,7 +1,7 @@
 {
  "id": "novablurrlego",
  "name": "Lego (Blurrr)",
- "category": "custom",
+ "category": "procedural",
  "suite": "Blurr",
  "description": "Turns the image into toy studs — 3D pixel art.",
  "params": [

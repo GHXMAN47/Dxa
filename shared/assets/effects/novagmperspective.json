@@ -1,8 +1,8 @@
 {
  "id": "novagmperspective",
- "name": "Perspective Warp (Nova)",
- "category": "custom",
- "suite": "Nova",
+ "name": "Perspective Warp (Gold Motion)",
+ "category": "3d",
+ "suite": "Gold Motion",
  "description": "A true perspective tilt of the layer plane. Tilts the image back like a card on a table.",
  "params": [
   {
@@ -45,9 +45,5 @@
  "novaId": "gm.custom.perspective",
  "novaSourceSha256": "4e104703398bf1498032ad0b5dbd3e50149f54eb93c95d5aba2503b3e6d674d6",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float tiltX;\nuniform float tiltY;\nuniform float zoom;\nuniform float mixAmt;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat2 p = (uv - 0.5 )* 2.0 ;\nfloat w = 1.0 + tiltX * p .x * mixAmt + tiltY * p .y * mixAmt ;\np /= max (w ,0.1 );\np /= max (zoom ,0.05 );\nfloat2 tuv = p * 0.5 + 0.5 ;\nfloat4 warped = float4(unpremul(image.eval(clamp((tuv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat4 orig = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat inside = step (0.0 ,tuv .x )* step (tuv .x ,1.0 )* step (0.0 ,tuv .y )* step (tuv .y ,1.0 );\n{ float4 _nova_out = clamp(mix (orig ,warped * inside ,mixAmt ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
- "also": [
-  "distort",
-  "3d"
- ],
  "thumbnail": "thumb/novagmperspective.webp"
 }

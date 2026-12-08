@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideomodelpageback",
  "name": "Model Page Back (NV)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Model_page_back', decompiled do bundle .unity3d.",
  "params": [

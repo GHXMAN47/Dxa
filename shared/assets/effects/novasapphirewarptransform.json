@@ -1,8 +1,8 @@
 {
  "id": "novasapphirewarptransform",
- "name": "S_WarpTransform (Sapphire)",
- "category": "custom",
- "suite": "Sapphire",
+ "name": "S_WarpTransform (Boris FX)",
+ "category": "distort",
+ "suite": "Boris FX",
  "description": "Position, scale and rotation with a built-in barrel/pincushion lens warp. Best-effort approximation, not a measured port.",
  "params": [
   {
@@ -47,8 +47,5 @@
  ],
  "novaId": "nova.effect.swarptransform",
  "novaSourceSha256": "ce36f2abd4c57322b3c90e6802668959d31a9d5119f8a341378ede477e03f3c1",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 position;\nuniform float scale;\nuniform float rotation;\nuniform float warp;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 centered = ((coord / max(size, float2(1.0))) - float2 (0.5 ))* float2 ((size.x / max(size.y, 1.0)) ,1.0 );\nfloat r2 = dot (centered ,centered );\nfloat2 lensed = centered * (1.0 + warp * r2 );\nfloat rad = radians (- rotation );\nfloat c = cos (rad );\nfloat s = sin (rad );\nfloat2 unrotated = float2x2 (c ,- s ,s ,c )* lensed ;\nfloat2 unscaled = unrotated / max (scale ,0.001 );\nfloat2 uv = unscaled / float2 ((size.x / max(size.y, 1.0)) ,1.0 )+ float2 (0.5 )- (position - float2 (0.5 ));\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((clamp (uv ,0.0 ,1.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
- "also": [
-  "distort"
- ]
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 position;\nuniform float scale;\nuniform float rotation;\nuniform float warp;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 centered = ((coord / max(size, float2(1.0))) - float2 (0.5 ))* float2 ((size.x / max(size.y, 1.0)) ,1.0 );\nfloat r2 = dot (centered ,centered );\nfloat2 lensed = centered * (1.0 + warp * r2 );\nfloat rad = radians (- rotation );\nfloat c = cos (rad );\nfloat s = sin (rad );\nfloat2 unrotated = float2x2 (c ,- s ,s ,c )* lensed ;\nfloat2 unscaled = unrotated / max (scale ,0.001 );\nfloat2 uv = unscaled / float2 ((size.x / max(size.y, 1.0)) ,1.0 )+ float2 (0.5 )- (position - float2 (0.5 ));\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((clamp (uv ,0.0 ,1.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
 }

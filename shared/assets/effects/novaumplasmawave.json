@@ -1,7 +1,7 @@
 {
  "id": "novaumplasmawave",
  "name": "Plasma Wave (Ultra Motion)",
- "category": "custom",
+ "category": "procedural",
  "suite": "Ultra Motion",
  "description": "Combined sines colored — demoscene plasma on top.",
  "params": [

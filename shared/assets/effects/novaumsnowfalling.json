@@ -1,7 +1,7 @@
 {
  "id": "novaumsnowfalling",
  "name": "Falling Snow (Ultra Motion)",
- "category": "custom",
+ "category": "procedural",
  "suite": "Ultra Motion",
  "description": "Flakes across three layers, blown by wind — light flurry.",
  "params": [

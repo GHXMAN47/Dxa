@@ -1,7 +1,7 @@
 {
  "id": "novaumlightningflash",
  "name": "Lightning Flash (Ultra Motion)",
- "category": "custom",
+ "category": "time",
  "suite": "Ultra Motion",
  "description": "Random white flashes mimicking nearby lightning.",
  "params": [

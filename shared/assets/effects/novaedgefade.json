@@ -1,7 +1,7 @@
 {
  "id": "novaedgefade",
  "name": "Edge Fade (Nova)",
- "category": "custom",
+ "category": "glow",
  "suite": "Nova",
  "description": "Fades the image out towards the borders.",
  "params": [

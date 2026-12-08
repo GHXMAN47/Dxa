@@ -1,8 +1,8 @@
 {
  "id": "novatojilumastamper",
- "name": "@am:string/effect_luma_stamper_name (Nova)",
- "category": "custom",
- "suite": "Nova",
+ "name": "@am:string/effect_luma_stamper_name (Alight Motion)",
+ "category": "color",
+ "suite": "Alight Motion",
  "description": "@am:string/effect_luma_stamper_desc.",
  "params": [
   {

@@ -1,8 +1,8 @@
 {
  "id": "novatojiplasmav2",
- "name": "Procedural Plasma Isolines (Nova)",
- "category": "custom",
- "suite": "Nova",
+ "name": "Procedural Plasma Isolines (Alight Motion)",
+ "category": "procedural",
+ "suite": "Alight Motion",
  "description": "Glowing morphing isolines over evolving background (official AM style).",
  "params": [
   {
@@ -18,8 +18,5 @@
  "novaId": "com.alightcreative.effects.procedural_plasma_isolines",
  "novaSourceSha256": "2c0a0432aeb49bbd425d0eb76521411fbbecfffa96b629fcfa9f644a2170c0dc",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float alpha;\n\nfloat rand3 (float3 st ){\nreturn fract (sin (dot (st ,float3 (12.9898 ,78.233 ,45.543 )))* 43758.5453123 );\n}\nfloat noise3 (float3 st ){\nfloat3 i = floor (st );\nfloat3 f = fract (st );\nfloat3 u = f * f * (3.0 - 2.0 * f );\nfloat a = rand3 (i );\nfloat b = rand3 (i + float3 (1.0 ,0.0 ,0.0 ));\nfloat c = rand3 (i + float3 (0.0 ,1.0 ,0.0 ));\nfloat d = rand3 (i + float3 (1.0 ,1.0 ,0.0 ));\nfloat e = rand3 (i + float3 (0.0 ,0.0 ,1.0 ));\nfloat f0 = rand3 (i + float3 (1.0 ,0.0 ,1.0 ));\nfloat g = rand3 (i + float3 (0.0 ,1.0 ,1.0 ));\nfloat h = rand3 (i + float3 (1.0 ,1.0 ,1.0 ));\nfloat bottom = mix (mix (a ,b ,u .x ),mix (c ,d ,u .x ),u .y );\nfloat top = mix (mix (e ,f0 ,u .x ),mix (g ,h ,u .x ),u .y );\nreturn mix (bottom ,top ,u .z );\n}\nfloat fbm6 (float3 st ){\nfloat v = 0.0 ;\nfloat amp = 0.5 ;\nv += amp * noise3 (st );\nst *= 2.0 ;\namp *= 0.5 ;\nv += amp * noise3 (st );\nst *= 2.0 ;\namp *= 0.5 ;\nv += amp * noise3 (st );\nst *= 2.0 ;\namp *= 0.5 ;\nv += amp * noise3 (st );\nst *= 2.0 ;\namp *= 0.5 ;\nv += amp * noise3 (st );\nst *= 2.0 ;\namp *= 0.5 ;\nv += amp * noise3 (st );\nreturn v ;\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nuv .x *= size .x / max (size .y ,1.0 );\nfloat time = time * 0.25 ;\nfloat bgN = fbm6 (float3 (uv * 0.8 ,time ));\nfloat3 col = float3 (0.05 ,0.10 ,0.20 );\ncol = mix (col ,float3 (0.10 ,0.35 ,0.40 ),smoothstep (0.4 ,0.6 ,bgN ));\ncol = mix (col ,float3 (0.70 ,0.50 ,0.40 ),smoothstep (0.65 ,0.8 ,bgN ));\nfloat lineN = fbm6 (float3 (uv * 1.4 ,time * 1.5 ));\nfloat iso = fract (lineN * 5.0 );\nfloat dline = min (iso ,1.0 - iso );\nfloat line = smoothstep (0.03 ,0.02 ,dline );\nline += smoothstep (0.10 ,0.00 ,dline )* 0.4 ;\nfloat3 finalRGB = col + line * float3 (1.0 ,0.95 ,0.90 );\nfloat a = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).a * alpha ;\n{ float4 _nova_out = clamp(float4 (finalRGB ,1.0 )* a, 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
- "also": [
-  "procedural"
- ],
  "thumbnail": "thumb/novatojiplasmav2.webp"
 }

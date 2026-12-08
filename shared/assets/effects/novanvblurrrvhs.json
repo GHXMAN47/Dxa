@@ -1,8 +1,8 @@
 {
  "id": "novanvblurrrvhs",
  "name": "VHS (Blurrr)",
- "category": "custom",
- "suite": "Node Video",
+ "category": "glitch",
+ "suite": "Blurr",
  "description": "Horizontal bleed + chroma + rolling lines — old tape.",
  "params": [
   {
@@ -59,9 +59,6 @@
    "downsample": 1.0,
    "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nconst int _nova_pass = 0;\nuniform float bleed;\nuniform float chroma;\nuniform float lines;\nuniform float rollSpeed;\nuniform float jitter;\n\nfloat hash (float2 p ){\nreturn fract (sin (dot (p ,float2 (12.9898 ,78.233 )))* 43758.5453 );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat linha = floor ((coord / max(size, float2(1.0))) .y * lines );\nfloat j = (hash (float2 (linha ,floor (time * 30.0 )))- 0.5 )* 2.0 * jitter ;\nfloat2 uv = (coord / max(size, float2(1.0))) + float2 (j ,0.0 );\nfloat3 bl = float3 (0.0 );\nfor (int i = - 4 ;\ni <= 4 ;\ni ++ ){\nfloat w = 1.0 - abs (float (i ))/ 4.0 ;\nbl += float4(unpremul(image.eval(clamp((uv + float2 (float (i )* bleed * 0.25 ,0.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb * w ;\n}\nbl /= 5.0 ;\nfloat r = float4(unpremul(image.eval(clamp((uv + float2 (chroma ,0.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).r ;\nfloat g = bl .g ;\nfloat b = float4(unpremul(image.eval(clamp((uv - float2 (chroma ,0.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).b ;\nfloat roll = 0.5 + 0.5 * sin ((coord / max(size, float2(1.0))) .y * lines * 0.5 + time * rollSpeed * 10.0 );\nfloat3 cor = float3 (r ,g ,b )* mix (0.85 ,1.15 ,roll );\nfloat a = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).a ;\n{ float4 _nova_out = clamp(float4 (cor ,a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
   }
- ],
- "also": [
-  "blur"
  ],
  "thumbnail": "thumb/novanvblurrrvhs.webp"
 }

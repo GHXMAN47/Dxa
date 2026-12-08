@@ -1,7 +1,7 @@
 {
  "id": "novacapcutchromaticpulse",
  "name": "Chromatic Pulse (CapCut)",
- "category": "custom",
+ "category": "glitch",
  "suite": "Nova",
  "description": "RGB split pulsing to BPM.",
  "params": [

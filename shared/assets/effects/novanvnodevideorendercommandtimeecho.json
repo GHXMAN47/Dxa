@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideorendercommandtimeecho",
  "name": "Rendercommand  Time Echo (NV)",
- "category": "custom",
+ "category": "time",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/RenderCommand__time_echo', decompiled do bundle .unity3d.",
  "params": [

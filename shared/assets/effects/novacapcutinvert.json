@@ -1,7 +1,7 @@
 {
  "id": "novacapcutinvert",
  "name": "Invert (CapCut)",
- "category": "custom",
+ "category": "color",
  "suite": "Nova",
  "description": "Image negative (RGB invert).",
  "params": [

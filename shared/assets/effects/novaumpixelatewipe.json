@@ -1,7 +1,7 @@
 {
  "id": "novaumpixelatewipe",
  "name": "Pixelate Wipe (Ultra Motion)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Ultra Motion",
  "description": "Progressively reveals pixels — 8-bit transition effect.",
  "params": [

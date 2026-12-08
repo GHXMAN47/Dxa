@@ -1,7 +1,7 @@
 {
  "id": "novacapcuttemperature",
  "name": "Temperature (CapCut)",
- "category": "custom",
+ "category": "color",
  "suite": "Nova",
  "description": "Warms or cools the color balance.",
  "params": [

@@ -1,7 +1,7 @@
 {
  "id": "novaumntscsignal",
  "name": "NTSC Signal (Ultra Motion)",
- "category": "custom",
+ "category": "glitch",
  "suite": "Ultra Motion",
  "description": "Chroma bleed and scanlines mimicking analog NTSC signal.",
  "params": [

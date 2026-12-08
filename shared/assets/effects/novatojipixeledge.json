@@ -1,8 +1,8 @@
 {
  "id": "novatojipixeledge",
- "name": "Pixelate Edge (Nova)",
- "category": "custom",
- "suite": "Nova",
+ "name": "Pixelate Edge (Alight Motion)",
+ "category": "glow",
+ "suite": "Alight Motion",
  "description": "Pixelated edge detection with 3-color gradient mapping. Adjustable pixel size and colors.",
  "params": [
   {

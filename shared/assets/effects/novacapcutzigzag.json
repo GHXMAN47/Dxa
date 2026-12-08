@@ -1,7 +1,7 @@
 {
  "id": "novacapcutzigzag",
  "name": "Zigzag (CapCut)",
- "category": "custom",
+ "category": "distort",
  "suite": "Nova",
  "description": "Horizontal triangular wave.",
  "params": [
@@ -36,8 +36,5 @@
  "novaId": "nova.effect.capcut.zigzag",
  "novaSourceSha256": "bc6e27968e633ed6bab2c4496476de13d193dd4d23fff8694dbb9c7d7bf8d1ab",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float amount;\nuniform float frequency;\nuniform float speed;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat p = uv .y * frequency + time * speed ;\nfloat tri = abs (fract (p )* 2.0 - 1.0 )* 2.0 - 1.0 ;\nuv .x += tri * amount ;\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((clamp (uv ,0.0 ,1.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
- "also": [
-  "distort"
- ],
  "thumbnail": "thumb/novacapcutzigzag.webp"
 }

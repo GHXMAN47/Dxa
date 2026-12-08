@@ -1,7 +1,7 @@
 {
  "id": "novacapcutsaturation",
  "name": "Saturation (CapCut)",
- "category": "custom",
+ "category": "color",
  "suite": "Nova",
  "description": "Saturation gain with clamp.",
  "params": [

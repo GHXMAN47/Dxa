@@ -1,7 +1,7 @@
 {
  "id": "novacrosshatch",
  "name": "Cross-hatch (Nova)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Nova",
  "description": "Pencil drawing: crossing lines, denser where it's dark.",
  "params": [

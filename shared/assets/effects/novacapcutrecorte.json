@@ -1,7 +1,7 @@
 {
  "id": "novacapcutrecorte",
  "name": "Crop (CapCut)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Nova",
  "description": "Crops the layer to a rectangle and rotates the image inside it, like CapCut's Crop.",
  "params": [

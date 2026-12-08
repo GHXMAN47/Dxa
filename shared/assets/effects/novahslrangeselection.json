@@ -1,7 +1,7 @@
 {
  "id": "novahslrangeselection",
  "name": "HSL Range Selection (Nova)",
- "category": "custom",
+ "category": "color",
  "suite": "Nova",
  "description": "Selects by hue/saturation/lightness ranges instead of distance to one color.",
  "params": [

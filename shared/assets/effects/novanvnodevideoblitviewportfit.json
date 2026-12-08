@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoblitviewportfit",
  "name": "Blit Viewport Fit (NV)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/blit_viewport_fit', decompiled do bundle .unity3d.",
  "params": [],

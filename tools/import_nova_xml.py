@@ -267,46 +267,153 @@ def detect_suite(root: ET.Element, stem: str) -> str:
     name = (root.attrib.get("name-en") or root.attrib.get("name") or "").lower()
     cat = (root.attrib.get("category") or "").lower()
     tags = (root.attrib.get("tags") or "").lower()
-    blob = f"{stem.lower()} {nova_id} {name} {cat} {tags}"
-    if "red giant" in blob or "universe" in blob or nova_id.startswith("nova.effect.uni"):
+    st = stem.lower()
+    blob = f"{st} {nova_id} {name} {cat} {tags}"
+    if (
+        "red giant" in blob
+        or "universe" in blob
+        or "magic bullet" in blob
+        or "mblooks" in blob
+        or "trapcode" in blob
+        or nova_id.startswith(("nova.effect.uni", "nova.effect.mblooks", "nova.effect.tc-"))
+        or st.startswith(("uni-", "mblooks-", "tc-", "trapcode-"))
+    ):
         return "Red Giant"
-    if "sapphire" in blob or stem.lower().startswith("s-"):
-        return "Sapphire"
-    if "boris" in blob or "bcc" in blob:
+    if (
+        "boris" in blob
+        or "sapphire" in blob
+        or "continuum" in blob
+        or re.search(r"\bbcc\b", blob)
+        or st.startswith(("s-", "bcc-", "sapphire-"))
+    ):
         return "Boris FX"
-    if "after effects" in blob or stem.lower().startswith("ae-") or nova_id.startswith("nova.effect.ae"):
+    if (
+        "after effects" in blob
+        or "cycore" in blob
+        or "video copilot" in blob
+        or st.startswith(("ae-", "cc-", "vc-"))
+        or nova_id.startswith(("nova.effect.ae", "nova.effect.cc", "nova.effect.vc-"))
+    ):
         return "After Effects"
-    if "node video" in blob or "nodevideo" in blob or stem.lower().startswith("nv-"):
-        return "Node Video"
-    if "blurr" in blob:
-        return "Blurr"
-    if "ultra motion" in blob or "ultramotion" in blob:
+    if (
+        "ultra motion" in blob
+        or "ultramotion" in blob
+        or st.startswith(("um-", "nv-um-"))
+        or nova_id.startswith(("nova.effect.um-", "nova.effect.ultramotion"))
+    ):
         return "Ultra Motion"
-    if "gold motion" in blob or "goldmotion" in blob:
+    if (
+        "blurr" in blob
+        or st.startswith(("blurr-", "nv-blurrr-"))
+        or nova_id.startswith(("nova.effect.blurr", "nova.effect.blurrr"))
+    ):
+        return "Blurr"
+    if (
+        "node video" in blob
+        or "nodevideo" in blob
+        or st.startswith(("nv-", "node-"))
+        or nova_id.startswith(("nv.effect.", "nova.effect.node-"))
+    ):
+        return "Node Video"
+    if (
+        "gold motion" in blob
+        or "goldmotion" in blob
+        or st.startswith("gm-")
+        or nova_id.startswith("gm.custom.")
+    ):
         return "Gold Motion"
+    if (
+        "alight motion" in blob
+        or "alightcreative" in blob
+        or st.startswith("am-")
+        or nova_id.startswith(("nova.effect.am-", "com.alightcreative.", "alightcreative."))
+    ):
+        return "Alight Motion"
     return "Nova"
 
 
+def map_nova_category(root: ET.Element, stem: str, source_name: str) -> str:
+    raw_cat = (root.attrib.get("category") or "").strip().lower()
+    tags = (root.attrib.get("tags") or "").lower()
+    nid = (root.attrib.get("id") or "").lower()
+    blob = f"{stem.lower()} {source_name.lower()} {nid} {raw_cat} {tags}"
+    tokens = set(re.split(r"[^a-z0-9]+", blob))
+
+    def has_any(phrases: tuple[str, ...], exact_tokens: set[str] | None = None) -> bool:
+        if exact_tokens and (tokens & exact_tokens):
+            return True
+        return any(p in blob for p in phrases)
+
+    if has_any(
+        ("glitch", "vhs", "ntsc", "damaged tv", "scanline", "datamosh", "data collapse", "bad signal",
+         "bitcrush", "pixel sort", "pixelsort", "slit scan", "slitscan", "rolling shutter", "vsync",
+         "dead gpu", "dead pixel", "tv static", "holomatrix", "hologram", "matrix rain", "rgb split",
+         "rgbsplit", "rgb motion split", "rgb glitch", "chromatic"),
+        {"glitch", "vhs", "crt", "ntsc", "scanline", "scanlines", "datamosh", "bitcrush", "arcade", "cyberpunk", "jpeg"},
+    ):
+        return "glitch"
+    if raw_cat == "repeat" or has_any(
+        ("motion tile", "chain link", "scattered repeat", "split mirror", "hex grid"),
+        {"repeat", "tile", "tiling", "mirror", "kaleidoscope", "kaleid", "kaleido", "grid", "checkerboard", "hexgrid", "hexagons", "echospace"},
+    ):
+        return "repeat"
+    if raw_cat in {"3d", "transform"} or has_any(
+        ("corner pin", "page turn", "page curl", "optics compensation", "anaglyph", "360"),
+        {"3d", "360", "sphere", "cube", "box", "cylinder", "torus", "pyramid", "parallax", "perspective", "flip", "extrude", "tunnel", "tunnelvision", "dome", "horizon"},
+    ):
+        return "3d"
+    if raw_cat in {"time", "motion"} or has_any(
+        ("motion trail", "slow pulse", "pulse beat", "pulse wave", "dolly zoom", "zoom in", "zoom out", "zoom burst", "cross zoom"),
+        {"shake", "wiggle", "echo", "trail", "pulse", "heartbeat", "movement", "oscillate", "swing", "spin", "twixtor", "rsmb", "time", "blink", "flicker", "strobe"},
+    ):
+        return "time"
+    if raw_cat == "blur" or has_any(
+        ("tilt shift", "tilt-shift", "soft focus", "wind blur", "radial blur", "directional blur", "dream blur", "zoom blur", "lens blur"),
+        {"blur", "desfoque", "bokeh", "defocus", "tiltshift", "focus", "streaks", "smear"},
+    ):
+        return "blur"
+    if raw_cat in {"drawing", "glow", "light", "lighting"} or has_any(
+        ("lens flare", "optical flare", "god rays", "light leak", "light sweep", "star glow", "drop shadow",
+         "firey border", "inner border", "cartoon outline", "edge detect", "edge outline", "neon outline",
+         "neon edges", "edge glow", "edge colorize"),
+        {"glow", "bloom", "neon", "saber", "sabre", "edge", "edges", "outline", "contour", "bevel", "shine",
+         "flare", "flares", "godrays", "rays", "lightleak", "lightsweep", "sparkle", "twinkle", "glint",
+         "starglow", "halo", "halation", "lux", "electric", "lightning", "dropshadow", "emboss", "sobel"},
+    ):
+        return "glow"
+    if raw_cat in {"procedural", "generate", "generative"} or has_any(
+        ("fractal noise", "audio spectrum", "audio waveform", "gradient ramp", "4-color gradient", "color grid", "energy beam"),
+        {"procedural", "fractal", "noise", "perlin", "voronoi", "plasma", "clouds", "fire", "aurora",
+         "starfield", "stars", "galaxy", "nebula", "particles", "snow", "rain", "smoke", "dust", "fog",
+         "lava", "caustics", "brick", "dna", "fingerprint", "laser", "radiowaves", "spectrum", "waveform",
+         "gradient", "ramp", "dots", "stipple"},
+    ):
+        return "procedural"
+    if raw_cat in {"distort", "distortion", "warp"} or has_any(
+        ("bulge", "pinch", "fisheye", "displacement", "turbulent", "melting screen"),
+        {"distort", "distortion", "warp", "displace", "ripple", "wave", "twirl", "bulge", "pinch",
+         "fisheye", "squeeze", "liquify", "melt", "melting", "fluid", "swirl", "vortex", "magnify",
+         "stretch", "bend", "shatter", "fragment", "shards", "explosion", "zigzag", "barrel"},
+    ):
+        return "distort"
+    if raw_cat in {"color", "cc", "looks", "matte"} or has_any(
+        ("color key", "chroma key", "white balance", "channel mixer", "selective color", "spot color",
+         "replace color", "night vision", "cross process", "golden hour", "bleach bypass", "2-strip",
+         "apply color lut", "hue saturation", "brightness contrast", "shadow highlight"),
+        {"color", "colour", "cor", "hue", "saturation", "vibrance", "brightness", "contrast", "exposure",
+         "levels", "curves", "gamma", "tint", "tritone", "duotone", "sepia", "invert", "posterize",
+         "solarize", "threshold", "lut", "lumetri", "grade", "grading", "tone", "temperature", "warm",
+         "cold", "mojo", "fuji", "kodak", "cinestill", "monochrome", "bw", "silver", "pastel", "sunset",
+         "dusk", "iceland", "moody", "natural", "clean", "clarity", "vignette", "chromakey", "colorkey",
+         "luma", "matte", "extract", "choker", "spill", "unmult", "fill", "solid", "infrared",
+         "pseudocolor", "thermal", "heatmap", "xray", "adjust", "ajustar", "looks"},
+    ):
+        return "color"
+    return "stylize"
+
+
 def map_also_categories(root: ET.Element) -> list[str]:
-    raw = " ".join([
-        root.attrib.get("category", ""),
-        root.attrib.get("tags", ""),
-    ]).lower()
-    tokens = set(re.split(r"[^a-z0-9]+", raw))
-    also: list[str] = []
-    rules = [
-        ("blur", {"blur", "desfoque", "bokeh", "defocus"}),
-        ("color", {"color", "colour", "grade", "correction", "tint", "levels", "gamma", "hue"}),
-        ("distort", {"distort", "warp", "transform", "ripple", "twirl", "bulge", "displace"}),
-        ("drawing", {"draw", "edge", "glow", "light", "outline", "contour", "shadow"}),
-        ("procedural", {"generator", "generate", "texture", "noise", "pattern", "fractal"}),
-        ("text", {"text", "texto"}),
-        ("3d", {"3d"}),
-    ]
-    for cat, keys in rules:
-        if tokens & keys and cat != "custom" and cat not in also:
-            also.append(cat)
-    return also
+    return []
 
 
 def strip_nova_prefix(text: str) -> str:
@@ -2659,10 +2766,7 @@ def evaluate_xml(
     xml_path: Path,
     source_index: int,
     inventory: list[dict[str, Any]],
-    existing_keys: set[str],
-    norm_names: dict[str, str],
-    token_names: dict[tuple[str, ...], str],
-    recorded_nova_ids: set[str],
+    seen_nova_ids: set[str],
     seen_manifest_keys: set[str],
     seen_manifest_names: dict[str, str],
     standard_uniforms: set[str],
@@ -2680,7 +2784,7 @@ def evaluate_xml(
         "source_name": "",
         "proposed_key": sanitize_key(stem),
         "suite": "Nova",
-        "category": "custom",
+        "category": "stylize",
         "status": "unsupported",
         "reason": "",
         "thumbnail_source": None,
@@ -2711,41 +2815,33 @@ def evaluate_xml(
     if not desc.endswith((".", "!", "?")):
         desc += "."
     suite = detect_suite(root, stem)
+    nova_cat = map_nova_category(root, stem, source_name)
     proposed_key = sanitize_key(stem)
-    display_name = source_name if "(" in source_name else f"{source_name} ({suite})" if suite != "Nova" else f"{source_name} (Nova)"
+    display_name = source_name if "(" in source_name else f"{source_name} ({suite})"
 
     base_entry["nova_id"] = nova_id
     base_entry["source_name"] = source_name
     base_entry["proposed_key"] = proposed_key
     base_entry["suite"] = suite
+    base_entry["category"] = nova_cat
 
-    # Duplicate checks
-    if nova_id and nova_id in recorded_nova_ids:
-        base_entry["status"] = "existing"
-        base_entry["reason"] = "existing_key"
+    # Deduplicate only against other Nova XMLs (never against old Dxa effects)
+    if nova_id and nova_id in seen_nova_ids:
+        base_entry["status"] = "duplicate"
+        base_entry["reason"] = "duplicate_nova_id"
         return base_entry, None
-    if proposed_key in existing_keys or proposed_key in seen_manifest_keys:
-        base_entry["status"] = "existing"
-        base_entry["reason"] = "existing_key"
+    if proposed_key in seen_manifest_keys:
+        base_entry["status"] = "duplicate"
+        base_entry["reason"] = "duplicate_nova_key"
         return base_entry, None
 
     nn_src = normalize_text(source_name)
     nn_disp = normalize_text(display_name)
     for nn in (nn_src, nn_disp):
-        if nn and nn in norm_names:
-            base_entry["status"] = "duplicate"
-            base_entry["reason"] = f"duplicate_name:{norm_names[nn]}"
-            return base_entry, None
         if nn and nn in seen_manifest_names:
             base_entry["status"] = "duplicate"
             base_entry["reason"] = f"duplicate_name:{seen_manifest_names[nn]}"
             return base_entry, None
-
-    toks = normalize_tokens(source_name)
-    if toks and toks in token_names:
-        base_entry["status"] = "duplicate"
-        base_entry["reason"] = f"possible_duplicate:{token_names[toks]}"
-        return base_entry, None
 
     # Unsupported top-level features (check internal/deprecated and real compute syntax before script/stage)
     if root.attrib.get("internal") == "true" or root.attrib.get("deprecated") == "true":
@@ -3102,7 +3198,7 @@ def evaluate_xml(
     candidate: dict[str, Any] = {
         "id": proposed_key,
         "name": display_name,
-        "category": "custom",
+        "category": nova_cat,
         "suite": suite,
         "description": desc,
         "params": dxa_params,
@@ -3367,7 +3463,6 @@ def run_import(args: argparse.Namespace) -> int:
     skip_path = repo / "tools/nova_skipped.txt"
     tmp_dir = repo / "tools/.nova_import_tmp"
 
-    index_keys, existing_keys, norm_names, token_names, recorded_nova_ids = load_existing_dxa_index(repo)
     standard_uniforms = effect_lint.compute_standard_uniforms(repo / "shared/assets/effects")
     xml_files = sorted(source_dir.glob("*.xml"))
 
@@ -3376,17 +3471,19 @@ def run_import(args: argparse.Namespace) -> int:
 
     if need_scan:
         entries: list[dict[str, Any]] = []
+        seen_nova_ids: set[str] = set()
         seen_keys: set[str] = set()
         seen_names: dict[str, str] = {}
         try:
             for idx, xp in enumerate(xml_files):
                 entry, cand = evaluate_xml(
-                    xp, idx, inventory, existing_keys, norm_names, token_names,
-                    recorded_nova_ids, seen_keys, seen_names, standard_uniforms, tmp_dir
+                    xp, idx, inventory, seen_nova_ids, seen_keys, seen_names, standard_uniforms, tmp_dir
                 )
                 entries.append(entry)
                 if entry["status"] == "convertible" and cand is not None:
                     key = entry["proposed_key"]
+                    if entry["nova_id"]:
+                        seen_nova_ids.add(entry["nova_id"])
                     seen_keys.add(key)
                     seen_names[normalize_text(entry["source_name"])] = key
                     seen_names[normalize_text(cand["name"])] = key
@@ -3427,7 +3524,7 @@ def run_import(args: argparse.Namespace) -> int:
     fx_dir = repo / "shared/assets/effects"
     thumb_dir = fx_dir / "thumb"
     index_path = fx_dir / "index.json"
-    current_index: list[str] = json.loads(index_path.read_text(encoding="utf-8"))
+    current_index: list[str] = [] if args.all else json.loads(index_path.read_text(encoding="utf-8"))
     imported_count = 0
 
     try:
@@ -3442,20 +3539,15 @@ def run_import(args: argparse.Namespace) -> int:
                     existing_data = json.loads(target_json.read_text(encoding="utf-8"))
                 except Exception:
                     continue
-                if existing_data.get("novaSourceSha256") != entry["source_sha256"]:
+                if "novaId" not in existing_data and "novaSourceSha256" not in existing_data:
                     continue
-            if target_thumb.exists() and not target_json.exists():
-                continue
 
             if key not in candidates_by_key:
                 _, cand = evaluate_xml(
                     Path(entry["source_path"]),
                     entry["source_index"],
                     inventory,
-                    existing_keys,
-                    norm_names,
-                    token_names,
-                    recorded_nova_ids,
+                    set(),
                     set(),
                     {},
                     standard_uniforms,
@@ -3476,6 +3568,16 @@ def run_import(args: argparse.Namespace) -> int:
     finally:
         if tmp_dir.exists():
             shutil.rmtree(tmp_dir, ignore_errors=True)
+
+    if args.all:
+        keep_keys = set(current_index)
+        for old_json in fx_dir.glob("nova*.json"):
+            if old_json.stem not in keep_keys:
+                old_json.unlink(missing_ok=True)
+        if thumb_dir.is_dir():
+            for old_thumb in thumb_dir.glob("nova*.webp"):
+                if old_thumb.stem not in keep_keys:
+                    old_thumb.unlink(missing_ok=True)
 
     atomic_write_text(index_path, json.dumps(current_index, indent=2, ensure_ascii=False) + "\n")
     print(f"Imported {imported_count} effects (batch={args.batch}, batch_size={args.batch_size}, all={args.all}).")

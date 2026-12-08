@@ -1,7 +1,7 @@
 {
  "id": "novarepeatradial",
  "name": "Repeat Radial (Nova)",
- "category": "custom",
+ "category": "repeat",
  "suite": "Nova",
  "description": "Copies around a centre, in a line, or scattered.",
  "params": [

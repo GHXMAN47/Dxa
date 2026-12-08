@@ -1,0 +1,63 @@
+{
+ "id": "novaradialwipe",
+ "name": "Radial Wipe (Nova)",
+ "category": "color",
+ "suite": "Nova",
+ "description": "Reveals like a clock hand sweeping around.",
+ "params": [
+  {
+   "id": "completion",
+   "label": "Transição (%)",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "startAngle",
+   "label": "Começar em",
+   "type": "angle",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 1.0
+  },
+  {
+   "id": "direction",
+   "label": "Sentido",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Horário",
+    "Anti-horário",
+    "Para os dois lados"
+   ]
+  },
+  {
+   "id": "feather",
+   "label": "Suavidade da borda",
+   "type": "float",
+   "default": 0.01,
+   "min": 0.0,
+   "max": 0.5,
+   "step": 0.005
+  }
+ ],
+ "novaId": "nova.effect.radialwipe",
+ "novaSourceSha256": "839de9ee1c26198b967f75f53bb5dee35f4b3cbd5b401a1dee13a2fc785b5ff5",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float completion;\nuniform float2 center;\nuniform float startAngle;\nuniform float direction;\nuniform float feather;\n\nconst float TAU = 6.28318530718 ;\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 color = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat2 offset = ((coord / max(size, float2(1.0))) - center )* float2 ((size.x / max(size.y, 1.0)) ,1.0 );\nfloat angle = atan (offset .y ,offset .x )- radians (startAngle )+ TAU * 0.25 ;\nfloat position = fract (angle / TAU );\nif (direction == 1 ){\nposition = 1.0 - position ;\n}\nelse if (direction == 2 ){\nposition = abs (position * 2.0 - 1.0 );\n}\nfloat cut = completion * 0.01 ;\nfloat soft = max (feather ,0.0005 );\nfloat mask = smoothstep (cut - soft ,cut + soft ,position );\n{ float4 _nova_out = clamp(float4 (color .rgb ,color .a * mask ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novaradialwipe.webp"
+}

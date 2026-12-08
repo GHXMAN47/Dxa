@@ -1,7 +1,7 @@
 {
  "id": "novacapcutlightning",
  "name": "Lightning (CapCut)",
- "category": "custom",
+ "category": "glow",
  "suite": "Nova",
  "description": "Rapid random lightning flashes.",
  "params": [

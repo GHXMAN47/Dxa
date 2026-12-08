@@ -1,8 +1,8 @@
 {
  "id": "novatojicosmicnebula",
- "name": "Cosmic Nebula (Nova)",
- "category": "custom",
- "suite": "Nova",
+ "name": "Cosmic Nebula (Alight Motion)",
+ "category": "procedural",
+ "suite": "Alight Motion",
  "description": "Procedural nebula with layered noise and starfields (Shadertoy port).",
  "params": [
   {

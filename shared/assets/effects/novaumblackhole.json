@@ -1,7 +1,7 @@
 {
  "id": "novaumblackhole",
  "name": "Black Hole (Ultra Motion)",
- "category": "custom",
+ "category": "distort",
  "suite": "Ultra Motion",
  "description": "Pulls pixels in and drags them in an arc — gravity.",
  "params": [
@@ -53,9 +53,6 @@
    "downsample": 1.0,
    "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass = 0;\nuniform float pull;\nuniform float swirl;\nuniform float radius;\nuniform float2 center;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 p = (coord / max(size, float2(1.0))) - center ;\np .x *= (size.x / max(size.y, 1.0)) ;\nfloat r = length (p );\nif (r <= 0.001 ){\n{ float4 _nova_out = clamp(float4 (0.0 ,0.0 ,0.0 ,1.0 ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }return half4(0.0);}\nfloat t = clamp (1.0 - r / radius ,0.0 ,1.0 );\nfloat ang = atan (p .y ,p .x )+ swirl * t ;\nfloat raioNovo = r / (1.0 + pull * t * t );\nfloat2 q = float2 (cos (ang ),sin (ang ))* raioNovo ;\nq .x /= (size.x / max(size.y, 1.0)) ;\nfloat4 c = float4(unpremul(image.eval(clamp((q + center) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat nucleo = smoothstep (0.02 ,0.06 ,r );\n{ float4 _nova_out = clamp(float4 (c .rgb * nucleo ,c .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
   }
- ],
- "also": [
-  "distort"
  ],
  "thumbnail": "thumb/novaumblackhole.webp"
 }

@@ -1,0 +1,64 @@
+{
+ "id": "novagmlightsweep",
+ "name": "Light Sweep (Gold Motion)",
+ "category": "glow",
+ "suite": "Gold Motion",
+ "description": "A moving diagonal band of light. Animate the position for a scan or reveal.",
+ "params": [
+  {
+   "id": "position",
+   "label": "Position",
+   "type": "float",
+   "default": 0.5,
+   "min": -1.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "width",
+   "label": "Width",
+   "type": "float",
+   "default": 0.18,
+   "min": 0.01,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 45.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 0.5
+  },
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 0.8,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "sweepColor",
+   "label": "Colour",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "gm.custom.light_sweep",
+ "novaSourceSha256": "60910c968bebcec3485c62f6c92e9f5a55568c65fb2136ba59ab6fd769f701b5",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float position;\nuniform float width;\nuniform float angle;\nuniform float intensity;\nuniform float4 sweepColor;\nuniform float mixAmt;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat4 src = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat a = max (src .a ,1e-4 );\nfloat3 c = src .rgb / a ;\nfloat rad = radians (angle );\nfloat2 dir = float2 (cos (rad ),sin (rad ));\nfloat d = dot (uv - 0.5 ,dir )+ 0.5 ;\nfloat band = 1.0 - smoothstep (0.0 ,width ,abs (d - position ));\nband = band * band ;\nfloat3 col = c + sweepColor .rgb * band * intensity * mixAmt ;\n{ float4 _nova_out = clamp(float4 (clamp (col ,0.0 ,1.0 )* a ,a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novagmlightsweep.webp"
+}

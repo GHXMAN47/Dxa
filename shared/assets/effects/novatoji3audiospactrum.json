@@ -1,8 +1,8 @@
 {
  "id": "novatoji3audiospactrum",
  "name": "Audio Spectrum (Transparent)",
- "category": "custom",
- "suite": "Nova",
+ "category": "procedural",
+ "suite": "Alight Motion",
  "description": "Procedural audio spectrum bars and dots on a baseline, rendered with transparency.",
  "params": [
   {

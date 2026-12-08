@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoeffectgaussianblurauto",
  "name": "Effect Gaussian Blur Auto (NV)",
- "category": "custom",
+ "category": "blur",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Effect_gaussian_blur_auto', decompiled do bundle .unity3d.",
  "params": [],

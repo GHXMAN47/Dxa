@@ -1,7 +1,7 @@
 {
  "id": "novaumcolorfultunnel",
  "name": "Colorful Lines Tunnel (Ultra Motion)",
- "category": "custom",
+ "category": "3d",
  "suite": "Ultra Motion",
  "description": "Infinite tunnel with colorful lines converging to the center.",
  "params": [
@@ -36,8 +36,5 @@
  "novaId": "nova.effect.ultramotion.colorful_tunnel",
  "novaSourceSha256": "8548bb88cb0ebf647aa2a18ba897030ae2f5ad290cb76868007023b7bd79ef38",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float segments;\nuniform float speed;\nuniform float blend;\n\nfloat3 hsv2rgb (float3 c ){\nfloat4 K = float4 (1.0 ,2.0 / 3.0 ,1.0 / 3.0 ,3.0 );\nfloat3 p = abs (fract (c .xxx + K .xyz )* 6.0 - K .www );\nreturn c .z * mix (K .xxx ,clamp (p - K .xxx ,0.0 ,1.0 ),c .y );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) - 0.5 ;\nfloat4 src = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat a = atan (uv .y ,uv .x );\nfloat r = length (uv );\nfloat band = floor (a / 6.28318530718 * segments );\nfloat depth = 1.0 / max (r ,0.001 )+ time * speed ;\nfloat stripe = fract (depth );\nfloat3 col = hsv2rgb (float3 (fract (band / segments + depth * 0.1 ),0.85 ,1.0 ))* (0.7 + 0.3 * stripe );\nfloat3 out_ = mix (src .rgb ,col ,blend * smoothstep (0.5 ,0.0 ,r ));\n{ float4 _nova_out = clamp(float4 (out_ ,src .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
- "also": [
-  "procedural"
- ],
  "thumbnail": "thumb/novaumcolorfultunnel.webp"
 }

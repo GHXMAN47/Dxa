@@ -1,8 +1,8 @@
 {
  "id": "novaumccglow",
  "name": "CC Glow (Ultra Motion)",
- "category": "custom",
- "suite": "Ultra Motion",
+ "category": "glow",
+ "suite": "After Effects",
  "description": "Classic threshold-gain glow — Cycore style.",
  "params": [
   {
@@ -36,8 +36,5 @@
  "novaId": "nova.effect.ultramotion.cc_glow",
  "novaSourceSha256": "965189299a7e2be19606df83f66dddadf37657f5742eec8fc7cba556d9ca6fe4",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float radius;\nuniform float threshold;\nuniform float gain;\n\nconst float3 LUMA = float3 (0.2126 ,0.7152 ,0.0722 );\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat4 src = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat3 acc = float3 (0.0 );\nfloat wt = 0.0 ;\nconst int N = 16 ;\nfor (int i = 0 ;\ni < N ;\ni ++ ){\nfloat a = float (i )* (6.28318530718 / float (N ));\nfor (int k = 1 ;\nk <= 3 ;\nk ++ ){\nfloat r = float (k )/ 3.0 * radius ;\nfloat3 c = float4(unpremul(image.eval(clamp((uv + float2 (cos (a ),sin (a ))* r) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ;\nfloat g = smoothstep (threshold ,1.0 ,dot (c ,LUMA ));\nacc += c * g ;\nwt += 1.0 ;\n}\n}\nacc /= wt ;\n{ float4 _nova_out = clamp(float4 (src .rgb + acc * gain ,src .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
- "also": [
-  "drawing"
- ],
  "thumbnail": "thumb/novaumccglow.webp"
 }

@@ -1,8 +1,8 @@
 {
  "id": "novatojiglitchpro",
- "name": "Precision Glitch (Nova)",
- "category": "custom",
- "suite": "Nova",
+ "name": "Precision Glitch (Alight Motion)",
+ "category": "glitch",
+ "suite": "Alight Motion",
  "description": "Horizontal tearing, colored bands, datamosh and static blocks, with scanlines.",
  "params": [
   {
@@ -159,8 +159,5 @@
  "novaId": "com.alightcreative.effects.precision_glitch",
  "novaSourceSha256": "d48fd30a1e776dcc1bbd2943a5c59b79a84c0b88fef253692fddb3cb780d9f92",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float timeSpeed;\nuniform float glitchRate;\nuniform float flickerThreshold;\nuniform float seed;\nuniform float tearHeightMin;\nuniform float tearHeightRand;\nuniform float tearOffsetMax;\nuniform float tearScanFreq;\nuniform float tearScanAmp;\nuniform float bandMix;\nuniform float blockGridMin;\nuniform float blockGridRand;\nuniform float blockGridY;\nuniform float blockAffectThr;\nuniform float staticProbThr;\nuniform float enableColorBands;\nuniform float bandProbThr;\n\nfloat random (float2 st ){\nreturn fract (sin (dot (st .xy ,float2 (12.9898 ,78.233 )))* 43758.5453123 );\n}\nfloat2 random2 (float2 st ){\nreturn float2 (random (st ),random (st + float2 (1.0 ,1.0 )));\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 fragCoord = (coord / max(size, float2(1.0))) * size ;\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat4 originalColor = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat t = floor ((time * timeSpeed + seed * 0.001 )* glitchRate );\nfloat glitchTrigger = random (float2 (t ,0.0 ));\nif (glitchTrigger > flickerThreshold ){\nfloat tearY = random (float2 (t ,2.0 ));\nfloat tearHeight = tearHeightMin + random (float2 (t ,3.0 ))* tearHeightRand ;\nfloat tearOffset = (random (float2 (t ,4.0 ))- 0.5 )* (tearOffsetMax * 2.0 );\nif (uv .y > tearY && uv .y < tearY + max (tearHeight ,0.0 )){\nfloat isColorBand = random (float2 (t ,5.0 ));\nif (enableColorBands && isColorBand > bandProbThr ){\nfloat2 duv = uv ;\nduv .x = fract (duv .x + tearOffset );\nfloat4 displacedColor = float4(unpremul(image.eval(clamp((duv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat3 bandColor = float3 (random (float2 (t ,6.0 )),random (float2 (t ,7.0 )),random (float2 (t ,8.0 )));\ndisplacedColor .rgb = mix (displacedColor .rgb ,bandColor ,clamp (bandMix ,0.0 ,1.0 ));\nfloat scanLine = sin (fragCoord .y * tearScanFreq )* tearScanAmp ;\ndisplacedColor .rgb = clamp (displacedColor .rgb - scanLine ,0.0 ,1.0 );\noriginalColor = displacedColor ;\n}\nelse {\nfloat2 duv = uv ;\nduv .x = fract (duv .x + tearOffset );\noriginalColor = float4(unpremul(image.eval(clamp((duv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\n}\n}\nfloat gridX = blockGridMin + random (float2 (t ,9.0 ))* blockGridRand ;\nfloat2 blockGrid = floor (uv * float2 (max (1.0 ,gridX ),max (1.0 ,blockGridY )));\nfloat blockTrigger = random (blockGrid + t );\nif (blockTrigger > blockAffectThr ){\nfloat blockType = random (blockGrid + 10.0 + t );\nif (blockType > staticProbThr ){\nfloat2 sc = fract (uv * 10.0 );\noriginalColor .rgb = clamp (float3 (random (sc ),random (sc .yx ),random (uv )),0.0 ,1.0 );\n}\nelse {\nfloat2 ro = (random2 (blockGrid + 23.0 )- 0.5 )* 2.0 ;\noriginalColor = float4(unpremul(image.eval(clamp((fract (uv + ro )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\n}\n}\n}\n{ float4 _nova_out = clamp(originalColor, 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
- "also": [
-  "distort"
- ],
  "thumbnail": "thumb/novatojiglitchpro.webp"
 }

@@ -1,0 +1,106 @@
+{
+ "id": "novachannelmixer",
+ "name": "Channel Mixer (Nova)",
+ "category": "color",
+ "suite": "Nova",
+ "description": "Build each output channel from the three inputs. Filtered B&W and looks.",
+ "params": [
+  {
+   "id": "rr",
+   "label": "do vermelho",
+   "type": "float",
+   "default": 1.0,
+   "min": -1.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "rg",
+   "label": "do verde",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "rb",
+   "label": "do azul",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "gr",
+   "label": "do vermelho",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "gg",
+   "label": "do verde",
+   "type": "float",
+   "default": 1.0,
+   "min": -1.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "gb",
+   "label": "do azul",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "br",
+   "label": "do vermelho",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "bg",
+   "label": "do verde",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "bb",
+   "label": "do azul",
+   "type": "float",
+   "default": 1.0,
+   "min": -1.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "monochrome",
+   "label": "Preto e branco",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "preserveLuma",
+   "label": "Preservar o brilho",
+   "type": "switch",
+   "default": true
+  }
+ ],
+ "novaId": "nova.effect.channelmixer",
+ "novaSourceSha256": "63dba9c8a59447286c56dedc84b887c32997d60c39f3d80b7ff55d29a5269bfb",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float rr;\nuniform float rg;\nuniform float rb;\nuniform float gr;\nuniform float gg;\nuniform float gb;\nuniform float br;\nuniform float bg;\nuniform float bb;\nuniform float monochrome;\nuniform float preserveLuma;\n\nfloat3 normalizar (float3 linha ,bool ligado ){\nif (! ligado )return linha ;\nfloat soma = linha .r + linha .g + linha .b ;\nreturn soma > 0.001 ? linha / soma : linha ;\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 color = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat3 c = clamp (color .rgb ,0.0 ,1.0 );\nfloat3 linhaR = normalizar (float3 (rr ,rg ,rb ),preserveLuma );\nif (monochrome ){\nfloat cinza = dot (c ,linhaR );\n{ float4 _nova_out = clamp(float4 (float3 (clamp (cinza ,0.0 ,1.0 )),color .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }return half4(0.0);}\nfloat3 linhaG = normalizar (float3 (gr ,gg ,gb ),preserveLuma );\nfloat3 linhaB = normalizar (float3 (br ,bg ,bb ),preserveLuma );\nfloat3 saida = float3 (dot (c ,linhaR ),dot (c ,linhaG ),dot (c ,linhaB ));\n{ float4 _nova_out = clamp(float4 (clamp (saida ,0.0 ,1.0 ),color .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novachannelmixer.webp"
+}

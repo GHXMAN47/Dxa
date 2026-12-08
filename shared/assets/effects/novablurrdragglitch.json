@@ -1,7 +1,7 @@
 {
  "id": "novablurrdragglitch",
  "name": "Drag Glitch (Blurrr)",
- "category": "custom",
+ "category": "glitch",
  "suite": "Blurr",
  "description": "Horizontal dragged blocks with RGB slit — soft datamosh.",
  "params": [

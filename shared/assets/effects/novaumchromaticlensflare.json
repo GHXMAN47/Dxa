@@ -1,7 +1,7 @@
 {
  "id": "novaumchromaticlensflare",
  "name": "Chromatic Lens Flare (Ultra Motion)",
- "category": "custom",
+ "category": "glitch",
  "suite": "Ultra Motion",
  "description": "Colored lens ghosts aligned from source to anti-pole.",
  "params": [

@@ -1,8 +1,8 @@
 {
  "id": "novagmradialrush",
- "name": "Radial Rush Pro (Nova)",
- "category": "custom",
- "suite": "Nova",
+ "name": "Radial Rush Pro (Gold Motion)",
+ "category": "blur",
+ "suite": "Gold Motion",
  "description": "Heavy bidirectional zoom smear with radial RGB dispersion, built for impacts, transitions and speed punches.",
  "params": [
   {
@@ -54,8 +54,5 @@
  "novaId": "gm.custom.radial_rush",
  "novaSourceSha256": "88ccfe9aa2dc1655c16f5e2c1e50585ee40824d75a8b779ce503f765c7e1e248",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float centerX;\nuniform float centerY;\nuniform float amount;\nuniform float chroma;\nuniform float mixAmt;\n\nconst int TAPS = 16 ;\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 baseUv = (coord / max(size, float2(1.0))) ;\nfloat2 centre = float2 (centerX ,centerY );\nfloat4 acc = float4 (0.0 );\nfor (int i = 0 ;\ni < TAPS ;\ni ++ ){\nfloat t = (float (i )/ float (TAPS - 1 )- 0.5 )* amount * mixAmt ;\nfloat2 p = centre + (baseUv - centre )* (1.0 + t );\nacc += float4(unpremul(image.eval(clamp((p) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\n}\nacc /= float (TAPS );\nfloat a = max (acc .a ,1e-4 );\nfloat2 radial = (baseUv - centre )* amount * chroma * mixAmt ;\nfloat r = float4(unpremul(image.eval(clamp((baseUv + radial) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).r / max (float4(unpremul(image.eval(clamp((baseUv + radial) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).a ,1e-4 );\nfloat g = acc .rgb .g / a ;\nfloat b = float4(unpremul(image.eval(clamp((baseUv - radial) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).b / max (float4(unpremul(image.eval(clamp((baseUv - radial) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).a ,1e-4 );\n{ float4 _nova_out = clamp(float4 (clamp (float3 (r ,g ,b ),0.0 ,1.0 )* a ,a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
- "also": [
-  "blur"
- ],
  "thumbnail": "thumb/novagmradialrush.webp"
 }

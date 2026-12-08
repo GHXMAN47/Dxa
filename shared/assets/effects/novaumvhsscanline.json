@@ -1,7 +1,7 @@
 {
  "id": "novaumvhsscanline",
  "name": "VHS Scanline (Ultra Motion)",
- "category": "custom",
+ "category": "glitch",
  "suite": "Ultra Motion",
  "description": "Dark lines, rolling bar and chroma — old tube.",
  "params": [

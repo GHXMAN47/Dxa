@@ -1,8 +1,8 @@
 {
  "id": "novagmselectivesat",
- "name": "Selective Saturation (Nova)",
- "category": "custom",
- "suite": "Nova",
+ "name": "Selective Saturation (Gold Motion)",
+ "category": "color",
+ "suite": "Gold Motion",
  "description": "Boosts saturation of the dominant hue while holding the rest. Reads as a richer image without the plastic look of a global vibrance.",
  "params": [
   {
@@ -45,8 +45,5 @@
  "novaId": "gm.custom.selective_sat",
  "novaSourceSha256": "471833daf55dc1f6651cdeb316e0c0fc3dd2e93ff902031ce905bd3d137a43e8",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float amount;\nuniform float falloff;\nuniform float protectSkin;\nuniform float mixAmt;\n\nfloat3 rgb2hsv (float3 c ){\nfloat4 K = float4 (0.0 ,- 1.0 / 3.0 ,2.0 / 3.0 ,- 1.0 );\nfloat4 p = mix (float4 (c .bg ,K .wz ),float4 (c .gb ,K .xy ),step (c .b ,c .g ));\nfloat4 q = mix (float4 (p .xyw ,c .r ),float4 (c .r ,p .yzx ),step (p .x ,c .r ));\nfloat d = q .x - min (q .w ,q .y );\nfloat e = 1.0e-10 ;\nreturn float3 (abs (q .z + (q .w - q .y )/ (6.0 * d + e )),d / (q .x + e ),q .x );\n}\nfloat3 hsv2rgb (float3 c ){\nfloat4 K = float4 (1.0 ,2.0 / 3.0 ,1.0 / 3.0 ,3.0 );\nfloat3 p = abs (fract (c .xxx + K .xyz )* 6.0 - K .www );\nreturn c .z * mix (K .xxx ,clamp (p - K .xxx ,0.0 ,1.0 ),c .y );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat4 src = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat a = max (src .a ,1e-4 );\nfloat3 c = src .rgb / a ;\nfloat3 hsv = rgb2hsv (clamp (c ,0.0 ,1.0 ));\nfloat sat = hsv .y ;\nfloat boost = amount * (1.0 - smoothstep (0.0 ,falloff ,abs (sat - 0.35 )));\nhsv .y = clamp (hsv .y + boost ,0.0 ,1.0 );\nfloat3 g = hsv2rgb (hsv );\nfloat skin = smoothstep (0.05 ,0.20 ,hsv .x )* (1.0 - smoothstep (0.10 ,0.22 ,hsv .x ));\ng = mix (g ,c ,skin * protectSkin );\nfloat3 col = mix (c ,g ,mixAmt );\n{ float4 _nova_out = clamp(float4 (col * a ,a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
- "also": [
-  "color"
- ],
  "thumbnail": "thumb/novagmselectivesat.webp"
 }

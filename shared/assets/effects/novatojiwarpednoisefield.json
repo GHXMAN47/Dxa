@@ -1,8 +1,8 @@
 {
  "id": "novatojiwarpednoisefield",
- "name": "Warped Noise Field (Nova)",
- "category": "custom",
- "suite": "Nova",
+ "name": "Warped Noise Field (Alight Motion)",
+ "category": "procedural",
+ "suite": "Alight Motion",
  "description": "Procedural warped noise with time animation. Approximates derivative-warped 3D noise.",
  "params": [
   {

@@ -1,7 +1,7 @@
 {
  "id": "novacapcutfireoverlay",
  "name": "Fire Overlay (CapCut)",
- "category": "custom",
+ "category": "procedural",
  "suite": "Nova",
  "description": "Flames rising from the bottom.",
  "params": [

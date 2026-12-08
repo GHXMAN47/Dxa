@@ -1,7 +1,7 @@
 {
  "id": "novaneonoutline",
  "name": "Neon Outline (Nova)",
- "category": "custom",
+ "category": "glow",
  "suite": "Nova",
  "description": "Sobel edge detection turned into a glowing neon sign.",
  "params": [
@@ -51,8 +51,5 @@
  "novaId": "nova.effect.neon-outline",
  "novaSourceSha256": "2194eabae1a5f01a37296f316a48ada9324476377129d378d9f40200aaf7e64a",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float4 tubeColor;\nuniform float edgeStrength;\nuniform float haloRadius;\nuniform float haloStrength;\nuniform float darken;\n\nconst float TAU = 6.2831853 ;\nfloat luma (float3 c ){\nreturn dot (c ,float3 (0.2126 ,0.7152 ,0.0722 ));\n}\nfloat sobelAqui (float2 uv ){\nfloat2 px = 1.0 / float2 (int2(size));\nfloat tl = luma (float4(unpremul(image.eval(clamp((uv + float2 (- px .x ,px .y )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb );\nfloat t = luma (float4(unpremul(image.eval(clamp((uv + float2 (0.0 ,px .y )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb );\nfloat tr = luma (float4(unpremul(image.eval(clamp((uv + float2 (px .x ,px .y )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb );\nfloat l = luma (float4(unpremul(image.eval(clamp((uv + float2 (- px .x ,0.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb );\nfloat r = luma (float4(unpremul(image.eval(clamp((uv + float2 (px .x ,0.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb );\nfloat bl = luma (float4(unpremul(image.eval(clamp((uv + float2 (- px .x ,- px .y )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb );\nfloat b = luma (float4(unpremul(image.eval(clamp((uv + float2 (0.0 ,- px .y )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb );\nfloat br = luma (float4(unpremul(image.eval(clamp((uv + float2 (px .x ,- px .y )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb );\nfloat gx = - tl - 2.0 * l - bl + tr + 2.0 * r + br ;\nfloat gy = - tl - 2.0 * t - tr + bl + 2.0 * b + br ;\nreturn length (float2 (gx ,gy ));\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 original = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat borda = sobelAqui ((coord / max(size, float2(1.0))) )* edgeStrength ;\nborda = clamp (borda ,0.0 ,1.0 );\nfloat halo = 0.0 ;\nfloat2 px = 1.0 / float2 (int2(size));\nfor (int i = 0 ;\ni < 8 ;\ni ++ ){\nfloat a = TAU * float (i )/ 8.0 ;\nfloat2 d = float2 (cos (a ),sin (a ))* haloRadius * px ;\nhalo += sobelAqui ((coord / max(size, float2(1.0))) + d )* edgeStrength ;\n}\nhalo = clamp (halo / 8.0 ,0.0 ,1.0 )* haloStrength ;\nfloat3 fundo = mix (original .rgb ,float3 (0.0 ),darken );\nfloat3 cor = fundo + tubeColor .rgb * (borda + halo );\ncor = clamp (cor ,0.0 ,1.0 );\n{ float4 _nova_out = clamp(float4 (cor ,original .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
- "also": [
-  "drawing"
- ],
  "thumbnail": "thumb/novaneonoutline.webp"
 }

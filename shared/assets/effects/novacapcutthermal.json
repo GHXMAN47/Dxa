@@ -1,7 +1,7 @@
 {
  "id": "novacapcutthermal",
  "name": "Thermal (CapCut)",
- "category": "custom",
+ "category": "color",
  "suite": "Nova",
  "description": "Thermal false color (infrared).",
  "params": [],

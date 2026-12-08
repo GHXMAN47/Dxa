@@ -1,7 +1,7 @@
 {
  "id": "novaextract",
  "name": "Extract (Nova)",
- "category": "custom",
+ "category": "color",
  "suite": "Nova",
  "description": "Keys on a luminance range with independent black and white points.",
  "params": [

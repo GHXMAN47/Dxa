@@ -1,7 +1,7 @@
 {
  "id": "novablurrcolorkey",
  "name": "Color Key (Blurrr)",
- "category": "custom",
+ "category": "color",
  "suite": "Blurr",
  "description": "Transparency by color similarity — simple chroma key.",
  "params": [
@@ -39,8 +39,5 @@
  "novaId": "nova.effect.blurr.color_key",
  "novaSourceSha256": "9d15200f5d787089afb847a71a7204004ec149a1af93448688546a8c12fc7ccc",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float4 keyColor;\nuniform float tolerance;\nuniform float softness;\nuniform float invert;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 src = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat d = length (src .rgb - keyColor .rgb );\nfloat mask = smoothstep (tolerance ,tolerance + softness + 0.001 ,d );\nif (invert )mask = 1.0 - mask ;\n{ float4 _nova_out = clamp(float4 (src .rgb ,src .a * mask ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
- "also": [
-  "color"
- ],
  "thumbnail": "thumb/novablurrcolorkey.webp"
 }

@@ -39,6 +39,14 @@ data class EffectCatalog(
         }
     }
 
+    fun suites(): List<String> = Suites.filter { s -> definitions.any { !it.isAdded && it.resolvedSuite == s } }
+
+    fun listed(suite: String?, category: String?): List<EffectDefinition> = tiles.filter {
+        !it.isAdded &&
+            (suite == null || it.resolvedSuite == suite) &&
+            (category == null || it.category == category || category in it.alsoIn)
+    }
+
     internal fun isShownInCategory(effect: EffectDefinition) = effect.category != null && effect.id in shownAddedEffects
 
     internal fun placeAddedEffect(store: AddedEffectStore, id: String, show: Boolean): EffectCatalog {
@@ -74,7 +82,9 @@ data class EffectCatalog(
     val categories: List<Pair<String, String>> get() =
         ((if (definitions.any(::isNew)) listOf("new" to "New") else emptyList()) +
             (if (definitions.any { it.category == "amz" }) listOf("amz" to "AMZ") else emptyList()) +
-            EffectCategories).map { (k, v) -> k to (categoryNames[k] ?: v) }
+            EffectCategories.filter { (k, _) ->
+                k == "ai" || definitions.any { !it.isAdded && (it.category == k || k in it.alsoIn) }
+            }).map { (k, v) -> k to (categoryNames[k] ?: v) }
 
     internal fun withAdded(store: AddedEffectStore): EffectCatalog {
         val pictures = mutableMapOf<String, java.io.File>()
@@ -90,12 +100,20 @@ data class EffectCatalog(
 
     fun bytes(path: String?): ByteArray? = path?.let { p -> runCatching { (addedPictures[p]?.inputStream() ?: open?.invoke(p))?.use { it.readBytes() } }.getOrNull() }
 
+    fun hasBytes(path: String?): Boolean = path != null && (addedPictures.containsKey(path) || runCatching {
+        open?.invoke(path)?.use { true } ?: false
+    }.getOrDefault(false))
+
     fun drawable(path: String?): Drawable? = bytes(path)?.let { bytes ->
         runCatching {
             if (android.os.Build.VERSION.SDK_INT >= 28) ImageDecoder.decodeDrawable(ImageDecoder.createSource(java.nio.ByteBuffer.wrap(bytes)))
             else android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.let { android.graphics.drawable.BitmapDrawable(null, it) }
         }.getOrNull()
-    } ?: proceduralEffectThumbnail(path)
+    } ?: run {
+        val key = path?.substringAfterLast('/')?.substringBeforeLast('.')
+        val def = key?.let { k -> definitions.firstOrNull { it.key == k } }
+        proceduralEffectThumbnail(path, def?.category, def?.resolvedSuite, def?.name)
+    }
 
     fun loadInto(load: (String) -> String): EffectCatalog {
         val status = definitions.associate { it.id to load(it.runtimeXml()).substringBefore('\n') }
@@ -111,8 +129,30 @@ data class EffectCatalog(
     }
 
     companion object {
-        val Categories = linkedMapOf("color" to "Color", "blur" to "Blur", "distort" to "Distort", "stylize" to "Stylize",
-            "noise" to "Noise", "procedural" to "Procedural", "repeat" to "Repeat", "key" to "Key", "opacity" to "Opacity", "move" to "Move", "beat" to "Beat", "3d" to "3D", "text" to "Text", "custom" to "Custom", "other" to "Other")
+        val Categories = linkedMapOf(
+            "color" to "Color & Light",
+            "blur" to "Blur",
+            "distort" to "Distortion & Warp",
+            "stylize" to "Stylize",
+            "glitch" to "Glitch & VHS",
+            "3d" to "3D & Transform",
+            "procedural" to "Procedural",
+            "glow" to "Edge & Glow",
+            "repeat" to "Repeat & Grid",
+            "time" to "Time & Motion",
+        )
+
+        val Suites = listOf(
+            "Nova",
+            "After Effects",
+            "Alight Motion",
+            "Node Video",
+            "Blurr",
+            "Ultra Motion",
+            "Gold Motion",
+            "Boris FX",
+            "Red Giant",
+        )
 
         fun read(context: Context): EffectCatalog {
             val tag = currentLanguage(context).tag
@@ -226,7 +266,7 @@ private fun parseAfterZ(json: JSONObject): EffectDefinition? {
     val name = json.optString("name").ifBlank { key }
     val description = json.optString("description")
     val rawCat = json.optString("category").lowercase(Locale.US).removePrefix("amz-")
-    val mappedCat = if (rawCat in EffectCatalog.Categories) rawCat else "other"
+    val mappedCat = if (rawCat in EffectCatalog.Categories) rawCat else "stylize"
 
     val stagesArray = json.optJSONArray("stages")
     val stages = if (stagesArray != null && stagesArray.length() > 0) {

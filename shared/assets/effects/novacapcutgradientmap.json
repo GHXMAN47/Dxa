@@ -1,7 +1,7 @@
 {
  "id": "novacapcutgradientmap",
  "name": "Gradient Map (CapCut)",
- "category": "custom",
+ "category": "procedural",
  "suite": "Nova",
  "description": "Luma mapped to a two-color gradient.",
  "params": [

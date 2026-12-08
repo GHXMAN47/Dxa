@@ -1,8 +1,8 @@
 {
  "id": "novatoji3wipeplasma",
- "name": "Wipe Plasma (Nova)",
- "category": "custom",
- "suite": "Nova",
+ "name": "Wipe Plasma (Alight Motion)",
+ "category": "procedural",
+ "suite": "Alight Motion",
  "description": "Organic plasma wipe: thresholded procedural field with soft edges and animation. Transparent by default; optional fill if needed.",
  "params": [
   {

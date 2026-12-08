@@ -1,7 +1,7 @@
 {
  "id": "novahexagons",
  "name": "Hexagons (Nova)",
- "category": "custom",
+ "category": "repeat",
  "suite": "Nova",
  "description": "Tiles the image into a hexagonal mosaic.",
  "params": [
@@ -42,8 +42,5 @@
  "novaId": "nova.effect.hexagons",
  "novaSourceSha256": "f4319d4b0eb061dcd49dd4417a86cb302bac8c3708b18172a4dd6d828772b4bb",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nuniform float cellSize;\nuniform float rotation;\nuniform float edgeWidth;\nuniform float4 edgeColor;\n\nconst float SQRT3 = 1.7320508 ;\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 original = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat size = max (cellSize ,2.0 )* pixel ;\nfloat2 metade = size * 0.5 ;\nfloat ang = radians (rotation );\nfloat2x2 turn = float2x2 (cos (ang ),- sin (ang ),sin (ang ),cos (ang ));\nfloat2 p = turn * ((coord / max(size, float2(1.0))) * size - metade )+ metade ;\nfloat2 s = float2 (size ,size * SQRT3 );\nfloat2 candidateA = (floor (p / s )+ 0.5 )* s ;\nfloat2 q = p - s * 0.5 ;\nfloat2 candidateB = (floor (q / s )+ 0.5 )* s + s * 0.5 ;\nfloat dA = length (p - candidateA );\nfloat dB = length (p - candidateB );\nfloat2 center = dA < dB ? candidateA : candidateB ;\nfloat bestDist = min (dA ,dB );\nfloat secondDist = max (dA ,dB );\nfloat2x2 turnBack = float2x2 (cos (- ang ),- sin (- ang ),sin (- ang ),cos (- ang ));\nfloat2 centerScreen = turnBack * (center - metade )+ metade ;\nfloat4 hex = float4(unpremul(image.eval(clamp((clamp (centerScreen / size ,0.0 ,1.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nif (edgeWidth > 0.0 ){\nfloat border = smoothstep (0.0 ,max (edgeWidth ,0.001 )* size ,secondDist - bestDist );\nhex .rgb = mix (edgeColor .rgb ,hex .rgb ,border );\n}\n{ float4 _nova_out = clamp(hex, 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
- "also": [
-  "color"
- ],
  "thumbnail": "thumb/novahexagons.webp"
 }

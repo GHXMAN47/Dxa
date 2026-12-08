@@ -1,7 +1,7 @@
 {
  "id": "novacapcutblockglitch",
  "name": "Block Glitch (CapCut)",
- "category": "custom",
+ "category": "glitch",
  "suite": "Nova",
  "description": "Rectangular blocks displaced.",
  "params": [

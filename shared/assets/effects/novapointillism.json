@@ -1,7 +1,7 @@
 {
  "id": "novapointillism",
  "name": "Pointillism (Nova)",
- "category": "custom",
+ "category": "procedural",
  "suite": "Nova",
  "description": "Image repainted as a grid of colored dots, Seurat-style.",
  "params": [

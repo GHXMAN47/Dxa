@@ -1,7 +1,7 @@
 {
  "id": "novablurrscatteredrepeat",
  "name": "Scattered Repeat (Blurrr)",
- "category": "custom",
+ "category": "repeat",
  "suite": "Blurr",
  "description": "Scattered copies of the layer with jitter and fade.",
  "params": [

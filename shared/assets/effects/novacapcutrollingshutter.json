@@ -1,7 +1,7 @@
 {
  "id": "novacapcutrollingshutter",
  "name": "Rolling Shutter (CapCut)",
- "category": "custom",
+ "category": "glitch",
  "suite": "Nova",
  "description": "Animated rolling-shutter skew.",
  "params": [

@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoeffectvectorgraphicspost",
  "name": "Effect Vector Graphics Post (NV)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Effect_vector_graphics_post', decompiled do bundle .unity3d.",
  "params": [],

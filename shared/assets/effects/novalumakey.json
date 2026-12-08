@@ -1,0 +1,61 @@
+{
+ "id": "novalumakey",
+ "name": "Luma Key (Nova)",
+ "category": "color",
+ "suite": "Nova",
+ "description": "Keys on light or dark instead of on a colour.",
+ "params": [
+  {
+   "id": "mode",
+   "label": "O que sai",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "O escuro",
+    "O claro",
+    "O parecido",
+    "O diferente"
+   ]
+  },
+  {
+   "id": "cut",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0.22,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "softness",
+   "label": "Suavidade",
+   "type": "float",
+   "default": 0.12,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "choke",
+   "label": "Apertar / afrouxar",
+   "type": "float",
+   "default": 0.0,
+   "min": -0.5,
+   "max": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "band",
+   "label": "Largura da faixa",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.01,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.lumakey",
+ "novaSourceSha256": "95c79eb22739aa82418364ea7a48d77e30a302eb6b3e526a1544657ff40f2e50",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float mode;\nuniform float cut;\nuniform float softness;\nuniform float choke;\nuniform float band;\n\nconst float3 LUMA = float3 (0.2126 ,0.7152 ,0.0722 );\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 cor = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat luz = dot (cor .rgb ,LUMA );\nfloat rampa = max (softness ,0.004 );\nfloat alfa = 1.0 ;\nif (mode == 0 ){\nalfa = smoothstep (cut - rampa ,cut + rampa ,luz );\n}\nelse if (mode == 1 ){\nalfa = 1.0 - smoothstep (cut - rampa ,cut + rampa ,luz );\n}\nelse {\nfloat dist = abs (luz - cut );\nfloat dentroDaFaixa = 1.0 - smoothstep (band * 0.5 - rampa ,band * 0.5 + rampa ,dist );\nalfa = mode == 2 ? 1.0 - dentroDaFaixa : dentroDaFaixa ;\n}\nalfa = clamp (alfa + choke ,0.0 ,1.0 );\n{ float4 _nova_out = clamp(float4 (cor .rgb ,cor .a * alfa ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novalumakey.webp"
+}

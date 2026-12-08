@@ -1,7 +1,7 @@
 {
  "id": "novacapcutcrt",
  "name": "CRT (CapCut)",
- "category": "custom",
+ "category": "glitch",
  "suite": "Nova",
  "description": "CRT monitor: scanlines and phosphor.",
  "params": [

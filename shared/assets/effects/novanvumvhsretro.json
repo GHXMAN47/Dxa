@@ -1,8 +1,8 @@
 {
  "id": "novanvumvhsretro",
- "name": "VHS Retro (Node Video)",
- "category": "custom",
- "suite": "Node Video",
+ "name": "VHS Retro (Ultra Motion)",
+ "category": "glitch",
+ "suite": "Ultra Motion",
  "description": "Analog VHS look with scanlines, chroma shift, warp, and grain.",
  "params": [
   {

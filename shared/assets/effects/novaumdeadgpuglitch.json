@@ -1,7 +1,7 @@
 {
  "id": "novaumdeadgpuglitch",
  "name": "Dead GPU Glitch (Ultra Motion)",
- "category": "custom",
+ "category": "glitch",
  "suite": "Ultra Motion",
  "description": "Primary-color block checkerboard — dying video card artifact.",
  "params": [

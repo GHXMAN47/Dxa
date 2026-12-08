@@ -1,0 +1,49 @@
+{
+ "id": "novagmscanlines",
+ "name": "Scanlines (Gold Motion)",
+ "category": "glitch",
+ "suite": "Gold Motion",
+ "description": "Darkens alternating rows with adjustable density and strength. Optional roll for a live CRT feel.",
+ "params": [
+  {
+   "id": "density",
+   "label": "Density",
+   "type": "float",
+   "default": 400.0,
+   "min": 50.0,
+   "max": 2000.0,
+   "step": 10.0
+  },
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "roll",
+   "label": "Roll Speed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 20.0,
+   "step": 0.05
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "gm.custom.scanlines",
+ "novaSourceSha256": "b5d77ef0f2c1049921165e002379127f46adaa1063d9c0eec031ba0d63c6368f",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float density;\nuniform float strength;\nuniform float roll;\nuniform float mixAmt;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat4 src = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat a = max (src .a ,1e-4 );\nfloat3 c = src .rgb / a ;\nfloat y = uv .y * density + time * roll ;\nfloat s = 0.5 + 0.5 * sin (y * 6.2831853 );\nfloat m = mix (1.0 - strength ,1.0 ,s );\nc *= mix (1.0 ,m ,mixAmt );\n{ float4 _nova_out = clamp(float4 (c * src .a ,src .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novagmscanlines.webp"
+}

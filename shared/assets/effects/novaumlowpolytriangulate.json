@@ -1,7 +1,7 @@
 {
  "id": "novaumlowpolytriangulate",
  "name": "Low Poly Triangulate (Ultra Motion)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Ultra Motion",
  "description": "Stylizes the image into a flat triangle mesh.",
  "params": [

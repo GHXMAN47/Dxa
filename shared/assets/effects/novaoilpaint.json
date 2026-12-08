@@ -1,7 +1,7 @@
 {
  "id": "novaoilpaint",
  "name": "Oil Paint (Nova)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Nova",
  "description": "Kuwahara: flattened colors in regions, edges preserved.",
  "params": [

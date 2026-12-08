@@ -1,7 +1,7 @@
 {
  "id": "novaumfluidwarp",
  "name": "Fluid Warp (Ultra Motion)",
- "category": "custom",
+ "category": "procedural",
  "suite": "Ultra Motion",
  "description": "Current-like displacement — curl noise applied to the layer.",
  "params": [
@@ -36,9 +36,5 @@
  "novaId": "nova.effect.ultramotion.fluid_warp",
  "novaSourceSha256": "bddb781f07faa4ab43de294d18e2a4e08ea72d074c2fe8b119a119dc0f558437",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float strength;\nuniform float scale;\nuniform float speed;\n\nfloat h12 (float2 p ){\nreturn fract (sin (dot (p ,float2 (12.9898 ,78.233 )))* 43758.5453 );\n}\nfloat vnoise (float2 p ){\nfloat2 i = floor (p );\nfloat2 f = fract (p );\nfloat2 u = f * f * (3.0 - 2.0 * f );\nreturn mix (mix (h12 (i ),h12 (i + float2 (1 ,0 )),u .x ),mix (h12 (i + float2 (0 ,1 )),h12 (i + float2 (1 ,1 )),u .x ),u .y );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat t = time * speed ;\nfloat2 p = uv * scale + float2 (t ,- t * 0.7 );\nfloat eps = 0.01 ;\nfloat nx = vnoise (p + float2 (eps ,0.0 ))- vnoise (p - float2 (eps ,0.0 ));\nfloat ny = vnoise (p + float2 (0.0 ,eps ))- vnoise (p - float2 (0.0 ,eps ));\nfloat2 curl = float2 (ny ,- nx )/ (2.0 * eps );\nfloat2 s = uv + curl * strength ;\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((clamp (s ,0.0 ,1.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
- "also": [
-  "distort",
-  "procedural"
- ],
  "thumbnail": "thumb/novaumfluidwarp.webp"
 }

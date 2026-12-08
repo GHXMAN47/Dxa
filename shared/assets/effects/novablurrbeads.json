@@ -1,7 +1,7 @@
 {
  "id": "novablurrbeads",
  "name": "Beads (Blurrr)",
- "category": "custom",
+ "category": "blur",
  "suite": "Blurr",
  "description": "Rebuilds the image with shiny beads.",
  "params": [
@@ -36,8 +36,5 @@
  "novaId": "nova.effect.blurr.beads",
  "novaSourceSha256": "68fd6a5152d039aac61395c7d195d9d8b5e32ce8fb01ab5c219ef26d26260005",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float p_size;\nuniform float gloss;\nuniform float shade;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat2 cell = floor (uv * p_size )/ p_size ;\nfloat2 center = cell + 0.5 / p_size ;\nfloat4 base = float4(unpremul(image.eval(clamp((center) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat2 local = fract (uv * p_size )- 0.5 ;\nfloat r = length (local );\nfloat sphere = 1.0 - smoothstep (0.42 ,0.48 ,r );\nfloat3 n = float3 (local * 2.0 ,sqrt (max (0.0 ,1.0 - r * r * 4.0 )));\nfloat3 L = normalize (float3 (- 0.5 ,0.6 ,0.6 ));\nfloat ndl = max (dot (n ,L ),0.0 );\nfloat3 H = normalize (L + float3 (0.0 ,0.0 ,1.0 ));\nfloat spec = pow (max (dot (n ,H ),0.0 ),32.0 )* gloss ;\nfloat3 col = base .rgb * mix (1.0 - shade ,1.0 ,ndl )+ spec ;\ncol *= sphere ;\n{ float4 _nova_out = clamp(float4 (col ,base .a * sphere ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
- "also": [
-  "blur"
- ],
  "thumbnail": "thumb/novablurrbeads.webp"
 }

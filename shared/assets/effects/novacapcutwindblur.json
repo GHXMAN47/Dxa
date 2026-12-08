@@ -1,7 +1,7 @@
 {
  "id": "novacapcutwindblur",
  "name": "Wind Blur (CapCut)",
- "category": "custom",
+ "category": "blur",
  "suite": "Nova",
  "description": "Directional linear blur (frozen wind trail).",
  "params": [
@@ -26,8 +26,5 @@
  ],
  "novaId": "nova.effect.capcut.wind-blur",
  "novaSourceSha256": "413c44ce010641b86e08d49219cbe0e3571855ad9cc6d996a6afcb32d878963d",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float angle;\nuniform float trailLength;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat a = radians (angle );\nfloat2 dir = float2 (cos (a ),sin (a ))* trailLength ;\nfloat4 acc = float4 (0.0 );\nconst int N = 9 ;\nfor (int i = 0 ;\ni < N ;\ni ++ ){\nfloat t = float (i )/ float (N - 1 );\nacc += float4(unpremul(image.eval(clamp((uv + dir * (t - 0.5 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\n}\n{ float4 _nova_out = clamp(acc / float (N ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
- "also": [
-  "blur"
- ]
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float angle;\nuniform float trailLength;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat a = radians (angle );\nfloat2 dir = float2 (cos (a ),sin (a ))* trailLength ;\nfloat4 acc = float4 (0.0 );\nconst int N = 9 ;\nfor (int i = 0 ;\ni < N ;\ni ++ ){\nfloat t = float (i )/ float (N - 1 );\nacc += float4(unpremul(image.eval(clamp((uv + dir * (t - 0.5 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\n}\n{ float4 _nova_out = clamp(acc / float (N ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
 }

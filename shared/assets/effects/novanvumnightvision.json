@@ -1,8 +1,8 @@
 {
  "id": "novanvumnightvision",
- "name": "Night Vision (Node Video)",
- "category": "custom",
- "suite": "Node Video",
+ "name": "Night Vision (Ultra Motion)",
+ "category": "color",
+ "suite": "Ultra Motion",
  "description": "Tints the layer in night-vision green with high gain, grain, and vignette.",
  "params": [
   {

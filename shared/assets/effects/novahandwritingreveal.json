@@ -1,7 +1,7 @@
 {
  "id": "novahandwritingreveal",
  "name": "Handwriting Reveal (Nova)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Nova",
  "description": "Reveals the layer as if handwritten, with a glowing pen tip riding the stroke.",
  "params": [
@@ -99,8 +99,5 @@
  "novaId": "nova.effect.handwriting",
  "novaSourceSha256": "1ae852a6f9f4bc0059a3d0cde330946ce92552b0327f4a71bb7bab19f761c6f8",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float pixel;\nuniform float duration;\nuniform float startDelay;\nuniform float angle;\nuniform float invert;\nuniform float feather;\nuniform float wobble;\nuniform float wobbleFreq;\nuniform float showTip;\nuniform float4 tipColor;\nuniform float tipSize;\nuniform float tipIntensity;\n\nfloat hash21 (float2 p ){\np = fract (p * float2 (127.1 ,311.7 ));\np += dot (p ,p + 34.23 );\nreturn fract (p .x * p .y );\n}\nfloat valueNoise (float2 p ){\nfloat2 cell = floor (p );\nfloat2 f = fract (p );\nfloat2 w = f * f * (3.0 - 2.0 * f );\nfloat a = hash21 (cell );\nfloat b = hash21 (cell + float2 (1.0 ,0.0 ));\nfloat c = hash21 (cell + float2 (0.0 ,1.0 ));\nfloat d = hash21 (cell + float2 (1.0 ,1.0 ));\nreturn mix (mix (a ,b ,w .x ),mix (c ,d ,w .x ),w .y );\n}\nfloat fbm (float2 p ){\nfloat soma = 0.0 ;\nfloat amplitude = 0.5 ;\nfor (int i = 0 ;\ni < 3 ;\ni ++ ){\nsoma += amplitude * valueNoise (p );\np *= 2.07 ;\namplitude *= 0.5 ;\n}\nreturn soma ;\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 source = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat rad = radians (angle );\nfloat2 axis = float2 (cos (rad ),sin (rad ));\nfloat2 perp = float2 (- axis .y ,axis .x );\nfloat2 centred = ((coord / max(size, float2(1.0))) - 0.5 )* float2 ((size.x / max(size.y, 1.0)) ,1.0 );\nfloat support = max (0.5 * ((size.x / max(size.y, 1.0)) * abs (axis .x )+ abs (axis .y )),0.0001 );\nfloat progress = clamp ((time - startDelay )/ max (duration ,0.001 ),0.0 ,1.0 );\nif (invert )progress = 1.0 - progress ;\nfloat perpCoord = dot (centred ,perp );\nfloat ruido = fbm (float2 (perpCoord * wobbleFreq ,progress * 2.2 ))* 2.0 - 1.0 ;\nfloat along = dot (centred ,axis )+ ruido * wobble ;\nfloat position = (along + support )/ (2.0 * support );\nfloat grao = (hash21 ((coord / max(size, float2(1.0))) * size / pixel * 0.5 )- 0.5 )* feather * 0.8 ;\nfloat soft = max (feather ,0.0005 );\nfloat mask = smoothstep (position - soft ,position + soft ,progress + grao );\nfloat3 rgb = source .rgb ;\nfloat alpha = source .a * mask ;\nif (showTip ){\nfloat tipAlong = support * (2.0 * progress - 1.0 );\nfloat2 tip = axis * tipAlong ;\nfloat2 delta = centred - tip ;\nfloat dist = length (delta );\nfloat glow = exp (- dist * dist / max (tipSize * tipSize ,0.0001 ));\nfloat fadeIn = smoothstep (0.0 ,0.04 ,progress );\nfloat fadeOut = 1.0 - smoothstep (0.94 ,1.0 ,progress );\nfloat tipVisible = fadeIn * fadeOut * tipColor .a ;\nrgb += tipColor .rgb * glow * tipVisible * tipIntensity ;\nalpha = max (alpha ,glow * tipVisible );\n}\n{ float4 _nova_out = clamp(float4 (rgb ,alpha ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
- "also": [
-  "text"
- ],
  "thumbnail": "thumb/novahandwritingreveal.webp"
 }

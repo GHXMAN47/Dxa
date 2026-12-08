@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideomodelmultsub",
  "name": "Model Mult Sub (NV)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Model_mult_sub', decompiled do bundle .unity3d.",
  "params": [

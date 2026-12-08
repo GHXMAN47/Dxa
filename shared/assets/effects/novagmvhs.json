@@ -1,8 +1,8 @@
 {
  "id": "novagmvhs",
- "name": "VHS Tape (Nova)",
- "category": "custom",
- "suite": "Nova",
+ "name": "VHS Tape (Gold Motion)",
+ "category": "glitch",
+ "suite": "Gold Motion",
  "description": "Chroma bleed, wobble, tape noise and a soft edge. The full 80s tape treatment.",
  "params": [
   {

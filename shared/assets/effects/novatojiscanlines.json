@@ -1,8 +1,8 @@
 {
  "id": "novatojiscanlines",
- "name": "VHS Scanline (Nova)",
- "category": "custom",
- "suite": "Nova",
+ "name": "VHS Scanline (Alight Motion)",
+ "category": "glitch",
+ "suite": "Alight Motion",
  "description": "VHS scanlines with grain, glitch, and vertical band.",
  "params": [
   {
@@ -195,8 +195,5 @@
  "novaId": "com.alightcreative.effects.vhs_scanline",
  "novaSourceSha256": "d84f581dd8f9eefa250d287dc70c383f773e5175c755bd6efb6ecb8032fd6a46",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float blendFactor;\nuniform float scanlineHeight;\nuniform float scanlineIntensity;\nuniform float scrollSpeed;\nuniform float scanAngle;\nuniform float4 scanColor;\nuniform float progress;\nuniform float grainIntensity;\nuniform float grainTimeScale;\nuniform float glitchProbability;\nuniform float glitchIntensityX;\nuniform float glitchIntensityY;\nuniform float glitchPhase;\nuniform float bandSpeed;\nuniform float bandHeight;\nuniform float bandIntensity;\nuniform float bandChoppiness;\nuniform float staticAmount;\nuniform float warpFactor;\nuniform float chromaAmount;\nuniform float bandPos;\n\nfloat hash12 (float2 p ){\nreturn fract (sin (dot (p ,float2 (12.9898 ,78.233 )))* 43758.5453 );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 res = size ;\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat ang = radians (scanAngle );\nfloat2 dir = float2 (cos (ang ),sin (ang ));\nfloat scanCoord = dot (uv * res ,dir );\nfloat scanline = sin ((scanCoord - progress * scrollSpeed )/ max (scanlineHeight ,1.0 ));\nfloat3 vhsColor = scanColor .rgb * scanline * scanlineIntensity ;\nfloat2 grainSeed = float2 (12.9898 ,78.233 )+ progress * grainTimeScale ;\nfloat grain = fract (sin (dot ((uv * res )* uv ,grainSeed ))* 43758.5453 );\nvhsColor += float3 (grain )* grainIntensity ;\nfloat2 tuv = uv ;\nif (glitchPhase < glitchProbability ){\nfloat gx = (fract (sin (progress * 12.9898 )* 43758.5453 )- 0.5 )* glitchIntensityX ;\nfloat gy = (fract (cos (progress * 78.233 )* 43758.5453 )- 0.5 )* glitchIntensityY ;\ntuv += float2 (gx ,gy );\n}\nfloat bandNoise = hash12 (uv * res );\nfloat3 chromaColor = float4(unpremul(image.eval(clamp((tuv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ;\nif (abs (uv .y - bandPos )< bandHeight ){\nfloat rs = bandNoise * bandChoppiness ;\nvhsColor += float3 (rs )* staticAmount ;\ntuv .x += sin (uv .y * res .y * 10.0 + rs )* warpFactor ;\nchromaColor = float3 (float4(unpremul(image.eval(clamp((tuv + float2 (chromaAmount * rs ,0.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).r ,float4(unpremul(image.eval(clamp((tuv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).g ,float4(unpremul(image.eval(clamp((tuv - float2 (chromaAmount * rs ,0.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).b );\nvhsColor = mix (vhsColor ,chromaColor ,bandIntensity * (1.0 - rs ));\n}\nfloat3 originalColor = float4(unpremul(image.eval(clamp((tuv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ;\n{ float4 _nova_out = clamp(float4 (mix (originalColor ,vhsColor ,blendFactor ),1.0 ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
- "also": [
-  "distort"
- ],
  "thumbnail": "thumb/novatojiscanlines.webp"
 }

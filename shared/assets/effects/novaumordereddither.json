@@ -1,7 +1,7 @@
 {
  "id": "novaumordereddither",
  "name": "Ordered Dither (Ultra Motion)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Ultra Motion",
  "description": "8×8 Bayer monochrome — 1-bit on black and white.",
  "params": [

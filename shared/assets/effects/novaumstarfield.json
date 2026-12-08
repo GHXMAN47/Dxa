@@ -1,7 +1,7 @@
 {
  "id": "novaumstarfield",
  "name": "Starfield Overlay (Ultra Motion)",
- "category": "custom",
+ "category": "3d",
  "suite": "Ultra Motion",
  "description": "Three parallax star layers over the content.",
  "params": [

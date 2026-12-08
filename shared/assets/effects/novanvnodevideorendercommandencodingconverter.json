@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideorendercommandencodingconverter",
  "name": "Rendercommand  Encoding Converter (NV)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/RenderCommand__encoding_converter', decompiled do bundle .unity3d.",
  "params": [],

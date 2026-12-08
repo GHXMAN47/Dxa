@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideouipreviewcover",
  "name": "Ui Preview Cover (NV)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/UI_preview_cover', decompiled do bundle .unity3d.",
  "params": [

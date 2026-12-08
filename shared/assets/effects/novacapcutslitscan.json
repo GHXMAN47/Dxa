@@ -1,7 +1,7 @@
 {
  "id": "novacapcutslitscan",
  "name": "Slit Scan (CapCut)",
- "category": "custom",
+ "category": "glitch",
  "suite": "Nova",
  "description": "Single-frame slit scan approximation (per-column line shift).",
  "params": [
@@ -35,8 +35,5 @@
  ],
  "novaId": "nova.effect.capcut.slit-scan",
  "novaSourceSha256": "43c0614a9592a5b0c0d5dad60cd0ba924fc4f56b4cadd7ee5baf3d9cb3cc9f63",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float direction;\nuniform float amount;\nuniform float frequency;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nif (direction < 0.5 ){\nuv .y += sin (uv .x * frequency * 6.2832 )* amount ;\n}\nelse {\nuv .x += sin (uv .y * frequency * 6.2832 )* amount ;\n}\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
- "also": [
-  "distort"
- ]
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float direction;\nuniform float amount;\nuniform float frequency;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nif (direction < 0.5 ){\nuv .y += sin (uv .x * frequency * 6.2832 )* amount ;\n}\nelse {\nuv .x += sin (uv .y * frequency * 6.2832 )* amount ;\n}\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
 }

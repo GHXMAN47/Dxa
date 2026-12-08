@@ -1,0 +1,45 @@
+{
+ "id": "novauniwobblewarp",
+ "name": "Wobble Warp (Universe)",
+ "category": "distort",
+ "suite": "Red Giant",
+ "description": "Warps the image with soft waves on both axes, like jelly.",
+ "params": [
+  {
+   "id": "amount",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 0.012,
+   "min": 0.0,
+   "max": 0.08,
+   "step": 0.001
+  },
+  {
+   "id": "frequency",
+   "label": "Tamanho",
+   "type": "float",
+   "default": 6.0,
+   "min": 1.0,
+   "max": 30.0,
+   "step": 0.5
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 1.5,
+   "min": 0.0,
+   "max": 8.0,
+   "step": 0.1
+  }
+ ],
+ "novaId": "nova.effect.universe.wobblewarp",
+ "novaSourceSha256": "ea8b098bd27b51587bac5bc09eae56c65f6a0cb02bb207624805fac2dd764234",
+ "stages": [
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nconst int _nova_pass = 0;\nuniform float amount;\nuniform float frequency;\nuniform float speed;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat t = time * speed ;\nfloat2 d = float2 (sin (uv .y * frequency + t )+ 0.5 * sin (uv .y * frequency * 2.3 - t * 1.3 ),cos (uv .x * frequency + t * 0.9 )+ 0.5 * cos (uv .x * frequency * 1.9 + t * 1.1 ))* amount ;\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((clamp (uv + d ,0.0 ,1.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+  }
+ ]
+}

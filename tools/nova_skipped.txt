@@ -1,134 +1,109 @@
 Nova XML -> Dxa Scan & Skip Summary
 Total XML files: 1873
 Parsed successfully: 1873
-Convertible: 0
-Existing/duplicate: 853
-Unsupported/other skipped: 1020
+Convertible: 595
+Existing/duplicate: 26
+Unsupported/other skipped: 1252
 Malformed: 0
-Single-pass convertible: 0
-Multi-pass convertible: 0
+Single-pass convertible: 522
+Multi-pass convertible: 73
 Compute pixel-parallel convertible (XML): 0
-Convertible with matched thumbnail: 0
-Convertible without thumbnail: 0
+Convertible with matched thumbnail: 510
+Convertible without thumbnail: 85
 Standalone .comp compute shaders scanned: 23
 
 Counts by skip reason:
-  existing_key: 514
-  internal_or_deprecated: 169
-  unsupported_preprocessor: 146
-  multipass_iteration_unsupported: 57
-  unsupported_partial_output_write: 50
-  invalid_choice_options:blendMode: 47
-  screen_stage_unsupported: 45
-  cpu_or_script_stage: 37
-  unsupported_texture_src:comp: 28
-  unsupported_builtin:acLayerNorm: 24
-  unresolved_identifier:gmLum: 23
+  internal_or_deprecated: 172
+  unsupported_preprocessor: 161
+  screen_stage_unsupported: 76
+  multipass_iteration_unsupported: 62
+  unsupported_partial_output_write: 54
+  invalid_choice_options:blendMode: 49
+  cpu_or_script_stage: 42
+  cpu_or_kotlin_stage:mblooks: 39
+  multipass_multi_input_unsupported: 39
+  cpu_or_kotlin_stage:transform: 34
+  unsupported_texture_src:comp: 29
+  unresolved_identifier:gmLum: 28
+  unsupported_builtin:acLayerNorm: 25
+  uint_usage: 23
   unsupported_builtin:acLayerToScreen: 22
   unsupported_param:orient: 22
-  cpu_or_kotlin_stage:mblooks: 21
-  unresolved_sampler:hblur: 20
-  cpu_or_kotlin_stage:transform: 18
+  unresolved_sampler:hblur: 19
+  external_layer_input: 13
   missing_shader: 13
-  multipass_multi_input_unsupported: 13
-  uint_usage: 11
-  external_layer_input: 8
-  unresolved_identifier:f: 8
-  unresolved_identifier:getTexSize: 8
+  multipass_cycle: 11
+  unsupported_texture_src:image: 11
+  multipass_resolution_semantics: 10
+  unresolved_identifier:f: 10
+  unsupported_sampler_param: 10
+  unresolved_identifier:getTexSize: 9
+  unsupported_builtin:acLayerCenter: 8
   unsupported_builtin:acRascunho: 8
   unsupported_texture_src:textures/black.png: 8
-  multipass_resolution_semantics: 7
   unsupported_builtin:acLayerCenterNorm: 7
-  unsupported_sampler_param: 7
-  multipass_cycle: 6
-  unsupported_builtin:acLayerCenter: 6
-  unsupported_texture_src:image: 6
-  mutable_global: 5
-  unresolved_identifier:highp: 5
+  mutable_global: 6
+  unresolved_identifier:highp: 6
+  unsupported_identifier:uintBitsToFloat: 6
+  dynamic_loop: 5
+  unsupported_builtin:acCamada: 5
   unsupported_identifier:discard: 5
+  cpu_or_kotlin_stage:text: 4
   invalid_choice_options:axis: 4
   invalid_choice_options:mode: 4
+  multipass_feedback: 4
   unresolved_identifier:s: 4
+  unsupported_builtin:acEntradaDePe: 4
   unsupported_builtin:acPreviewSize: 4
+  unsupported_identifier:fwidth: 4
   unsupported_identifier:while: 4
-  duplicate_name:rgbsplit: 3
-  dynamic_loop: 3
+  unsupported_param:hue-disc: 4
   invalid_choice_options:centerChannel: 3
   invalid_choice_options:direction: 3
   invalid_choice_options:fadeType: 3
   invalid_choice_options:rmode: 3
-  multipass_feedback: 3
-  possible_duplicate:bcchalftone: 3
-  possible_duplicate:gmaurora: 3
-  possible_duplicate:unichromab: 3
   unresolved_identifier:vs_COLOR0: 3
   unsupported_builtin:acProgress: 3
-  unsupported_identifier:uintBitsToFloat: 3
+  unsupported_builtin:acTamanhoDaTela: 3
   unsupported_param:float: 3
-  unsupported_param:hue-disc: 3
+  unsupported_texture_src:backdrop: 3
+  bitwise_operation: 2
   cpu_or_kotlin_stage:rsmb: 2
-  cpu_or_kotlin_stage:text: 2
   cpu_or_kotlin_stage:twixtor: 2
   cpu_or_kotlin_stage:widetime: 2
-  duplicate_name:bcchalftone: 2
-  duplicate_name:bcclensblur: 2
-  duplicate_name:bccripple: 2
-  duplicate_name:channelmixer: 2
-  duplicate_name:deepglow: 2
-  duplicate_name:directionalblur: 2
-  duplicate_name:dropshadow: 2
-  duplicate_name:emboss: 2
-  duplicate_name:filmgrain: 2
-  duplicate_name:flicker: 2
-  duplicate_name:gaussianblur: 2
-  duplicate_name:kaleidoscope: 2
-  duplicate_name:motionblur: 2
-  duplicate_name:novatojilensdistoration: 2
-  duplicate_name:novatojilumakey3: 2
-  duplicate_name:pixelate: 2
-  duplicate_name:posterize: 2
-  duplicate_name:ripple: 2
-  duplicate_name:sglow: 2
-  duplicate_name:sharpen: 2
-  duplicate_name:sshake: 2
-  duplicate_name:starfield: 2
-  duplicate_name:unsharpmask: 2
-  duplicate_name:voronoicells: 2
-  duplicate_name:wavewarp: 2
+  duplicate_name:novagmrgbsplit: 2
+  duplicate_name:novalensdistortion: 2
+  invalid_choice_options:dotsMode: 2
   invalid_choice_options:gradType: 2
   invalid_choice_options:palette: 2
   invalid_choice_options:quality: 2
-  possible_duplicate:aefractalnoise: 2
-  possible_duplicate:aeinvert: 2
-  possible_duplicate:aeradialblur: 2
-  possible_duplicate:aetwirl: 2
-  possible_duplicate:flicker: 2
-  possible_duplicate:gmanaglyph: 2
-  possible_duplicate:gmcrt: 2
-  possible_duplicate:gmhalation: 2
-  possible_duplicate:motionblur: 2
-  possible_duplicate:nvlightsweep: 2
-  possible_duplicate:rays: 2
-  possible_duplicate:umanamorphic: 2
-  possible_duplicate:unsharpmask: 2
   unresolved_identifier:lowp: 2
+  unresolved_identifier:mn: 2
   unresolved_sampler:preBuf: 2
+  unsupported_builtin:acBufferNoPonto: 2
   unsupported_builtin:acCamera3D: 2
   unsupported_builtin:acLTS: 2
-  unsupported_texture_src:backdrop: 2
+  unsupported_param:lut: 2
   unsupported_texture_src:original: 2
   unsupported_texture_src:textures/iChannel1.png: 2
   cpu_or_kotlin_stage:aeshatter: 1
   cpu_or_kotlin_stage:ballaction: 1
+  cpu_or_kotlin_stage:bccshatter: 1
   cpu_or_kotlin_stage:capaaovento: 1
   cpu_or_kotlin_stage:carddance: 1
   cpu_or_kotlin_stage:cardwipe: 1
+  cpu_or_kotlin_stage:distortrgb: 1
+  cpu_or_kotlin_stage:element3d: 1
   cpu_or_kotlin_stage:extrude3d: 1
   cpu_or_kotlin_stage:glitchify: 1
   cpu_or_kotlin_stage:growbounds: 1
   cpu_or_kotlin_stage:jpegdamage: 1
+  cpu_or_kotlin_stage:liquify: 1
   cpu_or_kotlin_stage:maskpngscatter: 1
+  cpu_or_kotlin_stage:meshwarp: 1
   cpu_or_kotlin_stage:motiondetect: 1
+  cpu_or_kotlin_stage:ominodiffusion: 1
+  cpu_or_kotlin_stage:opticalflares: 1
   cpu_or_kotlin_stage:particlesystemsii: 1
   cpu_or_kotlin_stage:particleworld: 1
   cpu_or_kotlin_stage:particular: 1
@@ -137,204 +112,40 @@ Counts by skip reason:
   cpu_or_kotlin_stage:tile: 1
   cpu_or_kotlin_stage:time: 1
   cpu_or_kotlin_stage:timeslice: 1
-  duplicate_name:ae4colorgradient: 1
-  duplicate_name:aeanglecontrol: 1
-  duplicate_name:aeapplycolorlut: 1
-  duplicate_name:aeaudiospectrum: 1
-  duplicate_name:aeaudiowaveform: 1
-  duplicate_name:aebevelalpha: 1
-  duplicate_name:aecheckboxcontrol: 1
-  duplicate_name:aecolorcontrol: 1
-  duplicate_name:aedirectionalblur: 1
-  duplicate_name:aedisplacementmap: 1
-  duplicate_name:aedropshadow: 1
-  duplicate_name:aefill: 1
-  duplicate_name:aeinvert: 1
-  duplicate_name:aelevels: 1
-  duplicate_name:aelinearwipe: 1
-  duplicate_name:aeliquify: 1
-  duplicate_name:aelumetri: 1
-  duplicate_name:aemeshwarp: 1
-  duplicate_name:aeopticalflares: 1
-  duplicate_name:aeopticscompensation: 1
-  duplicate_name:aepointcontrol: 1
-  duplicate_name:aeradialblur: 1
-  duplicate_name:aeslidercontrol: 1
-  duplicate_name:aetint: 1
-  duplicate_name:aetritone: 1
-  duplicate_name:aetwirl: 1
-  duplicate_name:aevibrance: 1
-  duplicate_name:aewarp: 1
-  duplicate_name:aewavewarp: 1
-  duplicate_name:autoshake: 1
-  duplicate_name:backdrop: 1
-  duplicate_name:bcc3dimageshatter: 1
-  duplicate_name:bccbrightnesscontrast: 1
-  duplicate_name:bccchromafan: 1
-  duplicate_name:bcccolorcorrection: 1
-  duplicate_name:bcccrossglitch: 1
-  duplicate_name:bccdirectionalblur: 1
-  duplicate_name:bccdisplacementmap: 1
-  duplicate_name:bccdropshadow: 1
-  duplicate_name:bccfastfilmglow: 1
-  duplicate_name:bccfilmgrain: 1
-  duplicate_name:bcclightleaks: 1
-  duplicate_name:bcclightwrap: 1
-  duplicate_name:bccmagicsharp: 1
-  duplicate_name:bccprism: 1
-  duplicate_name:bccrain: 1
-  duplicate_name:bccraysring: 1
-  duplicate_name:bccraystextured: 1
-  duplicate_name:bccrippledissolve: 1
-  duplicate_name:bcctritone: 1
-  duplicate_name:bleed: 1
-  duplicate_name:blink: 1
-  duplicate_name:blobtrackerv2: 1
-  duplicate_name:blockdissolve: 1
-  duplicate_name:box: 1
-  duplicate_name:boxblur: 1
-  duplicate_name:bulge: 1
-  duplicate_name:chromakey: 1
-  duplicate_name:clouds: 1
-  duplicate_name:coloradjust: 1
-  duplicate_name:colorbalance: 1
-  duplicate_name:colorize: 1
-  duplicate_name:contourgradient: 1
-  duplicate_name:contourlines: 1
-  duplicate_name:displacementmap: 1
-  duplicate_name:drawingprogress: 1
-  duplicate_name:duotone: 1
-  duplicate_name:edgedetect: 1
-  duplicate_name:edgeglow: 1
-  duplicate_name:energybeam: 1
-  duplicate_name:exposure: 1
-  duplicate_name:fade: 1
-  duplicate_name:feather: 1
-  duplicate_name:fillbehind: 1
-  duplicate_name:flip: 1
-  duplicate_name:fractalridges: 1
-  duplicate_name:glow: 1
-  duplicate_name:glowscan: 1
-  duplicate_name:gradientmap: 1
-  duplicate_name:grid: 1
-  duplicate_name:grunge: 1
-  duplicate_name:highlightshadow: 1
-  duplicate_name:huesaturationae: 1
-  duplicate_name:hueshift: 1
-  duplicate_name:innerblur: 1
-  duplicate_name:innerglow: 1
-  duplicate_name:invert: 1
-  duplicate_name:iridescence: 1
-  duplicate_name:lensblur: 1
-  duplicate_name:lensflare: 1
-  duplicate_name:levels: 1
-  duplicate_name:lightning: 1
-  duplicate_name:linearstreaks: 1
-  duplicate_name:liquidglass: 1
-  duplicate_name:longshadow: 1
-  duplicate_name:lumakey: 1
-  duplicate_name:magnifybackground: 1
-  duplicate_name:mattechoker: 1
-  duplicate_name:mblooks2strip: 1
-  duplicate_name:mblooksautoshoulder: 1
-  duplicate_name:mblookscolorista: 1
-  duplicate_name:mblooksedgesoftness: 1
-  duplicate_name:mblookshazeflare: 1
-  duplicate_name:mblookshuesaturation: 1
-  duplicate_name:mblooksmojoii: 1
-  duplicate_name:mblooksnegbleach: 1
-  duplicate_name:mblooksrangedsat: 1
-  duplicate_name:mblooksspotexposure: 1
-  duplicate_name:mblookswarmcool: 1
-  duplicate_name:mosaic: 1
-  duplicate_name:movealongpath: 1
-  duplicate_name:noise: 1
+  cpu_or_kotlin_stage:unichromab: 1
+  cpu_or_kotlin_stage:univhs: 1
+  cpu_or_kotlin_stage:vector: 1
+  cpu_or_kotlin_stage:warpbubble: 1
+  duplicate_name:novaanamorphicstreak: 1
+  duplicate_name:novachannelmixer: 1
+  duplicate_name:novacrt: 1
+  duplicate_name:novadirectionalblur: 1
+  duplicate_name:novaemboss: 1
+  duplicate_name:novafilmgrain: 1
   duplicate_name:novafisheye: 1
   duplicate_name:novagmgodrays: 1
+  duplicate_name:novagmkaleidoscope: 1
+  duplicate_name:novagmpixelate: 1
+  duplicate_name:novagmposterize: 1
+  duplicate_name:novagmripple: 1
+  duplicate_name:novagmstarfield: 1
   duplicate_name:novagmtiltshift: 1
+  duplicate_name:novagmunsharp: 1
   duplicate_name:novagmvhs: 1
+  duplicate_name:novagmvoronoi: 1
+  duplicate_name:novagmwavewarp: 1
+  duplicate_name:novanvumdeepbloom: 1
+  duplicate_name:novanvumedgeoutline: 1
+  duplicate_name:novanvumglitchblocks: 1
   duplicate_name:novatojibrightnesscontrast2: 1
-  duplicate_name:novaunmult: 1
-  duplicate_name:nvfire: 1
-  duplicate_name:nvfrost: 1
-  duplicate_name:nvlightsweep: 1
-  duplicate_name:nvmanga: 1
-  duplicate_name:nvpixelsort: 1
-  duplicate_name:nvraindrops: 1
-  duplicate_name:nvsketch: 1
-  duplicate_name:nvtoon: 1
-  duplicate_name:nvwatercolor: 1
-  duplicate_name:offset: 1
-  duplicate_name:ominodiffusion: 1
-  duplicate_name:oscillate: 1
-  duplicate_name:outline: 1
-  duplicate_name:parenthelper: 1
-  duplicate_name:pedg: 1
-  duplicate_name:polar: 1
-  duplicate_name:pulseopacity: 1
-  duplicate_name:pulsesize: 1
-  duplicate_name:radialblur: 1
-  duplicate_name:radialrays: 1
-  duplicate_name:radialwipe: 1
-  duplicate_name:repeat: 1
-  duplicate_name:replacecolor: 1
-  duplicate_name:ring: 1
-  duplicate_name:roughenedges: 1
-  duplicate_name:saturationvibrance: 1
-  duplicate_name:sblurmocurves: 1
-  duplicate_name:scaleassist: 1
-  duplicate_name:scanlines: 1
-  duplicate_name:sdistortchroma: 1
-  duplicate_name:sdistortrgb: 1
-  duplicate_name:sdropshadow: 1
-  duplicate_name:sedgecolorize: 1
-  duplicate_name:semboss: 1
-  duplicate_name:sfilmdamage: 1
-  duplicate_name:sglint: 1
-  duplicate_name:sgradient: 1
-  duplicate_name:shalftone: 1
-  duplicate_name:shotspots: 1
-  duplicate_name:smear: 1
-  duplicate_name:smoothedges: 1
-  duplicate_name:softglow: 1
-  duplicate_name:solid: 1
-  duplicate_name:spherize: 1
-  duplicate_name:spin: 1
-  duplicate_name:splittone: 1
-  duplicate_name:spsykoblobs: 1
-  duplicate_name:spsykostripes: 1
-  duplicate_name:ssharpen: 1
-  duplicate_name:stextureflux: 1
-  duplicate_name:stextureplasma: 1
-  duplicate_name:stripes: 1
-  duplicate_name:swarpbubble: 1
-  duplicate_name:swing: 1
-  duplicate_name:temperature: 1
-  duplicate_name:textrandomizer: 1
-  duplicate_name:threshold: 1
-  duplicate_name:tiles: 1
-  duplicate_name:timecode: 1
-  duplicate_name:timequant: 1
-  duplicate_name:tunnel: 1
-  duplicate_name:turbulentdisplace: 1
-  duplicate_name:twirl: 1
-  duplicate_name:unichromab: 1
-  duplicate_name:unichromdisplace: 1
-  duplicate_name:uniedgeglow: 1
-  duplicate_name:unilcdpixels: 1
-  duplicate_name:unistipple: 1
-  duplicate_name:univhs: 1
-  duplicate_name:uniwobblewarp: 1
-  duplicate_name:vignette: 1
-  duplicate_name:vortexblur: 1
-  duplicate_name:yyramp: 1
   invalid_choice_options:WHITEOUT: 1
   invalid_choice_options:aspectMode: 1
   invalid_choice_options:backBlendMode: 1
+  invalid_choice_options:blend: 1
+  invalid_choice_options:blurShape: 1
   invalid_choice_options:colorMode: 1
   invalid_choice_options:curlFrom: 1
   invalid_choice_options:detail: 1
-  invalid_choice_options:dotsMode: 1
   invalid_choice_options:edgeSide: 1
   invalid_choice_options:edges: 1
   invalid_choice_options:filterMode: 1
@@ -354,100 +165,53 @@ Counts by skip reason:
   invalid_choice_options:typeComet: 1
   invalid_choice_options:useSecondTexture: 1
   invalid_choice_options:viewMode: 1
+  invalid_choice_options:warpStyle: 1
   invalid_param_range:bleed: 1
   invalid_xyz_param:rotDeg: 1
   multipass_missing_target: 1
-  possible_duplicate:ae4colorgradient: 1
-  possible_duplicate:aeaudiospectrum: 1
-  possible_duplicate:aedisplacementmap: 1
-  possible_duplicate:aeelement: 1
-  possible_duplicate:aefill: 1
-  possible_duplicate:aelinearwipe: 1
-  possible_duplicate:aetritone: 1
-  possible_duplicate:aevibrance: 1
-  possible_duplicate:aewarp: 1
-  possible_duplicate:bcclensblur: 1
-  possible_duplicate:bccprism: 1
-  possible_duplicate:bccrain: 1
-  possible_duplicate:bccripple: 1
-  possible_duplicate:brightnesscontrast: 1
-  possible_duplicate:brokenglass: 1
-  possible_duplicate:bumpmap: 1
-  possible_duplicate:channelmixer: 1
-  possible_duplicate:colorbalance: 1
-  possible_duplicate:dissolve: 1
-  possible_duplicate:duotone: 1
-  possible_duplicate:gaussianblur: 1
-  possible_duplicate:glass: 1
-  possible_duplicate:glow: 1
-  possible_duplicate:gmtealorange: 1
-  possible_duplicate:gradientmap: 1
-  possible_duplicate:liquidglass: 1
-  possible_duplicate:longshadow: 1
-  possible_duplicate:mblooksspotexposure: 1
-  possible_duplicate:mosaic: 1
-  possible_duplicate:novaexposure: 1
-  possible_duplicate:novaoldfilm: 1
-  possible_duplicate:novasnow: 1
-  possible_duplicate:novatojicclens: 1
-  possible_duplicate:novatojilensdistoration: 1
-  possible_duplicate:nvbokeh: 1
-  possible_duplicate:nvfire: 1
-  possible_duplicate:nvtwitch: 1
-  possible_duplicate:nvwatercolor: 1
-  possible_duplicate:pagecurl: 1
-  possible_duplicate:posterize: 1
-  possible_duplicate:repeat: 1
-  possible_duplicate:sblurmocurves: 1
-  possible_duplicate:scanlines: 1
-  possible_duplicate:sglint: 1
-  possible_duplicate:sgradient: 1
-  possible_duplicate:shotspots: 1
-  possible_duplicate:smear: 1
-  possible_duplicate:softglow: 1
-  possible_duplicate:spsykoblobs: 1
-  possible_duplicate:spsykostripes: 1
-  possible_duplicate:squeeze: 1
-  possible_duplicate:stretch: 1
-  possible_duplicate:temperature: 1
-  possible_duplicate:tilerotate: 1
-  possible_duplicate:tileshift: 1
-  possible_duplicate:tunnel: 1
-  possible_duplicate:turbulentdisplace: 1
-  possible_duplicate:umsynthwave: 1
-  possible_duplicate:univhs: 1
-  possible_duplicate:vignette: 1
   unresolved_identifier:al: 1
+  unresolved_identifier:c: 1
+  unresolved_identifier:mediump: 1
   unresolved_identifier:q: 1
+  unresolved_identifier:tanh: 1
   unresolved_identifier:u: 1
+  unresolved_identifier:w2: 1
   unresolved_identifier:xFFFFFFFFu: 1
+  unresolved_sampler:blurH: 1
+  unresolved_sampler:chuva: 1
   unresolved_sampler:ds1: 1
   unresolved_sampler:emitBuf: 1
+  unresolved_sampler:hdist: 1
   unresolved_sampler:hstreak: 1
-  unsupported_builtin:acBufferNoPonto: 1
+  unresolved_sampler:img: 1
   unsupported_builtin:acFrameDuration: 1
   unsupported_builtin:acParaTela: 1
-  unsupported_builtin:acTamanhoDaTela: 1
   unsupported_builtin:acTamanhoDoTexto: 1
   unsupported_identifier:dFdx: 1
   unsupported_identifier:floatBitsToInt: 1
-  unsupported_identifier:fwidth: 1
   unsupported_identifier:gl_Position: 1
+  unsupported_identifier:struct: 1
   unsupported_identifier:trunc: 1
   unsupported_output_usage: 1
   unsupported_param:curve: 1
   unsupported_param:cycle: 1
   unsupported_selector_values:direction: 1
+  unsupported_selector_values:warpStyle: 1
+  unsupported_texture_src:audio: 1
   unsupported_texture_src:colorista-curves: 1
   unsupported_texture_src:filmconvert-grain: 1
+  unsupported_texture_src:glow-ae: 1
   unsupported_texture_src:resource/grunge_a.png: 1
+  unsupported_texture_src:spectrum: 1
   unsupported_texture_src:textures/LUT/R.png: 1
   unsupported_texture_src:textures/code.png: 1
   unsupported_texture_src:textures/cubemaps.png: 1
   unsupported_texture_src:textures/dith.png: 1
   unsupported_texture_src:textures/fence.png: 1
+  unsupported_texture_src:textures/iChannel4.png: 1
   unsupported_texture_src:textures/rgbanoise.png: 1
   unsupported_texture_src:video: 1
+  unsupported_texture_src:waveform: 1
 
 Compute XML classifications:
   none: 0
@@ -470,14 +234,15 @@ Standalone .comp compute shader classifications:
   unresolved_sampler:uI1: 1
 
 Counts by suite:
-  Nova: 1166
-  Node Video: 357
-  Ultra Motion: 131
-  After Effects: 63
-  Sapphire: 51
-  Red Giant: 49
-  Boris FX: 33
-  Blurr: 23
+  Alight Motion: 657
+  Nova: 415
+  Node Video: 307
+  Ultra Motion: 141
+  Boris FX: 84
+  Gold Motion: 77
+  After Effects: 71
+  Blurr: 62
+  Red Giant: 59
 
 Standalone .comp compute shaders (grouped by classification):
 [comp:compute_bitwise_operation] (1)
@@ -520,16 +285,25 @@ Standalone .comp compute shaders (grouped by classification):
   rsmb/reamostrar.comp
 
 Skipped entries (grouped by reason, then source_path):
+[bitwise_operation] (2)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-twirl.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/threshold.xml
 [cpu_or_kotlin_stage:aeshatter] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/ae-shatter.xml
 [cpu_or_kotlin_stage:ballaction] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/cc-ball-action.xml
+[cpu_or_kotlin_stage:bccshatter] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-3d-image-shatter.xml
 [cpu_or_kotlin_stage:capaaovento] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/capa-ao-vento.xml
 [cpu_or_kotlin_stage:carddance] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/ae-card-dance.xml
 [cpu_or_kotlin_stage:cardwipe] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/ae-card-wipe.xml
+[cpu_or_kotlin_stage:distortrgb] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-distort-rgb.xml
+[cpu_or_kotlin_stage:element3d] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-element-3d.xml
 [cpu_or_kotlin_stage:extrude3d] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/extrude3d.xml
 [cpu_or_kotlin_stage:glitchify] (1)
@@ -538,32 +312,58 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/expandir-bordas.xml
 [cpu_or_kotlin_stage:jpegdamage] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/sapphire-jpeg-damage.xml
+[cpu_or_kotlin_stage:liquify] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-liquify.xml
 [cpu_or_kotlin_stage:maskpngscatter] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/mask-png-scatter.xml
-[cpu_or_kotlin_stage:mblooks] (21)
+[cpu_or_kotlin_stage:mblooks] (39)
+  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-2-strip-process.xml
   /storage/emulated/0/MT2/extracted/assets/effects/mblooks-4-way-color.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-auto-shoulder.xml
   /storage/emulated/0/MT2/extracted/assets/effects/mblooks-black-white.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-channel-mixer.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-chromatic-aberration.xml
   /storage/emulated/0/MT2/extracted/assets/effects/mblooks-color-blend.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-colorista.xml
   /storage/emulated/0/MT2/extracted/assets/effects/mblooks-contrast.xml
   /storage/emulated/0/MT2/extracted/assets/effects/mblooks-curves.xml
   /storage/emulated/0/MT2/extracted/assets/effects/mblooks-diffusion.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-duotone.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-edge-softness.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-exposure.xml
   /storage/emulated/0/MT2/extracted/assets/effects/mblooks-film-negative.xml
   /storage/emulated/0/MT2/extracted/assets/effects/mblooks-film-print.xml
   /storage/emulated/0/MT2/extracted/assets/effects/mblooks-grad-exposure.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-gradient.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-haze-flare.xml
   /storage/emulated/0/MT2/extracted/assets/effects/mblooks-hsl-colors.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-hue-saturation.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-lens-distortion.xml
   /storage/emulated/0/MT2/extracted/assets/effects/mblooks-lens-vignette.xml
   /storage/emulated/0/MT2/extracted/assets/effects/mblooks-lift-gamma-gain.xml
   /storage/emulated/0/MT2/extracted/assets/effects/mblooks-lightflex.xml
   /storage/emulated/0/MT2/extracted/assets/effects/mblooks-lut.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-mojo-ii.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-neg-bleach-bypass.xml
   /storage/emulated/0/MT2/extracted/assets/effects/mblooks-optical-diffusion.xml
   /storage/emulated/0/MT2/extracted/assets/effects/mblooks-pop.xml
   /storage/emulated/0/MT2/extracted/assets/effects/mblooks-print-bleach-bypass.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-ranged-saturation.xml
   /storage/emulated/0/MT2/extracted/assets/effects/mblooks-s-curve.xml
   /storage/emulated/0/MT2/extracted/assets/effects/mblooks-saturation.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-spot-exposure.xml
   /storage/emulated/0/MT2/extracted/assets/effects/mblooks-telecine-net.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-vignette.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-warm-cool.xml
   /storage/emulated/0/MT2/extracted/assets/effects/mblooks.xml
+[cpu_or_kotlin_stage:meshwarp] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-mesh-warp.xml
 [cpu_or_kotlin_stage:motiondetect] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/sapphire-motion-detect.xml
+[cpu_or_kotlin_stage:ominodiffusion] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/omino-diffusion.xml
+[cpu_or_kotlin_stage:opticalflares] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-optical-flares.xml
 [cpu_or_kotlin_stage:particlesystemsii] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/cc-particle-systems-ii.xml
 [cpu_or_kotlin_stage:particleworld] (1)
@@ -577,7 +377,9 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/rsmb.xml
 [cpu_or_kotlin_stage:shatter3d] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/shatter.xml
-[cpu_or_kotlin_stage:text] (2)
+[cpu_or_kotlin_stage:text] (4)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-text-randomize.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-timecode.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-text-spacing.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-text-transform.xml
 [cpu_or_kotlin_stage:tile] (1)
@@ -586,36 +388,62 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/posterize-time.xml
 [cpu_or_kotlin_stage:timeslice] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/sapphire-time-slice.xml
-[cpu_or_kotlin_stage:transform] (18)
+[cpu_or_kotlin_stage:transform] (34)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-auto-shake.xml
   /storage/emulated/0/MT2/extracted/assets/effects/am-blink-legacy.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-blink.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-fade.xml
   /storage/emulated/0/MT2/extracted/assets/effects/am-flicker-legacy.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-flicker.xml
   /storage/emulated/0/MT2/extracted/assets/effects/am-move-along-path-legacy.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-move-along-path.xml
   /storage/emulated/0/MT2/extracted/assets/effects/am-move-along-path2-legacy.xml
   /storage/emulated/0/MT2/extracted/assets/effects/am-oscillate-legacy.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-oscillate.xml
   /storage/emulated/0/MT2/extracted/assets/effects/am-oscillate2-legacy.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-parenting-helper.xml
   /storage/emulated/0/MT2/extracted/assets/effects/am-pulse-opacity-legacy.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-pulse-opacity.xml
   /storage/emulated/0/MT2/extracted/assets/effects/am-pulse-size-legacy.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-pulse-size.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-repeat.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-scale-assist.xml
   /storage/emulated/0/MT2/extracted/assets/effects/am-shake-parts.xml
   /storage/emulated/0/MT2/extracted/assets/effects/am-swing-legacy.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-swing.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-time-quantize.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/motion-blur.xml
   /storage/emulated/0/MT2/extracted/assets/effects/oscillate.xml
   /storage/emulated/0/MT2/extracted/assets/effects/sig-bounce.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/sig-flicker.xml
   /storage/emulated/0/MT2/extracted/assets/effects/sig-orbit.xml
   /storage/emulated/0/MT2/extracted/assets/effects/sig-pendulum.xml
   /storage/emulated/0/MT2/extracted/assets/effects/sig-pulse.xml
   /storage/emulated/0/MT2/extracted/assets/effects/sig-signal.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/sig-spin.xml
   /storage/emulated/0/MT2/extracted/assets/effects/sig-spring.xml
   /storage/emulated/0/MT2/extracted/assets/effects/sig-vibrate.xml
 [cpu_or_kotlin_stage:twixtor] (2)
   /storage/emulated/0/MT2/extracted/assets/effects/twixtor-pro.xml
   /storage/emulated/0/MT2/extracted/assets/effects/twixtor.xml
+[cpu_or_kotlin_stage:unichromab] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/uni-chromatic-aberration.xml
+[cpu_or_kotlin_stage:univhs] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/uni-vhs.xml
+[cpu_or_kotlin_stage:vector] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-drawing-progress.xml
+[cpu_or_kotlin_stage:warpbubble] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-warp-bubble.xml
 [cpu_or_kotlin_stage:widetime] (2)
   /storage/emulated/0/MT2/extracted/assets/effects/cc-force-motion-blur.xml
   /storage/emulated/0/MT2/extracted/assets/effects/cc-wide-time.xml
-[cpu_or_script_stage] (37)
+[cpu_or_script_stage] (42)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-3D_Particles_Beta.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-Sparks.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-T_sharpen.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-aemoblur.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-blink2.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-blurmocurves.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-chromakey-advanced.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-chromakey.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-counter.xml
@@ -634,10 +462,13 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-replacecolor.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-s3d-hollowbox.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-s_dissolveshake.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-s_shake.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-scaleassist.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-shake-parts.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-shake2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxchromabbr.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxgaussianblurplus.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxmoblurplus.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxobjectevo.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxtransform2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxvshake.xml
@@ -649,996 +480,77 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-textrand.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-timecode.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-voronoi2.xml
-[duplicate_name:ae4colorgradient] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-4-color-gradient.xml
-[duplicate_name:aeanglecontrol] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-angle-control.xml
-[duplicate_name:aeapplycolorlut] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-apply-color-lut.xml
-[duplicate_name:aeaudiospectrum] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-audio-spectrum.xml
-[duplicate_name:aeaudiowaveform] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-audio-waveform.xml
-[duplicate_name:aebevelalpha] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bevel-alpha.xml
-[duplicate_name:aecheckboxcontrol] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-checkbox-control.xml
-[duplicate_name:aecolorcontrol] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-color-control.xml
-[duplicate_name:aedirectionalblur] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-directional-blur.xml
-[duplicate_name:aedisplacementmap] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-displacement-map.xml
-[duplicate_name:aedropshadow] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-drop-shadow.xml
-[duplicate_name:aefill] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-fill.xml
-[duplicate_name:aeinvert] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-invert.xml
-[duplicate_name:aelevels] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-levels.xml
-[duplicate_name:aelinearwipe] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-linear-wipe.xml
-[duplicate_name:aeliquify] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-liquify.xml
-[duplicate_name:aelumetri] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-lumetri.xml
-[duplicate_name:aemeshwarp] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-mesh-warp.xml
-[duplicate_name:aeopticalflares] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-optical-flares.xml
-[duplicate_name:aeopticscompensation] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-optics-compensation.xml
-[duplicate_name:aepointcontrol] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-point-control.xml
-[duplicate_name:aeradialblur] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-radial-blur.xml
-[duplicate_name:aeslidercontrol] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-slider-control.xml
-[duplicate_name:aetint] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-tint.xml
-[duplicate_name:aetritone] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-tritone.xml
-[duplicate_name:aetwirl] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-twirl.xml
-[duplicate_name:aevibrance] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-vibrance.xml
-[duplicate_name:aewarp] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-warp.xml
-[duplicate_name:aewavewarp] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-wave-warp.xml
-[duplicate_name:autoshake] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-auto-shake.xml
-[duplicate_name:backdrop] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-copy-background.xml
-[duplicate_name:bcc3dimageshatter] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-3d-image-shatter.xml
-[duplicate_name:bccbrightnesscontrast] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-brightness-contrast.xml
-[duplicate_name:bccchromafan] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-chroma-fan.xml
-[duplicate_name:bcccolorcorrection] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-color-correction.xml
-[duplicate_name:bcccrossglitch] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-cross-glitch.xml
-[duplicate_name:bccdirectionalblur] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-directional-blur.xml
-[duplicate_name:bccdisplacementmap] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-displacement-map.xml
-[duplicate_name:bccdropshadow] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-drop-shadow.xml
-[duplicate_name:bccfastfilmglow] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-fast-film-glow.xml
-[duplicate_name:bccfilmgrain] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-film-grain.xml
-[duplicate_name:bcchalftone] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-halftone.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-halftone_dots2.xml
-[duplicate_name:bcclensblur] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-lens-blur.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxlensblurobs.xml
-[duplicate_name:bcclightleaks] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-light-leaks.xml
-[duplicate_name:bcclightwrap] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-light-wrap.xml
-[duplicate_name:bccmagicsharp] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-magic-sharp.xml
-[duplicate_name:bccprism] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-prism.xml
-[duplicate_name:bccrain] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bccrain.xml
-[duplicate_name:bccraysring] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-rays-ring.xml
-[duplicate_name:bccraystextured] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-rays-textured.xml
-[duplicate_name:bccripple] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-ripple.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-bcc_ripple.xml
-[duplicate_name:bccrippledissolve] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-ripple-dissolve.xml
-[duplicate_name:bcctritone] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-tritone.xml
-[duplicate_name:bleed] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bleed.xml
-[duplicate_name:blink] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-blink.xml
-[duplicate_name:blobtrackerv2] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/blob-tracker-v2.xml
-[duplicate_name:blockdissolve] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-block-dissolve.xml
-[duplicate_name:box] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-box.xml
-[duplicate_name:boxblur] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxboxblurplus.xml
-[duplicate_name:bulge] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-pinch-bulge.xml
-[duplicate_name:channelmixer] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/channel-mixer.xml
+[duplicate_name:novaanamorphicstreak] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/gm-anamorphic.xml
+[duplicate_name:novachannelmixer] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/gm-channel_mixer.xml
-[duplicate_name:chromakey] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/chroma-key.xml
-[duplicate_name:clouds] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/clouds.xml
-[duplicate_name:coloradjust] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-coloradj.xml
-[duplicate_name:colorbalance] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/color-balance.xml
-[duplicate_name:colorize] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-colorize.xml
-[duplicate_name:contourgradient] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-contour-gradient.xml
-[duplicate_name:contourlines] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-contour-lines.xml
-[duplicate_name:deepglow] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/deep-glow.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxdeepglow.xml
-[duplicate_name:directionalblur] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/directional-blur.xml
+[duplicate_name:novacrt] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/gm-crt.xml
+[duplicate_name:novadirectionalblur] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/gm-directional_blur.xml
-[duplicate_name:displacementmap] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/displace.xml
-[duplicate_name:drawingprogress] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-drawing-progress.xml
-[duplicate_name:dropshadow] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/drop-shadow.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-3drop_shadow.xml
-[duplicate_name:duotone] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/duotone.xml
-[duplicate_name:edgedetect] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/edge-detect.xml
-[duplicate_name:edgeglow] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-edge-glow.xml
-[duplicate_name:emboss] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/emboss.xml
+[duplicate_name:novaemboss] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/gm-emboss.xml
-[duplicate_name:energybeam] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/energy-beam.xml
-[duplicate_name:exposure] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-exposure.xml
-[duplicate_name:fade] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-fade.xml
-[duplicate_name:feather] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-feather.xml
-[duplicate_name:fillbehind] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-fill-behind.xml
-[duplicate_name:filmgrain] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/film-grain.xml
+[duplicate_name:novafilmgrain] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/gm-film_grain.xml
-[duplicate_name:flicker] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-flicker.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/sig-flicker.xml
-[duplicate_name:flip] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-flip-layer.xml
-[duplicate_name:fractalridges] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-fractal-ridges.xml
-[duplicate_name:gaussianblur] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/gaussian-blur.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxgaussianblurplus.xml
-[duplicate_name:glow] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/glow.xml
-[duplicate_name:glowscan] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-glow-scan.xml
-[duplicate_name:gradientmap] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/gradient-map.xml
-[duplicate_name:grid] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/grid.xml
-[duplicate_name:grunge] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-grunge.xml
-[duplicate_name:highlightshadow] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-highlights-shadows.xml
-[duplicate_name:huesaturationae] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-hue-saturation.xml
-[duplicate_name:hueshift] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-hue-shift.xml
-[duplicate_name:innerblur] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxinnerblurplus.xml
-[duplicate_name:innerglow] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/inner-glow.xml
-[duplicate_name:invert] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/invert.xml
-[duplicate_name:iridescence] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/iridescence.xml
-[duplicate_name:kaleidoscope] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-kaleidoscope.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/kaleidoscope.xml
-[duplicate_name:lensblur] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/lens-blur.xml
-[duplicate_name:lensflare] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/lens-flare.xml
-[duplicate_name:levels] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/levels.xml
-[duplicate_name:lightning] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/lightning.xml
-[duplicate_name:linearstreaks] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-linear-streaks.xml
-[duplicate_name:liquidglass] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/liquid-glass.xml
-[duplicate_name:longshadow] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/long-shadow.xml
-[duplicate_name:lumakey] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/luma-key.xml
-[duplicate_name:magnifybackground] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-magnify-background.xml
-[duplicate_name:mattechoker] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/choker.xml
-[duplicate_name:mblooks2strip] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-2-strip-process.xml
-[duplicate_name:mblooksautoshoulder] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-auto-shoulder.xml
-[duplicate_name:mblookscolorista] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-colorista.xml
-[duplicate_name:mblooksedgesoftness] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-edge-softness.xml
-[duplicate_name:mblookshazeflare] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-haze-flare.xml
-[duplicate_name:mblookshuesaturation] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-hue-saturation.xml
-[duplicate_name:mblooksmojoii] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-mojo-ii.xml
-[duplicate_name:mblooksnegbleach] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-neg-bleach-bypass.xml
-[duplicate_name:mblooksrangedsat] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-ranged-saturation.xml
-[duplicate_name:mblooksspotexposure] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-spot-exposure.xml
-[duplicate_name:mblookswarmcool] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-warm-cool.xml
-[duplicate_name:mosaic] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/mosaic.xml
-[duplicate_name:motionblur] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/motion-blur.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxmoblurplus.xml
-[duplicate_name:movealongpath] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-move-along-path.xml
-[duplicate_name:noise] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/noise.xml
 [duplicate_name:novafisheye] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/gm-fisheye.xml
 [duplicate_name:novagmgodrays] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/raios-divinos.xml
-[duplicate_name:novagmtiltshift] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/tilt-shift.xml
-[duplicate_name:novagmvhs] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxvhstape.xml
-[duplicate_name:novatojibrightnesscontrast2] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-brightness-contrast.xml
-[duplicate_name:novatojilensdistoration] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/lens-distortion.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxlensd.xml
-[duplicate_name:novatojilumakey3] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-lumakey.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-lumakey2.xml
-[duplicate_name:novaunmult] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-unmult.xml
-[duplicate_name:nvfire] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-fire.xml
-[duplicate_name:nvfrost] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-frost.xml
-[duplicate_name:nvlightsweep] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-light-sweep.xml
-[duplicate_name:nvmanga] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-manga.xml
-[duplicate_name:nvpixelsort] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-pixel-sort.xml
-[duplicate_name:nvraindrops] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-rain-drop-pro.xml
-[duplicate_name:nvsketch] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-sketch.xml
-[duplicate_name:nvtoon] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-toon.xml
-[duplicate_name:nvwatercolor] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-watercolor.xml
-[duplicate_name:offset] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/offset.xml
-[duplicate_name:ominodiffusion] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/omino-diffusion.xml
-[duplicate_name:oscillate] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-oscillate.xml
-[duplicate_name:outline] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/outline.xml
-[duplicate_name:parenthelper] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-parenting-helper.xml
-[duplicate_name:pedg] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/deep-glow-ae.xml
-[duplicate_name:pixelate] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-pixelate.xml
+[duplicate_name:novagmkaleidoscope] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/kaleidoscope.xml
+[duplicate_name:novagmpixelate] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/pixelate.xml
-[duplicate_name:polar] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/polar-coordinates.xml
-[duplicate_name:posterize] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-posterize.xml
+[duplicate_name:novagmposterize] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/posterize.xml
-[duplicate_name:pulseopacity] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-pulse-opacity.xml
-[duplicate_name:pulsesize] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-pulse-size.xml
-[duplicate_name:radialblur] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-zoom_blur.xml
-[duplicate_name:radialrays] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-radial-rays.xml
-[duplicate_name:radialwipe] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/radial-wipe.xml
-[duplicate_name:repeat] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/tile.xml
-[duplicate_name:replacecolor] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-replace-color.xml
-[duplicate_name:rgbsplit] (3)
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-rgb_split.xml
+[duplicate_name:novagmrgbsplit] (2)
   /storage/emulated/0/MT2/extracted/assets/effects/nv-um-rgb-split.xml
   /storage/emulated/0/MT2/extracted/assets/effects/rgb-split.xml
-[duplicate_name:ring] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-ring.xml
-[duplicate_name:ripple] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-ripple.xml
+[duplicate_name:novagmripple] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/ripple.xml
-[duplicate_name:roughenedges] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/roughen-edges.xml
-[duplicate_name:saturationvibrance] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-vibrance-saturation.xml
-[duplicate_name:sblurmocurves] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-blur-mo-curves.xml
-[duplicate_name:scaleassist] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-scale-assist.xml
-[duplicate_name:scanlines] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-scanlines.xml
-[duplicate_name:sdistortchroma] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-distort-chroma.xml
-[duplicate_name:sdistortrgb] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-distort-rgb.xml
-[duplicate_name:sdropshadow] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-drop-shadow.xml
-[duplicate_name:sedgecolorize] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-edge-colorize.xml
-[duplicate_name:semboss] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-emboss.xml
-[duplicate_name:sfilmdamage] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-film-damage.xml
-[duplicate_name:sglint] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/sglint.xml
-[duplicate_name:sglow] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-glow.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-s_glow.xml
-[duplicate_name:sgradient] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-gradient.xml
-[duplicate_name:shalftone] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-half-tone.xml
-[duplicate_name:sharpen] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-sharpen.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/sharpen.xml
-[duplicate_name:shotspots] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-hotspots.xml
-[duplicate_name:smear] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-cc_scale_wipe.xml
-[duplicate_name:smoothedges] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-smooth-edges.xml
-[duplicate_name:softglow] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-soft_glow.xml
-[duplicate_name:solid] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-solid-color.xml
-[duplicate_name:spherize] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bulge.xml
-[duplicate_name:spin] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/sig-spin.xml
-[duplicate_name:splittone] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-hot-color.xml
-[duplicate_name:spsykoblobs] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-psyko-blobs.xml
-[duplicate_name:spsykostripes] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-psyko-stripes.xml
-[duplicate_name:sshake] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-shake.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-s_shake.xml
-[duplicate_name:ssharpen] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-sharpen.xml
-[duplicate_name:starfield] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-starfield.xml
+[duplicate_name:novagmstarfield] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/starfield.xml
-[duplicate_name:stextureflux] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-texture-flux.xml
-[duplicate_name:stextureplasma] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-texture-plasma.xml
-[duplicate_name:stripes] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-stripes.xml
-[duplicate_name:swarpbubble] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-warp-bubble.xml
-[duplicate_name:swing] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-swing.xml
-[duplicate_name:temperature] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/color-temperature.xml
-[duplicate_name:textrandomizer] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-text-randomize.xml
-[duplicate_name:threshold] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/threshold.xml
-[duplicate_name:tiles] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-tiles.xml
-[duplicate_name:timecode] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-timecode.xml
-[duplicate_name:timequant] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-time-quantize.xml
-[duplicate_name:tunnel] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/tunnel.xml
-[duplicate_name:turbulentdisplace] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/turbulent-displace.xml
-[duplicate_name:twirl] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxssswirl.xml
-[duplicate_name:unichromab] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/uni-chromatic-aberration.xml
-[duplicate_name:unichromdisplace] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/uni-chromatic-displacement.xml
-[duplicate_name:uniedgeglow] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/uni-edge-glow.xml
-[duplicate_name:unilcdpixels] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/uni-lcd-pixels.xml
-[duplicate_name:unistipple] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/uni-stipple.xml
-[duplicate_name:univhs] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/uni-vhs.xml
-[duplicate_name:uniwobblewarp] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/uni-wobble-warp.xml
-[duplicate_name:unsharpmask] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-unsharp.xml
+[duplicate_name:novagmtiltshift] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/tilt-shift.xml
+[duplicate_name:novagmunsharp] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/unsharp-mask.xml
-[duplicate_name:vignette] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/vignette.xml
-[duplicate_name:voronoicells] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-voronoi.xml
+[duplicate_name:novagmvhs] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxvhstape.xml
+[duplicate_name:novagmvoronoi] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/voronoi.xml
-[duplicate_name:vortexblur] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-vortexblur.xml
-[duplicate_name:wavewarp] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-wave_warp.xml
+[duplicate_name:novagmwavewarp] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/wave-warp.xml
-[duplicate_name:yyramp] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-yy-ramp.xml
-[dynamic_loop] (3)
+[duplicate_name:novalensdistortion] (2)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-lensdistoration.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxlensd.xml
+[duplicate_name:novanvumdeepbloom] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/um-deep-bloom.xml
+[duplicate_name:novanvumedgeoutline] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/um-edge-outline.xml
+[duplicate_name:novanvumglitchblocks] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxnewoffsetglitch.xml
+[duplicate_name:novatojibrightnesscontrast2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-brightness-contrast.xml
+[dynamic_loop] (5)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-prism.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-rays.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-blur-cross-blur.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-blur-directional-blur.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-jiggle.xml
-[existing_key] (514)
-  /storage/emulated/0/MT2/extracted/assets/effects/ascii-art.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-damaged-tv.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/bevel.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/blurr-auto-shake.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/blurr-beads.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/blurr-change-color.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/blurr-color-key.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/blurr-color-ramp.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/blurr-diffuse-light.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/blurr-drag-glitch.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/blurr-explosion.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/blurr-flash-stroke.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/blurr-flash.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/blurr-fragment.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/blurr-fragmented-flow.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/blurr-glitter-stroke.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/blurr-iris-light.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/blurr-leave-color.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/blurr-lego.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/blurr-motion-tile.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/blurr-pop-out.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/blurr-radiation.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/blurr-scattered-repeat.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/blurr-shred.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/blurr-trippy-distortion.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/brightness-contrast.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/camera-shake.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-3d-shake.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-ajustar.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-anamorphic.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-anime-lines.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-arcade.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-ascii.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-aura.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-barcode.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-bleach-bypass.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-block-glitch.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-bloom.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-bokeh-hearts.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-bokeh.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-bulge.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-butterfly.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-bw-film.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-cel-shade.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-chromatic-pulse.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-chromatic.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-cinema-bars.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-cinestill.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-circles-overlay.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-clarity.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-clean.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-cold-fade.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-color-splash.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-comic.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-cross-process.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-cross-zoom.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-crosshatch.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-crt.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-cyberpunk.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-diagonal-stripes.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-digital-noise.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-dream-blur.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-dreamy.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-drop-shadow.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-duotone-pink-teal.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-duotone-red-cyan.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-dusk.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-dust.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-echo-triple.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-edge-detect.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-edge-glow.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-electricity.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-end-of-reel.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-engraving.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-fairytale.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-film-burn.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-film-countdown.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-film-grain.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-film-scratch.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-fire-overlay.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-firework.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-fisheye.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-flash.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-fog.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-freeze-ice.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-fuji.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-fuzzy.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-ghost.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-glitch-slice.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-golden-hour.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-gradient-map.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-halftone.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-heartbeat.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-heat-haze.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-hex-pixelate.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-hologram.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-hongkong.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-iceland.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-invert.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-kaleid-8.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-kodak.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-lens-distort.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-lens-flare.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-light-leak.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-lightning.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-liquid-chrome.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-matrix-rain.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-matte.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-mirror.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-moody.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-mosaic.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-motion-trail.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-natural.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-neon-glow.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-neon-outline.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-neon-sign.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-night-vision.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-noise-displace.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-ocean.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-old-film.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-page-curl.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-paper.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-pastel.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-pencil-sketch.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-pinch.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-pixel-sort.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-pixelate.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-plasma.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-polaroid.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-pop-art.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-pop.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-portrait-beauty.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-posterize.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-prism-refraction.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-prism.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-pulse-beat.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-pulse-wave.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-radial-blur.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-rain.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-rainbow.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-rays.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-recorte.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-reflection.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-retro-grid.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-rgb-glitch.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-ripple.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-rolling-shutter.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-rotate-spin.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-saturation.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-scan-lines.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-sepia.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-shadow-play.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-shake.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-shaking.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-silver.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-slit-scan.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-slow-pulse.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-smoke.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-snow.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-soft-light.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-soul-out.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-sparkle.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-starglow.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-strobe.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-sunset.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-synthwave.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-temperature.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-thermal.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-threshold.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-tiktok-retro.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-tile-scatter.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-tilt-shift.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-tunnel-vision.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-tv-static.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-twinkle-stars.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-twirl.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-underwater.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-vhs.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-vignette.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-vintage.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-voronoi.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-vortex.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-vsync-tear.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-warm-fade.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-wave.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-wiggle.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-wind-blur.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-xray.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-zigzag.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-zoom-burst.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-zoom-in.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/capcut-zoom-out.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/caustics.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/cel-shade.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/checkerboard.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/chromatic-bloom.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/color-isolation.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/color-key.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/corner-pin.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/cross-hatch.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/crystallize.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/dot-matrix.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/dust-dissolve.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/edge-fade.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/exposure.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/extract.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/extrude.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/film-burn.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/fisheye.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/foco-atencao.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/glitch-bands.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/glitch.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-block_glitch.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-bulge.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-data_collapse.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-god_rays.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-grid_lines.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-luma_curve.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-mosaic.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-perspective.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-plasma.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-radial_focus.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-radial_rush.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-selective_sat.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-stained_glass.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-super8.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-tilt_shift.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-vhs.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-vignette_pro.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-warm_film.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/gradient-ramp.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/handwriting-reveal.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/hexagons.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/hologram.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/hsl-range-selection.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/hue-saturation.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/infrared.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/inner-border.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/laser-grid.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/light-leak.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/magnify.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/mirror.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/neon-outline.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-chromatic-ab.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-echo.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-ghost.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-glitch.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-ground-glass.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-heat.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-kaleido.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-movement.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-pixelate.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-prism.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-pulse.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-radial-chroma.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-rgb-shift.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-ripple.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-scanlines.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-shake.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-smear.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-speed.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-spin-chroma.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-split-mirror.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-streak.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-stretch.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-vhs.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-zoom-chroma.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-zoom-streaks.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-blit-viewport-fit.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-blit-watermark.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-blob-tracer.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-chroma-key.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-gaussian-blur-auto.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-rgb-radial.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-vector-graphics-post.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-encode-fix-ui.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-encode-fix.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-model-back.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-model-bottom.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-model-common-cull.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-model-common.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-model-flag.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-model-front.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-model-left.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-model-mult-sub.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-model-page-back.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-model-page-edge.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-model-page-front.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-model-page-spine.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-model-polytrace.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-model-right.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-model-top.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-blend-add.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-blend-mode.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-clear.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-encoding-converter.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-paint.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-roto-brush.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-shape-mask.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-tex-source-rot.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-texture-transform-oldtv.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-texture-transform-phone.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-texture-transform.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-time-displacement-blit-arr.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-time-displacement-blit.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-time-echo.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-uv2texspace.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-ui-frame-overlap.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-ui-preview-cover.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-um-chromatic-aberration-strong.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-um-deep-bloom.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-um-edge-outline.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-um-glitch-blocks.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-um-night-vision.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-um-radial-zoom-blur.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-um-saber.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-um-scanline-glitch.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-um-vhs-retro.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/oil-paint.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/old-film.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/page-turn.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/paint-strokes.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/palette-8bit.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/plasma.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/pointillism.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/pseudocolor.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/radial-gradient.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/radio-waves.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/repeat-grid.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/repeat-radial.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/replace-color.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-distort-blur.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-warp-puddle.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-warp-transform.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/selective-color.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/shadow-highlight.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/shock-wave.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/snow.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/solarize.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/sphere.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/spill-suppress.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/split-tone.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/streaks.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/tc-echospace.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/tc-form.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/tc-horizon.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/tc-lux.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/tile-rotation.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-1mojo.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-1vhs.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-3aboutus.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-3audiospactrum.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-3wipeplasma.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-3zozaur.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-MultiScaleSharpen.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-active_blackhole.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-anoiseline.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-brightness-contrast-2.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-burning_texture_fade2.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-cartoon_outline.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-cclens.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-chromatic.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-circlewipe.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-colorama.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-colorgrade.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-cosmic-nebula.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-cosuv.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-crossfade_noise_wipe.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-edgecolorize.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-eye_split_bend.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-firey_border.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-glitch_pro.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-gradientmap.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-hand_drawn.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-lensdistoration.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-light_ripple.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-luma_color.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-lumakey3.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-lumastamper.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-organic_particles_up.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-paint_brush_stylizer.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-particles_dissolve.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-pixeledge.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-plasmav2.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-posterize.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-pro_lens_flare.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-rgb-gamma.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-rgb-mixer.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-rgb_curves_gamma.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-s_sharpen.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-scanlines.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-spectralmap.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-starpannel.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-tiles-rot-glow.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-tint_luma_colorize.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-warped_noise_field.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-water_droplets.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-wobble-rail-streaks.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-360-floor-grid.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-3d-chrome.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-3d-rotate.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-3d-sphere.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-bad-signal.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-barrel.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-bayer-dithering.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-bevel-light-sweep.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-bioscanner.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-black-hole.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-bloom-threshold.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-bokeh-blur.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-bokeh-lens-blur.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-bokeh-parallax.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-break-transition.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-brush-sketch.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-capsule.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-cartoon-outline.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-cc-glow.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-chain-link.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-cheap-stars.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-chromatic-ab-radial.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-chromatic-lens-flare.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-cinematic-grade.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-clouds-2d.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-color-blobs.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-color-grid.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-color-splash.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-colorful-tunnel.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-comet-trail.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-cosine-flow-plasma.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-cosmic-burn.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-cross-process.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-dead-gpu-glitch.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-dead-pixel.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-denoise-sharpen.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-directional-smear.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-dissolve-shake.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-dna.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-dolly-zoom.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-dots-field.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-dreamy-glow.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-edge-outline.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-edge-rays.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-electric-arc.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-eye-split.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-fingerprint.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-fireworks.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-fisheye-dome.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-floating-rings.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-fluid-warp.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-flux-texture.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-galaxy.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-gem.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-glass-balls.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-glint-luma.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-glitch-rgb-blocks.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-glitch-slice.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-god-rays.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-gradient-flow.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-heat-flames.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-heatmap-thermal.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-height-displace.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-hightech-tunnel.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-holomatrix-ii.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-hyperspace-3d.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-jelly-cubes.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-jpeg-compression.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-led-grid.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-lens-flare-anamorphic.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-lens-orb.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-light-leak.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-light-particle.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-light-speed.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-light-streak-horizontal.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-lightning-flash.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-lightning-sky.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-low-poly-triangulate.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-luminance-fog.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-melting-screen.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-metal-texture.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-neon-edges.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-neon-fractal-rings.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-neon-grid.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-neural-fade.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-new-colorize.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-noise-isolines.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-ntsc-signal.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-oil-painting.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-orange-teal.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-orbiting-gradient-lights.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-ordered-dither.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-parallax-3d.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-particle-dissolve.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-perlin-hsv.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-pixel-explosion.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-pixel-sort-vert.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-pixelate-wipe.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-plasma-wave.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-rainbow-flares.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-rays-grad.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-rgb-flicker.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-rgb-motion-split.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-ripple-light.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-scan-wave.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-snow-falling.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-sparkle.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-star-glint.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-starfield.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-synthwave.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-tone-curve.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-vhs-scanline.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-zoom-blur-trails.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/unmult.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/vc-color-vibrance.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/vhs-tracking.xml
-[external_layer_input] (8)
+[external_layer_input] (13)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-displacement-map.xml
   /storage/emulated/0/MT2/extracted/assets/effects/ao.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-displacement-map.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-light-wrap.xml
   /storage/emulated/0/MT2/extracted/assets/effects/bokeh.xml
   /storage/emulated/0/MT2/extracted/assets/effects/cc-glass-wipe.xml
   /storage/emulated/0/MT2/extracted/assets/effects/depth-map.xml
   /storage/emulated/0/MT2/extracted/assets/effects/grid-builder.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/hotspots.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/lens-blur.xml
   /storage/emulated/0/MT2/extracted/assets/effects/sapphire-math-ops.xml
   /storage/emulated/0/MT2/extracted/assets/effects/set-matte.xml
   /storage/emulated/0/MT2/extracted/assets/effects/split-blur.xml
-[internal_or_deprecated] (169)
+[internal_or_deprecated] (172)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-bcc_blur_h.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-bcc_blur_v.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-blend-color-burn.xml
@@ -1675,6 +587,7 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-circularripple.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-clouds.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-clouds2.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-coloradj.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-colorhot2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-colortint.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-colortune.xml
@@ -1707,6 +620,8 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-layernormtest.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-lensblur.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-longshadow.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-lumakey.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-lumakey2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-mattechoke.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-motionblur.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-motionblur2.xml
@@ -1819,7 +734,9 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/um-pixel-sort-glitch.xml
 [invalid_choice_options:backBlendMode] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-pagecurl.xml
-[invalid_choice_options:blendMode] (47)
+[invalid_choice_options:blend] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/inner-glow.xml
+[invalid_choice_options:blendMode] (49)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-3colorgrad.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-3orbit_gradient_screen.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-Adamagedots.xml
@@ -1827,6 +744,7 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-deepglow2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-dots2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-energybeam.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-fill.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-fourcolorgradient.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-glow-inner.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-guassianmask.xml
@@ -1848,6 +766,7 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxgradshadow.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxisoline.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxisolinev2.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxlensblurobs.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxlinescape.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxlumastampernew.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxmeteor.xml
@@ -1867,6 +786,8 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-star.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-threshold.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-turbulence2.xml
+[invalid_choice_options:blurShape] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-cinematic_bokeh.xml
 [invalid_choice_options:centerChannel] (3)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-chromatic-vortexblur.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-rgbsep.xml
@@ -1881,8 +802,9 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-radialwipe.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-turbulentdisplace3.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-warpblur.xml
-[invalid_choice_options:dotsMode] (1)
+[invalid_choice_options:dotsMode] (2)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-halftone_dots.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-halftone_dots2.xml
 [invalid_choice_options:edgeSide] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-cosmicburn.xml
 [invalid_choice_options:edges] (1)
@@ -1943,6 +865,8 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-3neural_activity.xml
 [invalid_choice_options:viewMode] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-x_sharpen.xml
+[invalid_choice_options:warpStyle] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-warp_styles.xml
 [invalid_param_range:bleed] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-ink_splash.xml
 [invalid_xyz_param:rotDeg] (1)
@@ -1961,21 +885,30 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-stroke-color.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-stroke-taper.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-timequant.xml
-[multipass_cycle] (6)
+[multipass_cycle] (11)
   /storage/emulated/0/MT2/extracted/assets/effects/bcc-pyramid-blur.xml
   /storage/emulated/0/MT2/extracted/assets/effects/bcc-ultra-glow.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/deep-glow-ae.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/displace.xml
   /storage/emulated/0/MT2/extracted/assets/effects/heat-distortion.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-distort-chroma.xml
   /storage/emulated/0/MT2/extracted/assets/effects/sapphire-glow-aura.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-glow.xml
   /storage/emulated/0/MT2/extracted/assets/effects/sapphire-ultra-glow.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/sglint.xml
   /storage/emulated/0/MT2/extracted/assets/effects/signal.xml
-[multipass_feedback] (3)
+[multipass_feedback] (4)
+  /storage/emulated/0/MT2/extracted/assets/effects/blob-tracker-v2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/datamosh-pro.xml
   /storage/emulated/0/MT2/extracted/assets/effects/datamosh.xml
   /storage/emulated/0/MT2/extracted/assets/effects/echo.xml
-[multipass_iteration_unsupported] (57)
+[multipass_iteration_unsupported] (62)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-feather.xml
   /storage/emulated/0/MT2/extracted/assets/effects/compound-blur.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/gaussian-blur.xml
   /storage/emulated/0/MT2/extracted/assets/effects/minimax.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-box.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-blur-mo-curves.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-DeepGlow_Enhanced.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-feather.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-innerblur.xml
@@ -1987,6 +920,7 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxconstellation.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxcosmicycles.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxcrossglitch.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxdeepglow.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxdotsloader.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxdrowned.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxfeatherfalls.xml
@@ -1999,11 +933,11 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxhexagonblur.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxhexagonlens.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxhsl.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxinnerblurplus.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxinstantgrass.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxlightsaber.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxnewcolorgrid.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxnewdithering.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxnewoffsetglitch.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxnewtrails.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxnoisefade.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxoldsharpen.xml
@@ -2026,224 +960,109 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxsstarburst.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxstarglowparticle.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxstarstreak.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxsynthwave.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxvortextdust.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxwaterwave.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxwingsline.xml
   /storage/emulated/0/MT2/extracted/assets/effects/transform.xml
 [multipass_missing_target] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-clouds3d.xml
-[multipass_multi_input_unsupported] (13)
+[multipass_multi_input_unsupported] (39)
   /storage/emulated/0/MT2/extracted/assets/effects/add-grain.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-directional-blur.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-drop-shadow.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-linear-wipe.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-radial-blur.xml
   /storage/emulated/0/MT2/extracted/assets/effects/ae-upscale.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-cross-glitch.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-drop-shadow.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-glint.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-light-leaks.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-magic-sharp.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-rays-ring.xml
   /storage/emulated/0/MT2/extracted/assets/effects/cc-blobbylize.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/cc-glass.xml
   /storage/emulated/0/MT2/extracted/assets/effects/cc-vector-blur.xml
   /storage/emulated/0/MT2/extracted/assets/effects/cosmico.xml
   /storage/emulated/0/MT2/extracted/assets/effects/layer-styles.xml
   /storage/emulated/0/MT2/extracted/assets/effects/novatwitch.xml
   /storage/emulated/0/MT2/extracted/assets/effects/sapphire-auto-paint.xml
   /storage/emulated/0/MT2/extracted/assets/effects/sapphire-dissolve-luma.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-drop-shadow.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-edge-colorize.xml
   /storage/emulated/0/MT2/extracted/assets/effects/sapphire-edge-rays.xml
   /storage/emulated/0/MT2/extracted/assets/effects/sapphire-emboss-shiny.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-emboss.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-film-damage.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-half-tone.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-hotspots.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-mosaic.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-psyko-blobs.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-psyko-stripes.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-rays.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-scan-lines.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-sharpen.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-texture-flux.xml
   /storage/emulated/0/MT2/extracted/assets/effects/sapphire-texture-loops.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-texture-plasma.xml
   /storage/emulated/0/MT2/extracted/assets/effects/sapphire-warp-chroma.xml
-[multipass_resolution_semantics] (7)
+  /storage/emulated/0/MT2/extracted/assets/effects/turbulent-displace.xml
+[multipass_resolution_semantics] (10)
   /storage/emulated/0/MT2/extracted/assets/effects/anime-shadow.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-lens-blur.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/deep-glow.xml
   /storage/emulated/0/MT2/extracted/assets/effects/god-rays.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/mosaic.xml
   /storage/emulated/0/MT2/extracted/assets/effects/scanlines-pro.xml
   /storage/emulated/0/MT2/extracted/assets/effects/shadowstudio.xml
   /storage/emulated/0/MT2/extracted/assets/effects/textbox2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/tubo-crt.xml
   /storage/emulated/0/MT2/extracted/assets/effects/tv-damage.xml
-[mutable_global] (5)
+[mutable_global] (6)
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-halftone.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-rgb-displacement.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-channel-shift-channels.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-clipping-mask.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-polytrace.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-spill-cleaner.xml
-[possible_duplicate:ae4colorgradient] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/gradient-4-color.xml
-[possible_duplicate:aeaudiospectrum] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/audio-spectrum.xml
-[possible_duplicate:aedisplacementmap] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-displacement-map.xml
-[possible_duplicate:aeelement] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-element-3d.xml
-[possible_duplicate:aefill] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-fill.xml
-[possible_duplicate:aefractalnoise] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-fractal-noise.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/fractal-noise.xml
-[possible_duplicate:aeinvert] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-invert.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-invert.xml
-[possible_duplicate:aelinearwipe] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/linear-wipe.xml
-[possible_duplicate:aeradialblur] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/cc-radial-blur.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/radial-blur.xml
-[possible_duplicate:aetritone] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-tritone.xml
-[possible_duplicate:aetwirl] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-twirl.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/twirl.xml
-[possible_duplicate:aevibrance] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/vibrance.xml
-[possible_duplicate:aewarp] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-warp_styles.xml
-[possible_duplicate:bcchalftone] (3)
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-halftone.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/halftone.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-um-halftone-plus.xml
-[possible_duplicate:bcclensblur] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-blur-lensblur.xml
-[possible_duplicate:bccprism] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-prism.xml
-[possible_duplicate:bccrain] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/rain.xml
-[possible_duplicate:bccripple] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-ripple.xml
-[possible_duplicate:brightnesscontrast] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-brightness-contrast.xml
-[possible_duplicate:brokenglass] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-broken-glass.xml
-[possible_duplicate:bumpmap] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-bump-map.xml
-[possible_duplicate:channelmixer] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-channel-mixer.xml
-[possible_duplicate:colorbalance] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-color-balance.xml
-[possible_duplicate:dissolve] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-dissolve.xml
-[possible_duplicate:duotone] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-duotone.xml
-[possible_duplicate:flicker] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-flicker.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-flicker.xml
-[possible_duplicate:gaussianblur] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-gaussian-blur.xml
-[possible_duplicate:glass] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/cc-glass.xml
-[possible_duplicate:glow] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/ae-glow.xml
-[possible_duplicate:gmanaglyph] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-anaglyph.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-um-anaglyph-3d.xml
-[possible_duplicate:gmaurora] (3)
-  /storage/emulated/0/MT2/extracted/assets/effects/aurora.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-aurora.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxaurora.xml
-[possible_duplicate:gmcrt] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/crt.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-crt.xml
-[possible_duplicate:gmhalation] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-halation.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/halation.xml
-[possible_duplicate:gmtealorange] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-teal_orange.xml
-[possible_duplicate:gradientmap] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-gradient-map.xml
-[possible_duplicate:liquidglass] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-liquid-glass.xml
-[possible_duplicate:longshadow] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-long-shadow.xml
-[possible_duplicate:mblooksspotexposure] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-spot_exposure.xml
-[possible_duplicate:mosaic] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-mosaic.xml
-[possible_duplicate:motionblur] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-motion-blur.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-aemoblur.xml
-[possible_duplicate:novaexposure] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-exposure.xml
-[possible_duplicate:novaoldfilm] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-old-film.xml
-[possible_duplicate:novasnow] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-snow.xml
-[possible_duplicate:novatojicclens] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/cc-lens.xml
-[possible_duplicate:novatojilensdistoration] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-lens-distortion.xml
-[possible_duplicate:nvbokeh] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-cinematic_bokeh.xml
-[possible_duplicate:nvfire] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/fire.xml
-[possible_duplicate:nvlightsweep] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-light_sweep.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/light-sweep.xml
-[possible_duplicate:nvtwitch] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-twitch.xml
-[possible_duplicate:nvwatercolor] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-watercolor.xml
-[possible_duplicate:pagecurl] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-page-curl.xml
-[possible_duplicate:posterize] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-posterize.xml
-[possible_duplicate:rays] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-rays.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-rays.xml
-[possible_duplicate:repeat] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-repeat.xml
-[possible_duplicate:sblurmocurves] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-blurmocurves.xml
-[possible_duplicate:scanlines] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-scan-lines.xml
-[possible_duplicate:sglint] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/bcc-glint.xml
-[possible_duplicate:sgradient] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-gradient.xml
-[possible_duplicate:shotspots] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/hotspots.xml
-[possible_duplicate:smear] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/cc-smear.xml
-[possible_duplicate:softglow] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-soft-glow.xml
-[possible_duplicate:spsykoblobs] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-s_psykoblobs.xml
-[possible_duplicate:spsykostripes] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-psykostripes.xml
-[possible_duplicate:squeeze] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-squeeze.xml
-[possible_duplicate:stretch] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-stretch-segment.xml
-[possible_duplicate:temperature] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-color-temperature.xml
-[possible_duplicate:tilerotate] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-tile-rotate.xml
-[possible_duplicate:tileshift] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-tile-shift.xml
-[possible_duplicate:tunnel] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-tunnel.xml
-[possible_duplicate:turbulentdisplace] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-turbulent-displace.xml
-[possible_duplicate:umanamorphic] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/anamorphic-streak.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-anamorphic.xml
-[possible_duplicate:umsynthwave] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxsynthwave.xml
-[possible_duplicate:unichromab] (3)
-  /storage/emulated/0/MT2/extracted/assets/effects/gm-chromatic.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-chromatic-aberration.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-chromatic-aberration.xml
-[possible_duplicate:univhs] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-vhs.xml
-[possible_duplicate:unsharpmask] (2)
-  /storage/emulated/0/MT2/extracted/assets/effects/am-unsharp-mask.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-unsharp-mask.xml
-[possible_duplicate:vignette] (1)
-  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-vignette.xml
-[screen_stage_unsupported] (45)
+[screen_stage_unsupported] (76)
   /storage/emulated/0/MT2/extracted/assets/effects/am-block-dissolve-legacy.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-block-dissolve.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-box.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-copy-background.xml
   /storage/emulated/0/MT2/extracted/assets/effects/am-displacement-map-legacy.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-displacement-map.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-edge-glow.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-fill-behind.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-flip-layer.xml
   /storage/emulated/0/MT2/extracted/assets/effects/am-flip-layer2-legacy.xml
   /storage/emulated/0/MT2/extracted/assets/effects/am-flip-legacy.xml
   /storage/emulated/0/MT2/extracted/assets/effects/am-fractal-ridges-legacy.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-fractal-ridges.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-gaussian-blur.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-glow-scan.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-grunge.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-hot-color.xml
   /storage/emulated/0/MT2/extracted/assets/effects/am-hot-color2-legacy.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-linear-streaks.xml
   /storage/emulated/0/MT2/extracted/assets/effects/am-long-shadow-legacy.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-long-shadow.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-magnify-background.xml
   /storage/emulated/0/MT2/extracted/assets/effects/am-motion-blur-legacy.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-motion-blur.xml
   /storage/emulated/0/MT2/extracted/assets/effects/am-motion-blur2-legacy.xml
   /storage/emulated/0/MT2/extracted/assets/effects/am-motion-blur3-legacy.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-pinch-bulge.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-radial-rays.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-ring.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-sharpen.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-squeeze.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-tiles.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-tunnel.xml
   /storage/emulated/0/MT2/extracted/assets/effects/am-turbulent-displace-legacy.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-turbulent-displace.xml
   /storage/emulated/0/MT2/extracted/assets/effects/am-turbulent-displace2-legacy.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-unsharp-mask.xml
   /storage/emulated/0/MT2/extracted/assets/effects/node-bend.xml
   /storage/emulated/0/MT2/extracted/assets/effects/node-caminho-saber.xml
   /storage/emulated/0/MT2/extracted/assets/effects/node-color-grading.xml
@@ -2259,8 +1078,12 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/node-spin-blur.xml
   /storage/emulated/0/MT2/extracted/assets/effects/node-twirl.xml
   /storage/emulated/0/MT2/extracted/assets/effects/node-twist.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-light-sweep.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-old-tv.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-ripple.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-vhs.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-bling.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-blur-lensblur.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-distort-perspective-transform.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-echo.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-glow-scan.xml
@@ -2268,16 +1091,30 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-layer-style-glass.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-layer-styles.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-layer-styles2.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-liquid-glass.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-random-ripples.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-star-glow.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-stylize-glow.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-stylize-lightstreak.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-fill-audiovisualization-neon-room.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-fill-audiovisualization-vertical-line.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-pixel-sort.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-time-slice.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-time-warp-rgb.xml
   /storage/emulated/0/MT2/extracted/assets/effects/sapphire-time-warp-rgb.xml
-[uint_usage] (11)
+[uint_usage] (23)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-fractal-noise.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-yy-ramp.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-brightness-contrast.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-color-balance.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-highlights-shadows.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-hue-shift.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-posterize.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-replace-color.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-vibrance-saturation.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/aurora.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-chroma-fan.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/lightning.xml
   /storage/emulated/0/MT2/extracted/assets/effects/node-fill-color.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-fill-audiovisualization-bar.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-blend.xml
@@ -2291,25 +1128,31 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/tonecraft.xml
 [unresolved_identifier:al] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/sapphire-quad-tone.xml
-[unresolved_identifier:f] (8)
+[unresolved_identifier:c] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/gm-twirl.xml
+[unresolved_identifier:f] (10)
+  /storage/emulated/0/MT2/extracted/assets/effects/gm-aurora.xml
   /storage/emulated/0/MT2/extracted/assets/effects/gm-energy_storm.xml
   /storage/emulated/0/MT2/extracted/assets/effects/gm-fire.xml
   /storage/emulated/0/MT2/extracted/assets/effects/gm-liquid_rupture.xml
   /storage/emulated/0/MT2/extracted/assets/effects/gm-marble.xml
   /storage/emulated/0/MT2/extracted/assets/effects/gm-noise_field.xml
   /storage/emulated/0/MT2/extracted/assets/effects/gm-turbulence.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/gm-watercolor.xml
   /storage/emulated/0/MT2/extracted/assets/effects/um-fiery-border.xml
   /storage/emulated/0/MT2/extracted/assets/effects/um-smoke-noise.xml
-[unresolved_identifier:getTexSize] (8)
+[unresolved_identifier:getTexSize] (9)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-T_edge_blur.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-afractalzoom.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-dblur.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-findedges.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-metalballs.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-newhalf.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-psykostripes.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-rippledisto.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-sharpen.xml
-[unresolved_identifier:gmLum] (23)
+[unresolved_identifier:gmLum] (28)
+  /storage/emulated/0/MT2/extracted/assets/effects/gm-anaglyph.xml
   /storage/emulated/0/MT2/extracted/assets/effects/gm-bitcrush.xml
   /storage/emulated/0/MT2/extracted/assets/effects/gm-bleach_bypass.xml
   /storage/emulated/0/MT2/extracted/assets/effects/gm-bloom.xml
@@ -2319,6 +1162,8 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/gm-dither.xml
   /storage/emulated/0/MT2/extracted/assets/effects/gm-duotone.xml
   /storage/emulated/0/MT2/extracted/assets/effects/gm-fade_matte.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/gm-halation.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/gm-halftone.xml
   /storage/emulated/0/MT2/extracted/assets/effects/gm-holo_depth.xml
   /storage/emulated/0/MT2/extracted/assets/effects/gm-mono_contrast.xml
   /storage/emulated/0/MT2/extracted/assets/effects/gm-parallax.xml
@@ -2328,12 +1173,15 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/gm-retro_fade.xml
   /storage/emulated/0/MT2/extracted/assets/effects/gm-sepia.xml
   /storage/emulated/0/MT2/extracted/assets/effects/gm-soft_focus.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/gm-soft_glow.xml
   /storage/emulated/0/MT2/extracted/assets/effects/gm-solar_flare.xml
   /storage/emulated/0/MT2/extracted/assets/effects/gm-star_glow.xml
   /storage/emulated/0/MT2/extracted/assets/effects/gm-tape_trauma.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/gm-teal_orange.xml
   /storage/emulated/0/MT2/extracted/assets/effects/gm-vaporwave.xml
   /storage/emulated/0/MT2/extracted/assets/effects/gm-voxel.xml
-[unresolved_identifier:highp] (5)
+[unresolved_identifier:highp] (6)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-color-temperature.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-colorbalance.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-colortemperature.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-exposure.xml
@@ -2342,6 +1190,11 @@ Skipped entries (grouped by reason, then source_path):
 [unresolved_identifier:lowp] (2)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-highlight-shadow.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-invert.xml
+[unresolved_identifier:mediump] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-gradient-map.xml
+[unresolved_identifier:mn] (2)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-hue-saturation.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-invert.xml
 [unresolved_identifier:q] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-3zozaur2.xml
 [unresolved_identifier:s] (4)
@@ -2349,19 +1202,27 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/um-advanced-shake.xml
   /storage/emulated/0/MT2/extracted/assets/effects/um-halftone-plus.xml
   /storage/emulated/0/MT2/extracted/assets/effects/um-motion-transform.xml
+[unresolved_identifier:tanh] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/noise.xml
 [unresolved_identifier:u] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/oceano.xml
 [unresolved_identifier:vs_COLOR0] (3)
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-camera-custom-particle.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-particles-additive-always.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-vectorgraphics.xml
+[unresolved_identifier:w2] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-4-color-gradient.xml
 [unresolved_identifier:xFFFFFFFFu] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-rendercommand-time-displacement.xml
+[unresolved_sampler:blurH] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-fast-film-glow.xml
+[unresolved_sampler:chuva] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/bccrain.xml
 [unresolved_sampler:ds1] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-boxblur3.xml
 [unresolved_sampler:emitBuf] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/light-rays.xml
-[unresolved_sampler:hblur] (20)
+[unresolved_sampler:hblur] (19)
   /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-channel.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-defocus.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-blurrr-dream.xml
@@ -2377,33 +1238,50 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-unsharpmask.xml
   /storage/emulated/0/MT2/extracted/assets/effects/um-anamorphic.xml
   /storage/emulated/0/MT2/extracted/assets/effects/um-circular-mask-gaussian-blur.xml
-  /storage/emulated/0/MT2/extracted/assets/effects/um-deep-bloom.xml
   /storage/emulated/0/MT2/extracted/assets/effects/um-dream-bloom.xml
   /storage/emulated/0/MT2/extracted/assets/effects/um-fake-hdr.xml
   /storage/emulated/0/MT2/extracted/assets/effects/um-glow-classic.xml
   /storage/emulated/0/MT2/extracted/assets/effects/um-halation.xml
+[unresolved_sampler:hdist] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-3drop_shadow.xml
 [unresolved_sampler:hstreak] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-smoothedges.xml
+[unresolved_sampler:img] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-unmult.xml
 [unresolved_sampler:preBuf] (2)
   /storage/emulated/0/MT2/extracted/assets/effects/tc-shine.xml
   /storage/emulated/0/MT2/extracted/assets/effects/tc-starglow.xml
-[unsupported_builtin:acBufferNoPonto] (1)
+[unsupported_builtin:acBufferNoPonto] (2)
   /storage/emulated/0/MT2/extracted/assets/effects/sapphire-gradient-multi.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-gradient.xml
+[unsupported_builtin:acCamada] (5)
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-prism.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-rays-textured.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-ripple-dissolve.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-ripple.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/offset.xml
 [unsupported_builtin:acCamera3D] (2)
   /storage/emulated/0/MT2/extracted/assets/effects/voxelsorter.xml
   /storage/emulated/0/MT2/extracted/assets/effects/voxpattern.xml
+[unsupported_builtin:acEntradaDePe] (4)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-contour-gradient.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-contour-lines.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-smooth-edges.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/am-stripes.xml
 [unsupported_builtin:acFrameDuration] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/holomatrix.xml
 [unsupported_builtin:acLTS] (2)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-hexrotate.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-hexshift.xml
-[unsupported_builtin:acLayerCenter] (6)
+[unsupported_builtin:acLayerCenter] (8)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-blocknoise2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-checkerdissolve2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-dissolve.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-noise3.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxssswirl.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-stripes.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-swirl4.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-vortexblur.xml
 [unsupported_builtin:acLayerCenterNorm] (7)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-circularripple2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-halftonecmyk.xml
@@ -2412,8 +1290,9 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-pinchbulge2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-pixelate2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-stretchsegment.xml
-[unsupported_builtin:acLayerNorm] (24)
+[unsupported_builtin:acLayerNorm] (25)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-3d_point_cloud.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-bcc_ripple.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-checker2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-clouds3.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-flip3.xml
@@ -2480,8 +1359,10 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/tc-mir.xml
   /storage/emulated/0/MT2/extracted/assets/effects/tc-particular.xml
   /storage/emulated/0/MT2/extracted/assets/effects/tc-tao.xml
-[unsupported_builtin:acTamanhoDaTela] (1)
+[unsupported_builtin:acTamanhoDaTela] (3)
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-saber-edge.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-soft-glow.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-unsharp-mask.xml
 [unsupported_builtin:acTamanhoDoTexto] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/markr.xml
 [unsupported_identifier:dFdx] (1)
@@ -2494,16 +1375,24 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-glowscan.xml
 [unsupported_identifier:floatBitsToInt] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-distort-smear.xml
-[unsupported_identifier:fwidth] (1)
+[unsupported_identifier:fwidth] (4)
   /storage/emulated/0/MT2/extracted/assets/effects/bandfill.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/bleed.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/grid.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-um-halftone-plus.xml
 [unsupported_identifier:gl_Position] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-textmeshprossd.xml
+[unsupported_identifier:struct] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/halftone.xml
 [unsupported_identifier:trunc] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/cc-toner.xml
-[unsupported_identifier:uintBitsToFloat] (3)
+[unsupported_identifier:uintBitsToFloat] (6)
   /storage/emulated/0/MT2/extracted/assets/effects/cc-burn-film.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/cc-lens.xml
   /storage/emulated/0/MT2/extracted/assets/effects/cc-light-burst.xml
   /storage/emulated/0/MT2/extracted/assets/effects/cc-plastic.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/cc-radial-blur.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/cc-smear.xml
 [unsupported_identifier:while] (4)
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-rays2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-fill-assetstore-water-caustics.xml
@@ -2519,10 +1408,14 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-contourstrips.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxdenoise.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxwarpdist.xml
-[unsupported_param:hue-disc] (3)
+[unsupported_param:hue-disc] (4)
+  /storage/emulated/0/MT2/extracted/assets/effects/am-colorize.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-colorhot.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-colorize.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-colortune2.xml
+[unsupported_param:lut] (2)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-apply-color-lut.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-lumetri.xml
 [unsupported_param:orient] (22)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-360-reorient-sphere.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-cube2.xml
@@ -2546,11 +1439,15 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-spherize2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-vr-combined.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-vr-player.xml
-[unsupported_partial_output_write] (50)
+[unsupported_partial_output_write] (54)
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-chromatic-aberration.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-frost.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-frost2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-inner-masking.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-luma-fade.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-manga.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-random-shift.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-toon.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-blit-screen-magnifier.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-camera-motion-blur.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-camera-render-depth.xml
@@ -2597,13 +1494,18 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-ui-color-picker-sb.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-ui-color-picker-slider-bkg.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-ui-prop-node.xml
-[unsupported_preprocessor] (146)
+[unsupported_preprocessor] (161)
   /storage/emulated/0/MT2/extracted/assets/effects/cc-jaws.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-broken-glass.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-bump-map.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-code.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-dissolve.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-dissolve2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-droplets.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-film-cutting.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-fire-flies.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-fire.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-flicker.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-glitch-block.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-glitch-jump.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-glitch-line.xml
@@ -2614,9 +1516,12 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-glitch2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-heat-wave.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-light-rays.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-old-film.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-old-movie.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-old-movie2.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-page-curl.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-prism1.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-rain-drop-pro.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-rain-drops.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-rainy.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-rgb-blur.xml
@@ -2624,8 +1529,13 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-river.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-sdf.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-sea-reflection.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-sketch.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-snow.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-snowflake.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-star-chain.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-stretch-segment.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-tile-rotate.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-tile-shift.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-turbulent-distortion.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-voronoi-distortion.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-water-reflection.xml
@@ -2633,6 +1543,7 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-water-reflection3.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-water-reflection4.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-water.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-assetstore-watercolor.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-camera-skybox.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-8bit.xml
   /storage/emulated/0/MT2/extracted/assets/effects/nv-nodevideo-effect-basic-color-correction.xml
@@ -2734,6 +1645,7 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-monitor_on_table.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-mystery_book.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-perfect_slice.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-s_glow.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-s_glow_aura.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-s_warp_magnify.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-s_warp_puff.xml
@@ -2744,7 +1656,9 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-tilerotate2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-tileshift2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-water_waves.xml
-[unsupported_sampler_param] (7)
+[unsupported_sampler_param] (10)
+  /storage/emulated/0/MT2/extracted/assets/effects/drop-shadow.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/glow.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-Amimpact.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-Awiggle.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-brightpass-hblur-add.xml
@@ -2752,14 +1666,20 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/um-chromatic-glow.xml
   /storage/emulated/0/MT2/extracted/assets/effects/um-edge-blur.xml
   /storage/emulated/0/MT2/extracted/assets/effects/um-hexagon-blur.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/uni-edge-glow.xml
 [unsupported_selector_values:direction] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/ae-textevo.xml
-[unsupported_texture_src:backdrop] (2)
+[unsupported_selector_values:warpStyle] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-warp.xml
+[unsupported_texture_src:audio] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/audio-spectrum.xml
+[unsupported_texture_src:backdrop] (3)
   /storage/emulated/0/MT2/extracted/assets/effects/copy-background.xml
   /storage/emulated/0/MT2/extracted/assets/effects/light-wrap.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/liquid-glass.xml
 [unsupported_texture_src:colorista-curves] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/colorista-v.xml
-[unsupported_texture_src:comp] (28)
+[unsupported_texture_src:comp] (29)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-1block_glitch.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-1saber.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-3adbg.xml
@@ -2784,24 +1704,34 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-omino-glass.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-pixelwave.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxx2dtuunnell.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxboxblurplus.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxburningwipe.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxelectricrough.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxgradientdisplace.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-softglow.xml
 [unsupported_texture_src:filmconvert-grain] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/filmconvert-nitrate.xml
-[unsupported_texture_src:image] (6)
+[unsupported_texture_src:glow-ae] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-glow.xml
+[unsupported_texture_src:image] (11)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-vibrance.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-wave-warp.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/bcc-directional-blur.xml
   /storage/emulated/0/MT2/extracted/assets/effects/look-chill-cc-2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/look-dark-cc-2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/look-dark-cc.xml
   /storage/emulated/0/MT2/extracted/assets/effects/look-hype-cc-2.xml
   /storage/emulated/0/MT2/extracted/assets/effects/look-purple-cc.xml
   /storage/emulated/0/MT2/extracted/assets/effects/sapphire-dissolve-shake.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-flicker.xml
+  /storage/emulated/0/MT2/extracted/assets/effects/sapphire-shake.xml
 [unsupported_texture_src:original] (2)
   /storage/emulated/0/MT2/extracted/assets/effects/cc-composite.xml
   /storage/emulated/0/MT2/extracted/assets/effects/mesclar-com-o-original.xml
 [unsupported_texture_src:resource/grunge_a.png] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-grunge.xml
+[unsupported_texture_src:spectrum] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-audio-spectrum.xml
 [unsupported_texture_src:textures/LUT/R.png] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxlutreader.xml
 [unsupported_texture_src:textures/black.png] (8)
@@ -2824,7 +1754,11 @@ Skipped entries (grouped by reason, then source_path):
 [unsupported_texture_src:textures/iChannel1.png] (2)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxbadsignal.xml
   /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxvhsnoise.xml
+[unsupported_texture_src:textures/iChannel4.png] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/toji-skexnxxaurora.xml
 [unsupported_texture_src:textures/rgbanoise.png] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-volumetric-clouds.xml
 [unsupported_texture_src:video] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/vhs.xml
+[unsupported_texture_src:waveform] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/ae-audio-waveform.xml

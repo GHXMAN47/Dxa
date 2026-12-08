@@ -1,7 +1,7 @@
 {
  "id": "novaum3dchrome",
  "name": "3D Chrome (Ultra Motion)",
- "category": "custom",
+ "category": "3d",
  "suite": "Ultra Motion",
  "description": "Chromed metal finish mapped by luminance.",
  "params": [

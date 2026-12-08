@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideomodelfront",
  "name": "Model Front (NV)",
- "category": "custom",
+ "category": "stylize",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Model_front', decompiled do bundle .unity3d.",
  "params": [],
