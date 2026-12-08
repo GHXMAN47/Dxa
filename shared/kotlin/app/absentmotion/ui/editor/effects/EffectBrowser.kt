@@ -66,10 +66,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
@@ -126,7 +129,9 @@ import app.absentmotion.effects.EffectPreset
 import app.absentmotion.effects.EffectRecommendationTarget
 import app.absentmotion.effects.EffectTargetKind
 import app.absentmotion.effects.PresetFavouriteStore
+import app.absentmotion.effects.normalizeEffectTitle
 import app.absentmotion.effects.novaCategoryColors
+import app.absentmotion.effects.resolveVisualCategory
 import app.absentmotion.library.CommunityClient
 import app.absentmotion.library.CommunityItem
 import app.absentmotion.library.installedIn
@@ -396,15 +401,62 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
     val browserTitle = stringResource(R.string.effectbrowser_title)
     val categoryNames = catalog.categories.toMap()
 
-    val topTabs: List<Pair<String, String>> = remember(audioName, addedName, favoriteName, recentName, hasSound, creator) {
+    val totalCatalogCount = remember(catalog) { catalog.listed(null, null).size }
+    val suiteCounts = remember(catalog, totalCatalogCount) {
+        buildMap {
+            put(TabAll, totalCatalogCount)
+            EffectCatalog.Suites.forEach { suite -> put(suite, catalog.listed(suite, null).size) }
+        }
+    }
+
+    val topTabs: List<Pair<String, String>> = remember(audioName, addedName, favoriteName, recentName, hasSound, creator, suiteCounts, totalCatalogCount) {
         buildList {
-            add(TabAll to "All")
-            EffectCatalog.Suites.forEach { suite -> add(suite to suite) }
+            add(TabAll to "All ($totalCatalogCount)")
+            EffectCatalog.Suites.forEach { suite ->
+                val count = suiteCounts[suite] ?: 0
+                if (count > 0) add(suite to "$suite ($count)")
+            }
             add(TabFavorites to favoriteName)
             add(TabRecent to recentName)
             if (PlatformFeatures.ai) add("ai" to "AI")
             if (hasSound) add("audio" to audioName)
             add(AddedEffectCategory to addedName)
+        }
+    }
+
+    val byName = remember(audio, searching, catalog, query) {
+        if (audio || !searching) emptyList() else catalog.search(query)
+    }
+    val byPreset = remember(audio, searching, catalog, query, byName) {
+        if (audio || !searching || query.isBlank()) emptyList()
+        else {
+            val seenNames = byName.mapTo(HashSet()) { normalizeEffectTitle(it.name) }
+            catalog.definitions.filter { d ->
+                d !in byName &&
+                    normalizeEffectTitle(d.name) !in seenNames &&
+                    d.presets.any { matchesSearch(query, it.name) }
+            }.distinctBy { normalizeEffectTitle(it.name) }
+        }
+    }
+    val addedPage = !searching && selectedTab == AddedEffectCategory && creatorPage == null
+    val favList = if (!searching && selectedTab == TabFavorites) {
+        presetFavourites.resolve(catalog.definitions).map { it.first to it.second } +
+            favourites.mapNotNull(catalog::find).map { it to null }
+    } else emptyList()
+    val recentList = if (!searching && selectedTab == TabRecent) {
+        recent.mapNotNull(catalog::find).distinct()
+    } else emptyList()
+
+    val results = remember(searching, byName, byPreset, creatorPage, folderCategories, packCategory, creators, addedPage, selectedTab, catalog, selectedSubCategory) {
+        when {
+            searching -> (byName + byPreset).distinctBy { normalizeEffectTitle(it.name) }
+            creatorPage != null && folderCategories != null -> packCategory?.let { folderCategories[it] }.orEmpty()
+            creatorPage != null -> creators[creatorPage].orEmpty()
+            addedPage || selectedTab == "ai" || selectedTab == TabFavorites || selectedTab == TabRecent -> emptyList()
+            else -> {
+                val suiteFilter = if (selectedTab == TabAll) null else selectedTab
+                catalog.listed(suiteFilter, selectedSubCategory).sortedBy { it.name.lowercase() }
+            }
         }
     }
 
@@ -420,8 +472,11 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
         selectedTab == TabFavorites -> favoriteName
         selectedTab == TabRecent -> recentName
         selectedTab == "ai" -> "AI"
-        selectedTab == TabAll -> browserTitle
-        else -> selectedTab
+        isSuiteBrowse -> {
+            val suiteLabel = if (selectedTab == TabAll) "All" else selectedTab
+            "$suiteLabel  ${results.size} / $totalCatalogCount"
+        }
+        else -> browserTitle
     }
 
     val creatorTiles = creators.entries.sortedBy { creatorName(it.value).lowercase() }
@@ -504,7 +559,8 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
         if (deskLayout) {
             Row(Modifier.fillMaxWidth().height(52.dp).padding(start = 8.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (stepping) DeskIcon(ChromeIcons.Back, stringResource(R.string.topbar_back), action = ::back)
-                Text(if (searching) browserTitle else heading, Modifier.weight(1f).padding(start = if (stepping) 4.dp else 12.dp, end = 12.dp), color = Am.OnDark, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val deskTitle = if (searching) "$browserTitle  ${results.size} / $totalCatalogCount" else heading
+                Text(deskTitle, Modifier.weight(1f).padding(start = if (stepping) 4.dp else 12.dp, end = 12.dp), color = Am.OnDark, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (!isAudioMode) SearchField(query, {
                     query = it
                     if (it.isNotEmpty() && !searching) { state.effectDetail = null; detail = null; searching = true } else if (it.isEmpty() && searching) searching = false
@@ -524,6 +580,14 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                         singleLine = true,
                         textStyle = TextStyle(color = Am.OnDark, fontSize = 17.sp, textDirection = TextDirection.Content).withUiFont(),
                         cursorBrush = SolidColor(Am.Accent),
+                    )
+                    Text(
+                        "${results.size} / $totalCatalogCount",
+                        Modifier.padding(end = 8.dp),
+                        color = Am.OnDarkDim,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
                     )
                 } else {
                     Text(heading, Modifier.weight(1f), color = Am.OnDark, fontSize = 17.sp, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -550,13 +614,16 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
             )
             if (isSuiteBrowse) {
                 val activeSuite = if (selectedTab == TabAll) null else selectedTab
-                val availableSubCategories = remember(catalog, activeSuite) {
-                    EffectCatalog.Categories.entries.filter { (catKey, _) ->
-                        activeSuite == null || catalog.listed(activeSuite, catKey).isNotEmpty()
+                val allInSuiteCount = suiteCounts[selectedTab] ?: totalCatalogCount
+                val subCategoryItems = remember(catalog, activeSuite) {
+                    EffectCatalog.Categories.entries.mapNotNull { (catKey, catLabel) ->
+                        val count = catalog.listed(activeSuite, catKey).size
+                        if (count > 0) Triple(catKey, catLabel, count) else null
                     }
                 }
                 NovaSubCategoryBar(
-                    categories = availableSubCategories.map { it.key to it.value },
+                    allCount = allInSuiteCount,
+                    categories = subCategoryItems,
                     selectedCategory = selectedSubCategory,
                     onSelect = { selectedSubCategory = it },
                 )
@@ -597,7 +664,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                                             .clickable(enabled = effect.usable(blocked)) { add(effect, preset) }.padding(horizontal = 8.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        Thumbnail(catalog, effect.thumbnail(preset), Modifier.size(56.dp).clip(RoundedCornerShape(5.dp)), ContentScale.Crop, effect.category, effect.resolvedSuite)
+                                        Thumbnail(catalog, effect.thumbnail(preset), Modifier.size(56.dp).clip(RoundedCornerShape(5.dp)), ContentScale.Crop, effect.displayCategory, effect.resolvedSuite, effect.name)
                                         Text(preset.name, Modifier.weight(1f).padding(start = 12.dp), color = Am.OnDark, fontSize = 15.sp, maxLines = 1)
                                     }
                                     FavouriteStar(presetFavourites.contains(effect, preset), { presetFavourites.toggle(effect, preset) }, stringResource(R.string.effectbrowser_favorite_preset), Modifier.size(48.dp))
@@ -642,30 +709,6 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                             }
                         }
                     } else {
-                        val byName = if (audio || !searching) emptyList() else catalog.search(query)
-                        val byPreset = if (audio || !searching) emptyList() else catalog.definitions.filter { d ->
-                            d !in byName && query.isNotBlank() && d.presets.any { matchesSearch(query, it.name) }
-                        }
-                        val addedPage = !searching && selectedTab == AddedEffectCategory && creatorPage == null
-                        val favList = if (!searching && selectedTab == TabFavorites) {
-                            presetFavourites.resolve(catalog.definitions).map { it.first to it.second } +
-                                favourites.mapNotNull(catalog::find).map { it to null }
-                        } else emptyList()
-                        val recentList = if (!searching && selectedTab == TabRecent) {
-                            recent.mapNotNull(catalog::find).distinct()
-                        } else emptyList()
-
-                        val results = when {
-                            searching -> byName + byPreset
-                            creatorPage != null && folderCategories != null -> packCategory?.let { folderCategories[it] }.orEmpty()
-                            creatorPage != null -> creators[creatorPage].orEmpty()
-                            addedPage || selectedTab == "ai" || selectedTab == TabFavorites || selectedTab == TabRecent -> emptyList()
-                            else -> {
-                                val suiteFilter = if (selectedTab == TabAll) null else selectedTab
-                                catalog.listed(suiteFilter, selectedSubCategory).sortedBy { it.name.lowercase() }
-                            }
-                        }
-
                         val autoCaptionsLabel = stringResource(R.string.auto_captions)
                         val aiQueryMatch = !searching || matchesSearch(query, autoCaptionsLabel)
                         val aiBeatMatch = !searching || matchesSearch(query, "AI Auto Beat-Sync", "Beat Sync")
@@ -863,7 +906,8 @@ private fun NovaSuiteTabBar(
 
 @Composable
 private fun NovaSubCategoryBar(
-    categories: List<Pair<String, String>>,
+    allCount: Int,
+    categories: List<Triple<String, String, Int>>,
     selectedCategory: String?,
     onSelect: (String?) -> Unit,
 ) {
@@ -876,9 +920,9 @@ private fun NovaSubCategoryBar(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SubCategoryPill("All", selectedCategory == null) { onSelect(null) }
-        categories.forEach { (key, label) ->
-            SubCategoryPill(label, selectedCategory == key) { onSelect(if (selectedCategory == key) null else key) }
+        SubCategoryPill("All ($allCount)", selectedCategory == null) { onSelect(null) }
+        categories.forEach { (key, label, count) ->
+            SubCategoryPill("$label ($count)", selectedCategory == key) { onSelect(if (selectedCategory == key) null else key) }
         }
     }
 }
@@ -964,8 +1008,9 @@ private fun EffectTile(
                 path = preset?.let(effect::thumbnail) ?: effect.thumbnail,
                 modifier = Modifier.size((width - 7).dp).clip(RoundedCornerShape(6.dp)),
                 scale = ContentScale.Crop,
-                category = effect.category,
+                category = effect.displayCategory,
                 suite = effect.resolvedSuite,
+                name = effect.name,
             )
             if (effect.isAdded) {
                 AddedThumbnailBadge()
@@ -1175,7 +1220,7 @@ private fun EffectHero(catalog: EffectCatalog, effect: EffectDefinition) {
                 if (heroBmp != null) {
                     androidx.compose.foundation.Image(heroBmp, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 } else {
-                    NovaFallbackCard(effect.category, effect.resolvedSuite)
+                    NovaFallbackCard(effect.displayCategory, effect.resolvedSuite, effect.name)
                     EffectPicture(catalog, effect.thumbnail, ContentScale.Crop)
                 }
             }
@@ -1189,8 +1234,9 @@ private fun EffectHero(catalog: EffectCatalog, effect: EffectDefinition) {
 }
 
 @Composable
-private fun NovaFallbackCard(category: String?, suite: String?) {
-    val (c1Int, c2Int) = remember(category) { novaCategoryColors(category) }
+private fun NovaFallbackCard(category: String?, suite: String?, name: String? = null) {
+    val resolvedCat = remember(category, name) { resolveVisualCategory(category, name) }
+    val (c1Int, c2Int) = remember(resolvedCat) { novaCategoryColors(resolvedCat) }
     val c1 = remember(c1Int) { Color(c1Int) }
     val c2 = remember(c2Int) { Color(c2Int) }
     val badge = remember(suite) {
@@ -1213,17 +1259,68 @@ private fun NovaFallbackCard(category: String?, suite: String?) {
             .border(1.dp, c1.copy(alpha = 0.35f), RoundedCornerShape(6.dp)),
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            drawCircle(
-                brush = Brush.radialGradient(listOf(c1.copy(alpha = 0.42f), Color.Transparent), center = Offset(size.width * 0.5f, size.height * 0.48f), radius = size.minDimension * 0.48f),
-                radius = size.minDimension * 0.48f,
-                center = Offset(size.width * 0.5f, size.height * 0.48f),
-            )
-            drawCircle(
-                color = c2.copy(alpha = 0.45f),
-                radius = size.minDimension * 0.22f,
-                center = Offset(size.width * 0.5f, size.height * 0.48f),
-                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx()),
-            )
+            val w = size.width
+            val h = size.height
+            val m = size.minDimension
+            val stroke = Stroke(width = 2.dp.toPx())
+            when (resolvedCat) {
+                "color" -> {
+                    drawCircle(Brush.radialGradient(listOf(c1.copy(alpha = 0.55f), Color.Transparent), Offset(w * 0.38f, h * 0.46f), m * 0.42f), m * 0.42f, Offset(w * 0.38f, h * 0.46f))
+                    drawCircle(Brush.radialGradient(listOf(c2.copy(alpha = 0.55f), Color.Transparent), Offset(w * 0.62f, h * 0.52f), m * 0.42f), m * 0.42f, Offset(w * 0.62f, h * 0.52f))
+                    drawCircle(Color.White.copy(alpha = 0.35f), m * 0.28f, Offset(w * 0.5f, h * 0.5f), style = stroke)
+                }
+                "blur" -> {
+                    drawCircle(Brush.radialGradient(listOf(c1.copy(alpha = 0.48f), Color.Transparent), Offset(w * 0.35f, h * 0.38f), m * 0.38f), m * 0.38f, Offset(w * 0.35f, h * 0.38f))
+                    drawCircle(Brush.radialGradient(listOf(c2.copy(alpha = 0.48f), Color.Transparent), Offset(w * 0.65f, h * 0.62f), m * 0.38f), m * 0.38f, Offset(w * 0.65f, h * 0.62f))
+                }
+                "distort" -> {
+                    for (step in 1..4) {
+                        val y = h * (step / 5f)
+                        val p = Path().apply {
+                            moveTo(w * 0.12f, y)
+                            cubicTo(w * 0.35f, y - m * 0.1f, w * 0.65f, y + m * 0.1f, w * 0.88f, y)
+                        }
+                        drawPath(p, if (step % 2 == 0) c1.copy(alpha = 0.65f) else c2.copy(alpha = 0.65f), style = stroke)
+                    }
+                }
+                "stylize" -> {
+                    val r = m * 0.08f
+                    for (gy in 0..2) for (gx in 0..2) {
+                        drawCircle(if ((gx + gy) % 2 == 0) c1.copy(alpha = 0.7f) else c2.copy(alpha = 0.6f), r, Offset(w * (0.25f + gx * 0.25f), h * (0.25f + gy * 0.25f)))
+                    }
+                }
+                "glitch" -> {
+                    drawRect(c1.copy(alpha = 0.7f), Offset(w * 0.14f, h * 0.28f), Size(w * 0.55f, h * 0.11f))
+                    drawRect(c2.copy(alpha = 0.7f), Offset(w * 0.32f, h * 0.46f), Size(w * 0.54f, h * 0.11f))
+                    drawRect(c1.copy(alpha = 0.5f), Offset(w * 0.2f, h * 0.64f), Size(w * 0.45f, h * 0.08f))
+                }
+                "3d" -> {
+                    drawRect(c1.copy(alpha = 0.75f), Offset(w * 0.22f, h * 0.26f), Size(m * 0.42f, m * 0.42f), style = stroke)
+                    drawRect(c2.copy(alpha = 0.75f), Offset(w * 0.36f, h * 0.36f), Size(m * 0.42f, m * 0.42f), style = stroke)
+                }
+                "procedural" -> {
+                    val p = Path().apply {
+                        moveTo(w * 0.1f, h * 0.62f)
+                        cubicTo(w * 0.3f, h * 0.2f, w * 0.7f, h * 0.85f, w * 0.9f, h * 0.35f)
+                    }
+                    drawPath(p, c1.copy(alpha = 0.8f), style = stroke)
+                    drawCircle(c2.copy(alpha = 0.45f), m * 0.22f, Offset(w * 0.5f, h * 0.5f), style = stroke)
+                }
+                "glow" -> {
+                    drawCircle(Brush.radialGradient(listOf(c1.copy(alpha = 0.65f), Color.Transparent), Offset(w * 0.5f, h * 0.5f), m * 0.46f), m * 0.46f, Offset(w * 0.5f, h * 0.5f))
+                    drawCircle(Color.White.copy(alpha = 0.8f), m * 0.2f, Offset(w * 0.5f, h * 0.5f), style = stroke)
+                }
+                "repeat" -> {
+                    val cell = m * 0.18f
+                    for (gy in 0..1) for (gx in 0..1) {
+                        drawRect(if (gx == gy) c1.copy(alpha = 0.7f) else c2.copy(alpha = 0.7f), Offset(w * (0.27f + gx * 0.26f), h * (0.27f + gy * 0.26f)), Size(cell, cell), style = stroke)
+                    }
+                }
+                else -> {
+                    drawArc(c1.copy(alpha = 0.8f), -45f, 220f, false, Offset(w * 0.22f, h * 0.22f), Size(m * 0.56f, m * 0.56f), style = stroke)
+                    drawCircle(c2.copy(alpha = 0.8f), m * 0.1f, Offset(w * 0.5f, h * 0.5f))
+                }
+            }
         }
         Text(
             badge,
@@ -1244,13 +1341,14 @@ internal fun Thumbnail(
     scale: ContentScale = ContentScale.Fit,
     category: String? = null,
     suite: String? = null,
+    name: String? = null,
 ) {
     val hasAsset by produceState(false, catalog, path) {
         value = withContext(Dispatchers.IO) { catalog.hasBytes(path) }
     }
     Box(modifier.background(RecommendedBg)) {
         if (!hasAsset && path != null) {
-            NovaFallbackCard(category, suite)
+            NovaFallbackCard(category, suite, name)
         }
         EffectPicture(catalog, path, scale)
     }

@@ -1,6 +1,6 @@
 {
  "id": "novagradientramp",
- "name": "Gradient Ramp (Nova)",
+ "name": "Gradient Ramp",
  "category": "procedural",
  "suite": "Nova",
  "description": "A linear or radial gradient generated in the layer.",

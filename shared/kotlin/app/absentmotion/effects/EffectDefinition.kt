@@ -129,6 +129,7 @@ data class EffectDefinition(
     val available: Boolean get() = status == "ok"
     val isAdded: Boolean get() = id.startsWith(AddedEffectPrefix)
     val resolvedSuite: String get() = suite?.takeIf { it.isNotBlank() } ?: "Nova"
+    val displayCategory: String? get() = category?.takeIf { it in EffectCatalog.Categories } ?: alsoIn.firstOrNull { it in EffectCatalog.Categories } ?: category
     val thumbnail: String get() = if (isAdded) addedPicture ?: "added/$key.webp" else "thumb/${shortcut ?: key}.webp"
     val hero: String get() = if (isAdded) addedHero ?: thumbnail else "thumb/${shortcut ?: key}.hero.avif"
 

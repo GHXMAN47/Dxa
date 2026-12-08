@@ -1,0 +1,22 @@
+{
+ "id": "novatojisqueeze",
+ "name": "Squeeze (Alight Motion)",
+ "category": "distort",
+ "suite": "Alight Motion",
+ "description": "Applies Squeeze to the layer.",
+ "params": [
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.0,
+   "min": -2.0,
+   "max": 2.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "com.alightcreative.effects.squeeze",
+ "novaSourceSha256": "705e3005f290ac67de80466aaf56b84c743300ebcd13dea9dcf9ae2131a4abcf",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float strength;\n\nfloat2 l2s (float2 v ){\nreturn (float4 (v ,0. ,1. )* float4x4(1.0) ).xy ;\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 st = (coord / max(size, float2(1.0))) ;\nfloat str = strength / 2.0 ;\nst -= 0.5 ;\nst *= 2.0 ;\nfloat xdiv = 1. + (1. - pow (abs (st .y ),2.0 ))* - str ;\nfloat ydiv = 1. + (1. - pow (abs (st .x ),2.0 ))* str ;\nxdiv = clamp (xdiv ,0. ,2. );\nydiv = clamp (ydiv ,0. ,2. );\nst .x /= xdiv ;\nst .y /= ydiv ;\nst /= 2.0 ;\nst += 0.5 ;\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((l2s (st )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novatojisqueeze.webp"
+}

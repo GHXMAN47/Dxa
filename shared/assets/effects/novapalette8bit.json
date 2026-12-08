@@ -1,6 +1,6 @@
 {
  "id": "novapalette8bit",
- "name": "8-bit Palette (Nova)",
+ "name": "8-bit Palette",
  "category": "stylize",
  "suite": "Nova",
  "description": "Rasterizes to big pixels and quantizes with ordered dithering.",

@@ -1,0 +1,64 @@
+{
+ "id": "novagmsolarflare",
+ "name": "Solar Flare Pro (Gold Motion)",
+ "category": "glow",
+ "suite": "Gold Motion",
+ "description": "Oversized bright-pass glow with horizontal streaks, star spikes and a hot colour tint for cinematic light impacts.",
+ "params": [
+  {
+   "id": "threshold",
+   "label": "Light Threshold",
+   "type": "float",
+   "default": 0.45,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1.8,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Glow Radius",
+   "type": "float",
+   "default": 0.055,
+   "min": 0.005,
+   "max": 0.16,
+   "step": 0.002
+  },
+  {
+   "id": "streak",
+   "label": "Horizontal Streak",
+   "type": "float",
+   "default": 0.75,
+   "min": 0.0,
+   "max": 1.5,
+   "step": 0.01
+  },
+  {
+   "id": "tint",
+   "label": "Flare Tint",
+   "type": "color",
+   "default": "#ffffb24b"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "gm.custom.solar_flare",
+ "novaSourceSha256": "77fe0f99ae5dc7213ef8f0af013e031965a9b7cd6b558379b04f3fb939247a21",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float threshold;\nuniform float intensity;\nuniform float radius;\nuniform float streak;\nuniform float4 tint;\nuniform float mixAmt;\n\nfloat gmLum(float3 c) { return dot(c, float3(0.299, 0.587, 0.114)); }\n\nconst int TAPS = 16 ;\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat4 src = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat a = max (src .a ,1e-4 );\nfloat3 c = src .rgb / a ;\nfloat3 ring = float3 (0.0 );\nfloat3 lineGlow = float3 (0.0 );\nfor (int i = 0 ;\ni < TAPS ;\ni ++ ){\nfloat ang = float (i )* 6.2831853 / float (TAPS );\nfloat2 o = float2 (cos (ang ),sin (ang ))* radius ;\nfloat3 s = float4(unpremul(image.eval(clamp((uv + o) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb / max (float4(unpremul(image.eval(clamp((uv + o) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).a ,1e-4 );\nring += s * max (gmLum (s )- threshold ,0.0 );\nfloat x = (float (i )/ float (TAPS - 1 )- 0.5 )* radius * 4.0 ;\nfloat3 h = float4(unpremul(image.eval(clamp((uv + float2 (x ,0.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb / max (float4(unpremul(image.eval(clamp((uv + float2 (x ,0.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).a ,1e-4 );\nlineGlow += h * max (gmLum (h )- threshold ,0.0 );\n}\nring /= float (TAPS );\nlineGlow /= float (TAPS );\nfloat2 d = (uv - 0.5 )* float2 (size .x / size .y ,1.0 );\nfloat spikes = pow (abs (cos (atan (d .y ,d .x )* 4.0 )),12.0 );\nfloat3 flare = (ring + lineGlow * streak )* intensity * (0.78 + 0.35 * spikes );\nfloat3 col = c + flare * tint .rgb * mixAmt ;\n{ float4 _nova_out = clamp(float4 (clamp (col ,0.0 ,1.0 )* src .a ,src .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novagmsolarflare.webp"
+}

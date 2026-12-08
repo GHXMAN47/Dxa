@@ -1,13 +1,13 @@
 {
  "id": "novatojiposterize",
- "name": "@am:string/effect_posterize_name (Alight Motion)",
+ "name": "Posterize (Alight Motion)",
  "category": "color",
  "suite": "Alight Motion",
- "description": "@am:string/effect_posterize_desc.",
+ "description": "Applies Posterize to the layer.",
  "params": [
   {
    "id": "stepCount",
-   "label": "@am:string/effect_param_steps",
+   "label": "Steps",
    "type": "float",
    "default": 10.0,
    "min": 2.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "offset",
-   "label": "@am:string/effect_param_offset",
+   "label": "Offset",
    "type": "float",
    "default": 0.0,
    "min": -1.0,

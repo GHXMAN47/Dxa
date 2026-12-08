@@ -1,6 +1,6 @@
 {
  "id": "novagradientmap",
- "name": "Gradient Map (Nova)",
+ "name": "Gradient Map",
  "category": "procedural",
  "suite": "Nova",
  "description": "Maps luminance onto a colour gradient.",

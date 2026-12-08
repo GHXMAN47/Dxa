@@ -1,6 +1,6 @@
 {
  "id": "novahexagons",
- "name": "Hexagons (Nova)",
+ "name": "Hexagons",
  "category": "repeat",
  "suite": "Nova",
  "description": "Tiles the image into a hexagonal mosaic.",

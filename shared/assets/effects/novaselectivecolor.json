@@ -1,6 +1,6 @@
 {
  "id": "novaselectivecolor",
- "name": "Selective Color (Nova)",
+ "name": "Selective Color",
  "category": "color",
  "suite": "Nova",
  "description": "Keeps one hue in colour and desaturates everything else.",

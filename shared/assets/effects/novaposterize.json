@@ -1,0 +1,28 @@
+{
+ "id": "novaposterize",
+ "name": "Posterize",
+ "category": "color",
+ "suite": "Nova",
+ "description": "Reduces the number of colour levels.",
+ "params": [
+  {
+   "id": "levels",
+   "label": "Níveis",
+   "type": "float",
+   "default": 6.0,
+   "min": 2.0,
+   "max": 32.0,
+   "step": 1.0
+  },
+  {
+   "id": "perChannel",
+   "label": "Por canal",
+   "type": "switch",
+   "default": true
+  }
+ ],
+ "novaId": "nova.effect.posterize",
+ "novaSourceSha256": "8767b579e1e70861026673994fd57915d76312a405aab9e87a6768fc74cac96a",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float levels;\nuniform float perChannel;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 color = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat n = max (levels ,2.0 );\nfloat3 quantized ;\nif (perChannel ){\nquantized = floor (color .rgb * n )/ (n - 1.0 );\n}\nelse {\nfloat luma = dot (color .rgb ,float3 (0.299 ,0.587 ,0.114 ));\nfloat stepped = floor (luma * n )/ (n - 1.0 );\nquantized = luma > 0.0 ? color .rgb * (stepped / luma ): color .rgb ;\n}\n{ float4 _nova_out = clamp(float4 (clamp (quantized ,0.0 ,1.0 ),color .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novaposterize.webp"
+}

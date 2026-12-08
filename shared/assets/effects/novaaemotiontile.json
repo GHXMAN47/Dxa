@@ -1,0 +1,70 @@
+{
+ "id": "novaaemotiontile",
+ "name": "Motion Tile (After Effects)",
+ "category": "repeat",
+ "suite": "After Effects",
+ "description": "AE's Motion Tile: layer tiles into a grid with optional mirrored edges. EXACT.",
+ "params": [
+  {
+   "id": "tileCenter",
+   "label": "Tile Center",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "tileWidth",
+   "label": "Tile Width",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.05,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "tileHeight",
+   "label": "Tile Height",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.05,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "mirrorEdges",
+   "label": "Mirror Edges",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "phase",
+   "label": "Phase (deg)",
+   "type": "angle",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "horizontalPhaseShift",
+   "label": "Horizontal Phase Shift",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nova.effect.ae.motiontile",
+ "novaSourceSha256": "2773c1e52d3c6079f56c12d027ce493dd5d3ab5c9c9c53245902128588da02c5",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 tileCenter;\nuniform float tileWidth;\nuniform float tileHeight;\nuniform float mirrorEdges;\nuniform float phase;\nuniform float horizontalPhaseShift;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 p = ((coord / max(size, float2(1.0))) - tileCenter )/ float2 (tileWidth ,tileHeight )+ 0.5 ;\nfloat fase = phase / 360.0 ;\nif (horizontalPhaseShift > 0.5 ){\np .x += fase * step (0.5 ,mod (floor (p .y ),2.0 ));\n}\nelse {\np .y += fase * step (0.5 ,mod (floor (p .x ),2.0 ));\n}\nfloat2 cel = floor (p );\nfloat2 frac = fract (p );\nif (mirrorEdges > 0.5 ){\nif (mod (cel .x ,2.0 )>= 1.0 )frac .x = 1.0 - frac .x ;\nif (mod (cel .y ,2.0 )>= 1.0 )frac .y = 1.0 - frac .y ;\n}\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((clamp (frac ,0.0 ,1.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novaaemotiontile.webp"
+}

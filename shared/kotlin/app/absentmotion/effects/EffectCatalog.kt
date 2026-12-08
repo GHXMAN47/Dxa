@@ -9,8 +9,18 @@ import app.absentmotion.ui.editor.matchesSearch
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.InputStream
+import java.text.Normalizer
 import java.util.Locale
 import java.util.zip.ZipInputStream
+
+internal fun normalizeEffectTitle(name: String): String {
+    val stripped = name.trim().replace(Regex("\\s*\\(nova\\)\\s*$", RegexOption.IGNORE_CASE), "")
+    val normalized = Normalizer.normalize(stripped, Normalizer.Form.NFKD)
+        .replace(Regex("\\p{M}+"), "")
+        .lowercase(Locale.US)
+    val ascii = normalized.replace(Regex("[^a-z0-9]+"), "")
+    return ascii.ifEmpty { normalized.replace(Regex("[\\s\\p{Punct}]+"), "") }
+}
 
 val EffectCategories: List<Pair<String, String>> = EffectCatalog.Categories.toList() + (if (app.absentmotion.platform.PlatformFeatures.ai) listOf("ai" to "AI") else emptyList())
 
@@ -39,13 +49,26 @@ data class EffectCatalog(
         }
     }
 
-    fun suites(): List<String> = Suites.filter { s -> definitions.any { !it.isAdded && it.resolvedSuite == s } }
+    fun suites(): List<String> = Suites.filter { s -> listed(s, null).isNotEmpty() }
 
-    fun listed(suite: String?, category: String?): List<EffectDefinition> = tiles.filter {
-        !it.isAdded &&
-            (suite == null || it.resolvedSuite == suite) &&
-            (category == null || it.category == category || category in it.alsoIn)
+    fun listed(suite: String?, category: String?): List<EffectDefinition> {
+        val filtered = tiles.filter {
+            !it.isAdded &&
+                (suite == null || it.resolvedSuite == suite) &&
+                (category == null || it.category == category || category in it.alsoIn)
+        }
+        return deduplicateEffects(filtered)
     }
+
+    private fun deduplicateEffects(items: List<EffectDefinition>): List<EffectDefinition> =
+        items.sortedWith(
+            compareBy<EffectDefinition>(
+                { if (it.available) 0 else 1 },
+                { if (it.key.startsWith("legacy-")) 1 else 0 },
+                { if (it.id.startsWith("afterz.")) 1 else 0 },
+                { if (it.shortcut == null) 0 else 1 },
+            ),
+        ).distinctBy { normalizeEffectTitle(it.name) }
 
     internal fun isShownInCategory(effect: EffectDefinition) = effect.category != null && effect.id in shownAddedEffects
 
@@ -75,8 +98,23 @@ data class EffectCatalog(
     fun search(query: String): List<EffectDefinition> {
         val all = tiles
         val byName = all.filter { e -> matchesSearch(query, e.name) || e.aliases.any { matchesSearch(query, it) } }
-            .sortedWith(compareBy({ e -> (e.aliases + e.name).minOf { searchRank(query, it) } }, { it.name.lowercase() }))
-        return byName + all.filter { it !in byName && matchesSearch(query, it.name, it.description, *it.aliases.toTypedArray()) }.sortedBy { it.name.lowercase() }
+            .sortedWith(
+                compareBy<EffectDefinition>(
+                    { e -> (e.aliases + e.name).minOf { searchRank(query, it) } },
+                    { if (it.key.startsWith("legacy-")) 1 else 0 },
+                    { if (it.id.startsWith("afterz.")) 1 else 0 },
+                    { it.name.lowercase() },
+                ),
+            )
+        val rest = all.filter { it !in byName && matchesSearch(query, it.name, it.description, *it.aliases.toTypedArray()) }
+            .sortedWith(
+                compareBy<EffectDefinition>(
+                    { if (it.key.startsWith("legacy-")) 1 else 0 },
+                    { if (it.id.startsWith("afterz.")) 1 else 0 },
+                    { it.name.lowercase() },
+                ),
+            )
+        return (byName + rest).distinctBy { normalizeEffectTitle(it.name) }
     }
 
     val categories: List<Pair<String, String>> get() =
@@ -112,7 +150,7 @@ data class EffectCatalog(
     } ?: run {
         val key = path?.substringAfterLast('/')?.substringBeforeLast('.')
         val def = key?.let { k -> definitions.firstOrNull { it.key == k } }
-        proceduralEffectThumbnail(path, def?.category, def?.resolvedSuite, def?.name)
+        proceduralEffectThumbnail(path, def?.displayCategory, def?.resolvedSuite, def?.name)
     }
 
     fun loadInto(load: (String) -> String): EffectCatalog {

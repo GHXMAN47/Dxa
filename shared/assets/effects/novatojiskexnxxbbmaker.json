@@ -1,0 +1,73 @@
+{
+ "id": "novatojiskexnxxbbmaker",
+ "name": "BlackBar Maker+ (Alight Motion)",
+ "category": "glow",
+ "suite": "Alight Motion",
+ "description": "Makes Black Bar to easy.",
+ "params": [
+  {
+   "id": "start",
+   "label": "Amount",
+   "type": "float",
+   "default": 20.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.15
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 90.0,
+   "min": -720.0,
+   "max": 720.0,
+   "step": 1.0
+  },
+  {
+   "id": "colorbg",
+   "label": "Color BG",
+   "type": "color",
+   "default": "#00000000"
+  },
+  {
+   "id": "startA",
+   "label": "Start",
+   "type": "float",
+   "default": 0.0,
+   "min": -0.5,
+   "max": 1.5,
+   "step": 0.001
+  },
+  {
+   "id": "endA",
+   "label": "End",
+   "type": "float",
+   "default": 1.0,
+   "min": -0.5,
+   "max": 1.5,
+   "step": 0.001
+  },
+  {
+   "id": "angleA",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "featherA",
+   "label": "Feather",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  }
+ ],
+ "novaId": "com.alightcreative.effects.bbmaker",
+ "novaSourceSha256": "e374511eb30df6dbb2f9e12f061a0ce1fadec1238f76c1b65bab9a0e2505e441",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float start;\nuniform float angle;\nuniform float4 colorbg;\nuniform float startA;\nuniform float endA;\nuniform float angleA;\nuniform float featherA;\n\nfloat2 project (float2 a ,float2 b ){\nreturn (dot (a ,b )/ dot (b ,b ))* b ;\n}\nfloat4 newLayer (float4 a ,float4 b ){\nreturn a * (1. - b .a )+ b ;\n}\nfloat smoothstepRev (float edge0 ,float edge1 ,float x ){\nif (edge0 == edge1 )return step (edge0 ,x );\nelse return smoothstep (edge0 ,edge1 ,x );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 texColor = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) .st) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat adjStartA = startA ;\nfloat adjEndA = endA ;\nfloat adjFeatherA = featherA / 100.0 ;\nfloat radA = angleA * 0.0174533 ;\nfloat2 vA = normalize (float2 (cos (radA ),- sin (radA )));\nfloat pA = dot ((coord / max(size, float2(1.0))) .st - float2 (0.5 ,0.5 ),vA )+ 0.5 ;\nfloat p0A = smoothstepRev (adjStartA - adjFeatherA ,adjStartA ,pA );\nfloat p1A = 1. - smoothstepRev (adjEndA ,adjEndA + adjFeatherA ,pA );\nfloat4 wipebb = (colorbg * texColor .a )* p0A * p1A ;\nfloat adjStart = (0.0 + start )/ 100.0 ;\nfloat adjEnd = (100.0 - start )/ 100.0 ;\nfloat adjFeather = 0.0 / 100.0 ;\nfloat rad = angle * 0.0174533 ;\nadjStart = (- 20.0 + start )/ 100.0 ;\nadjEnd = (120.0 - start )/ 100.0 ;\nfloat2 v = normalize (float2 (cos (rad ),- sin (rad )));\nfloat p = dot ((coord / max(size, float2(1.0))) .st - float2 (0.5 ,0.5 ),v )+ 0.5 ;\nfloat p0 = smoothstep (adjStart - adjFeather ,adjStart ,p );\nfloat p1 = 1. - smoothstep (adjEnd ,adjEnd + adjFeather ,p );\nfloat4 bbmaker = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) .st) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))))* p0 * p1 ;\n{ float4 _nova_out = clamp(newLayer (wipebb ,bbmaker )* texColor .a, 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novatojiskexnxxbbmaker.webp"
+}

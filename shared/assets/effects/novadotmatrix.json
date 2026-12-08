@@ -1,6 +1,6 @@
 {
  "id": "novadotmatrix",
- "name": "LED Panel (Nova)",
+ "name": "LED Panel",
  "category": "glitch",
  "suite": "Nova",
  "description": "Turns the image into a grid of lit dots.",

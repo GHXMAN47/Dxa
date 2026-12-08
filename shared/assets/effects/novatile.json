@@ -1,6 +1,6 @@
 {
  "id": "novatile",
- "name": "Repeat (Nova)",
+ "name": "Repeat",
  "category": "repeat",
  "suite": "Nova",
  "description": "Repeats the layer in a grid, with mirroring and scroll.",

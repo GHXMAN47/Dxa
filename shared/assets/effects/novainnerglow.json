@@ -1,0 +1,57 @@
+{
+ "id": "novainnerglow",
+ "name": "Inner Glow",
+ "category": "glow",
+ "suite": "Nova",
+ "description": "Light that starts at the edge and falls inward, inside the shape.",
+ "params": [
+  {
+   "id": "glowColor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ff59e6ff"
+  },
+  {
+   "id": "p_size",
+   "label": "Alcance",
+   "type": "float",
+   "default": 0.06,
+   "min": 0.002,
+   "max": 0.3,
+   "step": 0.002
+  },
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.05
+  },
+  {
+   "id": "inset",
+   "label": "Afastar da borda",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "blend",
+   "label": "Como aplicar",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Somar (neon)",
+    "Cobrir",
+    "Multiplicar (sombra interna)"
+   ]
+  }
+ ],
+ "novaId": "nova.effect.innerglow",
+ "novaSourceSha256": "23f14c512236f3ee98fbfe80b726b2c91e4de1ac6abf2971486a97757b9a5951",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float4 glowColor;\nuniform float p_size;\nuniform float intensity;\nuniform float inset;\nuniform float blend;\n\nconst int AMOSTRAS = 12 ;\nconst float DOURADO = 2.39996323 ;\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    half4 outColor = half4(0.0);\nfloat4 color = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nif (color .a <= 0.002 ){\noutColor = color ;\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\nfloat raio = max (p_size ,0.001 );\nfloat somaAlfa = 0.0 ;\nfor (int i = 0 ;\ni < AMOSTRAS ;\ni ++ ){\nfloat t = (float (i )+ 0.5 )/ float (AMOSTRAS );\nfloat angulo = float (i )* DOURADO ;\nfloat r = raio * sqrt (t );\nfloat2 passo = float2 (cos (angulo ),sin (angulo ))* r ;\npasso .x /= max ((size.x / max(size.y, 1.0)) ,0.0001 );\nsomaAlfa += float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) + passo) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).a ;\n}\nfloat vizinhanca = somaAlfa / float (AMOSTRAS );\nfloat perto = 1.0 - vizinhanca ;\nperto = clamp ((perto - inset * 0.5 )/ max (1.0 - inset * 0.5 ,0.001 ),0.0 ,1.0 );\nfloat luz = perto * perto * intensity * glowColor .a ;\nluz *= color .a ;\nfloat3 rgb = color .rgb ;\nif (blend == 0 ){\nrgb += glowColor .rgb * luz ;\n}\nelse if (blend == 1 ){\nrgb = mix (rgb ,glowColor .rgb ,clamp (luz ,0.0 ,1.0 ));\n}\nelse {\nrgb *= mix (float3 (1.0 ),glowColor .rgb ,clamp (luz ,0.0 ,1.0 ));\n}\noutColor = float4 (clamp (rgb ,0.0 ,1.0 ),color .a );\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n",
+ "thumbnail": "thumb/novainnerglow.webp"
+}

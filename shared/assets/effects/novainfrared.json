@@ -1,6 +1,6 @@
 {
  "id": "novainfrared",
- "name": "Infrared (Nova)",
+ "name": "Infrared",
  "category": "color",
  "suite": "Nova",
  "description": "Thermal false-color: blue cold, yellow hot, white at saturation.",

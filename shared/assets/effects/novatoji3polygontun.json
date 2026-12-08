@@ -1,0 +1,160 @@
+{
+ "id": "novatoji3polygontun",
+ "name": "Polygon Tunnel Arrow (Alight Motion)",
+ "category": "repeat",
+ "suite": "Alight Motion",
+ "description": "Tunnel grid with rotating rect+triangle arrows (Shadertoy port).",
+ "params": [
+  {
+   "id": "SPEED",
+   "label": "Time Speed",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.001
+  },
+  {
+   "id": "TWIST_K",
+   "label": "Twist Amount",
+   "type": "float",
+   "default": 0.07,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "TWIST_FREQ",
+   "label": "Twist Freq",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 8.0,
+   "step": 0.01
+  },
+  {
+   "id": "PHASE",
+   "label": "Round/Rect Phase",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "GRID_SCALE",
+   "label": "Grid Scale",
+   "type": "float",
+   "default": 7.0,
+   "min": 1.0,
+   "max": 20.0,
+   "step": 0.1
+  },
+  {
+   "id": "GRID_PHASE",
+   "label": "Grid Phase Amp",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "PREWARP_AMP",
+   "label": "Pre-warp Amp",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "PREWARP_FREQ",
+   "label": "Pre-warp Freq",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "ROT",
+   "label": "Draw Rotation (rad)",
+   "type": "float",
+   "default": 1.570796,
+   "min": -6.283,
+   "max": 6.283,
+   "step": 0.0001
+  },
+  {
+   "id": "RECT_SIZE",
+   "label": "Rect Size",
+   "type": "float",
+   "default": 0.12,
+   "min": 0.01,
+   "max": 0.5,
+   "step": 0.001
+  },
+  {
+   "id": "TRI_SIZE",
+   "label": "Tri Size",
+   "type": "float",
+   "default": 0.12,
+   "min": 0.01,
+   "max": 0.5,
+   "step": 0.001
+  },
+  {
+   "id": "RECT_OFF_Y",
+   "label": "Rect Offset Y",
+   "type": "float",
+   "default": -0.08,
+   "min": -0.5,
+   "max": 0.5,
+   "step": 0.001
+  },
+  {
+   "id": "TRI_OFFSET",
+   "label": "Tri Offset",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "COLOR_GAIN",
+   "label": "Color Gain",
+   "type": "float",
+   "default": 1.5,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "OUTER_BIAS",
+   "label": "Outer Bias",
+   "type": "float",
+   "default": 0.15,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "GAMMA",
+   "label": "Gamma",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.2,
+   "max": 2.2,
+   "step": 0.01
+  }
+ ],
+ "novaId": "com.alightcreative.effects.polygon_tunnel_arrow",
+ "novaSourceSha256": "f61ab733094cb906d394ebbbc62dcf5ae6c170086a2fd9572a872817f5db6f16",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float SPEED;\nuniform float TWIST_K;\nuniform float TWIST_FREQ;\nuniform float PHASE;\nuniform float GRID_SCALE;\nuniform float GRID_PHASE;\nuniform float PREWARP_AMP;\nuniform float PREWARP_FREQ;\nuniform float ROT;\nuniform float RECT_SIZE;\nuniform float TRI_SIZE;\nuniform float RECT_OFF_Y;\nuniform float2 TRI_OFFSET;\nuniform float COLOR_GAIN;\nuniform float OUTER_BIAS;\nuniform float GAMMA;\n\nfloat polygon (float2 p ,float vertices ,float size ){\nfloat a = atan (p .x ,p .y )+ 0.2 ;\nfloat b = 6.283185307179586 / max (vertices ,1.0 );\nreturn cos (floor (0.5 + a / b )* b - a )* length (p )- size ;\n}\nfloat2x2 rot2 (float r ){\nreturn float2x2 (cos (r ),sin (r ),- sin (r ),cos (r ));\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat time = time * SPEED ;\nfloat2 R = size ;\nfloat2 frag = (coord / max(size, float2(1.0))) * R ;\nfloat2 p = (- R + 2.0 * frag )/ max (R .y ,1.0 );\nfloat2 uvOrig = p ;\nfloat rotZ = 1.0 - TWIST_K * sin (TWIST_FREQ * sin (length (p * 1.5 )));\np *= rot2 (rotZ );\nfloat a = atan (p .y ,p .x );\nfloat rSquare = pow (pow (p .x * p .x ,4.0 )+ pow (p .y * p .y ,4.0 ),1.0 / 8.0 );\nfloat rRound = length (p );\nfloat r = mix (rSquare ,rRound ,0.5 + 0.5 * sin (time * PHASE ));\nfloat2 uv = float2 (0.3 / max (r ,1e-4 )+ time ,a / 3.141592653589793 );\nuv += float2 (0.0 ,PREWARP_AMP * sin (time + uv .x * PREWARP_FREQ ));\nfloat2 uvDraw = fract (uv * GRID_SCALE + GRID_PHASE * sin (time ))- 0.5 ;\nuvDraw *= rot2 (ROT );\nfloat antialias = 8.0 / max (R .y ,1.0 );\nfloat col = 0.0 ;\nfloat2 rectPos = uvDraw + float2 (0.0 ,RECT_OFF_Y );\ncol = max (col ,smoothstep (antialias ,0.0 ,polygon (rectPos ,4.0 ,RECT_SIZE )));\nfloat2 triPos = uvDraw + TRI_OFFSET ;\ncol = max (col ,smoothstep (antialias ,0.0 ,polygon (triPos ,3.0 ,TRI_SIZE )));\ncol = col * r * COLOR_GAIN ;\ncol += OUTER_BIAS * length (uvOrig );\nfloat3 outc = float3 (col );\noutc = pow (max (outc ,0.0 ),float3 (GAMMA ));\n{ float4 _nova_out = clamp(float4 (outc ,1.0 ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novatoji3polygontun.webp"
+}

@@ -1,0 +1,22 @@
+{
+ "id": "novaaesharpen",
+ "name": "Sharpen (After Effects)",
+ "category": "blur",
+ "suite": "After Effects",
+ "description": "AE's Sharpen: 3x3 Laplacian — fast sharpen without Gaussian blur. EXACT.",
+ "params": [
+  {
+   "id": "sharpenAmount",
+   "label": "Sharpen Amount",
+   "type": "float",
+   "default": 20.0,
+   "min": 0.0,
+   "max": 400.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nova.effect.ae.sharpen",
+ "novaSourceSha256": "6d7a1ed8c415f7d8f733548c6afcfe801c6c4c3dfe882392b4c68f04c2410b55",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float sharpenAmount;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 src = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat2 px = 1.0 / max (size ,float2 (1.0 ));\nfloat4 vU = float4(unpremul(image.eval(clamp((clamp ((coord / max(size, float2(1.0))) + float2 (0.0 ,px .y ),0.0 ,1.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat4 vD = float4(unpremul(image.eval(clamp((clamp ((coord / max(size, float2(1.0))) + float2 (0.0 ,- px .y ),0.0 ,1.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat4 vL = float4(unpremul(image.eval(clamp((clamp ((coord / max(size, float2(1.0))) + float2 (- px .x ,0.0 ),0.0 ,1.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat4 vR = float4(unpremul(image.eval(clamp((clamp ((coord / max(size, float2(1.0))) + float2 (px .x ,0.0 ),0.0 ,1.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat k = sharpenAmount / 100.0 ;\nfloat3 saida = (1.0 + 4.0 * k )* src .rgb - k * (vU .rgb + vD .rgb + vL .rgb + vR .rgb );\n{ float4 _nova_out = clamp(float4 (clamp (saida ,0.0 ,1.0 ),src .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novaaesharpen.webp"
+}

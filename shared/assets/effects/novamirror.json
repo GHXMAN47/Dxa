@@ -1,6 +1,6 @@
 {
  "id": "novamirror",
- "name": "Mirror and Kaleidoscope (Nova)",
+ "name": "Mirror and Kaleidoscope",
  "category": "repeat",
  "suite": "Nova",
  "description": "Mirrors the image across an axis, or into slices.",

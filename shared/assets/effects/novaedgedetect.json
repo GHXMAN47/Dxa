@@ -1,6 +1,6 @@
 {
  "id": "novaedgedetect",
- "name": "Find Edges (Nova)",
+ "name": "Find Edges",
  "category": "glow",
  "suite": "Nova",
  "description": "Keeps only the edges, like a line drawing.",

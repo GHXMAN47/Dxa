@@ -1,13 +1,13 @@
 {
  "id": "novatojispectralmap",
- "name": "@am:string/effect_spectralmap_name (Alight Motion)",
+ "name": "Spectral Map (Alight Motion)",
  "category": "color",
  "suite": "Alight Motion",
- "description": "@am:string/effect_spectralmap_desc.",
+ "description": "Applies Spectral Map to the layer.",
  "params": [
   {
    "id": "phase",
-   "label": "@am:string/effect_param_phase",
+   "label": "Phase",
    "type": "float",
    "default": 0.0,
    "min": -99.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "repeat",
-   "label": "@am:string/effect_param_repeat",
+   "label": "Repeat",
    "type": "float",
    "default": 1.0,
    "min": 0.1,
@@ -25,7 +25,7 @@
   },
   {
    "id": "alpha",
-   "label": "@am:string/effect_param_alpha",
+   "label": "Alpha",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "squeeze",
-   "label": "@am:string/effect_param_squeeze",
+   "label": "Squeeze",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -43,7 +43,7 @@
   },
   {
    "id": "saturation",
-   "label": "@am:string/effect_param_saturation",
+   "label": "Saturation",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -52,31 +52,31 @@
   },
   {
    "id": "redColor",
-   "label": "@am:string/effect_param_color1",
+   "label": "Color 1",
    "type": "color",
    "default": "#ffff0000"
   },
   {
    "id": "greenColor",
-   "label": "@am:string/effect_param_color2",
+   "label": "Color 2",
    "type": "color",
    "default": "#ff00ff00"
   },
   {
    "id": "blueColor",
-   "label": "@am:string/effect_param_color3",
+   "label": "Color 3",
    "type": "color",
    "default": "#ff0000ff"
   },
   {
    "id": "reverse",
-   "label": "@am:string/effect_param_reverse",
+   "label": "Reverse",
    "type": "switch",
    "default": false
   },
   {
    "id": "scaleBrightness",
-   "label": "@am:string/effect_param_scale_brightness",
+   "label": "Scale Brightness",
    "type": "switch",
    "default": false
   }

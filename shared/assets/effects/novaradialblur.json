@@ -1,6 +1,6 @@
 {
  "id": "novaradialblur",
- "name": "Radial Blur (Nova)",
+ "name": "Radial Blur",
  "category": "blur",
  "suite": "Nova",
  "description": "Zoom or spin blur around a centre.",

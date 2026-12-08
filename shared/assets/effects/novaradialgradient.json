@@ -1,6 +1,6 @@
 {
  "id": "novaradialgradient",
- "name": "Radial Gradient (Nova)",
+ "name": "Radial Gradient",
  "category": "procedural",
  "suite": "Nova",
  "description": "Two-color gradient from the center outward.",

@@ -1,0 +1,48 @@
+{
+ "id": "novanvnodevideoeffectlumakey",
+ "name": "Effect Luma Key (NV)",
+ "category": "color",
+ "suite": "Node Video",
+ "description": "NodeVideo effect 'NodeVideo/Effect_luma_key', decompiled do bundle .unity3d.",
+ "params": [
+  {
+   "id": "_intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 30.0,
+   "min": -20.0,
+   "max": 30.0,
+   "step": 1.0
+  },
+  {
+   "id": "_interpolation",
+   "label": "Interpolation",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_show_mask",
+   "label": "Show Mask",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_invert",
+   "label": "Invert",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nv.effect.nodevideo-effect-luma-key",
+ "novaSourceSha256": "7a85dfcd033b51e8497dfd972841762a8480fb090c5caf5e8b694c7b0ce84450",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _intensity;\nuniform float _interpolation;\nuniform float _show_mask;\nuniform float _invert;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    half4 outColor = half4(0.0);\n    float4 u_xlat0;\n    float4 u_xlat1;\n    float u_xlat3;\n    bool2 u_xlatb5;\nu_xlat0 = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) .xy) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nu_xlat1 = float4 (float4 (_interpolation ,_interpolation ,_interpolation ,_interpolation ))* (- u_xlat0 )+ u_xlat0 ;\nu_xlat1 .x = dot (u_xlat1 ,u_xlat1 );\nu_xlat1 .x = sqrt (u_xlat1 .x );\nu_xlat1 .x = log2 (u_xlat1 .x );\nu_xlat1 .x = u_xlat1 .x * _intensity ;\nu_xlat1 .x = exp2 (u_xlat1 .x );\nu_xlat1 .x = min (u_xlat1 .x ,1.0 );\nu_xlat3 = (- u_xlat1 .x )+ 1.0 ;\nu_xlatb5 .xy = equal (int4 (_invert ,_show_mask ,_invert ,_show_mask ),int4 (1 ,1 ,1 ,1 )).xy ;\nu_xlat1 .x = (u_xlatb5 .x )? u_xlat3 : u_xlat1 .x ;\nu_xlat0 = (u_xlatb5 .y )? float4 (1.0 ,0.0 ,1.0 ,1.0 ): u_xlat0 ;\noutColor.w = u_xlat1 .x * u_xlat0 .w ;\noutColor.xyz = u_xlat0 .xyz ;\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+}

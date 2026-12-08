@@ -1,0 +1,40 @@
+{
+ "id": "novagmdirectionalblur",
+ "name": "Directional Blur (Gold Motion)",
+ "category": "blur",
+ "suite": "Gold Motion",
+ "description": "Smears the image along a single direction. The clean way to fake motion on a still.",
+ "params": [
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 0.5
+  },
+  {
+   "id": "amount",
+   "label": "Amount",
+   "type": "float",
+   "default": 0.04,
+   "min": 0.0,
+   "max": 0.4,
+   "step": 0.001
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "gm.custom.directional_blur",
+ "novaSourceSha256": "9196122839270ba5f4a3b64da0aeded5f802c3501780d0e8dee4aa14fe92d894",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float angle;\nuniform float amount;\nuniform float mixAmt;\n\nconst int TAPS = 12 ;\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat rad = radians (angle );\nfloat2 dir = float2 (cos (rad ),sin (rad ));\nfloat4 sum = float4 (0.0 );\nfor (int i = 0 ;\ni < TAPS ;\ni ++ ){\nfloat t = (float (i )/ float (TAPS - 1 )- 0.5 )* amount * mixAmt ;\nsum += float4(unpremul(image.eval(clamp((uv + dir * t) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\n}\n{ float4 _nova_out = clamp(sum / float (TAPS ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novagmdirectionalblur.webp"
+}

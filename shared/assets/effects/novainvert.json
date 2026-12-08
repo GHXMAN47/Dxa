@@ -1,6 +1,6 @@
 {
  "id": "novainvert",
- "name": "Invert (Nova)",
+ "name": "Invert",
  "category": "color",
  "suite": "Nova",
  "description": "Inverts the colours, in RGB or in luminance.",

@@ -1,6 +1,6 @@
 {
  "id": "novafire",
- "name": "Fire (Nova)",
+ "name": "Fire",
  "category": "procedural",
  "suite": "Nova",
  "description": "A procedural flame rising across the screen, no texture or particle.",

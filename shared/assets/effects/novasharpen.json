@@ -1,6 +1,6 @@
 {
  "id": "novasharpen",
- "name": "Sharpen (Nova)",
+ "name": "Sharpen",
  "category": "stylize",
  "suite": "Nova",
  "description": "Unsharp mask with amount and radius.",

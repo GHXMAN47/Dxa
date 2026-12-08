@@ -1,0 +1,76 @@
+{
+ "id": "novaaefractal",
+ "name": "Fractal (After Effects)",
+ "category": "procedural",
+ "suite": "After Effects",
+ "description": "AE's Fractal: classic Mandelbrot and Julia with zoom and center. EXACT.",
+ "params": [
+  {
+   "id": "fractalType",
+   "label": "Type (0=Mandelbrot 1=Julia)",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "centerX",
+   "label": "Center X",
+   "type": "float",
+   "default": -0.5,
+   "min": -2.0,
+   "max": 2.0,
+   "step": 0.005
+  },
+  {
+   "id": "centerY",
+   "label": "Center Y",
+   "type": "float",
+   "default": 0.0,
+   "min": -2.0,
+   "max": 2.0,
+   "step": 0.005
+  },
+  {
+   "id": "zoom",
+   "label": "Zoom",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 100.0,
+   "step": 0.05
+  },
+  {
+   "id": "juliaCX",
+   "label": "Julia C X",
+   "type": "float",
+   "default": -0.7,
+   "min": -2.0,
+   "max": 2.0,
+   "step": 0.005
+  },
+  {
+   "id": "juliaCY",
+   "label": "Julia C Y",
+   "type": "float",
+   "default": 0.27,
+   "min": -2.0,
+   "max": 2.0,
+   "step": 0.005
+  },
+  {
+   "id": "iterations",
+   "label": "Iterations",
+   "type": "float",
+   "default": 64.0,
+   "min": 8.0,
+   "max": 256.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nova.effect.ae.fractal",
+ "novaSourceSha256": "2cd5f85b04fbbe2c8e0fc832323deb0cb7cee57a62cca36f1845546168209ece",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float fractalType;\nuniform float centerX;\nuniform float centerY;\nuniform float zoom;\nuniform float juliaCX;\nuniform float juliaCY;\nuniform float iterations;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = ((coord / max(size, float2(1.0))) - 0.5 )* float2 ((size.x / max(size.y, 1.0)) ,1.0 )* 3.0 / max (zoom ,0.1 );\nfloat2 c ,z ;\nint tipo = int (clamp (fractalType ,0.0 ,1.0 ));\nif (tipo == 0 ){\nc = uv + float2 (centerX ,centerY );\nz = float2 (0.0 );\n}\nelse {\nz = uv + float2 (centerX ,centerY );\nc = float2 (juliaCX ,juliaCY );\n}\nint maxIt = int (clamp (iterations ,8.0 ,256.0 ));\nint it = 0 ;\nfor (int i = 0 ;\ni < 256 ;\ni ++ ){\nif (i >= maxIt )break ;\nz = float2 (z .x * z .x - z .y * z .y ,2.0 * z .x * z .y )+ c ;\nif (dot (z ,z )> 4.0 ){\nit = i ;\nbreak ;\n}\nit = i ;\n}\nfloat t = float (it )/ float (maxIt );\nfloat3 cor = float3 (0.5 + 0.5 * cos (6.2831 * t + 0.0 ),0.5 + 0.5 * cos (6.2831 * t + 2.094 ),0.5 + 0.5 * cos (6.2831 * t + 4.188 ));\nif (it >= maxIt - 1 )cor = float3 (0.0 );\nfloat4 src = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\n{ float4 _nova_out = clamp(float4 (cor ,1.0 )+ src * 0.0, 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novaaefractal.webp"
+}

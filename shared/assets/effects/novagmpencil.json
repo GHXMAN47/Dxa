@@ -1,0 +1,49 @@
+{
+ "id": "novagmpencil",
+ "name": "Pencil Sketch (Gold Motion)",
+ "category": "stylize",
+ "suite": "Gold Motion",
+ "description": "Luminance-inverted edge lines over a paper tone. A clean graphite sketch.",
+ "params": [
+  {
+   "id": "detail",
+   "label": "Detail",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.2,
+   "max": 4.0,
+   "step": 0.05
+  },
+  {
+   "id": "paper",
+   "label": "Paper Brightness",
+   "type": "float",
+   "default": 0.95,
+   "min": 0.5,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "contrast",
+   "label": "Line Contrast",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.2,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "gm.custom.pencil",
+ "novaSourceSha256": "bd8ed71c830068d34b1881fd9972f4ac0561af6fd2af2177d43e90a61b3f8e94",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float detail;\nuniform float paper;\nuniform float contrast;\nuniform float mixAmt;\n\nfloat gmLum(float3 c) { return dot(c, float3(0.299, 0.587, 0.114)); }\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat4 src = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat a = max (src .a ,1e-4 );\nfloat3 c = src .rgb / a ;\nfloat px = detail / max (size .y ,1.0 );\nfloat l = gmLum (c );\nfloat lx = gmLum (float4(unpremul(image.eval(clamp((uv + float2 (px ,0.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb / max (float4(unpremul(image.eval(clamp((uv + float2 (px ,0.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).a ,1e-4 ));\nfloat ly = gmLum (float4(unpremul(image.eval(clamp((uv + float2 (0.0 ,px )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb / max (float4(unpremul(image.eval(clamp((uv + float2 (0.0 ,px )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).a ,1e-4 ));\nfloat g = length (float2 (l - lx ,l - ly ))* 8.0 * contrast ;\nfloat shade = clamp (paper - g ,0.0 ,1.0 );\nfloat3 col = mix (float3 (gmLum (c )* 0.5 + 0.5 ),float3 (shade ),1.0 );\ncol = float3 (shade );\ncol = mix (c ,col ,mixAmt );\n{ float4 _nova_out = clamp(float4 (col * a ,a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novagmpencil.webp"
+}

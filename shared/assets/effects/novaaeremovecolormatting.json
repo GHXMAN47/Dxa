@@ -1,0 +1,18 @@
+{
+ "id": "novaaeremovecolormatting",
+ "name": "Remove Color Matting (After Effects)",
+ "category": "glow",
+ "suite": "After Effects",
+ "description": "AE's Remove Color Matting: strips the background halo from a wrongly pre-multiplied layer. EXACT.",
+ "params": [
+  {
+   "id": "backgroundColor",
+   "label": "Background Color",
+   "type": "color",
+   "default": "#ff000000"
+  }
+ ],
+ "novaId": "nova.effect.ae.removecolormatting",
+ "novaSourceSha256": "94d7fb8e9dbf3b93690a071f50d5bdd4ef99a440e85c4ef31bab4e57a08293e5",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float4 backgroundColor;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 src = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat3 saida = (src .rgb - backgroundColor .rgb * (1.0 - src .a ))/ max (src .a ,1.0 / 255.0 );\n{ float4 _nova_out = clamp(float4 (clamp (saida ,0.0 ,1.0 ),src .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+}

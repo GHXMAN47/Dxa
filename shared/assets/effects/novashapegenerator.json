@@ -1,0 +1,99 @@
+{
+ "id": "novashapegenerator",
+ "name": "Shape",
+ "category": "procedural",
+ "suite": "Nova",
+ "description": "Circle, ellipse or rounded rectangle with fill and outline.",
+ "params": [
+  {
+   "id": "kind",
+   "label": "Tipo",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Círculo",
+    "Elipse",
+    "Retângulo"
+   ]
+  },
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "sizeX",
+   "label": "Largura",
+   "type": "float",
+   "default": 0.4,
+   "min": 0.01,
+   "max": 1.5,
+   "step": 0.005
+  },
+  {
+   "id": "sizeY",
+   "label": "Altura",
+   "type": "float",
+   "default": 0.4,
+   "min": 0.01,
+   "max": 1.5,
+   "step": 0.005
+  },
+  {
+   "id": "cornerRadius",
+   "label": "Arredondar (retângulo)",
+   "type": "float",
+   "default": 0.04,
+   "min": 0.0,
+   "max": 0.5,
+   "step": 0.005
+  },
+  {
+   "id": "softness",
+   "label": "Suavidade da borda",
+   "type": "float",
+   "default": 0.003,
+   "min": 0.0,
+   "max": 0.05,
+   "step": 0.001
+  },
+  {
+   "id": "fillColor",
+   "label": "Preenchimento",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "outlineColor",
+   "label": "Borda",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "outlineWidth",
+   "label": "Espessura da borda",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 0.2,
+   "step": 0.002
+  },
+  {
+   "id": "invert",
+   "label": "Inverter (buraco)",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "novaId": "nova.effect.shape",
+ "novaSourceSha256": "a4e858d066682fdb8f5055e9320b83dc67a6b13a1a7fa598bc8ae2dc4cfde4a5",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float kind;\nuniform float2 center;\nuniform float sizeX;\nuniform float sizeY;\nuniform float cornerRadius;\nuniform float softness;\nuniform float4 fillColor;\nuniform float4 outlineColor;\nuniform float outlineWidth;\nuniform float invert;\n\nfloat sdfRetangulo (float2 p ,float2 metade ,float raio ){\nfloat2 q = abs (p )- metade + float2 (raio );\nreturn length (max (q ,0.0 ))+ min (max (q .x ,q .y ),0.0 )- raio ;\n}\nfloat sdfElipse (float2 p ,float2 raio ){\nfloat2 r = max (raio ,float2 (1e-5 ));\nfloat d = length (p / r );\nreturn (d - 1.0 )* min (r .x ,r .y );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 original = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat2 p = ((coord / max(size, float2(1.0))) - center )* float2 ((size.x / max(size.y, 1.0)) ,1.0 );\nfloat2 metade = float2 (sizeX ,sizeY )* 0.5 ;\nfloat d ;\nif (kind == 1 ){\nd = sdfElipse (p ,metade );\n}\nelse if (kind == 2 ){\nd = sdfRetangulo (p ,metade ,min (cornerRadius ,min (metade .x ,metade .y )));\n}\nelse {\nd = length (p )- min (metade .x ,metade .y );\n}\nfloat suave = max (softness ,1e-4 );\nfloat dentro = 1.0 - smoothstep (- suave ,suave ,d );\nfloat anel = smoothstep (outlineWidth + suave ,outlineWidth - suave ,d )- smoothstep (0.0 + suave ,0.0 - suave ,d );\nanel = clamp (anel ,0.0 ,1.0 );\nfloat dentroPintado = dentro ;\nif (invert )dentroPintado = 1.0 - dentro ;\nfloat4 comPreench = mix (original ,float4 (fillColor .rgb ,fillColor .a ),dentroPintado * fillColor .a );\nfloat4 final_ = mix (comPreench ,float4 (outlineColor .rgb ,outlineColor .a ),anel * outlineColor .a );\n{ float4 _nova_out = clamp(final_, 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novashapegenerator.webp"
+}

@@ -1,6 +1,6 @@
 {
  "id": "novaasciiart",
- "name": "ASCII Art (Nova)",
+ "name": "ASCII Art",
  "category": "repeat",
  "suite": "Nova",
  "description": "Image reduced to a grid of density marks (shader-pure fake ASCII).",

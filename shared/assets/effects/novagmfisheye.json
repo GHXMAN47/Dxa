@@ -1,0 +1,40 @@
+{
+ "id": "novagmfisheye",
+ "name": "Fisheye (Gold Motion)",
+ "category": "distort",
+ "suite": "Gold Motion",
+ "description": "Barrel / pincushion lens distortion with a scale control to keep the frame filled.",
+ "params": [
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.35,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.05,
+   "min": 0.5,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "gm.custom.fisheye",
+ "novaSourceSha256": "3af3249f5d4808e6ef43d3c4d1e02ea6206fe673688efacb2c3391d7d5904c8b",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float strength;\nuniform float scale;\nuniform float mixAmt;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat ar = size .x / max (size .y ,1.0 );\nfloat2 p = (uv - 0.5 )* float2 (ar ,1.0 )* scale ;\nfloat r2 = dot (p ,p );\np *= (1.0 + strength * r2 * mixAmt );\nuv = p / float2 (ar ,1.0 )+ 0.5 ;\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novagmfisheye.webp"
+}

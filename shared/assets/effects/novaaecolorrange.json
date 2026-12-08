@@ -1,0 +1,84 @@
+{
+ "id": "novaaecolorrange",
+ "name": "Color Range (After Effects)",
+ "category": "color",
+ "suite": "After Effects",
+ "description": "AE's Color Range: range keyer in Lab, YUV or RGB with fuzziness. EXACT.",
+ "params": [
+  {
+   "id": "colorSpace",
+   "label": "Color Space (0=Lab 1=YUV 2=RGB)",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0
+  },
+  {
+   "id": "fuzziness",
+   "label": "Fuzziness",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "lMin",
+   "label": "L/Y/R Min",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "lMax",
+   "label": "L/Y/R Max",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "aMin",
+   "label": "A/U/G Min",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "aMax",
+   "label": "A/U/G Max",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "bMin",
+   "label": "B/V/B Min",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "bMax",
+   "label": "B/V/B Max",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  }
+ ],
+ "novaId": "nova.effect.ae.colorrange",
+ "novaSourceSha256": "a5eb513bf2c48d5aa1347a5e6b7e92a6aa5f0f800af27efd5b5b245c19f3f52b",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float colorSpace;\nuniform float fuzziness;\nuniform float lMin;\nuniform float lMax;\nuniform float aMin;\nuniform float aMax;\nuniform float bMin;\nuniform float bMax;\n\nfloat3 rgbToYCbCr (float3 c ){\nfloat Y = dot (c ,float3 (0.299 ,0.587 ,0.114 ));\nfloat Cb = (c .b - Y )* 0.564 + 0.5 ;\nfloat Cr = (c .r - Y )* 0.713 + 0.5 ;\nreturn float3 (Y ,Cb ,Cr );\n}\nfloat3 rgbToLab (float3 c ){\nfloat L = dot (c ,float3 (0.299 ,0.587 ,0.114 ));\nfloat a = (c .r - c .g )* 0.5 + 0.5 ;\nfloat b = (c .g - c .b )* 0.5 + 0.5 ;\nreturn float3 (L ,a ,b );\n}\nfloat noRange (float v ,float mn ,float mx ,float fz ){\nreturn smoothstep (mn - fz ,mn + fz ,v )* (1.0 - smoothstep (mx - fz ,mx + fz ,v ));\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 src = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat3 cs ;\nint sp = int (clamp (colorSpace ,0.0 ,2.0 ));\nif (sp == 0 )cs = rgbToLab (src .rgb );\nelse if (sp == 1 )cs = rgbToYCbCr (src .rgb );\nelse cs = src .rgb ;\nfloat fz = max (fuzziness ,1e-4 );\nfloat m = noRange (cs .x ,lMin ,lMax ,fz )* noRange (cs .y ,aMin ,aMax ,fz )* noRange (cs .z ,bMin ,bMax ,fz );\n{ float4 _nova_out = clamp(float4 (src .rgb ,src .a * (1.0 - m )), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+}

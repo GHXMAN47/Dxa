@@ -1,13 +1,13 @@
 {
  "id": "novatojirgbgamma",
- "name": "@am:string/effect_rgb_gamma_name (Alight Motion)",
+ "name": "RGB Gamma (Alight Motion)",
  "category": "blur",
  "suite": "Alight Motion",
- "description": "@am:string/effect_rgb_gamma_desc.",
+ "description": "Applies RGB Gamma to the layer.",
  "params": [
   {
    "id": "redGamma",
-   "label": "@am:string/effect_param_red_gamma",
+   "label": "Red Gamma",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -16,7 +16,7 @@
   },
   {
    "id": "greenGamma",
-   "label": "@am:string/effect_param_green_gamma",
+   "label": "Green Gamma",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -25,7 +25,7 @@
   },
   {
    "id": "blueGamma",
-   "label": "@am:string/effect_param_blue_gamma",
+   "label": "Blue Gamma",
    "type": "float",
    "default": 1.0,
    "min": 0.01,

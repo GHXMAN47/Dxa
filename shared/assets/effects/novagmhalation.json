@@ -1,0 +1,55 @@
+{
+ "id": "novagmhalation",
+ "name": "Halation (Gold Motion)",
+ "category": "glow",
+ "suite": "Gold Motion",
+ "description": "A warm red halo around the brightest areas, exactly how film halates. Subtler and more organic than bloom.",
+ "params": [
+  {
+   "id": "threshold",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0.7,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 0.6,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 0.025,
+   "min": 0.002,
+   "max": 0.08,
+   "step": 0.001
+  },
+  {
+   "id": "halColor",
+   "label": "Halo Colour",
+   "type": "color",
+   "default": "#ffff4020"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "gm.custom.halation",
+ "novaSourceSha256": "380523eba1b84ec5269f1251e248af3882711ce518df362da3a45a73520a6ec0",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float threshold;\nuniform float intensity;\nuniform float radius;\nuniform float4 halColor;\nuniform float mixAmt;\n\nfloat gmLum(float3 c) { return dot(c, float3(0.299, 0.587, 0.114)); }\n\nconst int TAPS = 12 ;\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat4 src = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat a = max (src .a ,1e-4 );\nfloat3 c = src .rgb / a ;\nfloat3 acc = float3 (0.0 );\nfor (int i = 0 ;\ni < TAPS ;\ni ++ ){\nfloat ang = float (i )* 6.2831853 / float (TAPS );\nfloat4 s = float4(unpremul(image.eval(clamp((uv + float2 (cos (ang ),sin (ang ))* radius) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat3 sc = s .rgb / max (s .a ,1e-4 );\nacc += sc * smoothstep (threshold ,1.0 ,gmLum (sc ));\n}\nacc /= float (TAPS );\nfloat3 col = float3 (1.0 )- (float3 (1.0 )- c )* (float3 (1.0 )- acc * halColor .rgb * intensity * mixAmt );\n{ float4 _nova_out = clamp(float4 (clamp (col ,0.0 ,1.0 )* a ,a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novagmhalation.webp"
+}

@@ -1,6 +1,6 @@
 {
  "id": "novacheckerboard",
- "name": "Checkerboard (Nova)",
+ "name": "Checkerboard",
  "category": "repeat",
  "suite": "Nova",
  "description": "A checker pattern, with size, colours and softness.",

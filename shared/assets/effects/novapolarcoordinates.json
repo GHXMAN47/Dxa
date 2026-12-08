@@ -1,6 +1,6 @@
 {
  "id": "novapolarcoordinates",
- "name": "Polar Coordinates (Nova)",
+ "name": "Polar Coordinates",
  "category": "distort",
  "suite": "Nova",
  "description": "Wraps the image around a centre, and back.",

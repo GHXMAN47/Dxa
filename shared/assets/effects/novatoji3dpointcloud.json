@@ -1,0 +1,112 @@
+{
+ "id": "novatoji3dpointcloud",
+ "name": "gaussian splatting (Alight Motion)",
+ "category": "3d",
+ "suite": "Alight Motion",
+ "description": "Extrudes an image into a 3D point cloud based on luminance. Use with caution: high density may affect performance.",
+ "params": [
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "density",
+   "label": "Density (Grid Size)",
+   "type": "float",
+   "default": 40.0,
+   "min": 10.0,
+   "max": 80.0,
+   "step": 1.0
+  },
+  {
+   "id": "partSize",
+   "label": "Particle Size",
+   "type": "float",
+   "default": 0.025,
+   "min": 0.001,
+   "max": 0.1,
+   "step": 0.001
+  },
+  {
+   "id": "depthFreq",
+   "label": "Depth (Frequency)",
+   "type": "float",
+   "default": 1.5,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.05
+  },
+  {
+   "id": "intensity",
+   "label": "Glow Intensity",
+   "type": "float",
+   "default": 0.4,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "posX",
+   "label": "Position X",
+   "type": "float",
+   "default": 0.0,
+   "min": -5.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "posY",
+   "label": "Position Y",
+   "type": "float",
+   "default": 0.0,
+   "min": -5.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "posZ",
+   "label": "Position Z",
+   "type": "float",
+   "default": 0.0,
+   "min": -5.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "rotX",
+   "label": "Rotation X",
+   "type": "float",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 0.1
+  },
+  {
+   "id": "rotY",
+   "label": "Rotation Y",
+   "type": "float",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 0.1
+  },
+  {
+   "id": "rotZ",
+   "label": "Rotation Z",
+   "type": "float",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 0.1
+  }
+ ],
+ "novaId": "com.alightcreative.effects.3d_point_cloud",
+ "novaSourceSha256": "345dc7368284dc9f614170fa5e1e153c0a00b22b6c983e03d46fd122f90f6a41",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float strength;\nuniform float density;\nuniform float partSize;\nuniform float depthFreq;\nuniform float intensity;\nuniform float posX;\nuniform float posY;\nuniform float posZ;\nuniform float rotX;\nuniform float rotY;\nuniform float rotZ;\n\nconst float PI = 3.14159265358 ;\nfloat deg2rad (float d ){\nreturn d * (PI / 180.0 );\n}\nfloat3x3 getRotX (float a ){\nfloat c = cos (a ),s = sin (a );\nreturn float3x3 (1 ,0 ,0 ,0 ,c ,- s ,0 ,s ,c );\n}\nfloat3x3 getRotY (float a ){\nfloat c = cos (a ),s = sin (a );\nreturn float3x3 (c ,0 ,s ,0 ,1 ,0 ,- s ,0 ,c );\n}\nfloat3x3 getRotZ (float a ){\nfloat c = cos (a ),s = sin (a );\nreturn float3x3 (c ,- s ,0 ,s ,c ,0 ,0 ,0 ,1 );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) * 2.0 - 1.0 ;\nfloat aspectRatio = layer .x / layer .y ;\nuv .x *= aspectRatio ;\nfloat3 finalColor = float3 (0.0 );\nfloat3 ro = float3 (0.0 ,0.0 ,- 2.5 + posZ );\nfloat rotRX = deg2rad (rotX );\nfloat rotRY = deg2rad (rotY );\nfloat rotRZ = deg2rad (rotZ );\nfloat3x3 combinedRot = getRotY (rotRY )* getRotX (rotRX )* getRotZ (rotRZ );\nfloat3 objPos = float3 (posX * aspectRatio ,posY ,0.0 );\nfloat steps = floor (density );\nfor (float y = 0.0 ;\ny < 80.0 ;\ny ++ ){\nif (y >= steps )break ;\nfor (float x = 0.0 ;\nx < 80.0 ;\nx ++ ){\nif (x >= steps )break ;\nfloat2 puv = float2 (x ,y )/ (steps - 1.0 );\nfloat4 texColor = float4(unpremul(image.eval(clamp((puv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nif (texColor .a < 0.01 )continue ;\nfloat luminance = dot (texColor .rgb ,float3 (0.299 ,0.587 ,0.114 ));\nfloat3 p3d = float3 ((puv .x - 0.5 )* 2.0 * aspectRatio ,(puv .y - 0.5 )* 2.0 ,(luminance - 0.5 )* depthFreq );\np3d = combinedRot * p3d ;\np3d += objPos ;\nfloat3 viewPos = p3d - ro ;\nif (viewPos .z < 0.1 )continue ;\nfloat2 projPos = viewPos .xy / viewPos .z ;\nfloat dist = length (uv - projPos );\nfloat size = partSize / viewPos .z ;\nfloat weight = exp (- (dist * dist )/ (size * size ));\nfinalColor += texColor .rgb * weight * intensity * texColor .a ;\n}\n}\nfinalColor = finalColor / (1.0 + finalColor );\nfinalColor = pow (finalColor ,float3 (1.0 / 2.2 ));\nfloat4 original = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat3 result = mix (original .rgb ,finalColor ,strength );\n{ float4 _nova_out = clamp(float4 (result ,mix (original .a ,1.0 ,strength )), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novatoji3dpointcloud.webp"
+}

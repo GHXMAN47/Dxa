@@ -1,6 +1,6 @@
 {
  "id": "novaroughenedges",
- "name": "Roughen Edges (Nova)",
+ "name": "Roughen Edges",
  "category": "glow",
  "suite": "Nova",
  "description": "Eats the alpha edge with noise.",

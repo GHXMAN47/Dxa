@@ -1,0 +1,52 @@
+{
+ "id": "novatojitile",
+ "name": "Tiles (Alight Motion)",
+ "category": "repeat",
+ "suite": "Alight Motion",
+ "description": "Applies Tiles to the layer.",
+ "params": [
+  {
+   "id": "scale",
+   "label": "Crop",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.005,
+   "max": 20.0,
+   "step": 0.005
+  },
+  {
+   "id": "phase",
+   "label": "Offset",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.005
+  },
+  {
+   "id": "mirror",
+   "label": "Mirror",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "vertoffs",
+   "label": "Vertoffs",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0.0,
+   "min": -1800.0,
+   "max": 1800.0,
+   "step": 0.5
+  }
+ ],
+ "novaId": "com.alightcreative.effects.tile",
+ "novaSourceSha256": "30ec5e4e53c4a56a8ab1148a66d4b910ed029d6305db7481d91605e00ba3136b",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float scale;\nuniform float phase;\nuniform float mirror;\nuniform float vertoffs;\nuniform float angle;\n\nfloat2 getTexSize() { return size; }\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 pixelSize = 1.0 / getTexSize();\nfloat2 tiledCoord = (coord / max(size, float2(1.0))) ;\nif (vertoffs ){\ntiledCoord .y += step (1. ,mod (tiledCoord .x ,2.0 ))* phase ;\n}\nelse {\ntiledCoord .x += step (1. ,mod (tiledCoord .y ,2.0 ))* phase ;\n}\nif (mirror ){\ntiledCoord = abs (mod (tiledCoord - float2 (1.0 ,1.0 ),float2 (2.0 ,2.0 ))- float2 (1.0 ,1.0 ));\n}\nelse {\ntiledCoord = mod (tiledCoord ,float2 (1.0 ,1.0 ));\n}\nfloat a = angle * 0.0174533 ;\nfloat2x2 rot = float2x2 (cos (a ),- sin (a ),sin (a ),cos (a ));\nfloat2 scaledCoord = tiledCoord ;\nscaledCoord -= float2 (0.5 ,0.5 );\nscaledCoord *= float2 (1.0 )/ (scale + pixelSize * 4.0 );\nscaledCoord .x *= layer .x / layer .y ;\nscaledCoord *= rot ;\nscaledCoord .x *= layer .y / layer .x ;\nscaledCoord += float2 (0.5 ,0.5 );\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp(((float4 (scaledCoord ,0.0 ,1.0 )* float4x4(1.0) ).xy) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novatojitile.webp"
+}

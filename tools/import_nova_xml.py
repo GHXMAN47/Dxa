@@ -21,7 +21,7 @@ from typing import Any
 TOOLS_DIR = Path(__file__).resolve().parent
 DEFAULT_REPO = TOOLS_DIR.parent
 DEFAULT_SOURCE = Path("/sdcard/MT2/extracted/assets/effects")
-CONVERTER_VERSION = 3
+CONVERTER_VERSION = 4
 
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
@@ -81,7 +81,7 @@ SKSL_BUILTINS = {
     "xxx", "yyy", "zzz", "www", "xyz", "rgb", "bgr", "xxxx",
     "coord", "image", "size", "time", "visible", "layer", "pixel",
     "_nova_out", "_nova_uv", "_nova_premul", "_nova_pass",
-    "_nova_sample_image",
+    "_nova_sample_image", "outColor", "gmLum", "getTexSize",
 }
 
 COMPUTE_SHARED_BARRIER_EXACT = {
@@ -151,6 +151,8 @@ SUPPORTED_AC_TOKENS = {
     "acScreenNorm", "acResolution", "acScreenSize", "acTexelSize",
     "acTime", "acAspect", "acLayerSize", "acTamanhoDaCamada",
     "acEscalaDePixel", "acPass",
+    "acLayerNorm", "acLayerCenterNorm", "acLayerToScreen",
+    "acTamanhoDaTela", "acProporcaoDoNode",
 }
 
 GLSL_TYPE_MAP = {
@@ -199,6 +201,415 @@ def normalize_text(text: str) -> str:
     nfkd = unicodedata.normalize("NFKD", text or "")
     ascii_str = "".join(ch for ch in nfkd if not unicodedata.combining(ch))
     return re.sub(r"[^a-z0-9]+", "", ascii_str.lower())
+
+
+def normalize_dedup_title(text: str) -> str:
+    """Normalize display title for strict deduplication (strips redundant (Nova) suffix, collapses whitespace/punctuation)."""
+    cleaned = re.sub(r"\s*\(nova\)\s*$", "", (text or "").strip(), flags=re.IGNORECASE)
+    return normalize_text(cleaned)
+
+
+AM_STRING_OVERRIDES: dict[str, str] = {
+    "effect_360reorientsphere_name": "360 Reorient Sphere",
+    "effect_360viewer_name": "360 Viewer",
+    "effect_advanced_chroma_key_name": "Advanced Chroma Key",
+    "effect_bend_name": "Bend",
+    "effect_blink_name": "Blink",
+    "effect_blockdissolve_name": "Block Dissolve",
+    "effect_blocknoise_name": "Block Noise",
+    "effect_box_name": "Box",
+    "effect_boxblur_name": "Box Blur",
+    "effect_brightness": "Brightness",
+    "effect_brightnessContrast_name": "Brightness & Contrast",
+    "effect_bumpmap_name": "Bump Map",
+    "effect_cartoon_name": "Cartoon",
+    "effect_channelmap_name": "Channel Remap (RGBA)",
+    "effect_channelmaphsv_name": "Channel Remap (HSV)",
+    "effect_channelshift_name": "RGB Split",
+    "effect_checker_name": "Checker",
+    "effect_chromakey_name": "Chroma Key",
+    "effect_chromatic_zoomblur_name": "Chromatic Zoom Blur",
+    "effect_circularripple_name": "Circular Ripple",
+    "effect_clouds_name": "Clouds",
+    "effect_color_balance_name": "Color Balance",
+    "effect_colorize_name": "Colorize",
+    "effect_colortemperature_name": "Color Temperature",
+    "effect_colortune_name": "Color Tune",
+    "effect_contour_strips_name": "Contour Strips",
+    "effect_contourgrad_name": "Contour Gradient",
+    "effect_contourlines_name": "Contour Lines",
+    "effect_contrast": "Contrast",
+    "effect_copybg_name": "Copy Background",
+    "effect_counter_name": "Counter",
+    "effect_cube_name": "Cube",
+    "effect_curl_name": "Curl",
+    "effect_cylinder_name": "Cylinder",
+    "effect_dark_glow_name": "Dark Glow",
+    "effect_dblur_name": "Directional Blur",
+    "effect_diffmatte_name": "Difference Matte",
+    "effect_displacemap_name": "Displacement Map",
+    "effect_displacemaprad_name": "Radial Displacement Map",
+    "effect_dissolve_name": "Dissolve",
+    "effect_dots_name": "Dots",
+    "effect_drawingprogress_name": "Drawing Progress",
+    "effect_echo_keyframes_name": "Echo Keyframes",
+    "effect_edge_glow_name": "Edge Glow",
+    "effect_electric_edges_name": "Electric Edges",
+    "effect_ellipsoid_name": "Ellipsoid",
+    "effect_energy_beam_name": "Energy Beam",
+    "effect_exposure_name": "Exposure / Gamma",
+    "effect_fade_name": "Fade In / Out",
+    "effect_fastboxblur_name": "Fast Box Blur",
+    "effect_feather_name": "Feather",
+    "effect_fill_behind_name": "Fill Behind",
+    "effect_findedges_name": "Find Edges",
+    "effect_flicker_name": "Flicker",
+    "effect_flip2_name": "Flip Layer",
+    "effect_flipcompat_name": "Flip (Compatibility)",
+    "effect_fourcolorgradient_name": "4-Color Gradient",
+    "effect_fractwarp_name": "Fractal Warp",
+    "effect_gaussianblur_name": "Gaussian Blur",
+    "effect_glass_name": "Glass",
+    "effect_glow_name": "Glow",
+    "effect_glowinner_name": "Inner Glow",
+    "effect_glowscan_name": "Glow Scan",
+    "effect_gradientdisplace_name": "Gradient Displace",
+    "effect_gradientmap_name": "Gradient Map",
+    "effect_gradientoverlay_name": "Gradient Overlay",
+    "effect_grid_name": "Grid",
+    "effect_growparts_name": "Grow Parts",
+    "effect_grunge_name": "Grunge",
+    "effect_halftonedots_name": "Halftone Dots",
+    "effect_halftonedotscmyk_name": "CMYK Halftone Dots",
+    "effect_halftonelines_name": "Halftone Lines",
+    "effect_heart_name": "Heart",
+    "effect_hexarray_name": "Hex Array",
+    "effect_hexprism_name": "Hex Prism",
+    "effect_hexrotate_name": "Hex Rotate",
+    "effect_hexshift_name": "Hex Shift",
+    "effect_hextile_name": "Hex Tile",
+    "effect_highlightShadow_name": "Highlights & Shadows",
+    "effect_hollow_box_name": "Hollow Box",
+    "effect_hotcolor_name": "Hot Color",
+    "effect_hue": "Hue",
+    "effect_hueshift_name": "Hue Shift",
+    "effect_innerblur_name": "Inner Blur",
+    "effect_invert_name": "Invert",
+    "effect_irrid_name": "Iridescence",
+    "effect_jitter_name": "Jitter",
+    "effect_kaleidoscope_name": "Kaleidoscope",
+    "effect_key_spill_cleaner_name": "Spill Suppressor",
+    "effect_lensblur_name": "Lens Blur",
+    "effect_lensflare_name": "Lens Flare",
+    "effect_light_glow_name": "Light Glow",
+    "effect_lightning_name": "Lightning",
+    "effect_linearstreaks_name": "Linear Streaks",
+    "effect_longshadow_name": "Long Shadow",
+    "effect_luma_stamper_name": "Luma Stamper",
+    "effect_lumakey_name": "Luma Key",
+    "effect_magnify_background_name": "Magnify Background",
+    "effect_maskblur_name": "Mask Blur",
+    "effect_mattechoke_name": "Matte Choker",
+    "effect_mattefringe_name": "Matte Fringe",
+    "effect_mblur_name": "Motion Blur",
+    "effect_mirror_name": "Mirror",
+    "effect_morphpath_name": "Morph Path",
+    "effect_mosaic_name": "Mosaic",
+    "effect_movealongpath_name": "Move Along Path",
+    "effect_noise_name": "Noise",
+    "effect_octahedron_name": "Octahedron",
+    "effect_offset_name": "Offset",
+    "effect_omino_diffusion_name": "Omino Diffusion",
+    "effect_omino_glass_name": "Omino Glass",
+    "effect_oscillate_name": "Oscillate",
+    "effect_page_curl_name": "Page Curl",
+    "effect_palettemap_name": "Palette Map",
+    "effect_parenthelper_name": "Parent Helper",
+    "effect_pinchbulgeinside_name": "Inner Pinch/Bulge",
+    "effect_pixelate_name": "Pixelate",
+    "effect_plus_name": "Plus",
+    "effect_polar_name": "Polar Coordinates",
+    "effect_posterize_name": "Posterize",
+    "effect_preciseboxblur_name": "Precise Box Blur",
+    "effect_pulsate_name": "Pulse Size",
+    "effect_pulseopacity_name": "Pulse Opacity",
+    "effect_pyramid_name": "Pyramid",
+    "effect_radialrays_name": "Radial Rays",
+    "effect_radialshadow_name": "Radial Shadow",
+    "effect_radialwipe_name": "Radial Wipe",
+    "effect_raster_extrude_name": "Raster Extrude",
+    "effect_raster_transform_name": "Raster Transform",
+    "effect_rays_name": "Rays",
+    "effect_repeat_name": "Repeat",
+    "effect_repeatgrid_name": "Grid Repeat",
+    "effect_repeatline_name": "Linear Repeat",
+    "effect_repeatpath_name": "Path Repeat",
+    "effect_repeatradial_name": "Radial Repeat",
+    "effect_repeatscatter_name": "Scatter Repeat",
+    "effect_replacecolor_name": "Replace Color",
+    "effect_rgb_gamma_name": "RGB Gamma",
+    "effect_rgb_mixer_name": "RGB Mixer",
+    "effect_ribbon_name": "Ribbon",
+    "effect_ridges_name": "Fractal Ridges",
+    "effect_ring_name": "Ring",
+    "effect_roughenedges_name": "Roughen Edges",
+    "effect_scaleassist_name": "Scale Assist",
+    "effect_scatter_field_name": "Scatter Field",
+    "effect_shake_name": "Auto-Shake",
+    "effect_shakeparts_name": "Shake Parts",
+    "effect_sharpen_name": "Sharpen",
+    "effect_simplestars_name": "Simple Starfield",
+    "effect_simplexdisplace_name": "Simplex Displace",
+    "effect_smooth_edges_name": "Smooth Edges",
+    "effect_smoothbevel_name": "Smooth Bevel",
+    "effect_soft_glow_name": "Soft Glow",
+    "effect_solidcolor_name": "Solid Color",
+    "effect_solidmatte_name": "Solid Matte",
+    "effect_spectralmap_name": "Spectral Map",
+    "effect_spherize_name": "Spherize",
+    "effect_spin_name": "Spin",
+    "effect_spinblur_name": "Spin Blur",
+    "effect_spinstreaks_name": "Spin Streaks",
+    "effect_spotcolor_name": "Spot Color",
+    "effect_squeeze_name": "Squeeze",
+    "effect_star_name": "Star",
+    "effect_star_polyhedron_name": "Star Polyhedron",
+    "effect_starfield_name": "Starfield",
+    "effect_starprism_name": "Star Prism",
+    "effect_streak_strips_name": "Streak Strips",
+    "effect_stretch_name": "Stretch",
+    "effect_stretchsegment_name": "Stretch Segment",
+    "effect_stripes_name": "Stripes",
+    "effect_strokecolor_name": "Stroke Color",
+    "effect_stroketaper_name": "Stroke Taper",
+    "effect_swing_name": "Swing",
+    "effect_swirl_name": "Swirl",
+    "effect_textprogress_name": "Text Progress",
+    "effect_textrandomize_name": "Text Randomize",
+    "effect_textspacing_name": "Text Spacing",
+    "effect_texttransform_name": "Text Transform",
+    "effect_threshold_name": "Threshold",
+    "effect_tilerotate_name": "Tile Rotate",
+    "effect_tiles_name": "Tiles",
+    "effect_tileshift_name": "Tile Shift",
+    "effect_timecode_name": "Timecode",
+    "effect_timequant_name": "Posterize Time",
+    "effect_torus_name": "Torus",
+    "effect_triprism_name": "Tri Prism",
+    "effect_tunnel_name": "Tunnel",
+    "effect_turbulence_name": "Turbulence",
+    "effect_turbulentdisplace_name": "Turbulent Displace",
+    "effect_unsharp_mask_name": "Unsharp Mask",
+    "effect_vibranceSaturation_name": "Vibrance & Saturation",
+    "effect_vignette_name": "Vignette",
+    "effect_volumetricclouds_name": "Volumetric Clouds",
+    "effect_voronoi_name": "Voronoi",
+    "effect_vrcombined_name": "VR Combined",
+    "effect_warpblur_name": "Warp Blur",
+    "effect_wavewarp_name": "Wave Warp",
+    "effect_wipe_name": "Wipe",
+    "effect_zoomblur_name": "Zoom Blur",
+    "effect_zoomstreaks_name": "Zoom Streaks",
+    "effect_param_blendmode": "Blend Mode",
+    "effect_param_color1": "Color 1",
+    "effect_param_color2": "Color 2",
+    "effect_param_color3": "Color 3",
+    "effect_param_red_gamma": "Red Gamma",
+    "effect_param_green_gamma": "Green Gamma",
+    "effect_param_blue_gamma": "Blue Gamma",
+    "effect_param_clip_low": "Clip Low",
+    "effect_param_clip_high": "Clip High",
+    "effect_param_scale_brightness": "Scale Brightness",
+    "effect_param_freq": "Frequency",
+    "effect_param_offs": "Offset",
+    "offsx": "Offset X",
+    "offsy": "Offset Y",
+}
+
+_ACRONYM_MAP = {
+    "rgb": "RGB", "rgba": "RGBA", "hsv": "HSV", "hsl": "HSL", "cmyk": "CMYK",
+    "3d": "3D", "2d": "2D", "vr": "VR", "hdr": "HDR", "lut": "LUT", "vhs": "VHS",
+    "crt": "CRT", "xy": "XY", "bg": "Background", "compat": "Compatibility",
+    "min": "Min", "max": "Max", "freq": "Frequency", "offs": "Offset",
+    "lumakey": "Luma Key", "chromakey": "Chroma Key", "gradientmap": "Gradient Map",
+    "spectralmap": "Spectral Map", "blendmode": "Blend Mode", "boxblur": "Box Blur",
+    "spinblur": "Spin Blur", "zoomblur": "Zoom Blur", "lensblur": "Lens Blur",
+    "wavewarp": "Wave Warp", "tileshift": "Tile Shift", "tilerotate": "Tile Rotate",
+}
+
+
+def humanize_string_key(key: str) -> str:
+    k = key.strip()
+    if k in AM_STRING_OVERRIDES:
+        return AM_STRING_OVERRIDES[k]
+    is_desc = k.endswith("_desc")
+    k = re.sub(r"^effect_param_", "", k)
+    k = re.sub(r"^effect_section_", "", k)
+    k = re.sub(r"^effect_", "", k)
+    k = re.sub(r"_(name|desc|tip|title)$", "", k)
+    k = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", k)
+    k = re.sub(r"([a-zA-Z])(\d+)", r"\1 \2", k)
+    parts = [p for p in re.split(r"[_\-\s.]+", k) if p]
+    words: list[str] = []
+    for p in parts:
+        low = p.lower()
+        if low in _ACRONYM_MAP:
+            words.append(_ACRONYM_MAP[low])
+        else:
+            words.append(p[:1].upper() + p[1:])
+    text = " ".join(words).strip() or "Effect"
+    if is_desc:
+        return f"Applies {text} to the layer."
+    return text
+
+
+def _parse_arsc_string_pool(data: bytes, offset: int) -> list[str]:
+    import struct
+    chunk_type, header_size, _ = struct.unpack_from("<HHI", data, offset)
+    if chunk_type != 0x0001:
+        return []
+    string_count, _style_count, flags, strings_start, _styles_start = struct.unpack_from("<IIIII", data, offset + 8)
+    is_utf8 = bool(flags & (1 << 8))
+    offsets = struct.unpack_from(f"<{string_count}I", data, offset + header_size)
+    base = offset + strings_start
+    out: list[str] = []
+    for off in offsets:
+        p = base + off
+        if is_utf8:
+            u16len = data[p]
+            p += 1
+            if u16len & 0x80:
+                p += 1
+            u8len = data[p]
+            p += 1
+            if u8len & 0x80:
+                u8len = ((u8len & 0x7F) << 8) | data[p]
+                p += 1
+            out.append(data[p:p + u8len].decode("utf-8", errors="replace"))
+        else:
+            u16len = struct.unpack_from("<H", data, p)[0]
+            p += 2
+            if u16len & 0x8000:
+                u16len = ((u16len & 0x7FFF) << 16) | struct.unpack_from("<H", data, p)[0]
+                p += 2
+            out.append(data[p:p + u16len * 2].decode("utf-16-le", errors="replace"))
+    return out
+
+
+def _load_resources_arsc_strings(arsc_path: Path) -> dict[str, str]:
+    import struct
+    out: dict[str, str] = {}
+    if not arsc_path.is_file():
+        return out
+    try:
+        data = arsc_path.read_bytes()
+        ctype, hsize, _ = struct.unpack_from("<HHI", data, 0)
+        if ctype != 0x0002:
+            return out
+        pos = hsize
+        global_strings: list[str] = []
+        while pos + 8 <= len(data):
+            ct, hs, sz = struct.unpack_from("<HHI", data, pos)
+            if sz <= 0:
+                break
+            if ct == 0x0001:
+                global_strings = _parse_arsc_string_pool(data, pos)
+            elif ct == 0x0200:
+                type_str_off, _, key_str_off, _ = struct.unpack_from("<IIII", data, pos + 268)
+                type_pool = _parse_arsc_string_pool(data, pos + type_str_off)
+                key_pool = _parse_arsc_string_pool(data, pos + key_str_off)
+                sub = pos + hs
+                while sub + 8 <= pos + sz:
+                    sct, shs, ssz = struct.unpack_from("<HHI", data, sub)
+                    if ssz <= 0:
+                        break
+                    if sct == 0x0201:
+                        tid = data[sub + 8]
+                        tname = type_pool[tid - 1] if 0 < tid <= len(type_pool) else ""
+                        if tname == "string":
+                            ecount, entries_start = struct.unpack_from("<II", data, sub + 12)
+                            cfg_lang = data[sub + 28:sub + 30].decode("ascii", errors="replace").strip("\x00")
+                            if cfg_lang in ("", "en"):
+                                e_offsets = struct.unpack_from(f"<{ecount}I", data, sub + shs)
+                                ebase = sub + entries_start
+                                for eoff in e_offsets:
+                                    if eoff == 0xFFFFFFFF:
+                                        continue
+                                    ep = ebase + eoff
+                                    _esize, eflags, ekey_idx = struct.unpack_from("<HHI", data, ep)
+                                    if not (eflags & 0x0001) and ekey_idx < len(key_pool):
+                                        _vs, _, vtype, vdata = struct.unpack_from("<HBBI", data, ep + 8)
+                                        if vtype == 0x03 and vdata < len(global_strings):
+                                            kname = key_pool[ekey_idx]
+                                            val = global_strings[vdata]
+                                            if cfg_lang == "en" or kname not in out:
+                                                out[kname] = val
+                    sub += ssz
+            pos += sz
+    except Exception:
+        pass
+    return out
+
+
+def _parse_android_strings_xml(path: Path) -> dict[str, str]:
+    out: dict[str, str] = {}
+    if not path.is_file():
+        return out
+    try:
+        root = ET.fromstring(path.read_text(encoding="utf-8", errors="replace"))
+        for el in root.findall(".//string"):
+            k = (el.attrib.get("name") or "").strip()
+            v = "".join(el.itertext()).strip()
+            if k and v:
+                out[k] = v
+    except Exception:
+        pass
+    return out
+
+
+def load_string_lookup(source_dir: Path, repo: Path) -> dict[str, str]:
+    extracted_root = source_dir.parent.parent
+    lookup: dict[str, str] = dict(AM_STRING_OVERRIDES)
+    for xml_p in (
+        repo / "shared/res/values/strings.xml",
+        extracted_root / "res/values/strings.xml",
+        extracted_root / "res/values-en/strings.xml",
+    ):
+        lookup.update(_parse_android_strings_xml(xml_p))
+    lookup.update(_load_resources_arsc_strings(extracted_root / "resources.arsc"))
+    return lookup
+
+
+def extract_xml_inline_strings(root: ET.Element) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for el in root.findall(".//string"):
+        k = (el.attrib.get("name") or "").strip()
+        v = "".join(el.itertext()).strip()
+        if k and v:
+            out.setdefault(k, v)
+    for loc in root.findall(".//locale"):
+        lang = (loc.attrib.get("lang") or "").strip().lower()
+        if lang in ("", "en") or lang.startswith("en-"):
+            for el in loc.findall("string"):
+                k = (el.attrib.get("name") or "").strip()
+                v = "".join(el.itertext()).strip()
+                if k and v:
+                    out[k] = v
+    return out
+
+
+def resolve_xml_text(raw: str, local_strings: dict[str, str], global_strings: dict[str, str]) -> str:
+    if not raw:
+        return ""
+    def _sub(m: re.Match[str]) -> str:
+        key = m.group(1)
+        if key in local_strings:
+            return local_strings[key]
+        if key in global_strings:
+            return global_strings[key]
+        return humanize_string_key(key)
+    resolved = re.sub(r"@(?:am:)?string/([A-Za-z0-9_.-]+)", _sub, raw)
+    return resolved.strip()
 
 
 def normalize_tokens(text: str) -> tuple[str, ...]:
@@ -458,9 +869,9 @@ def strip_thumb_prefixes(text: str) -> str:
 
 def build_thumb_inventory(source_dir: Path) -> list[dict[str, Any]]:
     dirs = [
-        ("prontas", source_dir / "prontas", 3),
-        ("thumb", source_dir / "thumb", 2),
-        ("thumb/SKEXNXX", source_dir / "thumb" / "SKEXNXX", 1),
+        ("prontas", source_dir / "prontas", 4),
+        ("thumb", source_dir / "thumb", 3),
+        ("thumb/SKEXNXX", source_dir / "thumb" / "SKEXNXX", 2),
         ("thumb/laco", source_dir / "thumb" / "laco", 1),
     ]
     items: list[dict[str, Any]] = []
@@ -554,13 +965,15 @@ def match_thumbnail(
 
     if not scored:
         return None, "none", 0, False
-    scored.sort(key=lambda x: (-x[0], -x[1], x[2]))
-    top_score = scored[0][0]
-    top_prio = scored[0][1]
-    ties = [x for x in scored if x[0] == top_score and x[1] == top_prio]
-    if len(ties) > 1:
-        return None, "ambiguous", top_score, True
-    return scored[0][2], scored[0][3], top_score, False
+    # Break ties deterministically: prefer nova.effect. / com.alightcreative.effects. / shorter stem over suite-specific duplicates
+    def _tie_rank(entry: tuple[int, int, str, str]) -> tuple[int, int, int, int, str]:
+        sc, pr, path_str, _m = entry
+        st = Path(path_str).stem.lower()
+        pref_rank = 0 if st.startswith("nova.effect.") else (1 if st.startswith("com.alightcreative.") else 2)
+        return (-sc, -pr, pref_rank, len(st), path_str)
+
+    scored.sort(key=_tie_rank)
+    return scored[0][2], scored[0][3], scored[0][0], False
 
 
 def tokenize_glsl(code: str) -> list[tuple[str, str]]:
@@ -2019,6 +2432,171 @@ def classify_and_convert_compute_shader(
     return full_sksl, None, caps_used, diag
 
 
+def _split_macro_args(text: str, open_paren_pos: int) -> tuple[list[str], int] | None:
+    """Split macro call arguments starting at '('; returns (args, close_paren_pos)."""
+    if open_paren_pos >= len(text) or text[open_paren_pos] != "(":
+        return None
+    depth = 1
+    i = open_paren_pos + 1
+    n = len(text)
+    args: list[str] = []
+    cur: list[str] = []
+    while i < n and depth > 0:
+        ch = text[i]
+        if ch == "(":
+            depth += 1
+            cur.append(ch)
+        elif ch == ")":
+            depth -= 1
+            if depth == 0:
+                arg_str = "".join(cur).strip()
+                if arg_str or args:
+                    args.append(arg_str)
+                return args, i
+            cur.append(ch)
+        elif ch == "," and depth == 1:
+            args.append("".join(cur).strip())
+            cur = []
+        else:
+            cur.append(ch)
+        i += 1
+    return None
+
+
+def _expand_macros_in_segment(
+    seg: str,
+    obj_macros: dict[str, str],
+    fn_macros: dict[str, tuple[list[str], str]],
+) -> str:
+    if not obj_macros and not fn_macros:
+        return seg
+    ident_re = re.compile(r"\b([A-Za-z_][A-Za-z0-9_]*)\b")
+    out: list[str] = []
+    pos = 0
+    n = len(seg)
+    while pos < n:
+        m = ident_re.search(seg, pos)
+        if not m:
+            out.append(seg[pos:])
+            break
+        out.append(seg[pos:m.start()])
+        name = m.group(1)
+        end = m.end()
+        if name in fn_macros:
+            j = end
+            while j < n and seg[j] in " \t":
+                j += 1
+            if j < n and seg[j] == "(":
+                parsed = _split_macro_args(seg, j)
+                if parsed is not None:
+                    call_args, close_p = parsed
+                    params, body = fn_macros[name]
+                    if len(call_args) == len(params):
+                        rep = body
+                        for p_name, a_val in zip(params, call_args):
+                            rep = re.sub(rf"\b{re.escape(p_name)}\b", lambda _m, v=a_val: v, rep)
+                        out.append(rep)
+                        pos = close_p + 1
+                        continue
+        if name in obj_macros:
+            out.append(obj_macros[name])
+            pos = end
+            continue
+        out.append(name)
+        pos = end
+    return "".join(out)
+
+
+def expand_preprocessor(code: str) -> tuple[str | None, str | None]:
+    """Expand safe #define constants/macros and strip #version / #pragma / #if 0 blocks."""
+    joined = re.sub(r"\\\r?\n", " ", code)
+    lines = joined.splitlines(keepends=True)
+
+    obj_macros: dict[str, str] = {}
+    fn_macros: dict[str, tuple[list[str], str]] = {}
+    kept_lines: list[str] = []
+    # Stack of (is_active, is_if0_block, seen_else)
+    if_stack: list[tuple[bool, bool, bool]] = []
+
+    def _active() -> bool:
+        return all(x[0] for x in if_stack)
+
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith("#"):
+            # Handle conditional directives
+            if re.match(r"^#\s*if\s+0\s*(?://.*)?$", stripped):
+                if_stack.append((False, True, False))
+                kept_lines.append("\n")
+                continue
+            if re.match(r"^#\s*else\b", stripped):
+                if if_stack and if_stack[-1][1] and not if_stack[-1][2]:
+                    _, is_if0, _ = if_stack[-1]
+                    if_stack[-1] = (True, is_if0, True)
+                    kept_lines.append("\n")
+                    continue
+                return None, "unsupported_preprocessor"
+            if re.match(r"^#\s*endif\b", stripped):
+                if if_stack and if_stack[-1][1]:
+                    if_stack.pop()
+                    kept_lines.append("\n")
+                    continue
+                return None, "unsupported_preprocessor"
+            if not _active():
+                kept_lines.append("\n")
+                continue
+            if re.match(r"^#\s*(version|pragma)\b", stripped):
+                kept_lines.append("\n")
+                continue
+            m_fn = re.match(r"^#\s*define\s+([A-Za-z_][A-Za-z0-9_]*)\(([^)]*)\)\s*(.*)$", stripped)
+            if m_fn:
+                mname = m_fn.group(1)
+                mparams = [p.strip() for p in m_fn.group(2).split(",") if p.strip()]
+                mbody = m_fn.group(3)
+                mbody = re.sub(r"//.*$", "", mbody).strip()
+                if not mbody:
+                    mbody = ""
+                fn_macros[mname] = (mparams, mbody)
+                kept_lines.append("\n")
+                continue
+            m_obj = re.match(r"^#\s*define\s+([A-Za-z_][A-Za-z0-9_]*)(?:\s+(.*))?$", stripped)
+            if m_obj:
+                mname = m_obj.group(1)
+                mval = (m_obj.group(2) or "").strip()
+                mval = re.sub(r"//.*$", "", mval).strip()
+                obj_macros[mname] = mval
+                kept_lines.append("\n")
+                continue
+            return None, "unsupported_preprocessor"
+        if _active():
+            kept_lines.append(line)
+        else:
+            kept_lines.append("\n")
+
+    if if_stack:
+        return None, "unsupported_preprocessor"
+
+    text = "".join(kept_lines)
+    if obj_macros or fn_macros:
+        # Expand outside comments and string literals, up to 8 passes for nested defines
+        skip_re = re.compile(r'//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\])*"')
+        for _ in range(8):
+            parts: list[str] = []
+            pos = 0
+            for sm in skip_re.finditer(text):
+                if sm.start() > pos:
+                    parts.append(_expand_macros_in_segment(text[pos:sm.start()], obj_macros, fn_macros))
+                parts.append(sm.group(0))
+                pos = sm.end()
+            if pos < len(text):
+                parts.append(_expand_macros_in_segment(text[pos:], obj_macros, fn_macros))
+            new_text = "".join(parts)
+            if new_text == text:
+                break
+            text = new_text
+    return text, None
+
+
 def convert_glsl_to_sksl(
     code: str,
     param_map: dict[str, str],
@@ -2029,11 +2607,13 @@ def convert_glsl_to_sksl(
     is_final_pass: bool = True,
     extra_samplers: set[str] | None = None,
     pass_index: int | None = None,
+    choice_value_map: dict[str, list[float]] | None = None,
 ) -> tuple[str | None, str | None, list[str]]:
     """Conservatively validate and convert a Nova GLSL shader to Dxa SkSL."""
     empty_samplers = empty_samplers or set()
     xyz_params = xyz_params or {}
     extra_samplers = extra_samplers or set()
+    choice_value_map = choice_value_map or {}
     caps_used: list[str] = []
     if len(content_samplers) == 0:
         caps_used.append("zero_or_multi_content")
@@ -2046,17 +2626,18 @@ def convert_glsl_to_sksl(
     if pass_index is not None:
         caps_used.append("multipass_graph")
 
+    expanded_code, pre_err = expand_preprocessor(code)
+    if pre_err or expanded_code is None:
+        return None, pre_err or "unsupported_preprocessor", caps_used
+
     try:
-        tokens = tokenize_glsl(code)
+        tokens = tokenize_glsl(expanded_code)
     except ValueError as e:
         return None, str(e), caps_used
 
     # Check preprocessor lines
     for kind, val in tokens:
         if kind == "PREPROC":
-            stripped = val.strip()
-            if stripped.startswith("#version"):
-                continue
             return None, "unsupported_preprocessor", caps_used
         if kind == "STRING":
             return None, "unsupported_string_literal", caps_used
@@ -2077,7 +2658,7 @@ def convert_glsl_to_sksl(
             if val.startswith("ac") and len(val) > 2 and val[2].isupper() and val not in SUPPORTED_AC_TOKENS:
                 return None, f"unsupported_builtin:{val}", caps_used
 
-    # Strip #version and precision statements, collect top-level declarations
+    # Strip #version, precision statements, and standalone precision qualifiers (highp/mediump/lowp)
     filtered: list[tuple[str, str]] = []
     i = 0
     while i < len(tokens):
@@ -2088,6 +2669,9 @@ def convert_glsl_to_sksl(
         if kind == "IDENT" and val == "precision":
             while i < len(tokens) and tokens[i] != ("PUNCT", ";"):
                 i += 1
+            i += 1
+            continue
+        if kind == "IDENT" and val in {"highp", "mediump", "lowp"}:
             i += 1
             continue
         filtered.append((kind, val))
@@ -2249,18 +2833,61 @@ def convert_glsl_to_sksl(
     if not has_main:
         return None, "missing_main", caps_used
 
-    # Reject if fragColor.rgb / gl_FragColor.rgb component assignment is used
-    for idx in range(len(filtered) - 2):
+    # Check output writes (direct fragColor = expr; vs partial/compound/multi writes into outColor)
+    needs_out_color = False
+    for idx in range(len(filtered)):
         if filtered[idx][0] == "IDENT" and filtered[idx][1] in {"fragColor", "gl_FragColor"}:
             has_frag_color = True
-            if filtered[idx + 1] == ("PUNCT", "."):
-                return None, "unsupported_partial_output_write", caps_used
+            if idx + 1 < len(filtered) and filtered[idx + 1] == ("PUNCT", "."):
+                needs_out_color = True
+            elif idx + 1 >= len(filtered) or filtered[idx + 1] != ("OP", "="):
+                needs_out_color = True
+            elif idx > 0 and filtered[idx - 1] not in {("PUNCT", ";"), ("PUNCT", "{"), ("PUNCT", "}"), ("PUNCT", ")")}:
+                needs_out_color = True
+            elif idx > 0 and filtered[idx - 1] == ("PUNCT", ")"):
+                # Inside if (...) fragColor = ...; without braces - safe with outColor
+                needs_out_color = True
+
+    # Also use outColor when fragColor is assigned more than once or alongside return;
+    if not needs_out_color:
+        frag_count = sum(1 for tk, tv in filtered if tk == "IDENT" and tv in {"fragColor", "gl_FragColor"})
+        if frag_count > 1:
+            needs_out_color = True
 
     if not has_frag_color:
         return None, "missing_output_assignment", caps_used
 
+    # Detect whether gmLum or getTexSize are referenced and not already user-declared
+    uses_gmlum = any(tk == "IDENT" and tv == "gmLum" for tk, tv in filtered) and "gmLum" not in declared_funcs
+    uses_get_tex_size = any(tk == "IDENT" and tv == "getTexSize" for tk, tv in filtered) and "getTexSize" not in declared_funcs
+
+    # Build choice value remapper helpers for selectors with non-identity values
+    choice_helpers: list[str] = []
+    choice_fn_map: dict[str, str] = {}
+    for c_pid, c_vals in choice_value_map.items():
+        if c_vals != [float(k) for k in range(len(c_vals))]:
+            fn_name = f"_nova_choice_{c_pid}"
+            choice_fn_map[c_pid] = fn_name
+            declared_funcs.add(fn_name)
+            branches = []
+            for c_idx, c_v in enumerate(c_vals[:-1]):
+                branches.append(f"    if (idx < {c_idx + 0.5}) return {float(c_v)};")
+            branches.append(f"    return {float(c_vals[-1])};")
+            choice_helpers.append(f"float {fn_name}(float idx) {{\n" + "\n".join(branches) + "\n}\n")
+
     # Rewrite tokens into SkSL
     out_parts: list[str] = []
+    if uses_gmlum:
+        out_parts.append("float gmLum(float3 c) { return dot(c, float3(0.299, 0.587, 0.114)); }\n")
+        declared_funcs.add("gmLum")
+    if uses_get_tex_size:
+        out_parts.append("float2 getTexSize() { return size; }\n")
+        declared_funcs.add("getTexSize")
+    for ch in choice_helpers:
+        out_parts.append(ch)
+    if out_parts:
+        out_parts.append("\n")
+
     i = 0
     depth = 0
     in_main_body = False
@@ -2306,13 +2933,16 @@ def convert_glsl_to_sksl(
                     "        return half4(0.0);\n"
                     "    }\n"
                 )
+                if needs_out_color:
+                    out_parts.append("    half4 outColor = half4(0.0);\n")
+                    declared_locals.add("outColor")
                 for xname, (xid, yid, zid) in xyz_params.items():
                     out_parts.append(f"    float3 {xname} = float3({xid}, {yid}, {zid});\n")
                     declared_locals.add(xname)
                 for htype, hname, hinit in hoist_to_main:
                     sk_type = GLSL_TYPE_MAP.get(htype, htype)
                     if hinit:
-                        hinit_str, herr = _convert_expr_tokens(hinit, param_map, content_samplers, empty_samplers, extra_samplers)
+                        hinit_str, herr = _convert_expr_tokens(hinit, param_map, content_samplers, empty_samplers, extra_samplers, choice_fn_map)
                         if herr:
                             return None, herr, caps_used
                         if "time" in hinit_str:
@@ -2330,10 +2960,25 @@ def convert_glsl_to_sksl(
 
         if val == "}":
             depth = max(0, depth - 1)
-            if depth == 0:
+            if in_main_body and depth == 0:
+                if needs_out_color:
+                    out_parts.append(
+                        "    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n"
+                        "    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n"
+                    )
                 in_main_body = False
             out_parts.append("}\n")
             i += 1
+            continue
+
+        # Rewrite getTexSize(...) -> getTexSize()
+        if kind == "IDENT" and val == "getTexSize" and uses_get_tex_size and i + 1 < len(filtered) and filtered[i + 1] == ("PUNCT", "("):
+            parsed = _split_call_args(filtered, i + 1)
+            if parsed is None:
+                return None, "unsupported_builtin:getTexSize", caps_used
+            _args, close_p = parsed
+            out_parts.append("getTexSize()")
+            i = close_p + 1
             continue
 
         # Rewrite textureSize(sampler, 0) -> int2(size)
@@ -2395,7 +3040,7 @@ def convert_glsl_to_sksl(
             dxa_samp = "image" if samp in content_samplers else (samp if samp in extra_samplers else "")
             if not dxa_samp:
                 return None, f"unresolved_sampler:{samp}", caps_used
-            coord_converted, err = _convert_expr_tokens(args[1], param_map, content_samplers, empty_samplers, extra_samplers)
+            coord_converted, err = _convert_expr_tokens(args[1], param_map, content_samplers, empty_samplers, extra_samplers, choice_fn_map)
             if err:
                 return None, err, caps_used
             if "time" in coord_converted:
@@ -2446,7 +3091,7 @@ def convert_glsl_to_sksl(
                 dxa_samp = samp
             else:
                 return None, f"unresolved_sampler:{samp}", caps_used
-            uv_converted, err = _convert_expr_tokens(args[1], param_map, content_samplers, empty_samplers, extra_samplers)
+            uv_converted, err = _convert_expr_tokens(args[1], param_map, content_samplers, empty_samplers, extra_samplers, choice_fn_map)
             if err:
                 return None, err, caps_used
             if "time" in uv_converted:
@@ -2461,8 +3106,14 @@ def convert_glsl_to_sksl(
             i = j + 1
             continue
 
-        # Rewrite fragColor = expr; / gl_FragColor = expr;
+        # Rewrite fragColor / gl_FragColor
         if kind == "IDENT" and val in {"fragColor", "gl_FragColor"}:
+            if needs_out_color:
+                out_parts.append("outColor")
+                if i + 1 < len(filtered) and filtered[i + 1][0] in {"IDENT", "NUMBER", "OP"}:
+                    out_parts.append(" ")
+                i += 1
+                continue
             if i + 1 >= len(filtered) or filtered[i + 1] != ("OP", "="):
                 return None, "unsupported_output_usage", caps_used
             j = i + 2
@@ -2470,7 +3121,7 @@ def convert_glsl_to_sksl(
             while j < len(filtered) and filtered[j] != ("PUNCT", ";"):
                 expr_tokens.append(filtered[j])
                 j += 1
-            expr_str, err = _convert_expr_tokens(expr_tokens, param_map, content_samplers, empty_samplers, extra_samplers)
+            expr_str, err = _convert_expr_tokens(expr_tokens, param_map, content_samplers, empty_samplers, extra_samplers, choice_fn_map)
             if err:
                 return None, err, caps_used
             if "time" in expr_str:
@@ -2485,14 +3136,21 @@ def convert_glsl_to_sksl(
             i = j + 1
             continue
 
-        # Rewrite return; in void main() -> return half4(0.0);
+        # Rewrite return; in void main()
         if in_main_body and kind == "IDENT" and val == "return" and i + 1 < len(filtered) and filtered[i + 1] == ("PUNCT", ";"):
-            out_parts.append("return half4(0.0);")
+            if needs_out_color:
+                out_parts.append("{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }")
+            else:
+                out_parts.append("return half4(0.0);")
             i += 2
             continue
 
         # Normal token mapping
-        mapped, t_flag, l_flag, px_flag = _map_single_token(kind, val, param_map, content_samplers, extra_samplers)
+        prev_tok = filtered[i - 1] if i > 0 else None
+        next_tok = filtered[i + 1] if i + 1 < len(filtered) else None
+        mapped, t_flag, l_flag, px_flag = _map_single_token(
+            kind, val, param_map, content_samplers, extra_samplers, choice_fn_map, prev_tok, next_tok
+        )
         if t_flag:
             used_time = True
         if l_flag:
@@ -2574,10 +3232,14 @@ def _map_single_token(
     param_map: dict[str, str],
     content_samplers: set[str],
     extra_samplers: set[str],
+    choice_fn_map: dict[str, str] | None = None,
+    prev_tok: tuple[str, str] | None = None,
+    next_tok: tuple[str, str] | None = None,
 ) -> tuple[str, bool, bool, bool]:
     used_time = False
     used_layer = False
     used_pixel = False
+    choice_fn_map = choice_fn_map or {}
     if kind == "NUMBER":
         if val.endswith(("f", "F")):
             val = val[:-1]
@@ -2585,15 +3247,20 @@ def _map_single_token(
     if kind == "IDENT":
         if val in GLSL_TYPE_MAP:
             return GLSL_TYPE_MAP[val], False, False, False
-        if val == "acScreenNorm" or val == "vTexCoord":
+        if val in {"acScreenNorm", "vTexCoord", "acLayerNorm"}:
             return "(coord / max(size, float2(1.0)))", False, False, False
-        if val in {"acResolution", "acScreenSize", "uResolution"}:
+        if val == "acLayerCenterNorm":
+            return "((coord / max(size, float2(1.0))) - 0.5)", False, False, False
+        if val == "acLayerToScreen":
+            is_mat = (prev_tok == ("OP", "*")) or (next_tok == ("OP", "*")) or (prev_tok == ("PUNCT", ",") and next_tok == ("PUNCT", ")"))
+            return "float4x4(1.0)" if is_mat else "coord", False, False, False
+        if val in {"acResolution", "acScreenSize", "uResolution", "acTamanhoDaTela"}:
             return "size", False, False, False
         if val == "acTexelSize":
             return "(1.0 / max(size, float2(1.0)))", False, False, False
         if val in {"acTime", "uTime"}:
             return "time", True, False, False
-        if val == "acAspect":
+        if val in {"acAspect", "acProporcaoDoNode"}:
             return "(size.x / max(size.y, 1.0))", False, False, False
         if val in {"acLayerSize", "acTamanhoDaCamada"}:
             return "layer", False, True, False
@@ -2605,6 +3272,8 @@ def _map_single_token(
             return "float4(coord, 0.0, 1.0)", False, False, False
         if val in content_samplers:
             return "image", False, False, False
+        if val in choice_fn_map and val in param_map:
+            return f"{choice_fn_map[val]}({param_map[val]})", False, False, False
         if val in param_map:
             return param_map[val], False, False, False
     return val, used_time, used_layer, used_pixel
@@ -2616,11 +3285,19 @@ def _convert_expr_tokens(
     content_samplers: set[str],
     empty_samplers: set[str],
     extra_samplers: set[str],
+    choice_fn_map: dict[str, str] | None = None,
 ) -> tuple[str, str | None]:
     parts: list[str] = []
     i = 0
     while i < len(expr_tokens):
         tk, tv = expr_tokens[i]
+        if tk == "IDENT" and tv == "getTexSize" and i + 1 < len(expr_tokens) and expr_tokens[i + 1] == ("PUNCT", "("):
+            parsed = _split_call_args(expr_tokens, i + 1)
+            if parsed is None:
+                return "", "unsupported_builtin:getTexSize"
+            parts.append("getTexSize()")
+            i = parsed[1] + 1
+            continue
         if tk == "IDENT" and tv == "textureSize" and i + 1 < len(expr_tokens) and expr_tokens[i + 1] == ("PUNCT", "("):
             j = i + 2
             pdepth = 1
@@ -2677,7 +3354,7 @@ def _convert_expr_tokens(
             dxa_samp = "image" if samp in content_samplers else (samp if samp in extra_samplers else "")
             if not dxa_samp:
                 return "", f"unresolved_sampler:{samp}"
-            coord_str, err = _convert_expr_tokens(args[1], param_map, content_samplers, empty_samplers, extra_samplers)
+            coord_str, err = _convert_expr_tokens(args[1], param_map, content_samplers, empty_samplers, extra_samplers, choice_fn_map)
             if err:
                 return "", err
             parts.append(
@@ -2717,7 +3394,7 @@ def _convert_expr_tokens(
             dxa_samp = "image" if samp in content_samplers else (samp if samp in extra_samplers else "")
             if not dxa_samp:
                 return "", f"unresolved_sampler:{samp}"
-            uv_str, err = _convert_expr_tokens(args[1], param_map, content_samplers, empty_samplers, extra_samplers)
+            uv_str, err = _convert_expr_tokens(args[1], param_map, content_samplers, empty_samplers, extra_samplers, choice_fn_map)
             if err:
                 return "", err
             parts.append(
@@ -2725,7 +3402,9 @@ def _convert_expr_tokens(
             )
             i = j + 1
             continue
-        mapped, _, _, _ = _map_single_token(tk, tv, param_map, content_samplers, extra_samplers)
+        prev_tok = expr_tokens[i - 1] if i > 0 else None
+        next_tok = expr_tokens[i + 1] if i + 1 < len(expr_tokens) else None
+        mapped, _, _, _ = _map_single_token(tk, tv, param_map, content_samplers, extra_samplers, choice_fn_map, prev_tok, next_tok)
         parts.append(mapped)
         if tk in {"IDENT", "NUMBER", "OP"}:
             parts.append(" ")
@@ -2769,9 +3448,12 @@ def evaluate_xml(
     seen_nova_ids: set[str],
     seen_manifest_keys: set[str],
     seen_manifest_names: dict[str, str],
+    seen_suite_names: dict[tuple[str, str], str],
     standard_uniforms: set[str],
     tmp_dir: Path,
+    global_strings: dict[str, str] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any] | None]:
+    global_strings = global_strings or {}
     raw_bytes = xml_path.read_bytes()
     sha256 = hashlib.sha256(raw_bytes).hexdigest()
     stem = xml_path.stem
@@ -2809,15 +3491,23 @@ def evaluate_xml(
         base_entry["reason"] = "malformed_xml"
         return base_entry, None
 
+    local_strings = extract_xml_inline_strings(root)
     nova_id = root.attrib.get("id", "").strip()
-    source_name = (root.attrib.get("name-en") or root.attrib.get("name") or stem).strip()
-    desc = (root.attrib.get("desc-en") or root.attrib.get("desc") or f"{source_name} effect.").strip()
+    raw_name = (root.attrib.get("name-en") or root.attrib.get("name") or stem).strip()
+    source_name = resolve_xml_text(raw_name, local_strings, global_strings) or stem
+    raw_desc = (root.attrib.get("desc-en") or root.attrib.get("desc") or "").strip()
+    desc = resolve_xml_text(raw_desc, local_strings, global_strings) if raw_desc else f"{source_name} effect."
+    if not desc:
+        desc = f"{source_name} effect."
     if not desc.endswith((".", "!", "?")):
         desc += "."
     suite = detect_suite(root, stem)
     nova_cat = map_nova_category(root, stem, source_name)
     proposed_key = sanitize_key(stem)
-    display_name = source_name if "(" in source_name else f"{source_name} ({suite})"
+    if suite == "Nova":
+        display_name = re.sub(r"\s*\(nova\)\s*$", "", source_name, flags=re.IGNORECASE).strip() or source_name
+    else:
+        display_name = source_name if "(" in source_name else f"{source_name} ({suite})"
 
     base_entry["nova_id"] = nova_id
     base_entry["source_name"] = source_name
@@ -2825,7 +3515,7 @@ def evaluate_xml(
     base_entry["suite"] = suite
     base_entry["category"] = nova_cat
 
-    # Deduplicate only against other Nova XMLs (never against old Dxa effects)
+    # Deduplicate strictly across all Nova XMLs by id, key, (suite, normalizedName), and normalized display title
     if nova_id and nova_id in seen_nova_ids:
         base_entry["status"] = "duplicate"
         base_entry["reason"] = "duplicate_nova_id"
@@ -2835,13 +3525,20 @@ def evaluate_xml(
         base_entry["reason"] = "duplicate_nova_key"
         return base_entry, None
 
-    nn_src = normalize_text(source_name)
-    nn_disp = normalize_text(display_name)
-    for nn in (nn_src, nn_disp):
-        if nn and nn in seen_manifest_names:
-            base_entry["status"] = "duplicate"
-            base_entry["reason"] = f"duplicate_name:{seen_manifest_names[nn]}"
-            return base_entry, None
+    nn_src = normalize_dedup_title(source_name)
+    nn_disp = normalize_dedup_title(display_name)
+    if nn_src and (suite, nn_src) in seen_suite_names:
+        base_entry["status"] = "duplicate"
+        base_entry["reason"] = f"duplicate_suite_name:{seen_suite_names[(suite, nn_src)]}"
+        return base_entry, None
+    if nn_disp and nn_disp in seen_manifest_names:
+        base_entry["status"] = "duplicate"
+        base_entry["reason"] = f"duplicate_name:{seen_manifest_names[nn_disp]}"
+        return base_entry, None
+    if suite == "Nova" and nn_src and nn_src in seen_manifest_names:
+        base_entry["status"] = "duplicate"
+        base_entry["reason"] = f"duplicate_name:{seen_manifest_names[nn_src]}"
+        return base_entry, None
 
     # Unsupported top-level features (check internal/deprecated and real compute syntax before script/stage)
     if root.attrib.get("internal") == "true" or root.attrib.get("deprecated") == "true":
@@ -2911,6 +3608,7 @@ def evaluate_xml(
     empty_samplers: set[str] = set()
     xyz_params: dict[str, tuple[str, str, str]] = {}
     buffer_scales: dict[str, float] = {}
+    choice_value_map: dict[str, list[float]] = {}
 
     if params_el is not None:
         for child in params_el:
@@ -2963,7 +3661,8 @@ def evaluate_xml(
 
             pid = sanitize_ident(pid_raw, used_ids)
             param_map[pid_raw] = pid
-            label = (child.attrib.get("label-en") or child.attrib.get("label") or pid_raw).strip()
+            raw_label = (child.attrib.get("label-en") or child.attrib.get("label") or pid_raw).strip()
+            label = resolve_xml_text(raw_label, local_strings, global_strings) or humanize_string_key(pid_raw)
 
             if tag in {"slider", "spinner"}:
                 ptype = "angle" if child.attrib.get("type") == "angle" else "float"
@@ -3015,21 +3714,77 @@ def evaluate_xml(
                     "step": 0.01,
                 })
             elif tag in {"selector", "choice"}:
-                opts = [o.strip() for o in (child.attrib.get("options") or "").split("|")]
+                raw_opts_attr = (child.attrib.get("options") or "").strip()
+                opts: list[str] = []
+                opt_vals: list[float] | None = None
+                if raw_opts_attr:
+                    opts = [
+                        resolve_xml_text(o.strip(), local_strings, global_strings)
+                        for o in raw_opts_attr.split("|")
+                    ]
+                    if child.attrib.get("values"):
+                        try:
+                            opt_vals = [float(v.strip()) for v in child.attrib["values"].split("|")]
+                            if len(opt_vals) != len(opts):
+                                opt_vals = None
+                        except Exception:
+                            opt_vals = None
+                else:
+                    child_choices = [c for c in child if c.tag in {"choice", "option"}]
+                    if child_choices:
+                        parsed_vals: list[float] = []
+                        all_have_vals = True
+                        for c_idx, ch in enumerate(child_choices):
+                            c_lbl_raw = (ch.attrib.get("label-en") or ch.attrib.get("label") or ch.attrib.get("name") or ch.text or "").strip()
+                            c_lbl = resolve_xml_text(c_lbl_raw, local_strings, global_strings) or f"Option {c_idx + 1}"
+                            opts.append(c_lbl)
+                            if "value" in ch.attrib:
+                                try:
+                                    parsed_vals.append(float(ch.attrib["value"]))
+                                except Exception:
+                                    all_have_vals = False
+                            else:
+                                parsed_vals.append(float(c_idx))
+                        if all_have_vals and len(parsed_vals) == len(opts):
+                            opt_vals = parsed_vals
+
                 if not opts or any(not o for o in opts):
                     base_entry["reason"] = f"invalid_choice_options:{pid_raw}"
                     return base_entry, None
-                if child.attrib.get("values"):
-                    base_entry["reason"] = f"unsupported_selector_values:{pid_raw}"
-                    return base_entry, None
-                try:
-                    didx = int(child.attrib.get("default", "0"))
-                except Exception:
-                    base_entry["reason"] = f"invalid_choice_default:{pid_raw}"
-                    return base_entry, None
-                if not (0 <= didx < len(opts)):
-                    base_entry["reason"] = f"invalid_choice_default:{pid_raw}"
-                    return base_entry, None
+
+                # Disambiguate any duplicate option labels so effect_lint produces 0 warnings
+                seen_opt_labels: dict[str, int] = {}
+                dedup_opts: list[str] = []
+                for o in opts:
+                    cnt = seen_opt_labels.get(o, 0) + 1
+                    seen_opt_labels[o] = cnt
+                    dedup_opts.append(o if cnt == 1 else f"{o} ({cnt})")
+                opts = dedup_opts
+
+                raw_def = child.attrib.get("default", "").strip()
+                if opt_vals is not None:
+                    didx = 0
+                    if raw_def:
+                        try:
+                            dv = float(raw_def)
+                            if dv in opt_vals:
+                                didx = opt_vals.index(dv)
+                            elif float(int(dv)) == dv and 0 <= int(dv) < len(opts):
+                                didx = int(dv)
+                        except Exception:
+                            pass
+                    if opt_vals != [float(k) for k in range(len(opts))]:
+                        choice_value_map[pid_raw] = opt_vals
+                else:
+                    try:
+                        didx = int(raw_def or "0")
+                    except Exception:
+                        base_entry["reason"] = f"invalid_choice_default:{pid_raw}"
+                        return base_entry, None
+                    if not (0 <= didx < len(opts)):
+                        base_entry["reason"] = f"invalid_choice_default:{pid_raw}"
+                        return base_entry, None
+
                 dxa_params.append({
                     "id": pid,
                     "label": label,
@@ -3151,6 +3906,7 @@ def evaluate_xml(
                 is_final_pass=(pidx == len(pass_targets) - 1),
                 extra_samplers=set(written_buffers),
                 pass_index=pidx,
+                choice_value_map=choice_value_map,
             )
             if err or not st_sksl:
                 base_entry["reason"] = "multipass_stage_lint_error" if "lint" in (err or "") else (err or "conversion_failed")
@@ -3170,6 +3926,7 @@ def evaluate_xml(
             content_samplers=content_set,
             empty_samplers=empty_samplers,
             xyz_params=xyz_params,
+            choice_value_map=choice_value_map,
         )
         if err or not sksl:
             base_entry["reason"] = err or "conversion_failed"
@@ -3247,6 +4004,21 @@ def evaluate_xml(
                 base_entry["compute_skip_reason"] = f"compute_lint_error:{aud}"
                 base_entry["reason"] = f"compute_lint_error:{aud}"
                 return base_entry, None
+    else:
+        for st in stages:
+            aud = audit_sksl_es2(st["sksl"], is_compute_converted=False)
+            if aud:
+                base_entry["reason"] = f"es2_audit_error:{aud}"
+                return base_entry, None
+        if sksl:
+            aud = audit_sksl_es2(sksl, is_compute_converted=False)
+            if aud:
+                base_entry["reason"] = f"es2_audit_error:{aud}"
+                return base_entry, None
+
+    if "@am:string/" in json.dumps(reloaded, ensure_ascii=False) or "@string/" in json.dumps(reloaded, ensure_ascii=False):
+        base_entry["reason"] = "unresolved_string_ref"
+        return base_entry, None
 
     base_entry["status"] = "convertible"
     base_entry["reason"] = ""
@@ -3463,7 +4235,19 @@ def run_import(args: argparse.Namespace) -> int:
     skip_path = repo / "tools/nova_skipped.txt"
     tmp_dir = repo / "tools/.nova_import_tmp"
 
-    standard_uniforms = effect_lint.compute_standard_uniforms(repo / "shared/assets/effects")
+    fx_dir = repo / "shared/assets/effects"
+    thumb_dir = fx_dir / "thumb"
+    if args.all:
+        # Delete all existing effect JSONs (preserving index/releases/foreign) and all .webp thumbnails before regenerating
+        for old_json in fx_dir.glob("*.json"):
+            if old_json.name not in effect_lint.SKIP:
+                old_json.unlink(missing_ok=True)
+        if thumb_dir.is_dir():
+            for old_thumb in thumb_dir.glob("*.webp"):
+                old_thumb.unlink(missing_ok=True)
+
+    global_strings = load_string_lookup(source_dir, repo)
+    standard_uniforms = effect_lint.compute_standard_uniforms(fx_dir)
     xml_files = sorted(source_dir.glob("*.xml"))
 
     need_scan = args.rebuild_manifest or args.dry_run or not manifest_path.is_file()
@@ -3474,10 +4258,20 @@ def run_import(args: argparse.Namespace) -> int:
         seen_nova_ids: set[str] = set()
         seen_keys: set[str] = set()
         seen_names: dict[str, str] = {}
+        seen_suite_names: dict[tuple[str, str], str] = {}
         try:
             for idx, xp in enumerate(xml_files):
                 entry, cand = evaluate_xml(
-                    xp, idx, inventory, seen_nova_ids, seen_keys, seen_names, standard_uniforms, tmp_dir
+                    xp,
+                    idx,
+                    inventory,
+                    seen_nova_ids,
+                    seen_keys,
+                    seen_names,
+                    seen_suite_names,
+                    standard_uniforms,
+                    tmp_dir,
+                    global_strings=global_strings,
                 )
                 entries.append(entry)
                 if entry["status"] == "convertible" and cand is not None:
@@ -3485,8 +4279,14 @@ def run_import(args: argparse.Namespace) -> int:
                     if entry["nova_id"]:
                         seen_nova_ids.add(entry["nova_id"])
                     seen_keys.add(key)
-                    seen_names[normalize_text(entry["source_name"])] = key
-                    seen_names[normalize_text(cand["name"])] = key
+                    nn_src = normalize_dedup_title(entry["source_name"])
+                    nn_cand = normalize_dedup_title(cand["name"])
+                    if nn_src:
+                        seen_suite_names[(entry["suite"], nn_src)] = key
+                        if entry["suite"] == "Nova":
+                            seen_names[nn_src] = key
+                    if nn_cand:
+                        seen_names[nn_cand] = key
                     candidates_by_key[key] = cand
         finally:
             if tmp_dir.exists():
@@ -3550,8 +4350,10 @@ def run_import(args: argparse.Namespace) -> int:
                     set(),
                     set(),
                     {},
+                    {},
                     standard_uniforms,
                     tmp_dir,
+                    global_strings=global_strings,
                 )
             else:
                 cand = candidates_by_key[key]
@@ -3579,6 +4381,7 @@ def run_import(args: argparse.Namespace) -> int:
                 if old_thumb.stem not in keep_keys:
                     old_thumb.unlink(missing_ok=True)
 
+    current_index = list(dict.fromkeys(current_index))
     atomic_write_text(index_path, json.dumps(current_index, indent=2, ensure_ascii=False) + "\n")
     print(f"Imported {imported_count} effects (batch={args.batch}, batch_size={args.batch_size}, all={args.all}).")
     return 0

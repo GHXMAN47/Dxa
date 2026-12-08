@@ -1,6 +1,6 @@
 {
  "id": "novacrystallize",
- "name": "Crystallize (Nova)",
+ "name": "Crystallize",
  "category": "procedural",
  "suite": "Nova",
  "description": "Breaks the image into cells, like stained glass.",

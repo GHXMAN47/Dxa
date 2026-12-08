@@ -1,6 +1,6 @@
 {
  "id": "novacolorbalance",
- "name": "Color Balance (Nova)",
+ "name": "Color Balance",
  "category": "color",
  "suite": "Nova",
  "description": "Temperature, tint, lift, gamma and gain.",

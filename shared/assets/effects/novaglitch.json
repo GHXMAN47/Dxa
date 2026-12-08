@@ -1,6 +1,6 @@
 {
  "id": "novaglitch",
- "name": "Digital Glitch (Nova)",
+ "name": "Digital Glitch",
  "category": "glitch",
  "suite": "Nova",
  "description": "Block displacement, channel shift and scan tearing.",

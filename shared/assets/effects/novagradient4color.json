@@ -1,6 +1,6 @@
 {
  "id": "novagradient4color",
- "name": "4-Color Gradient (Nova)",
+ "name": "4-Color Gradient",
  "category": "procedural",
  "suite": "Nova",
  "description": "Blends four colour points across the frame.",

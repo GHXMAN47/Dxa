@@ -1,6 +1,6 @@
 {
  "id": "novacolortemperature",
- "name": "Color Temperature (Nova)",
+ "name": "Color Temperature",
  "category": "color",
  "suite": "Nova",
  "description": "Warm or cool the image, with the green–magenta axis alongside.",

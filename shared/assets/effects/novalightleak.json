@@ -1,6 +1,6 @@
 {
  "id": "novalightleak",
- "name": "Light Leak (Nova)",
+ "name": "Light Leak",
  "category": "glow",
  "suite": "Nova",
  "description": "Warm leak from a frame corner, animated and breathing.",

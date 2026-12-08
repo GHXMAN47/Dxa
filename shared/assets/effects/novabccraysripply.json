@@ -1,0 +1,84 @@
+{
+ "id": "novabccraysripply",
+ "name": "BCC Rays Ripply (Boris FX)",
+ "category": "glow",
+ "suite": "Boris FX",
+ "description": "BCC's Rays Ripply: god rays from a point with radial rippling. APPROXIMATE.",
+ "params": [
+  {
+   "id": "center",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "threshold",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0.55,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1.2,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.05
+  },
+  {
+   "id": "rays",
+   "label": "Ray Count",
+   "type": "float",
+   "default": 12.0,
+   "min": 2.0,
+   "max": 120.0,
+   "step": 1.0
+  },
+  {
+   "id": "ripple",
+   "label": "Ripple",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "rippleFreq",
+   "label": "Ripple Frequency",
+   "type": "float",
+   "default": 24.0,
+   "min": 1.0,
+   "max": 120.0,
+   "step": 1.0
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.05
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffffe0a8"
+  }
+ ],
+ "novaId": "nova.effect.bccraysripply",
+ "novaSourceSha256": "49facf119581a137bb833842d23aae84f032a7452a4560a72cfe4e8653c5e47b",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float2 center;\nuniform float threshold;\nuniform float intensity;\nuniform float rays;\nuniform float ripple;\nuniform float rippleFreq;\nuniform float speed;\nuniform float4 color;\n\nfloat luma (float3 c ){\nreturn dot (c ,float3 (0.299 ,0.587 ,0.114 ));\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 src = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat2 p = ((coord / max(size, float2(1.0))) - center )* float2 ((size.x / max(size.y, 1.0)) ,1.0 );\nfloat r = length (p );\nfloat ang = atan (p .y ,p .x );\nfloat rippleOffset = sin (r * rippleFreq - time * speed )* ripple * 0.2 ;\nfloat raios = 0.5 + 0.5 * sin (ang * rays + rippleOffset );\nfloat brilho = 0.0 ;\nfor (int i = 0 ;\ni < 6 ;\ni ++ ){\nfloat t = float (i )/ 6.0 ;\nfloat2 amostra = center + ((coord / max(size, float2(1.0))) - center )* t ;\nfloat l = luma (float4(unpremul(image.eval(clamp((clamp (amostra ,0.0 ,1.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb );\nbrilho += smoothstep (threshold - 0.1 ,threshold + 0.1 ,l )* (1.0 - t );\n}\nbrilho = brilho / 6.0 * raios * intensity ;\nfloat3 saida = src .rgb + color .rgb * brilho * src .a ;\n{ float4 _nova_out = clamp(float4 (saida ,src .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+}

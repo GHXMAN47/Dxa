@@ -1,0 +1,70 @@
+{
+ "id": "novatojiwarpgeid",
+ "name": "Warped Grid (Alight Motion)",
+ "category": "repeat",
+ "suite": "Alight Motion",
+ "description": "A rotating and zooming grid texture with an optional warp effect.",
+ "params": [
+  {
+   "id": "gridSize",
+   "label": "Grid Size",
+   "type": "float",
+   "default": 20.0,
+   "min": 5.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "rotationSpeed",
+   "label": "Rotation Speed",
+   "type": "float",
+   "default": 0.5,
+   "min": -2.0,
+   "max": 2.0,
+   "step": 0.05
+  },
+  {
+   "id": "zoomSpeed",
+   "label": "Zoom Speed",
+   "type": "float",
+   "default": 0.2,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "warpAmount",
+   "label": "Warp Amount",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "warpFrequency",
+   "label": "Warp Freq.",
+   "type": "float",
+   "default": 5.0,
+   "min": 1.0,
+   "max": 20.0,
+   "step": 0.1
+  },
+  {
+   "id": "gridColor",
+   "label": "Grid Color",
+   "type": "color",
+   "default": "#ff1a3d54"
+  },
+  {
+   "id": "bgColor",
+   "label": "Background Color",
+   "type": "color",
+   "default": "#ff00091c"
+  }
+ ],
+ "novaId": "com.alightcreative.effects.warpedGrid",
+ "novaSourceSha256": "34b0e586ea234a28448b01321e98e1bd32d7b64d44d3f6d1438128f5aac3fbc6",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float2 layer;\nuniform float gridSize;\nuniform float rotationSpeed;\nuniform float zoomSpeed;\nuniform float warpAmount;\nuniform float warpFrequency;\nuniform float4 gridColor;\nuniform float4 bgColor;\n\nfloat2x2 rotate2d (float angle ){\nreturn float2x2 (cos (angle ),- sin (angle ),sin (angle ),cos (angle ));\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nuv -= 0.5 ;\nuv .x *= layer .x / layer .y ;\nfloat time = time ;\nfloat zoom = exp (time * zoomSpeed );\nfloat angle = time * rotationSpeed ;\nuv = rotate2d (angle )* uv ;\nuv *= zoom ;\nuv .x += sin (uv .y * warpFrequency + time * 0.5 )* warpAmount ;\nuv .y += cos (uv .x * warpFrequency - time * 0.3 )* warpAmount ;\nfloat2 grid = fract (uv * gridSize );\nfloat lineWidth = 0.05 ;\nfloat lineX = step (1.0 - lineWidth ,grid .x )+ step (lineWidth ,grid .x )* step (grid .x ,lineWidth );\nfloat lineY = step (1.0 - lineWidth ,grid .y )+ step (lineWidth ,grid .y )* step (grid .y ,lineWidth );\nfloat isGridLine = min (lineX + lineY ,1.0 );\nfloat3 finalColor = mix (bgColor .rgb ,gridColor .rgb ,isGridLine );\n{ float4 _nova_out = clamp(float4 (finalColor ,1.0 ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novatojiwarpgeid.webp"
+}

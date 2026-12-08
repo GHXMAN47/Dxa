@@ -1,0 +1,58 @@
+{
+ "id": "novatojisway",
+ "name": "Sway",
+ "category": "distort",
+ "suite": "Nova",
+ "description": "Distorts current layer with a wavy movement, adjustable direction and falloff.",
+ "params": [
+  {
+   "id": "speed",
+   "label": "Speed",
+   "type": "float",
+   "default": -5.6,
+   "min": -10.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "frequency",
+   "label": "Frequency",
+   "type": "float",
+   "default": 17.83,
+   "min": 1.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "amplitude",
+   "label": "Amplitude",
+   "type": "float",
+   "default": 0.07,
+   "min": 0.0,
+   "max": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "falloff",
+   "label": "Vertical Decay",
+   "type": "float",
+   "default": 2.87,
+   "min": 0.1,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 0.1
+  }
+ ],
+ "novaId": "com.creative.sway_custom",
+ "novaSourceSha256": "bfe500db997a45a4dbbfe5640ca1af93f3cb67fb245fee13bf7ba03f0339f4ea",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float speed;\nuniform float frequency;\nuniform float amplitude;\nuniform float falloff;\nuniform float angle;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat mask = pow (max (0.0 ,1.0 - uv .y ),falloff );\nfloat wave = sin (uv .y * frequency - time * speed )* amplitude * mask ;\nfloat rad = radians (angle );\nfloat2 direction = float2 (cos (rad ),sin (rad ));\nfloat2 offset = direction * wave ;\nfloat2 distortedUV = uv + offset ;\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((distortedUV) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novatojisway.webp"
+}

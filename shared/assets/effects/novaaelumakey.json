@@ -1,0 +1,58 @@
+{
+ "id": "novaaelumakey",
+ "name": "Luma Key (After Effects)",
+ "category": "color",
+ "suite": "After Effects",
+ "description": "AE's Luma Key: Rec. 601 luminance key with 4 modes and tolerance/softness. EXACT.",
+ "params": [
+  {
+   "id": "mode",
+   "label": "Mode (0=Brighter 1=Darker 2=Similar 3=Dissimilar)",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 1.0
+  },
+  {
+   "id": "threshold",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "tolerance",
+   "label": "Tolerance",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "softness",
+   "label": "Edge Thinness/Feather",
+   "type": "float",
+   "default": 0.05,
+   "min": 0.001,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "pedestal",
+   "label": "Pedestal",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.ae.lumakey",
+ "novaSourceSha256": "f0c08977716859f31f47d6d40cdfb980fc967684893c9d25e497bf651627181b",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float mode;\nuniform float threshold;\nuniform float tolerance;\nuniform float softness;\nuniform float pedestal;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 src = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat luma = dot (src .rgb ,float3 (0.299 ,0.587 ,0.114 ));\nfloat s = max (softness ,0.001 );\nint m = int (clamp (mode ,0.0 ,3.0 ));\nfloat a ;\nif (m == 0 ){\na = 1.0 - clamp ((luma - threshold + tolerance )/ s ,0.0 ,1.0 );\n}\nelse if (m == 1 ){\na = clamp ((luma - threshold + tolerance )/ s ,0.0 ,1.0 );\n}\nelse if (m == 2 ){\nfloat d = abs (luma - threshold );\na = clamp ((d - tolerance )/ s ,0.0 ,1.0 );\n}\nelse {\nfloat d = abs (luma - threshold );\na = 1.0 - clamp ((d - tolerance )/ s ,0.0 ,1.0 );\n}\na *= (1.0 - pedestal );\n{ float4 _nova_out = clamp(float4 (src .rgb ,src .a * a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novaaelumakey.webp"
+}

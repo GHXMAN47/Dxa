@@ -1,0 +1,72 @@
+{
+ "id": "novaaeellipse",
+ "name": "Ellipse (After Effects)",
+ "category": "procedural",
+ "suite": "After Effects",
+ "description": "AE's Ellipse: Rx x Ry ellipse with feather, Circle's sibling. EXACT.",
+ "params": [
+  {
+   "id": "ellipseColor",
+   "label": "ellipseColor",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "radiusX",
+   "label": "Radius X (px)",
+   "type": "float",
+   "default": 120.0,
+   "min": 1.0,
+   "max": 500.0,
+   "step": 1.0
+  },
+  {
+   "id": "radiusY",
+   "label": "Radius Y (px)",
+   "type": "float",
+   "default": 80.0,
+   "min": 1.0,
+   "max": 500.0,
+   "step": 1.0
+  },
+  {
+   "id": "thickness",
+   "label": "Thickness (0=disc)",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 1.0
+  },
+  {
+   "id": "feather",
+   "label": "Feather (px)",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 50.0,
+   "step": 1.0
+  },
+  {
+   "id": "centerX",
+   "label": "Center X",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "centerY",
+   "label": "Center Y",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.ae.ellipse",
+ "novaSourceSha256": "a1de9cc5d7cf443f55d26044207e8eeac965c5f3d425e4ad00f0e7cf5934d75b",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float4 ellipseColor;\nuniform float radiusX;\nuniform float radiusY;\nuniform float thickness;\nuniform float feather;\nuniform float centerX;\nuniform float centerY;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 src = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat2 pxPos = (coord / max(size, float2(1.0))) * size ;\nfloat2 centroPx = float2 (centerX ,centerY )* size ;\nfloat2 d = pxPos - centroPx ;\nfloat2 R = float2 (max (radiusX ,1.0 ),max (radiusY ,1.0 ));\nfloat dist = length (d / R );\nfloat f = max (feather ,0.0 )/ min (R .x ,R .y );\nfloat alfa ;\nif (thickness < 0.5 ){\nalfa = (f > 0.0 )? smoothstep (1.0 + f ,1.0 - f ,dist ): step (dist ,1.0 );\n}\nelse {\nfloat rI = 1.0 - thickness / min (R .x ,R .y );\nfloat outer = (f > 0.0 )? smoothstep (1.0 + f ,1.0 - f ,dist ): step (dist ,1.0 );\nfloat inner = (f > 0.0 )? smoothstep (rI + f ,rI - f ,dist ): step (dist ,rI );\nalfa = outer - inner ;\n}\n{ float4 _nova_out = clamp(float4 (mix (src .rgb ,ellipseColor .rgb ,alfa ),max (src .a ,alfa )), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+}

@@ -1,19 +1,19 @@
 {
  "id": "novatojilumastamper",
- "name": "@am:string/effect_luma_stamper_name (Alight Motion)",
+ "name": "Luma Stamper (Alight Motion)",
  "category": "color",
  "suite": "Alight Motion",
- "description": "@am:string/effect_luma_stamper_desc.",
+ "description": "Applies Luma Stamper to the layer.",
  "params": [
   {
    "id": "color",
-   "label": "@am:string/effect_param_color",
+   "label": "Color",
    "type": "color",
    "default": "#ffff5566"
   },
   {
    "id": "clipLow",
-   "label": "@am:string/effect_param_clip_low",
+   "label": "Clip Low",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -22,7 +22,7 @@
   },
   {
    "id": "clipHigh",
-   "label": "@am:string/effect_param_clip_high",
+   "label": "Clip High",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -31,7 +31,7 @@
   },
   {
    "id": "gamma",
-   "label": "@am:string/effect_param_gamma",
+   "label": "Gamma",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -40,7 +40,7 @@
   },
   {
    "id": "invert",
-   "label": "@am:string/effect_param_invert",
+   "label": "Invert",
    "type": "switch",
    "default": false
   }

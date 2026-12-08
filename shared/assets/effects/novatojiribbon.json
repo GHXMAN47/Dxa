@@ -1,0 +1,103 @@
+{
+ "id": "novatojiribbon",
+ "name": "Ribbon (Alight Motion)",
+ "category": "procedural",
+ "suite": "Alight Motion",
+ "description": "Applies Ribbon to the layer.",
+ "params": [
+  {
+   "id": "amplitude",
+   "label": "Magnitude",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "frequency",
+   "label": "Frequency",
+   "type": "float",
+   "default": 3.0,
+   "min": 0.1,
+   "max": 20.0,
+   "step": 0.01
+  },
+  {
+   "id": "width",
+   "label": "Width",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.001
+  },
+  {
+   "id": "phase",
+   "label": "Phase",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 0.01
+  },
+  {
+   "id": "offset",
+   "label": "Offset",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ff2d1ef6"
+  },
+  {
+   "id": "punchout",
+   "label": "Punchout",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "smoothing",
+   "label": "Smoothing",
+   "type": "float",
+   "default": 0.01,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "tintColor",
+   "label": "Tint",
+   "type": "color",
+   "default": "#ff88ccff"
+  },
+  {
+   "id": "tint",
+   "label": "Tint Color",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 3600.0,
+   "step": 0.5
+  }
+ ],
+ "novaId": "com.alightcreative.effects.ribbon",
+ "novaSourceSha256": "10955450022c54d26838d7203927889615217ccb93341f7f521f24d30a965a16",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float amplitude;\nuniform float frequency;\nuniform float width;\nuniform float phase;\nuniform float offset;\nuniform float4 color;\nuniform float punchout;\nuniform float smoothing;\nuniform float4 tintColor;\nuniform float tint;\nuniform float angle;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    half4 outColor = half4(0.0);\nfloat4 texColor = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat2 st = (coord / max(size, float2(1.0))) .st ;\nfloat a = angle * 0.0174533 ;\nst -= 0.5 ;\nst *= float2x2 (cos (a ),- sin (a ),sin (a ),cos (a ));\nst += 0.5 ;\nfloat x = st .x ;\nfloat y ;\nfloat t ;\ny = sin (x * frequency );\nt = 0.01 * (- phase * 130.0 );\ny += sin (x * frequency * 2.1 + t )* 4.5 ;\ny += sin (x * frequency * 1.72 + t * 1.121 )* 4.0 ;\ny += sin (x * frequency * 2.221 + t * 0.437 )* 5.0 ;\ny += sin (x * frequency * 3.1122 + t * 4.269 )* 2.5 ;\ny *= amplitude * 0.03 ;\ny += 0.5 + offset ;\nfloat y1 = y ;\ny = sin (x * frequency );\nt = 0.01 * (- phase * 130.0 )+ width ;\ny += sin (x * frequency * 2.1 + t )* 4.5 ;\ny += sin (x * frequency * 1.72 + t * 1.121 )* 4.0 ;\ny += sin (x * frequency * 2.221 + t * 0.437 )* 5.0 ;\ny += sin (x * frequency * 3.1122 + t * 4.269 )* 2.5 ;\ny *= amplitude * 0.03 ;\ny += 0.5 + offset ;\nfloat y2 = y ;\nfloat lowy = min (y1 ,y2 );\nfloat highy = max (y1 ,y2 );\nfloat b = smoothing / 20. ;\nfloat p = min (smoothstep (lowy - b / 2. ,lowy + b / 2. ,st .y ),1. - smoothstep (highy - b / 2. ,highy + b / 2. ,st .y ));\nfloat4 mixedColor = mix (color ,tintColor ,smoothstep (y1 ,y2 ,st .y )* tint );\nfloat4 c = mixedColor * p ;\nif (punchout ){\noutColor = texColor * (1.0 - p );\n}\nelse {\nc *= texColor .a ;\noutColor = c + (texColor * (1.0 - c .a ));\n}\n    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n",
+ "thumbnail": "thumb/novatojiribbon.webp"
+}

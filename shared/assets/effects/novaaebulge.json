@@ -1,0 +1,61 @@
+{
+ "id": "novaaebulge",
+ "name": "Bulge (AE)",
+ "category": "distort",
+ "suite": "After Effects",
+ "description": "AE's Bulge: radial bulge or pinch around a center. EXACT.",
+ "params": [
+  {
+   "id": "bulgeCenter",
+   "label": "Bulge Center",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "horizontalRadius",
+   "label": "Horizontal Radius",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.01,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "verticalRadius",
+   "label": "Vertical Radius",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.01,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "bulgeHeight",
+   "label": "Bulge Height",
+   "type": "float",
+   "default": 0.3,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "taper",
+   "label": "Taper Radius",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.ae.bulge",
+ "novaSourceSha256": "9bf441d11c51e812158c235e092623e88b92a17e2fe412cf4eaae00037c52983",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 bulgeCenter;\nuniform float horizontalRadius;\nuniform float verticalRadius;\nuniform float bulgeHeight;\nuniform float taper;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 p = (coord / max(size, float2(1.0))) - bulgeCenter ;\nfloat2 pN = p / float2 (max (horizontalRadius ,0.001 ),max (verticalRadius ,0.001 ));\nfloat r = length (pN );\nfloat t = clamp (1.0 - r / max (taper ,0.001 ),0.0 ,1.0 );\nfloat2 uv = (coord / max(size, float2(1.0))) - p * bulgeHeight * t * t ;\n{ float4 _nova_out = clamp(float4(unpremul(image.eval(clamp((clamp (uv ,0.0 ,1.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novaaebulge.webp"
+}

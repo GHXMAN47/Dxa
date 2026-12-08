@@ -1,6 +1,6 @@
 {
  "id": "novacolorisolation",
- "name": "Color Isolation (Nova)",
+ "name": "Color Isolation",
  "category": "color",
  "suite": "Nova",
  "description": "Keeps the chosen hue vivid and desaturates the rest.",

@@ -1,19 +1,19 @@
 {
  "id": "novatojigradientmap",
- "name": "@am:string/effect_gradientmap_name (Alight Motion)",
+ "name": "Gradient Map (Alight Motion)",
  "category": "procedural",
  "suite": "Alight Motion",
- "description": "@am:string/effect_gradientmap_desc.",
+ "description": "Applies Gradient Map to the layer.",
  "params": [
   {
    "id": "color1",
-   "label": "@am:string/effect_param_color1",
+   "label": "Color 1",
    "type": "color",
    "default": "#ffee5533"
   },
   {
    "id": "color2",
-   "label": "@am:string/effect_param_color2",
+   "label": "Color 2",
    "type": "color",
    "default": "#ffffee88"
   }

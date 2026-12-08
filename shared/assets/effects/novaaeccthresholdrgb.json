@@ -1,0 +1,57 @@
+{
+ "id": "novaaeccthresholdrgb",
+ "name": "CC Threshold RGB (After Effects)",
+ "category": "color",
+ "suite": "After Effects",
+ "description": "AE's CC Threshold RGB: binarizes R, G and B against independent thresholds. EXACT.",
+ "params": [
+  {
+   "id": "redThreshold",
+   "label": "Red Threshold",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "greenThreshold",
+   "label": "Green Threshold",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "blueThreshold",
+   "label": "Blue Threshold",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "invert",
+   "label": "Invert",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "blendWithOriginal",
+   "label": "Blend With Original",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.ae.ccthresholdrgb",
+ "novaSourceSha256": "f749f38f9015d9cc6558fab5bbc5cbce5c1ebea644e81cf3d581341096f94c16",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float redThreshold;\nuniform float greenThreshold;\nuniform float blueThreshold;\nuniform float invert;\nuniform float blendWithOriginal;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 src = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat3 bin = float3 (step (redThreshold ,src .r ),step (greenThreshold ,src .g ),step (blueThreshold ,src .b ));\nif (invert > 0.5 )bin = 1.0 - bin ;\nfloat3 saida = mix (bin ,src .rgb ,clamp (blendWithOriginal ,0.0 ,1.0 ));\n{ float4 _nova_out = clamp(float4 (saida ,src .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+}

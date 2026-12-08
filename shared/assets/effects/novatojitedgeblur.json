@@ -1,0 +1,40 @@
+{
+ "id": "novatojitedgeblur",
+ "name": "T_Edge Blur (Alight Motion)",
+ "category": "blur",
+ "suite": "Alight Motion",
+ "description": "Blurs only the edges of the image.",
+ "params": [
+  {
+   "id": "edgeThreshold",
+   "label": "Edge Threshold",
+   "type": "float",
+   "default": 0.29,
+   "min": 0.0,
+   "max": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "edgeGain",
+   "label": "Edge Intensity",
+   "type": "float",
+   "default": 4.8,
+   "min": 1.0,
+   "max": 20.0,
+   "step": 0.1
+  },
+  {
+   "id": "blurRadius",
+   "label": "Blur Amount",
+   "type": "float",
+   "default": 4.7,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.1
+  }
+ ],
+ "novaId": "com.alightcreative.effects.edgeblur",
+ "novaSourceSha256": "77775e84a41fcef22df954826f5e521a966ae81d50a99e418d9895d6dbf667f7",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float edgeThreshold;\nuniform float edgeGain;\nuniform float blurRadius;\n\nfloat2 getTexSize() { return size; }\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat2 texel = float2 (1.0 )/ getTexSize();\nfloat gx = 0.0 ;\nfloat gy = 0.0 ;\nfor (int i = - 1 ;\ni <= 1 ;\ni ++ ){\nfor (int j = - 1 ;\nj <= 1 ;\nj ++ ){\nfloat3 s = float4(unpremul(image.eval(clamp((uv + float2 (float (i ),float (j ))* texel) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ;\nfloat intensity = dot (s ,float3 (0.299 ,0.587 ,0.114 ));\nif (i != 0 )gx += intensity * float (i )* ((j == 0 )? 2.0 : 1.0 );\nif (j != 0 )gy += intensity * float (j )* ((i == 0 )? 2.0 : 1.0 );\n}\n}\nfloat edge = sqrt (gx * gx + gy * gy );\nfloat mask = smoothstep (edgeThreshold ,edgeThreshold + 0.1 ,edge * edgeGain );\nmask = clamp (mask ,0.0 ,1.0 );\nfloat3 blurCol = float3 (0.0 );\nfloat total = 0.0 ;\nconst int R = 4 ;\nfloat2 blurStep = texel * (blurRadius / float (R ));\nfor (int x = - R ;\nx <= R ;\nx ++ ){\nfor (int y = - R ;\ny <= R ;\ny ++ ){\nblurCol += float4(unpremul(image.eval(clamp((uv + float2 (float (x ),float (y ))* blurStep) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5))))).rgb ;\ntotal += 1.0 ;\n}\n}\nblurCol /= total ;\nfloat4 original = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat3 col = mix (original .rgb ,blurCol ,mask );\n{ float4 _nova_out = clamp(float4 (col ,original .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novatojitedgeblur.webp"
+}

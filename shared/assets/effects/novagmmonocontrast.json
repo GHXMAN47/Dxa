@@ -1,0 +1,64 @@
+{
+ "id": "novagmmonocontrast",
+ "name": "Mono Contrast (Gold Motion)",
+ "category": "color",
+ "suite": "Gold Motion",
+ "description": "Black and white with independent contrast, gamma and an optional warm/cool tint. The workhorse mono converter.",
+ "params": [
+  {
+   "id": "contrast",
+   "label": "Contrast",
+   "type": "float",
+   "default": 1.15,
+   "min": 0.2,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "gamma",
+   "label": "Gamma",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.2,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "brightness",
+   "label": "Brightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -0.5,
+   "max": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "tint",
+   "label": "Tint",
+   "type": "color",
+   "default": "#fff6efe2"
+  },
+  {
+   "id": "tintAmt",
+   "label": "Tint Amount",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "gm.custom.mono_contrast",
+ "novaSourceSha256": "943b834c3e354bb26f8353ae6c3de37f6e232c5cee202c939b7eb4bf4812b8ab",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float contrast;\nuniform float gamma;\nuniform float brightness;\nuniform float4 tint;\nuniform float tintAmt;\nuniform float mixAmt;\n\nfloat gmLum(float3 c) { return dot(c, float3(0.299, 0.587, 0.114)); }\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat4 src = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat a = max (src .a ,1e-4 );\nfloat3 c = src .rgb / a ;\nfloat l = gmLum (c );\nl = clamp ((l - 0.5 )* contrast + 0.5 + brightness ,0.0 ,1.0 );\nl = pow (l ,1.0 / max (gamma ,0.05 ));\nfloat3 col = mix (float3 (l ),float3 (l )* tint .rgb ,tintAmt );\ncol = mix (c ,col ,mixAmt );\n{ float4 _nova_out = clamp(float4 (col * a ,a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novagmmonocontrast.webp"
+}

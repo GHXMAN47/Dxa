@@ -1,0 +1,52 @@
+{
+ "id": "novatoji1ghost",
+ "name": "Ghost (Alight Motion)",
+ "category": "glow",
+ "suite": "Alight Motion",
+ "description": "Zoom pulse with smooth opacity fade and invert/outline types.",
+ "params": [
+  {
+   "id": "zoomStrength",
+   "label": "Zoom Strength",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "opacityStrength",
+   "label": "Opacity Strength",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "ghostType",
+   "label": "Type",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Normal",
+    "Invert B/W",
+    "Invert Color",
+    "Outline"
+   ]
+  }
+ ],
+ "novaId": "com.alightcreative.effects.ghost",
+ "novaSourceSha256": "a34fb40c3790f32410818b40f431a574cd1781ec6118e0b9f2912bd06ab7d490",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float zoomStrength;\nuniform float opacityStrength;\nuniform float speed;\nuniform float ghostType;\n\nfloat2 getTexSize() { return size; }\n\nfloat2 getResolution (){\nfloat2 s = getTexSize();\nif (s .x <= 0.0 || s .y <= 0.0 )s = float2 (1920.0 ,1080.0 );\nreturn s ;\n}\nconst float PI = 3.14159265358979323846 ;\nfloat luma (float3 c ){\nreturn dot (c ,float3 (0.299 ,0.587 ,0.114 ));\n}\nfloat4 sampleLayer (float2 uv01 ){\nreturn float4(unpremul(image.eval(clamp((uv01) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\n}\nfloat clamp01 (float x ){\nreturn clamp (x ,0.0 ,1.0 );\n}\nfloat3 applyType (float2 uv ,float3 src ){\nif (ghostType == 0 ){\nreturn src ;\n}\nif (ghostType == 1 ){\nfloat g = 1.0 - luma (src );\nreturn float3 (g );\n}\nif (ghostType == 2 ){\nreturn float3 (1.0 )- src ;\n}\nfloat2 texel = 1.0 / getResolution ();\nfloat tl = luma (sampleLayer (uv + texel * float2 (- 1.0 ,- 1.0 )).rgb );\nfloat tc = luma (sampleLayer (uv + texel * float2 (0.0 ,- 1.0 )).rgb );\nfloat tr = luma (sampleLayer (uv + texel * float2 (1.0 ,- 1.0 )).rgb );\nfloat ml = luma (sampleLayer (uv + texel * float2 (- 1.0 ,0.0 )).rgb );\nfloat mc = luma (sampleLayer (uv ).rgb );\nfloat mr = luma (sampleLayer (uv + texel * float2 (1.0 ,0.0 )).rgb );\nfloat bl = luma (sampleLayer (uv + texel * float2 (- 1.0 ,1.0 )).rgb );\nfloat bc = luma (sampleLayer (uv + texel * float2 (0.0 ,1.0 )).rgb );\nfloat br = luma (sampleLayer (uv + texel * float2 (1.0 ,1.0 )).rgb );\nfloat gx = - tl - 2.0 * ml - bl + tr + 2.0 * mr + br ;\nfloat gy = - tl - 2.0 * tc - tr + bl + 2.0 * bc + br ;\nfloat edge = clamp01 (sqrt (gx * gx + gy * gy ));\nreturn mix (src ,float3 (1.0 ),edge );\n}\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat4 base = sampleLayer (uv );\nfloat progress = clamp01 (speed * time );\nfloat s = smoothstep (0.0 ,1.0 ,progress );\nfloat op = clamp01 (opacityStrength * (1.0 - s ));\nfloat z = clamp01 (zoomStrength * s );\nfloat2 ctr = float2 (0.5 );\nfloat2 delta = uv - ctr ;\nfloat2 zuv = ctr + delta * (1.0 - z );\nfloat4 zcol = sampleLayer (zuv );\nfloat mask = step (0.0 ,zuv .x )* step (zuv .x ,1.0 )* step (0.0 ,zuv .y )* step (zuv .y ,1.0 );\nfloat3 proc = applyType (zuv ,zcol .rgb );\nfloat4 ghost = float4 (proc ,base .a );\nfloat4 outColor = mix (base ,ghost ,op * mask );\n{ float4 _nova_out = clamp(outColor, 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novatoji1ghost.webp"
+}

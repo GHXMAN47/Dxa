@@ -1,0 +1,42 @@
+{
+ "id": "novapixelate",
+ "name": "Pixelate",
+ "category": "stylize",
+ "suite": "Nova",
+ "description": "Blocks of colour — the classic mosaic.",
+ "params": [
+  {
+   "id": "p_size",
+   "label": "Tamanho do bloco",
+   "type": "float",
+   "default": 24.0,
+   "min": 2.0,
+   "max": 200.0,
+   "step": 1.0
+  },
+  {
+   "id": "mode",
+   "label": "Formato",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Quadrado",
+    "Círculo",
+    "Losango"
+   ]
+  },
+  {
+   "id": "gap",
+   "label": "Espaçamento",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 0.5,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.pixelate",
+ "novaSourceSha256": "8e6363a7e19b5885907d85f8bc2639a37a983c8493bb8bec7f16c340a2a5c806",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nuniform float p_size;\nuniform float mode;\nuniform float gap;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 blocks = max (floor (size / (p_size * pixel )),float2 (1.0 ));\nfloat2 blockSize = 1.0 / blocks ;\nfloat2 blockIndex = floor ((coord / max(size, float2(1.0))) * blocks );\nfloat2 blockCenter = (blockIndex + 0.5 )* blockSize ;\nfloat4 color = float4(unpremul(image.eval(clamp((blockCenter) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat2 local = (fract ((coord / max(size, float2(1.0))) * blocks )- 0.5 )* 2.0 ;\nfloat mask = 1.0 ;\nfloat limit = 1.0 - gap ;\nif (mode == 1 ){\nmask = 1.0 - smoothstep (limit - 0.15 ,limit ,length (local ));\n}\nelse if (mode == 2 ){\nmask = 1.0 - smoothstep (limit - 0.15 ,limit ,abs (local .x )+ abs (local .y ));\n}\nelse if (gap > 0.0 ){\nmask = 1.0 - smoothstep (limit - 0.05 ,limit ,max (abs (local .x ),abs (local .y )));\n}\n{ float4 _nova_out = clamp(float4 (color .rgb ,color .a * mask ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novapixelate.webp"
+}

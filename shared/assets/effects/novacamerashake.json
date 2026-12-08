@@ -1,6 +1,6 @@
 {
  "id": "novacamerashake",
- "name": "Camera Shake (Nova)",
+ "name": "Camera Shake",
  "category": "time",
  "suite": "Nova",
  "description": "Shakes the whole image in X, Y and rotation at chosen frequency.",

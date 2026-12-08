@@ -1,0 +1,85 @@
+{
+ "id": "novatojigradientoverlay2",
+ "name": "Gradient Overlay (Alight Motion)",
+ "category": "procedural",
+ "suite": "Alight Motion",
+ "description": "Applies Gradientoverlay to the layer.",
+ "params": [
+  {
+   "id": "color1",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ffee5533"
+  },
+  {
+   "id": "color2",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ffffee88"
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "offset",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 0.75,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "gradType",
+   "label": "gradType",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Grad Linear",
+    "Grad Radial",
+    "Grad Sweep"
+   ]
+  },
+  {
+   "id": "blendMode",
+   "label": "Blend Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Normal",
+    "Multiply",
+    "Screen"
+   ]
+  }
+ ],
+ "novaId": "com.alightcreative.gradientoverlay2",
+ "novaSourceSha256": "88896abad3b226e6ce17da4fde7710719133f5fec533e92d8742a00fac3747d9",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float4 color1;\nuniform float4 color2;\nuniform float angle;\nuniform float2 offset;\nuniform float scale;\nuniform float alpha;\nuniform float gradType;\nuniform float blendMode;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 texColor = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat a = angle * 0.0174533 ;\nfloat2 st = (coord / max(size, float2(1.0))) ;\nst -= 0.5 ;\nst -= (offset * float2 (1 ,- 1 ))/ 500. ;\nst /= scale ;\nst *= float2x2 (sin (a ),- cos (a ),cos (a ),sin (a ));\nst += 0.5 ;\nfloat t ;\nif (gradType == 0 ){\nt = st .x ;\n}\nelse if (gradType == 1 ){\nt = length (st - 0.5 )* 2.0 ;\n}\nelse if (gradType == 2 ){\nfloat2 xy = st - 0.5 ;\nfloat2 zw = float2 (0 ,1.0 );\nfloat a = atan (xy .x ,xy .y );\nfloat b = atan (zw .x ,zw .y );\nt = mod (((a - b )+ 6.28 ),6.28 )/ 6.28 ;\n}\nelse {\nt = st .x ;\n}\nt = clamp (t ,0.0 ,1.0 );\nfloat4 color = mix (color1 ,color2 ,t );\nfloat4 result ;\nif (blendMode == 1 ){\nresult = float4 ((texColor .rgb / max (texColor .a ,1e-5 ))* color .rgb ,1.0 )* texColor .a ;\n}\nelse if (blendMode == 2 ){\nresult = float4 (1. - ((1. - (texColor .rgb / max (texColor .a ,1e-5 )))* (1. - color .rgb )),1.0 )* texColor .a ;\n}\nelse {\nresult = float4 (color .rgb ,1.0 )* texColor .a ;\n}\n{ float4 _nova_out = clamp(mix (texColor ,result ,alpha * color .a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+}

@@ -1,13 +1,13 @@
 {
  "id": "novatojilumakey3",
- "name": "@am:string/effect_lumakey_name (Alight Motion)",
+ "name": "Luma Key (Alight Motion)",
  "category": "glitch",
  "suite": "Alight Motion",
- "description": "@am:string/effect_lumakey_desc.",
+ "description": "Applies Luma Key to the layer.",
  "params": [
   {
    "id": "lowThreshold",
-   "label": "@am:string/effect_param_low",
+   "label": "Low",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "highThreshold",
-   "label": "@am:string/effect_param_high",
+   "label": "High",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "feather",
-   "label": "@am:string/effect_param_feather",
+   "label": "Feather",
    "type": "float",
    "default": 0.05,
    "min": 0.0,
@@ -34,13 +34,13 @@
   },
   {
    "id": "invert",
-   "label": "@am:string/effect_param_invert",
+   "label": "Invert",
    "type": "switch",
    "default": false
   },
   {
    "id": "weighted",
-   "label": "@am:string/effect_param_weighted",
+   "label": "Weighted",
    "type": "switch",
    "default": true
   }

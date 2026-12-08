@@ -1,0 +1,21 @@
+{
+ "id": "novanvnodevideorendercommandpuppettex",
+ "name": "Rendercommand Puppet Tex (NV)",
+ "category": "stylize",
+ "suite": "Node Video",
+ "description": "NodeVideo effect 'NodeVideo/RenderCommand_puppet_tex', decompiled do bundle .unity3d.",
+ "params": [
+  {
+   "id": "_opacity",
+   "label": "Opacity",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nv.effect.nodevideo-rendercommand-puppet-tex",
+ "novaSourceSha256": "54e51ae7a3941eab690741df48d0872cd44ae486a1bb0fddc1f79b1c231757dc",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _opacity;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    half4 outColor = half4(0.0);\n    float4 u_xlat0;\n    bool u_xlatb0;\n    float u_xlat3;\nu_xlat0 = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0))) .xy) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nu_xlat3 = u_xlat0 .w * _opacity ;\noutColor.xyz = u_xlat0 .xyz ;\nu_xlatb0 = u_xlat3 < 0.0399999991 ;\noutColor.w = (u_xlatb0 )? 0.0 : u_xlat3 ;\n{ float4 _nova_out = clamp(float4(outColor), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }    float4 _nova_out = clamp(float4(outColor), 0.0, 1.0);\n    return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a));\n}\n"
+}

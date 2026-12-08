@@ -1,0 +1,79 @@
+{
+ "id": "novatojitunnel",
+ "name": "Tunnel (Alight Motion)",
+ "category": "3d",
+ "suite": "Alight Motion",
+ "description": "Applies Tunnel to the layer.",
+ "params": [
+  {
+   "id": "phase",
+   "label": "Phase",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 0.01
+  },
+  {
+   "id": "fogColor",
+   "label": "Fogcolor",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "fog",
+   "label": "Fog",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "depth",
+   "label": "Depth",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.01,
+   "max": 10.0,
+   "step": 0.001
+  },
+  {
+   "id": "twirl",
+   "label": "Twirl",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.1
+  },
+  {
+   "id": "wrap",
+   "label": "Wrap",
+   "type": "float",
+   "default": 2.0,
+   "min": 1.0,
+   "max": 8.0,
+   "step": 0.01
+  },
+  {
+   "id": "crop",
+   "label": "Crop",
+   "type": "float",
+   "default": 0.995,
+   "min": 0.01,
+   "max": 2.0,
+   "step": 0.001
+  },
+  {
+   "id": "mirror",
+   "label": "Mirror",
+   "type": "switch",
+   "default": true
+  }
+ ],
+ "novaId": "com.alightcreative.effects.tunnel",
+ "novaSourceSha256": "af85b17b1dd3640abfb56c1db9ab8144b7425b9644082a011e9156c7ad863ace",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float phase;\nuniform float4 fogColor;\nuniform float fog;\nuniform float depth;\nuniform float twirl;\nuniform float wrap;\nuniform float crop;\nuniform float mirror;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 st = (coord / max(size, float2(1.0))) ;\nst -= float2 (0.5 ,0.5 );\nfloat tr = twirl * 0.0174533 ;\nfloat angle = atan (st .x ,st .y );\nfloat radius = length (st );\nangle += tr * radius ;\nfloat2 uv = float2 (depth / radius + phase ,angle / (3.1415927 * 2. / wrap ));\nif (mirror ){\nuv = abs (mod (uv ,2.0 )- 1.0 );\n}\nelse {\nuv = mod (uv ,1.0 );\n}\nuv -= 0.5 ;\nuv *= crop ;\nuv += 0.5 ;\nfloat4 texColor = float4(unpremul(image.eval(clamp(((float4 (uv ,0. ,1. )* float4x4(1.0) ).xy) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\n{ float4 _nova_out = clamp(radius > 0.5 ? float4 (0. ): mix (texColor ,fogColor ,clamp ((1. - radius * 2. )* fog ,0. ,1. )), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novatojitunnel.webp"
+}

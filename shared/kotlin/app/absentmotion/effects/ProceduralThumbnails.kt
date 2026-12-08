@@ -18,6 +18,25 @@ private val proceduralThumbCache = object : android.util.LruCache<String, Bitmap
     override fun sizeOf(key: String, value: BitmapDrawable): Int = 1
 }
 
+private val KNOWN_CATEGORIES = listOf("color", "blur", "distort", "stylize", "glitch", "3d", "procedural", "glow", "repeat", "time")
+
+internal fun resolveVisualCategory(category: String?, name: String? = null, key: String? = null, seed: Long = 0L): String {
+    if (category in KNOWN_CATEGORIES) return category!!
+    val blob = "${name.orEmpty()} ${key.orEmpty()}".lowercase()
+    return when {
+        listOf("glitch", "vhs", "crt", "scanline", "rgb", "chromatic").any { it in blob } -> "glitch"
+        listOf("blur", "bokeh", "defocus", "tilt", "focus", "smear").any { it in blob } -> "blur"
+        listOf("glow", "bloom", "neon", "flare", "edge", "outline", "shine", "halo", "light").any { it in blob } -> "glow"
+        listOf("distort", "warp", "ripple", "wave", "bulge", "pinch", "swirl", "displace", "liquify", "glass", "lens").any { it in blob } -> "distort"
+        listOf("3d", "sphere", "cube", "cylinder", "torus", "flip", "perspective", "tunnel", "pyramid", "extrude").any { it in blob } -> "3d"
+        listOf("repeat", "tile", "grid", "mirror", "kaleid", "checker", "hex").any { it in blob } -> "repeat"
+        listOf("time", "motion", "shake", "echo", "trail", "pulse", "blink", "flicker", "strobe").any { it in blob } -> "time"
+        listOf("procedural", "fractal", "noise", "gradient", "rain", "snow", "star", "cloud", "smoke", "fire", "plasma").any { it in blob } -> "procedural"
+        listOf("color", "hue", "saturation", "brightness", "contrast", "exposure", "levels", "curves", "tint", "tritone", "duotone", "luma", "chroma", "lut", "vignette", "invert", "posterize", "threshold", "matte", "solid").any { it in blob } -> "color"
+        else -> KNOWN_CATEGORIES[((seed.toInt() and 0x7FFFFFFF) % KNOWN_CATEGORIES.size)]
+    }
+}
+
 internal fun novaCategoryColors(category: String?): Pair<Int, Int> = when (category) {
     "color" -> 0xFFFF6B6B.toInt() to 0xFFFFD166.toInt()
     "blur" -> 0xFF4CC9F0.toInt() to 0xFF7B8CDE.toInt()
@@ -47,10 +66,11 @@ fun proceduralEffectThumbnail(
 
     val seed = (key.hashCode() * 31 + (suite ?: "").hashCode()).toLong() and 0xFFFFFFFFL
     val phase = ((seed % 360L) / 360f) * (2f * PI.toFloat())
-    val (accentA, accentB) = novaCategoryColors(category)
+    val resolvedCat = resolveVisualCategory(category, name, key, seed)
+    val (accentA, accentB) = novaCategoryColors(resolvedCat)
     val pixels = IntArray(THUMB_SIZE * THUMB_SIZE)
 
-    when (category) {
+    when (resolvedCat) {
         "color" -> renderColorCard(pixels, accentA, accentB, phase)
         "blur" -> renderBlurCard(pixels, accentA, accentB, phase)
         "distort" -> renderDistortCard(pixels, accentA, accentB, phase)
@@ -61,7 +81,7 @@ fun proceduralEffectThumbnail(
         "glow" -> renderGlowCard(pixels, accentA, accentB, phase)
         "repeat" -> renderRepeatCard(pixels, accentA, accentB, phase)
         "time" -> renderTimeCard(pixels, accentA, accentB, phase)
-        else -> renderNovaEmblem(pixels, accentA, accentB, phase)
+        else -> renderColorCard(pixels, accentA, accentB, phase)
     }
     applyCardFrame(pixels, accentA)
 
@@ -254,17 +274,5 @@ private fun renderTimeCard(pixels: IntArray, accentA: Int, accentB: Int, phase: 
         val dot = exp(-d * 18f) * 0.8f
         val col = mix(accentA, accentB, (0.5f + 0.5f * sin(ang)))
         pixels[idx(x, y)] = mix(cardBase(fx, fy), col, (arc1 + arc2 + dot).coerceIn(0f, 1f))
-    }
-}
-
-private fun renderNovaEmblem(pixels: IntArray, accentA: Int, accentB: Int, phase: Float) {
-    for (y in 0 until THUMB_SIZE) for (x in 0 until THUMB_SIZE) {
-        val fx = x / (THUMB_SIZE - 1f)
-        val fy = y / (THUMB_SIZE - 1f)
-        val d = abs(fx - 0.5f) + abs(fy - 0.5f)
-        val ring = exp(-abs(d - 0.34f) * 28f)
-        val core = exp(-d * 8f) * 0.65f
-        val col = mix(accentA, accentB, (fx + 0.15f * sin(phase)).coerceIn(0f, 1f))
-        pixels[idx(x, y)] = mix(cardBase(fx, fy), col, (ring + core).coerceIn(0f, 1f))
     }
 }

@@ -1,0 +1,66 @@
+{
+ "id": "novaaeiriswipe",
+ "name": "Iris Wipe (After Effects)",
+ "category": "stylize",
+ "suite": "After Effects",
+ "description": "AE's Iris Wipe: regular N-gon iris opening from center. EXACT.",
+ "params": [
+  {
+   "id": "completion",
+   "label": "Completion",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "irisPoints",
+   "label": "Iris Points",
+   "type": "float",
+   "default": 6.0,
+   "min": 3.0,
+   "max": 32.0,
+   "step": 1.0
+  },
+  {
+   "id": "centerX",
+   "label": "Center X",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "centerY",
+   "label": "Center Y",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "outerRadius",
+   "label": "Outer Radius",
+   "type": "float",
+   "default": 0.6,
+   "min": 0.0,
+   "max": 1.5,
+   "step": 0.005
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 0.2,
+   "step": 0.005
+  }
+ ],
+ "novaId": "nova.effect.ae.iriswipe",
+ "novaSourceSha256": "8396f3899167b0f93edbe0474f060ba151b983d7383d85b23c7ece20a46131b7",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float completion;\nuniform float irisPoints;\nuniform float centerX;\nuniform float centerY;\nuniform float outerRadius;\nuniform float feather;\n\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat4 src = float4(unpremul(image.eval(clamp(((coord / max(size, float2(1.0)))) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat2 rel = ((coord / max(size, float2(1.0))) - float2 (centerX ,centerY ))* float2 ((size.x / max(size.y, 1.0)) ,1.0 );\nfloat d = length (rel );\nfloat theta = atan (rel .y ,rel .x );\nfloat N = clamp (irisPoints ,3.0 ,32.0 );\nfloat setor = 6.2831853 / N ;\nfloat tm = mod (theta + 6.2831853 ,setor );\nfloat rBorda = outerRadius * cos (3.1415927 / N )/ cos (tm - 0.5 * setor );\nfloat raio = rBorda * clamp (completion ,0.0 ,1.0 );\nfloat f = max (feather ,0.0 );\nfloat revelado = (f > 0.0 )? smoothstep (raio + f ,raio - f ,d ): step (d ,raio );\n{ float4 _nova_out = clamp(float4 (src .rgb ,src .a * revelado ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n"
+}

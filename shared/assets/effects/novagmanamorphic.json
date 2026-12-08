@@ -1,0 +1,55 @@
+{
+ "id": "novagmanamorphic",
+ "name": "Anamorphic Streak (Gold Motion)",
+ "category": "glow",
+ "suite": "Gold Motion",
+ "description": "A wide horizontal flare with a colour tint. The signature anamorphic lens look.",
+ "params": [
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 0.8,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "length",
+   "label": "Length",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.02,
+   "max": 0.6,
+   "step": 0.005
+  },
+  {
+   "id": "threshold",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0.65,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "streakColor",
+   "label": "Streak Colour",
+   "type": "color",
+   "default": "#ff3f6fff"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "gm.custom.anamorphic",
+ "novaSourceSha256": "7b1dbe704ae3e97cd3be3c34f03fef3e5db5135d32f127493998168a93ff7a34",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float intensity;\nuniform float length;\nuniform float threshold;\nuniform float4 streakColor;\nuniform float mixAmt;\n\nfloat gmLum(float3 c) { return dot(c, float3(0.299, 0.587, 0.114)); }\n\nconst int TAPS = 24 ;\nhalf4 main(float2 coord){\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\nfloat2 uv = (coord / max(size, float2(1.0))) ;\nfloat4 src = float4(unpremul(image.eval(clamp((uv) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat a = max (src .a ,1e-4 );\nfloat3 c = src .rgb / a ;\nfloat3 acc = float3 (0.0 );\nfloat w = 1.0 ;\nfor (int i = 0 ;\ni < TAPS ;\ni ++ ){\nfloat t = (float (i )/ float (TAPS - 1 )- 0.5 )* length ;\nfloat4 s = float4(unpremul(image.eval(clamp((uv + float2 (t ,0.0 )) * size, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)))));\nfloat3 sc = s .rgb / max (s .a ,1e-4 );\nacc += sc * smoothstep (threshold ,1.0 ,gmLum (sc ))* w ;\nw *= 0.94 ;\n}\nacc /= float (TAPS );\nfloat3 col = c + acc * streakColor .rgb * intensity * mixAmt ;\n{ float4 _nova_out = clamp(float4 (clamp (col ,0.0 ,1.0 )* a ,a ), 0.0, 1.0); return half4(half3(_nova_out.rgb * _nova_out.a), half(_nova_out.a)); }}\n",
+ "thumbnail": "thumb/novagmanamorphic.webp"
+}
