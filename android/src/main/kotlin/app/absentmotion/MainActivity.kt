@@ -352,7 +352,7 @@ class MainActivity : ComponentActivity() {
                                 }
                             } else HomeScreen(
                                 store, settings, onOpen = ::open, onExport = ::exportFromList,
-                                imported = if (projectLinkInput == null) imported else emptyList(), onImportShown = { imported = emptyList() }, onImportFile = { importUris(listOf(it)) }, onImportFiles = { importUris(it) },
+                                imported = if (projectLinkInput == null) imported else emptyList(), onImportShown = { imported = emptyList() }, onImportFile = { importUris(listOf(it)) },
                                 onTemplate = ::openTemplate, onTemplateProject = ::projectFromTemplate,
                                 onHistory = { historyFor = Triple(it.id, it.title, it.damaged) }, onCollect = ::collectMedia, changes = projectsChanged, engine = { engine },
                                 onImportLink = { if (!opening && !openingProject) projectLinkInput = "" },

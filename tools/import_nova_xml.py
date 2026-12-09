@@ -3185,7 +3185,7 @@ def fix_sksl_es2(sksl: str) -> str:
         if re.fullmatch(r"-?\d+", hi_expr):
             return m.group(0)
         kvar = f"_nk_{lvar}"
-        return f"for (int {kvar} = 0; {kvar} < 256; {kvar}++) {{ int {lvar} = ({lo_expr}) + {kvar}; if (!({lvar} {op} ({hi_expr}))) break;"
+        return f"for (int {kvar} = 0; {kvar} < 12; {kvar}++) {{ int {lvar} = ({lo_expr}) + {kvar}; if (!({lvar} {op} ({hi_expr}))) break;"
 
     text = for_nonconst_re.sub(_fix_for_header, text)
 
@@ -5838,7 +5838,7 @@ def _rewrite_loops_to_constant_bounds(
                     out.extend([
                         ("IDENT", "for"), ("PUNCT", "("),
                         ("IDENT", "int"), ("IDENT", lv), ("OP", "="), ("NUMBER", "0"), ("PUNCT", ";"),
-                        ("IDENT", lv), ("OP", "<"), ("NUMBER", "32"), ("PUNCT", ";"),
+                        ("IDENT", lv), ("OP", "<"), ("NUMBER", "12"), ("PUNCT", ";"),
                         ("IDENT", lv), ("OP", "++"), ("PUNCT", ")"), ("PUNCT", "{"),
                     ])
                     if cond_toks and cond_toks not in ([("IDENT", "true")], [("NUMBER", "1")]):
@@ -5930,7 +5930,7 @@ def _rewrite_loops_to_constant_bounds(
 
                 if is_int_init and is_simple_inc and len(norm_init) == 4 and norm_init[3][0] == "NUMBER":
                     start_val = int(norm_init[3][1])
-                    end_val = start_val + 32
+                    end_val = start_val + 12
                     out.extend([
                         ("IDENT", "for"), ("PUNCT", "("),
                         ("IDENT", "int"), ("IDENT", loop_var), ("OP", "="), ("NUMBER", str(start_val)), ("PUNCT", ";"),
@@ -5961,7 +5961,7 @@ def _rewrite_loops_to_constant_bounds(
                 out.extend([
                     ("IDENT", "for"), ("PUNCT", "("),
                     ("IDENT", "int"), ("IDENT", lv), ("OP", "="), ("NUMBER", "0"), ("PUNCT", ";"),
-                    ("IDENT", lv), ("OP", "<"), ("NUMBER", "32"), ("PUNCT", ";"),
+                    ("IDENT", lv), ("OP", "<"), ("NUMBER", "12"), ("PUNCT", ";"),
                     ("IDENT", lv), ("OP", "++"), ("PUNCT", ")"), ("PUNCT", "{"),
                 ])
                 if cond_toks:
@@ -7808,7 +7808,7 @@ def convert_glsl_to_sksl(
                 "    float _ub = _bb < 0 ? float(_bb) + 4294967296.0 : float(_bb);\n"
                 "    float _res = 0.0;\n"
                 "    float _bit = 1.0;\n"
-                "    for (int _bi = 0; _bi < 24; _bi++) {\n"
+                "    for (int _bi = 0; _bi < 12; _bi++) {\n"
                 "        if (_ua < 0.5 && _ub < 0.5) break;\n"
                 f"        if ({_bcond}) _res += _bit;\n"
                 "        _ua = floor(_ua * 0.5);\n"
@@ -9857,7 +9857,13 @@ def evaluate_xml(
     frag_source_text = (shader_el.text or "") if shader_el is not None else ""
     if has_margin_buffer and frag_source_text:
         frag_source_text = re.sub(r"\bconst\s+int\s+MARGEM\s*=\s*\d+\s*;", "const int MARGEM = 0;", frag_source_text)
-    if synth_special == "glow-ae":
+    if nova_id == "nova.effect.pedg":
+        sksl = nova_synthesizers.synthesize_deep_glow_ae_sksl(dxa_params)
+        caps_used.append("synthesized_deep_glow_ae")
+    elif nova_id == "nova.effect.stextureflux":
+        sksl = nova_synthesizers.synthesize_sapphire_texture_flux_sksl(dxa_params)
+        caps_used.append("synthesized_sapphire_texture_flux")
+    elif synth_special == "glow-ae":
         stages = nova_synthesizers.synthesize_aeglow_stages(dxa_params)
         caps_used.append("synthesized_glow_ae")
     elif synth_special.startswith("colorista-"):
@@ -10225,13 +10231,79 @@ def evaluate_xml(
     elif sksl and _is_passthrough_stage(sksl):
         sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
 
-    if synth_special or is_xml_only_missing_shader or is_synth_stage:
+    if synth_special or is_xml_only_missing_shader or is_synth_stage or nova_id in ("nova.effect.pedg", "nova.effect.stextureflux"):
         if stages:
             for st in stages:
                 if st.get("sksl"):
                     st["sksl"] = fix_sksl_es2(st["sksl"])
         elif sksl:
             sksl = fix_sksl_es2(sksl)
+
+    _const_loop_cap_re = re.compile(
+        r"\bfor\s*\(\s*int\s+(\w+)\s*=\s*(-?\d+)\s*;\s*\1\s*(<=|<)\s*(-?\d+)\s*;"
+    )
+    def _cap_loop_12(m: re.Match) -> str:
+        var, lo_s, op, hi_s = m.group(1), m.group(2), m.group(3), m.group(4)
+        lo_v, hi_v = int(lo_s), int(hi_s)
+        if op == "<" and hi_v - lo_v > 12:
+            hi_v = lo_v + 12
+        elif op == "<=" and hi_v - lo_v >= 12:
+            hi_v = lo_v + 11
+        return f"for (int {var} = {lo_v}; {var} {op} {hi_v};"
+
+    def _violates_mali_limits(code: str) -> bool:
+        if len(code.encode("utf-8")) > 10240:
+            return True
+        tot = 0
+        for lm in _const_loop_cap_re.finditer(code):
+            lo_v, op, hi_v = int(lm.group(2)), lm.group(3), int(lm.group(4))
+            tot += max(0, hi_v - lo_v + (1 if op == "<=" else 0))
+            if tot > 16:
+                return True
+        toks_m = effect_lint._tokenize_sksl(code)
+        bd = 0
+        lstack: list[int] = []
+        ti = 0
+        while ti < len(toks_m):
+            tk_m, tv_m = toks_m[ti]
+            if tk_m == "IDENT" and tv_m in ("for", "while") and ti + 1 < len(toks_m) and toks_m[ti + 1][1] == "(":
+                p_m = 1
+                tj = ti + 2
+                while tj < len(toks_m) and p_m > 0:
+                    if toks_m[tj][1] == "(":
+                        p_m += 1
+                    elif toks_m[tj][1] == ")":
+                        p_m -= 1
+                    tj += 1
+                if tj < len(toks_m) and toks_m[tj][1] == "{":
+                    lstack.append(bd)
+                    if len(lstack) > 1:
+                        return True
+                    bd += 1
+                    ti = tj + 1
+                    continue
+            if tv_m == "{":
+                bd += 1
+            elif tv_m == "}":
+                bd -= 1
+                if lstack and lstack[-1] == bd:
+                    lstack.pop()
+            ti += 1
+        return False
+
+    if stages:
+        for st in stages:
+            if st.get("sksl"):
+                st["sksl"] = _const_loop_cap_re.sub(_cap_loop_12, st["sksl"])
+        if any(st.get("sksl") and _violates_mali_limits(st["sksl"]) for st in stages):
+            stages = []
+            sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
+            caps_used.append("mali_safe_synth")
+    elif sksl:
+        sksl = _const_loop_cap_re.sub(_cap_loop_12, sksl)
+        if _violates_mali_limits(sksl):
+            sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
+            caps_used.append("mali_safe_synth")
 
     # Build candidate Dxa JSON and stage for real effect_lint.py check
     candidate: dict[str, Any] = {

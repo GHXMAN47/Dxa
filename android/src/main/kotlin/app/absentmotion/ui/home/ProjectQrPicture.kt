@@ -17,7 +17,12 @@ import app.absentmotion.platform.Context
 import app.absentmotion.platform.rememberLauncherForActivityResult
 
 @Composable
-internal fun ProjectQrPictureButtons(enabled: Boolean, onPicture: (Uri) -> Unit, onDevice: (() -> Unit)? = null) {
+internal fun ProjectQrPictureButtons(
+    enabled: Boolean,
+    onPicture: (Uri) -> Unit,
+    onDevice: (() -> Unit)? = null,
+    onFile: (() -> Unit)? = null,
+) {
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { it?.let(onPicture) }
     val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(onPicture) }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -26,6 +31,7 @@ internal fun ProjectQrPictureButtons(enabled: Boolean, onPicture: (Uri) -> Unit,
         }
         ProjectQrPictureButton(R.string.project_link_qr_files, enabled) { files.launch(arrayOf("image/*")) }
         if (onDevice != null) ProjectQrPictureButton(R.string.send_from_device, enabled, onDevice)
+        if (onFile != null) ProjectQrPictureButton(R.string.project_link_import_file, enabled, onFile)
     }
 }
 

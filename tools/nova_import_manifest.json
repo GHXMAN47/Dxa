@@ -777,6 +777,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "optional_thumbnail"
    ],
    "category": "color",
@@ -1157,6 +1158,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "optional_thumbnail"
    ],
    "category": "procedural",
@@ -1578,6 +1580,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "src_empty_procedural",
     "type_builtin_xyz"
@@ -1801,6 +1804,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "optional_thumbnail"
    ],
    "category": "blur",
@@ -1834,6 +1838,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "optional_thumbnail"
    ],
    "category": "3d",
@@ -2056,7 +2061,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "color",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -2408,6 +2415,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "optional_thumbnail"
    ],
    "category": "color",
@@ -2441,6 +2449,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "optional_thumbnail"
    ],
    "category": "stylize",
@@ -2474,6 +2483,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "optional_thumbnail"
    ],
    "category": "procedural",
@@ -2538,6 +2548,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "optional_thumbnail"
    ],
    "category": "stylize",
@@ -2955,6 +2966,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -2962,7 +2974,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -3341,6 +3353,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "optional_thumbnail"
    ],
    "category": "blur",
@@ -3471,6 +3484,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "optional_thumbnail",
     "type_builtin_xyz"
    ],
@@ -3633,6 +3647,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "type_builtin_xyz"
    ],
    "category": "distort",
@@ -3665,7 +3680,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "blur",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -3697,6 +3714,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mrt_split",
     "multipass_graph",
     "mutable_global_rewrite",
@@ -3707,7 +3725,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -3830,6 +3848,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "type_builtin_xyz",
     "zero_or_multi_content"
    ],
@@ -4058,6 +4077,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz"
    ],
@@ -4224,13 +4244,14 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph"
    ],
    "category": "glow",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -4257,13 +4278,14 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph"
    ],
    "category": "glow",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -4421,6 +4443,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -4428,7 +4451,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -4520,6 +4543,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "unrolled_iterations"
    ],
@@ -4527,7 +4551,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -4554,6 +4578,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "mutable_global_rewrite",
     "type_builtin_xyz"
@@ -4562,7 +4587,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -4821,13 +4846,14 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph"
    ],
    "category": "blur",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -4854,13 +4880,14 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph"
    ],
    "category": "blur",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -4918,6 +4945,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -4926,7 +4954,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -5895,6 +5923,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz"
    ],
@@ -6029,6 +6058,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "optional_thumbnail",
     "type_builtin_xyz"
@@ -6037,7 +6067,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -6484,6 +6514,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -6491,7 +6522,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -6584,6 +6615,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "src_empty_procedural",
     "type_builtin_xyz"
@@ -6592,7 +6624,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -6619,6 +6651,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "optional_thumbnail",
     "src_empty_procedural",
@@ -6628,7 +6661,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -6845,6 +6878,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "optional_thumbnail",
     "type_builtin_xyz"
    ],
@@ -6972,6 +7006,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mrt_split",
     "multipass_graph",
     "mutable_global_rewrite",
@@ -6983,7 +7018,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -7343,6 +7378,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mrt_split",
     "multipass_graph",
     "optional_thumbnail",
@@ -7353,7 +7389,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -7414,6 +7450,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -7421,7 +7458,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -7448,6 +7485,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mrt_split",
     "multipass_graph",
     "mutable_global_rewrite",
@@ -7458,7 +7496,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -7485,6 +7523,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "mutable_global_rewrite",
     "src_empty_procedural",
@@ -7494,7 +7533,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -7521,6 +7560,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "mutable_global_rewrite",
     "type_builtin_xyz"
@@ -7529,7 +7569,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -7657,6 +7697,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "optional_thumbnail",
     "type_builtin_xyz"
@@ -7665,7 +7706,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -7822,6 +7863,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "mutable_global_rewrite",
     "type_builtin_xyz"
@@ -7830,7 +7872,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -8047,6 +8089,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "optional_thumbnail",
     "type_builtin_xyz"
@@ -8055,7 +8098,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -8148,6 +8191,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -8155,7 +8199,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -8246,13 +8290,14 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph"
    ],
    "category": "distort",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -9023,6 +9068,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "src_empty_procedural"
    ],
@@ -9030,7 +9076,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -9212,6 +9258,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "optional_thumbnail"
    ],
    "category": "color",
@@ -9492,7 +9539,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "glow",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -9806,7 +9855,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "color",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -9868,7 +9919,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "color",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -10304,7 +10357,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "glow",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -10335,7 +10390,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "glow",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -10933,6 +10990,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "optional_thumbnail"
    ],
    "category": "stylize",
@@ -11961,7 +12019,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "glow",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -12150,6 +12210,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "type_builtin_xyz"
    ],
    "category": "stylize",
@@ -12306,7 +12367,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "stylize",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -12558,7 +12621,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "stylize",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -13438,7 +13503,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "stylize",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -13814,7 +13881,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "blur",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -14097,7 +14166,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "procedural",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -14786,6 +14857,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz"
    ],
@@ -14882,6 +14954,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "mutable_global_rewrite",
     "optional_thumbnail",
@@ -14891,7 +14964,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -15547,6 +15620,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "optional_thumbnail",
     "synthesized_colorista_v"
    ],
@@ -15679,6 +15753,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -15686,7 +15761,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -15808,6 +15883,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "type_builtin_xyz"
    ],
    "category": "procedural",
@@ -15936,6 +16012,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "src_empty_procedural",
     "type_builtin_xyz"
@@ -15944,7 +16021,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -15971,14 +16048,13 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
-    "multipass_graph",
-    "type_builtin_xyz"
+    "synthesized_deep_glow_ae"
    ],
    "category": "glow",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -16005,6 +16081,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -16012,7 +16089,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -16106,6 +16183,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "src_empty_procedural",
     "type_builtin_xyz"
@@ -16114,7 +16192,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -16205,6 +16283,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -16212,7 +16291,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -17000,6 +17079,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -17007,7 +17087,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -18180,7 +18260,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "procedural",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -18831,7 +18913,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "procedural",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -18893,7 +18977,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "procedural",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -19234,7 +19320,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "procedural",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -19704,6 +19792,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "src_empty_procedural",
     "type_builtin_xyz"
@@ -19712,7 +19801,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -19803,6 +19892,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -19810,7 +19900,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -19837,6 +19927,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "src_empty_procedural"
    ],
@@ -19844,7 +19935,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -19964,6 +20055,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "optional_thumbnail"
    ],
    "category": "glow",
@@ -20152,6 +20244,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "src_empty_procedural",
     "type_builtin_xyz"
@@ -20160,7 +20253,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -20187,6 +20280,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "src_empty_procedural"
    ],
@@ -20194,7 +20288,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -20345,6 +20439,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -20352,7 +20447,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -20412,6 +20507,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "src_empty_procedural"
    ],
@@ -20419,7 +20515,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -20446,6 +20542,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -20453,7 +20550,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -20511,13 +20608,14 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph"
    ],
    "category": "stylize",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -20577,6 +20675,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "optional_thumbnail",
     "type_builtin_xyz",
@@ -20586,7 +20685,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -20649,6 +20748,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "optional_thumbnail",
     "type_builtin_xyz",
@@ -20658,7 +20758,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -20685,6 +20785,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "optional_thumbnail",
     "type_builtin_xyz",
@@ -20694,7 +20795,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -20721,6 +20822,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "optional_thumbnail",
     "type_builtin_xyz",
@@ -20730,7 +20832,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -21116,15 +21218,12 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [
-    "optional_thumbnail",
-    "synthesized_mblooks"
-   ],
+   "capabilities_used": [],
    "category": "color",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "single_pass",
+   "conversion_class": "unsupported",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -21133,13 +21232,13 @@
    "output_image": null,
    "pass_count": 1,
    "proposed_key": "novamblookscolorista",
-   "reason": "",
+   "reason": "lint_error:novamblookscolorista: sksl: shader size 13208B exceeds 10KB limit (10240B)",
    "shared_memory_used": false,
    "source_index": 644,
    "source_name": "Looks: Colorista",
    "source_path": "/storage/emulated/0/MT2/extracted/assets/effects/mblooks-colorista.xml",
    "source_sha256": "4791e2ad3ff2febb629c6a361c0b652c97f85f29993fd4e5df1fc6be96fce41f",
-   "status": "convertible",
+   "status": "unsupported",
    "suite": "Red Giant",
    "thumbnail_match_method": "none",
    "thumbnail_match_score": 0,
@@ -21185,6 +21284,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "synthesized_mblooks"
    ],
    "category": "color",
@@ -22323,6 +22423,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -22330,7 +22431,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -22452,6 +22553,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -22459,7 +22561,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -22684,6 +22786,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -22691,7 +22794,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -22854,6 +22957,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -22861,7 +22965,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -23021,6 +23125,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "src_empty_procedural",
     "type_builtin_xyz"
@@ -23029,7 +23134,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -23662,6 +23767,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "optional_thumbnail"
    ],
@@ -23669,7 +23775,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -24360,6 +24466,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -24570,6 +24677,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -24676,6 +24784,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -24711,6 +24820,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -24816,6 +24926,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -25061,6 +25172,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -25096,6 +25208,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -25167,6 +25280,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -25304,6 +25418,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -25339,6 +25454,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -25409,6 +25525,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -25417,7 +25534,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -25549,6 +25666,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -25584,6 +25702,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -25759,6 +25878,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -25829,6 +25949,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -25897,6 +26018,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -25932,6 +26054,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "mutable_global_rewrite",
     "optional_thumbnail",
@@ -25942,7 +26065,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -25969,6 +26092,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "zero_or_multi_content"
    ],
@@ -26003,6 +26127,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -26108,6 +26233,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "optional_thumbnail",
     "type_builtin_xyz",
@@ -26144,6 +26270,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "mutable_global_rewrite",
     "type_builtin_xyz",
@@ -26153,7 +26280,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -26180,6 +26307,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "optional_thumbnail",
     "type_builtin_xyz",
@@ -26356,6 +26484,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -26391,6 +26520,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "mutable_global_rewrite",
     "type_builtin_xyz",
@@ -26400,7 +26530,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -26427,6 +26557,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -26435,7 +26566,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -26462,6 +26593,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -26497,6 +26629,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -26532,6 +26665,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -26567,6 +26701,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -26602,6 +26737,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -26672,6 +26808,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -27081,6 +27218,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -27214,6 +27352,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -27383,6 +27522,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -27390,7 +27530,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -27555,6 +27695,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -27590,6 +27731,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "optional_thumbnail",
     "type_builtin_xyz",
@@ -27694,6 +27836,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -28345,6 +28488,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -28352,7 +28496,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -28451,6 +28595,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -28458,7 +28603,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -28485,6 +28630,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -28492,7 +28638,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -28519,6 +28665,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -28526,7 +28673,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -28653,6 +28800,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -28858,6 +29006,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -28924,6 +29073,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -29165,6 +29315,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -29743,6 +29894,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -29813,6 +29965,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -30023,6 +30176,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -30093,6 +30247,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -31496,6 +31651,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -31566,6 +31722,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -31601,6 +31758,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -31636,6 +31794,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -31671,6 +31830,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -31706,6 +31866,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -31741,6 +31902,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -31776,6 +31938,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -31811,6 +31974,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -31846,6 +32010,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -31881,6 +32046,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -31916,6 +32082,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -31951,6 +32118,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -32229,6 +32397,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "optional_thumbnail",
     "type_builtin_xyz",
@@ -32952,6 +33121,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "mutable_global_rewrite",
     "type_builtin_xyz"
@@ -32960,7 +33130,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -34352,7 +34522,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "glow",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -34569,7 +34741,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "glow",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -34663,6 +34837,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "type_builtin_xyz"
    ],
    "category": "procedural",
@@ -34728,7 +34903,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "stylize",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -35392,6 +35569,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "src_empty_procedural",
     "type_builtin_xyz"
@@ -35400,7 +35578,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -35679,6 +35857,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "mutable_global_rewrite",
     "optional_thumbnail",
@@ -35689,7 +35868,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -35850,6 +36029,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -35858,7 +36038,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -35919,6 +36099,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -35926,7 +36107,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -36085,6 +36266,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "mutable_global_rewrite",
     "src_empty_procedural",
@@ -36094,7 +36276,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -36121,6 +36303,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mrt_split",
     "multipass_graph",
     "mutable_global_rewrite",
@@ -36130,7 +36313,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -36157,6 +36340,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mrt_split",
     "multipass_graph",
     "mutable_global_rewrite",
@@ -36168,7 +36352,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -36195,6 +36379,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "mutable_global_rewrite",
     "optional_thumbnail",
@@ -36205,7 +36390,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -36232,6 +36417,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "mutable_global_rewrite",
     "src_empty_procedural",
@@ -36241,7 +36427,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -36268,6 +36454,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mrt_split",
     "multipass_graph",
     "mutable_global_rewrite",
@@ -36278,7 +36465,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -36305,6 +36492,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -36313,7 +36501,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -36411,6 +36599,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -36418,7 +36607,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -36445,6 +36634,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "optional_thumbnail",
     "type_builtin_xyz"
    ],
@@ -36512,6 +36702,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -36578,6 +36769,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "mutable_global_rewrite",
     "optional_thumbnail",
@@ -36588,7 +36780,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -36615,6 +36807,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "mutable_global_rewrite",
     "src_empty_procedural",
@@ -36624,7 +36817,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -36651,6 +36844,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "mutable_global_rewrite",
     "src_empty_procedural",
@@ -36660,7 +36854,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -36784,6 +36978,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "optional_thumbnail",
     "src_empty_procedural",
     "type_builtin_xyz"
@@ -36819,6 +37014,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "mutable_global_rewrite",
     "src_empty_procedural",
@@ -36828,7 +37024,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -36886,6 +37082,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mutable_global_rewrite",
     "optional_thumbnail",
     "type_builtin_xyz"
@@ -37052,6 +37249,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mrt_split",
     "multipass_graph",
     "mutable_global_rewrite",
@@ -37063,7 +37261,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -37090,6 +37288,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "mutable_global_rewrite",
     "src_empty_procedural",
@@ -37100,7 +37299,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -37127,6 +37326,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz",
     "zero_or_multi_content"
@@ -37135,7 +37335,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -37162,6 +37362,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "mutable_global_rewrite",
     "type_builtin_xyz"
@@ -37170,7 +37371,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -37265,6 +37466,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "optional_thumbnail"
    ],
    "category": "procedural",
@@ -37298,17 +37500,13 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
-    "mrt_split",
-    "multipass_graph",
-    "mutable_global_rewrite",
-    "type_builtin_xyz",
-    "zero_or_multi_content"
+    "synthesized_sapphire_texture_flux"
    ],
    "category": "procedural",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -37335,6 +37533,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mrt_split",
     "multipass_graph",
     "mutable_global_rewrite",
@@ -37346,7 +37545,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -37566,6 +37765,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "optional_thumbnail",
     "type_builtin_xyz"
@@ -37574,7 +37774,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -37667,6 +37867,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "mutable_global_rewrite",
     "optional_thumbnail",
@@ -37677,7 +37878,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -37839,6 +38040,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mrt_split",
     "multipass_graph",
     "mutable_global_rewrite",
@@ -37850,7 +38052,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -37877,6 +38079,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "mrt_split",
     "multipass_graph",
     "mutable_global_rewrite",
@@ -37889,7 +38092,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -37916,6 +38119,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "optional_thumbnail",
     "type_builtin_xyz"
@@ -37924,7 +38128,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -38046,6 +38250,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -38053,7 +38258,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -38111,6 +38316,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -38118,7 +38324,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -38992,6 +39198,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "optional_thumbnail",
     "type_builtin_xyz"
@@ -39000,7 +39207,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -39265,6 +39472,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "optional_thumbnail",
     "type_builtin_xyz"
@@ -39273,7 +39481,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -39521,6 +39729,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "subeffect_inline",
     "type_builtin_xyz"
@@ -39529,7 +39738,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -39555,7 +39764,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "glitch",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -39915,6 +40126,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "type_builtin_xyz"
    ],
    "category": "3d",
@@ -39979,13 +40191,14 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph"
    ],
    "category": "glow",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -40145,6 +40358,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -40152,7 +40366,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -40245,13 +40459,14 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph"
    ],
    "category": "blur",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -40375,6 +40590,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "subeffect_inline",
     "type_builtin_xyz",
@@ -40384,7 +40600,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -40505,7 +40721,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "blur",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -41938,13 +42156,14 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph"
    ],
    "category": "3d",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -42914,7 +43133,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "color",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -43325,6 +43546,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "optional_thumbnail",
     "subeffect_inline",
@@ -43334,7 +43556,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -43360,7 +43582,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "procedural",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -43392,6 +43616,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "subeffect_inline"
    ],
@@ -43399,7 +43624,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -43676,13 +43901,14 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph"
    ],
    "category": "glow",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -44023,7 +44249,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "procedural",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -44156,6 +44384,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "type_builtin_xyz"
    ],
    "category": "glow",
@@ -44220,6 +44449,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "subeffect_inline",
     "type_builtin_xyz"
@@ -44228,7 +44458,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -44566,7 +44796,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "color",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -45032,6 +45264,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "zero_or_multi_content"
    ],
    "category": "procedural",
@@ -45127,13 +45360,14 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph"
    ],
    "category": "distort",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -45191,13 +45425,14 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph"
    ],
    "category": "glow",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -45224,13 +45459,14 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph"
    ],
    "category": "glow",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -45539,13 +45775,14 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph"
    ],
    "category": "blur",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -45572,6 +45809,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "type_builtin_xyz"
    ],
    "category": "procedural",
@@ -46027,6 +46265,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "optional_thumbnail",
     "subeffect_inline",
@@ -46036,7 +46275,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -46403,7 +46642,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "glitch",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -47036,13 +47277,14 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph"
    ],
    "category": "blur",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -47100,6 +47342,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "optional_thumbnail"
    ],
@@ -47107,7 +47350,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -47134,6 +47377,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -47141,7 +47385,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -47230,6 +47474,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "type_builtin_xyz"
    ],
    "category": "3d",
@@ -47294,13 +47539,14 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph"
    ],
    "category": "blur",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -47544,6 +47790,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "type_builtin_xyz"
    ],
    "category": "3d",
@@ -47642,7 +47889,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "glow",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -47897,6 +48146,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "subeffect_inline",
     "type_builtin_xyz"
@@ -47905,7 +48155,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -48149,6 +48399,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "subeffect_inline",
     "type_builtin_xyz"
@@ -48157,7 +48408,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -48183,7 +48434,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "glow",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -48281,7 +48534,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "procedural",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -48313,6 +48568,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "type_builtin_xyz"
    ],
    "category": "distort",
@@ -48472,6 +48728,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -48479,7 +48736,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -48569,7 +48826,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "glow",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -50457,7 +50716,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "blur",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -50522,13 +50783,14 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph"
    ],
    "category": "procedural",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -50587,7 +50849,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "color",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -50870,6 +51134,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "type_builtin_xyz"
    ],
    "category": "distort",
@@ -50903,6 +51168,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -50910,7 +51176,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -51038,6 +51304,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "subeffect_inline",
     "type_builtin_xyz",
@@ -51047,7 +51314,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -51300,6 +51567,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "subeffect_inline",
     "type_builtin_xyz",
@@ -51309,7 +51577,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -51531,6 +51799,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "subeffect_inline",
     "type_builtin_xyz",
@@ -51540,7 +51809,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -51567,6 +51836,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "subeffect_inline",
     "type_builtin_xyz",
@@ -51576,7 +51846,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -51639,6 +51909,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "subeffect_inline",
     "type_builtin_xyz",
@@ -51648,7 +51919,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -52124,6 +52395,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "type_builtin_xyz"
    ],
    "category": "repeat",
@@ -52328,6 +52600,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "type_builtin_xyz"
    ],
    "category": "stylize",
@@ -52690,6 +52963,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "subeffect_inline",
     "type_builtin_xyz",
@@ -52699,7 +52973,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -52726,6 +53000,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "subeffect_inline",
     "type_builtin_xyz",
@@ -52735,7 +53010,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -53025,6 +53300,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "subeffect_inline",
     "type_builtin_xyz",
@@ -53034,7 +53310,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -53560,6 +53836,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "subeffect_inline",
     "type_builtin_xyz",
@@ -53569,7 +53846,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -53694,6 +53971,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "unrolled_iterations"
    ],
@@ -53701,7 +53979,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -53728,6 +54006,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "subeffect_inline",
     "type_builtin_xyz",
@@ -53737,7 +54016,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -53960,6 +54239,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "subeffect_inline",
     "type_builtin_xyz",
@@ -53969,7 +54249,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -53996,6 +54276,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "subeffect_inline",
     "type_builtin_xyz",
@@ -54005,7 +54286,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -54099,13 +54380,14 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph"
    ],
    "category": "color",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -54132,6 +54414,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "subeffect_inline",
     "type_builtin_xyz",
@@ -54141,7 +54424,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -54831,6 +55114,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "mutable_global_rewrite",
     "subeffect_inline",
@@ -54841,7 +55125,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -55156,6 +55440,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "subeffect_inline",
     "type_builtin_xyz",
@@ -55165,7 +55450,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -55225,6 +55510,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "type_builtin_xyz"
    ],
    "category": "procedural",
@@ -55258,6 +55544,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "unrolled_iterations"
    ],
@@ -55265,7 +55552,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -56430,6 +56717,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -56437,7 +56725,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -56730,6 +57018,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "subeffect_inline"
    ],
@@ -56737,7 +57026,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -56764,6 +57053,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "optional_thumbnail"
    ],
@@ -56771,7 +57061,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -56829,6 +57119,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "subeffect_inline"
    ],
@@ -56836,7 +57127,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -57020,6 +57311,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "mutable_global_rewrite",
     "subeffect_inline",
@@ -57029,7 +57321,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -59108,6 +59400,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "subeffect_inline"
    ],
@@ -59115,7 +59408,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -59429,6 +59722,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "type_builtin_xyz"
    ],
    "category": "glitch",
@@ -59751,7 +60045,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "blur",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -59876,6 +60172,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -59883,7 +60180,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -60003,6 +60300,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "src_empty_procedural",
     "type_builtin_xyz"
@@ -60011,7 +60309,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -60100,6 +60398,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "src_empty_procedural"
    ],
@@ -60107,7 +60406,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -60384,13 +60683,14 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph"
    ],
    "category": "glow",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -60608,7 +60908,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "glow",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -60863,7 +61165,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "single_pass",
+   "conversion_class": "unsupported",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -60872,13 +61174,13 @@
    "output_image": null,
    "pass_count": 1,
    "proposed_key": "novaumccglow",
-   "reason": "",
+   "reason": "lint_error:novaumccglow: sksl: local variable 'gain' collides with parameter/uniform/built-in",
    "shared_memory_used": false,
    "source_index": 1856,
    "source_name": "CC Glow (Ultra Motion)",
    "source_path": "/storage/emulated/0/MT2/extracted/assets/effects/um-cc-glow.xml",
    "source_sha256": "965189299a7e2be19606df83f66dddadf37657f5742eec8fc7cba556d9ca6fe4",
-   "status": "convertible",
+   "status": "unsupported",
    "suite": "After Effects",
    "thumbnail_match_method": "exact_nova_id",
    "thumbnail_match_score": 95,
@@ -60985,6 +61287,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -60992,7 +61295,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -61940,13 +62243,14 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph"
    ],
    "category": "glow",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -62609,13 +62913,14 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph"
    ],
    "category": "blur",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -63519,7 +63824,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "stylize",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -64193,13 +64500,14 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph"
    ],
    "category": "glow",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -64456,6 +64764,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -64463,7 +64772,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -64524,6 +64833,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "optional_thumbnail"
    ],
@@ -64531,7 +64841,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -64815,6 +65125,7 @@
    "atomic_used": false,
    "barrier_used": false,
    "capabilities_used": [
+    "mali_safe_synth",
     "multipass_graph",
     "type_builtin_xyz"
    ],
@@ -64822,7 +65133,7 @@
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
    "compute_skip_reason": "",
-   "conversion_class": "multi_pass",
+   "conversion_class": "single_pass",
    "current_pixel_write_proven": false,
    "input_images": [],
    "is_compute": false,
@@ -65013,7 +65324,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "blur",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,
@@ -65234,7 +65547,9 @@
   {
    "atomic_used": false,
    "barrier_used": false,
-   "capabilities_used": [],
+   "capabilities_used": [
+    "mali_safe_synth"
+   ],
    "category": "procedural",
    "compute_conversion_status": "not_compute",
    "compute_pass_count": 0,

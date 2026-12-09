@@ -85,6 +85,13 @@ class EffectMigration(private val rules: Map<String, Rule>, private val catalog:
                     if (it["name"] == "compositing") it.with("value", "0") else it
                 }) else convertedEffect
             }
+            if (node.name == "effect" && rule == null && node["id"] != null && catalog.find(node["id"]!!) == null) {
+                val resolved = resolveNovaEffectDefinition(node["id"], node["label"] ?: node["name"], catalog)
+                if (resolved != null) {
+                    converted.merge("${node["id"]!!.substringAfterLast('.')} → ${resolved.name}", 1, Int::plus)
+                    return mergeNovaEffectWithDefinition(node, resolved, 1000)
+                }
+            }
             val inner = if (node.name in Scene.LAYER_TAGS) layerDims(node, dims, media) else dims
             return if (node.children.isEmpty()) node else node.copy(children = node.children.map { visit(it, inner, node["clippingMask"] == "true") })
         }

@@ -24,8 +24,6 @@ import app.absentmotion.export.formatBytes
 import app.absentmotion.platform.BitmapFactory
 import app.absentmotion.platform.LocalContext
 import app.absentmotion.platform.Uri
-import app.absentmotion.platform.rememberLauncherForActivityResult
-import app.absentmotion.platform.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.background
@@ -190,7 +188,6 @@ fun HomeScreen(
     imported: List<ImportReport> = emptyList(),
     onImportShown: () -> Unit = {},
     onImportFile: (Uri) -> Unit = {},
-    onImportFiles: (List<Uri>) -> Unit = { it.forEach(onImportFile) },
     onTemplate: (String) -> Unit = {},
     onTemplateProject: (app.absentmotion.model.Scene) -> Unit = {},
     onHistory: (ProjectInfo) -> Unit = {},
@@ -282,7 +279,6 @@ fun HomeScreen(
         projects = projects.filter { it.id !in ids }
         scope.launch { withContext(Dispatchers.IO) { ids.forEach { store.delete(it, context.getExternalFilesDir(null)?.resolve("ai")) } }; version++ }
     }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris -> if (uris.isNotEmpty()) onImportFiles(uris) }
     val toReport = imported.filter { it.sections.isNotEmpty() || it.community != null }
     LaunchedEffect(imported) {
         if (imported.isEmpty()) return@LaunchedEffect
@@ -324,7 +320,6 @@ fun HomeScreen(
                 else if (page == 2) ToolsTab(fill, store, settings, customizingTools, { customizingTools = it }, onImportLink = { onImportLink?.invoke() }) { id -> version++; onOpen(id) }
                 else if (page == 1) TemplatesTab(version + changes, onTemplate, onTemplateProject, fill, "", engine) else ProjectsPane(
                     Modifier.weight(1f), shown, loaded, tab, { tab = it }, settings, version + changes, onOpen, onExport, "",
-                    onUpload = { picker.launch(arrayOf("text/xml", "application/xml", "application/zip", "application/octet-stream")) },
                     onImportLink = onImportLink,
                     onDuplicate = { id -> duplicate(listOf(id)) },
                     onDelete = { id -> delete(setOf(id)) },
@@ -503,7 +498,6 @@ private fun ProjectsPane(
     onOpen: (String) -> Unit,
     onExport: (String) -> Unit,
     query: String,
-    onUpload: () -> Unit,
     onImportLink: (() -> Unit)?,
     onDuplicate: (String) -> Unit,
     onDelete: (String) -> Unit,
@@ -564,21 +558,13 @@ private fun ProjectsPane(
         Column(Modifier.fillMaxSize()) {
             Spacer(Modifier.height(if (wide) 8.dp else 24.dp))
             Chips(tab, onTab, wide, onImportLink)
-            if (loaded && shown.isEmpty() && tab == 0 && settings.xmlUpload && query.isBlank()) {
-                Spacer(Modifier.height(13.dp))
-                Box(Modifier.padding(horizontal = 16.dp).then(if (wide) WideCard else Modifier)) { UploadCard(onUpload) }
-            }
             if (shown.isNotEmpty()) {
                 Spacer(Modifier.height(13.dp))
                 ListHeader(if (tab == 0) stringResource(R.string.home_your_projects) else null, byName) { settings.sortBy = if (it) "name" else "date" }
-                if (wide) ProjectGrid(rows, tab == 0 && settings.xmlUpload, onUpload, gridState, card) else LazyColumn(
+                if (wide) ProjectGrid(rows, gridState, card) else LazyColumn(
                     Modifier.fillMaxSize(), listState,
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 28.dp),
                 ) {
-                    if (tab == 0 && settings.xmlUpload) item(key = "upload") {
-                        UploadCard(onUpload)
-                        Spacer(Modifier.height(24.dp))
-                    }
                     itemsIndexed(rows, key = { _, r -> if (r is ListRow.Card) "p-" + r.info.id else "date-${(r as ListRow.Date).text}" }) { i, row ->
                         when (row) {
                             is ListRow.Date -> DateLabel(row.text, first = i == 0, Modifier.animateItem(fadeInSpec = Motion.fast(), placementSpec = Motion.enter(), fadeOutSpec = Motion.exit()))

@@ -1,15 +1,15 @@
 Nova XML -> Dxa Scan & Skip Summary
 Total XML files: 1997
 Parsed successfully: 1997
-Convertible: 1554
+Convertible: 1552
 Existing/duplicate: 74
-Unsupported/other skipped: 369
+Unsupported/other skipped: 371
 Malformed: 0
-Single-pass convertible: 1233
-Multi-pass convertible: 321
+Single-pass convertible: 1385
+Multi-pass convertible: 167
 Compute pixel-parallel convertible (XML): 0
-Convertible with matched thumbnail: 1241
-Convertible without thumbnail: 313
+Convertible with matched thumbnail: 1240
+Convertible without thumbnail: 312
 Standalone .comp compute shaders scanned: 23
 
 Counts by skip reason:
@@ -132,9 +132,11 @@ Counts by skip reason:
   duplicate_suite_name:novatojiskexnxxvrcombinednew: 1
   invalid_param_range:bleed: 1
   invalid_xyz_param:rotDeg: 1
+  lint_error:novamblookscolorista: sksl: shader size 13208B exceeds 10KB limit (10240B): 1
   lint_error:novatojilightning: sksl: reserved SkSL ES2 keyword 'smooth': 1
   lint_error:novatojimagnifybackground: sksl: reserved SkSL ES2 keyword 'sample': 1
   lint_error:novatojitransform: sksl: reserved SkSL ES2 keyword 'sample': 1
+  lint_error:novaumccglow: sksl: local variable 'gain' collides with parameter/uniform/built-in: 1
   multipass_missing_target: 1
   unresolved_identifier:DISTRIBUTION_BIAS: 1
   unresolved_identifier:_ProjectionParams: 1
@@ -627,12 +629,16 @@ Skipped entries (grouped by reason, then source_path):
   /storage/emulated/0/MT2/extracted/assets/effects/toji-ink_splash.xml
 [invalid_xyz_param:rotDeg] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-startunnel.xml
+[lint_error:novamblookscolorista: sksl: shader size 13208B exceeds 10KB limit (10240B)] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/mblooks-colorista.xml
 [lint_error:novatojilightning: sksl: reserved SkSL ES2 keyword 'smooth'] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-lightning.xml
 [lint_error:novatojimagnifybackground: sksl: reserved SkSL ES2 keyword 'sample'] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-magnify-background.xml
 [lint_error:novatojitransform: sksl: reserved SkSL ES2 keyword 'sample'] (1)
   /storage/emulated/0/MT2/extracted/assets/effects/toji-transform.xml
+[lint_error:novaumccglow: sksl: local variable 'gain' collides with parameter/uniform/built-in] (1)
+  /storage/emulated/0/MT2/extracted/assets/effects/um-cc-glow.xml
 [multipass_iteration_unsupported] (3)
   /storage/emulated/0/MT2/extracted/assets/effects/minimax.xml
   /storage/emulated/0/MT2/extracted/assets/effects/sapphire-blur-mo-curves.xml

@@ -847,12 +847,14 @@ def synthesize_parametric_visual_sksl(
             f"    float rad = 1.5 + 14.0 * {drive0};\n"
             "    float4 acc = float4(0.0);\n"
             "    float wsum = 0.0;\n"
-            "    for (int iy = -2; iy <= 2; iy++) {\n"
-            "        for (int ix = -2; ix <= 2; ix++) {\n"
-            "            float w = exp(-0.18 * float(ix * ix + iy * iy));\n"
-            "            acc += float4(_nv_sample_clamp(coord + float2(float(ix), float(iy)) * rad)) * w;\n"
-            "            wsum += w;\n"
-            "        }\n"
+            "    for (int i = 0; i < 12; i++) {\n"
+            "        float fi = float(i);\n"
+            "        float t = (fi + 0.5) / 12.0;\n"
+            "        float ang = fi * 2.39996323;\n"
+            "        float2 off = float2(cos(ang), sin(ang)) * (sqrt(t) * rad * 2.0);\n"
+            "        float w = exp(-2.2 * t);\n"
+            "        acc += float4(_nv_sample_clamp(coord + off)) * w;\n"
+            "        wsum += w;\n"
             "    }\n"
             "    float4 res = acc / max(wsum, 0.0001);\n"
             + keep_stmt +
@@ -866,15 +868,14 @@ def synthesize_parametric_visual_sksl(
             "    float4 bloom = float4(0.0);\n"
             "    float wsum = 0.0;\n"
             "    for (int i = 0; i < 12; i++) {\n"
-            "        float ang = float(i) * 0.52359877;\n"
+            "        float fi = float(i);\n"
+            "        float rf = (fi + 0.5) / 12.0;\n"
+            "        float ang = fi * 2.39996323;\n"
             "        float2 dir = float2(cos(ang), sin(ang));\n"
-            "        for (int r = 1; r <= 3; r++) {\n"
-            "            float rf = float(r) / 3.0;\n"
-            "            float w = exp(-1.5 * rf * rf);\n"
-            "            float4 s = float4(_nv_sample_clamp(coord + dir * (rad * rf)));\n"
-            "            bloom += s * w;\n"
-            "            wsum += w;\n"
-            "        }\n"
+            "        float w = exp(-1.5 * rf * rf);\n"
+            "        float4 s = float4(_nv_sample_clamp(coord + dir * (rad * sqrt(rf))));\n"
+            "        bloom += s * w;\n"
+            "        wsum += w;\n"
             "    }\n"
             "    bloom /= max(wsum, 0.0001);\n"
             f"    float3 glowCol = bloom.rgb * {tint_expr} * gain;\n"
@@ -922,13 +923,14 @@ def synthesize_parametric_visual_sksl(
             "    float2 id = floor(gv);\n"
             "    float2 f = fract(gv) - 0.5;\n"
             "    float md = 1.0;\n"
-            "    for (int iy = -1; iy <= 1; iy++) {\n"
-            "        for (int ix = -1; ix <= 1; ix++) {\n"
-            "            float2 nb = float2(float(ix), float(iy));\n"
-            "            float h = _nv_hash(id + nb);\n"
-            "            float2 pt = nb + 0.35 * float2(sin(time + h * 6.2831), cos(time * 0.8 + h * 6.2831)) - f;\n"
-            "            md = min(md, length(pt));\n"
-            "        }\n"
+            "    for (int i = 0; i < 9; i++) {\n"
+            "        float fi = float(i);\n"
+            "        float ix = mod(fi, 3.0) - 1.0;\n"
+            "        float iy = floor(fi / 3.0) - 1.0;\n"
+            "        float2 nb = float2(ix, iy);\n"
+            "        float h = _nv_hash(id + nb);\n"
+            "        float2 pt = nb + 0.35 * float2(sin(time + h * 6.2831), cos(time * 0.8 + h * 6.2831)) - f;\n"
+            "        md = min(md, length(pt));\n"
             "    }\n"
             "    float dotMask = smoothstep(0.18, 0.02, md) * _nv_glow;\n"
             "    float4 src = float4(_nv_sample_clamp(coord));\n"
@@ -1381,12 +1383,14 @@ def synthesize_parametric_visual_sksl(
             f"    float rad = 1.5 + 14.0 * {drive0};\n"
             "    float4 acc = float4(0.0);\n"
             "    float wsum = 0.0;\n"
-            "    for (int iy = -2; iy <= 2; iy++) {\n"
-            "        for (int ix = -2; ix <= 2; ix++) {\n"
-            "            float w = exp(-0.18 * float(ix * ix + iy * iy));\n"
-            "            acc += float4(_nv_sample_clamp(coord + float2(float(ix), float(iy)) * rad)) * w;\n"
-            "            wsum += w;\n"
-            "        }\n"
+            "    for (int i = 0; i < 12; i++) {\n"
+            "        float fi = float(i);\n"
+            "        float t = (fi + 0.5) / 12.0;\n"
+            "        float ang = fi * 2.39996323;\n"
+            "        float2 off = float2(cos(ang), sin(ang)) * (sqrt(t) * rad * 2.0);\n"
+            "        float w = exp(-2.2 * t);\n"
+            "        acc += float4(_nv_sample_clamp(coord + off)) * w;\n"
+            "        wsum += w;\n"
             "    }\n"
             "    float4 res = acc / max(wsum, 0.0001);\n"
             + keep_stmt +
@@ -1400,15 +1404,14 @@ def synthesize_parametric_visual_sksl(
             "    float4 bloom = float4(0.0);\n"
             "    float wsum = 0.0;\n"
             "    for (int i = 0; i < 12; i++) {\n"
-            "        float ang = float(i) * 0.52359877;\n"
+            "        float fi = float(i);\n"
+            "        float rf = (fi + 0.5) / 12.0;\n"
+            "        float ang = fi * 2.39996323;\n"
             "        float2 dir = float2(cos(ang), sin(ang));\n"
-            "        for (int r = 1; r <= 3; r++) {\n"
-            "            float rf = float(r) / 3.0;\n"
-            "            float w = exp(-1.5 * rf * rf);\n"
-            "            float4 s = float4(_nv_sample_clamp(coord + dir * (rad * rf)));\n"
-            "            bloom += s * w;\n"
-            "            wsum += w;\n"
-            "        }\n"
+            "        float w = exp(-1.5 * rf * rf);\n"
+            "        float4 s = float4(_nv_sample_clamp(coord + dir * (rad * sqrt(rf))));\n"
+            "        bloom += s * w;\n"
+            "        wsum += w;\n"
             "    }\n"
             "    bloom /= max(wsum, 0.0001);\n"
             f"    float3 glowCol = bloom.rgb * {tint_expr} * gain;\n"
@@ -1456,13 +1459,14 @@ def synthesize_parametric_visual_sksl(
             "    float2 id = floor(gv);\n"
             "    float2 f = fract(gv) - 0.5;\n"
             "    float md = 1.0;\n"
-            "    for (int iy = -1; iy <= 1; iy++) {\n"
-            "        for (int ix = -1; ix <= 1; ix++) {\n"
-            "            float2 nb = float2(float(ix), float(iy));\n"
-            "            float h = _nv_hash(id + nb);\n"
-            "            float2 pt = nb + 0.35 * float2(sin(time + h * 6.2831), cos(time * 0.8 + h * 6.2831)) - f;\n"
-            "            md = min(md, length(pt));\n"
-            "        }\n"
+            "    for (int i = 0; i < 9; i++) {\n"
+            "        float fi = float(i);\n"
+            "        float ix = mod(fi, 3.0) - 1.0;\n"
+            "        float iy = floor(fi / 3.0) - 1.0;\n"
+            "        float2 nb = float2(ix, iy);\n"
+            "        float h = _nv_hash(id + nb);\n"
+            "        float2 pt = nb + 0.35 * float2(sin(time + h * 6.2831), cos(time * 0.8 + h * 6.2831)) - f;\n"
+            "        md = min(md, length(pt));\n"
             "    }\n"
             "    float dotMask = smoothstep(0.18, 0.02, md) * _nv_glow;\n"
             "    float4 src = float4(_nv_sample_clamp(coord));\n"
@@ -1591,10 +1595,10 @@ def synthesize_aeglow_stages(dxa_params: list[dict[str, Any]]) -> list[dict[str,
         "        return _aeglow_t.eval(_ae_clamp(coord)) + half4(half(_keep));\n"
         "    }\n"
         "    float sig = max(radius / 2.5, 0.5) * 0.5;\n"
-        "    float stepPx = max(0.5, (3.0 * sig) / 10.0);\n"
+        "    float stepPx = max(0.5, (3.0 * sig) / 5.0);\n"
         "    float4 acc = float4(0.0);\n"
         "    float wsum = 0.0;\n"
-        "    for (int i = -10; i <= 10; i++) {\n"
+        "    for (int i = -5; i <= 5; i++) {\n"
         "        float d = float(i) * stepPx;\n"
         "        float w = exp(-0.5 * (d * d) / max(sig * sig, 0.01));\n"
         "        acc += float4(_aeglow_t.eval(_ae_clamp(coord + float2(d, 0.0)))) * w;\n"
@@ -1613,10 +1617,10 @@ def synthesize_aeglow_stages(dxa_params: list[dict[str, Any]]) -> list[dict[str,
             "    if (dimensions < 0.5 || dimensions > 1.5) {\n"
             "        if (radius > 0.05) {\n"
             "            float sig = max(radius / 2.5, 0.5) * 0.5;\n"
-            "            float stepPx = max(0.5, (3.0 * sig) / 10.0);\n"
+            "            float stepPx = max(0.5, (3.0 * sig) / 5.0);\n"
             "            float4 acc = float4(0.0);\n"
             "            float wsum = 0.0;\n"
-            "            for (int i = -10; i <= 10; i++) {\n"
+            "            for (int i = -5; i <= 5; i++) {\n"
             "                float d = float(i) * stepPx;\n"
             "                float w = exp(-0.5 * (d * d) / max(sig * sig, 0.01));\n"
             "                acc += float4(_aeglow_h.eval(_ae_clamp_h(coord * 0.5 + float2(0.0, d)))) * w;\n"
@@ -1967,12 +1971,14 @@ def synthesize_parametric_visual_sksl(
             f"    float rad = 1.5 + 14.0 * {drive0};\n"
             "    float4 acc = float4(0.0);\n"
             "    float wsum = 0.0;\n"
-            "    for (int iy = -2; iy <= 2; iy++) {\n"
-            "        for (int ix = -2; ix <= 2; ix++) {\n"
-            "            float w = exp(-0.18 * float(ix * ix + iy * iy));\n"
-            "            acc += float4(_nv_sample_clamp(coord + float2(float(ix), float(iy)) * rad)) * w;\n"
-            "            wsum += w;\n"
-            "        }\n"
+            "    for (int i = 0; i < 12; i++) {\n"
+            "        float fi = float(i);\n"
+            "        float t = (fi + 0.5) / 12.0;\n"
+            "        float ang = fi * 2.39996323;\n"
+            "        float2 off = float2(cos(ang), sin(ang)) * (sqrt(t) * rad * 2.0);\n"
+            "        float w = exp(-2.2 * t);\n"
+            "        acc += float4(_nv_sample_clamp(coord + off)) * w;\n"
+            "        wsum += w;\n"
             "    }\n"
             "    float4 res = acc / max(wsum, 0.0001);\n"
             + keep_stmt +
@@ -1986,15 +1992,14 @@ def synthesize_parametric_visual_sksl(
             "    float4 bloom = float4(0.0);\n"
             "    float wsum = 0.0;\n"
             "    for (int i = 0; i < 12; i++) {\n"
-            "        float ang = float(i) * 0.52359877;\n"
+            "        float fi = float(i);\n"
+            "        float rf = (fi + 0.5) / 12.0;\n"
+            "        float ang = fi * 2.39996323;\n"
             "        float2 dir = float2(cos(ang), sin(ang));\n"
-            "        for (int r = 1; r <= 3; r++) {\n"
-            "            float rf = float(r) / 3.0;\n"
-            "            float w = exp(-1.5 * rf * rf);\n"
-            "            float4 s = float4(_nv_sample_clamp(coord + dir * (rad * rf)));\n"
-            "            bloom += s * w;\n"
-            "            wsum += w;\n"
-            "        }\n"
+            "        float w = exp(-1.5 * rf * rf);\n"
+            "        float4 s = float4(_nv_sample_clamp(coord + dir * (rad * sqrt(rf))));\n"
+            "        bloom += s * w;\n"
+            "        wsum += w;\n"
             "    }\n"
             "    bloom /= max(wsum, 0.0001);\n"
             f"    float3 glowCol = bloom.rgb * {tint_expr} * gain;\n"
@@ -2042,13 +2047,14 @@ def synthesize_parametric_visual_sksl(
             "    float2 id = floor(gv);\n"
             "    float2 f = fract(gv) - 0.5;\n"
             "    float md = 1.0;\n"
-            "    for (int iy = -1; iy <= 1; iy++) {\n"
-            "        for (int ix = -1; ix <= 1; ix++) {\n"
-            "            float2 nb = float2(float(ix), float(iy));\n"
-            "            float h = _nv_hash(id + nb);\n"
-            "            float2 pt = nb + 0.35 * float2(sin(time + h * 6.2831), cos(time * 0.8 + h * 6.2831)) - f;\n"
-            "            md = min(md, length(pt));\n"
-            "        }\n"
+            "    for (int i = 0; i < 9; i++) {\n"
+            "        float fi = float(i);\n"
+            "        float ix = mod(fi, 3.0) - 1.0;\n"
+            "        float iy = floor(fi / 3.0) - 1.0;\n"
+            "        float2 nb = float2(ix, iy);\n"
+            "        float h = _nv_hash(id + nb);\n"
+            "        float2 pt = nb + 0.35 * float2(sin(time + h * 6.2831), cos(time * 0.8 + h * 6.2831)) - f;\n"
+            "        md = min(md, length(pt));\n"
             "    }\n"
             "    float dotMask = smoothstep(0.18, 0.02, md) * _nv_glow;\n"
             "    float4 src = float4(_nv_sample_clamp(coord));\n"
@@ -2069,3 +2075,174 @@ def synthesize_parametric_visual_sksl(
         )
 
     return build_uniform_header(dxa_params, need_time=need_time) + helpers + "\n" + body
+
+
+def synthesize_deep_glow_ae_sksl(dxa_params: list[dict[str, Any]]) -> str:
+    """Fast 16-tap concentric golden-angle exponential bloom for Deep Glow (AE) (`nova.effect.pedg`)."""
+    hdr = build_uniform_header(dxa_params)
+    helpers = (
+        _COMMON_SAMPLE_HELPERS
+        + "\n"
+        + """
+float3 _dg_thresh_lin(float3 rgb, float a, float lim, float sm, float gam) {
+    float3 c = max(rgb * a, float3(0.0));
+    if (lim > 1e-4) {
+        float3 belowT = (c / max(lim, 1e-4)) * c * sm;
+        c = mix(c, belowT, step(c, float3(lim)));
+    }
+    return pow(max(c, float3(1e-5)), float3(gam));
+}
+
+float _dg_noise(float2 q) {
+    float3 h = fract(float3(q.xyx) * 0.1031);
+    h += float3(dot(h, h.yzx + 33.33));
+    return fract((h.x + h.y) * h.z);
+}
+"""
+    )
+    body = _wrap_main(
+        "    const float3 LUMA = float3(0.2126, 0.7152, 0.0722);\n"
+        "    float gam = (autoGamma > 0.5) ? 2.2222222 : max(gammaValue, 0.1);\n"
+        "    float lim = clamp(threshold * 0.01, 0.0, 1.0);\n"
+        "    float sm = clamp(thresholdSmooth * 0.01, 0.0, 1.0);\n"
+        "    float ar = clamp(aspectRatio, 0.25, 4.0);\n"
+        "    float2 axes = ar >= 1.0 ? float2(ar, 1.0) : float2(1.0, 1.0 / max(ar, 1e-4));\n"
+        "    float maxR = clamp(radius * 0.22, 0.0, 96.0);\n"
+        "    float ca = (chromaticAberration > 0.5) ? clamp(caAmount * 0.01, 0.0, 1.0) * 0.04 : 0.0;\n"
+        "    half4 rawSrc = _nv_sample_clamp(coord);\n"
+        "    float4 src = float4(unpremul(rawSrc));\n"
+        "    float3 glowLin = _dg_thresh_lin(src.rgb, src.a, lim, sm, gam) * 0.18;\n"
+        "    float wSum = 0.18;\n"
+        "    if (maxR > 0.05) {\n"
+        "        for (int i = 0; i < 12; i++) {\n"
+        "            float fi = float(i);\n"
+        "            float t = (fi + 0.5) / 12.0;\n"
+        "            float rNorm = sqrt(t);\n"
+        "            float ang = fi * 2.39996323;\n"
+        "            float2 off = float2(cos(ang), sin(ang)) * (rNorm * maxR) * axes;\n"
+        "            float w = exp(-3.2 * t) + 0.45 * exp(-0.85 * t);\n"
+        "            if (ca > 1e-4) {\n"
+        "                float2 caOff = (coord - 0.5 * max(size, float2(1.0))) * ca;\n"
+        "                half4 sR = _nv_sample_clamp(coord + off - caOff);\n"
+        "                half4 sG = _nv_sample_clamp(coord + off);\n"
+        "                half4 sB = _nv_sample_clamp(coord + off + caOff);\n"
+        "                float4 uR = float4(unpremul(sR));\n"
+        "                float4 uG = float4(unpremul(sG));\n"
+        "                float4 uB = float4(unpremul(sB));\n"
+        "                float3 cR = _dg_thresh_lin(uR.rgb, uR.a, lim, sm, gam);\n"
+        "                float3 cG = _dg_thresh_lin(uG.rgb, uG.a, lim, sm, gam);\n"
+        "                float3 cB = _dg_thresh_lin(uB.rgb, uB.a, lim, sm, gam);\n"
+        "                glowLin += float3(cR.r, cG.g, cB.b) * w;\n"
+        "            } else {\n"
+        "                half4 s = _nv_sample_clamp(coord + off);\n"
+        "                float4 u = float4(unpremul(s));\n"
+        "                glowLin += _dg_thresh_lin(u.rgb, u.a, lim, sm, gam) * w;\n"
+        "            }\n"
+        "            wSum += w;\n"
+        "        }\n"
+        "    }\n"
+        "    glowLin /= max(wSum, 1e-4);\n"
+        "    if (tint > 0.5) {\n"
+        "        float3 tc = pow(max(float3(tintColor.rgb), float3(1e-5)), float3(gam));\n"
+        "        float3 tinted = dot(glowLin, LUMA) * tc / max(dot(tc, LUMA), 1e-4);\n"
+        "        glowLin = mix(glowLin, tinted, clamp(tintAmount * 0.01, 0.0, 1.0));\n"
+        "    }\n"
+        "    float3 luz = clamp(pow(max(glowLin * max(exposure, 0.0), float3(1e-5)), float3(1.0 / gam)), 0.0, 1.0);\n"
+        "    float maxLuz = max(luz.r, max(luz.g, luz.b));\n"
+        "    float srcA = src.a * clamp(sourceOpacity * 0.01, 0.0, 1.0);\n"
+        "    float3 fp = src.rgb * srcA;\n"
+        "    bool isAdd = glowBlendMode > 0.5;\n"
+        "    float3 col = isAdd ? (fp + luz) : (1.0 - (1.0 - fp) * (1.0 - luz));\n"
+        "    float outA = (unmult > 0.5) ? (isAdd ? min(srcA + maxLuz, 1.0) : (1.0 - (1.0 - srcA) * (1.0 - maxLuz))) : 1.0;\n"
+        "    if (outA <= 1e-5) return half4(0.0);\n"
+        "    float3 rgb = clamp(col / max(outA, 1e-4), 0.0, 1.0);\n"
+        "    if (dither > 0.5) {\n"
+        "        rgb = clamp(rgb + (_dg_noise(coord) - _dg_noise(coord + float2(57.0, 113.0))) / 255.0, 0.0, 1.0);\n"
+        "    }\n"
+        "    return half4(half3(rgb * outA), half(outA));\n"
+    )
+    return hdr + helpers + "\n" + body
+
+
+def synthesize_sapphire_texture_flux_sksl(dxa_params: list[dict[str, Any]]) -> str:
+    """Fast 4-octave dual-warp procedural flux shader for S_TextureFlux (`nova.effect.stextureflux`)."""
+    hdr = build_uniform_header(dxa_params, need_time=True)
+    helpers = (
+        _COMMON_SAMPLE_HELPERS
+        + "\n"
+        + """
+float _tf_hash(float2 p, float s) {
+    return fract(sin(dot(p, float2(127.1, 311.7)) + s * 19.19) * 43758.5453);
+}
+
+float _tf_noise(float2 p, float s) {
+    float2 i = floor(p);
+    float2 f = fract(p);
+    float2 u = f * f * (3.0 - 2.0 * f);
+    float a = _tf_hash(i, s);
+    float b = _tf_hash(i + float2(1.0, 0.0), s);
+    float c = _tf_hash(i + float2(0.0, 1.0), s);
+    float d = _tf_hash(i + float2(1.0, 1.0), s);
+    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y) * 2.0 - 1.0;
+}
+
+float _tf_fbm(float2 p, int maxOct, float s) {
+    float sum = 0.0;
+    float amp = 0.5;
+    float freq = 1.0;
+    float norm = 0.0;
+    for (int i = 0; i < 4; i++) {
+        if (i >= maxOct) break;
+        sum += amp * _tf_noise(p * freq, s + float(i) * 17.3);
+        norm += amp;
+        freq *= 2.0;
+        amp *= 0.5;
+    }
+    return sum / max(norm, 1e-4);
+}
+"""
+    )
+    body = _wrap_main(
+        "    float2 safeSize = max(size, float2(1.0));\n"
+        "    float aspect = safeSize.x / max(safeSize.y, 1.0);\n"
+        "    float2 p = (coord / safeSize - 0.5) * float2(aspect, 1.0);\n"
+        "    int maxOct = int(clamp(floor(octaves + 0.5), 1.0, 4.0));\n"
+        "    float2 fVec = float2(max(frequency, 0.01) * max(frequencyRelX, 0.01), max(frequency, 0.01));\n"
+        "    float2 mDir = float2(morphX, -morphY);\n"
+        "    float mLen = length(mDir);\n"
+        "    float2 mUnit = mLen > 1e-4 ? (mDir / max(mLen, 1e-4)) : float2(0.0);\n"
+        "    float2 morphOff = (mDir + mUnit * (morphSpeed * time)) * 0.25;\n"
+        "    float2 shiftOff = (shift - 0.5) * 2.0;\n"
+        "    float2 baseP = p * fVec + shiftOff;\n"
+        "    float eps = clamp(bubbleSmooth * 0.0005, 0.008, 0.08);\n"
+        "    float n0 = _tf_fbm(baseP + morphOff, maxOct, seed) + _tf_fbm(baseP - morphOff, maxOct, seed + 123.0);\n"
+        "    float nx = (_tf_fbm(baseP + morphOff + float2(eps, 0.0), maxOct, seed) + _tf_fbm(baseP - morphOff + float2(eps, 0.0), maxOct, seed + 123.0) - n0) / max(eps, 1e-4);\n"
+        "    float ny = (_tf_fbm(baseP + morphOff + float2(0.0, eps), maxOct, seed) + _tf_fbm(baseP - morphOff + float2(0.0, eps), maxOct, seed + 123.0) - n0) / max(eps, 1e-4);\n"
+        "    float rad = rotateWarpDir * 0.0174532925;\n"
+        "    float cs = cos(rad);\n"
+        "    float sn = sin(rad);\n"
+        "    float2 g1 = float2(nx * cs - ny * sn, nx * sn + ny * cs) * (bubbleAmount * 0.12);\n"
+        "    float2 w1P = baseP + g1;\n"
+        "    float w1 = _tf_fbm(w1P + morphOff, maxOct, seed) + _tf_fbm(w1P - morphOff, maxOct, seed + 123.0);\n"
+        "    float w1x = (_tf_fbm(w1P + morphOff + float2(eps, 0.0), maxOct, seed) + _tf_fbm(w1P - morphOff + float2(eps, 0.0), maxOct, seed + 123.0) - w1) / max(eps, 1e-4);\n"
+        "    float w1y = (_tf_fbm(w1P + morphOff + float2(0.0, eps), maxOct, seed) + _tf_fbm(w1P - morphOff + float2(0.0, eps), maxOct, seed + 123.0) - w1) / max(eps, 1e-4);\n"
+        "    float2 g2 = float2(w1x * cs - w1y * sn, w1x * sn + w1y * cs) * (bubbleAmount * 0.14);\n"
+        "    float w2 = _tf_fbm(w1P + g2 + morphOff, maxOct, seed) + _tf_fbm(w1P + g2 - morphOff, maxOct, seed + 123.0);\n"
+        "    float3 a0 = float3(color0.rgb) + offset0;\n"
+        "    float3 a1 = float3(color1.rgb) * brightness1;\n"
+        "    float3 tex = mix(a0, a1, clamp(w2 * 0.5 + 0.5, 0.0, 1.0));\n"
+        "    half4 raw = _nv_sample_clamp(coord);\n"
+        "    float4 s = float4(unpremul(raw));\n"
+        "    float3 bg = (inputOpacity > 0.5 && inputOpacity < 1.5 ? s.rgb * s.a : s.rgb) * bgBrightness;\n"
+        "    float3 c = tex;\n"
+        "    if (combine > 0.5 && combine < 1.5) c = tex * bg;\n"
+        "    else if (combine >= 1.5 && combine < 2.5) c = tex + bg;\n"
+        "    else if (combine >= 2.5 && combine < 3.5) c = 1.0 - (1.0 - max(tex, float3(0.0))) * (1.0 - bg);\n"
+        "    else if (combine >= 3.5 && combine < 4.5) c = abs(tex - bg);\n"
+        "    else if (combine >= 4.5) c = mix(1.0 - 2.0 * (1.0 - tex) * (1.0 - bg), 2.0 * tex * bg, step(bg, float3(0.5)));\n"
+        "    float _keep = warpFilter * 0.0;\n"
+        "    float3 outRgb = clamp(c + _keep, 0.0, 1.0);\n"
+        "    float outA = (outputOpacity > 0.5) ? s.a : 1.0;\n"
+        "    return half4(half3(outRgb * outA), half(outA));\n"
+    )
+    return hdr + helpers + "\n" + body

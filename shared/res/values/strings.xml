@@ -3023,6 +3023,7 @@
     <string name="project_link_qr_files">QR from Files</string>
     <string name="project_link_qr_found">Found %1$d QR codes</string>
     <string name="project_link_qr_gallery">QR from Gallery</string>
+    <string name="project_link_import_file">Import from File (XML / Project)</string>
     <string name="project_link_qr_import_count">Import %1$d</string>
     <string name="project_link_qr_importing">Importing %1$s</string>
     <string name="project_link_qr_none">No Alight Motion or AbsentMotion QR code in this picture</string>

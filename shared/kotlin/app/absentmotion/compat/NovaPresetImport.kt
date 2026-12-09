@@ -89,53 +89,125 @@ private fun collectEffectNodes(node: XmlNode, out: MutableList<XmlNode>) {
     }
 }
 
-private fun findDefinition(
+private fun normAlnumLower(s: String): String =
+    buildString(s.length) {
+        for (ch in s) {
+            if (ch in 'a'..'z' || ch in '0'..'9') append(ch)
+            else if (ch in 'A'..'Z') append(ch + ('a' - 'A'))
+        }
+    }
+
+internal fun resolveNovaEffectDefinition(
     rawId: String?,
     rawName: String?,
     catalog: EffectCatalog,
 ): EffectDefinition? {
     val cleanId = rawId?.trim()?.takeIf { it.isNotEmpty() }
     if (cleanId != null) {
+        // 1. Exact ID match
         catalog.find(cleanId)?.let { return it }
         catalog.definitions.firstOrNull {
             it.novaId == cleanId || it.key == cleanId || it.id == "absent.$cleanId"
         }?.let { return it }
-        val tail = cleanId.substringAfterLast('.')
-        catalog.definitions.firstOrNull {
-            it.key == tail || it.key == "nova$tail"
+
+        // 2. Normalized alphanumeric lowercase match (with/without prefixes & "nova")
+        val lower = cleanId.lowercase(Locale.US)
+        val stripped = lower
+            .removePrefix("absent.")
+            .removePrefix("com.")
+            .removePrefix("nv.")
+            .removePrefix("nv_")
+            .removePrefix("node.video.")
+            .removePrefix("assetstore.")
+            .removePrefix("nova.effect.")
+            .removePrefix("nova.")
+        val tail = lower.substringAfterLast('.')
+        val normTail = normAlnumLower(tail)
+        val idCandidates = linkedSetOf(
+            normAlnumLower(cleanId),
+            normAlnumLower(stripped),
+            normTail,
+        ).filter { it.isNotEmpty() }
+        val expanded = linkedSetOf<String>()
+        for (c in idCandidates) {
+            expanded.add(c)
+            expanded.add(c.removePrefix("nova"))
+            expanded.add("nova$c")
+            expanded.add("novanvnodevideoeffect$c")
+            expanded.add("novanvnodevideoassetstore$c")
+        }
+        catalog.definitions.firstOrNull { def ->
+            val dKey = normAlnumLower(def.key)
+            val dId = normAlnumLower(def.id.removePrefix("absent."))
+            val dNova = def.novaId?.let(::normAlnumLower)
+            dKey in expanded || dId in expanded || (dNova != null && dNova in expanded)
         }?.let { return it }
     }
-    val candidates = listOfNotNull(rawName?.trim()?.takeIf { it.isNotEmpty() }, cleanId?.substringAfterLast('.'))
-    for (candidate in candidates) {
+
+    // 3. Normalized display-name / alias match (case-insensitive, ignoring spaces/punctuation)
+    val nameCandidates = listOfNotNull(
+        rawName?.trim()?.takeIf { it.isNotEmpty() },
+        cleanId?.substringAfterLast('.'),
+    )
+    for (candidate in nameCandidates) {
         val norm = normalizeEffectTitle(candidate)
-        if (norm.isEmpty()) continue
-        catalog.definitions.firstOrNull { normalizeEffectTitle(it.name) == norm }?.let { return it }
+        val normAn = normAlnumLower(candidate)
+        if (norm.isEmpty() && normAn.isEmpty()) continue
         catalog.definitions.firstOrNull { def ->
-            def.aliases.any { normalizeEffectTitle(it) == norm }
+            (norm.isNotEmpty() && normalizeEffectTitle(def.name) == norm) ||
+                (normAn.isNotEmpty() && normAlnumLower(def.name) == normAn)
+        }?.let { return it }
+        catalog.definitions.firstOrNull { def ->
+            def.aliases.any { alias ->
+                (norm.isNotEmpty() && normalizeEffectTitle(alias) == norm) ||
+                    (normAn.isNotEmpty() && normAlnumLower(alias) == normAn)
+            }
         }?.let { return it }
     }
     return null
 }
 
-private fun mergeWithDefinition(
+internal fun mergeNovaEffectWithDefinition(
     rawEffect: XmlNode,
     def: EffectDefinition,
     durationMs: Int,
 ): XmlNode {
     val base = def.instance(preset = null, lengthMs = durationMs)
-    val incomingProps = rawEffect.children.filter { it.name == "property" && it["name"] != null }
-        .associateBy { it["name"]!! }
+    val rawParams = rawEffect.children.filter { it.name == "property" || it.name == "param" }
+    val incomingByName = linkedMapOf<String, XmlNode>()
+    val incomingByNorm = linkedMapOf<String, XmlNode>()
+    val incomingByIndex = linkedMapOf<Int, XmlNode>()
+    rawParams.forEachIndexed { idx, node ->
+        val rawKey = node["name"] ?: node["id"] ?: node["key"]
+        if (!rawKey.isNullOrBlank()) {
+            incomingByName.putIfAbsent(rawKey, node)
+            incomingByNorm.putIfAbsent(normAlnumLower(rawKey), node)
+        }
+        val explicitIdx = node["index"]?.toIntOrNull() ?: idx
+        incomingByIndex.putIfAbsent(explicitIdx, node)
+    }
     val paramMap = def.params.associateBy { it.id }
-    val mergedChildren = base.children.map { prop ->
-        val name = prop["name"] ?: return@map prop
-        val incoming = incomingProps[name] ?: return@map prop
+    val mergedChildren = base.children.mapIndexed { idx, prop ->
+        val name = prop["name"] ?: return@mapIndexed prop
+        val incoming = incomingByName[name]
+            ?: incomingByNorm[normAlnumLower(name)]
+            ?: incomingByIndex[idx]
+            ?: return@mapIndexed prop
         val paramType = paramMap[name]?.type ?: prop["type"] ?: incoming["type"] ?: "float"
-        incoming.copy(attrs = incoming.attrs + ("name" to name) + ("type" to paramType))
+        val valAttr = incoming["value"] ?: incoming["default"] ?: incoming["val"]
+        val updatedAttrs = buildMap {
+            putAll(incoming.attrs)
+            put("name", name)
+            put("type", paramType)
+            if (valAttr != null) put("value", valAttr)
+        }
+        incoming.copy(name = "property", attrs = updatedAttrs)
     }.toMutableList()
     val knownNames = base.children.mapNotNull { it["name"] }.toSet()
-    for ((name, extra) in incomingProps) {
+    for ((name, extra) in incomingByName) {
         if (name !in knownNames && (paramMap.containsKey(name) || extra.children.any { it.name == "kf" })) {
-            mergedChildren.add(extra)
+            val paramType = paramMap[name]?.type ?: extra["type"] ?: "float"
+            mergedChildren.add(extra.copy(name = "property", attrs = extra.attrs + ("name" to name) + ("type" to paramType)))
         }
     }
     val extraAttrs = buildMap {
@@ -179,7 +251,7 @@ private fun parseJsonEffects(
     for (obj in items) {
         val rawId = obj.optString("id").ifBlank { obj.optString("novaId") }.ifBlank { obj.optString("effectId") }
         val rawName = obj.optString("name").ifBlank { obj.optString("label") }
-        val def = findDefinition(rawId, rawName, catalog)
+        val def = resolveNovaEffectDefinition(rawId, rawName, catalog)
         if (def == null) {
             skipped++
             continue
@@ -194,7 +266,7 @@ private fun parseJsonEffects(
             propNodes.add(XmlNode("property", mapOf("name" to k, "type" to pType, "value" to v)))
         }
         val rawNode = XmlNode("effect", mapOf("id" to def.id), propNodes)
-        parsed.add(mergeWithDefinition(rawNode, def, durationMs))
+        parsed.add(mergeNovaEffectWithDefinition(rawNode, def, durationMs))
     }
     return parsed to skipped
 }
@@ -250,12 +322,12 @@ fun parseNovaPresetEffects(
         } else rawEffects
 
         for (eff in migratedEffects) {
-            val def = findDefinition(eff["id"], eff["label"] ?: eff["name"], catalog)
+            val def = resolveNovaEffectDefinition(eff["id"], eff["label"] ?: eff["name"], catalog)
             if (def == null) {
                 skipped++
                 continue
             }
-            applied.add(mergeWithDefinition(eff, def, durationMs))
+            applied.add(mergeNovaEffectWithDefinition(eff, def, durationMs))
         }
     }
 

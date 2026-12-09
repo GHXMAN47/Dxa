@@ -65,9 +65,11 @@ import app.absentmotion.library.isAlightShare
 import app.absentmotion.library.projectFileHttp
 import app.absentmotion.library.projectFileLink
 import app.absentmotion.library.withProjectLinkFile
+import app.absentmotion.platform.ActivityResultContracts
 import app.absentmotion.platform.LocalContext
 import app.absentmotion.platform.MobileDataRefused
 import app.absentmotion.platform.Uri
+import app.absentmotion.platform.rememberLauncherForActivityResult
 import app.absentmotion.ui.theme.Am
 import app.absentmotion.ui.theme.withUiFont
 import kotlinx.coroutines.CancellationException
@@ -185,6 +187,25 @@ internal fun ProjectLinkDialog(onDismiss: () -> Unit, initialValue: String = "",
         importJob?.cancel()
         onDismiss()
     }
+    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null || importJob != null || scanning) return@rememberLauncherForActivityResult
+        failure = null
+        failures = emptyList()
+        importJob = scope.launch {
+            try {
+                onImport(uri, false)
+                onDismiss()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (e: ImportFailed) {
+                failure = e.message ?: context.getString(R.string.project_link_qr_failed)
+            } catch (e: Exception) {
+                failure = e.message ?: context.getString(R.string.project_link_qr_failed)
+            } finally {
+                importJob = null
+            }
+        }
+    }
     val chosen = if (qrLinks.isEmpty()) listOfNotNull(link) else qrLinks.filter { it in ticked }
     val shape = RoundedCornerShape(16.dp)
     AlertDialog(
@@ -230,7 +251,12 @@ internal fun ProjectLinkDialog(onDismiss: () -> Unit, initialValue: String = "",
                 if (busy || lookingUp) {
                     LinearProgressIndicator(Modifier.fillMaxWidth(), color = Am.Navy, trackColor = Am.HomeBg)
                 }
-                ProjectQrPictureButtons(!busy, scan, onDevice = { close(); DeviceSend.scan(context, null) })
+                ProjectQrPictureButtons(
+                    !busy,
+                    scan,
+                    onDevice = { close(); DeviceSend.scan(context, null) },
+                    onFile = { filePicker.launch(arrayOf("*/*", "text/xml", "application/xml", "application/octet-stream")) },
+                )
                 if (failures.isNotEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(stringResource(R.string.project_link_qr_failed), color = Am.Navy, fontWeight = FontWeight.SemiBold)

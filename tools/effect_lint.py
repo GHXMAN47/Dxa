@@ -390,10 +390,56 @@ def _check_expr_es2(expr, env, funcs, label, here):
 
 
 def check_sksl_es2(shader: str, label: str, here):
+    byte_len = len(shader.encode("utf-8"))
+    if byte_len > 10240:
+        here(f"{label}: shader size {byte_len}B exceeds 10KB limit (10240B)")
+
     toks = _tokenize_sksl(shader)
     if not toks:
         here(f"{label}: empty shader")
         return
+
+    # 0. Mali loop_unroll safety: no nested loops (depth > 1), each loop <= 12 iters, total trips <= 16
+    _brace_d = 0
+    _loop_stack = []
+    _reported_nested = False
+    _ti = 0
+    while _ti < len(toks):
+        _tk, _tv = toks[_ti]
+        if _tk == "IDENT" and _tv in ("for", "while") and _ti + 1 < len(toks) and toks[_ti + 1][1] == "(":
+            _p = 1
+            _tj = _ti + 2
+            while _tj < len(toks) and _p > 0:
+                if toks[_tj][1] == "(":
+                    _p += 1
+                elif toks[_tj][1] == ")":
+                    _p -= 1
+                _tj += 1
+            if _tj < len(toks) and toks[_tj][1] == "{":
+                _loop_stack.append(_brace_d)
+                if len(_loop_stack) > 1 and not _reported_nested:
+                    here(f"{label}: nested loop (depth > 1) risks Mali loop_unroll OOM")
+                    _reported_nested = True
+                _brace_d += 1
+                _ti = _tj + 1
+                continue
+        if _tv == "{":
+            _brace_d += 1
+        elif _tv == "}":
+            _brace_d -= 1
+            if _loop_stack and _loop_stack[-1] == _brace_d:
+                _loop_stack.pop()
+        _ti += 1
+
+    _total_trips = 0
+    for _lm in re.finditer(r"\bfor\s*\(\s*int\s+(\w+)\s*=\s*(-?\d+)\s*;\s*\1\s*(<=|<)\s*(-?\d+)", shader):
+        _lo, _op, _hi = int(_lm.group(2)), _lm.group(3), int(_lm.group(4))
+        _iters = max(0, _hi - _lo + (1 if _op == "<=" else 0))
+        if _iters > 12:
+            here(f"{label}: loop exceeds 12 iterations ({_iters})")
+        _total_trips += _iters
+    if _total_trips > 16:
+        here(f"{label}: total static loop trip count {_total_trips} exceeds 16")
 
     # 1. Preprocessor, reserved words & paren balance
     paren_bal = 0

@@ -765,6 +765,109 @@ std::vector<std::string> SnapshotRuntimeErrors() {
     return RuntimeDiagErrors();
 }
 
+bool CheckMaliShaderSafety(const char* sksl, std::string* reasonOut) {
+    if (!sksl || !*sksl) {
+        if (reasonOut) *reasonOut = "empty shader";
+        return false;
+    }
+    const size_t len = std::strlen(sksl);
+    if (len > 12288) {
+        if (reasonOut) *reasonOut = "source.size() " + std::to_string(len) + " > 12288";
+        return false;
+    }
+    int braceDepth = 0;
+    std::vector<int> loopStack;
+    int totalTrips = 0;
+    const auto isIdentChar = [](char ch) {
+        return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || ch == '_';
+    };
+    const auto skipWs = [&](size_t& idx) {
+        while (idx < len && (sksl[idx] == ' ' || sksl[idx] == '\t' || sksl[idx] == '\n' || sksl[idx] == '\r')) idx++;
+    };
+    for (size_t i = 0; i < len;) {
+        if (sksl[i] == '/' && i + 1 < len && sksl[i + 1] == '/') {
+            i += 2;
+            while (i < len && sksl[i] != '\n') i++;
+            continue;
+        }
+        if (sksl[i] == '/' && i + 1 < len && sksl[i + 1] == '*') {
+            i += 2;
+            while (i + 1 < len && !(sksl[i] == '*' && sksl[i + 1] == '/')) i++;
+            i = std::min(i + 2, len);
+            continue;
+        }
+        const bool isFor = (i + 3 <= len && std::strncmp(sksl + i, "for", 3) == 0 &&
+                            (i == 0 || !isIdentChar(sksl[i - 1])) && (i + 3 == len || !isIdentChar(sksl[i + 3])));
+        const bool isWhile = (!isFor && i + 5 <= len && std::strncmp(sksl + i, "while", 5) == 0 &&
+                              (i == 0 || !isIdentChar(sksl[i - 1])) && (i + 5 == len || !isIdentChar(sksl[i + 5])));
+        if (isFor || isWhile) {
+            size_t p = i + (isFor ? 3 : 5);
+            skipWs(p);
+            if (p < len && sksl[p] == '(') {
+                const size_t parenStart = p + 1;
+                int pd = 1;
+                p++;
+                while (p < len && pd > 0) {
+                    if (sksl[p] == '(') pd++;
+                    else if (sksl[p] == ')') pd--;
+                    p++;
+                }
+                const size_t parenEnd = p > 0 ? p - 1 : p;
+                if (isFor && parenEnd > parenStart) {
+                    const std::string hdr(sksl + parenStart, parenEnd - parenStart);
+                    const size_t eqPos = hdr.find('=');
+                    const size_t semi1 = hdr.find(';');
+                    const size_t semi2 = semi1 != std::string::npos ? hdr.find(';', semi1 + 1) : std::string::npos;
+                    if (eqPos != std::string::npos && semi1 != std::string::npos && semi2 != std::string::npos && eqPos < semi1) {
+                        char* endLo = nullptr;
+                        const long loVal = std::strtol(hdr.c_str() + eqPos + 1, &endLo, 10);
+                        if (endLo && endLo != hdr.c_str() + eqPos + 1) {
+                            const std::string cond = hdr.substr(semi1 + 1, semi2 - semi1 - 1);
+                            const size_t lePos = cond.find("<=");
+                            const size_t ltPos = cond.find('<');
+                            const size_t opPos = lePos != std::string::npos ? lePos : ltPos;
+                            const int opLen = lePos != std::string::npos ? 2 : 1;
+                            if (opPos != std::string::npos) {
+                                char* endHi = nullptr;
+                                const long hiVal = std::strtol(cond.c_str() + opPos + opLen, &endHi, 10);
+                                if (endHi && endHi != cond.c_str() + opPos + opLen) {
+                                    const long iters = std::max(0L, hiVal - loVal + (opLen == 2 ? 1L : 0L));
+                                    totalTrips += (int)std::min(iters, 10000L);
+                                    if (totalTrips > 16) {
+                                        if (reasonOut) *reasonOut = "total loop iterations " + std::to_string(totalTrips) + " > 16";
+                                        return false;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                skipWs(p);
+                if (p < len && sksl[p] == '{') {
+                    loopStack.push_back(braceDepth);
+                    if (loopStack.size() > 1) {
+                        if (reasonOut) *reasonOut = "nested loop depth > 1";
+                        return false;
+                    }
+                    braceDepth++;
+                    i = p + 1;
+                    continue;
+                }
+            }
+        }
+        if (sksl[i] == '{') {
+            braceDepth++;
+        } else if (sksl[i] == '}') {
+            braceDepth--;
+            if (!loopStack.empty() && loopStack.back() == braceDepth) {
+                loopStack.pop_back();
+            }
+        }
+        i++;
+    }
+    return true;
+}
+
 sk_sp<SkRuntimeEffect> CompileCachedShader(const std::string& cacheKey, const char* sksl, std::string* errorOut = nullptr) {
     static std::mutex sCacheMu;
     static std::unordered_map<std::string, sk_sp<SkRuntimeEffect>> sCache;
@@ -780,6 +883,18 @@ sk_sp<SkRuntimeEffect> CompileCachedShader(const std::string& cacheKey, const ch
             if (errorOut) *errorOut = eit->second;
             return nullptr;
         }
+    }
+    std::string guardReason;
+    if (!CheckMaliShaderSafety(sksl, &guardReason)) {
+        if (errorOut) *errorOut = guardReason;
+        RecordRuntimeError(cacheKey, "AM_EFFECT_GUARD blocked shader: " + guardReason);
+        std::lock_guard<std::mutex> lock(sCacheMu);
+        if (sLogged.insert(cacheKey).second) {
+            __android_log_print(ANDROID_LOG_WARN, "AM_EFFECT_GUARD", "Blocked unsafe shader (%s): %s",
+                                cacheKey.c_str(), guardReason.c_str());
+        }
+        sErrCache.emplace(fullKey, std::move(guardReason));
+        return nullptr;
     }
     auto result = SkRuntimeEffect::MakeForShader(SkString(sksl ? sksl : ""));
     sk_sp<SkRuntimeEffect> eff = std::move(result.effect);
@@ -1810,9 +1925,9 @@ float EffectRuntime::padOf(const Layer& layer, float t) const {
                     break;
                 }
             }
-            if (foundPad > 0.0f) total += foundPad;
-            else if (d->stages.size() > 1) total += 128.0f;
-            if (d->blurred) total += 64.0f;
+            if (foundPad > 0.0f) total += std::min(foundPad, 48.0f);
+            else if (d->stages.size() > 1) total += 48.0f;
+            if (d->blurred) total += 48.0f;
             continue;
         }
         size_t pos = 0;
@@ -1838,7 +1953,7 @@ float EffectRuntime::padOf(const Layer& layer, float t) const {
             }
         }
     }
-    return std::clamp(total, 0.0f, kWrapPixels);
+    return std::clamp(total, 0.0f, 48.0f);
 }
 
 bool EffectRuntime::steady(const Layer& layer, float from, float to) const {
@@ -2455,10 +2570,31 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
 
     const float t = layer.localTime(timeMs);
     int activeEffects = 0;
+    std::string effectSig;
     for (const LayerEffect& e : layer.effects) {
         if (e.hidden) continue;
+        effectSig += e.id;
+        effectSig.push_back(';');
         const Definition* d = find(e.id);
         if (!IsIdentityEffect(e, d ? &d->defaults : nullptr, t)) activeEffects++;
+    }
+    {
+        static std::mutex sLayerSigMu;
+        static std::unordered_map<std::string, std::string> sLayerEffectSigs;
+        bool sigChanged = false;
+        {
+            std::lock_guard<std::mutex> lock(sLayerSigMu);
+            auto [it, inserted] = sLayerEffectSigs.emplace(layer.id, effectSig);
+            if (!inserted && it->second != effectSig) {
+                it->second = effectSig;
+                sigChanged = true;
+            }
+        }
+        if (sigChanged) {
+            if (auto* dContext = GrAsDirectContext(canvas->recordingContext())) {
+                dContext->freeGpuResources();
+            }
+        }
     }
     if (activeEffects == 0) {
         source(canvas);
@@ -2507,7 +2643,7 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
     const float extraPad = lift < 0 && layerReaches ? padOf(layer, t) : 0.0f;
     SkRect frame = SkRect::MakeIWH(scene.width, scene.height);
     if (InsideGroup() && area.isFinite()) {
-        const float groupPad = extraPad > 0 ? extraPad : (layerReaches ? 200.0f : 0.0f);
+        const float groupPad = std::min(extraPad > 0 ? extraPad : (layerReaches ? 48.0f : 0.0f), 48.0f);
         frame.join(groupPad > 0 ? area.makeOutset(groupPad, groupPad) : area);
     }
     const SkRect bounds = WorldView() ? canvas->getLocalClipBounds() : frame;
@@ -2613,7 +2749,7 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
     const bool capture = !bent && lift < 0 && std::any_of(layer.effects.begin(), layer.effects.end(), [](const LayerEffect& e) { return !e.hidden && WrapsLayer(e.id); });
     const SkRect window = capture ? Budgeted(SkRect::MakeWH(at.width(), at.height()), local, canvas->getTotalMatrix(), kWrapPixels) : SkRect::MakeEmpty();
     SkRect drawn = SkRect::MakeEmpty();
-    const float around = bent ? margin : reaches(layer) ? std::max(extraPad, std::max(bounds.width(), bounds.height()) / 4) : 0;
+    const float around = bent ? margin : reaches(layer) ? std::min(48.0f, std::max(extraPad, std::max(bounds.width(), bounds.height()) / 4)) : 0;
     sk_sp<SkImageFilter> content = seesBehind ? record(source, &drawn, around, window.isEmpty() ? nullptr : &window) : nullptr;
     sk_sp<SkImageFilter> under = below && needs(layer, &Definition::below) ? record(below) : nullptr;
     const LayerEffect* adjustment = lift >= 0 ? &layer.effects[lift] : nullptr;
@@ -2734,9 +2870,11 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
     SkRect inside = local, layerBounds = bounds;
     const sk_sp<SkImageFilter> captured = capture && !seesBehind && !window.isEmpty() ? record(source, nullptr, 0, &window) : nullptr;
     if (!capture && !bent && !seesBehind && lift < 0 && reaches(layer)) {
-        const float expand = std::clamp(std::max(200.0f, extraPad), 200.0f, kWrapPixels);
+        const float expand = std::clamp(extraPad > 0.0f ? extraPad : 48.0f, 0.0f, 48.0f);
         SkRect wanted = at.makeOutset(expand, expand);
-        if (wanted.intersect(bounds.makeOutset(std::max(bounds.width() / 4, expand), std::max(bounds.height() / 4, expand)))) layerBounds.join(wanted);
+        const SkRect viewport = SkRect::MakeIWH(std::max(scene.width, 1), std::max(scene.height, 1));
+        const SkRect clampRect = (bounds.width() > 0 && bounds.height() > 0) ? bounds : viewport;
+        if (wanted.intersect(clampRect)) layerBounds.join(wanted);
     }
     bool hasNativeGlEffect = false;
     if (!seesBehind && !bent && !capture) {
