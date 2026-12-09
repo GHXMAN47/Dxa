@@ -493,17 +493,22 @@ std::string ResolveParamName(const LayerEffect& e, const std::map<std::string, A
             }
         }
     }
-    // Positional/indexed fallback (p0, p1, ...)
-    if (uniformName.size() >= 2 && uniformName[0] == 'p' &&
-        std::all_of(uniformName.begin() + 1, uniformName.end(), [](unsigned char c) { return std::isdigit(c); })) {
-        const size_t idx = (size_t)std::strtoul(uniformName.c_str() + 1, nullptr, 10);
-        if (idx < paramOrder.size()) {
-            *matchedUserParam = true;
-            return paramOrder[idx];
-        }
-        if (idx < e.props.size()) {
-            *matchedUserParam = true;
-            return e.props[idx].name;
+    // Positional/indexed fallback (p0, p1, uParam0, param0, u_param0, ...)
+    auto parseTrailingIndex = [&](const std::string& prefix) -> std::optional<size_t> {
+        if (uniformName.size() <= prefix.size() || uniformName.compare(0, prefix.size(), prefix) != 0) return std::nullopt;
+        if (!std::all_of(uniformName.begin() + prefix.size(), uniformName.end(), [](unsigned char c) { return std::isdigit(c); })) return std::nullopt;
+        return (size_t)std::strtoul(uniformName.c_str() + prefix.size(), nullptr, 10);
+    };
+    for (const char* prefix : {"p", "uParam", "param", "u_param"}) {
+        if (auto idx = parseTrailingIndex(prefix)) {
+            if (*idx < paramOrder.size()) {
+                *matchedUserParam = true;
+                return paramOrder[*idx];
+            }
+            if (*idx < e.props.size()) {
+                *matchedUserParam = true;
+                return e.props[*idx].name;
+            }
         }
     }
     // Normalized alphanumeric match (e.g. object_color -> objectColor, u_radius -> radius)
@@ -1826,14 +1831,14 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                         bool matchedUserParam = false;
                         const std::string paramName = ResolveParamName(e, defaults, d->paramMap, d->paramOrder, name, &matchedUserParam);
                         const bool automatic = !matchedUserParam;
-                        if (automatic && (name == "size" || name == "res" || name == "uResolution" || name == "resolution" || name == "iResolution" || name == "uSize")) {
+                        if (automatic && (name == "size" || name == "res" || name == "uResolution" || name == "u_resolution" || name == "resolution" || name == "iResolution" || name == "uSize" || name == "u_size" || name == "iChannelResolution")) {
                             const float rw = area.width() > 1.0f ? area.width() : (seen.width() > 1.0f ? seen.width() : (float)scene.width);
                             const float rh = area.height() > 1.0f ? area.height() : (seen.height() > 1.0f ? seen.height() : (float)scene.height);
                             if (n >= 3) v = {rw, rh, 1.0f};
                             else if (n == 2) v = {rw, rh};
                             else v = {rw};
                         }
-                        else if (automatic && (name == "time" || name == "uTime" || name == "iTime")) v = {e.owner ? (float)((layer.steppedMs(timeMs) - e.ownerStart) / 1000.0) : seconds};
+                        else if (automatic && (name == "time" || name == "uTime" || name == "u_time" || name == "iTime")) v = {e.owner ? (float)((layer.steppedMs(timeMs) - e.ownerStart) / 1000.0) : seconds};
                         else if (automatic && (name == "uProgress" || name == "progress")) {
                             const double span = std::max((double)(layer.endTime - layer.startTime), 1.0);
                             v = {std::clamp((float)((layer.steppedMs(timeMs) - layer.startTime) / span), 0.0f, 1.0f)};
@@ -1971,14 +1976,14 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                 bool matchedUserParam = false;
                 const std::string paramName = ResolveParamName(e, defaults, d->paramMap, d->paramOrder, name, &matchedUserParam);
                 const bool automatic = !matchedUserParam;
-                if (automatic && (name == "size" || name == "res" || name == "uResolution" || name == "resolution" || name == "iResolution" || name == "uSize")) {
+                if (automatic && (name == "size" || name == "res" || name == "uResolution" || name == "u_resolution" || name == "resolution" || name == "iResolution" || name == "uSize" || name == "u_size" || name == "iChannelResolution")) {
                     const float rw = area.width() > 1.0f ? area.width() : (seen.width() > 1.0f ? seen.width() : (float)scene.width);
                     const float rh = area.height() > 1.0f ? area.height() : (seen.height() > 1.0f ? seen.height() : (float)scene.height);
                     if (n >= 3) v = {rw, rh, 1.0f};
                     else if (n == 2) v = {rw, rh};
                     else v = {rw};
                 }
-                else if (automatic && (name == "time" || name == "uTime" || name == "iTime")) v = {e.owner ? (float)((layer.steppedMs(timeMs) - e.ownerStart) / 1000.0) : seconds};
+                else if (automatic && (name == "time" || name == "uTime" || name == "u_time" || name == "iTime")) v = {e.owner ? (float)((layer.steppedMs(timeMs) - e.ownerStart) / 1000.0) : seconds};
                 else if (automatic && (name == "uProgress" || name == "progress")) {
                     const double span = std::max((double)(layer.endTime - layer.startTime), 1.0);
                     v = {std::clamp((float)((layer.steppedMs(timeMs) - layer.startTime) / span), 0.0f, 1.0f)};
@@ -2498,7 +2503,7 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
     SkRect inside = local, layerBounds = bounds;
     const sk_sp<SkImageFilter> captured = capture && !seesBehind && !window.isEmpty() ? record(source, nullptr, 0, &window) : nullptr;
     if (!capture && !bent && !seesBehind && lift < 0 && reaches(layer)) {
-        const float expand = std::clamp(std::max(2.0f, extraPad), 2.0f, kWrapPixels);
+        const float expand = std::clamp(std::max(200.0f, extraPad), 200.0f, kWrapPixels);
         SkRect wanted = at.makeOutset(expand, expand);
         if (wanted.intersect(bounds.makeOutset(std::max(bounds.width() / 4, expand), std::max(bounds.height() / 4, expand)))) layerBounds.join(wanted);
     }
