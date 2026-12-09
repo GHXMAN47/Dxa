@@ -1302,12 +1302,13 @@ bool EngineImpl::moshFrame(const std::string& uri, int64_t layerId, int step, AH
 
 int EngineImpl::renderScene(Target* target, double timeMs, float scale, float dx, float dy,
                             uint32_t background, int64_t selectedId, int handles, const PreviewOptions& view) {
-    if (RenderCancelled()) return 0;
+    constexpr int kRenderCancelled = -2;
     static std::atomic<int> sPreviewProfileFrameCount{0};
     static constexpr bool kPreviewProfilingEnabled = true; // profiling switch (CPU/submission timing only)
     const int previewFrame = sPreviewProfileFrameCount.fetch_add(1, std::memory_order_relaxed);
     const bool logThisFrame = kPreviewProfilingEnabled && (previewFrame < 3 || (previewFrame % 10 == 0));
     const auto frameStart = std::chrono::steady_clock::now();
+    CancellableRenderScope cancelScope(true);
     const int rc = this->frame(target, 0, false, [&](SkCanvas* canvas) {
         fInteractivePreview = fActivePreview;
         const LayerEffects fx = this->layerEffects();
@@ -1322,6 +1323,7 @@ int EngineImpl::renderScene(Target* target, double timeMs, float scale, float dx
                             frameMs, target ? target->width : 0, target ? target->height : 0,
                             fPreviewProxyScale, fActivePreview ? 1 : 0, previewFrame, frameMs > 33.0 ? " slow=1" : "");
     }
+    if (rc == 0 && gCancelRender.load(std::memory_order_acquire)) return kRenderCancelled;
     return rc;
 }
 

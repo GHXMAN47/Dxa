@@ -21,6 +21,7 @@
 namespace am {
 
 std::atomic<bool> gCancelRender{false};
+thread_local bool gCancellableRender{false};
 
 struct LinkContext {
     std::vector<Layer> layers;

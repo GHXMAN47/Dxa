@@ -95,6 +95,7 @@ class EngineThread(private val background: Int, context: Context? = null, privat
     private val settleScrubRender = Runnable {
         if (scrubbing) {
             scrubbing = false
+            NativeEngine.setCancelRender(false)
             val activeView = view ?: requestedView
             if (activeView != null) {
                 mediaScene?.let { videos?.update(it, activeView.timeMs, playing, scrubbing = false) }
@@ -110,7 +111,6 @@ class EngineThread(private val background: Int, context: Context? = null, privat
         lastInteractiveInputMs = now
         if (rapid) {
             scrubbing = true
-            NativeEngine.setCancelRender(true)
             handler.removeCallbacks(settleScrubRender)
             handler.postDelayed(settleScrubRender, 500L)
         }
@@ -429,6 +429,7 @@ class EngineThread(private val background: Int, context: Context? = null, privat
             }
             target = engine().attach(surface, forEncoder = false)
             this.surface = surface
+            NativeEngine.setCancelRender(false)
             mediaScene?.let { videos?.update(it, requestedView?.timeMs ?: 0, playing) }
             val own = synchronized(shown) { shown.lastOrNull { it.surface === surface }?.view } ?: return
             if (own !== view) pendingView.set(own to viewSerial.incrementAndGet())
@@ -537,8 +538,11 @@ class EngineThread(private val background: Int, context: Context? = null, privat
         val wasPlaying = playing
         playing = value
         if (!value) {
+            val wasScrubbing = scrubbing
             scrubbing = false
+            NativeEngine.setCancelRender(false)
             handler.removeCallbacks(settleScrubRender)
+            if (wasScrubbing && !wasPlaying) requestRender()
         }
         mediaScene?.let { videos?.update(it, requestedView?.timeMs ?: 0, value) }
         if (wasPlaying && !value) requestRender()
@@ -726,17 +730,22 @@ class EngineThread(private val background: Int, context: Context? = null, privat
                 native.setInteractivePreview(interactive)
                 native.setPreviewProxyScale(proxyScale)
                 NativeEngine.setCancelRender(false)
-                if (target != 0L && native.renderScene(target, v.timeMs.toDouble(), v.scale, v.dx, v.dy, background, v.selectedId, v.handles, v) != 0) {
-                    Log.e("AMEngine", "preview rendering failed")
-                } else {
-                    if (watchedFrames >= 0 && ++watchedFrames >= GOOD_FRAMES) {
-                        watchedFrames = -1
-                        gpuCheck?.survived()
+                if (target != 0L) {
+                    val rc = native.renderScene(target, v.timeMs.toDouble(), v.scale, v.dx, v.dy, background, v.selectedId, v.handles, v)
+                    if (rc == -2) {
+                        if (!scrubbing && !closed && target != 0L) requestRender()
+                    } else if (rc != 0) {
+                        Log.e("AMEngine", "preview rendering failed")
+                    } else {
+                        if (watchedFrames >= 0 && ++watchedFrames >= GOOD_FRAMES) {
+                            watchedFrames = -1
+                            gpuCheck?.survived()
+                        }
+                        if (RenderStats.recording) RenderStats.add((System.nanoTime() - started) / 1e6, v.timeMs)
+                        renders++
+                        if (presentedTo.value !== surface) presentedTo.value = surface
+                        if (exact) renderedView.value = RenderedView(shownSerial, v.timeMs)
                     }
-                    if (RenderStats.recording) RenderStats.add((System.nanoTime() - started) / 1e6, v.timeMs)
-                    renders++
-                    if (presentedTo.value !== surface) presentedTo.value = surface
-                    if (exact) renderedView.value = RenderedView(shownSerial, v.timeMs)
                 }
             }
         } catch (e: Exception) {

@@ -238,6 +238,7 @@ JNIEXPORT jint JNICALL JNI_FN(nativeRenderScene)(JNIEnv* env, jclass, jlong engi
                                                  jlong selectedId, jint handles, jboolean pixels, jint pixelDivisor,
                                                  jfloat gridSpacing, jint solo, jlongArray soloIds,
                                                  jfloatArray guides, jfloat refPx) {
+    am::gCancelRender.store(false, std::memory_order_release);
     am::PreviewOptions view;
     view.pixels = pixels;
     view.pixelDivisor = pixelDivisor;

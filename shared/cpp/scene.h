@@ -407,6 +407,12 @@ bool InsideGroup();
 bool EffectOwnerMatrix(int64_t owner, double timeMs, SkMatrix* matrix);
 std::string AuditAllShaders(const std::string& jsonList);
 extern std::atomic<bool> gCancelRender;
-inline bool RenderCancelled() { return gCancelRender.load(std::memory_order_acquire); }
+extern thread_local bool gCancellableRender;
+inline bool RenderCancelled() { return gCancellableRender && gCancelRender.load(std::memory_order_acquire); }
+struct CancellableRenderScope {
+    bool previous;
+    explicit CancellableRenderScope(bool enable = true) : previous(gCancellableRender) { gCancellableRender = enable; }
+    ~CancellableRenderScope() { gCancellableRender = previous; }
+};
 
 }
