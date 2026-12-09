@@ -506,6 +506,35 @@ std::string ResolveParamName(const LayerEffect& e, const std::map<std::string, A
             return e.props[idx].name;
         }
     }
+    // Normalized alphanumeric match (e.g. object_color -> objectColor, u_radius -> radius)
+    auto normAlnum = [](const std::string& s) {
+        std::string out;
+        out.reserve(s.size());
+        for (unsigned char c : s) {
+            if (std::isalnum(c)) out.push_back((char)std::tolower(c));
+        }
+        return out;
+    };
+    std::string normU = normAlnum(uniformName);
+    if (normU.size() > 1 && normU[0] == 'u') normU = normU.substr(1);
+    else if (normU.size() > 1 && normU[0] == 'p') normU = normU.substr(1);
+    const std::string normFull = normAlnum(uniformName);
+    for (const Property& p : e.props) {
+        const std::string np = normAlnum(p.name);
+        if (np == normFull || (!normU.empty() && np == normU)) {
+            *matchedUserParam = true;
+            return p.name;
+        }
+    }
+    if (defaults) {
+        for (const auto& kv : *defaults) {
+            const std::string nk = normAlnum(kv.first);
+            if (nk == normFull || (!normU.empty() && nk == normU)) {
+                *matchedUserParam = true;
+                return kv.first;
+            }
+        }
+    }
     *matchedUserParam = false;
     return uniformName;
 }
@@ -1373,7 +1402,11 @@ std::string EffectRuntime::load(const std::string& xml) {
             }
             if (shader->findChild("backdrop") || shader->findChild("amzt_backdrop")) d.backdrop = true;
             if (shader->findChild("below") || shader->findChild("amzt_below")) d.below = true;
-            if (shader->findUniform("time") && Mentions(sSksl, "time") > 1) d.timed = true;
+            if ((shader->findUniform("time") && Mentions(sSksl, "time") > 1) ||
+                shader->findUniform("uTime") || shader->findUniform("iTime") ||
+                shader->findUniform("uProgress") || shader->findUniform("progress")) {
+                d.timed = true;
+            }
             float ds = 1.0f;
             if (const char* rawDs = c->attr("downsample"); rawDs && *rawDs) {
                 const float parsed = std::strtof(rawDs, nullptr);
@@ -1430,8 +1463,10 @@ std::string EffectRuntime::load(const std::string& xml) {
         d.below = shader->findChild("below") != nullptr || shader->findChild("amzt_below") != nullptr;
         d.extent = shader->findChild("extent") != nullptr;
         d.pointwise = Pointwise(sksl);
-        d.timed = (shader->findUniform("time") && Mentions(sksl, "time") > 1) || shader->findUniform("beat") ||
-                  shader->findUniform("beatTime") || shader->findUniform("beatIndex");
+        d.timed = (shader->findUniform("time") && Mentions(sksl, "time") > 1) ||
+                  shader->findUniform("uTime") || shader->findUniform("iTime") ||
+                  shader->findUniform("uProgress") || shader->findUniform("progress") ||
+                  shader->findUniform("beat") || shader->findUniform("beatTime") || shader->findUniform("beatIndex");
         const bool oriented = shader->findUniform("orient") != nullptr;
         if (added || oriented) NoteOrientedEffect(id, oriented);
         d.palette = shader->findChild("palette") != nullptr;
@@ -1599,13 +1634,16 @@ float EffectRuntime::padOf(const Layer& layer, float t) const {
         const Definition* d = find(e.id);
         if (!d) continue;
         if (d->padExpr.empty()) {
-            for (const char* k : {"radius", "blur", "blurRadius", "glowWidth", "bleed", "spread"}) {
+            float foundPad = 0.0f;
+            for (const char* k : {"radius", "blur", "blurRadius", "glowWidth", "glowRadius", "bleed", "spread", "shadowDistance", "distance", "feather", "softness"}) {
                 const float v = std::abs(Value(e, &d->defaults, k, 0, t, 0.0f));
                 if (std::isfinite(v) && v > 0.0f) {
-                    total += v;
+                    foundPad = v;
                     break;
                 }
             }
+            if (foundPad > 0.0f) total += foundPad;
+            else if (d->stages.size() > 1) total += 128.0f;
             if (d->blurred) total += 64.0f;
             continue;
         }
@@ -1788,7 +1826,13 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                         bool matchedUserParam = false;
                         const std::string paramName = ResolveParamName(e, defaults, d->paramMap, d->paramOrder, name, &matchedUserParam);
                         const bool automatic = !matchedUserParam;
-                        if (automatic && (name == "size" || name == "res" || name == "uResolution" || name == "resolution" || name == "iResolution" || name == "uSize")) v = {area.width(), area.height()};
+                        if (automatic && (name == "size" || name == "res" || name == "uResolution" || name == "resolution" || name == "iResolution" || name == "uSize")) {
+                            const float rw = area.width() > 1.0f ? area.width() : (seen.width() > 1.0f ? seen.width() : (float)scene.width);
+                            const float rh = area.height() > 1.0f ? area.height() : (seen.height() > 1.0f ? seen.height() : (float)scene.height);
+                            if (n >= 3) v = {rw, rh, 1.0f};
+                            else if (n == 2) v = {rw, rh};
+                            else v = {rw};
+                        }
                         else if (automatic && (name == "time" || name == "uTime" || name == "iTime")) v = {e.owner ? (float)((layer.steppedMs(timeMs) - e.ownerStart) / 1000.0) : seconds};
                         else if (automatic && (name == "uProgress" || name == "progress")) {
                             const double span = std::max((double)(layer.endTime - layer.startTime), 1.0);
@@ -1812,6 +1856,10 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                         else if ((u.isColor() || d->colorParams.count(paramName) > 0) && n == 4) {
                             v = {Value(e, defaults, paramName, 1, t, 0), Value(e, defaults, paramName, 2, t, 0),
                                  Value(e, defaults, paramName, 3, t, 0), Value(e, defaults, paramName, 0, t, 1)};
+                        }
+                        else if ((u.isColor() || d->colorParams.count(paramName) > 0) && n == 3) {
+                            v = {Value(e, defaults, paramName, 1, t, 0), Value(e, defaults, paramName, 2, t, 0),
+                                 Value(e, defaults, paramName, 3, t, 0)};
                         }
                         else {
                             for (int i = 0; i < n; i++) v[i] = Value(e, defaults, paramName, i, t, 0);
@@ -1923,7 +1971,13 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                 bool matchedUserParam = false;
                 const std::string paramName = ResolveParamName(e, defaults, d->paramMap, d->paramOrder, name, &matchedUserParam);
                 const bool automatic = !matchedUserParam;
-                if (automatic && (name == "size" || name == "res" || name == "uResolution" || name == "resolution" || name == "iResolution" || name == "uSize")) v = {area.width(), area.height()};
+                if (automatic && (name == "size" || name == "res" || name == "uResolution" || name == "resolution" || name == "iResolution" || name == "uSize")) {
+                    const float rw = area.width() > 1.0f ? area.width() : (seen.width() > 1.0f ? seen.width() : (float)scene.width);
+                    const float rh = area.height() > 1.0f ? area.height() : (seen.height() > 1.0f ? seen.height() : (float)scene.height);
+                    if (n >= 3) v = {rw, rh, 1.0f};
+                    else if (n == 2) v = {rw, rh};
+                    else v = {rw};
+                }
                 else if (automatic && (name == "time" || name == "uTime" || name == "iTime")) v = {e.owner ? (float)((layer.steppedMs(timeMs) - e.ownerStart) / 1000.0) : seconds};
                 else if (automatic && (name == "uProgress" || name == "progress")) {
                     const double span = std::max((double)(layer.endTime - layer.startTime), 1.0);
@@ -1968,6 +2022,10 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                 else if ((u.isColor() || d->colorParams.count(paramName) > 0) && n == 4) {
                     v = {Value(e, defaults, paramName, 1, t, 0), Value(e, defaults, paramName, 2, t, 0),
                          Value(e, defaults, paramName, 3, t, 0), Value(e, defaults, paramName, 0, t, 1)};
+                }
+                else if ((u.isColor() || d->colorParams.count(paramName) > 0) && n == 3) {
+                    v = {Value(e, defaults, paramName, 1, t, 0), Value(e, defaults, paramName, 2, t, 0),
+                         Value(e, defaults, paramName, 3, t, 0)};
                 }
                 else {
                     const float paramScale = e.id == "absent.flip" && (name == "position" || name == "pivot") ? tEffectScale : 1;

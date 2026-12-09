@@ -326,7 +326,7 @@ private fun parseAfterZ(json: JSONObject): EffectDefinition? {
         }.filter { it.sksl.isNotBlank() }
     } else emptyList()
 
-    val sksl = json.optString("sksl").takeIf { it.isNotBlank() }
+    val sksl = if (json.isNull("sksl")) null else json.optString("sksl").takeIf { it.isNotBlank() && it != "null" }
     if (stages.isEmpty() && sksl == null) return null
 
     val iterations = if (json.isNull("iterations")) null

@@ -228,7 +228,7 @@ data class EffectDefinition(
             val key = json.getString("id")
             val params = json.optJSONArray("params") ?: JSONArray()
             val native = json.optBoolean("native")
-            val sksl = json.optString("sksl").takeIf { it.isNotBlank() }
+            val sksl = if (json.isNull("sksl")) null else json.optString("sksl").takeIf { it.isNotBlank() && it != "null" }
             val stages = json.optJSONArray("stages")?.let { array ->
                 List(array.length()) { i ->
                     val stage = array.getJSONObject(i)
