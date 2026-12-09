@@ -389,13 +389,30 @@ class EngineThread(private val background: Int, context: Context? = null, privat
 
     private fun topSurface(): Surface? = shown.lastOrNull { it.surface?.isValid == true }?.surface
 
-    fun attach(owner: Any, surface: Surface? = null) {
+    private val surfaceGeneration = java.util.concurrent.atomic.AtomicLong(0L)
+
+    fun surfaceCreated(owner: Any, surface: Surface, width: Int = 0, height: Int = 0) {
+        surfaceGeneration.incrementAndGet()
+        if (surface.isValid && width > 0 && height > 0) {
+            attach(owner, surface, width, height)
+        } else {
+            synchronized(shown) {
+                val entry = shown.firstOrNull { it.owner === owner } ?: Shown(owner).also { shown += it }
+                if (surface.isValid) entry.surface = surface
+            }
+        }
+    }
+
+    fun attach(owner: Any, surface: Surface? = null, width: Int = 0, height: Int = 0) {
+        if (surface != null && !surface.isValid) return
         val top = synchronized(shown) {
             val entry = shown.firstOrNull { it.owner === owner } ?: Shown(owner).also { shown += it }
             if (surface != null) entry.surface = surface
             topSurface()
         }
-        if (surface != null && top === surface) attachSoon(surface)
+        if (surface != null && top === surface && (width <= 0 && height <= 0 || (width > 0 && height > 0))) {
+            attachSoon(surface)
+        }
     }
 
     fun forget(owner: Any) {
@@ -415,7 +432,7 @@ class EngineThread(private val background: Int, context: Context? = null, privat
     }
 
     private fun attachNow(surface: Surface, retry: Boolean) {
-        if (closed || synchronized(shown) { topSurface() } !== surface) return
+        if (closed || !surface.isValid || synchronized(shown) { topSurface() } !== surface) return
         try {
             val previous = target
             target = 0L
@@ -427,12 +444,13 @@ class EngineThread(private val background: Int, context: Context? = null, privat
                 watchedFrames = 0
                 closeWatchLater()
             }
+            NativeEngine.setCancelRender(false)
             target = engine().attach(surface, forEncoder = false)
             this.surface = surface
             NativeEngine.setCancelRender(false)
             mediaScene?.let { videos?.update(it, requestedView?.timeMs ?: 0, playing) }
-            val own = synchronized(shown) { shown.lastOrNull { it.surface === surface }?.view } ?: return
-            if (own !== view) pendingView.set(own to viewSerial.incrementAndGet())
+            val own = synchronized(shown) { shown.lastOrNull { it.surface === surface }?.view }
+            if (own != null && own !== view) pendingView.set(own to viewSerial.incrementAndGet())
             renderNow()
         } catch (e: Exception) {
             Log.e("AMEngine", "preview attachment failed", e)
@@ -442,11 +460,13 @@ class EngineThread(private val background: Int, context: Context? = null, privat
     }
 
     fun detach(surface: Surface) {
+        val expectedGeneration = surfaceGeneration.incrementAndGet()
         synchronized(shown) { shown.forEach { if (it.surface === surface) it.surface = null } }
         NativeEngine.setCancelRender(true)
         val done = CountDownLatch(1)
         val release = Runnable {
             try {
+                if (surfaceGeneration.get() != expectedGeneration) return@Runnable
                 if (this.surface === surface) {
                     val previous = target
                     target = 0L

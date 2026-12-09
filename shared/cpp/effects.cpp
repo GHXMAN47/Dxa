@@ -628,9 +628,10 @@ uniform shader image;
 uniform float n;
 half4 main(float2 p) {
     float best = n;
-    for (int i = -24; i <= 24; i++) {
-        float d = abs(float(i));
-        if (d < best && image.eval(p + float2(float(i), 0.0)).a > 0.5) best = d;
+    for (int k = 0; k < 16; k++) {
+        float i = -24.0 + float(k) * (48.0 / 15.0);
+        float d = abs(i);
+        if (d < best && image.eval(p + float2(i, 0.0)).a > 0.5) best = d;
     }
     return half4(half(best / n), 0.0, 0.0, 1.0);
 }
@@ -641,10 +642,11 @@ uniform shader image;
 uniform float n;
 half4 main(float2 p) {
     float best = n;
-    for (int j = -24; j <= 24; j++) {
-        float dy = abs(float(j));
+    for (int k = 0; k < 16; k++) {
+        float j = -24.0 + float(k) * (48.0 / 15.0);
+        float dy = abs(j);
         if (dy < best) {
-            half4 s = image.eval(p + float2(0.0, float(j)));
+            half4 s = image.eval(p + float2(0.0, j));
             float h = (float(s.r) + 1.0 - float(s.a)) * n;
             best = min(best, sqrt(h * h + dy * dy));
         }
@@ -804,6 +806,89 @@ sk_sp<SkRuntimeEffect> CompileCachedShader(const std::string& cacheKey, const ch
     }
     return eff;
 }
+
+struct PooledSurfaceEntry {
+    uintptr_t ctx = 0;
+    int width = 0;
+    int height = 0;
+    sk_sp<SkSurface> surface;
+};
+
+class OffscreenSurfacePool {
+public:
+    static OffscreenSurfacePool& Instance() {
+        static OffscreenSurfacePool pool;
+        return pool;
+    }
+
+    sk_sp<SkSurface> acquire(SkCanvas* canvas, const SkImageInfo& info) {
+        if (!canvas || info.width() <= 0 || info.height() <= 0) return nullptr;
+        const uintptr_t ctx = reinterpret_cast<uintptr_t>(canvas->recordingContext());
+        {
+            std::lock_guard<std::mutex> lock(fMu);
+            for (auto it = fPool.begin(); it != fPool.end(); ++it) {
+                if (it->ctx == ctx && it->width == info.width() && it->height == info.height()) {
+                    sk_sp<SkSurface> surf = std::move(it->surface);
+                    fPool.erase(it);
+                    return surf;
+                }
+            }
+        }
+        return canvas->makeSurface(info);
+    }
+
+    void release(uintptr_t ctx, int width, int height, sk_sp<SkSurface> surface) {
+        if (!surface || width <= 0 || height <= 0) return;
+        std::lock_guard<std::mutex> lock(fMu);
+        constexpr size_t kMaxPooledSurfaces = 6;
+        if (fPool.size() >= kMaxPooledSurfaces) {
+            fPool.pop_front();
+        }
+        fPool.push_back({ctx, width, height, std::move(surface)});
+    }
+
+private:
+    std::mutex fMu;
+    std::list<PooledSurfaceEntry> fPool;
+};
+
+struct PooledSurfaceLease {
+    uintptr_t ctx = 0;
+    int width = 0;
+    int height = 0;
+    sk_sp<SkSurface> surface;
+
+    PooledSurfaceLease() = default;
+    PooledSurfaceLease(SkCanvas* canvas, const SkImageInfo& info)
+        : ctx(canvas ? reinterpret_cast<uintptr_t>(canvas->recordingContext()) : 0),
+          width(info.width()),
+          height(info.height()),
+          surface(OffscreenSurfacePool::Instance().acquire(canvas, info)) {}
+    ~PooledSurfaceLease() {
+        if (surface) OffscreenSurfacePool::Instance().release(ctx, width, height, std::move(surface));
+    }
+    PooledSurfaceLease(const PooledSurfaceLease&) = delete;
+    PooledSurfaceLease& operator=(const PooledSurfaceLease&) = delete;
+    PooledSurfaceLease(PooledSurfaceLease&& other) noexcept
+        : ctx(other.ctx), width(other.width), height(other.height), surface(std::move(other.surface)) {
+        other.ctx = 0;
+        other.width = 0;
+        other.height = 0;
+    }
+    PooledSurfaceLease& operator=(PooledSurfaceLease&& other) noexcept {
+        if (this != &other) {
+            if (surface) OffscreenSurfacePool::Instance().release(ctx, width, height, std::move(surface));
+            ctx = other.ctx;
+            width = other.width;
+            height = other.height;
+            surface = std::move(other.surface);
+            other.ctx = 0;
+            other.width = 0;
+            other.height = 0;
+        }
+        return *this;
+    }
+};
 
 const char* const kEdgeGlowEdges = R"(
 uniform shader image;
@@ -998,8 +1083,9 @@ half4 main(float2 p) {
     float2 c = p + shift;
     float4 sum = float4(0.0);
     float total = 0.0;
-    for (int i = 1; i <= 129; i++) {
-        float k = float(i);
+    float step = max(1.0, (n + 1.0) / 16.0);
+    for (int i = 1; i <= 16; i++) {
+        float k = float(i) * step;
         if (k > n + 1.0) break;
         float w = k <= n ? 1.0 : f;
         float2 o = dir * (k - 0.5);
@@ -1029,12 +1115,14 @@ half4 main(float2 p) {
     float2 lo = screen.xy + 0.5;
     float2 hi = screen.zw - 0.5;
     float4 sum = float4(0.0);
-    for (int i = 0; i < 128; i++) {
+    float sampleCount = clamp(ceil(count), 1.0, 16.0);
+    float step = max(1.0, count / sampleCount);
+    for (int i = 0; i < 16; i++) {
         float k = float(i);
-        if (k >= count) break;
-        sum += float4(image.eval(clamp(p + dir * (first + k * spacing), lo, hi)));
+        if (k >= sampleCount) break;
+        sum += float4(image.eval(clamp(p + dir * (first + k * step * spacing), lo, hi)));
     }
-    return half4(sum / max(count, 1.0));
+    return half4(sum / sampleCount);
 }
 )")).effect;
     if (!effect) return input;
@@ -2843,11 +2931,15 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
             if (curMax > 0 && curMax * downScale > kMaxPingPongEdge) {
                 downScale = (float)kMaxPingPongEdge / (float)curMax;
             }
-            const int pw = hasCacheKey ? cachePw : std::max(1, (int)std::round(origW * downScale));
-            const int ph = hasCacheKey ? cachePh : std::max(1, (int)std::round(origH * downScale));
+            const int maxViewportW = device ? std::max(1, device->width() + 48) : kMaxPingPongEdge;
+            const int maxViewportH = device ? std::max(1, device->height() + 48) : kMaxPingPongEdge;
+            const int pw = std::min(maxViewportW, hasCacheKey ? cachePw : std::max(1, (int)std::round(origW * downScale)));
+            const int ph = std::min(maxViewportH, hasCacheKey ? cachePh : std::max(1, (int)std::round(origH * downScale)));
             const SkImageInfo surfInfo = SkImageInfo::Make(pw, ph, kRGBA_8888_SkColorType, kPremul_SkAlphaType, SkColorSpace::MakeSRGB());
-            sk_sp<SkSurface> ping = canvas->makeSurface(surfInfo);
-            sk_sp<SkSurface> pong = canvas->makeSurface(surfInfo);
+            PooledSurfaceLease pingLease(canvas, surfInfo);
+            PooledSurfaceLease pongLease(canvas, surfInfo);
+            sk_sp<SkSurface> ping = pingLease.surface;
+            sk_sp<SkSurface> pong = pongLease.surface;
             if (ping && pong) {
                 const int surfaceAllocCount = 2;
                 const size_t intermediateBytes = (size_t)pw * ph * 4 * 2;
@@ -3077,8 +3169,14 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
     paint.setImageFilter(finalFilter);
     if (lift < 0) {
         if (hasCacheKey) {
+            SkDevice* cacheDev = SkCanvasPriv::TopDevice(canvas);
+            if (cacheDev) {
+                cachePw = std::min(cachePw, std::max(1, cacheDev->width() + 48));
+                cachePh = std::min(cachePh, std::max(1, cacheDev->height() + 48));
+            }
             const SkImageInfo info = SkImageInfo::Make(cachePw, cachePh, kRGBA_8888_SkColorType, kPremul_SkAlphaType, SkColorSpace::MakeSRGB());
-            if (sk_sp<SkSurface> surface = SkSurfaces::RenderTarget(canvas->recordingContext(), skgpu::Budgeted::kYes, info)) {
+            PooledSurfaceLease surfaceLease(canvas, info);
+            if (sk_sp<SkSurface> surface = surfaceLease.surface) {
                 const auto passStart = std::chrono::steady_clock::now();
                 const int surfaceAllocCount = 1;
                 const size_t intermediateBytes = (size_t)cachePw * cachePh * 4;
@@ -3518,15 +3616,12 @@ std::string AuditAllShaders(const std::string& jsonList) {
         compiled.reserve(stages.size());
         std::string compileErr;
         for (size_t sIdx = 0; sIdx < stages.size(); sIdx++) {
-            auto result = SkRuntimeEffect::MakeForShader(SkString(stages[sIdx].sksl));
-            if (!result.effect) {
-                std::string text = result.errorText.c_str();
-                const size_t nl = text.find('\n');
-                if (nl != std::string::npos) text.resize(nl);
-                compileErr = text;
+            sk_sp<SkRuntimeEffect> eff = CompileCachedShader(effId + "#" + std::to_string(sIdx), stages[sIdx].sksl.c_str(), &compileErr);
+            if (!eff) {
+                if (compileErr.empty()) compileErr = "compile failed";
                 break;
             }
-            compiled.push_back(std::move(result.effect));
+            compiled.push_back(std::move(eff));
         }
         if (!compileErr.empty()) {
             compileFailed++;

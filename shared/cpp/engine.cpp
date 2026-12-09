@@ -709,6 +709,7 @@ sk_sp<SkSurface> EngineImpl::wrapSwapchainImage(VkImage image, VkFormat format,
 }
 
 Target* EngineImpl::attach(ANativeWindow* window, bool forEncoder) {
+    gCancelRender.store(false, std::memory_order_release);
     if (fGpuFailed) return nullptr;
     auto t = std::make_unique<Target>();
     ANativeWindow_acquire(window);
@@ -1302,7 +1303,7 @@ bool EngineImpl::moshFrame(const std::string& uri, int64_t layerId, int step, AH
 
 int EngineImpl::renderScene(Target* target, double timeMs, float scale, float dx, float dy,
                             uint32_t background, int64_t selectedId, int handles, const PreviewOptions& view) {
-    constexpr int kRenderCancelled = -2;
+    gCancelRender.store(false, std::memory_order_release);
     static std::atomic<int> sPreviewProfileFrameCount{0};
     static constexpr bool kPreviewProfilingEnabled = true; // profiling switch (CPU/submission timing only)
     const int previewFrame = sPreviewProfileFrameCount.fetch_add(1, std::memory_order_relaxed);
@@ -1318,12 +1319,15 @@ int EngineImpl::renderScene(Target* target, double timeMs, float scale, float dx
         SetFastShutterBlur(false);
     });
     const double frameMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - frameStart).count();
+    __android_log_print(ANDROID_LOG_INFO, "AM_RENDER",
+                        "nativeRenderScene width=%d height=%d layerCount=%zu presented=%d rc=%d",
+                        target ? target->width : 0, target ? target->height : 0,
+                        fScene.layers.size(), rc == 0 ? 1 : 0, rc);
     if (logThisFrame || (kPreviewProfilingEnabled && frameMs > 33.0)) {
         __android_log_print(ANDROID_LOG_INFO, "AMPerf", "preview_frame cpu_submit_ms=%.2f res=%dx%d proxy=%.2f interactive=%d frame=%d%s",
                             frameMs, target ? target->width : 0, target ? target->height : 0,
                             fPreviewProxyScale, fActivePreview ? 1 : 0, previewFrame, frameMs > 33.0 ? " slow=1" : "");
     }
-    if (rc == 0 && gCancelRender.load(std::memory_order_acquire)) return kRenderCancelled;
     return rc;
 }
 
@@ -1842,6 +1846,11 @@ int EngineImpl::glFrame(Target* target, int64_t presentTimeNs, bool sync, const 
     }
     eglQuerySurface(fDisplay, target->eglSurface, EGL_WIDTH, &target->width);
     eglQuerySurface(fDisplay, target->eglSurface, EGL_HEIGHT, &target->height);
+    if (target->width <= 0 || target->height <= 0) {
+        LOGE("glFrame: invalid surface size %dx%d", target->width, target->height);
+        eglMakeCurrent(fDisplay, fPbuffer, fPbuffer, fContext);
+        return -2;
+    }
     fGanesh->resetContext(kRenderTarget_GrGLBackendState);
     GrGLFramebufferInfo framebuffer;
     framebuffer.fFBOID = 0;
