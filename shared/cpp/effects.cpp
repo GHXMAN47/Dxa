@@ -463,8 +463,10 @@ std::string ResolveParamName(const LayerEffect& e, const std::map<std::string, A
         *matchedUserParam = true;
         return uniformName;
     }
-    // Try stripping leading 'u' prefix (e.g. uRadius -> radius, uColor -> color)
-    if (uniformName.size() >= 2 && uniformName[0] == 'u' && std::isupper((unsigned char)uniformName[1])) {
+    // Try stripping leading 'u', 'a', 'm', 'p' prefix (e.g. uRadius -> radius, aColor -> color, mSize -> size)
+    if (uniformName.size() >= 2 &&
+        (uniformName[0] == 'u' || uniformName[0] == 'a' || uniformName[0] == 'm' || uniformName[0] == 'p') &&
+        std::isupper((unsigned char)uniformName[1])) {
         std::string stripped = uniformName.substr(1);
         stripped[0] = (char)std::tolower((unsigned char)stripped[0]);
         if (HasParam(e, defaults, stripped)) {
@@ -474,12 +476,23 @@ std::string ResolveParamName(const LayerEffect& e, const std::map<std::string, A
     }
     // Case-insensitive match against defaults / layer props
     const std::string lower = ToLowerAscii(uniformName);
-    const std::string lowerNoU = (uniformName.size() >= 2 && (uniformName[0] == 'u' || uniformName[0] == 'U'))
+    const std::string lowerNoPrefix = (uniformName.size() >= 2 &&
+        (uniformName[0] == 'u' || uniformName[0] == 'U' ||
+         uniformName[0] == 'a' || uniformName[0] == 'A' ||
+         uniformName[0] == 'm' || uniformName[0] == 'M'))
         ? ToLowerAscii(uniformName.substr(1))
+        : std::string();
+    const std::string lowerNoUnderscorePrefix = (uniformName.size() >= 3 && uniformName[1] == '_' &&
+        (uniformName[0] == 'u' || uniformName[0] == 'U' ||
+         uniformName[0] == 'a' || uniformName[0] == 'A' ||
+         uniformName[0] == 'm' || uniformName[0] == 'M'))
+        ? ToLowerAscii(uniformName.substr(2))
         : std::string();
     for (const Property& p : e.props) {
         const std::string pl = ToLowerAscii(p.name);
-        if (pl == lower || (!lowerNoU.empty() && pl == lowerNoU)) {
+        if (pl == lower ||
+            (!lowerNoPrefix.empty() && pl == lowerNoPrefix) ||
+            (!lowerNoUnderscorePrefix.empty() && pl == lowerNoUnderscorePrefix)) {
             *matchedUserParam = true;
             return p.name;
         }
@@ -487,19 +500,21 @@ std::string ResolveParamName(const LayerEffect& e, const std::map<std::string, A
     if (defaults) {
         for (const auto& kv : *defaults) {
             const std::string kl = ToLowerAscii(kv.first);
-            if (kl == lower || (!lowerNoU.empty() && kl == lowerNoU)) {
+            if (kl == lower ||
+                (!lowerNoPrefix.empty() && kl == lowerNoPrefix) ||
+                (!lowerNoUnderscorePrefix.empty() && kl == lowerNoUnderscorePrefix)) {
                 *matchedUserParam = true;
                 return kv.first;
             }
         }
     }
-    // Positional/indexed fallback (p0, p1, uParam0, param0, u_param0, ...)
+    // Positional/indexed fallback (p0, p1, uParam0, param0, u_param0, aParam0, mParam0, ...)
     auto parseTrailingIndex = [&](const std::string& prefix) -> std::optional<size_t> {
         if (uniformName.size() <= prefix.size() || uniformName.compare(0, prefix.size(), prefix) != 0) return std::nullopt;
         if (!std::all_of(uniformName.begin() + prefix.size(), uniformName.end(), [](unsigned char c) { return std::isdigit(c); })) return std::nullopt;
         return (size_t)std::strtoul(uniformName.c_str() + prefix.size(), nullptr, 10);
     };
-    for (const char* prefix : {"p", "uParam", "param", "u_param"}) {
+    for (const char* prefix : {"p", "uParam", "param", "u_param", "aParam", "mParam"}) {
         if (auto idx = parseTrailingIndex(prefix)) {
             if (*idx < paramOrder.size()) {
                 *matchedUserParam = true;
@@ -521,8 +536,7 @@ std::string ResolveParamName(const LayerEffect& e, const std::map<std::string, A
         return out;
     };
     std::string normU = normAlnum(uniformName);
-    if (normU.size() > 1 && normU[0] == 'u') normU = normU.substr(1);
-    else if (normU.size() > 1 && normU[0] == 'p') normU = normU.substr(1);
+    if (normU.size() > 1 && (normU[0] == 'u' || normU[0] == 'a' || normU[0] == 'm' || normU[0] == 'p')) normU = normU.substr(1);
     const std::string normFull = normAlnum(uniformName);
     for (const Property& p : e.props) {
         const std::string np = normAlnum(p.name);
@@ -546,7 +560,10 @@ std::string ResolveParamName(const LayerEffect& e, const std::map<std::string, A
             "size", "res", "uResolution", "u_resolution", "resolution", "iResolution",
             "uSize", "u_size", "iChannelResolution", "time", "uTime", "u_time", "iTime",
             "uProgress", "progress", "layer", "fromLayer", "toLayer", "screen",
-            "amzIteration", "amzPass", "duration", "visible", "pixel", "cycles",
+            "amzIteration", "amzPass", "amzScale", "amzPivot", "amzVelocity",
+            "amzAngularVelocity", "amzScaleVelocity", "amzStartTime", "amzEndTime",
+            "nmModel", "nmView", "nmProj",
+            "duration", "visible", "pixel", "cycles",
             "orient", "paletteSize", "paletteSpread", "swatches", "glyphCount",
             "glyphColumns", "glyphCell", "sourceInset", "beat", "beatTime", "beatIndex"
         };
@@ -1882,16 +1899,23 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                         std::lock_guard<std::mutex> lock(sDiagLogMu);
                         shouldLogDiag = sLoggedRuntimeEffects.insert(e.id).second;
                     }
+                    std::optional<particles::Beat> beat;
+                    const auto beatNow = [&]() -> const particles::Beat& {
+                        if (!beat) beat = particles::LastBeat(scene.beats, timeMs / 1000.0, 1 << std::clamp((int)std::lround(Value(e, defaults, "beats", 0, t, 0)), 0, 2),
+                                                              Value(e, defaults, "offset", 0, t, 0), Value(e, defaults, "bpm", 0, t, 120));
+                        return *beat;
+                    };
+                    const float rw = std::max(area.width() > 1.0f ? area.width() : (seen.width() > 1.0f ? seen.width() : (float)scene.width), 1.0f);
+                    const float rh = std::max(area.height() > 1.0f ? area.height() : (seen.height() > 1.0f ? seen.height() : (float)scene.height), 1.0f);
+                    const float durSec = layer.endTime > layer.startTime ? std::max((float)((layer.endTime - layer.startTime) / 1000.0), 0.001f) : 2.0f;
                     for (const SkRuntimeEffect::Uniform& u : st.shader->uniforms()) {
                         const std::string name(u.name);
                         const int n = (int)(u.sizeInBytes() / 4);
-                        std::vector<float> v(n);
+                        std::vector<float> v(n, 0.0f);
                         bool matchedUserParam = false;
                         const std::string paramName = ResolveParamName(e, defaults, d->paramMap, d->paramOrder, name, &matchedUserParam);
                         const bool automatic = !matchedUserParam;
                         if (automatic && (name == "size" || name == "res" || name == "uResolution" || name == "u_resolution" || name == "resolution" || name == "iResolution" || name == "uSize" || name == "u_size" || name == "iChannelResolution")) {
-                            const float rw = area.width() > 1.0f ? area.width() : (seen.width() > 1.0f ? seen.width() : (float)scene.width);
-                            const float rh = area.height() > 1.0f ? area.height() : (seen.height() > 1.0f ? seen.height() : (float)scene.height);
                             if (n >= 3) v = {rw, rh, 1.0f};
                             else if (n == 2) v = {rw, rh};
                             else v = {rw};
@@ -1907,15 +1931,44 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                             SkMatrix inverse;
                             v = columns(fromLayer().invert(&inverse) ? inverse : SkMatrix::I());
                         }
-                        else if (automatic && name == "screen") v = {-area.left(), -area.top(), (float)scene.width, (float)scene.height};
+                        else if (automatic && name == "orient") v = columns3(Orientation(layer, timeMs));
+                        else if (automatic && (name == "nmModel" || name == "nmView" || name == "nmProj" || u.type == SkRuntimeEffect::Uniform::Type::kFloat4x4)) {
+                            v = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
+                        }
+                        else if (automatic && u.type == SkRuntimeEffect::Uniform::Type::kFloat3x3) {
+                            v = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+                        }
+                        else if (automatic && name == "screen") v = {-area.left(), -area.top(), std::max((float)scene.width, 1.0f), std::max((float)scene.height, 1.0f)};
                         else if (automatic && name == "amzIteration") v = {(float)iter};
                         else if (automatic && name == "amzPass") v = {(float)stageIdx};
-                        else if (automatic && name == "duration") v = {(float)((layer.endTime - layer.startTime) / 1000.0)};
+                        else if (automatic && name == "amzScale") {
+                            if (n >= 2) v = {1.0f, 1.0f};
+                            else v = {1.0f};
+                        }
+                        else if (automatic && name == "amzPivot") {
+                            if (n >= 2) v = {rw * 0.5f, rh * 0.5f};
+                            else v = {rw * 0.5f};
+                        }
+                        else if (automatic && name == "amzStartTime") v = {0.0f};
+                        else if (automatic && name == "amzEndTime") v = {durSec};
+                        else if (automatic && name == "amzVelocity") {
+                            if (n >= 2) v = {12.0f, -8.0f};
+                            else v = {12.0f};
+                        }
+                        else if (automatic && (name == "amzAngularVelocity" || name == "amzScaleVelocity")) {
+                            std::fill(v.begin(), v.end(), 0.0f);
+                        }
+                        else if (automatic && name == "duration") v = {durSec};
                         else if (automatic && name == "visible") {
                             const SkRect r = seen.makeOffset(-area.left(), -area.top());
-                            v = {r.left(), r.top(), r.right(), r.bottom()};
+                            if (r.width() > 0.0f && r.height() > 0.0f) v = {r.left(), r.top(), r.right(), r.bottom()};
+                            else v = {0.0f, 0.0f, rw, rh};
                         }
                         else if (automatic && name == "pixel") v = {tPixel > 0 ? tPixel : 1.0f};
+                        else if (automatic && name == "sourceInset") v = {0.0f};
+                        else if (automatic && name == "beat") v = {particles::Envelope(beatNow().since, Value(e, defaults, "decay", 0, t, 0.4f))};
+                        else if (automatic && name == "beatTime") v = {(float)beatNow().since};
+                        else if (automatic && name == "beatIndex") v = {(float)beatNow().index};
                         else if ((u.isColor() || d->colorParams.count(paramName) > 0) && n == 4) {
                             v = {Value(e, defaults, paramName, 1, t, 0), Value(e, defaults, paramName, 2, t, 0),
                                  Value(e, defaults, paramName, 3, t, 0), Value(e, defaults, paramName, 0, t, 1)};
@@ -2027,16 +2080,17 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                 std::lock_guard<std::mutex> lock(sSingleDiagMu);
                 shouldLogSingle = sLoggedSingleEffects.insert(e.id).second;
             }
+            const float rw = std::max(area.width() > 1.0f ? area.width() : (seen.width() > 1.0f ? seen.width() : (float)scene.width), 1.0f);
+            const float rh = std::max(area.height() > 1.0f ? area.height() : (seen.height() > 1.0f ? seen.height() : (float)scene.height), 1.0f);
+            const float durSec = layer.endTime > layer.startTime ? std::max((float)((layer.endTime - layer.startTime) / 1000.0), 0.001f) : 2.0f;
             for (const SkRuntimeEffect::Uniform& u : d->shader->uniforms()) {
                 const std::string name(u.name);
                 const int n = (int)(u.sizeInBytes() / 4);
-                std::vector<float> v(n);
+                std::vector<float> v(n, 0.0f);
                 bool matchedUserParam = false;
                 const std::string paramName = ResolveParamName(e, defaults, d->paramMap, d->paramOrder, name, &matchedUserParam);
                 const bool automatic = !matchedUserParam;
                 if (automatic && (name == "size" || name == "res" || name == "uResolution" || name == "u_resolution" || name == "resolution" || name == "iResolution" || name == "uSize" || name == "u_size" || name == "iChannelResolution")) {
-                    const float rw = area.width() > 1.0f ? area.width() : (seen.width() > 1.0f ? seen.width() : (float)scene.width);
-                    const float rh = area.height() > 1.0f ? area.height() : (seen.height() > 1.0f ? seen.height() : (float)scene.height);
                     if (n >= 3) v = {rw, rh, 1.0f};
                     else if (n == 2) v = {rw, rh};
                     else v = {rw};
@@ -2052,7 +2106,7 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                     SkMatrix inverse;
                     v = columns(fromLayer().invert(&inverse) ? inverse : SkMatrix::I());
                 }
-                else if (automatic && name == "duration") v = {(float)((layer.endTime - layer.startTime) / 1000.0)};
+                else if (automatic && name == "duration") v = {durSec};
                 else if (automatic && name == "cycles") {
                     const double span = std::max((double)(layer.endTime - layer.startTime), 1.0);
                     double sum = 0;
@@ -2060,6 +2114,29 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                     v = {(float)(sum * seconds / 64)};
                 }
                 else if (automatic && name == "orient") v = columns3(Orientation(layer, timeMs));
+                else if (automatic && (name == "nmModel" || name == "nmView" || name == "nmProj" || u.type == SkRuntimeEffect::Uniform::Type::kFloat4x4)) {
+                    v = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
+                }
+                else if (automatic && u.type == SkRuntimeEffect::Uniform::Type::kFloat3x3) {
+                    v = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+                }
+                else if (automatic && name == "amzScale") {
+                    if (n >= 2) v = {1.0f, 1.0f};
+                    else v = {1.0f};
+                }
+                else if (automatic && name == "amzPivot") {
+                    if (n >= 2) v = {rw * 0.5f, rh * 0.5f};
+                    else v = {rw * 0.5f};
+                }
+                else if (automatic && name == "amzStartTime") v = {0.0f};
+                else if (automatic && name == "amzEndTime") v = {durSec};
+                else if (automatic && name == "amzVelocity") {
+                    if (n >= 2) v = {12.0f, -8.0f};
+                    else v = {12.0f};
+                }
+                else if (automatic && (name == "amzAngularVelocity" || name == "amzScaleVelocity")) {
+                    std::fill(v.begin(), v.end(), 0.0f);
+                }
                 else if (automatic && name == "paletteSize") v = {colors ? (float)colors->colors.size() : 0.0f};
                 else if (automatic && name == "paletteSpread") v = {colors ? colors->spread : 1.0f};
                 else if (automatic && name == "swatches" && colors) {
@@ -2073,11 +2150,12 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                 else if (automatic && name == "glyphCell") v = {letters ? letters->width : 1.0f, letters ? letters->height : 1.0f};
                 else if (automatic && name == "visible") {
                     const SkRect r = seen.makeOffset(-area.left(), -area.top());
-                    v = {r.left(), r.top(), r.right(), r.bottom()};
+                    if (r.width() > 0.0f && r.height() > 0.0f) v = {r.left(), r.top(), r.right(), r.bottom()};
+                    else v = {0.0f, 0.0f, rw, rh};
                 }
                 else if (automatic && name == "pixel") v = {tPixel > 0 ? tPixel : 1.0f};
-                else if (automatic && name == "sourceInset" && (e.id == "absent.box" || e.id == "absent.flip")) v = {any ? 0.0f : sourceInset};
-                else if (automatic && name == "screen") v = {-area.left(), -area.top(), (float)scene.width, (float)scene.height};
+                else if (automatic && name == "sourceInset") v = {(e.id == "absent.box" || e.id == "absent.flip") ? (any ? 0.0f : sourceInset) : 0.0f};
+                else if (automatic && name == "screen") v = {-area.left(), -area.top(), std::max((float)scene.width, 1.0f), std::max((float)scene.height, 1.0f)};
                 else if (automatic && name == "amzIteration") v = {0.0f};
                 else if (automatic && name == "beat") v = {particles::Envelope(beatNow().since, Value(e, defaults, "decay", 0, t, 0.4f))};
                 else if (automatic && name == "beatTime") v = {(float)beatNow().since};
@@ -3215,6 +3293,39 @@ sk_sp<SkImage> CreateAuditTestImage(const SkImageInfo& info, std::vector<uint8_t
     return img;
 }
 
+sk_sp<SkImage> CreateAuditGlyphImage(const SkImageInfo& info) {
+    sk_sp<SkSurface> surf = SkSurfaces::Raster(info);
+    if (!surf) return nullptr;
+    SkCanvas* c = surf->getCanvas();
+    c->clear(SK_ColorTRANSPARENT);
+    SkPaint p;
+    for (int cell = 0; cell < 16; cell++) {
+        const float cx = (float)(cell % 4) * 16.0f;
+        const float cy = (float)(cell / 4) * 16.0f;
+        p.setColor(SkColorSetARGB(255, 255, 255, 255));
+        c->drawRect(SkRect::MakeXYWH(cx + 2.0f, cy + 2.0f, 12.0f, 3.0f), p);
+        c->drawRect(SkRect::MakeXYWH(cx + 2.0f + (float)(cell % 3) * 3.0f, cy + 5.0f, 3.0f, 9.0f), p);
+        if (cell % 2 == 0) c->drawRect(SkRect::MakeXYWH(cx + 2.0f, cy + 11.0f, 12.0f, 3.0f), p);
+    }
+    return surf->makeImageSnapshot();
+}
+
+sk_sp<SkImage> CreateAuditPaletteImage() {
+    static const uint32_t kPalettePx[4] = {
+        0xff1a1affu, // vivid red (ABGR in RGBA_8888)
+        0xff1ad9ffu, // vivid gold
+        0xffffff00u, // vivid cyan
+        0xffe61affu  // vivid magenta
+    };
+    return Rgba(4, 1, kPalettePx, kOpaque_SkAlphaType);
+}
+
+struct AuditStage {
+    std::string sksl;
+    std::string target;
+    float downsample = 1.0f;
+};
+
 } // namespace
 
 std::string AuditAllShaders(const std::string& jsonList) {
@@ -3227,11 +3338,17 @@ std::string AuditAllShaders(const std::string& jsonList) {
     const SkImageInfo info = SkImageInfo::Make(64, 64, kRGBA_8888_SkColorType, kPremul_SkAlphaType, SkColorSpace::MakeSRGB());
     std::vector<uint8_t> inputPixels;
     sk_sp<SkImage> inputImg = CreateAuditTestImage(info, &inputPixels);
+    sk_sp<SkImage> glyphImg = CreateAuditGlyphImage(info);
+    sk_sp<SkImage> paletteImg = CreateAuditPaletteImage();
+    sk_sp<SkImage> threshImg = MatrixFor(0);
     static const std::unordered_set<std::string> kAutoUniforms = {
         "size", "res", "uResolution", "u_resolution", "resolution", "iResolution",
         "uSize", "u_size", "iChannelResolution", "time", "uTime", "u_time", "iTime",
         "uProgress", "progress", "layer", "fromLayer", "toLayer", "screen",
-        "amzIteration", "amzPass", "duration", "visible", "pixel", "cycles",
+        "amzIteration", "amzPass", "amzScale", "amzPivot", "amzVelocity",
+        "amzAngularVelocity", "amzScaleVelocity", "amzStartTime", "amzEndTime",
+        "nmModel", "nmView", "nmProj",
+        "duration", "visible", "pixel", "cycles",
         "orient", "paletteSize", "paletteSpread", "swatches", "glyphCount",
         "glyphColumns", "glyphCell", "sourceInset", "beat", "beatTime", "beatIndex"
     };
@@ -3244,7 +3361,7 @@ std::string AuditAllShaders(const std::string& jsonList) {
         i++;
         std::string id;
         std::string singleSksl;
-        std::vector<std::string> stageSksls;
+        std::vector<AuditStage> stages;
         LayerEffect auditEffect;
         std::map<std::string, std::string> paramMap;
         std::vector<std::string> paramOrder;
@@ -3320,16 +3437,27 @@ std::string AuditAllShaders(const std::string& jsonList) {
                             const bool keepZero = lowId.find("mixwithorig") != std::string::npos ||
                                                   lowId.find("bypass") != std::string::npos ||
                                                   lowId.find("invert") != std::string::npos;
-                            if (std::abs(v) < 1e-4f && !keepZero) {
-                                if (hasMin && hasMax && pmin < pmax) {
-                                    float mid = (float)(0.5 * (pmin + pmax));
-                                    if (std::abs(mid) < 1e-4f) {
-                                        mid = (float)(std::abs(pmax) > 1e-4 ? 0.5 * pmax : 0.5 * pmin);
-                                    }
-                                    v = mid;
-                                } else {
-                                    v = (pkind == "angle") ? 15.0f : 0.5f;
+                            const bool fullMix = lowId == "mix" || lowId == "opacity" || lowId == "alpha" ||
+                                                 lowId == "wet" || lowId == "blend" || lowId == "mastermix" ||
+                                                 lowId == "effectopacity";
+                            if (keepZero) {
+                                v = 0.0f;
+                            } else if (fullMix) {
+                                v = (hasMin && hasMax && pmin < pmax) ? (float)std::clamp(1.0, pmin, pmax) : 1.0f;
+                            } else if (pkind == "angle") {
+                                if (std::abs(v) < 1e-4f || std::fmod(std::abs(v), 360.0f) < 1e-3f) {
+                                    v = (hasMin && hasMax && pmin < pmax) ? (float)std::clamp(35.0, pmin, pmax) : 35.0f;
                                 }
+                            } else if (hasMin && hasMax && pmin < pmax) {
+                                const double span = pmax - pmin;
+                                if (span <= 1000.0) {
+                                    v = (float)(pmin + 0.65 * span);
+                                    if (std::abs(v) < 1e-4f) v = (float)(pmin + 0.72 * span);
+                                } else if (std::abs(v) < 1e-4f) {
+                                    v = (float)std::clamp(15.0, pmin, pmax);
+                                }
+                            } else if (std::abs(v) < 1e-4f) {
+                                v = 0.65f;
                             }
                             prop.anim.value = {v};
                         }
@@ -3344,10 +3472,10 @@ std::string AuditAllShaders(const std::string& jsonList) {
                     if (jsonList[i] == '"') {
                         std::string st;
                         ParseJsonString(jsonList, i, &st);
-                        if (!st.empty()) stageSksls.push_back(std::move(st));
+                        if (!st.empty()) stages.push_back({std::move(st), "", 1.0f});
                     } else if (jsonList[i] == '{') {
                         i++;
-                        std::string st;
+                        AuditStage st;
                         while (SkipJsonWs(jsonList, i)) {
                             if (jsonList[i] == '}') { i++; break; }
                             if (jsonList[i] == ',') { i++; continue; }
@@ -3356,12 +3484,17 @@ std::string AuditAllShaders(const std::string& jsonList) {
                             if (!SkipJsonWs(jsonList, i) || jsonList[i] != ':') break;
                             i++;
                             if (skey == "sksl" && SkipJsonWs(jsonList, i) && jsonList[i] == '"') {
-                                ParseJsonString(jsonList, i, &st);
+                                ParseJsonString(jsonList, i, &st.sksl);
+                            } else if (skey == "target" && SkipJsonWs(jsonList, i) && jsonList[i] == '"') {
+                                ParseJsonString(jsonList, i, &st.target);
+                            } else if (skey == "downsample" && SkipJsonWs(jsonList, i)) {
+                                double ds = 1.0;
+                                if (ParseJsonNumber(jsonList, i, &ds) && std::isfinite(ds) && ds > 0.0) st.downsample = (float)ds;
                             } else {
                                 SkipJsonValue(jsonList, i);
                             }
                         }
-                        if (!st.empty()) stageSksls.push_back(std::move(st));
+                        if (!st.sksl.empty()) stages.push_back(std::move(st));
                     } else {
                         SkipJsonValue(jsonList, i);
                     }
@@ -3370,19 +3503,19 @@ std::string AuditAllShaders(const std::string& jsonList) {
                 SkipJsonValue(jsonList, i);
             }
         }
-        if (stageSksls.empty() && !singleSksl.empty()) {
-            stageSksls.push_back(std::move(singleSksl));
+        if (stages.empty() && !singleSksl.empty()) {
+            stages.push_back({std::move(singleSksl), "", 1.0f});
         }
-        if (stageSksls.empty()) continue;
+        if (stages.empty()) continue;
         total++;
         const std::string effId = id.empty() ? std::string("unknown") : id;
         auditEffect.id = effId;
 
         std::vector<sk_sp<SkRuntimeEffect>> compiled;
-        compiled.reserve(stageSksls.size());
+        compiled.reserve(stages.size());
         std::string compileErr;
-        for (size_t sIdx = 0; sIdx < stageSksls.size(); sIdx++) {
-            auto result = SkRuntimeEffect::MakeForShader(SkString(stageSksls[sIdx]));
+        for (size_t sIdx = 0; sIdx < stages.size(); sIdx++) {
+            auto result = SkRuntimeEffect::MakeForShader(SkString(stages[sIdx].sksl));
             if (!result.effect) {
                 std::string text = result.errorText.c_str();
                 const size_t nl = text.find('\n');
@@ -3404,6 +3537,7 @@ std::string AuditAllShaders(const std::string& jsonList) {
         }
 
         std::vector<std::string> unboundUniforms;
+        std::map<std::string, sk_sp<SkImage>> buffers;
         sk_sp<SkImage> curImg = inputImg;
         sk_sp<SkSurface> lastSurf;
         bool renderOk = true;
@@ -3427,22 +3561,63 @@ std::string AuditAllShaders(const std::string& jsonList) {
                     v = {0.5f};
                 } else if (automatic && name == "layer") {
                     v = {64.0f, 64.0f};
-                } else if (automatic && (name == "fromLayer" || name == "toLayer")) {
+                } else if (automatic && (name == "fromLayer" || name == "toLayer" || name == "orient" || u.type == SkRuntimeEffect::Uniform::Type::kFloat3x3)) {
                     v = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+                } else if (automatic && (name == "nmModel" || name == "nmView" || name == "nmProj" || u.type == SkRuntimeEffect::Uniform::Type::kFloat4x4)) {
+                    v = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
                 } else if (automatic && name == "screen") {
                     v = {0.0f, 0.0f, 64.0f, 64.0f};
                 } else if (automatic && name == "amzIteration") {
                     v = {0.0f};
                 } else if (automatic && name == "amzPass") {
                     v = {(float)sIdx};
+                } else if (automatic && name == "amzScale") {
+                    if (n >= 2) v = {1.0f, 1.0f};
+                    else v = {1.0f};
+                } else if (automatic && name == "amzPivot") {
+                    if (n >= 2) v = {32.0f, 32.0f};
+                    else v = {32.0f};
+                } else if (automatic && name == "amzStartTime") {
+                    v = {0.0f};
+                } else if (automatic && name == "amzEndTime") {
+                    v = {2.0f};
+                } else if (automatic && name == "amzVelocity") {
+                    if (n >= 2) v = {12.0f, -8.0f};
+                    else v = {12.0f};
+                } else if (automatic && (name == "amzAngularVelocity" || name == "amzScaleVelocity")) {
+                    std::fill(v.begin(), v.end(), 0.0f);
                 } else if (automatic && name == "duration") {
                     v = {2.0f};
                 } else if (automatic && name == "visible") {
                     v = {0.0f, 0.0f, 64.0f, 64.0f};
                 } else if (automatic && name == "pixel") {
                     v = {1.0f};
-                } else if (automatic && name == "orient") {
-                    v = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+                } else if (automatic && name == "beat") {
+                    v = {0.65f};
+                } else if (automatic && name == "beatTime") {
+                    v = {0.25f};
+                } else if (automatic && name == "beatIndex") {
+                    v = {1.0f};
+                } else if (automatic && name == "sourceInset") {
+                    v = {0.0f};
+                } else if (automatic && name == "paletteSize") {
+                    v = {4.0f};
+                } else if (automatic && name == "paletteSpread") {
+                    v = {1.0f};
+                } else if (automatic && name == "swatches") {
+                    static const float kSwatches[16] = {
+                        1.0f, 0.1f, 0.1f, 1.0f,
+                        1.0f, 0.85f, 0.1f, 1.0f,
+                        0.0f, 0.9f, 1.0f, 1.0f,
+                        1.0f, 0.1f, 0.9f, 1.0f
+                    };
+                    for (int k = 0; k < n; k++) v[k] = kSwatches[k % 16];
+                } else if (automatic && name == "glyphCount") {
+                    v = {16.0f};
+                } else if (automatic && name == "glyphColumns") {
+                    v = {4.0f};
+                } else if (automatic && name == "glyphCell") {
+                    v = {16.0f, 16.0f};
                 } else if (automatic && kAutoUniforms.count(name) > 0) {
                     if (n >= 1) v[0] = 1.0f;
                 } else if (!automatic) {
@@ -3473,11 +3648,35 @@ std::string AuditAllShaders(const std::string& jsonList) {
             }
             for (const auto& child : effect->children()) {
                 if (child.type != SkRuntimeEffect::ChildType::kShader) continue;
-                sk_sp<SkImage> src = (child.name == "orig" || child.name == "below") ? inputImg : curImg;
-                b.child(child.name) = src->makeShader(SkTileMode::kClamp, SkTileMode::kClamp, SkSamplingOptions(SkFilterMode::kLinear));
+                SkTileMode tile = SkTileMode::kClamp;
+                sk_sp<SkImage> src = curImg;
+                if (child.name == "image" || child.name == "amzt_inputImg") {
+                    src = curImg;
+                } else if (child.name == "orig" || child.name == "src" ||
+                           child.name == "backdrop" || child.name == "amzt_backdrop" ||
+                           child.name == "below" || child.name == "amzt_below" ||
+                           child.name == "extent") {
+                    src = inputImg;
+                } else if (child.name == "thresholds") {
+                    src = threshImg ? threshImg : inputImg;
+                    tile = SkTileMode::kRepeat;
+                } else if (child.name == "glyphs") {
+                    src = glyphImg ? glyphImg : inputImg;
+                } else if (child.name == "palette") {
+                    src = paletteImg ? paletteImg : inputImg;
+                } else if (auto found = buffers.find(std::string(child.name)); found != buffers.end()) {
+                    src = found->second;
+                } else {
+                    src = curImg;
+                }
+                b.child(child.name) = src->makeShader(tile, tile, SkSamplingOptions(SkFilterMode::kLinear));
             }
+            const float ds = stages[sIdx].downsample > 1.0f ? stages[sIdx].downsample : 1.0f;
+            const int sw = std::max(1, (int)std::lround(64.0f / ds));
+            const int sh = std::max(1, (int)std::lround(64.0f / ds));
+            const SkImageInfo stageInfo = (sw == 64 && sh == 64) ? info : info.makeWH(sw, sh);
             sk_sp<SkShader> outShader = b.makeShader();
-            sk_sp<SkSurface> stageSurf = SkSurfaces::Raster(info);
+            sk_sp<SkSurface> stageSurf = SkSurfaces::Raster(stageInfo);
             if (!outShader || !stageSurf) {
                 renderOk = false;
                 break;
@@ -3487,12 +3686,30 @@ std::string AuditAllShaders(const std::string& jsonList) {
             SkPaint p;
             p.setShader(std::move(outShader));
             p.setBlendMode(SkBlendMode::kSrc);
-            sc->drawRect(SkRect::MakeWH(64.0f, 64.0f), p);
-            curImg = stageSurf->makeImageSnapshot();
-            lastSurf = std::move(stageSurf);
-            if (!curImg) {
+            sc->drawRect(SkRect::MakeWH((float)sw, (float)sh), p);
+            sk_sp<SkImage> stageImg = stageSurf->makeImageSnapshot();
+            if (!stageImg) {
                 renderOk = false;
                 break;
+            }
+            if (!stages[sIdx].target.empty()) {
+                buffers[stages[sIdx].target] = stageImg;
+                buffers["amzt_" + stages[sIdx].target] = stageImg;
+            } else {
+                curImg = stageImg;
+            }
+            if (stages[sIdx].target.empty() || sIdx + 1 == compiled.size()) {
+                if (sw == 64 && sh == 64) {
+                    lastSurf = std::move(stageSurf);
+                } else {
+                    sk_sp<SkSurface> fullSurf = SkSurfaces::Raster(info);
+                    if (fullSurf) {
+                        SkCanvas* fc = fullSurf->getCanvas();
+                        fc->clear(SK_ColorTRANSPARENT);
+                        fc->drawImageRect(stageImg, SkRect::MakeWH(64.0f, 64.0f), SkSamplingOptions(SkFilterMode::kLinear));
+                    }
+                    lastSurf = std::move(fullSurf);
+                }
             }
         }
 
