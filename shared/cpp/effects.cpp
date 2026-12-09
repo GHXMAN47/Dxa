@@ -2580,7 +2580,7 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
     }
     {
         static std::mutex sLayerSigMu;
-        static std::unordered_map<std::string, std::string> sLayerEffectSigs;
+        static std::unordered_map<int64_t, std::string> sLayerEffectSigs;
         bool sigChanged = false;
         {
             std::lock_guard<std::mutex> lock(sLayerSigMu);
