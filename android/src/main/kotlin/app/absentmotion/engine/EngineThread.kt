@@ -654,7 +654,10 @@ class EngineThread(private val background: Int, context: Context? = null, privat
             val id = match.groupValues[1]
             if (id in loadedEffectIds) continue
             val def = catalog.find(id) ?: continue
-            runCatching { native.loadEffect(def.runtimeXml()) }
+            val res = runCatching { native.loadEffect(def.runtimeXml()) }.getOrElse { it.message ?: "exception" }
+            if (res.substringBefore('\n') != "ok") {
+                Log.e("AMEngine", "loadEffect failed for $id: $res")
+            }
             loadedEffectIds.add(id)
         }
     }

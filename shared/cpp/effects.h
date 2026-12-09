@@ -76,6 +76,7 @@ private:
         int iterFixed = 1;
         std::string padExpr;
         std::map<std::string, std::string> paramMap;
+        std::vector<std::string> paramOrder;
         bool blurred = false;
         bool brightPass = false;
         bool plainBlur = false;

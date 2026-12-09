@@ -434,6 +434,82 @@ float Value(const LayerEffect& e, const std::map<std::string, Anim>* defaults, c
     return fallback;
 }
 
+std::string ToLowerAscii(std::string s) {
+    for (char& ch : s) ch = (char)std::tolower((unsigned char)ch);
+    return s;
+}
+
+bool HasParam(const LayerEffect& e, const std::map<std::string, Anim>* defaults, const std::string& name) {
+    if (defaults && defaults->count(name) > 0) return true;
+    for (const Property& p : e.props) {
+        if (p.name == name) return true;
+    }
+    return false;
+}
+
+std::string ResolveParamName(const LayerEffect& e, const std::map<std::string, Anim>* defaults,
+                             const std::map<std::string, std::string>& paramMap,
+                             const std::vector<std::string>& paramOrder,
+                             const std::string& uniformName, bool* matchedUserParam) {
+    if (auto it = paramMap.find(uniformName); it != paramMap.end()) {
+        *matchedUserParam = true;
+        return it->second;
+    }
+    if (uniformName.compare(0, 5, "amzp_") == 0) {
+        *matchedUserParam = true;
+        return uniformName.substr(5);
+    }
+    if (HasParam(e, defaults, uniformName)) {
+        *matchedUserParam = true;
+        return uniformName;
+    }
+    // Try stripping leading 'u' prefix (e.g. uRadius -> radius, uColor -> color)
+    if (uniformName.size() >= 2 && uniformName[0] == 'u' && std::isupper((unsigned char)uniformName[1])) {
+        std::string stripped = uniformName.substr(1);
+        stripped[0] = (char)std::tolower((unsigned char)stripped[0]);
+        if (HasParam(e, defaults, stripped)) {
+            *matchedUserParam = true;
+            return stripped;
+        }
+    }
+    // Case-insensitive match against defaults / layer props
+    const std::string lower = ToLowerAscii(uniformName);
+    const std::string lowerNoU = (uniformName.size() >= 2 && (uniformName[0] == 'u' || uniformName[0] == 'U'))
+        ? ToLowerAscii(uniformName.substr(1))
+        : std::string();
+    for (const Property& p : e.props) {
+        const std::string pl = ToLowerAscii(p.name);
+        if (pl == lower || (!lowerNoU.empty() && pl == lowerNoU)) {
+            *matchedUserParam = true;
+            return p.name;
+        }
+    }
+    if (defaults) {
+        for (const auto& kv : *defaults) {
+            const std::string kl = ToLowerAscii(kv.first);
+            if (kl == lower || (!lowerNoU.empty() && kl == lowerNoU)) {
+                *matchedUserParam = true;
+                return kv.first;
+            }
+        }
+    }
+    // Positional/indexed fallback (p0, p1, ...)
+    if (uniformName.size() >= 2 && uniformName[0] == 'p' &&
+        std::all_of(uniformName.begin() + 1, uniformName.end(), [](unsigned char c) { return std::isdigit(c); })) {
+        const size_t idx = (size_t)std::strtoul(uniformName.c_str() + 1, nullptr, 10);
+        if (idx < paramOrder.size()) {
+            *matchedUserParam = true;
+            return paramOrder[idx];
+        }
+        if (idx < e.props.size()) {
+            *matchedUserParam = true;
+            return e.props[idx].name;
+        }
+    }
+    *matchedUserParam = false;
+    return uniformName;
+}
+
 const int kGlowCells = 24;
 const float kGlowReach = 0.345f;
 const float kEdgeSpread = 0.042f;
@@ -554,37 +630,67 @@ sk_sp<SkRuntimeEffect> Compiled(const char* sksl) {
     return result.effect;
 }
 
-sk_sp<SkRuntimeEffect> PassthroughShader() {
-    static const sk_sp<SkRuntimeEffect> kPassthrough = SkRuntimeEffect::MakeForShader(SkString(
-        "uniform shader image;\n"
-        "half4 main(float2 coord) { return image.eval(coord); }\n"
-    )).effect;
-    return kPassthrough;
+std::mutex& RuntimeDiagLock() {
+    static std::mutex mu;
+    return mu;
 }
 
-sk_sp<SkRuntimeEffect> CompileCachedShader(const std::string& cacheKey, const char* sksl) {
+std::vector<std::string>& RuntimeDiagErrors() {
+    static std::vector<std::string> errors;
+    return errors;
+}
+
+void RecordRuntimeError(const std::string& key, const std::string& msg) {
+    static std::unordered_set<std::string> sSeen;
+    std::lock_guard<std::mutex> lock(RuntimeDiagLock());
+    const std::string entry = key + ": " + msg;
+    if (sSeen.insert(entry).second && RuntimeDiagErrors().size() < 200) {
+        RuntimeDiagErrors().push_back(entry);
+    }
+}
+
+std::vector<std::string> SnapshotRuntimeErrors() {
+    std::lock_guard<std::mutex> lock(RuntimeDiagLock());
+    return RuntimeDiagErrors();
+}
+
+sk_sp<SkRuntimeEffect> CompileCachedShader(const std::string& cacheKey, const char* sksl, std::string* errorOut = nullptr) {
     static std::mutex sCacheMu;
     static std::unordered_map<std::string, sk_sp<SkRuntimeEffect>> sCache;
-    static std::unordered_set<std::string> sLoggedFailures;
+    static std::unordered_map<std::string, std::string> sErrCache;
+    static std::unordered_set<std::string> sLogged;
     const std::string fullKey = cacheKey + '\n' + (sksl ? sksl : "");
     {
         std::lock_guard<std::mutex> lock(sCacheMu);
         if (auto it = sCache.find(fullKey); it != sCache.end()) {
             return it->second;
         }
+        if (auto eit = sErrCache.find(fullKey); eit != sErrCache.end()) {
+            if (errorOut) *errorOut = eit->second;
+            return nullptr;
+        }
     }
-    auto result = SkRuntimeEffect::MakeForShader(SkString(sksl));
+    auto result = SkRuntimeEffect::MakeForShader(SkString(sksl ? sksl : ""));
     sk_sp<SkRuntimeEffect> eff = std::move(result.effect);
     if (!eff) {
+        std::string err = result.errorText.c_str();
+        const size_t nl = err.find('\n');
+        if (nl != std::string::npos) err.resize(nl);
+        if (errorOut) *errorOut = err;
+        RecordRuntimeError(cacheKey, "SkRuntimeEffect::MakeForShader failed: " + err);
         std::lock_guard<std::mutex> lock(sCacheMu);
-        if (sLoggedFailures.insert(fullKey).second) {
-            __android_log_print(ANDROID_LOG_WARN, "AMFX", "SkSL compile fallback (%s): %s",
+        if (sLogged.insert(cacheKey).second) {
+            __android_log_print(ANDROID_LOG_ERROR, "AMFX", "SkRuntimeEffect::MakeForShader FAILED (%s): %s",
                                 cacheKey.c_str(), result.errorText.c_str());
         }
-        eff = PassthroughShader();
+        sErrCache.emplace(fullKey, std::move(err));
+        return nullptr;
     }
-    if (eff) {
+    {
         std::lock_guard<std::mutex> lock(sCacheMu);
+        if (sLogged.insert(cacheKey).second) {
+            __android_log_print(ANDROID_LOG_INFO, "AMFX", "SkRuntimeEffect::MakeForShader OK (%s)", cacheKey.c_str());
+        }
         sCache.emplace(fullKey, eff);
     }
     return eff;
@@ -1250,6 +1356,7 @@ std::string EffectRuntime::load(const std::string& xml) {
     for (const auto& c : root->children) {
         if (c->name == "param" && c->attr("name")) {
             d.defaults[c->attr("name")] = ParseAnimNode(c.get());
+            d.paramOrder.push_back(c->attr("name"));
             if (c->attr("value")) d.texts[c->attr("name")] = c->attr("value");
             if ((c->attr("type") && std::string(c->attr("type")) == "color") ||
                 (c->attr("value") && c->attr("value")[0] == '#')) {
@@ -1259,9 +1366,10 @@ std::string EffectRuntime::load(const std::string& xml) {
         } else if (c->name == "stage" && c->attr("sksl")) {
             const char* sSksl = c->attr("sksl");
             const std::string stageKey = id + "#s" + std::to_string(stageCounter++);
-            sk_sp<SkRuntimeEffect> shader = CompileCachedShader(stageKey, sSksl);
+            std::string compileErr;
+            sk_sp<SkRuntimeEffect> shader = CompileCachedShader(stageKey, sSksl, &compileErr);
             if (!shader) {
-                return "shader error: passthrough unavailable";
+                return "shader error: " + (compileErr.empty() ? std::string("compile failed") : compileErr);
             }
             if (shader->findChild("backdrop") || shader->findChild("amzt_backdrop")) d.backdrop = true;
             if (shader->findChild("below") || shader->findChild("amzt_below")) d.below = true;
@@ -1302,19 +1410,15 @@ std::string EffectRuntime::load(const std::string& xml) {
         d.backdrop = id == "absent.glow";
         if (pieces3d::IsEffect(id)) NoteOrientedEffect(id);
     } else {
-        sk_sp<SkRuntimeEffect> shader = CompileCachedShader(id, sksl);
+        std::string compileErr;
+        sk_sp<SkRuntimeEffect> shader = CompileCachedShader(id, sksl, &compileErr);
         if (!shader) {
-            return "shader error: passthrough unavailable";
-        }
-        if (!shader->findChild("image")) {
-            __android_log_print(ANDROID_LOG_WARN, "AMFX", "SkSL missing 'uniform shader image' (%s), using passthrough", id.c_str());
-            shader = PassthroughShader();
+            return "shader error: " + (compileErr.empty() ? std::string("compile failed") : compileErr);
         }
         if (added) {
             for (const auto& child : shader->children()) {
                 if (child.name != "image" || child.type != SkRuntimeEffect::ChildType::kShader) {
-                    shader = PassthroughShader();
-                    break;
+                    return "shader error: unsupported child shader " + std::string(child.name);
                 }
             }
         }
@@ -1493,7 +1597,18 @@ float EffectRuntime::padOf(const Layer& layer, float t) const {
             continue;
         }
         const Definition* d = find(e.id);
-        if (!d || d->padExpr.empty()) continue;
+        if (!d) continue;
+        if (d->padExpr.empty()) {
+            for (const char* k : {"radius", "blur", "blurRadius", "glowWidth", "bleed", "spread"}) {
+                const float v = std::abs(Value(e, &d->defaults, k, 0, t, 0.0f));
+                if (std::isfinite(v) && v > 0.0f) {
+                    total += v;
+                    break;
+                }
+            }
+            if (d->blurred) total += 64.0f;
+            continue;
+        }
         size_t pos = 0;
         while (pos < d->padExpr.size()) {
             const size_t sep = d->padExpr.find_first_of("+,", pos);
@@ -1658,16 +1773,23 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                     if (!st.shader) continue;
                     const auto stageStart = std::chrono::steady_clock::now();
                     SkRuntimeShaderBuilder b(st.shader);
+                    std::string diagUniforms;
+                    static std::mutex sDiagLogMu;
+                    static std::unordered_set<std::string> sLoggedRuntimeEffects;
+                    bool shouldLogDiag = false;
+                    if (iter == 0 && stageIdx == d->stages.size() - 1) {
+                        std::lock_guard<std::mutex> lock(sDiagLogMu);
+                        shouldLogDiag = sLoggedRuntimeEffects.insert(e.id).second;
+                    }
                     for (const SkRuntimeEffect::Uniform& u : st.shader->uniforms()) {
                         const std::string name(u.name);
                         const int n = (int)(u.sizeInBytes() / 4);
                         std::vector<float> v(n);
-                        const bool mapped = d->paramMap.count(name) > 0;
-                        const bool isAmzp = name.compare(0, 5, "amzp_") == 0;
-                        const std::string paramName = mapped ? d->paramMap.at(name) : (isAmzp ? name.substr(5) : name);
-                        const bool automatic = !d->paramMap.empty() ? (!mapped && !isAmzp) : !(defaults && defaults->count(name));
-                        if (automatic && (name == "size" || name == "res" || name == "uResolution")) v = {area.width(), area.height()};
-                        else if (automatic && (name == "time" || name == "uTime")) v = {e.owner ? (float)((layer.steppedMs(timeMs) - e.ownerStart) / 1000.0) : seconds};
+                        bool matchedUserParam = false;
+                        const std::string paramName = ResolveParamName(e, defaults, d->paramMap, d->paramOrder, name, &matchedUserParam);
+                        const bool automatic = !matchedUserParam;
+                        if (automatic && (name == "size" || name == "res" || name == "uResolution" || name == "resolution" || name == "iResolution" || name == "uSize")) v = {area.width(), area.height()};
+                        else if (automatic && (name == "time" || name == "uTime" || name == "iTime")) v = {e.owner ? (float)((layer.steppedMs(timeMs) - e.ownerStart) / 1000.0) : seconds};
                         else if (automatic && (name == "uProgress" || name == "progress")) {
                             const double span = std::max((double)(layer.endTime - layer.startTime), 1.0);
                             v = {std::clamp((float)((layer.steppedMs(timeMs) - layer.startTime) / span), 0.0f, 1.0f)};
@@ -1701,6 +1823,20 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                         } else {
                             b.uniform(u.name).set(v.data(), n);
                         }
+                        if (shouldLogDiag) {
+                            if (!diagUniforms.empty()) diagUniforms += ", ";
+                            diagUniforms += name + "=";
+                            if (n == 1) diagUniforms += std::to_string(v[0]);
+                            else {
+                                diagUniforms += "[";
+                                for (int i = 0; i < std::min(n, 4); i++) {
+                                    if (i > 0) diagUniforms += ",";
+                                    diagUniforms += std::to_string(v[i]);
+                                }
+                                if (n > 4) diagUniforms += ",...";
+                                diagUniforms += "]";
+                            }
+                        }
                     }
                     std::vector<std::string_view> names;
                     std::vector<sk_sp<SkImageFilter>> inputs;
@@ -1714,9 +1850,17 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                         else if (auto found = buffers.find(std::string(child.name)); found != buffers.end()) inputs.push_back(found->second);
                         else inputs.push_back(SkImageFilters::Empty());
                     }
+                    sk_sp<SkShader> madeShader = names.empty() ? b.makeShader() : nullptr;
                     sk_sp<SkImageFilter> out = names.empty()
-                        ? SkImageFilters::Shader(b.makeShader())
+                        ? SkImageFilters::Shader(madeShader)
                         : SkImageFilters::RuntimeShader(b, stageReach, names.data(), inputs.data(), (int)inputs.size());
+                    if (!out) {
+                        RecordRuntimeError(e.id, "stage " + std::to_string(stageIdx) + " RuntimeShader/makeShader returned null");
+                    }
+                    if (shouldLogDiag) {
+                        __android_log_print(ANDROID_LOG_INFO, "AMFX", "runtime effect=%s stages=%zu filter_non_null=%d uniforms={%s}",
+                                            e.id.c_str(), d->stages.size(), out ? 1 : 0, diagUniforms.c_str());
+                    }
                     const float ds = st.downsample > 0.0f ? st.downsample : 1.0f;
                     const SkRect stageCrop = ds > 1.001f
                         ? SkRect::MakeLTRB(std::floor(bounds.left() / ds), std::floor(bounds.top() / ds),
@@ -1764,16 +1908,23 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                                                       Value(e, defaults, "offset", 0, t, 0), Value(e, defaults, "bpm", 0, t, 120));
                 return *beat;
             };
+            std::string diagUniforms;
+            static std::mutex sSingleDiagMu;
+            static std::unordered_set<std::string> sLoggedSingleEffects;
+            bool shouldLogSingle = false;
+            {
+                std::lock_guard<std::mutex> lock(sSingleDiagMu);
+                shouldLogSingle = sLoggedSingleEffects.insert(e.id).second;
+            }
             for (const SkRuntimeEffect::Uniform& u : d->shader->uniforms()) {
                 const std::string name(u.name);
                 const int n = (int)(u.sizeInBytes() / 4);
                 std::vector<float> v(n);
-                const bool mapped = d->paramMap.count(name) > 0;
-                const bool isAmzp = name.compare(0, 5, "amzp_") == 0;
-                const std::string paramName = mapped ? d->paramMap.at(name) : (isAmzp ? name.substr(5) : name);
-                const bool automatic = !d->paramMap.empty() ? (!mapped && !isAmzp) : !(defaults && defaults->count(name));
-                if (automatic && (name == "size" || name == "res" || name == "uResolution")) v = {area.width(), area.height()};
-                else if (automatic && (name == "time" || name == "uTime")) v = {e.owner ? (float)((layer.steppedMs(timeMs) - e.ownerStart) / 1000.0) : seconds};
+                bool matchedUserParam = false;
+                const std::string paramName = ResolveParamName(e, defaults, d->paramMap, d->paramOrder, name, &matchedUserParam);
+                const bool automatic = !matchedUserParam;
+                if (automatic && (name == "size" || name == "res" || name == "uResolution" || name == "resolution" || name == "iResolution" || name == "uSize")) v = {area.width(), area.height()};
+                else if (automatic && (name == "time" || name == "uTime" || name == "iTime")) v = {e.owner ? (float)((layer.steppedMs(timeMs) - e.ownerStart) / 1000.0) : seconds};
                 else if (automatic && (name == "uProgress" || name == "progress")) {
                     const double span = std::max((double)(layer.endTime - layer.startTime), 1.0);
                     v = {std::clamp((float)((layer.steppedMs(timeMs) - layer.startTime) / span), 0.0f, 1.0f)};
@@ -1829,6 +1980,20 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                 } else {
                     b.uniform(u.name).set(v.data(), n);
                 }
+                if (shouldLogSingle) {
+                    if (!diagUniforms.empty()) diagUniforms += ", ";
+                    diagUniforms += name + "=";
+                    if (n == 1) diagUniforms += std::to_string(v[0]);
+                    else {
+                        diagUniforms += "[";
+                        for (int i = 0; i < std::min(n, 4); i++) {
+                            if (i > 0) diagUniforms += ",";
+                            diagUniforms += std::to_string(v[i]);
+                        }
+                        if (n > 4) diagUniforms += ",...";
+                        diagUniforms += "]";
+                    }
+                }
             }
             const bool cells = KeepsEdges(e.id) && area.width() > 2 && area.height() > 2;
             SkRect box = SkRect::MakeWH(area.width(), area.height());
@@ -1851,9 +2016,16 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                 const float unit = area.height() / (2.475f * std::max(Value(e, defaults, "count", 0, t, 10), 0.5f));
                 box.outset(std::min(unit, kWrapPixels), std::min(unit, kWrapPixels));
             }
-            std::vector<std::string_view> names = {"image"};
+            std::vector<std::string_view> names;
+            std::vector<sk_sp<SkImageFilter>> inputs;
             const float edge = (e.id == "absent.pixelate" && Value(e, defaults, "style", 0, t, 0) > 0.5f) || Value(e, defaults, "edgeStyle", 0, t, 0) > 0.5f ? 0.0f : 1.0f;
-            std::vector<sk_sp<SkImageFilter>> inputs = {cells ? SkImageFilters::Crop(kept.makeInset(edge, edge), SkTileMode::kMirror, f) : f};
+            if (d->shader->findChild("image")) {
+                names.push_back("image");
+                inputs.push_back(cells ? SkImageFilters::Crop(kept.makeInset(edge, edge), SkTileMode::kMirror, f) : f);
+            } else if (d->shader->findChild("amzt_inputImg")) {
+                names.push_back("amzt_inputImg");
+                inputs.push_back(cells ? SkImageFilters::Crop(kept.makeInset(edge, edge), SkTileMode::kMirror, f) : f);
+            }
             sk_sp<SkImageFilter> deepLight;
             if (d->blurred) {
                 const float spread = e.id == "absent.electricedges" ? Value(e, defaults, "strength", 0, t, -1) : -1;
@@ -1954,9 +2126,19 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                 inputs.push_back(reach ? reach : SkImageFilters::Empty());
             }
             const float radius = d->pointwise ? 0.0f : (int)k <= lastWrap ? wrapReach : reach;
-            sk_sp<SkImageFilter> shaderFilter = inputs.size() == 1 ? SkImageFilters::RuntimeShader(b, radius, "image", inputs[0])
-                                                                   : SkImageFilters::RuntimeShader(b, radius, names.data(), inputs.data(), (int)inputs.size());
-            if (cells) shaderFilter = SkImageFilters::Crop(box, std::move(shaderFilter));
+            sk_sp<SkShader> madeShader = inputs.empty() ? b.makeShader() : nullptr;
+            sk_sp<SkImageFilter> shaderFilter = inputs.empty()
+                ? SkImageFilters::Shader(madeShader)
+                : inputs.size() == 1 ? SkImageFilters::RuntimeShader(b, radius, names[0], inputs[0])
+                                     : SkImageFilters::RuntimeShader(b, radius, names.data(), inputs.data(), (int)inputs.size());
+            if (!shaderFilter) {
+                RecordRuntimeError(e.id, "single-pass RuntimeShader/makeShader returned null");
+            }
+            if (shouldLogSingle) {
+                __android_log_print(ANDROID_LOG_INFO, "AMFX", "runtime effect=%s stages=1 filter_non_null=%d uniforms={%s}",
+                                    e.id.c_str(), shaderFilter ? 1 : 0, diagUniforms.c_str());
+            }
+            if (cells && shaderFilter) shaderFilter = SkImageFilters::Crop(box, std::move(shaderFilter));
             f = std::move(shaderFilter);
         } else {
             continue;
@@ -2938,6 +3120,14 @@ std::string AuditAllShaders(const std::string& jsonList) {
     for (const auto& e : errors) {
         out.push_back('\n');
         out += e;
+    }
+    const auto runtimeErrors = SnapshotRuntimeErrors();
+    if (!runtimeErrors.empty()) {
+        out += "\n--- Runtime Shader/Uniform Errors (" + std::to_string(runtimeErrors.size()) + ") ---";
+        for (const auto& re : runtimeErrors) {
+            out.push_back('\n');
+            out += re;
+        }
     }
     return out;
 }

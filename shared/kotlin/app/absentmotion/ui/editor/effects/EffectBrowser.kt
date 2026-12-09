@@ -664,7 +664,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                         var failed = 0
                         val errors = mutableListOf<String>()
                         val headerRegex = Regex("""Shader Audit:\s*(\d+)\s*tested,\s*(\d+)\s*passed,\s*(\d+)\s*failed""")
-                        for (batch in shaderDefs.chunked(50)) {
+                        for (batch in shaderDefs.chunked(10)) {
                             val batchJson = buildShaderAuditJsonList(batch)
                             val batchReport = app.absentmotion.engine.NativeEngine.auditAllShaders(batchJson)
                             val lines = batchReport.lineSequence().toList()
@@ -686,7 +686,8 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                         }
                     }
                 }.getOrElse { e -> "Shader Audit failed: ${e.message ?: "unknown error"}" }
-                clipboard.setText(androidx.compose.ui.text.AnnotatedString(report))
+                val clipText = if (report.length > 120_000) report.take(120_000) + "\n...(truncated)" else report
+                runCatching { clipboard.setText(androidx.compose.ui.text.AnnotatedString(clipText)) }
                 val summary = report.lineSequence().firstOrNull() ?: "Shader Audit copied"
                 Toast.makeText(context, summary, Toast.LENGTH_SHORT).show()
                 auditing = false
