@@ -9,7 +9,7 @@
    "id": "redBlurriness",
    "label": "Red Blurriness",
    "type": "float",
-   "default": 0.0,
+   "default": 6.0,
    "min": 0.0,
    "max": 30.0,
    "step": 0.1
@@ -18,7 +18,7 @@
    "id": "greenBlurriness",
    "label": "Green Blurriness",
    "type": "float",
-   "default": 0.0,
+   "default": 6.0,
    "min": 0.0,
    "max": 30.0,
    "step": 0.1
@@ -27,7 +27,7 @@
    "id": "blueBlurriness",
    "label": "Blue Blurriness",
    "type": "float",
-   "default": 0.0,
+   "default": 6.0,
    "min": 0.0,
    "max": 30.0,
    "step": 0.1
@@ -36,7 +36,7 @@
    "id": "alphaBlurriness",
    "label": "Alpha Blurriness",
    "type": "float",
-   "default": 0.0,
+   "default": 6.0,
    "min": 0.0,
    "max": 30.0,
    "step": 0.1

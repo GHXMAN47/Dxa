@@ -24,7 +24,7 @@
    "id": "_blur",
    "label": "Blur",
    "type": "float",
-   "default": 0.0,
+   "default": 1.75,
    "min": 0.0,
    "max": 7.0,
    "step": 1.0

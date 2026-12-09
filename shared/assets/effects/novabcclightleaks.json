@@ -120,7 +120,7 @@
    "id": "glowIntensity",
    "label": "Glow Intensity",
    "type": "float",
-   "default": 0.0,
+   "default": 60.0,
    "min": 0.0,
    "max": 400.0,
    "step": 0.1
@@ -387,7 +387,7 @@
    "id": "g1_blur",
    "label": "Blur",
    "type": "float",
-   "default": 0.0,
+   "default": 20.0,
    "min": 0.0,
    "max": 100.0,
    "step": 0.1

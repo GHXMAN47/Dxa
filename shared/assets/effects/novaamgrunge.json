@@ -117,7 +117,7 @@
    "id": "t1spread",
    "label": "Espalhar",
    "type": "float",
-   "default": 0.0,
+   "default": 0.35,
    "min": 0.0,
    "max": 1.0,
    "step": 0.01
@@ -268,7 +268,7 @@
    "id": "t2spread",
    "label": "Espalhar",
    "type": "float",
-   "default": 0.0,
+   "default": 0.35,
    "min": 0.0,
    "max": 1.0,
    "step": 0.01
@@ -419,7 +419,7 @@
    "id": "t3spread",
    "label": "Espalhar",
    "type": "float",
-   "default": 0.0,
+   "default": 0.35,
    "min": 0.0,
    "max": 1.0,
    "step": 0.01
@@ -570,7 +570,7 @@
    "id": "t4spread",
    "label": "Espalhar",
    "type": "float",
-   "default": 0.0,
+   "default": 0.35,
    "min": 0.0,
    "max": 1.0,
    "step": 0.01
@@ -721,7 +721,7 @@
    "id": "t5spread",
    "label": "Espalhar",
    "type": "float",
-   "default": 0.0,
+   "default": 0.35,
    "min": 0.0,
    "max": 1.0,
    "step": 0.01
@@ -872,7 +872,7 @@
    "id": "t6spread",
    "label": "Espalhar",
    "type": "float",
-   "default": 0.0,
+   "default": 0.35,
    "min": 0.0,
    "max": 1.0,
    "step": 0.01
@@ -1023,7 +1023,7 @@
    "id": "t7spread",
    "label": "Espalhar",
    "type": "float",
-   "default": 0.0,
+   "default": 0.35,
    "min": 0.0,
    "max": 1.0,
    "step": 0.01
@@ -1174,7 +1174,7 @@
    "id": "t8spread",
    "label": "Espalhar",
    "type": "float",
-   "default": 0.0,
+   "default": 0.35,
    "min": 0.0,
    "max": 1.0,
    "step": 0.01

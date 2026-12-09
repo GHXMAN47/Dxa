@@ -54,7 +54,7 @@
    "id": "progressc",
    "label": "Hole Depth",
    "type": "float",
-   "default": 0.0,
+   "default": 150.0,
    "min": 0.0,
    "max": 1000.0,
    "step": 2.0

@@ -225,6 +225,18 @@ private fun buildShaderAuditJsonList(definitions: List<EffectDefinition>): Strin
         } else {
             continue
         }
+        val pArr = org.json.JSONArray()
+        for (p in def.params) {
+            val po = org.json.JSONObject()
+            po.put("id", p.id)
+            po.put("kind", p.kind)
+            po.put("default", p.default)
+            if (p.min > -Float.MAX_VALUE / 2) po.put("min", p.min.toDouble())
+            if (p.max < Float.MAX_VALUE / 2) po.put("max", p.max.toDouble())
+            p.shaderId?.let { po.put("shader", it) }
+            pArr.put(po)
+        }
+        obj.put("params", pArr)
         arr.put(obj)
     }
     return arr.toString()
@@ -660,10 +672,12 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                     withContext(Dispatchers.IO) {
                         val shaderDefs = catalog.definitions.filter { !it.native && (!it.sksl.isNullOrBlank() || it.stages.isNotEmpty()) }
                         var total = 0
-                        var passed = 0
-                        var failed = 0
+                        var active = 0
+                        var passthrough = 0
+                        var blank = 0
+                        var compileFailed = 0
                         val errors = mutableListOf<String>()
-                        val headerRegex = Regex("""Shader Audit:\s*(\d+)\s*tested,\s*(\d+)\s*passed,\s*(\d+)\s*failed""")
+                        val headerRegex = Regex("""Visual Render Audit:\s*(\d+)\s*total\s*\|\s*(\d+)\s*active\s*&\s*rendering\s*\|\s*(\d+)\s*no-visual-change\s*\(passthrough\)\s*\|\s*(\d+)\s*blank/broken\s*\|\s*(\d+)\s*compile-failed""")
                         for (batch in shaderDefs.chunked(10)) {
                             val batchJson = buildShaderAuditJsonList(batch)
                             val batchReport = app.absentmotion.engine.NativeEngine.auditAllShaders(batchJson)
@@ -671,15 +685,17 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                             val hdr = lines.firstOrNull()?.let { headerRegex.find(it) }
                             if (hdr != null) {
                                 total += hdr.groupValues[1].toIntOrNull() ?: 0
-                                passed += hdr.groupValues[2].toIntOrNull() ?: 0
-                                failed += hdr.groupValues[3].toIntOrNull() ?: 0
+                                active += hdr.groupValues[2].toIntOrNull() ?: 0
+                                passthrough += hdr.groupValues[3].toIntOrNull() ?: 0
+                                blank += hdr.groupValues[4].toIntOrNull() ?: 0
+                                compileFailed += hdr.groupValues[5].toIntOrNull() ?: 0
                             }
                             for (line in lines.drop(1)) {
-                                if (line.isNotBlank() && errors.size < 100) errors.add(line)
+                                if (line.isNotBlank() && errors.size < 300) errors.add(line)
                             }
                         }
                         buildString {
-                            append("Shader Audit: $total tested, $passed passed, $failed failed")
+                            append("Visual Render Audit: $total total | $active active & rendering | $passthrough no-visual-change (passthrough) | $blank blank/broken | $compileFailed compile-failed")
                             for (e in errors) {
                                 append('\n').append(e)
                             }

@@ -540,6 +540,64 @@ std::string ResolveParamName(const LayerEffect& e, const std::map<std::string, A
             }
         }
     }
+    // Skip synonym fallback for well-known automatic engine uniforms
+    auto isAutoUniform = [](const std::string& n) {
+        static const std::unordered_set<std::string> kAuto = {
+            "size", "res", "uResolution", "u_resolution", "resolution", "iResolution",
+            "uSize", "u_size", "iChannelResolution", "time", "uTime", "u_time", "iTime",
+            "uProgress", "progress", "layer", "fromLayer", "toLayer", "screen",
+            "amzIteration", "amzPass", "duration", "visible", "pixel", "cycles",
+            "orient", "paletteSize", "paletteSpread", "swatches", "glyphCount",
+            "glyphColumns", "glyphCell", "sourceInset", "beat", "beatTime", "beatIndex"
+        };
+        return kAuto.count(n) > 0;
+    };
+    if (!isAutoUniform(uniformName)) {
+        static const std::vector<std::vector<std::string>> kSynonymGroups = {
+            {"intensity", "strength", "amount", "power", "factor", "gain", "level", "magnitude"},
+            {"mix", "blend", "opacity", "alpha", "wet"},
+            {"radius", "size", "blur", "blurradius", "spread", "width", "glowsize", "glowwidth", "glowradius"},
+            {"color", "tint", "fillcolor", "glowcolor", "shadowcolor", "edgecolor", "linecolor"},
+            {"angle", "rotation", "direction", "dir", "azimuth"},
+            {"speed", "velocity", "rate", "flow"},
+            {"frequency", "freq", "density", "count"},
+            {"amplitude", "amp", "height", "depth", "displacement"},
+            {"threshold", "thresh", "cutoff"},
+            {"saturation", "sat", "chroma"},
+            {"brightness", "bright", "exposure", "luminance"},
+            {"thickness", "thick", "stroke", "linewidth"},
+            {"softness", "soft", "feather", "smooth", "smoothness"},
+            {"offset", "shift", "phase", "scroll"},
+            {"center", "origin", "pos", "position", "pivot"},
+        };
+        auto findGroup = [&](const std::string& key) -> int {
+            if (key.empty()) return -1;
+            for (size_t gi = 0; gi < kSynonymGroups.size(); gi++) {
+                for (const auto& w : kSynonymGroups[gi]) {
+                    if (w == key) return (int)gi;
+                }
+            }
+            return -1;
+        };
+        int ug = findGroup(normFull);
+        if (ug < 0 && !normU.empty()) ug = findGroup(normU);
+        if (ug >= 0) {
+            for (const Property& p : e.props) {
+                if (findGroup(normAlnum(p.name)) == ug) {
+                    *matchedUserParam = true;
+                    return p.name;
+                }
+            }
+            if (defaults) {
+                for (const auto& kv : *defaults) {
+                    if (findGroup(normAlnum(kv.first)) == ug) {
+                        *matchedUserParam = true;
+                        return kv.first;
+                    }
+                }
+            }
+        }
+    }
     *matchedUserParam = false;
     return uniformName;
 }
@@ -1640,7 +1698,7 @@ float EffectRuntime::padOf(const Layer& layer, float t) const {
         if (!d) continue;
         if (d->padExpr.empty()) {
             float foundPad = 0.0f;
-            for (const char* k : {"radius", "blur", "blurRadius", "glowWidth", "glowRadius", "bleed", "spread", "shadowDistance", "distance", "feather", "softness"}) {
+            for (const char* k : {"radius", "blur", "blurRadius", "uRadius", "uBlur", "glowWidth", "glowRadius", "glowSize", "glow", "bleed", "spread", "shadowDistance", "dropShadowDistance", "distance", "feather", "softness", "drip", "dripLength", "outline", "thickness", "stroke", "size", "width"}) {
                 const float v = std::abs(Value(e, &d->defaults, k, 0, t, 0.0f));
                 if (std::isfinite(v) && v > 0.0f) {
                     foundPad = v;
@@ -2277,9 +2335,13 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
         return done;
     }
     const int lift = liftAt(layer);
-    const float extraPad = lift < 0 && reaches(layer) ? padOf(layer, t) : 0.0f;
+    const bool layerReaches = reaches(layer);
+    const float extraPad = lift < 0 && layerReaches ? padOf(layer, t) : 0.0f;
     SkRect frame = SkRect::MakeIWH(scene.width, scene.height);
-    if (InsideGroup() && area.isFinite()) frame.join(extraPad > 0 ? area.makeOutset(extraPad, extraPad) : area);
+    if (InsideGroup() && area.isFinite()) {
+        const float groupPad = extraPad > 0 ? extraPad : (layerReaches ? 200.0f : 0.0f);
+        frame.join(groupPad > 0 ? area.makeOutset(groupPad, groupPad) : area);
+    }
     const SkRect bounds = WorldView() ? canvas->getLocalClipBounds() : frame;
     const SkRect at = area.isEmpty() ? bounds : area;
     const SkRect local = bounds.makeOffset(-at.left(), -at.top());
@@ -3091,15 +3153,89 @@ void SkipJsonValue(const std::string& s, size_t& i) {
     while (i < s.size() && s[i] != ',' && s[i] != '}' && s[i] != ']') i++;
 }
 
+bool ParseJsonNumber(const std::string& s, size_t& i, double* out) {
+    if (!SkipJsonWs(s, i)) return false;
+    const char* start = s.c_str() + i;
+    char* end = nullptr;
+    double val = std::strtod(start, &end);
+    if (end == start) return false;
+    i = (size_t)(end - s.c_str());
+    *out = val;
+    return true;
+}
+
+std::vector<float> ParseColorString(const std::string& hex) {
+    std::string h = hex;
+    if (!h.empty() && h[0] == '#') h = h.substr(1);
+    if (h.size() == 6) h = "ff" + h;
+    if (h.size() != 8) return {1.0f, 1.0f, 0.35f, 0.15f};
+    unsigned int v = (unsigned int)std::strtoul(h.c_str(), nullptr, 16);
+    float a = ((v >> 24) & 0xff) / 255.0f;
+    float r = ((v >> 16) & 0xff) / 255.0f;
+    float g = ((v >> 8) & 0xff) / 255.0f;
+    float b = (v & 0xff) / 255.0f;
+    if (a < 0.05f || (r < 0.02f && g < 0.02f && b < 0.02f)) {
+        return {1.0f, 1.0f, 0.35f, 0.15f};
+    }
+    return {a, r, g, b};
+}
+
+sk_sp<SkImage> CreateAuditTestImage(const SkImageInfo& info, std::vector<uint8_t>* outPixels) {
+    sk_sp<SkSurface> surf = SkSurfaces::Raster(info);
+    if (!surf) return nullptr;
+    SkCanvas* c = surf->getCanvas();
+    c->clear(SK_ColorTRANSPARENT);
+    SkPaint p;
+    p.setAntiAlias(true);
+    // Colorful gradient strips inside (6, 6, 58, 58) leaving transparent 6px border
+    for (int y = 6; y < 58; y++) {
+        float fy = (float)(y - 6) / 52.0f;
+        uint8_t r = (uint8_t)std::lround(255.0f * (1.0f - fy));
+        uint8_t g = (uint8_t)std::lround(255.0f * std::sin(fy * 3.14159f));
+        uint8_t b = (uint8_t)std::lround(255.0f * fy);
+        p.setColor(SkColorSetARGB(255, r, g, b));
+        c->drawRect(SkRect::MakeXYWH(6.0f, (float)y, 52.0f, 1.0f), p);
+    }
+    // High-contrast shapes + semi-transparent edge
+    p.setColor(SkColorSetARGB(255, 25, 30, 80));
+    c->drawRect(SkRect::MakeXYWH(10.0f, 10.0f, 18.0f, 18.0f), p);
+    p.setColor(SkColorSetARGB(255, 255, 255, 255));
+    c->drawCircle(34.0f, 30.0f, 12.0f, p);
+    p.setColor(SkColorSetARGB(160, 40, 235, 140));
+    c->drawRect(SkRect::MakeXYWH(32.0f, 32.0f, 24.0f, 24.0f), p);
+    p.setColor(SkColorSetARGB(255, 255, 220, 40));
+    p.setStrokeWidth(3.0f);
+    p.setStyle(SkPaint::kStroke_Style);
+    c->drawLine(8.0f, 54.0f, 54.0f, 8.0f, p);
+    sk_sp<SkImage> img = surf->makeImageSnapshot();
+    if (img && outPixels) {
+        outPixels->assign(64 * 64 * 4, 0);
+        surf->readPixels(info, outPixels->data(), 64 * 4, 0, 0);
+    }
+    return img;
+}
+
 } // namespace
 
 std::string AuditAllShaders(const std::string& jsonList) {
-    int total = 0, passed = 0, failed = 0;
-    std::vector<std::string> errors;
+    int total = 0, active = 0, passthrough = 0, blank = 0, compileFailed = 0;
+    std::vector<std::string> findings;
     size_t i = 0;
     if (!SkipJsonWs(jsonList, i) || jsonList[i] != '[') {
-        return "Shader Audit: 0 tested, 0 passed, 0 failed";
+        return "Visual Render Audit: 0 total | 0 active & rendering | 0 no-visual-change (passthrough) | 0 blank/broken | 0 compile-failed";
     }
+    const SkImageInfo info = SkImageInfo::Make(64, 64, kRGBA_8888_SkColorType, kPremul_SkAlphaType, SkColorSpace::MakeSRGB());
+    std::vector<uint8_t> inputPixels;
+    sk_sp<SkImage> inputImg = CreateAuditTestImage(info, &inputPixels);
+    static const std::unordered_set<std::string> kAutoUniforms = {
+        "size", "res", "uResolution", "u_resolution", "resolution", "iResolution",
+        "uSize", "u_size", "iChannelResolution", "time", "uTime", "u_time", "iTime",
+        "uProgress", "progress", "layer", "fromLayer", "toLayer", "screen",
+        "amzIteration", "amzPass", "duration", "visible", "pixel", "cycles",
+        "orient", "paletteSize", "paletteSpread", "swatches", "glyphCount",
+        "glyphColumns", "glyphCell", "sourceInset", "beat", "beatTime", "beatIndex"
+    };
+
     i++;
     while (SkipJsonWs(jsonList, i)) {
         if (jsonList[i] == ']') break;
@@ -3109,6 +3245,10 @@ std::string AuditAllShaders(const std::string& jsonList) {
         std::string id;
         std::string singleSksl;
         std::vector<std::string> stageSksls;
+        LayerEffect auditEffect;
+        std::map<std::string, std::string> paramMap;
+        std::vector<std::string> paramOrder;
+        std::unordered_set<std::string> colorParams;
         while (SkipJsonWs(jsonList, i)) {
             if (jsonList[i] == '}') { i++; break; }
             if (jsonList[i] == ',') { i++; continue; }
@@ -3121,6 +3261,81 @@ std::string AuditAllShaders(const std::string& jsonList) {
                 ParseJsonString(jsonList, i, &id);
             } else if (key == "sksl" && jsonList[i] == '"') {
                 ParseJsonString(jsonList, i, &singleSksl);
+            } else if (key == "params" && jsonList[i] == '[') {
+                i++;
+                while (SkipJsonWs(jsonList, i)) {
+                    if (jsonList[i] == ']') { i++; break; }
+                    if (jsonList[i] == ',') { i++; continue; }
+                    if (jsonList[i] != '{') { SkipJsonValue(jsonList, i); continue; }
+                    i++;
+                    std::string pid, pkind, pdef, pshader;
+                    double pmin = 0.0, pmax = 1.0, pdefNum = 0.0;
+                    bool hasMin = false, hasMax = false, hasDefNum = false;
+                    while (SkipJsonWs(jsonList, i)) {
+                        if (jsonList[i] == '}') { i++; break; }
+                        if (jsonList[i] == ',') { i++; continue; }
+                        std::string pk;
+                        if (!ParseJsonString(jsonList, i, &pk)) break;
+                        if (!SkipJsonWs(jsonList, i) || jsonList[i] != ':') break;
+                        i++;
+                        if (!SkipJsonWs(jsonList, i)) break;
+                        if (pk == "id" && jsonList[i] == '"') ParseJsonString(jsonList, i, &pid);
+                        else if ((pk == "kind" || pk == "type") && jsonList[i] == '"') ParseJsonString(jsonList, i, &pkind);
+                        else if ((pk == "shader" || pk == "shaderId") && jsonList[i] == '"') ParseJsonString(jsonList, i, &pshader);
+                        else if (pk == "default" && jsonList[i] == '"') ParseJsonString(jsonList, i, &pdef);
+                        else if (pk == "default") { hasDefNum = ParseJsonNumber(jsonList, i, &pdefNum); }
+                        else if (pk == "min") { hasMin = ParseJsonNumber(jsonList, i, &pmin); }
+                        else if (pk == "max") { hasMax = ParseJsonNumber(jsonList, i, &pmax); }
+                        else SkipJsonValue(jsonList, i);
+                    }
+                    if (!pid.empty()) {
+                        paramOrder.push_back(pid);
+                        if (!pshader.empty()) paramMap[pshader] = pid;
+                        Property prop;
+                        prop.name = pid;
+                        prop.type = pkind;
+                        if (pkind == "color") {
+                            colorParams.insert(pid);
+                            prop.anim.value = ParseColorString(pdef);
+                        } else if (pkind == "point") {
+                            float x = 0.5f, y = 0.5f;
+                            if (!pdef.empty()) {
+                                char* endPtr = nullptr;
+                                float vx = std::strtof(pdef.c_str(), &endPtr);
+                                float vy = (endPtr && *endPtr) ? std::strtof(endPtr, nullptr) : vx;
+                                if (std::isfinite(vx) && std::isfinite(vy) && (std::abs(vx) > 1e-4f || std::abs(vy) > 1e-4f)) {
+                                    x = vx; y = vy;
+                                }
+                            }
+                            prop.anim.value = {x, y};
+                        } else if (pkind == "switch") {
+                            prop.anim.value = {1.0f};
+                        } else if (pkind == "choice") {
+                            float v = hasDefNum ? (float)pdefNum : (!pdef.empty() ? std::strtof(pdef.c_str(), nullptr) : 0.0f);
+                            prop.anim.value = {std::isfinite(v) ? v : 0.0f};
+                        } else {
+                            float v = hasDefNum ? (float)pdefNum : (!pdef.empty() ? std::strtof(pdef.c_str(), nullptr) : 0.0f);
+                            if (!std::isfinite(v)) v = 0.0f;
+                            const std::string lowId = ToLowerAscii(pid);
+                            const bool keepZero = lowId.find("mixwithorig") != std::string::npos ||
+                                                  lowId.find("bypass") != std::string::npos ||
+                                                  lowId.find("invert") != std::string::npos;
+                            if (std::abs(v) < 1e-4f && !keepZero) {
+                                if (hasMin && hasMax && pmin < pmax) {
+                                    float mid = (float)(0.5 * (pmin + pmax));
+                                    if (std::abs(mid) < 1e-4f) {
+                                        mid = (float)(std::abs(pmax) > 1e-4 ? 0.5 * pmax : 0.5 * pmin);
+                                    }
+                                    v = mid;
+                                } else {
+                                    v = (pkind == "angle") ? 15.0f : 0.5f;
+                                }
+                            }
+                            prop.anim.value = {v};
+                        }
+                        auditEffect.props.push_back(std::move(prop));
+                    }
+                }
             } else if (key == "stages" && jsonList[i] == '[') {
                 i++;
                 while (SkipJsonWs(jsonList, i)) {
@@ -3160,29 +3375,186 @@ std::string AuditAllShaders(const std::string& jsonList) {
         }
         if (stageSksls.empty()) continue;
         total++;
-        std::string errLine;
+        const std::string effId = id.empty() ? std::string("unknown") : id;
+        auditEffect.id = effId;
+
+        std::vector<sk_sp<SkRuntimeEffect>> compiled;
+        compiled.reserve(stageSksls.size());
+        std::string compileErr;
         for (size_t sIdx = 0; sIdx < stageSksls.size(); sIdx++) {
             auto result = SkRuntimeEffect::MakeForShader(SkString(stageSksls[sIdx]));
             if (!result.effect) {
                 std::string text = result.errorText.c_str();
                 const size_t nl = text.find('\n');
                 if (nl != std::string::npos) text.resize(nl);
-                errLine = (id.empty() ? std::string("unknown") : id) + ": " + text;
+                compileErr = text;
+                break;
+            }
+            compiled.push_back(std::move(result.effect));
+        }
+        if (!compileErr.empty()) {
+            compileFailed++;
+            if (findings.size() < 200) findings.push_back("[COMPILE_FAIL] " + effId + ": " + compileErr);
+            continue;
+        }
+
+        if (!inputImg) {
+            active++;
+            continue;
+        }
+
+        std::vector<std::string> unboundUniforms;
+        sk_sp<SkImage> curImg = inputImg;
+        sk_sp<SkSurface> lastSurf;
+        bool renderOk = true;
+        for (size_t sIdx = 0; sIdx < compiled.size(); sIdx++) {
+            const sk_sp<SkRuntimeEffect>& effect = compiled[sIdx];
+            SkRuntimeShaderBuilder b(effect);
+            for (const SkRuntimeEffect::Uniform& u : effect->uniforms()) {
+                const std::string name(u.name);
+                const int n = (int)(u.sizeInBytes() / 4);
+                std::vector<float> v(n, 0.0f);
+                bool matchedUserParam = false;
+                const std::string paramName = ResolveParamName(auditEffect, nullptr, paramMap, paramOrder, name, &matchedUserParam);
+                const bool automatic = !matchedUserParam;
+                if (automatic && (name == "size" || name == "res" || name == "uResolution" || name == "u_resolution" || name == "resolution" || name == "iResolution" || name == "uSize" || name == "u_size" || name == "iChannelResolution")) {
+                    if (n >= 3) v = {64.0f, 64.0f, 1.0f};
+                    else if (n == 2) v = {64.0f, 64.0f};
+                    else v = {64.0f};
+                } else if (automatic && (name == "time" || name == "uTime" || name == "u_time" || name == "iTime")) {
+                    v = {0.5f};
+                } else if (automatic && (name == "uProgress" || name == "progress")) {
+                    v = {0.5f};
+                } else if (automatic && name == "layer") {
+                    v = {64.0f, 64.0f};
+                } else if (automatic && (name == "fromLayer" || name == "toLayer")) {
+                    v = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+                } else if (automatic && name == "screen") {
+                    v = {0.0f, 0.0f, 64.0f, 64.0f};
+                } else if (automatic && name == "amzIteration") {
+                    v = {0.0f};
+                } else if (automatic && name == "amzPass") {
+                    v = {(float)sIdx};
+                } else if (automatic && name == "duration") {
+                    v = {2.0f};
+                } else if (automatic && name == "visible") {
+                    v = {0.0f, 0.0f, 64.0f, 64.0f};
+                } else if (automatic && name == "pixel") {
+                    v = {1.0f};
+                } else if (automatic && name == "orient") {
+                    v = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+                } else if (automatic && kAutoUniforms.count(name) > 0) {
+                    if (n >= 1) v[0] = 1.0f;
+                } else if (!automatic) {
+                    if ((u.isColor() || colorParams.count(paramName) > 0) && n == 4) {
+                        v = {Value(auditEffect, nullptr, paramName, 1, 0.5f, 1.0f),
+                             Value(auditEffect, nullptr, paramName, 2, 0.5f, 0.35f),
+                             Value(auditEffect, nullptr, paramName, 3, 0.5f, 0.15f),
+                             Value(auditEffect, nullptr, paramName, 0, 0.5f, 1.0f)};
+                    } else if ((u.isColor() || colorParams.count(paramName) > 0) && n == 3) {
+                        v = {Value(auditEffect, nullptr, paramName, 1, 0.5f, 1.0f),
+                             Value(auditEffect, nullptr, paramName, 2, 0.5f, 0.35f),
+                             Value(auditEffect, nullptr, paramName, 3, 0.5f, 0.15f)};
+                    } else {
+                        for (int k = 0; k < n; k++) v[k] = Value(auditEffect, nullptr, paramName, k, 0.5f, 0.0f);
+                    }
+                } else {
+                    if (std::find(unboundUniforms.begin(), unboundUniforms.end(), name) == unboundUniforms.end()) {
+                        unboundUniforms.push_back(name);
+                    }
+                }
+                v.resize(n);
+                if (u.type >= SkRuntimeEffect::Uniform::Type::kInt) {
+                    std::vector<int> ints(v.begin(), v.end());
+                    b.uniform(u.name).set(ints.data(), n);
+                } else {
+                    b.uniform(u.name).set(v.data(), n);
+                }
+            }
+            for (const auto& child : effect->children()) {
+                if (child.type != SkRuntimeEffect::ChildType::kShader) continue;
+                sk_sp<SkImage> src = (child.name == "orig" || child.name == "below") ? inputImg : curImg;
+                b.child(child.name) = src->makeShader(SkTileMode::kClamp, SkTileMode::kClamp, SkSamplingOptions(SkFilterMode::kLinear));
+            }
+            sk_sp<SkShader> outShader = b.makeShader();
+            sk_sp<SkSurface> stageSurf = SkSurfaces::Raster(info);
+            if (!outShader || !stageSurf) {
+                renderOk = false;
+                break;
+            }
+            SkCanvas* sc = stageSurf->getCanvas();
+            sc->clear(SK_ColorTRANSPARENT);
+            SkPaint p;
+            p.setShader(std::move(outShader));
+            p.setBlendMode(SkBlendMode::kSrc);
+            sc->drawRect(SkRect::MakeWH(64.0f, 64.0f), p);
+            curImg = stageSurf->makeImageSnapshot();
+            lastSurf = std::move(stageSurf);
+            if (!curImg) {
+                renderOk = false;
                 break;
             }
         }
-        if (errLine.empty()) {
-            passed++;
+
+        std::string unboundStr;
+        if (!unboundUniforms.empty()) {
+            unboundStr = " unbound=[";
+            for (size_t ui = 0; ui < unboundUniforms.size(); ui++) {
+                if (ui > 0) unboundStr += ",";
+                unboundStr += unboundUniforms[ui];
+            }
+            unboundStr += "]";
+        }
+
+        if (!renderOk || !lastSurf) {
+            blank++;
+            if (findings.size() < 200) findings.push_back("[BLANK_OUTPUT] " + effId + ": makeShader/snapshot failed" + unboundStr);
+            continue;
+        }
+
+        std::vector<uint8_t> outputPixels(64 * 64 * 4, 0);
+        if (!lastSurf->readPixels(info, outputPixels.data(), 64 * 4, 0, 0)) {
+            blank++;
+            if (findings.size() < 200) findings.push_back("[BLANK_OUTPUT] " + effId + ": readPixels failed" + unboundStr);
+            continue;
+        }
+
+        bool allAlphaZero = true;
+        bool allRgbZero = true;
+        int maxDiff = 0;
+        for (size_t p = 0; p < outputPixels.size(); p += 4) {
+            const uint8_t r = outputPixels[p];
+            const uint8_t g = outputPixels[p + 1];
+            const uint8_t b = outputPixels[p + 2];
+            const uint8_t a = outputPixels[p + 3];
+            if (a != 0) allAlphaZero = false;
+            if (r != 0 || g != 0 || b != 0) allRgbZero = false;
+            const int dr = std::abs((int)r - (int)inputPixels[p]);
+            const int dg = std::abs((int)g - (int)inputPixels[p + 1]);
+            const int db = std::abs((int)b - (int)inputPixels[p + 2]);
+            const int da = std::abs((int)a - (int)inputPixels[p + 3]);
+            maxDiff = std::max(maxDiff, std::max({dr, dg, db, da}));
+        }
+
+        if (allAlphaZero || allRgbZero) {
+            blank++;
+            const char* reason = allAlphaZero ? "all alpha == 0" : "all RGB == 0";
+            if (findings.size() < 200) findings.push_back("[BLANK_OUTPUT] " + effId + ": " + reason + unboundStr);
+        } else if (maxDiff < 2) {
+            passthrough++;
+            if (findings.size() < 200) findings.push_back("[NO_VISUAL_CHANGE] " + effId + ": max_diff=" + std::to_string(maxDiff) + "/255" + unboundStr);
         } else {
-            failed++;
-            if (errors.size() < 100) errors.push_back(std::move(errLine));
+            active++;
         }
     }
-    std::string out = "Shader Audit: " + std::to_string(total) + " tested, " +
-                      std::to_string(passed) + " passed, " + std::to_string(failed) + " failed";
-    for (const auto& e : errors) {
+    std::string out = "Visual Render Audit: " + std::to_string(total) + " total | " +
+                      std::to_string(active) + " active & rendering | " +
+                      std::to_string(passthrough) + " no-visual-change (passthrough) | " +
+                      std::to_string(blank) + " blank/broken | " +
+                      std::to_string(compileFailed) + " compile-failed";
+    for (const auto& f : findings) {
         out.push_back('\n');
-        out += e;
+        out += f;
     }
     const auto runtimeErrors = SnapshotRuntimeErrors();
     if (!runtimeErrors.empty()) {

@@ -93,7 +93,7 @@
    "id": "dsSpread",
    "label": "Espalhar",
    "type": "float",
-   "default": 0.0,
+   "default": 20.0,
    "min": 0.0,
    "max": 100.0,
    "step": 1.0
@@ -320,7 +320,7 @@
    "id": "ogSpread",
    "label": "Espalhar",
    "type": "float",
-   "default": 0.0,
+   "default": 20.0,
    "min": 0.0,
    "max": 100.0,
    "step": 1.0

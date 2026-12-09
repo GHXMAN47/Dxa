@@ -742,10 +742,13 @@ def check_sksl_es2(shader: str, label: str, here):
             if parsed:
                 args, _ = parsed
                 if tv in _ES2_FLOAT_ONLY_BUILTINS:
-                    for a in args:
-                        at = _infer_expr_type(a, cur_env, funcs)
+                    arg_types_fb = [_infer_expr_type(a, cur_env, funcs) for a in args]
+                    for at in arg_types_fb:
                         if at in _INT_TYPES:
                             here(f"{label}: ES2 float-only built-in {tv}() called with {at}")
+                    if tv == "dot" and len(arg_types_fb) == 2 and arg_types_fb[0] and arg_types_fb[1]:
+                        if _vec_dim(arg_types_fb[0]) != _vec_dim(arg_types_fb[1]):
+                            here(f"{label}: no match for dot({arg_types_fb[0]}, {arg_types_fb[1]})")
                 elif tv in ("float", "half", "int"):
                     for a in args:
                         at = _infer_expr_type(a, cur_env, funcs)
@@ -789,6 +792,8 @@ def check_sksl_es2(shader: str, label: str, here):
                                 )
                                 if not is_lval:
                                     here(f"{label}: {tv}() out/inout arg {a_idx + 1} cannot assign to non-lvalue")
+                                elif at is not None and _base_scalar(exp) != _base_scalar(at):
+                                    here(f"{label}: {tv}() out/inout arg {a_idx + 1} expected {exp!r}, got {at!r}")
                             if exp in _INT_TYPES and at in _FLOAT_TYPES:
                                 here(f"{label}: {tv}() arg {a_idx + 1} expected {exp!r}, got {at!r}")
                             elif exp in _FLOAT_VEC_TYPES and at in _FLOAT_SCALAR_TYPES:

@@ -2044,6 +2044,16 @@ def _es2_rewrite_calls(
                         out.extend(a0)
                     i = close_p + 1
                     continue
+                # Align dot(vec4, vec3) or dot(vec3, vec4) by slicing the vec4 argument to .xyz
+                if tv == "dot" and len(rewritten_args) == 2:
+                    d0 = _es2_vec_dim(arg_types[0])
+                    d1 = _es2_vec_dim(arg_types[1])
+                    if d0 == 4 and d1 == 3:
+                        rewritten_args[0] = [("PUNCT", "(")] + rewritten_args[0] + [("PUNCT", ")"), ("PUNCT", "."), ("IDENT", "xyz")]
+                        arg_types[0] = "float3"
+                    elif d0 == 3 and d1 == 4:
+                        rewritten_args[1] = [("PUNCT", "(")] + rewritten_args[1] + [("PUNCT", ")"), ("PUNCT", "."), ("IDENT", "xyz")]
+                        arg_types[1] = "float3"
                 # Fix vector ctors with too many or too few components
                 if tv in ("float2", "vec2", "half2", "float3", "vec3", "half3", "float4", "vec4", "half4") and len(rewritten_args) > 1:
                     target_dim = int(tv[-1])
@@ -2590,6 +2600,7 @@ def _es2_fix_symbol_collisions(toks: list[tuple[str, str]]) -> list[tuple[str, s
     out: list[tuple[str, str]] = []
     scope_renames: list[dict[str, str]] = []
     param_names: set[str] = set()
+    scalar_uniform_shadow_params: set[str] = set()
     used_names: set[str] = set(reserved)
     brace_depth = 0
 
@@ -2620,8 +2631,43 @@ def _es2_fix_symbol_collisions(toks: list[tuple[str, str]]) -> list[tuple[str, s
                     param_names = {a[1][1] for a in p_args if len(a) >= 2 and a[1][0] == "IDENT"}
                     used_names = set(reserved) | param_names
                     scope_renames = [{}]
+                    scalar_uniform_shadow_params = set()
+                    sig_toks = list(toks[i : close_p + 2])
+                    # Rename parameters that shadow uniforms (e.g., `float layer` vs `uniform float2 layer;`)
+                    sig_out: list[tuple[str, str]] = []
+                    s_pos = 0
+                    lp_pos = sig_toks.index(("PUNCT", "("))
+                    sig_out.extend(sig_toks[: lp_pos + 1])
+                    s_pos = lp_pos + 1
+                    p_depth_sig = 0
+                    while s_pos < len(sig_toks) - 2:
+                        stk, stv = sig_toks[s_pos]
+                        if stv in ("(", "["):
+                            p_depth_sig += 1
+                        elif stv in (")", "]"):
+                            p_depth_sig -= 1
+                        if (
+                            p_depth_sig == 0
+                            and stk == "IDENT"
+                            and stv in _ES2_ALL_TYPES
+                            and s_pos + 1 < len(sig_toks) - 2
+                            and sig_toks[s_pos + 1][0] == "IDENT"
+                        ):
+                            pn = sig_toks[s_pos + 1][1]
+                            if pn in uniform_names:
+                                new_pn = _alloc_name(pn)
+                                scope_renames[0][pn] = new_pn
+                                if _es2_vec_dim(stv) == 1:
+                                    scalar_uniform_shadow_params.add(pn)
+                                sig_out.append((stk, stv))
+                                sig_out.append(("IDENT", new_pn))
+                                s_pos += 2
+                                continue
+                        sig_out.append((stk, stv))
+                        s_pos += 1
+                    sig_out.extend(sig_toks[s_pos:])
                     brace_depth = 1
-                    out.extend(toks[i : close_p + 2])
+                    out.extend(sig_out)
                     i = close_p + 2
                     continue
         if tv == "{":
@@ -2636,6 +2682,7 @@ def _es2_fix_symbol_collisions(toks: list[tuple[str, str]]) -> list[tuple[str, s
                 scope_renames.pop()
             if brace_depth == 0:
                 param_names = set()
+                scalar_uniform_shadow_params = set()
             out.append(toks[i])
             i += 1
             continue
@@ -2661,8 +2708,11 @@ def _es2_fix_symbol_collisions(toks: list[tuple[str, str]]) -> list[tuple[str, s
                             elif d2 == 0 and toks[k][1] in (",", ";"): break
                             ktk, ktv = toks[k]
                             if ktk == "IDENT" and not (k > 0 and toks[k - 1] == ("PUNCT", ".")) and not (k + 1 < len(toks) and toks[k + 1][1] == "("):
-                                mapped = _lookup(ktv)
-                                out.append(("IDENT", mapped) if mapped else toks[k])
+                                if ktv in scalar_uniform_shadow_params and k + 2 < len(toks) and toks[k + 1] == ("PUNCT", ".") and toks[k + 2][0] == "IDENT" and all(ch in "xyzwrgba" for ch in toks[k + 2][1]):
+                                    out.append(toks[k])
+                                else:
+                                    mapped = _lookup(ktv)
+                                    out.append(("IDENT", mapped) if mapped else toks[k])
                             else:
                                 out.append(toks[k])
                             k += 1
@@ -2689,6 +2739,10 @@ def _es2_fix_symbol_collisions(toks: list[tuple[str, str]]) -> list[tuple[str, s
             continue
 
         if brace_depth > 0 and tk == "IDENT" and not (i > 0 and toks[i - 1] == ("PUNCT", ".")) and not (i + 1 < len(toks) and toks[i + 1][1] == "("):
+            if tv in scalar_uniform_shadow_params and i + 2 < len(toks) and toks[i + 1] == ("PUNCT", ".") and toks[i + 2][0] == "IDENT" and all(ch in "xyzwrgba" for ch in toks[i + 2][1]):
+                out.append(toks[i])
+                i += 1
+                continue
             mapped = _lookup(tv)
             if mapped:
                 out.append(("IDENT", mapped))
@@ -3461,7 +3515,6 @@ def fix_sksl_es2(sksl: str) -> str:
     cur_env: dict[str, str] = dict(env)
     env_snapshots: list[dict[str, str]] = []
     block_locals: list[set[str]] = [set()]
-    promoted_swizzle_vars: dict[str, int] = {}
     current_ret: str | None = None
     current_func: str | None = None
     brace_depth = 0
@@ -3489,28 +3542,6 @@ def fix_sksl_es2(sksl: str) -> str:
                         if len(a_clean) >= 2 and a_clean[0][1] in _ES2_ALL_TYPES and a_clean[1][0] == "IDENT":
                             clean_params.append((a_clean[0][1], a_clean[1][1]))
                     block_locals.append({pn for _, pn in clean_params})
-                    # Pre-scan function body for scalar float/half locals swizzled as vectors
-                    promoted_swizzle_vars = {}
-                    bd_scan = 1
-                    s_idx = close_p + 2
-                    while s_idx < len(toks) and bd_scan > 0:
-                        if toks[s_idx][1] == "{": bd_scan += 1
-                        elif toks[s_idx][1] == "}": bd_scan -= 1
-                        elif (
-                            toks[s_idx][0] == "IDENT"
-                            and s_idx + 2 < len(toks)
-                            and toks[s_idx + 1] == ("PUNCT", ".")
-                            and toks[s_idx + 2][0] == "IDENT"
-                        ):
-                            sw = toks[s_idx + 2][1]
-                            if sw and all(ch in "xyzwrgba" for ch in sw):
-                                vn = toks[s_idx][1]
-                                req = 4 if any(c in "wa" for c in sw) or len(sw) == 4 else (
-                                    3 if any(c in "zb" for c in sw) or len(sw) == 3 else (
-                                    2 if any(c in "yg" for c in sw) or len(sw) == 2 else 1))
-                                if req > promoted_swizzle_vars.get(vn, 1):
-                                    promoted_swizzle_vars[vn] = req
-                        s_idx += 1
                     for pt, pn in clean_params:
                         cur_env[pn] = pt
                     brace_depth = 1
@@ -3531,7 +3562,6 @@ def fix_sksl_es2(sksl: str) -> str:
             if brace_depth == 0:
                 current_ret = None
                 current_func = None
-                promoted_swizzle_vars = {}
 
         # Track for-loop var & rewrite non-bool condition
         if brace_depth > 0 and tk == "IDENT" and tv == "for" and i + 1 < len(toks) and toks[i + 1][1] == "(":
@@ -3583,9 +3613,33 @@ def fix_sksl_es2(sksl: str) -> str:
                 # Drop duplicate type keyword on `float4 outColor = expr;` -> let assignment handler process `outColor = expr;`
                 i = i + 1
                 continue
-            # Promote `float`/`half`/`float2`/`float3` to wider vector if swizzled with .y/.z/.w or multi-char swizzle
+            # Promote `float`/`half`/`float2`/`float3` to wider vector if swizzled with .y/.z/.w or multi-char swizzle in its own block scope
             if vtype in ("float", "half", "float2", "half2", "vec2", "float3", "half3", "vec3") and i + 2 < len(toks) and toks[i + 2][1] in (";", "="):
-                req_dim = promoted_swizzle_vars.get(first_vname, 1)
+                req_dim = 1
+                bd_scan = 0
+                s_idx = i + 2
+                while s_idx < len(toks) and bd_scan >= 0:
+                    stk, stv = toks[s_idx]
+                    if stv == "{":
+                        bd_scan += 1
+                    elif stv == "}":
+                        bd_scan -= 1
+                    elif (
+                        stk == "IDENT"
+                        and stv == first_vname
+                        and s_idx + 2 < len(toks)
+                        and toks[s_idx + 1] == ("PUNCT", ".")
+                        and toks[s_idx + 2][0] == "IDENT"
+                        and not (s_idx > 0 and toks[s_idx - 1] == ("PUNCT", "."))
+                    ):
+                        sw = toks[s_idx + 2][1]
+                        if sw and all(ch in "xyzwrgba" for ch in sw):
+                            req = 4 if any(c in "wa" for c in sw) or len(sw) == 4 else (
+                                3 if any(c in "zb" for c in sw) or len(sw) == 3 else (
+                                2 if any(c in "yg" for c in sw) or len(sw) == 2 else 1))
+                            if req > req_dim:
+                                req_dim = req
+                    s_idx += 1
                 cur_dim = _es2_vec_dim(vtype)
                 if req_dim > cur_dim:
                     vtype = f"float{req_dim}"
@@ -5085,7 +5139,7 @@ def _rewrite_uint_and_hash_helpers(code: str) -> str:
             "vec2 soma64(vec2 a, vec2 b) { return vec2(a.x + b.x, 0.0); }\n"
             "vec2 neg64(vec2 a) { return vec2(-a.x, 0.0); }\n"
             "bool menor64(vec2 a, vec2 b) { return a.x < b.x; }\n"
-            "vec2 div64(vec2 a, float b, out float rem) { float q = b != 0.0 ? floor(a.x / b) : 0.0; rem = a.x - q * b; return vec2(q, 0.0); }\n"
+            "vec2 div64(vec2 a, float b, out int rem) { float q = b != 0.0 ? floor(a.x / b) : 0.0; rem = int(a.x - q * b); return vec2(q, 0.0); }\n"
         )
         out = re.sub(r"\buvec2\b", "vec2", out)
         out = re.sub(r"\bdiv64\s*\(\s*([^,]+),\s*([^,]+),\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)", r"div64(\1, float(\2), \3)", out)
@@ -10120,6 +10174,57 @@ def evaluate_xml(
 
     # Ensure non-empty params and wire any unbound sliders (and fix_sksl_es2 for synthesized shaders)
     dxa_params, sksl, stages = _ensure_params_and_bind_sliders(dxa_params, sksl, stages)
+    _vis_kw = (
+        "intensity", "amount", "mix", "opacity", "radius", "glow", "amplitude",
+        "strength", "blur", "blurriness", "power", "depth", "distance", "factor",
+        "weight", "spread", "drip", "distortion", "warp", "displace",
+    )
+    _ign_kw = (
+        "mixwithorig", "mixwithsource", "mixoriginal", "misturar", "seed", "random", "variance",
+        "min", "minimum", "dimension", "dim (", "jitter", "feather", "threshold", "softness",
+        "smooth", "preblur", "pre_blur", "inner", "offset", "delay", "enable_motion_blur",
+        "glowfromalpha", "glowundersource", "aspectmix", "lumaweight", "use_for_", "blur_type",
+        "blurmatte", "blurmask", "blurinput", "falloff", "gravity",
+    )
+    for _p in dxa_params:
+        if _p.get("type") == "float" and _p.get("default") == 0:
+            _mn = float(_p.get("min", 0.0))
+            _mx = float(_p.get("max", 1.0))
+            _low = (str(_p.get("id", "")) + " " + str(_p.get("label", ""))).lower()
+            if _mx > 0 and _mn >= 0 and any(k in _low for k in _vis_kw) and not any(ig in _low for ig in _ign_kw):
+                if _mx <= 1.0:
+                    _nd = round(_mx * 0.35, 2)
+                elif _mx <= 10.0:
+                    _nd = round(_mx * 0.25, 2)
+                elif _mx <= 100.0:
+                    _nd = round(_mx * 0.2, 1)
+                else:
+                    _nd = round(_mx * 0.15, 1)
+                _p["default"] = _nd if _nd > 0 else round(_mx * 0.5, 4)
+
+    def _is_passthrough_stage(code: str) -> bool:
+        clean = re.sub(r"//[^\n]*|/\*[\s\S]*?\*/", "", code)
+        m = re.search(r"(?:half4|vec4|float4)\s+main\s*\([^)]*\)\s*\{([\s\S]*)\}\s*$", clean)
+        if not m:
+            return False
+        body = re.sub(r"\s+", " ", m.group(1)).strip()
+        if len(body) > 220:
+            return False
+        if re.fullmatch(r"return\s+[\w.]+\.eval\s*\(\s*\w+\s*\)\s*;", body):
+            return True
+        if re.fullmatch(r"(?:half4|vec4|float4)\s+(\w+)\s*=\s*[\w.]+\.eval\s*\(\s*\w+\s*\)\s*;\s*return\s+\1\s*;", body):
+            return True
+        if re.fullmatch(r"(?:half4|vec4|float4)\s+(\w+)\s*=\s*[\w.]+\.eval\s*\(\s*\w+\s*\)\s*;\s*return\s+(?:half4|vec4|float4)\s*\(\s*\1\.rgb\s*,\s*\1\.a\s*\)\s*;", body):
+            return True
+        return False
+
+    if stages:
+        for _st in stages:
+            if _st.get("sksl") and _is_passthrough_stage(_st["sksl"]):
+                _st["sksl"] = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
+    elif sksl and _is_passthrough_stage(sksl):
+        sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
+
     if synth_special or is_xml_only_missing_shader or is_synth_stage:
         if stages:
             for st in stages:
