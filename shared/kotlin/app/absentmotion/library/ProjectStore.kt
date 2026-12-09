@@ -107,7 +107,11 @@ class ProjectStore(private val root: File) {
 
     fun load(id: String): Scene? = read(id)?.let { withLinkedElements(it, id) }?.withSlowestSpeeds()
 
-    private fun read(id: String): Scene? = text(id)?.let(::projectScene)
+    private fun read(id: String): Scene? = runCatching {
+        val file = sceneFile(id)
+        if (!file.isFile) return@runCatching null
+        file.bufferedReader().use { reader -> projectScene(reader) }
+    }.getOrNull()
 
     private fun withLinkedElements(scene: Scene, id: String): Scene {
         val media = ArrayList<MediaDeclaration>()
@@ -143,7 +147,8 @@ class ProjectStore(private val root: File) {
         return list().filter { it.id != id && text(it.id)?.contains(link) == true }.map { it.title }
     }
 
-    fun save(id: String, scene: Scene) = save(id, scene.toXml())
+    @Synchronized
+    fun save(id: String, scene: Scene) = writeAtomically(sceneFile(id)) { out -> scene.writeTo(out) }
 
     @Synchronized
     fun save(id: String, xml: String) = writeAtomically(sceneFile(id), xml)
@@ -304,6 +309,10 @@ internal fun projectScene(text: String): Scene? = runCatching { Scene.parse(text
     scene.node.name == "scene" && (scene.node["width"]?.toIntOrNull() ?: 0) > 0 && (scene.node["height"]?.toIntOrNull() ?: 0) > 0
 }
 
+internal fun projectScene(reader: java.io.Reader): Scene? = runCatching { Scene.parse(reader) }.getOrNull()?.takeIf { scene ->
+    scene.node.name == "scene" && (scene.node["width"]?.toIntOrNull() ?: 0) > 0 && (scene.node["height"]?.toIntOrNull() ?: 0) > 0
+}
+
 internal fun XmlNode.keptUris(): Set<String> = mediaUris() + buildSet {
     fun walk(n: XmlNode) {
         if (n.name == "ai") listOf("original", "result").forEach { key -> n[key]?.let { add(it) } }
@@ -323,12 +332,14 @@ internal fun File.child(name: String): File {
 
 private val atomicWrites = Any()
 
-internal fun writeAtomically(target: File, text: String, sync: Boolean = true) = synchronized(atomicWrites) {
+internal fun writeAtomically(target: File, sync: Boolean = true, write: (Appendable) -> Unit) = synchronized(atomicWrites) {
     target.parentFile?.mkdirs()
     val temp = File(target.parentFile, target.name + ".tmp")
     try {
         java.io.FileOutputStream(temp).use { out ->
-            out.write(text.toByteArray())
+            val writer = java.io.BufferedWriter(java.io.OutputStreamWriter(out, Charsets.UTF_8), 65_536)
+            write(writer)
+            writer.flush()
             if (sync) out.fd.sync()
         }
         java.nio.file.Files.move(temp.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE)
@@ -337,6 +348,8 @@ internal fun writeAtomically(target: File, text: String, sync: Boolean = true) =
         throw e
     }
 }
+
+internal fun writeAtomically(target: File, text: String, sync: Boolean = true) = writeAtomically(target, sync) { it.append(text) }
 
 private const val YEAR_2000_MS = 946_684_800_000L
 

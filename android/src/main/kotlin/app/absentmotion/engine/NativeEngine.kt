@@ -143,6 +143,8 @@ class NativeEngine(internal val backend: Backend) : AutoCloseable {
 
         fun auditAllShaders(jsonList: String): String = nativeAuditAllShaders(jsonList.toByteArray())
 
+        fun setCancelRender(cancel: Boolean) = nativeSetCancelRender(cancel)
+
         @JvmStatic private external fun nativeCreate(backend: Int): Long
         @JvmStatic private external fun nativeShapeOutline(scene: ByteArray, t: Float, rounded: Boolean): String?
         @JvmStatic private external fun nativeSetPipelineDir(dir: String)
@@ -176,6 +178,7 @@ class NativeEngine(internal val backend: Backend) : AutoCloseable {
         @JvmStatic private external fun nativeSetAccurateBlur(engine: Long, on: Boolean)
         @JvmStatic private external fun nativeSetInteractivePreview(engine: Long, active: Boolean)
         @JvmStatic private external fun nativeSetPreviewProxyScale(engine: Long, scale: Float)
+        @JvmStatic private external fun nativeSetCancelRender(cancel: Boolean)
         @JvmStatic private external fun nativeRenderFrame(
             engine: Long, target: Long, timeMs: Double, background: Int, presentTimeNs: Long,
         ): Int

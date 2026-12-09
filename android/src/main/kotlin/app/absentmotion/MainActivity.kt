@@ -840,6 +840,11 @@ class MainActivity : ComponentActivity() {
     private fun closeEditor() {
         val closing = editor ?: return
         if (closingEditor) return
+        if (closing.saver.failing && !closeAnyway) {
+            saveFailed = true
+            return
+        }
+        closeAnyway = false
         closingEditor = true
         closing.playing = false
         closing.activeEditor = false
@@ -848,32 +853,29 @@ class MainActivity : ComponentActivity() {
         closing.endGesture()
         closing.leaveGroups()
         val scene = closing.scene
+        val id = closing.projectId
+        val timeMs = closing.timeMs
+        closing.releaseAi()
+        engine.audio?.release()
+        MultiSelect.clear()
+        if (editor === closing) { editor = null; engine.still = null }
+        addedEffectsOnHome = false
+        closingEditor = false
         lifecycleScope.launch {
-            withContext(Dispatchers.IO) { runCatching { closing.saver.flush().get() } }
-            if (closing.saver.failing && !closeAnyway) {
-                closingEditor = false
-                saveFailed = true
-                return@launch
+            withContext(Dispatchers.IO) {
+                runCatching { closing.saver.flush().get() }
+                runCatching { store.save(id, scene) }
+                app.absentmotion.ai.BackgroundAiManager.projectClosed(id)
+                if (app.absentmotion.ai.BackgroundAiManager.flushPendingToClosedProject(id)) {
+                    withContext(Dispatchers.Main) { projectsChanged++ }
+                }
             }
-            closeAnyway = false
-            closing.activeEditor = false
-            closing.releaseAi()
             val xml = withContext(Dispatchers.Default) { scene.toXml() }
             closing.saver.snapshot(xml)
-            app.absentmotion.ai.BackgroundAiManager.projectClosed(closing.projectId)
-            if (withContext(Dispatchers.IO) { app.absentmotion.ai.BackgroundAiManager.flushPendingToClosedProject(closing.projectId) }) {
-                projectsChanged++
-            }
-            engine.audio?.release()
-            MultiSelect.clear()
-            if (editor === closing) { editor = null; engine.still = null }
-            closingEditor = false
-            addedEffectsOnHome = false
-            val id = closing.projectId
             val thumbnail = store.thumbnailFile(id)
             val temp = java.io.File(thumbnail.parentFile, thumbnail.name + ".tmp")
             val saved = withContext(Dispatchers.IO) { store.text(id) }
-            val drawn = saveThumbnail(scene, closing.timeMs, id, xml, temp)
+            val drawn = saveThumbnail(scene, timeMs, id, xml, temp)
             if (withContext(Dispatchers.IO) { (drawn && saved != null && store.text(id) == saved && temp.renameTo(thumbnail)).also { temp.delete() } }) projectsChanged++
         }
     }

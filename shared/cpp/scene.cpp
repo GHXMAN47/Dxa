@@ -20,6 +20,8 @@
 
 namespace am {
 
+std::atomic<bool> gCancelRender{false};
+
 struct LinkContext {
     std::vector<Layer> layers;
     std::unordered_map<int64_t, size_t> ids;

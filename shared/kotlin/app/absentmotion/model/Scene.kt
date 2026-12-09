@@ -227,12 +227,16 @@ value class Scene(val node: XmlNode) {
 
     private fun identitySet(nodes: List<XmlNode>): Set<XmlNode> = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<XmlNode, Boolean>(nodes.size * 2)).apply { addAll(nodes) }
 
-    fun toXml(): String = node.with("modifiedTime", "${System.currentTimeMillis()}").toXml()
+    fun toXml(): String = node.withoutEmbeddedBlobs().with("modifiedTime", "${System.currentTimeMillis()}").toXml()
+
+    fun writeTo(out: Appendable) = node.withoutEmbeddedBlobs().with("modifiedTime", "${System.currentTimeMillis()}").writeTo(out)
 
     companion object {
         val LAYER_TAGS = setOf("shape", "text", "drawing", "embedScene", "camera", "audio", "nullobj", "model", "light")
 
         fun parse(xml: String) = Scene(XmlNode.parse(xml).withoutAnyValueLinks())
+
+        fun parse(reader: java.io.Reader) = Scene(XmlNode.parse(reader).withoutAnyValueLinks())
 
         fun create(title: String, width: Int, height: Int, fps: Int, bgColor: Int) = Scene(
             XmlNode(

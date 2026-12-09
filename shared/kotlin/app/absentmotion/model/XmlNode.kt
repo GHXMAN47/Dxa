@@ -31,7 +31,23 @@ data class XmlNode(
 
     fun toXml(): String = StringBuilder("<?xml version='1.0' encoding='UTF-8' ?>\n").also { write(it, 0) }.toString()
 
-    private fun write(out: StringBuilder, depth: Int) {
+    fun writeTo(out: Appendable) {
+        out.append("<?xml version='1.0' encoding='UTF-8' ?>\n")
+        write(out, 0)
+    }
+
+    fun withoutEmbeddedBlobs(): XmlNode {
+        val nextChildren = if (children.isEmpty()) children else children.map { it.withoutEmbeddedBlobs() }
+        if (name != "effect") {
+            return if (nextChildren === children) this else copy(children = nextChildren)
+        }
+        val cleanAttrs = attrs.filterKeys { it !in EMBEDDED_EFFECT_BLOBS }
+        val cleanChildren = nextChildren.filterNot { it.name in EMBEDDED_EFFECT_BLOBS }
+        return if (cleanAttrs.size == attrs.size && cleanChildren.size == children.size && nextChildren === children) this
+        else copy(attrs = cleanAttrs, children = cleanChildren)
+    }
+
+    private fun write(out: Appendable, depth: Int) {
         repeat(depth) { out.append("  ") }
         out.append('<').append(name)
         for ((key, value) in attrs) {
@@ -55,15 +71,19 @@ data class XmlNode(
     }
 
     companion object {
-        fun parse(xml: String, maxNodes: Int = Int.MAX_VALUE): XmlNode {
+        fun parse(xml: String, maxNodes: Int = Int.MAX_VALUE): XmlNode = parse(xml.reader(), maxNodes)
+
+        fun parse(reader: java.io.Reader, maxNodes: Int = Int.MAX_VALUE): XmlNode {
             val parser = xmlParser()
-            parser.setInput(xml.reader())
+            parser.setInput(reader)
             while (parser.eventType != XmlPullParser.START_TAG) {
                 if (parser.eventType == XmlPullParser.END_DOCUMENT) throw IllegalArgumentException(AppText.get(R.string.xml_err_empty))
                 parser.next()
             }
             return read(parser, 1, intArrayOf(maxNodes))
         }
+
+        private val EMBEDDED_EFFECT_BLOBS = setOf("sksl", "stages", "bitmap", "imageData", "pixels", "base64")
 
         const val IMPORT_NODES = 500_000
 
@@ -88,7 +108,7 @@ data class XmlNode(
             return XmlNode(name, attrs, children, if (children.isEmpty()) text.toString() else "")
         }
 
-        private fun escape(out: StringBuilder, s: String) {
+        private fun escape(out: Appendable, s: String) {
             var from = 0
             for (i in s.indices) {
                 val c = s[i]

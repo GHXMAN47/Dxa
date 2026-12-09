@@ -668,7 +668,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
             auditing = true
             Toast.makeText(context, "Running Shader Audit...", Toast.LENGTH_SHORT).show()
             auditScope.launch {
-                val report = runCatching {
+                val auditResult = runCatching {
                     withContext(Dispatchers.IO) {
                         val shaderDefs = catalog.definitions.filter { !it.native && (!it.sksl.isNullOrBlank() || it.stages.isNotEmpty()) }
                         var total = 0
@@ -676,9 +676,10 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                         var passthrough = 0
                         var blank = 0
                         var compileFailed = 0
-                        val errors = mutableListOf<String>()
+                        val errors = LinkedHashSet<String>()
                         val headerRegex = Regex("""Visual Render Audit:\s*(\d+)\s*total\s*\|\s*(\d+)\s*active\s*&\s*rendering\s*\|\s*(\d+)\s*no-visual-change\s*\(passthrough\)\s*\|\s*(\d+)\s*blank/broken\s*\|\s*(\d+)\s*compile-failed""")
                         for (batch in shaderDefs.chunked(10)) {
+                            kotlinx.coroutines.yield()
                             val batchJson = buildShaderAuditJsonList(batch)
                             val batchReport = app.absentmotion.engine.NativeEngine.auditAllShaders(batchJson)
                             val lines = batchReport.lineSequence().toList()
@@ -691,21 +692,56 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                                 compileFailed += hdr.groupValues[5].toIntOrNull() ?: 0
                             }
                             for (line in lines.drop(1)) {
-                                if (line.isNotBlank() && errors.size < 300) errors.add(line)
+                                if (line.isNotBlank()) errors.add(line)
                             }
                         }
-                        buildString {
-                            append("Visual Render Audit: $total total | $active active & rendering | $passthrough no-visual-change (passthrough) | $blank blank/broken | $compileFailed compile-failed")
+                        val summaryLine = "Visual Render Audit: $total total | $active active & rendering | $passthrough no-visual-change (passthrough) | $blank blank/broken | $compileFailed compile-failed"
+                        val fullReport = buildString {
+                            append(summaryLine)
                             for (e in errors) {
                                 append('\n').append(e)
                             }
                         }
+                        runCatching {
+                            java.io.File(context.cacheDir, "shader_audit.txt").writeText(fullReport)
+                        }
+                        val maxClipBytes = 78_000
+                        val clipSb = StringBuilder(summaryLine)
+                        var currentBytes = summaryLine.toByteArray(Charsets.UTF_8).size
+                        var shown = 0
+                        var truncated = false
+                        for (e in errors) {
+                            if (shown >= 150) {
+                                truncated = true
+                                break
+                            }
+                            val lineBytes = 1 + e.toByteArray(Charsets.UTF_8).size
+                            if (currentBytes + lineBytes > maxClipBytes) {
+                                truncated = true
+                                break
+                            }
+                            clipSb.append('\n').append(e)
+                            currentBytes += lineBytes
+                            shown++
+                        }
+                        if (truncated) {
+                            val note = "\n...(showing $shown/${errors.size}; full audit in cache/shader_audit.txt)"
+                            if (currentBytes + note.toByteArray(Charsets.UTF_8).size <= 80_000) {
+                                clipSb.append(note)
+                            }
+                        }
+                        clipSb.toString()
                     }
-                }.getOrElse { e -> "Shader Audit failed: ${e.message ?: "unknown error"}" }
-                val clipText = if (report.length > 120_000) report.take(120_000) + "\n...(truncated)" else report
-                runCatching { clipboard.setText(androidx.compose.ui.text.AnnotatedString(clipText)) }
-                val summary = report.lineSequence().firstOrNull() ?: "Shader Audit copied"
-                Toast.makeText(context, summary, Toast.LENGTH_SHORT).show()
+                }
+                val clipText = auditResult.getOrElse { e -> "Shader Audit failed: ${e.message ?: "unknown error"}" }
+                val copyResult = runCatching {
+                    clipboard.setText(androidx.compose.ui.text.AnnotatedString(clipText))
+                }
+                val toastMsg = copyResult.fold(
+                    onSuccess = { "Copied audit to clipboard" },
+                    onFailure = { e -> "Clipboard copy failed: ${e.message ?: "unknown error"}" },
+                )
+                Toast.makeText(context, toastMsg, Toast.LENGTH_SHORT).show()
                 auditing = false
             }
         }

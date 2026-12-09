@@ -1029,7 +1029,7 @@ half4 main(float2 p) {
     float2 lo = screen.xy + 0.5;
     float2 hi = screen.zw - 0.5;
     float4 sum = float4(0.0);
-    for (int i = 0; i < 1024; i++) {
+    for (int i = 0; i < 128; i++) {
         float k = float(i);
         if (k >= count) break;
         sum += float4(image.eval(clamp(p + dir * (first + k * spacing), lo, hi)));
@@ -1075,7 +1075,7 @@ sk_sp<SkImageFilter> FeatherAlpha(sk_sp<SkImageFilter> input, float radius, floa
     static const float spread[5] = {1.0f, 1.35f, 1.3f, 1.45f, 1.45f};
     static const float settle[5] = {1.0f, 0.65f, 0.85f, 0.85f, 0.8f};
     const float steps = std::max(iterations, 1.0f);
-    const int n = std::clamp((int)std::lround(steps), 1, 10);
+    const int n = std::clamp((int)std::lround(steps), 1, 6);
     const int row = std::min(n, 5) - 1;
     const float r = std::max(radius, 0.0f) / steps;
     const auto box = [](sk_sp<SkImageFilter> in, float reach) {
@@ -1097,9 +1097,9 @@ sk_sp<SkImageFilter> BuiltInFilter(const std::string& id, const std::function<fl
     }
     if (id == "absent.blur") {
         float sigma = std::max(v("strength", 0, 10), 0.0f) / 3;
-        const float shape = v("shape", 0, 0), iterations = std::clamp(v("iterations", 0, 3), 1.0f, 20.0f);
+        const float shape = v("shape", 0, 0), iterations = std::clamp(v("iterations", 0, 3), 1.0f, 8.0f);
         if (shape > 0.5f && shape < 1.5f && v("style", 0, 0) > 0.5f) {
-            const float n = std::clamp(std::floor(std::max(v("strength", 0, 10), 0.0f) / 3.75f + 0.001f), 1.0f, 500.0f);
+            const float n = std::clamp(std::floor(std::max(v("strength", 0, 10), 0.0f) / 3.75f + 0.001f), 1.0f, 64.0f);
             return TapPass(TapPass(input, 2 * n, -0.84375f * n, 0.84375f, {1, 0}, screen), 2 * n, 1.5f - 1.5f * n, 1.5f, {0, 1}, screen);
         }
         if (shape > 1.5f) {
@@ -1502,7 +1502,7 @@ std::string EffectRuntime::load(const std::string& xml) {
     if (const char* iter = root->attr("iterations"); iter && *iter) {
         char* endPtr = nullptr;
         const long parsed = std::strtol(iter, &endPtr, 10);
-        if (endPtr && *endPtr == '\0' && parsed > 0) d.iterFixed = (int)std::clamp(parsed, 1L, 16L);
+        if (endPtr && *endPtr == '\0' && parsed > 0) d.iterFixed = (int)std::clamp(parsed, 1L, 6L);
         else d.iterParam = iter;
     }
     if (const char* pad = root->attr("pad"); pad && *pad) {
@@ -1852,6 +1852,7 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
         return true;
     };
     for (size_t k = from >= 0 ? (size_t)from : before >= 0 ? 0 : (size_t)(liftAt(layer) + 1); k < end; k++) {
+        if (RenderCancelled()) return f;
         const LayerEffect& e = layer.effects[k];
         at = k;
         if (e.hidden || e.id == kLift || (layer.video && e.id == "absent.datamosh")) continue;
@@ -1875,18 +1876,19 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                 f = BuiltInFilter(e.id, value, f, SkRect::MakeXYWH(-area.left(), -area.top(), scene.width, scene.height));
             }
         } else if (d && !d->stages.empty()) {
-            int iterCount = d->iterFixed;
+            const int maxIter = interactivePreview ? 4 : 6;
+            int iterCount = std::clamp(d->iterFixed, 1, maxIter);
             if (!d->iterParam.empty()) {
-                iterCount = std::clamp((int)std::lround(Value(e, defaults, d->iterParam, 0, t, 1.0f)), 1, 16);
+                iterCount = std::clamp((int)std::lround(Value(e, defaults, d->iterParam, 0, t, 1.0f)), 1, maxIter);
             }
             const float maxCorner = std::max({std::hypot(bounds.left(), bounds.top()), std::hypot(bounds.right(), bounds.bottom()),
                                               std::hypot(bounds.left(), bounds.bottom()), std::hypot(bounds.right(), bounds.top())});
             const float stageReach = std::max(reach + std::hypot(bounds.centerX(), bounds.centerY()), maxCorner + 64.0f);
             sk_sp<SkImageFilter> cur = f;
-            for (int iter = 0; iter < iterCount; iter++) {
+            for (int iter = 0; iter < iterCount && !RenderCancelled(); iter++) {
                 std::map<std::string, sk_sp<SkImageFilter>> buffers;
                 sk_sp<SkImageFilter> iterIn = cur;
-                for (size_t stageIdx = 0; stageIdx < d->stages.size(); stageIdx++) {
+                for (size_t stageIdx = 0; stageIdx < d->stages.size() && !RenderCancelled(); stageIdx++) {
                     const Stage& st = d->stages[stageIdx];
                     if (!st.shader) continue;
                     const auto stageStart = std::chrono::steady_clock::now();
@@ -2248,7 +2250,7 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                 const bool passLook = e.id == "absent.innerblur" && Value(e, defaults, "style", 0, t, 0) > 0.5f;
                 auto blurOf = [&](sk_sp<SkImageFilter> source) {
                     if (passLook) {
-                        const int passes = (int)std::lround(std::clamp(Value(e, defaults, "iterations", 0, t, 2), 1.0f, 20.0f));
+                        const int passes = (int)std::lround(std::clamp(Value(e, defaults, "iterations", 0, t, 2), 1.0f, 8.0f));
                         const float reach = std::min(std::max(Value(e, defaults, "blur", 0, t, 0), 0.0f) / passes, 128.0f);
                         if (!(reach > 0)) return source;
                         for (int i = 0; i < passes; i++) source = BoxPass(BoxPass(source, reach, {1, 0}, {-0.5f, 0}), reach, {0, 1}, {0, -0.5f});
@@ -2442,13 +2444,14 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
             if (!layer.effects[k].hidden && pieces3d::IsEffect(layer.effects[k].id)) last = k;
         }
         for (int k = 0; k < (int)layer.effects.size(); k++) {
+            if (RenderCancelled()) return false;
             const LayerEffect& e = layer.effects[k];
             if (e.hidden || !pieces3d::IsEffect(e.id)) continue;
             const Definition* d = find(e.id);
             if (e.id == "absent.fracture3d" && Value(e, d ? &d->defaults : nullptr, "progress", 0, t, 0) <= 0 && Orientation(layer, timeMs) == SkM44()) continue;
             float step = std::max(1.0f, std::max(at.width(), at.height()) / 2048.0f);
             if (e.id == "absent.scatter3d") {
-                const int depth = std::clamp((int)std::round(Value(e, d ? &d->defaults : nullptr, "depth", 0, t, 1)), 1, 16);
+                const int depth = std::clamp((int)std::round(Value(e, d ? &d->defaults : nullptr, "depth", 0, t, 1)), 1, interactivePreview ? 4 : 8);
                 step = std::max({step, std::clamp(Value(e, d ? &d->defaults : nullptr, "spacing", 0, t, 24), 1.0f, 10000.0f),
                                  std::sqrt(at.width() * at.height() * depth / (20000 * 0.85f))});
                 while ((int64_t)std::max(1, (int)std::ceil(at.width() / step)) * std::max(1, (int)std::ceil(at.height() / step)) * depth > 20000) step *= 1.05f;
@@ -3541,7 +3544,11 @@ std::string AuditAllShaders(const std::string& jsonList) {
         sk_sp<SkImage> curImg = inputImg;
         sk_sp<SkSurface> lastSurf;
         bool renderOk = true;
+        const auto shaderStart = std::chrono::steady_clock::now();
         for (size_t sIdx = 0; sIdx < compiled.size(); sIdx++) {
+            if (sIdx > 0 && std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - shaderStart).count() > 50.0) {
+                break;
+            }
             const sk_sp<SkRuntimeEffect>& effect = compiled[sIdx];
             SkRuntimeShaderBuilder b(effect);
             for (const SkRuntimeEffect::Uniform& u : effect->uniforms()) {

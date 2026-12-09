@@ -2366,6 +2366,7 @@ void DrawList(SkCanvas* canvas, const std::vector<Layer>& listed, int width, int
         SkPaint atop;
         atop.setBlendMode(SkBlendMode::kSrcATop);
         for (size_t k = i + 1; k < end; k++) {
+            if (RenderCancelled()) break;
             if (IsNormal(layers[k].blending)) {
                 DrawOne(canvas, layers, layers[k], timeMs, pictures, clipped);
                 continue;
@@ -2391,6 +2392,7 @@ void DrawList(SkCanvas* canvas, const std::vector<Layer>& listed, int width, int
     };
     const bool mixing = seen && pieces;
     for (size_t i = 0; i < layers.size();) {
+        if (RenderCancelled()) break;
         if (!mixing || layers[i].sight.run == 0) {
             const size_t end = after(i);
             drawStack(i, end);
@@ -2400,6 +2402,7 @@ void DrawList(SkCanvas* canvas, const std::vector<Layer>& listed, int width, int
         depth::Pass pass;
         const int run = layers[i].sight.run;
         for (size_t end; i < layers.size(); i = end) {
+            if (RenderCancelled()) break;
             const Layer& l = layers[i];
             const bool idle = l.kind == "camera" || l.kind == "nullobj" || l.kind == "light";
             if (!idle && l.sight.run != run) break;

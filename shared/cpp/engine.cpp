@@ -1302,6 +1302,7 @@ bool EngineImpl::moshFrame(const std::string& uri, int64_t layerId, int step, AH
 
 int EngineImpl::renderScene(Target* target, double timeMs, float scale, float dx, float dy,
                             uint32_t background, int64_t selectedId, int handles, const PreviewOptions& view) {
+    if (RenderCancelled()) return 0;
     static std::atomic<int> sPreviewProfileFrameCount{0};
     static constexpr bool kPreviewProfilingEnabled = true; // profiling switch (CPU/submission timing only)
     const int previewFrame = sPreviewProfileFrameCount.fetch_add(1, std::memory_order_relaxed);

@@ -272,6 +272,10 @@ JNIEXPORT void JNICALL JNI_FN(nativeSetPreviewProxyScale)(JNIEnv*, jclass, jlong
     engineOf(engine)->setPreviewProxyScale(scale);
 }
 
+JNIEXPORT void JNICALL JNI_FN(nativeSetCancelRender)(JNIEnv*, jclass, jboolean cancel) {
+    am::gCancelRender.store(cancel == JNI_TRUE, std::memory_order_release);
+}
+
 JNIEXPORT jint JNICALL JNI_FN(nativeCaptionCpuLevel)(JNIEnv*, jclass) {
 #if defined(__aarch64__)
     const unsigned long need = HWCAP_ASIMDDP | HWCAP_ASIMDHP | HWCAP_FPHP | HWCAP_ATOMICS | HWCAP_ASIMDRDM | HWCAP_CRC32;

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cmath>
+#include <atomic>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -405,5 +406,7 @@ bool WorldView();
 bool InsideGroup();
 bool EffectOwnerMatrix(int64_t owner, double timeMs, SkMatrix* matrix);
 std::string AuditAllShaders(const std::string& jsonList);
+extern std::atomic<bool> gCancelRender;
+inline bool RenderCancelled() { return gCancelRender.load(std::memory_order_acquire); }
 
 }

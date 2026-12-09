@@ -110,6 +110,7 @@ class EngineThread(private val background: Int, context: Context? = null, privat
         lastInteractiveInputMs = now
         if (rapid) {
             scrubbing = true
+            NativeEngine.setCancelRender(true)
             handler.removeCallbacks(settleScrubRender)
             handler.postDelayed(settleScrubRender, 500L)
         }
@@ -441,6 +442,7 @@ class EngineThread(private val background: Int, context: Context? = null, privat
 
     fun detach(surface: Surface) {
         synchronized(shown) { shown.forEach { if (it.surface === surface) it.surface = null } }
+        NativeEngine.setCancelRender(true)
         val done = CountDownLatch(1)
         val release = Runnable {
             try {
@@ -453,7 +455,9 @@ class EngineThread(private val background: Int, context: Context? = null, privat
             } finally { done.countDown() }
         }
         if (android.os.Looper.myLooper() == handler.looper) release.run()
-        else if (handler.post(release)) done.await()
+        else if (handler.postAtFrontOfQueue(release)) {
+            done.await(250, java.util.concurrent.TimeUnit.MILLISECONDS)
+        }
         val back = synchronized(shown) { topSurface() }
         if (back != null) attachSoon(back) else videos?.suspendPreview()
     }
@@ -721,6 +725,7 @@ class EngineThread(private val background: Int, context: Context? = null, privat
                 val proxyScale = if (interactive) v.scale else 1.0f
                 native.setInteractivePreview(interactive)
                 native.setPreviewProxyScale(proxyScale)
+                NativeEngine.setCancelRender(false)
                 if (target != 0L && native.renderScene(target, v.timeMs.toDouble(), v.scale, v.dx, v.dy, background, v.selectedId, v.handles, v) != 0) {
                     Log.e("AMEngine", "preview rendering failed")
                 } else {
@@ -968,6 +973,7 @@ class EngineThread(private val background: Int, context: Context? = null, privat
     @Synchronized fun close() {
         if (closed) return
         closed = true
+        NativeEngine.setCancelRender(true)
         handler.removeCallbacks(settleScrubRender)
         audio?.close()
         mediaJob?.cancel()
