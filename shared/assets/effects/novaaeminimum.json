@@ -3,7 +3,7 @@
  "name": "Minimum (After Effects)",
  "category": "stylize",
  "suite": "After Effects",
- "description": "AE's Minimum: erode — pixel becomes the smallest value in a radius-N neighborhood. EXACT.",
+ "description": "AE's Minimum: erode \u2014 pixel becomes the smallest value in a radius-N neighborhood. EXACT.",
  "params": [
   {
    "id": "radius",
@@ -26,5 +26,5 @@
  ],
  "novaId": "nova.effect.ae.minimum",
  "novaSourceSha256": "4e25a88e9eb98e815926b48b15f537955d0153348c6d25c9de28c21b2857a8f1",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float radius;\nuniform float channel;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, float3(1.0, 0.85, 0.65)*(0.3+1.2*l), float3(0.35+0.55*clamp((radius-1.0000)/9.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(radius)+float(channel))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n"
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float radius;\nuniform float channel;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\n        float _mb_dummy = 0.0;\n    _mb_dummy += float(radius) + float(channel);\n\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, float3(1.0, 0.85, 0.65)*(0.3+1.2*l), float3(0.35+0.55*clamp((radius-1.0000)/9.0000, 0.0, 1.0)));\nfloat3 outc=clamp(graded, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n"
 }

@@ -795,11 +795,149 @@ std::vector<std::string> SnapshotRuntimeErrors() {
     return RuntimeDiagErrors();
 }
 
+// Fix AfterZ/legacy SKSL global variable pattern: move amzCoord/amzOutput from global scope into main().
+// AfterZ SKSL declares globals like: float2 amzCoord; float4 amzOutput;
+// and helper functions write to them. In SKSL, globals are uniforms (read-only), so writes are ignored.
+// We rewrite by removing the global declarations and making them local variables in main().
+std::string FixAfterZGlobals(const char* sksl) {
+    if (!sksl) return {};
+    std::string out(sksl);
+
+    // Check if this looks like an AfterZ shader (has amzCoord/amzOutput globals and amzRender function)
+    const bool hasAmzCoord = out.find("float2 amzCoord") != std::string::npos ||
+                             out.find("float4 amzCoord") != std::string::npos;
+    const bool hasAmzOutput = out.find("float4 amzOutput") != std::string::npos;
+    const bool hasAmzRender = out.find("void amzRender") != std::string::npos;
+
+    if (!(hasAmzCoord && hasAmzOutput && hasAmzRender)) {
+        return out; // Not an AfterZ pattern
+    }
+
+    // Remove global declarations of amzCoord and amzOutput
+    // Pattern: "float2 amzCoord;" or "float4 amzCoord;" etc. at global scope (not inside functions)
+    std::string result;
+    result.reserve(out.size());
+    size_t i = 0;
+    int braceDepth = 0;
+    bool inFunction = false;
+
+    while (i < out.size()) {
+        if (out[i] == '/' && i + 1 < out.size() && out[i + 1] == '/') {
+            // Line comment
+            result += out[i++];
+            result += out[i++];
+            while (i < out.size() && out[i] != '\n') {
+                result += out[i++];
+            }
+            continue;
+        }
+        if (out[i] == '/' && i + 1 < out.size() && out[i + 1] == '*') {
+            // Block comment
+            result += out[i++];
+            result += out[i++];
+            while (i + 1 < out.size() && !(out[i] == '*' && out[i + 1] == '/')) {
+                result += out[i++];
+            }
+            if (i + 1 < out.size()) {
+                result += out[i++];
+                result += out[i++];
+            }
+            continue;
+        }
+
+        if (out[i] == '{') {
+            braceDepth++;
+            inFunction = true;
+        } else if (out[i] == '}') {
+            braceDepth--;
+            if (braceDepth == 0) inFunction = false;
+        }
+
+        // At global scope (braceDepth == 0), skip amzCoord/amzOutput declarations
+        if (braceDepth == 0 && !inFunction) {
+            bool skipLine = false;
+            if (i + 12 <= out.size()) {
+                std::string_view sv12(out.c_str() + i, 12);
+                if (sv12 == "float2 amzCo" || sv12 == "float4 amzCo" || sv12 == "float4 amzOu") {
+                    // Check for semicolon
+                    size_t semi = out.find(';', i);
+                    size_t newline = out.find('\n', i);
+                    if (semi != std::string::npos && (newline == std::string::npos || semi < newline)) {
+                        skipLine = true;
+                        i = semi + 1;
+                    }
+                }
+            }
+            if (skipLine) continue;
+        }
+
+        result += out[i++];
+    }
+
+    // Now inject local variable declarations into main() and remove redundant initial assignments
+    // Find "half4 main(float2 coord) {" or "half4 main (float2 coord) {" etc.
+    std::string finalResult;
+    finalResult.reserve(result.size() + 100);
+    size_t mainPos = result.find("main(");
+    while (mainPos != std::string::npos) {
+        // Check if it's the main function (has return type)
+        bool isMain = false;
+        size_t checkPos = mainPos;
+        while (checkPos > 0 && (result[checkPos - 1] == ' ' || result[checkPos - 1] == '\t' || result[checkPos - 1] == '\n' || result[checkPos - 1] == '\r')) {
+            checkPos--;
+        }
+        if (checkPos >= 5) {
+            std::string_view sv5(result.c_str() + checkPos - 5, 5);
+            if (sv5 == "half4" || sv5 == "float4") isMain = true;
+        }
+
+        if (isMain) {
+            // Find the opening brace of main
+            size_t bracePos = result.find('{', mainPos);
+            if (bracePos != std::string::npos) {
+                // Copy up to and including the opening brace
+                finalResult.append(result, 0, bracePos + 1);
+                // Inject local variable declarations
+                finalResult += "\n    float2 amzCoord = coord;\n    float4 amzOutput = float4(0.0);\n";
+                // Now copy the rest but remove redundant amzCoord/amzOutput assignments at start of main
+                std::string mainBody = result.substr(bracePos + 1);
+                // Remove lines like "amzCoord=coord*1.0;" or "amzCoord = coord; amzOutput=float4(0.0);" at start of main body
+                size_t bodyPos = 0;
+                while (bodyPos < mainBody.size()) {
+                    // Skip whitespace
+                    while (bodyPos < mainBody.size() && (mainBody[bodyPos] == ' ' || mainBody[bodyPos] == '\t' || mainBody[bodyPos] == '\n' || mainBody[bodyPos] == '\r')) {
+                        bodyPos++;
+                    }
+                    // Check if next is amzCoord or amzOutput assignment
+                    if (bodyPos + 8 <= mainBody.size()) {
+                        std::string_view sv8(mainBody.c_str() + bodyPos, 8);
+                        if (sv8 == "amzCoord" || sv8 == "amzOutpu") {
+                            // Skip to semicolon
+                            size_t semi = mainBody.find(';', bodyPos);
+                            if (semi != std::string::npos) {
+                                bodyPos = semi + 1;
+                                continue;
+                            }
+                        }
+                    }
+                    break;
+                }
+                finalResult.append(mainBody, bodyPos, mainBody.size() - bodyPos);
+                return finalResult;
+            }
+        }
+
+        mainPos = result.find("main(", mainPos + 1);
+    }
+
+    return result; // Fallback: return without injection
+}
+
 std::string SanitizeAndCapSksl(const char* sksl) {
     if (!sksl) return {};
     std::string out(sksl);
-    // Cap excessive literal for-loop upper bounds (e.g. 1000/10000) to 256 so Mali/guard don't reject or hang.
-    static constexpr long kMaxLoopIters = 256;
+    // Cap excessive literal for-loop upper bounds (e.g. 1000/10000) to 16 so Mali/guard don't reject or hang.
+    static constexpr long kMaxLoopIters = 16;
     const auto isIdentChar = [](char ch) {
         return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || ch == '_';
     };
@@ -883,8 +1021,8 @@ bool CheckMaliShaderSafety(const char* sksl, std::string* reasonOut) {
         return false;
     }
     const size_t len = std::strlen(sksl);
-    if (len > 65536) {
-        if (reasonOut) *reasonOut = "source.size() " + std::to_string(len) + " > 65536";
+    if (len > 16384) {
+        if (reasonOut) *reasonOut = "source.size() " + std::to_string(len) + " > 16384";
         return false;
     }
     int braceDepth = 0;
@@ -945,8 +1083,8 @@ bool CheckMaliShaderSafety(const char* sksl, std::string* reasonOut) {
                                 if (endHi && endHi != cond.c_str() + opPos + opLen) {
                                     const long iters = std::max(0L, hiVal - loVal + (opLen == 2 ? 1L : 0L));
                                     totalTrips += (int)std::min(iters, 10000L);
-                                    if (totalTrips > 256) {
-                                        if (reasonOut) *reasonOut = "total loop iterations " + std::to_string(totalTrips) + " > 256";
+                                    if (totalTrips > 16) {
+                                        if (reasonOut) *reasonOut = "total loop iterations " + std::to_string(totalTrips) + " > 16";
                                         return false;
                                     }
                                 }
@@ -957,8 +1095,8 @@ bool CheckMaliShaderSafety(const char* sksl, std::string* reasonOut) {
                 skipWs(p);
                 if (p < len && sksl[p] == '{') {
                     loopStack.push_back(braceDepth);
-                    if (loopStack.size() > 2) {
-                        if (reasonOut) *reasonOut = "nested loop depth > 2";
+                    if (loopStack.size() > 1) {
+                        if (reasonOut) *reasonOut = "nested loop depth > 1";
                         return false;
                     }
                     braceDepth++;
@@ -996,7 +1134,8 @@ sk_sp<SkRuntimeEffect> CompileCachedShader(const std::string& cacheKey, const ch
             return nullptr;
         }
     }
-    const std::string sanitized = SanitizeAndCapSksl(sksl);
+    std::string fixed = FixAfterZGlobals(sksl);
+    const std::string sanitized = SanitizeAndCapSksl(fixed.c_str());
     std::string guardReason;
     if (!CheckMaliShaderSafety(sanitized.c_str(), &guardReason)) {
         if (errorOut) *errorOut = guardReason;

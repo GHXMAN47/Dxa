@@ -60,6 +60,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import java.util.LinkedHashSet
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -192,6 +193,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlin.math.abs
 import kotlin.math.sign
 
@@ -573,20 +578,47 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
         }
     }
 
-    val byName = remember(audio, searching, catalog, query) {
-        if (audio || !searching) emptyList() else catalog.search(query)
+    // Debounced search query for background filtering
+    val searchQuery by produceState(initialValue = "", key1 = query, key2 = searching) {
+        val queryFlow = MutableStateFlow(query)
+        val debounced = queryFlow
+            .distinctUntilChanged()
+            .debounce(150) // 150ms debounce
+            .map { it.trim() }
+            .distinctUntilChanged()
+        val job = coroutineScope.launch(Dispatchers.Default) {
+            debounced.collect { value ->
+                queryFlow.value = value
+                this@produceState.value = value
+            }
+        }
+        queryFlow.value = query
+        value = query
+        awaitCancellation { job.cancel() }
     }
-    val byPreset = remember(audio, searching, catalog, query, byName) {
-        if (audio || !searching || query.isBlank()) emptyList()
-        else {
-            val seenNames = byName.mapTo(HashSet()) { it.resolvedSuite to normalizeEffectTitle(it.name) }
-            catalog.definitions.filter { d ->
-                d !in byName &&
-                (d.resolvedSuite to normalizeEffectTitle(d.name)) !in seenNames &&
-                d.presets.any { matchesSearch(query, it.name) }
-            }.distinctBy { it.resolvedSuite to normalizeEffectTitle(it.name) }
+
+    // Offload search to background with 80-result cap
+    val searchResults by produceState(initialValue = emptyList<EffectDefinition>(), key1 = searching, key2 = searchQuery, key3 = catalog) {
+        if (!searching || audio || searchQuery.isBlank()) {
+            value = emptyList()
+        } else {
+            val job = coroutineScope.launch(Dispatchers.Default) {
+                withContext(Dispatchers.Default) {
+                    val byName = catalog.search(searchQuery)
+                    val seenNames = byName.mapTo(HashSet()) { it.resolvedSuite to normalizeEffectTitle(it.name) }
+                    val byPreset = catalog.definitions.filter { d ->
+                        d !in byName &&
+                        (d.resolvedSuite to normalizeEffectTitle(d.name)) !in seenNames &&
+                        d.presets.any { matchesSearch(searchQuery, it.name) }
+                    }.distinctBy { it.resolvedSuite to normalizeEffectTitle(it.name) }
+                    val combined = (byName + byPreset).distinctBy { it.resolvedSuite to normalizeEffectTitle(it.name) }.take(80)
+                    value = combined
+                }
+            }
+            job.join()
         }
     }
+
     val addedPage = !searching && selectedTab == AddedEffectCategory && creatorPage == null
     val favList = if (!searching && selectedTab == TabFavorites) {
         presetFavourites.resolve(catalog.definitions).map { it.first to it.second } +
@@ -607,9 +639,9 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
         }
     }
 
-    val results = remember(searching, byName, byPreset, creatorPage, folderCategories, packCategory, creators, addedPage, selectedTab, catalog, selectedSubCategory, selectedHomeCategory, selectedCollection, activeCategoryEffects) {
+    val results = remember(searching, searchResults, creatorPage, folderCategories, packCategory, creators, addedPage, selectedTab, catalog, selectedSubCategory, selectedHomeCategory, selectedCollection, activeCategoryEffects) {
         when {
-            searching -> (byName + byPreset).distinctBy { it.resolvedSuite to normalizeEffectTitle(it.name) }
+            searching -> searchResults
             creatorPage != null && folderCategories != null -> packCategory?.let { folderCategories[it] }.orEmpty()
             creatorPage != null -> creators[creatorPage].orEmpty()
             addedPage || selectedTab == "ai" || selectedTab == TabFavorites || selectedTab == TabRecent -> emptyList()
@@ -1244,7 +1276,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                                     catalog,
                                     effect,
                                     100f,
-                                    { if (effect in byPreset) detail = effect else pick(effect) },
+                                    { if (searching && effect in searchResults) detail = effect else pick(effect) },
                                     { favourite(effect) },
                                     effect.id in favourites,
                                     showSuiteBadge = !effect.isAdded && (searching || selectedTab == TabAll || selectedCollection != null || selectedHomeCategory != null),

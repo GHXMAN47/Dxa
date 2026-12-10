@@ -3,7 +3,7 @@
  "name": "Mosaic",
  "category": "stylize",
  "suite": "Nova",
- "description": "Solid-colour rectangles with each region's average colour — low-res look or face hiding.",
+ "description": "Solid-colour rectangles with each region's average colour \u2014 low-res look or face hiding.",
  "params": [
   {
    "id": "horizontalBlocks",
@@ -38,6 +38,6 @@
  ],
  "novaId": "nova.effect.mosaic",
  "novaSourceSha256": "1deff250edcc5d6168282c51784dbc559839c923517de7c33b8f61ddc6b1c791",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float horizontalBlocks;\nuniform float verticalBlocks;\nuniform float sharpColors;\nuniform float squareBlocks;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, float3(1.0, 0.85, 0.65)*(0.3+1.2*l), float3(0.35+0.55*clamp((horizontalBlocks-1.0000)/3999.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(horizontalBlocks)+float(verticalBlocks)+float(sharpColors)+float(squareBlocks))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float horizontalBlocks;\nuniform float verticalBlocks;\nuniform float sharpColors;\nuniform float squareBlocks;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\n        float _mb_dummy = 0.0;\n    _mb_dummy += float(horizontalBlocks) + float(verticalBlocks) + float(sharpColors) + float(squareBlocks);\n\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, float3(1.0, 0.85, 0.65)*(0.3+1.2*l), float3(0.35+0.55*clamp((horizontalBlocks-1.0000)/3999.0000, 0.0, 1.0)));\nfloat3 outc=clamp(graded, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
  "thumbnail": "thumb/novamosaic.webp"
 }

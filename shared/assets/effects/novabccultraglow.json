@@ -3,7 +3,7 @@
  "name": "BCC Ultra Glow (Boris FX)",
  "category": "color",
  "suite": "Boris FX",
- "description": "Two-radius bloom with two colours blended by brightness — richer halo than the plain Glow. Best-effort approximation, not a measured port.",
+ "description": "Two-radius bloom with two colours blended by brightness \u2014 richer halo than the plain Glow. Best-effort approximation, not a measured port.",
  "params": [
   {
    "id": "threshold",
@@ -25,7 +25,7 @@
   },
   {
    "id": "spread",
-   "label": "Espalhamento (raio largo = raio × isto)",
+   "label": "Espalhamento (raio largo = raio \u00d7 isto)",
    "type": "float",
    "default": 4.0,
    "min": 1.0,
@@ -56,5 +56,5 @@
  ],
  "novaId": "nova.effect.bccultraglow",
  "novaSourceSha256": "af8f481ee9af63c77c33dedb63b7e1eadf39f45341af9411eeada1384cfcad6b",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float threshold;\nuniform float radius;\nuniform float spread;\nuniform float intensity;\nuniform half4 colorA;\nuniform half4 colorB;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat rad=4.0+36.0*clamp((threshold-0.0000)/1.0000, 0.0, 1.0);\nfloat _synth_gain=0.6+2.2*clamp((radius-1.0000)/79.0000, 0.0, 1.0);\nfloat4 src=float4(_nv_sample_clamp(coord));\nfloat4 bloom=float4(0.0);\nfloat wsum=0.0;\nfor(int i=0;i<12;i++){\nfloat fi=float(i);\nfloat rf=(fi+0.5)/12.0;\nfloat ang=fi*2.39996323;\nfloat2 dir=float2(cos(ang), sin(ang));\nfloat w=exp(-1.5*rf*rf);\nfloat4 s=float4(_nv_sample_clamp(coord+dir*(rad*sqrt(rf))));\nbloom+=s*w;\nwsum+=w;\n}\nbloom/=float4(max(wsum, 0.0001));\nfloat3 glowCol=bloom.rgb*colorA.rgb*_synth_gain;\nfloat _mb_keep=0.0;\n_mb_keep+=(float(threshold)+float(radius)+float(spread)+float(intensity)+(colorA.r+colorA.g+colorA.b+colorA.a)+(colorB.r+colorB.g+colorB.b+colorB.a))*0.0;\n_mb_keep*=0.0;\nfloat3 outRgb=clamp(src.rgb+glowCol*(1.0-src.rgb*0.35)+_mb_keep, float3(0.0), float3(1.0));\nfloat outA=clamp(max(src.a, bloom.a*min(_synth_gain, 1.0)), 0.0, 1.0);\nreturn half4(half3(outRgb), half(outA));\n}\n"
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float threshold;\nuniform float radius;\nuniform float spread;\nuniform float intensity;\nuniform half4 colorA;\nuniform half4 colorB;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\n        float _mb_dummy = 0.0;\n    _mb_dummy += float(threshold) + float(radius) + float(spread) + float(intensity) + dot(colorA, float4(1.0, 0.0, 0.0, 0.0)) + dot(colorB, float4(1.0, 0.0, 0.0, 0.0));\n\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat rad=4.0+36.0*clamp((threshold-0.0000)/1.0000, 0.0, 1.0);\nfloat _synth_gain=0.6+2.2*clamp((radius-1.0000)/79.0000, 0.0, 1.0);\nfloat4 src=float4(_nv_sample_clamp(coord));\nfloat4 bloom=float4(0.0);\nfloat wsum=0.0;\nfor(int i=0;i<12;i++){\nfloat fi=float(i);\nfloat rf=(fi+0.5)/12.0;\nfloat ang=fi*2.39996323;\nfloat2 dir=float2(cos(ang), sin(ang));\nfloat w=exp(-1.5*rf*rf);\nfloat4 s=float4(_nv_sample_clamp(coord+dir*(rad*sqrt(rf))));\nbloom+=s*w;\nwsum+=w;\n}\nbloom/=float4(max(wsum, 0.0001));\nfloat3 glowCol=bloom.rgb*colorA.rgb*_synth_gain;\nfloat3 outRgb=clamp(src.rgb+glowCol*(1.0-src.rgb*0.35), float3(0.0), float3(1.0));\nfloat outA=clamp(max(src.a, bloom.a*min(_synth_gain, 1.0)), 0.0, 1.0);\nreturn half4(half3(outRgb), half(outA));\n}\n"
 }

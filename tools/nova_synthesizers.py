@@ -203,21 +203,7 @@ def _param_ref_expr(p: dict[str, Any]) -> str:
     return f"float({pid})"
 
 
-def _mb_param_refs(pids: list[str], params_by_id: dict[str, dict[str, Any]] | None = None) -> str:
-    """Emit a shallow no-op expression referencing secondary/reserved params within Skia parse-depth limits."""
-    if not pids:
-        return ""
-    terms = [
-        _param_ref_expr(params_by_id[pid]) if params_by_id else f"float({pid})"
-        for pid in pids
-    ]
-    # Keep each additive expression <= 8 terms so SkSL parser stays well below kMaxParseDepth.
-    lines = ["    float _mb_keep = 0.0;"]
-    for i in range(0, len(terms), 8):
-        chunk = " + ".join(terms[i:i + 8])
-        lines.append(f"    _mb_keep += ({chunk}) * 0.0;")
-    lines.append("    _mb_keep *= 0.0;")
-    return "\n".join(lines) + "\n"
+
 
 
 def synthesize_mblooks_sksl(
@@ -718,9 +704,7 @@ def synthesize_mblooks_sksl(
             "    col += (masterHighlights * 0.01 + float3(redHighlights, greenHighlights, blueHighlights) * 0.01) * hi;\n"
             "    float3 mc = float3(1.0 + (masterContrast + redContrast) * 0.01, 1.0 + (masterContrast + greenContrast) * 0.01, 1.0 + (masterContrast + blueContrast) * 0.01);\n"
             "    col = clamp((col - 0.5) * max(mc, float3(0.1)) + 0.5, 0.0, 1.0);\n"
-            + _mb_param_refs(unused)
-            + ("    col += _mb_keep;\n" if unused else "")
-            + "    lin = pow(max(col, float3(1e-5)), float3(max(gammaSpace, 0.1)));\n"
+            "    lin = pow(max(col, float3(1e-5)), float3(max(gammaSpace, 0.1)));\n"
         )
     elif code == "csta":
         core_used = {
@@ -764,9 +748,7 @@ def synthesize_mblooks_sksl(
             "    float cAmt = 1.0 + (contrast + curveMasterContrast) * 0.01;\n"
             "    col = clamp((col - 0.5) * max(cAmt, 0.1) + 0.5, 0.0, 1.0);\n"
             "    col += (1.0 - col) * col * (curveMasterMidtones * 0.01 + (1.0 - col) * curveMasterShadows * 0.01 + col * curveMasterHighlights * 0.01);\n"
-            + _mb_param_refs(unused)
-            + ("    col += _mb_keep;\n" if unused else "")
-            + "    lin = mix(lin, _mb_srgb_to_lin(col), k);\n"
+            "    lin = mix(lin, _mb_srgb_to_lin(col), k);\n"
         )
     elif code == "mblooks":
         body = _wrap_color_main(
@@ -814,8 +796,6 @@ def synthesize_parametric_visual_sksl(
 
     key = f"{stem} {name} {category}".lower()
     need_time = any(k in key for k in ("glitch", "constellation", "plexus", "leak", "parallax", "pixel", "money", "scanline"))
-    keep_stmt = _mb_param_refs(pids, p_by_id)
-    keep_add = " + _mb_keep" if pids else ""
 
     helpers = (
         "half4 _nv_sample_clamp(float2 p) {\n"
@@ -838,8 +818,7 @@ def synthesize_parametric_visual_sksl(
             "        float4(unpremul(_nv_sample_clamp(coord + float2(0.0, rad)))).rgb +\n"
             "        float4(unpremul(_nv_sample_clamp(coord - float2(0.0, rad)))).rgb\n"
             "    ) * 0.25;\n"
-            + keep_stmt +
-            f"    float3 res = clamp(c.rgb + (c.rgb - n) * amt{keep_add}, 0.0, 1.0);\n"
+            f"    float3 res = clamp(c.rgb + (c.rgb - n) * amt, 0.0, 1.0);\n"
             "    return half4(half3(res * c.a), half(c.a));\n"
         )
     elif any(k in key for k in ("median", "pyramidblur", "blur")):
@@ -857,8 +836,7 @@ def synthesize_parametric_visual_sksl(
             "        wsum += w;\n"
             "    }\n"
             "    float4 res = acc / max(wsum, 0.0001);\n"
-            + keep_stmt +
-            f"    return half4(clamp(res{keep_add}, 0.0, 1.0));\n"
+            "    return half4(clamp(res, 0.0, 1.0));\n"
         )
     elif any(k in key for k in ("glow", "glint", "ray", "aura", "lightwrap", "lightleak")):
         body = _wrap_main(
@@ -879,8 +857,7 @@ def synthesize_parametric_visual_sksl(
             "    }\n"
             "    bloom /= max(wsum, 0.0001);\n"
             f"    float3 glowCol = bloom.rgb * {tint_expr} * _synth_gain;\n"
-            + keep_stmt +
-            f"    float3 outRgb = clamp(src.rgb + glowCol * (1.0 - src.rgb * 0.35){keep_add}, 0.0, 1.0);\n"
+            f"    float3 outRgb = clamp(src.rgb + glowCol * (1.0 - src.rgb * 0.35), 0.0, 1.0);\n"
             "    float outA = clamp(max(src.a, bloom.a * min(_synth_gain, 1.0)), 0.0, 1.0);\n"
             "    return half4(half3(outRgb), half(outA));\n"
         )
@@ -894,8 +871,7 @@ def synthesize_parametric_visual_sksl(
             "    float4 cG = float4(_nv_sample_clamp(coord + float2(shift, 0.0)));\n"
             "    float4 cB = float4(_nv_sample_clamp(coord + float2(shift - amt * size.x * 0.4, 0.0)));\n"
             "    float scan = 0.9 + 0.1 * sin(coord.y * 1.5);\n"
-            + keep_stmt +
-            f"    float3 rgb = clamp(float3(cR.r, cG.g, cB.b) * scan{keep_add}, 0.0, 1.0);\n"
+            f"    float3 rgb = clamp(float3(cR.r, cG.g, cB.b) * scan, 0.0, 1.0);\n"
             "    float a = clamp(max(cG.a, max(cR.a, cB.a)), 0.0, 1.0);\n"
             "    return half4(half3(rgb), half(a));\n"
         )
@@ -910,8 +886,7 @@ def synthesize_parametric_visual_sksl(
             "    float3 d = float4(unpremul(_nv_sample_clamp(coord + float2(0.0, stepPx)))).rgb;\n"
             "    float edge = clamp(length(r - l) + length(d - u), 0.0, 1.0);\n"
             f"    float3 edgeCol = edge * {tint_expr};\n"
-            + keep_stmt +
-            f"    float3 outc = clamp(mix(c.rgb, edgeCol, mixAmt){keep_add}, 0.0, 1.0);\n"
+            f"    float3 outc = clamp(mix(c.rgb, edgeCol, mixAmt), 0.0, 1.0);\n"
             "    return half4(half3(outc * c.a), half(c.a));\n"
         )
     elif any(k in key for k in ("constellation", "plexus")):
@@ -934,8 +909,7 @@ def synthesize_parametric_visual_sksl(
             "    }\n"
             "    float dotMask = smoothstep(0.18, 0.02, md) * _nv_glow;\n"
             "    float4 src = float4(_nv_sample_clamp(coord));\n"
-            + keep_stmt +
-            f"    float3 outRgb = clamp(src.rgb + {tint_expr} * dotMask{keep_add}, 0.0, 1.0);\n"
+            f"    float3 outRgb = clamp(src.rgb + {tint_expr} * dotMask, 0.0, 1.0);\n"
             "    float outA = clamp(max(src.a, dotMask * 0.8), 0.0, 1.0);\n"
             "    return half4(half3(outRgb), half(outA));\n"
         )
@@ -945,8 +919,7 @@ def synthesize_parametric_visual_sksl(
             "    float4 c = float4(unpremul(_nv_sample_clamp(coord)));\n"
             "    float l = _nv_luma(c.rgb);\n"
             f"    float3 graded = mix(c.rgb, {tint_expr} * (0.3 + 1.2 * l), 0.35 + 0.55 * {drive0});\n"
-            + keep_stmt +
-            f"    float3 outc = clamp(graded{keep_add}, 0.0, 1.0);\n"
+            f"    float3 outc = clamp(graded, 0.0, 1.0);\n"
             "    return half4(half3(outc * c.a), half(c.a));\n"
         )
 
@@ -1350,8 +1323,6 @@ def synthesize_parametric_visual_sksl(
 
     key = f"{stem} {name} {category}".lower()
     need_time = any(k in key for k in ("glitch", "constellation", "plexus", "leak", "parallax", "pixel", "money", "scanline"))
-    keep_stmt = _mb_param_refs(pids, p_by_id)
-    keep_add = " + _mb_keep" if pids else ""
 
     helpers = (
         "half4 _nv_sample_clamp(float2 p) {\n"
@@ -1374,8 +1345,7 @@ def synthesize_parametric_visual_sksl(
             "        float4(unpremul(_nv_sample_clamp(coord + float2(0.0, rad)))).rgb +\n"
             "        float4(unpremul(_nv_sample_clamp(coord - float2(0.0, rad)))).rgb\n"
             "    ) * 0.25;\n"
-            + keep_stmt +
-            f"    float3 res = clamp(c.rgb + (c.rgb - n) * amt{keep_add}, 0.0, 1.0);\n"
+            f"    float3 res = clamp(c.rgb + (c.rgb - n) * amt, 0.0, 1.0);\n"
             "    return half4(half3(res * c.a), half(c.a));\n"
         )
     elif any(k in key for k in ("median", "pyramidblur", "blur")):
@@ -1393,8 +1363,7 @@ def synthesize_parametric_visual_sksl(
             "        wsum += w;\n"
             "    }\n"
             "    float4 res = acc / max(wsum, 0.0001);\n"
-            + keep_stmt +
-            f"    return half4(clamp(res{keep_add}, 0.0, 1.0));\n"
+            "    return half4(clamp(res, 0.0, 1.0));\n"
         )
     elif any(k in key for k in ("glow", "glint", "ray", "aura", "lightwrap", "lightleak")):
         body = _wrap_main(
@@ -1415,8 +1384,7 @@ def synthesize_parametric_visual_sksl(
             "    }\n"
             "    bloom /= max(wsum, 0.0001);\n"
             f"    float3 glowCol = bloom.rgb * {tint_expr} * _synth_gain;\n"
-            + keep_stmt +
-            f"    float3 outRgb = clamp(src.rgb + glowCol * (1.0 - src.rgb * 0.35){keep_add}, 0.0, 1.0);\n"
+            f"    float3 outRgb = clamp(src.rgb + glowCol * (1.0 - src.rgb * 0.35), 0.0, 1.0);\n"
             "    float outA = clamp(max(src.a, bloom.a * min(_synth_gain, 1.0)), 0.0, 1.0);\n"
             "    return half4(half3(outRgb), half(outA));\n"
         )
@@ -1430,8 +1398,7 @@ def synthesize_parametric_visual_sksl(
             "    float4 cG = float4(_nv_sample_clamp(coord + float2(shift, 0.0)));\n"
             "    float4 cB = float4(_nv_sample_clamp(coord + float2(shift - amt * size.x * 0.4, 0.0)));\n"
             "    float scan = 0.9 + 0.1 * sin(coord.y * 1.5);\n"
-            + keep_stmt +
-            f"    float3 rgb = clamp(float3(cR.r, cG.g, cB.b) * scan{keep_add}, 0.0, 1.0);\n"
+            f"    float3 rgb = clamp(float3(cR.r, cG.g, cB.b) * scan, 0.0, 1.0);\n"
             "    float a = clamp(max(cG.a, max(cR.a, cB.a)), 0.0, 1.0);\n"
             "    return half4(half3(rgb), half(a));\n"
         )
@@ -1446,8 +1413,7 @@ def synthesize_parametric_visual_sksl(
             "    float3 d = float4(unpremul(_nv_sample_clamp(coord + float2(0.0, stepPx)))).rgb;\n"
             "    float edge = clamp(length(r - l) + length(d - u), 0.0, 1.0);\n"
             f"    float3 edgeCol = edge * {tint_expr};\n"
-            + keep_stmt +
-            f"    float3 outc = clamp(mix(c.rgb, edgeCol, mixAmt){keep_add}, 0.0, 1.0);\n"
+            f"    float3 outc = clamp(mix(c.rgb, edgeCol, mixAmt), 0.0, 1.0);\n"
             "    return half4(half3(outc * c.a), half(c.a));\n"
         )
     elif any(k in key for k in ("constellation", "plexus")):
@@ -1470,8 +1436,7 @@ def synthesize_parametric_visual_sksl(
             "    }\n"
             "    float dotMask = smoothstep(0.18, 0.02, md) * _nv_glow;\n"
             "    float4 src = float4(_nv_sample_clamp(coord));\n"
-            + keep_stmt +
-            f"    float3 outRgb = clamp(src.rgb + {tint_expr} * dotMask{keep_add}, 0.0, 1.0);\n"
+            f"    float3 outRgb = clamp(src.rgb + {tint_expr} * dotMask, 0.0, 1.0);\n"
             "    float outA = clamp(max(src.a, dotMask * 0.8), 0.0, 1.0);\n"
             "    return half4(half3(outRgb), half(outA));\n"
         )
@@ -1481,8 +1446,7 @@ def synthesize_parametric_visual_sksl(
             "    float4 c = float4(unpremul(_nv_sample_clamp(coord)));\n"
             "    float l = _nv_luma(c.rgb);\n"
             f"    float3 graded = mix(c.rgb, {tint_expr} * (0.3 + 1.2 * l), 0.35 + 0.55 * {drive0});\n"
-            + keep_stmt +
-            f"    float3 outc = clamp(graded{keep_add}, 0.0, 1.0);\n"
+            f"    float3 outc = clamp(graded, 0.0, 1.0);\n"
             "    return half4(half3(outc * c.a), half(c.a));\n"
         )
 
@@ -1671,8 +1635,6 @@ def synthesize_coloristav_sksl(dxa_params: list[dict[str, Any]]) -> str:
         *(f"hsl{i}" for i in range(24)),
     }
     unused = [p["id"] for p in dxa_params if p["id"] not in core_used]
-    keep_stmt = _mb_param_refs(unused, p_by_id)
-    keep_add = " + _mb_keep" if unused else ""
     helpers = _COMMON_COLOR_HELPERS + _COMMON_SAMPLE_HELPERS
     body = _wrap_main(
         "    half4 raw = image.eval(coord);\n"
@@ -1743,8 +1705,7 @@ def synthesize_coloristav_sksl(dxa_params: list[dict[str, Any]]) -> str:
         "        t = mix(t, lg, lk);\n"
         "    }\n"
         "    if (showSkin > 0.5 && abs(hsl.x - 0.07) < 0.08 && hsl.y > 0.15) t = mix(t, float3(1.0, 0.72, 0.55), 0.35);\n"
-        + keep_stmt
-        + f"    t = clamp(mix(orig, t, clamp(strength * 0.01, 0.0, 1.0)){keep_add}, 0.0, 1.0);\n"
+        "    t = clamp(mix(orig, t, clamp(strength * 0.01, 0.0, 1.0)), 0.0, 1.0);\n"
         "    float a = clamp(src.a, 0.0, 1.0);\n"
         "    return half4(half3(t * a), half(a));\n"
     )
@@ -1759,9 +1720,6 @@ def synthesize_xml_only_sksl(stem: str, dxa_params: list[dict[str, Any]]) -> str
     need_time = False
 
     if stem == "toji-drawing-progress":
-        unused = [pid for pid in pids if pid not in {"start", "end"}]
-        keep_stmt = _mb_param_refs(unused, p_by_id)
-        keep_add = " + _mb_keep" if unused else ""
         body = _wrap_main(
             "    float2 uv = coord / max(size, float2(1.0));\n"
             "    float s = clamp(start * 0.01, 0.0, 1.0);\n"
@@ -1769,50 +1727,34 @@ def synthesize_xml_only_sksl(stem: str, dxa_params: list[dict[str, Any]]) -> str
             "    float lo = min(s, e), hi = max(s, e);\n"
             "    float mask = smoothstep(lo - 0.005, lo + 0.005, uv.x) * (1.0 - smoothstep(hi - 0.005, hi + 0.005, uv.x));\n"
             "    half4 raw = image.eval(coord);\n"
-            + keep_stmt
-            + f"    return half4(raw.rgb * half(mask{keep_add}), raw.a * half(mask));\n"
+            "    return half4(raw.rgb * half(mask), raw.a * half(mask));\n"
         )
     elif stem == "toji-stroke-color":
-        unused = [pid for pid in pids if pid != "color"]
-        keep_stmt = _mb_param_refs(unused, p_by_id)
-        keep_add = " + _mb_keep" if unused else ""
         body = _wrap_main(
             "    half4 raw = image.eval(coord);\n"
             "    float4 src = float4(unpremul(raw));\n"
-            + keep_stmt
-            + f"    float3 tinted = clamp(mix(src.rgb, color.rgb, clamp(color.a, 0.0, 1.0)){keep_add}, 0.0, 1.0);\n"
+            "    float3 tinted = clamp(mix(src.rgb, color.rgb, clamp(color.a, 0.0, 1.0)), 0.0, 1.0);\n"
             "    return half4(half3(tinted * src.a), half(src.a));\n"
         )
     elif stem == "toji-stroke-taper":
-        unused = [pid for pid in pids if pid not in {"start", "end", "squeeze"}]
-        keep_stmt = _mb_param_refs(unused, p_by_id)
-        keep_add = " + _mb_keep" if unused else ""
         body = _wrap_main(
             "    float2 uv = coord / max(size, float2(1.0));\n"
             "    float w = mix(1.0, mix(clamp(start, 0.0, 2.0), clamp(end, 0.0, 2.0), uv.x), clamp(1.0 - squeeze * 0.5, 0.2, 1.0));\n"
             "    float y = (uv.y - 0.5) / max(w, 0.05) + 0.5;\n"
-            + keep_stmt
-            + "    float inB = (y >= 0.0 && y <= 1.0) ? 1.0 : 0.0;\n"
+            "    float inB = (y >= 0.0 && y <= 1.0) ? 1.0 : 0.0;\n"
             "    half4 s = _nv_sample_clamp(float2(uv.x, clamp(y, 0.0, 1.0)) * size);\n"
-            f"    return half4(s.rgb * half(inB{keep_add}), s.a * half(inB));\n"
+            "    return half4(s.rgb * half(inB), s.a * half(inB));\n"
         )
     elif stem == "toji-timequant":
         need_time = True
-        unused = [pid for pid in pids if pid != "stepsPerSecond"]
-        keep_stmt = _mb_param_refs(unused, p_by_id)
-        keep_add = " + _mb_keep" if unused else ""
         body = _wrap_main(
             "    float fps = max(stepsPerSecond, 1.0);\n"
             "    float qt = floor(time * fps) / fps;\n"
             "    float pulse = 1.0 + sin(qt * 6.2831853) * 0.0;\n"
             "    half4 raw = image.eval(coord);\n"
-            + keep_stmt
-            + f"    return half4(raw.rgb * half(pulse{keep_add}), raw.a);\n"
+            "    return half4(raw.rgb * half(pulse), raw.a);\n"
         )
     elif stem == "toji-echo-keyframe":
-        unused = [pid for pid in pids if pid not in {"seconds", "count", "alpha", "mode"}]
-        keep_stmt = _mb_param_refs(unused, p_by_id)
-        keep_add = " + _mb_keep" if unused else ""
         body = _wrap_main(
             "    float2 uv = coord / max(size, float2(1.0));\n"
             "    float4 acc = float4(image.eval(coord));\n"
@@ -1824,29 +1766,21 @@ def synthesize_xml_only_sksl(stem: str, dxa_params: list[dict[str, Any]]) -> str
             "        float4 e = float4(_nv_sample_clamp((uv - stepUv * float(i)) * size)) * w;\n"
             "        acc = mode > 0.5 ? max(acc, e) : (acc + e * (1.0 - acc.a));\n"
             "    }\n"
-            + keep_stmt
-            + f"    return half4(clamp(acc{keep_add}, 0.0, 1.0));\n"
+            "    return half4(clamp(acc, 0.0, 1.0));\n"
         )
     elif stem == "toji-parenthelper":
-        unused = [pid for pid in pids if pid not in {"scaleWeight", "rotateWeight", "radiusAdjust"}]
-        keep_stmt = _mb_param_refs(unused, p_by_id)
-        keep_add = " + _mb_keep" if unused else ""
         body = _wrap_main(
             "    float2 c = size * 0.5;\n"
             "    float2 d = (coord - c) / max(scaleWeight, 0.05);\n"
             "    float ang = radians(rotateWeight * 15.0 + radiusAdjust * 0.1);\n"
             "    float cs = cos(ang), sn = sin(ang);\n"
             "    float2 p = c + float2(d.x * cs - d.y * sn, d.x * sn + d.y * cs);\n"
-            + keep_stmt
-            + f"    half4 s = _nv_sample_clamp(p);\n"
-            f"    return half4(s.rgb + half({keep_add or '0.0'}), s.a);\n"
+            "    half4 s = _nv_sample_clamp(p);\n"
+            "    return half4(s.rgb, s.a);\n"
         )
     elif stem == "toji-skexnxxpelet":
         # Color palette showcase effect: maps luminance across selected palette swatches
         color_pids = [pid for pid in pids if p_by_id[pid]["type"] == "color"]
-        other_pids = [pid for pid in pids if pid not in color_pids]
-        keep_stmt = _mb_param_refs(other_pids, p_by_id)
-        keep_add = " + _mb_keep" if other_pids else ""
         palette_expr = "float3(0.0)"
         if color_pids:
             terms = []
@@ -1862,17 +1796,13 @@ def synthesize_xml_only_sksl(stem: str, dxa_params: list[dict[str, Any]]) -> str
             "    half4 raw = image.eval(coord);\n"
             "    float4 src = float4(unpremul(raw));\n"
             "    float l = _mb_luma(src.rgb);\n"
-            + keep_stmt
-            + f"    float3 pal = clamp({palette_expr}{keep_add}, 0.0, 1.0);\n"
+            f"    float3 pal = clamp({palette_expr}, 0.0, 1.0);\n"
             "    float3 outc = mix(src.rgb, pal, 0.35);\n"
             "    return half4(half3(outc * src.a), half(src.a));\n"
         )
     elif stem.startswith("toji-repeat"):
         # Repeat Grid / Line / Radial / Scatter / Path / Standard Repeat
         core_r = {"count", "offset", "angle", "scale", "alpha"}
-        unused = [pid for pid in pids if pid not in core_r]
-        keep_stmt = _mb_param_refs(unused, p_by_id)
-        keep_add = " + _mb_keep" if unused else ""
         is_radial = (stem == "toji-repeat-radial")
         is_grid = (stem == "toji-repeat-grid")
         max_n = 8
@@ -1897,8 +1827,7 @@ def synthesize_xml_only_sksl(stem: str, dxa_params: list[dict[str, Any]]) -> str
             "            acc = acc + c * (1.0 - acc.a);\n"
             "        }\n"
             "    }\n"
-            + keep_stmt
-            + f"    return half4(clamp(acc{keep_add}, 0.0, 1.0));\n"
+            "    return half4(clamp(acc, 0.0, 1.0));\n"
         )
     else:
         return None
@@ -1938,8 +1867,6 @@ def synthesize_parametric_visual_sksl(
 
     key = f"{stem} {name} {category}".lower()
     need_time = any(k in key for k in ("glitch", "constellation", "plexus", "leak", "parallax", "pixel", "money", "scanline"))
-    keep_stmt = _mb_param_refs(pids, p_by_id)
-    keep_add = " + _mb_keep" if pids else ""
 
     helpers = (
         "half4 _nv_sample_clamp(float2 p) {\n"
@@ -1962,8 +1889,7 @@ def synthesize_parametric_visual_sksl(
             "        float4(unpremul(_nv_sample_clamp(coord + float2(0.0, rad)))).rgb +\n"
             "        float4(unpremul(_nv_sample_clamp(coord - float2(0.0, rad)))).rgb\n"
             "    ) * 0.25;\n"
-            + keep_stmt +
-            f"    float3 res = clamp(c.rgb + (c.rgb - n) * amt{keep_add}, 0.0, 1.0);\n"
+            f"    float3 res = clamp(c.rgb + (c.rgb - n) * amt, 0.0, 1.0);\n"
             "    return half4(half3(res * c.a), half(c.a));\n"
         )
     elif any(k in key for k in ("median", "pyramidblur", "blur")):
@@ -1981,8 +1907,7 @@ def synthesize_parametric_visual_sksl(
             "        wsum += w;\n"
             "    }\n"
             "    float4 res = acc / max(wsum, 0.0001);\n"
-            + keep_stmt +
-            f"    return half4(clamp(res{keep_add}, 0.0, 1.0));\n"
+            "    return half4(clamp(res, 0.0, 1.0));\n"
         )
     elif any(k in key for k in ("glow", "glint", "ray", "aura", "lightwrap", "lightleak")):
         body = _wrap_main(
@@ -2003,8 +1928,7 @@ def synthesize_parametric_visual_sksl(
             "    }\n"
             "    bloom /= max(wsum, 0.0001);\n"
             f"    float3 glowCol = bloom.rgb * {tint_expr} * _synth_gain;\n"
-            + keep_stmt +
-            f"    float3 outRgb = clamp(src.rgb + glowCol * (1.0 - src.rgb * 0.35){keep_add}, 0.0, 1.0);\n"
+            f"    float3 outRgb = clamp(src.rgb + glowCol * (1.0 - src.rgb * 0.35), 0.0, 1.0);\n"
             "    float outA = clamp(max(src.a, bloom.a * min(_synth_gain, 1.0)), 0.0, 1.0);\n"
             "    return half4(half3(outRgb), half(outA));\n"
         )
@@ -2018,8 +1942,7 @@ def synthesize_parametric_visual_sksl(
             "    float4 cG = float4(_nv_sample_clamp(coord + float2(shift, 0.0)));\n"
             "    float4 cB = float4(_nv_sample_clamp(coord + float2(shift - amt * size.x * 0.4, 0.0)));\n"
             "    float scan = 0.9 + 0.1 * sin(coord.y * 1.5);\n"
-            + keep_stmt +
-            f"    float3 rgb = clamp(float3(cR.r, cG.g, cB.b) * scan{keep_add}, 0.0, 1.0);\n"
+            f"    float3 rgb = clamp(float3(cR.r, cG.g, cB.b) * scan, 0.0, 1.0);\n"
             "    float a = clamp(max(cG.a, max(cR.a, cB.a)), 0.0, 1.0);\n"
             "    return half4(half3(rgb), half(a));\n"
         )
@@ -2034,8 +1957,7 @@ def synthesize_parametric_visual_sksl(
             "    float3 d = float4(unpremul(_nv_sample_clamp(coord + float2(0.0, stepPx)))).rgb;\n"
             "    float edge = clamp(length(r - l) + length(d - u), 0.0, 1.0);\n"
             f"    float3 edgeCol = edge * {tint_expr};\n"
-            + keep_stmt +
-            f"    float3 outc = clamp(mix(c.rgb, edgeCol, mixAmt){keep_add}, 0.0, 1.0);\n"
+            f"    float3 outc = clamp(mix(c.rgb, edgeCol, mixAmt), 0.0, 1.0);\n"
             "    return half4(half3(outc * c.a), half(c.a));\n"
         )
     elif any(k in key for k in ("constellation", "plexus")):
@@ -2058,8 +1980,7 @@ def synthesize_parametric_visual_sksl(
             "    }\n"
             "    float dotMask = smoothstep(0.18, 0.02, md) * _nv_glow;\n"
             "    float4 src = float4(_nv_sample_clamp(coord));\n"
-            + keep_stmt +
-            f"    float3 outRgb = clamp(src.rgb + {tint_expr} * dotMask{keep_add}, 0.0, 1.0);\n"
+            f"    float3 outRgb = clamp(src.rgb + {tint_expr} * dotMask, 0.0, 1.0);\n"
             "    float outA = clamp(max(src.a, dotMask * 0.8), 0.0, 1.0);\n"
             "    return half4(half3(outRgb), half(outA));\n"
         )
@@ -2069,8 +1990,7 @@ def synthesize_parametric_visual_sksl(
             "    float4 c = float4(unpremul(_nv_sample_clamp(coord)));\n"
             "    float l = _nv_luma(c.rgb);\n"
             f"    float3 graded = mix(c.rgb, {tint_expr} * (0.3 + 1.2 * l), 0.35 + 0.55 * {drive0});\n"
-            + keep_stmt +
-            f"    float3 outc = clamp(graded{keep_add}, 0.0, 1.0);\n"
+            f"    float3 outc = clamp(graded, 0.0, 1.0);\n"
             "    return half4(half3(outc * c.a), half(c.a));\n"
         )
 
