@@ -8,6 +8,7 @@ import app.absentmotion.editor.addVideo
 import app.absentmotion.editor.keepCopy
 import app.absentmotion.media.imageDeclaration
 import app.absentmotion.media.videoDeclaration
+import app.absentmotion.model.replaceMedia
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
