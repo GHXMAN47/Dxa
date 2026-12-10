@@ -9,7 +9,7 @@
    "id": "hue",
    "label": "Deslocar matiz",
    "type": "angle",
-   "default": 0.0,
+   "default": 25.0,
    "min": 0.0,
    "max": 3600.0,
    "step": 0.5

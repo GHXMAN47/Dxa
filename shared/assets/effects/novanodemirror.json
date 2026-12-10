@@ -21,7 +21,7 @@
    "id": "reflectionAngle",
    "label": "Ângulo de reflexão",
    "type": "angle",
-   "default": 0.0,
+   "default": 25.0,
    "min": -3600.0,
    "max": 3600.0,
    "step": 0.1

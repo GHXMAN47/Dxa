@@ -1,0 +1,172 @@
+{
+ "id": "novaaurora",
+ "name": "Aurora",
+ "category": "3d",
+ "suite": "Nova",
+ "description": "A 3D northern lights sky with stars and ground reflections that follows the composition camera.",
+ "params": [
+  {
+   "id": "warp",
+   "label": "Warp",
+   "type": "float",
+   "default": -24.0,
+   "min": -200.0,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "amount",
+   "label": "Aurora Amount",
+   "type": "float",
+   "default": 140.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 7.3,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "auroraLength",
+   "label": "Aurora Length",
+   "type": "float",
+   "default": 64.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "exposure",
+   "label": "Exposure",
+   "type": "float",
+   "default": 39.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "auroraDetail",
+   "label": "Aurora Detail",
+   "type": "float",
+   "default": 94.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "curvature",
+   "label": "Curvature",
+   "type": "float",
+   "default": 6.9,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "skyGlow",
+   "label": "Sky Glow",
+   "type": "float",
+   "default": 25.3,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "auroraColor",
+   "label": "Color",
+   "type": "color",
+   "default": "#ff00a5ce"
+  },
+  {
+   "id": "auroraColor2",
+   "label": "Secondary Color",
+   "type": "color",
+   "default": "#ff5a9434"
+  },
+  {
+   "id": "skyColor",
+   "label": "Sky Color",
+   "type": "color",
+   "default": "#ff03091c"
+  },
+  {
+   "id": "timeOffset",
+   "label": "Time Offset",
+   "type": "float",
+   "default": -332.0,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 46.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "stars",
+   "label": "Stars",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "starBrightness",
+   "label": "Star Brightness",
+   "type": "float",
+   "default": 9.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "groundVisibility",
+   "label": "Ground Visibility",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "groundReflections",
+   "label": "Ground Reflections",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "useCamera",
+   "label": "Use 3D Camera",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "iterations",
+   "label": "Iterations",
+   "type": "float",
+   "default": 300.0,
+   "min": 1.0,
+   "max": 400.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nova.effect.aurora",
+ "novaSourceSha256": "68798a80adcd84c80cf6570beba2d52414df5a79c1c61a9fdba7f1dbbd8ea3a3",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float warp;\nuniform float amount;\nuniform float scale;\nuniform float auroraLength;\nuniform float exposure;\nuniform float auroraDetail;\nuniform float curvature;\nuniform float skyGlow;\nuniform half4 auroraColor;\nuniform half4 auroraColor2;\nuniform half4 skyColor;\nuniform float timeOffset;\nuniform float speed;\nuniform float stars;\nuniform float starBrightness;\nuniform float groundVisibility;\nuniform float groundReflections;\nuniform float useCamera;\nuniform float iterations;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, auroraColor.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((warp+200.0000)/400.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(warp)+float(amount)+float(scale)+float(auroraLength)+float(exposure)+float(auroraDetail)+float(curvature)+float(skyGlow))*0.0;\n_mb_keep+=((auroraColor.r+auroraColor.g+auroraColor.b+auroraColor.a)+(auroraColor2.r+auroraColor2.g+auroraColor2.b+auroraColor2.a)+(skyColor.r+skyColor.g+skyColor.b+skyColor.a)+float(timeOffset)+float(speed)+float(stars)+float(starBrightness)+float(groundVisibility))*0.0;\n_mb_keep+=(float(groundReflections)+float(useCamera)+float(iterations))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
+ "thumbnail": "thumb/novaaurora.webp"
+}

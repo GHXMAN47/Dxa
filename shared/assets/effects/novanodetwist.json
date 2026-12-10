@@ -21,7 +21,7 @@
    "id": "evolution",
    "label": "Evolução",
    "type": "float",
-   "default": 0.0,
+   "default": 250.0,
    "min": -1000.0,
    "max": 1000.0,
    "step": 0.01

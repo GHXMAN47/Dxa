@@ -1,0 +1,205 @@
+{
+ "id": "novatojiaemoblur",
+ "name": "Motion Blur ae (Alight Motion)",
+ "category": "blur",
+ "suite": "Alight Motion",
+ "description": "Amazing New Extra FX from the Modder.",
+ "params": [
+  {
+   "id": "tune",
+   "label": "Tune",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.1
+  },
+  {
+   "id": "PANGLE",
+   "label": "Pivot Angle",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "PSCALE",
+   "label": "Pivot Scale",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "samples",
+   "label": "Samples",
+   "type": "float",
+   "default": 128.0,
+   "min": 4.0,
+   "max": 2048.0,
+   "step": 1.0
+  },
+  {
+   "id": "shutter",
+   "label": "Shutter Angle",
+   "type": "float",
+   "default": 180.0,
+   "min": 0.0,
+   "max": 720.0,
+   "step": 1.0
+  },
+  {
+   "id": "phase",
+   "label": "Shutter Phase",
+   "type": "float",
+   "default": 0.0,
+   "min": -0.5,
+   "max": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "shutterSamples",
+   "label": "Shutter Samples Cap",
+   "type": "float",
+   "default": 128.0,
+   "min": 1.0,
+   "max": 4096.0,
+   "step": 1.0
+  },
+  {
+   "id": "shutterBias",
+   "label": "Shutter Bias",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "shutterCurve",
+   "label": "Shutter Curve",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.25,
+   "max": 4.0,
+   "step": 0.05
+  },
+  {
+   "id": "shutterShape",
+   "label": "Shutter Shape (0 Box, 1 Tri, 2 Cos, 3 Gauss)",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 1.0
+  },
+  {
+   "id": "gaussSigma",
+   "label": "Gaussian Sigma",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.1,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "exposureComp",
+   "label": "Exposure Compensation",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.5,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "softenHi",
+   "label": "High-speed Softening",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "blueNoiseSeed",
+   "label": "Noise Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 0.1
+  },
+  {
+   "id": "useHybrid",
+   "label": "Hybrid (Spin+Move+Zoom)",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "hybridMix",
+   "label": "Spin Weight",
+   "type": "float",
+   "default": 0.6,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "zoomMix",
+   "label": "Zoom Weight",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "usePos",
+   "label": "Position",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "useScale",
+   "label": "Scale",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "useAngle",
+   "label": "Angle",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "swirlStrength",
+   "label": "Swirl Strength",
+   "type": "float",
+   "default": 1.5,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.05
+  },
+  {
+   "id": "quality",
+   "label": "Quality (0 Low, 1 Med, 2 High)",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "com.alightcreative.effects.moblurae",
+ "novaSourceSha256": "96127553673ef1cf07307769843787bb7c90e8735f5595f77f1732ddaaee75c5",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float tune;\nuniform float2 PANGLE;\nuniform float2 PSCALE;\nuniform float samples;\nuniform float shutter;\nuniform float phase;\nuniform float shutterSamples;\nuniform float shutterBias;\nuniform float shutterCurve;\nuniform float shutterShape;\nuniform float gaussSigma;\nuniform float exposureComp;\nuniform float softenHi;\nuniform float blueNoiseSeed;\nuniform float useHybrid;\nuniform float hybridMix;\nuniform float zoomMix;\nuniform float usePos;\nuniform float useScale;\nuniform float useAngle;\nuniform float swirlStrength;\nuniform float quality;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat rad=1.5+14.0*clamp((tune-0.0000)/4.0000, 0.0, 1.0);\nfloat4 acc=float4(0.0);\nfloat wsum=0.0;\nfor (int i = 0; i < 12;i++){\nfloat fi=float(i);\nfloat t=(fi+0.5)/12.0;\nfloat ang=fi*2.39996323;\nfloat2 off=float2(cos(ang), sin(ang))*(sqrt(t)*rad*2.0);\nfloat w=exp(-2.2*t);\nacc+=float4(_nv_sample_clamp(coord+off))*w;\nwsum+=w;\n}\nfloat4 _local_res=acc/max(wsum, 0.0001);\nfloat _mb_keep=0.0;\n_mb_keep+=(float(tune)+(PANGLE.x+PANGLE.y)+(PSCALE.x+PSCALE.y)+float(samples)+float(shutter)+float(phase)+float(shutterSamples)+float(shutterBias))*0.0;\n_mb_keep+=(float(shutterCurve)+float(shutterShape)+float(gaussSigma)+float(exposureComp)+float(softenHi)+float(blueNoiseSeed)+float(useHybrid)+float(hybridMix))*0.0;\n_mb_keep+=(float(zoomMix)+float(usePos)+float(useScale)+float(useAngle)+float(swirlStrength)+float(quality))*0.0;\n_mb_keep*=0.0;\nreturn half4(clamp(_local_res+_mb_keep, float4(0.0), float4(1.0)));\n}\n",
+ "thumbnail": "thumb/novatojiaemoblur.webp"
+}

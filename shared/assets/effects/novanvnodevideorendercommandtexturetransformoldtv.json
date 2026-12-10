@@ -21,7 +21,7 @@
    "id": "_tex_angle",
    "label": "Tex Angle",
    "type": "float",
-   "default": 0.0,
+   "default": 45.0,
    "min": -180.0,
    "max": 180.0,
    "step": 1.0

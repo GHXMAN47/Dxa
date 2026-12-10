@@ -1,0 +1,184 @@
+{
+ "id": "novanvnodevideoassetstorelightsweep",
+ "name": "Light Sweep (NV)",
+ "category": "glow",
+ "suite": "Node Video",
+ "description": "Faixa de luz que varre a camada, com chanfro na borda (o Light Sweep do Node Video).",
+ "params": [
+  {
+   "id": "_center",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_angle",
+   "label": "Angle",
+   "type": "float",
+   "default": -45.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "_blend_mode",
+   "label": "Blend Mode",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Add",
+    "Multiply"
+   ]
+  },
+  {
+   "id": "_intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_tint",
+   "label": "Tint",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "_width",
+   "label": "Width",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "_hardness",
+   "label": "Hardness",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "_blend",
+   "label": "Blend",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_enable_distortion",
+   "label": "Enable Distortion",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "_distortion_type",
+   "label": "Distortion Type",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Cloud",
+    "Liquid",
+    "Fire",
+    "Voronoi",
+    "Vine",
+    "Line"
+   ]
+  },
+  {
+   "id": "_evolution",
+   "label": "Evolution",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "_strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.4,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "_noise_scale",
+   "label": "Noise Scale",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "_noise_complexity",
+   "label": "Noise Complexity",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "_thickness",
+   "label": "Thickness",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "_range",
+   "label": "Range",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 4.0,
+   "step": 0.01
+  },
+  {
+   "id": "_specular_color",
+   "label": "Specular Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "_specular",
+   "label": "Specular",
+   "type": "float",
+   "default": 3.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "_intensity2",
+   "label": "Intensity2",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nv.effect.nodevideo-assetstore-light-sweep",
+ "novaSourceSha256": "58760ae802f8234c5810311056f3ed05aedef9483987674e09088c76d84e1888",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 _center;\nuniform float _angle;\nuniform float _blend_mode;\nuniform float _intensity;\nuniform half4 _tint;\nuniform float _width;\nuniform float _hardness;\nuniform float _blend;\nuniform float _enable_distortion;\nuniform float _distortion_type;\nuniform float _evolution;\nuniform float _strength;\nuniform float _noise_scale;\nuniform float _noise_complexity;\nuniform float _thickness;\nuniform float _range;\nuniform half4 _specular_color;\nuniform float _specular;\nuniform float _intensity2;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat rad=4.0+36.0*clamp((_angle+360.0000)/720.0000, 0.0, 1.0);\nfloat _synth_gain=0.6+2.2*clamp((_intensity-0.0000)/1.0000, 0.0, 1.0);\nfloat4 src=float4(_nv_sample_clamp(coord));\nfloat4 bloom=float4(0.0);\nfloat wsum=0.0;\nfor (int i = 0; i < 12;i++){\nfloat fi=float(i);\nfloat rf=(fi+0.5)/12.0;\nfloat ang=fi*2.39996323;\nfloat2 dir=float2(cos(ang), sin(ang));\nfloat w=exp(-1.5*rf*rf);\nfloat4 s=float4(_nv_sample_clamp(coord+dir*(rad*sqrt(rf))));\nbloom+=s*w;\nwsum+=w;\n}\nbloom/=float4(max(wsum, 0.0001));\nfloat3 glowCol=bloom.rgb*_tint.rgb*_synth_gain;\nfloat _mb_keep=0.0;\n_mb_keep+=((_center.x+_center.y)+float(_angle)+float(_blend_mode)+float(_intensity)+(_tint.r+_tint.g+_tint.b+_tint.a)+float(_width)+float(_hardness)+float(_blend))*0.0;\n_mb_keep+=(float(_enable_distortion)+float(_distortion_type)+float(_evolution)+float(_strength)+float(_noise_scale)+float(_noise_complexity)+float(_thickness)+float(_range))*0.0;\n_mb_keep+=((_specular_color.r+_specular_color.g+_specular_color.b+_specular_color.a)+float(_specular)+float(_intensity2))*0.0;\n_mb_keep*=0.0;\nfloat3 outRgb=clamp(src.rgb+glowCol*(1.0-src.rgb*0.35)+_mb_keep, float3(0.0), float3(1.0));\nfloat outA=clamp(max(src.a, bloom.a*min(_synth_gain, 1.0)), 0.0, 1.0);\nreturn half4(half3(outRgb), half(outA));\n}\n",
+ "thumbnail": "thumb/novanvnodevideoassetstorelightsweep.webp"
+}

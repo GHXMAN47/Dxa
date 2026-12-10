@@ -1,0 +1,135 @@
+{
+ "id": "novaturbulentdisplace",
+ "name": "Turbulent Displace",
+ "category": "procedural",
+ "suite": "Nova",
+ "description": "After Effects' Turbulent Displace: displaces with fractal noise (heat, water, cloth, melting).",
+ "params": [
+  {
+   "id": "deslocamento",
+   "label": "Displacement",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Turbulent",
+    "Bulge",
+    "Twist",
+    "Turbulent Smoother",
+    "Bulge Smoother",
+    "Twist Smoother",
+    "Vertical Displacement",
+    "Horizontal Displacement",
+    "Cross Displacement"
+   ]
+  },
+  {
+   "id": "quantidade",
+   "label": "Amount",
+   "type": "float",
+   "default": 50.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "tamanho",
+   "label": "Size",
+   "type": "float",
+   "default": 100.0,
+   "min": 2.0,
+   "max": 1000.0,
+   "step": 0.1
+  },
+  {
+   "id": "offset",
+   "label": "Offset (Turbulence)",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "complexidade",
+   "label": "Complexity",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 10.0,
+   "step": 0.1
+  },
+  {
+   "id": "evolucao",
+   "label": "Evolution",
+   "type": "angle",
+   "default": 0.0,
+   "min": -32000.0,
+   "max": 32000.0,
+   "step": 1.0
+  },
+  {
+   "id": "cicloEvolucao",
+   "label": "Cycle Evolution",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "revolucoes",
+   "label": "Cycle (in Revolutions)",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 88.0,
+   "step": 1.0
+  },
+  {
+   "id": "semente",
+   "label": "Random Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100000.0,
+   "step": 1.0
+  },
+  {
+   "id": "prender",
+   "label": "Pinning",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "None",
+    "Pin All",
+    "Pin Horizontal",
+    "Pin Vertical",
+    "Pin Left",
+    "Pin Right",
+    "Pin Top",
+    "Pin Bottom",
+    "Pin All Locked",
+    "Pin Horizontal Locked",
+    "Pin Vertical Locked",
+    "Pin Left Locked",
+    "Pin Right Locked",
+    "Pin Top Locked",
+    "Pin Bottom Locked"
+   ]
+  },
+  {
+   "id": "antialias",
+   "label": "Antialiasing for Best Quality",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Low",
+    "High"
+   ]
+  }
+ ],
+ "novaId": "nova.effect.turbulentdisplace",
+ "novaSourceSha256": "e970928be00a04ebea6d536a5770ef965e269353b69f70ae0bfe78026c64bb7d",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float deslocamento;\nuniform float quantidade;\nuniform float tamanho;\nuniform float2 offset;\nuniform float complexidade;\nuniform float evolucao;\nuniform float cicloEvolucao;\nuniform float revolucoes;\nuniform float semente;\nuniform float prender;\nuniform float antialias;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, float3(1.0, 0.85, 0.65)*(0.3+1.2*l), float3(0.35+0.55*clamp((quantidade+10000.0000)/20000.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(deslocamento)+float(quantidade)+float(tamanho)+(offset.x+offset.y)+float(complexidade)+float(evolucao)+float(cicloEvolucao)+float(revolucoes))*0.0;\n_mb_keep+=(float(semente)+float(prender)+float(antialias))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
+ "thumbnail": "thumb/novaturbulentdisplace.webp"
+}

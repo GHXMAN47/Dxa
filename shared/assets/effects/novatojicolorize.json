@@ -1,0 +1,31 @@
+{
+ "id": "novatojicolorize",
+ "name": "Colorize (Alight Motion) [toji-colorize]",
+ "category": "color",
+ "suite": "Alight Motion",
+ "description": "Applies Colorize to the layer.",
+ "params": [
+  {
+   "id": "tint_hue",
+   "label": "Tint Hue",
+   "type": "angle",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "tint_sat",
+   "label": "Tint Saturation",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "com.alightcreative.effects.colorize",
+ "novaSourceSha256": "49440d85fd6133122274d32ecb1fb43b220ae8df7e4b77ec71cf4bd0e3aa0dd8",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float tint_hue;\nuniform float tint_sat;\nfloat3 rotUV(float3 yuv, float degrees);\n float3 hsv2rgb(float3 c);\n float3 rotUV(float3 yuv, float degrees){\nfloat rad=degrees*0.0174533;\nfloat3x3 rmat=float3x3(1.0, 0.0, 0.0, 0.0, cos(rad), sin(rad), 0.0,-sin(rad), cos(rad));\nreturn yuv*rmat;\n}\nfloat3 hsv2rgb(float3 c){\nfloat4 K=float4(1.0, 2.0/3.0, 1.0/3.0, 3.0);\nfloat3 p=abs(fract(c.xxx+K.xyz)*6.0-K.www);\nreturn c.z*mix(K.xxx, clamp(p-K.xxx, float3(0.0), float3(1.0)), float3(c.y));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat3 tint=float3(tint_hue, tint_sat, 0.0);\nfloat3x3 rgb2yuv=float3x3(0.299, 0.587, 0.114,-0.14713,-0.28886, 0.436, 0.615,-0.51499,-0.10001);\nfloat3x3 yuv2rgb=float3x3(1.0, 0.0, 1.13983, 1.0,-0.39465,-0.58060, 1.0, 2.03211, 0.0);\nfloat4 texColor=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat3 rgb=texColor.rgb;\nfloat a=texColor.a;\nfloat3 yuv=rgb*rgb2yuv;\nfloat3 tintedYUV=(hsv2rgb(float3(tint.x/360., 1., 0.5))*rgb2yuv);\nyuv.yz=mix(yuv.yz, tintedYUV.yz, float2(tint.y*a));\nrgb=yuv*yuv2rgb;\n{\nfloat4 _nova_out=clamp(float4(rgb, a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
+ "thumbnail": "thumb/novatojicolorize.webp"
+}

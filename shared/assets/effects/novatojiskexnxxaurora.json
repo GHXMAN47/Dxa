@@ -1,0 +1,105 @@
+{
+ "id": "novatojiskexnxxaurora",
+ "name": "Aurora (Alight Motion)",
+ "category": "procedural",
+ "suite": "Alight Motion",
+ "description": "Amazing New Extra FX from the Modder.",
+ "params": [
+  {
+   "id": "position",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "progressa",
+   "label": "Evolution",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "progressb",
+   "label": "Particle",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "progressc",
+   "label": "Offset",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.5,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "bright",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Rotate",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "adaptive",
+   "label": "Adaptive to Layer",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "blendMode",
+   "label": "Blend Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "NORMAL",
+    "MULTIPLY",
+    "SCREEN"
+   ]
+  }
+ ],
+ "novaId": "com.alightcreative.effects.aurora",
+ "novaSourceSha256": "f6b3930d2def531b395cd9d08016d32c7bde273cc4845620de4b1b9b02586ab7",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float2 position;\nuniform float progressa;\nuniform float progressb;\nuniform float progressc;\nuniform float scale;\nuniform float bright;\nuniform float alpha;\nuniform float angle;\nuniform float adaptive;\nuniform float blendMode;\nfloat2x2 rot2m(float a);\n float2 l2s(float2 v);\n float2x2 rot2m(float a){\nfloat s=sin(a);\nfloat c=cos(a);\nreturn float2x2(c,-s, s, c);\n}\nfloat2 l2s(float2 v){\nreturn(float4(v, 0., 1.)*float4x4(1.0)).xy;\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 texColor=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat4 texColorX=float4(float4(0.0, 0.0, 0.0, 1.0)*texColor.a);\nfloat2 syamjaidtz;\nif(((adaptive)!=0.0)){\nsyamjaidtz=(coord/max(size, float2(1.0)));\n}\nelse{\nsyamjaidtz=((float2((coord/max(size, float2(1.0))).x, 1.0-(coord/max(size, float2(1.0))).y)*size)-(size*0.5))/layer;\nsyamjaidtz.y*=layer.y/layer.x;\n}\nsyamjaidtz/=float2(scale);\nsyamjaidtz*=rot2m((0.0+angle)*0.0174533);\nsyamjaidtz+=float2((0.0+position.x),(0.0+position.y))*float2(-1., 1.)/500.;\nfloat4 result;\nfloat2 uv=syamjaidtz;\nfloat o=float4(0., 0., 0.,(uv*0.25+float2(0.0, progressa*0.025)).x).r;\nfloat d=(float4(0.0).r*2.0-1.0);\nfloat v=uv.y+d*0.1;\nv=1.0-abs(v*2.0-1.0);\nv=pow(v, 2.0+sin((progressa*0.2+d*0.25)*6.2831853071)*0.5);\nfloat3 color=float3(0.0);\nfloat x=(1.0-uv.x*0.75);\nfloat y=1.0-abs(uv.y*progressc-1.0);\ncolor+=float3(x*0.5, y, x)*v;\nfloat2 seed=syamjaidtz;\nfloat2 r;\nr.x=fract(sin((seed.x*12.9898)+(seed.y*78.2330))*43758.5453);\nr.y=fract(sin((seed.x*53.7842)+(seed.y*47.5134))*43758.5453);\nfloat s=mix(r.x,(sin((progressa*2.5+60.0)*r.y)*progressb+0.5)*((r.y*r.y)*(r.y*r.y)), 0.04);\ncolor+=float3(pow(s, 70.0)*(1.0-v));\nresult.rgb=color;\nresult.a=1.0;\nfloat4 factor=mix(texColorX, result, float4(alpha));\nfloat4 resultfinal;\nif(blendMode==0.0){\nresultfinal=float4((factor*bright)*texColor.a);\n}\nelse if(blendMode==1.0){\nfactor*=float4(bright);\nfloat4 c=factor+float4(1.)*(1.-factor.a);\nresultfinal=float4(float4((texColor.rgb/max(texColor.a, 1e-5))*c.rgb, 1.0)*texColor.a);\n}\nelse if(blendMode==2.0){\nfactor*=float4(bright);\nresultfinal=float4(float4(1.-((1.-(texColor.rgb/max(texColor.a, 1e-5)))*(1.-factor.rgb)), 1.0)*texColor.a);\n}\n{\nfloat4 _nova_out=clamp(resultfinal, float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
+ "thumbnail": "thumb/novatojiskexnxxaurora.webp"
+}

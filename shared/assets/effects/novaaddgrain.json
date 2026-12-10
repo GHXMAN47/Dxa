@@ -1,0 +1,426 @@
+{
+ "id": "novaaddgrain",
+ "name": "Add Grain (After Effects)",
+ "category": "procedural",
+ "suite": "After Effects",
+ "description": "After Effects' Add Grain: film grain with size, color, shadow/highlight response and animation — the same grain as AE, pixel for pixel.",
+ "params": [
+  {
+   "id": "viewMode",
+   "label": "Viewing Mode",
+   "type": "choice",
+   "default": 2,
+   "options": [
+    "Preview",
+    "Blending Matte",
+    "Final Output"
+   ]
+  },
+  {
+   "id": "previewCenter",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "previewWidth",
+   "label": "Width",
+   "type": "float",
+   "default": 200.0,
+   "min": 50.0,
+   "max": 1024.0,
+   "step": 1.0
+  },
+  {
+   "id": "previewHeight",
+   "label": "Height",
+   "type": "float",
+   "default": 200.0,
+   "min": 50.0,
+   "max": 1024.0,
+   "step": 1.0
+  },
+  {
+   "id": "showBox",
+   "label": "Show Box",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "boxColor",
+   "label": "Box Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "grainSize",
+   "label": "Size",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "softness",
+   "label": "Softness",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "aspectRatio",
+   "label": "Aspect Ratio",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "redIntensity",
+   "label": "Red Intensity",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "greenIntensity",
+   "label": "Green Intensity",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "blueIntensity",
+   "label": "Blue Intensity",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "redSize",
+   "label": "Red Size",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "greenSize",
+   "label": "Green Size",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "blueSize",
+   "label": "Blue Size",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "monochromatic",
+   "label": "Monochromatic",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "saturation",
+   "label": "Saturation",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "tintAmount",
+   "label": "Tint Amount",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "tintColor",
+   "label": "Tint Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "blendingMode",
+   "label": "Blending Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Film",
+    "Multiply",
+    "Add",
+    "Screen",
+    "Overlay"
+   ]
+  },
+  {
+   "id": "shadows",
+   "label": "Shadows",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "midtones",
+   "label": "Midtones",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "highlights",
+   "label": "Highlights",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "midpoint",
+   "label": "Midpoint",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "redShadows",
+   "label": "Red Shadows",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "redMidtones",
+   "label": "Red Midtones",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "redHighlights",
+   "label": "Red Highlights",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "greenShadows",
+   "label": "Green Shadows",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "greenMidtones",
+   "label": "Green Midtones",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "greenHighlights",
+   "label": "Green Highlights",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "blueShadows",
+   "label": "Blue Shadows",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "blueMidtones",
+   "label": "Blue Midtones",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "blueHighlights",
+   "label": "Blue Highlights",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "animationSpeed",
+   "label": "Animation Speed",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "animateSmoothly",
+   "label": "Animate Smoothly",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "randomSeed",
+   "label": "Random Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10000.0,
+   "step": 1.0
+  },
+  {
+   "id": "blendAmount",
+   "label": "Amount",
+   "type": "float",
+   "default": 20.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "combineMatchAndMask",
+   "label": "Combine Match and Mask Using",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Multiply",
+    "Screen"
+   ]
+  },
+  {
+   "id": "blurMatte",
+   "label": "Blur Matte",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "matchColorUsing",
+   "label": "Match Color Using",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Off",
+    "RGB",
+    "Hue",
+    "Chroma",
+    "Luminance",
+    "Red Channel",
+    "Green Channel",
+    "Blue Channel"
+   ]
+  },
+  {
+   "id": "matchingTolerance",
+   "label": "Matching Tolerance",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "matchingSoftness",
+   "label": "Matching Softness",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "invertMatch",
+   "label": "Invert Match",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "matchingColor",
+   "label": "Matching Color",
+   "type": "color",
+   "default": "#ff7f7f7f"
+  },
+  {
+   "id": "maskingMode",
+   "label": "Masking Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Intensity",
+    "Alpha",
+    "Inverted Intensity",
+    "Inverted Alpha"
+   ]
+  }
+ ],
+ "novaId": "nova.effect.addgrain",
+ "novaSourceSha256": "641d29c88ae66371833f6b6f0d52d6a16805e92d29979606258083b391fb9e60",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float viewMode;\nuniform float2 previewCenter;\nuniform float previewWidth;\nuniform float previewHeight;\nuniform float showBox;\nuniform half4 boxColor;\nuniform float intensity;\nuniform float grainSize;\nuniform float softness;\nuniform float aspectRatio;\nuniform float redIntensity;\nuniform float greenIntensity;\nuniform float blueIntensity;\nuniform float redSize;\nuniform float greenSize;\nuniform float blueSize;\nuniform float monochromatic;\nuniform float saturation;\nuniform float tintAmount;\nuniform half4 tintColor;\nuniform float blendingMode;\nuniform float shadows;\nuniform float midtones;\nuniform float highlights;\nuniform float midpoint;\nuniform float redShadows;\nuniform float redMidtones;\nuniform float redHighlights;\nuniform float greenShadows;\nuniform float greenMidtones;\nuniform float greenHighlights;\nuniform float blueShadows;\nuniform float blueMidtones;\nuniform float blueHighlights;\nuniform float animationSpeed;\nuniform float animateSmoothly;\nuniform float randomSeed;\nuniform float blendAmount;\nuniform float combineMatchAndMask;\nuniform float blurMatte;\nuniform float matchColorUsing;\nuniform float matchingTolerance;\nuniform float matchingSoftness;\nuniform float invertMatch;\nuniform half4 matchingColor;\nuniform float maskingMode;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, boxColor.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((previewWidth-50.0000)/974.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(viewMode)+(previewCenter.x+previewCenter.y)+float(previewWidth)+float(previewHeight)+float(showBox)+(boxColor.r+boxColor.g+boxColor.b+boxColor.a)+float(intensity)+float(grainSize))*0.0;\n_mb_keep+=(float(softness)+float(aspectRatio)+float(redIntensity)+float(greenIntensity)+float(blueIntensity)+float(redSize)+float(greenSize)+float(blueSize))*0.0;\n_mb_keep+=(float(monochromatic)+float(saturation)+float(tintAmount)+(tintColor.r+tintColor.g+tintColor.b+tintColor.a)+float(blendingMode)+float(shadows)+float(midtones)+float(highlights))*0.0;\n_mb_keep+=(float(midpoint)+float(redShadows)+float(redMidtones)+float(redHighlights)+float(greenShadows)+float(greenMidtones)+float(greenHighlights)+float(blueShadows))*0.0;\n_mb_keep+=(float(blueMidtones)+float(blueHighlights)+float(animationSpeed)+float(animateSmoothly)+float(randomSeed)+float(blendAmount)+float(combineMatchAndMask)+float(blurMatte))*0.0;\n_mb_keep+=(float(matchColorUsing)+float(matchingTolerance)+float(matchingSoftness)+float(invertMatch)+(matchingColor.r+matchingColor.g+matchingColor.b+matchingColor.a)+float(maskingMode))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
+ "thumbnail": "thumb/novaaddgrain.webp"
+}

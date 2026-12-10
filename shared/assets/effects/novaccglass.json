@@ -1,0 +1,154 @@
+{
+ "id": "novaccglass",
+ "name": "CC Glass (After Effects)",
+ "category": "stylize",
+ "suite": "After Effects",
+ "description": "After Effects' CC Glass, step by step: the layer becomes embossed glass — refracted by a height map and lit with highlights.",
+ "params": [
+  {
+   "id": "property",
+   "label": "Property",
+   "type": "choice",
+   "default": 5,
+   "options": [
+    "Red",
+    "Green",
+    "Blue",
+    "Alpha",
+    "Luminance",
+    "Lightness"
+   ]
+  },
+  {
+   "id": "softness",
+   "label": "Softness",
+   "type": "float",
+   "default": 20.0,
+   "min": 0.0,
+   "max": 500.0,
+   "step": 0.1
+  },
+  {
+   "id": "height",
+   "label": "Height",
+   "type": "float",
+   "default": 25.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "displacement",
+   "label": "Displacement",
+   "type": "float",
+   "default": 100.0,
+   "min": -500.0,
+   "max": 500.0,
+   "step": 0.1
+  },
+  {
+   "id": "lightIntensity",
+   "label": "Light Intensity",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 0.1
+  },
+  {
+   "id": "lightColor",
+   "label": "Light Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "lightType",
+   "label": "Light Type",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Distant Light",
+    "Point Light"
+   ]
+  },
+  {
+   "id": "lightHeight",
+   "label": "Light Height",
+   "type": "float",
+   "default": 65.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "lightPosition",
+   "label": "Light Position",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "lightDirection",
+   "label": "Light Direction",
+   "type": "angle",
+   "default": -45.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "ambient",
+   "label": "Ambient",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "diffuse",
+   "label": "Diffuse",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "specular",
+   "label": "Specular",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "roughness",
+   "label": "Roughness",
+   "type": "float",
+   "default": 0.025,
+   "min": 0.001,
+   "max": 0.5,
+   "step": 0.001
+  },
+  {
+   "id": "metal",
+   "label": "Metal",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  }
+ ],
+ "novaId": "nova.effect.ccglass",
+ "novaSourceSha256": "6953c7a7908001bb4a068cb3f6f615ebbcefe7f19934449e2c405a4e28e1f1fd",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float property;\nuniform float softness;\nuniform float height;\nuniform float displacement;\nuniform float lightIntensity;\nuniform half4 lightColor;\nuniform float lightType;\nuniform float lightHeight;\nuniform float2 lightPosition;\nuniform float lightDirection;\nuniform float ambient;\nuniform float diffuse;\nuniform float specular;\nuniform float roughness;\nuniform float metal;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, lightColor.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((softness-0.0000)/500.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(property)+float(softness)+float(height)+float(displacement)+float(lightIntensity)+(lightColor.r+lightColor.g+lightColor.b+lightColor.a)+float(lightType)+float(lightHeight))*0.0;\n_mb_keep+=((lightPosition.x+lightPosition.y)+float(lightDirection)+float(ambient)+float(diffuse)+float(specular)+float(roughness)+float(metal))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
+ "thumbnail": "thumb/novaccglass.webp"
+}

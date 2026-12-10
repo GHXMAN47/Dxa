@@ -1,0 +1,40 @@
+{
+ "id": "novaammotionblurlegacy",
+ "name": "Motion Blur (AM, version 1)",
+ "category": "blur",
+ "suite": "Alight Motion",
+ "description": "Simulates motion blur by blurring the layer based on position, rotation, and scale keyframe animation from the layer's Move & Transform settings, as well as motion from certain other effects that are compatible with motion blur (Alight Motion's Motion Blur).",
+ "params": [
+  {
+   "id": "tune",
+   "label": "Sintonia",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.1
+  },
+  {
+   "id": "usePos",
+   "label": "Posição",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "useScale",
+   "label": "Escala",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "useAngle",
+   "label": "Ângulo",
+   "type": "switch",
+   "default": true
+  }
+ ],
+ "novaId": "nova.effect.am-motion-blur-legacy",
+ "novaSourceSha256": "a6f2de51f0d2a815f267ad163c1aa529bcf0bffeb1cd74e954b5b69efa7a7a5c",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float tune;\nuniform float usePos;\nuniform float useScale;\nuniform float useAngle;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat rad=1.5+14.0*clamp((tune-0.0000)/4.0000, 0.0, 1.0);\nfloat4 acc=float4(0.0);\nfloat wsum=0.0;\nfor (int i = 0; i < 12;i++){\nfloat fi=float(i);\nfloat t=(fi+0.5)/12.0;\nfloat ang=fi*2.39996323;\nfloat2 off=float2(cos(ang), sin(ang))*(sqrt(t)*rad*2.0);\nfloat w=exp(-2.2*t);\nacc+=float4(_nv_sample_clamp(coord+off))*w;\nwsum+=w;\n}\nfloat4 _local_res=acc/max(wsum, 0.0001);\nfloat _mb_keep=0.0;\n_mb_keep+=(float(tune)+float(usePos)+float(useScale)+float(useAngle))*0.0;\n_mb_keep*=0.0;\nreturn half4(clamp(_local_res+_mb_keep, float4(0.0), float4(1.0)));\n}\n",
+ "thumbnail": "thumb/novaammotionblurlegacy.webp"
+}

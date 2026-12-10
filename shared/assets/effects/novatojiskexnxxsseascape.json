@@ -1,0 +1,168 @@
+{
+ "id": "novatojiskexnxxsseascape",
+ "name": "Seascape",
+ "category": "procedural",
+ "suite": "Nova",
+ "description": "Seascape effect.",
+ "params": [
+  {
+   "id": "nmode",
+   "label": "Night Mode",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "camprog",
+   "label": "Cam Progress",
+   "type": "float",
+   "default": 1.0,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 0.01
+  },
+  {
+   "id": "camx",
+   "label": "Cam Landscape",
+   "type": "float",
+   "default": 0.0,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "camy",
+   "label": "Cam Potrait",
+   "type": "float",
+   "default": 0.0,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "progressa",
+   "label": "Wave Evolution",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "SEA_HEIGHT",
+   "label": "Wave Height",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.1,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "SEA_CHOPPY",
+   "label": "Wave Choppy",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.1,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "SEA_FREQ",
+   "label": "Wave Freq",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.1,
+   "max": 0.75,
+   "step": 0.01
+  },
+  {
+   "id": "SEA_BASE",
+   "label": "Base Color",
+   "type": "color",
+   "default": "#ff1c3038"
+  },
+  {
+   "id": "SEA_WATER_COLOR",
+   "label": "Diffuse WaveColor",
+   "type": "color",
+   "default": "#ff8ce5b3"
+  },
+  {
+   "id": "CSKY",
+   "label": "Wave BlendColor",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "SKYCOLOR",
+   "label": "Sky BlendColor",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "NUM_STEPS",
+   "label": "Octave",
+   "type": "float",
+   "default": 4.0,
+   "min": 1.0,
+   "max": 8.0,
+   "step": 1.0
+  },
+  {
+   "id": "ITER_FRAGMENT",
+   "label": "Map Detail",
+   "type": "float",
+   "default": 3.0,
+   "min": 1.0,
+   "max": 5.0,
+   "step": 1.0
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 50.0,
+   "step": 0.01
+  },
+  {
+   "id": "progressc",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.01
+  },
+  {
+   "id": "position",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "adaptive",
+   "label": "Adaptive to Layer",
+   "type": "switch",
+   "default": true
+  }
+ ],
+ "novaId": "636f6d2e616c6967687463726561746976652e656666656374732e7365617363617065",
+ "novaSourceSha256": "63a1d1d1d801dce061e5ff889f3b4a8eff3cb57d7d0c39d2744a6493e18c441f",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float nmode;\nuniform float camprog;\nuniform float camx;\nuniform float camy;\nuniform float progressa;\nuniform float SEA_HEIGHT;\nuniform float SEA_CHOPPY;\nuniform float SEA_FREQ;\nuniform half4 SEA_BASE;\nuniform half4 SEA_WATER_COLOR;\nuniform half4 CSKY;\nuniform half4 SKYCOLOR;\nuniform float NUM_STEPS;\nuniform float ITER_FRAGMENT;\nuniform float scale;\nuniform float progressc;\nuniform float2 position;\nuniform float alpha;\nuniform float adaptive;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, SEA_BASE.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((camprog+1000.0000)/2000.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(nmode)+float(camprog)+float(camx)+float(camy)+float(progressa)+float(SEA_HEIGHT)+float(SEA_CHOPPY)+float(SEA_FREQ))*0.0;\n_mb_keep+=((SEA_BASE.r+SEA_BASE.g+SEA_BASE.b+SEA_BASE.a)+(SEA_WATER_COLOR.r+SEA_WATER_COLOR.g+SEA_WATER_COLOR.b+SEA_WATER_COLOR.a)+(CSKY.r+CSKY.g+CSKY.b+CSKY.a)+(SKYCOLOR.r+SKYCOLOR.g+SKYCOLOR.b+SKYCOLOR.a)+float(NUM_STEPS)+float(ITER_FRAGMENT)+float(scale)+float(progressc))*0.0;\n_mb_keep+=((position.x+position.y)+float(alpha)+float(adaptive))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n"
+}

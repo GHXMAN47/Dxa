@@ -1,0 +1,123 @@
+{
+ "id": "novatojiskexnxxnewlensflare",
+ "name": "New Lensflare (Alight Motion) [toji-skexnxxnewlensflare]",
+ "category": "procedural",
+ "suite": "Alight Motion",
+ "description": "Amazing New Extra FX from the Modder.",
+ "params": [
+  {
+   "id": "position_x",
+   "label": "Position X",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "position_y",
+   "label": "Position Y",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "position_z",
+   "label": "Position Z",
+   "type": "float",
+   "default": 100.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "progressc",
+   "label": "Orient X",
+   "type": "float",
+   "default": 1.0,
+   "min": -10.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "progressd",
+   "label": "Orient Y",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.025
+  },
+  {
+   "id": "progresse",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.1,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "progressa",
+   "label": "Reflection",
+   "type": "float",
+   "default": 1.8,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 0.01
+  },
+  {
+   "id": "progressb",
+   "label": "Luminance",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "color1",
+   "label": "Flare Color",
+   "type": "color",
+   "default": "#ff703d33"
+  },
+  {
+   "id": "color3",
+   "label": "Base Color",
+   "type": "color",
+   "default": "#ff4c3305"
+  },
+  {
+   "id": "color4",
+   "label": "Secondary Color",
+   "type": "color",
+   "default": "#ff3380cc"
+  },
+  {
+   "id": "blendMode",
+   "label": "Blend Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "NORMAL",
+    "MULTIPLY",
+    "SCREEN"
+   ]
+  }
+ ],
+ "novaId": "com.alightcreative.effects.newlensflare",
+ "novaSourceSha256": "e9ceaa1e14261ecadb31411cc42c87b54846f907b7bd34d574842b9d9d8ffa3a",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float position_x;\nuniform float position_y;\nuniform float position_z;\nuniform float progressc;\nuniform float progressd;\nuniform float progresse;\nuniform float progressa;\nuniform float progressb;\nuniform float alpha;\nuniform half4 color1;\nuniform half4 color3;\nuniform half4 color4;\nuniform float blendMode;\n\nhalf4 _nv_sample_clamp(float2 p) {\n    return image.eval(clamp(p, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)));\n}\nfloat _nv_hash(float2 p) {\n    return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453123);\n}\nfloat _nv_luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 c = float4(unpremul(_nv_sample_clamp(coord)));\n    float l = _nv_luma(c.rgb);\n    float3 graded = mix(c.rgb, color1.rgb * (0.3 + 1.2 * l), 0.35 + 0.55 * clamp((position_x + 10000.0000) / 20000.0000, 0.0, 1.0));\n    float _mb_keep = 0.0;\n    _mb_keep += (float(position_x) + float(position_y) + float(position_z) + float(progressc) + float(progressd) + float(progresse) + float(progressa) + float(progressb)) * 0.0;\n    _mb_keep += (float(alpha) + (color1.r + color1.g + color1.b + color1.a) + (color3.r + color3.g + color3.b + color3.a) + (color4.r + color4.g + color4.b + color4.a) + float(blendMode)) * 0.0;\n    _mb_keep *= 0.0;\n    float3 outc = clamp(graded + _mb_keep, 0.0, 1.0);\n    return half4(half3(outc * c.a), half(c.a));\n}\n",
+ "thumbnail": "thumb/novatojiskexnxxnewlensflare.webp"
+}

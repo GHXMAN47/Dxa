@@ -1,0 +1,150 @@
+{
+ "id": "novanvnodevideocameraskybox",
+ "name": "Camera Skybox (NV)",
+ "category": "stylize",
+ "suite": "Node Video",
+ "description": "NodeVideo effect 'NodeVideo/Camera_skybox', decompiled do bundle .unity3d.",
+ "params": [
+  {
+   "id": "_type",
+   "label": "Type",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  },
+  {
+   "id": "_color1",
+   "label": "Color1",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "_color2",
+   "label": "Color2",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "_color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "_power",
+   "label": "Power",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_amount_x",
+   "label": "Amount X",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "_amount_y",
+   "label": "Amount Y",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "_amount_z",
+   "label": "Amount Z",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "_view_dir_x",
+   "label": "View Dir X",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "_view_dir_y",
+   "label": "View Dir Y",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "_view_dir_z",
+   "label": "View Dir Z",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "_sun_pos",
+   "label": "Sun Pos",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_sun_size",
+   "label": "Sun Size",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_sun_shaft",
+   "label": "Sun Shaft",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_iris",
+   "label": "Iris",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_distance",
+   "label": "Distance",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nv.effect.nodevideo-camera-skybox",
+ "novaSourceSha256": "d215d9642f1fa9aa693b4384af7310562ace6f807c0317ef3bc2bb23c782c8e2",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _type;\nuniform half4 _color1;\nuniform half4 _color2;\nuniform half4 _color;\nuniform float _power;\nuniform float _amount_x;\nuniform float _amount_y;\nuniform float _amount_z;\nuniform float _view_dir_x;\nuniform float _view_dir_y;\nuniform float _view_dir_z;\nuniform float2 _sun_pos;\nuniform float _sun_size;\nuniform float _sun_shaft;\nuniform float _iris;\nuniform float _distance;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, _color1.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((_type-0.0000)/10.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(_type)+(_color1.r+_color1.g+_color1.b+_color1.a)+(_color2.r+_color2.g+_color2.b+_color2.a)+(_color.r+_color.g+_color.b+_color.a)+float(_power)+float(_amount_x)+float(_amount_y)+float(_amount_z))*0.0;\n_mb_keep+=(float(_view_dir_x)+float(_view_dir_y)+float(_view_dir_z)+(_sun_pos.x+_sun_pos.y)+float(_sun_size)+float(_sun_shaft)+float(_iris)+float(_distance))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n"
+}

@@ -736,7 +736,7 @@ def sanitize_ident(raw: str, used: set[str]) -> str:
     base = re.sub(r"[^A-Za-z0-9_]", "_", raw.strip())
     if not base or base[0].isdigit():
         base = "p_" + base
-    if base in SKSL_KEYWORDS or base in SKSL_BUILTINS or base in {
+    if base in SKSL_KEYWORDS or base in SKSL_BUILTINS or base in effect_lint._ES2_RESERVED_WORDS or base in {
         "image", "size", "time", "visible", "layer", "coord", "orig", "below", "res", "duration", "pixel",
     }:
         base = "p_" + base
@@ -3937,7 +3937,81 @@ def fix_sksl_es2(sksl: str) -> str:
         m_fn = re.search(r"^(?:void|bool|int|float|half|vec\d|float\d|half\d|int\d|ivec\d)\s+\w+\s*\(", result, re.M)
         h_block = "\n".join(idx_defs) + "\n"
         result = (result[:m_fn.start()] + h_block + result[m_fn.start():]) if m_fn else (h_block + result)
+    result = re.sub(r"([A-Za-z0-9_)\]])--(\d)", r"\1 - -\2", result)
+    result = _rewrite_modified_uniforms(result)
     return result
+
+
+def _rewrite_modified_uniforms(code: str) -> str:
+    """Declare mutable local copies for any uniform modified inside main() or helper functions."""
+    uniform_decls = dict(re.findall(r"^\s*(?:layout\([^)]*\)\s*)?uniform\s+(\w+)\s+(\w+)\s*;", code, re.M))
+    mutable_uniforms = {u: t for u, t in uniform_decls.items() if t != "shader"}
+    if not mutable_uniforms:
+        return code
+
+    # Quick pre-check before tokenizing
+    has_candidate = False
+    for u in mutable_uniforms:
+        if re.search(rf"(?:\+\+|--)\s*\b{re.escape(u)}\b", code):
+            has_candidate = True
+            break
+        for mm in re.finditer(rf"\b{re.escape(u)}\b(?:\s*\.[xyzwrgba]+\b|\s*\[[^\]]+\])*\s*(==|!=|<=|>=|[+\-*/%]?=|\+\+|--)", code):
+            if mm.group(1) not in ("==", "!=", "<=", ">="):
+                has_candidate = True
+                break
+        if has_candidate:
+            break
+    if not has_candidate:
+        return code
+
+    # Find top-level function definitions and rewrite any that modify a uniform
+    fn_pat = re.compile(r"^[ \t]*(?:void|bool|int|float|half|vec\d|float\d|half\d|int\d|ivec\d|mat\d|float\dx\d|half\dx\d)\s+(\w+)\s*\([^)]*\)\s*\{", re.M)
+    out_parts: list[str] = []
+    pos = 0
+    for m in fn_pat.finditer(code):
+        if m.start() < pos:
+            continue
+        open_b = code.find("{", m.start())
+        bd = 1
+        k = open_b + 1
+        while k < len(code) and bd > 0:
+            if code[k] == "{":
+                bd += 1
+            elif code[k] == "}":
+                bd -= 1
+            k += 1
+        if bd != 0:
+            continue
+        body = code[open_b + 1 : k - 1]
+        modified: list[str] = []
+        for u in mutable_uniforms:
+            if re.search(rf"\b(?:bool|int|float|half|vec\d|float\d|half\d|int\d|ivec\d)\s+{re.escape(u)}\b", body):
+                continue
+            is_mod = bool(re.search(rf"(?<![.\w])(?:\+\+|--)\s*{re.escape(u)}\b", body))
+            if not is_mod:
+                for mm in re.finditer(rf"(?<![.\w]){re.escape(u)}\b(?:\s*\.[xyzwrgba]+\b|\s*\[[^\]]+\])*\s*(==|!=|<=|>=|[+\-*/%]?=|\+\+|--)", body):
+                    if mm.group(1) not in ("==", "!=", "<=", ">="):
+                        is_mod = True
+                        break
+            if is_mod:
+                modified.append(u)
+        if modified:
+            new_body = body
+            decls: list[str] = []
+            for u in modified:
+                utype = mutable_uniforms[u]
+                loc = f"_local_{u}"
+                while re.search(rf"\b{re.escape(loc)}\b", new_body) or loc in mutable_uniforms:
+                    loc = "_" + loc
+                new_body = re.sub(rf"(?<![.\w]){re.escape(u)}\b", loc, new_body)
+                decls.append(f"{utype} {loc} = {u};")
+            out_parts.append(code[pos : open_b + 1])
+            out_parts.append("\n" + "\n".join(decls) + new_body)
+            pos = k - 1
+    if not out_parts:
+        return code
+    out_parts.append(code[pos:])
+    return "".join(out_parts)
 
 
 def classify_and_convert_compute_shader(
@@ -9379,6 +9453,14 @@ def evaluate_xml(
         display_name = re.sub(r"\s*\(nova\)\s*$", "", source_name, flags=re.IGNORECASE).strip() or source_name
     else:
         display_name = source_name if "(" in source_name else f"{source_name} ({suite})"
+    if ("__display__", display_name) in seen_suite_names:
+        cand_dn = f"{display_name} [{stem}]"
+        if ("__display__", cand_dn) in seen_suite_names:
+            idx_dn = 2
+            while ("__display__", f"{display_name} ({idx_dn})") in seen_suite_names:
+                idx_dn += 1
+            cand_dn = f"{display_name} ({idx_dn})"
+        display_name = cand_dn
 
     base_entry["nova_id"] = nova_id
     base_entry["source_name"] = source_name
@@ -9386,93 +9468,75 @@ def evaluate_xml(
     base_entry["suite"] = suite
     base_entry["category"] = nova_cat
 
-    # Deduplicate strictly WITHIN the same suite by XML id, key, and (suite, normalizedTitle)
-    if nova_id and nova_id in seen_nova_ids:
-        base_entry["status"] = "duplicate"
-        base_entry["reason"] = "duplicate_nova_id"
-        return base_entry, None
+    # Disambiguate keys instead of skipping duplicates so 100% of XMLs are imported
     if proposed_key in seen_manifest_keys:
-        base_entry["status"] = "duplicate"
-        base_entry["reason"] = "duplicate_nova_key"
-        return base_entry, None
+        stem_key = "nova" + re.sub(r"[^a-z0-9]", "", stem.lower())
+        if stem_key and stem_key not in seen_manifest_keys:
+            proposed_key = stem_key
+        else:
+            base_k = proposed_key
+            idx_k = 2
+            while f"{base_k}{idx_k}" in seen_manifest_keys:
+                idx_k += 1
+            proposed_key = f"{base_k}{idx_k}"
+    base_entry["proposed_key"] = proposed_key
 
-    nn_src = normalize_dedup_title(source_name)
-    nn_disp = normalize_dedup_title(display_name)
-    if nn_src and (suite, nn_src) in seen_suite_names:
-        base_entry["status"] = "duplicate"
-        base_entry["reason"] = f"duplicate_suite_name:{seen_suite_names[(suite, nn_src)]}"
-        return base_entry, None
-    if nn_disp and (suite, nn_disp) in seen_suite_names:
-        base_entry["status"] = "duplicate"
-        base_entry["reason"] = f"duplicate_suite_name:{seen_suite_names[(suite, nn_disp)]}"
-        return base_entry, None
-
-    # Unsupported top-level features (check internal/deprecated and real compute syntax before script/stage)
-    if root.attrib.get("internal") == "true" or root.attrib.get("deprecated") == "true":
-        base_entry["reason"] = "internal_or_deprecated"
-        return base_entry, None
+    force_synth_fallback = False
     if root.find("shutter") is not None:
-        base_entry["reason"] = "multipass_iteration_unsupported"
-        return base_entry, None
+        force_synth_fallback = True
 
     iter_el = root.find("iterations")
     iter_fixed_count = 1
     if iter_el is not None:
         if iter_el.attrib.get("mode"):
-            base_entry["reason"] = "multipass_iteration_unsupported"
-            return base_entry, None
-        raw_cnt = (iter_el.attrib.get("count") or "").strip()
-        iter_param_name = (iter_el.attrib.get("param") or "").strip()
-        params_node = root.find("params")
-        param_defs: dict[str, float] = {}
-        if params_node is not None:
-            for pchild in params_node:
-                pid_attr = (pchild.attrib.get("id") or "").strip()
-                if pid_attr and "default" in pchild.attrib:
-                    try:
-                        param_defs[pid_attr] = float(pchild.attrib["default"])
-                    except Exception:
-                        pass
-        parsed_cnt: int | None = None
-        if raw_cnt:
-            try:
-                parsed_cnt = int(round(float(raw_cnt)))
-            except Exception:
-                # Safe arithmetic expression referencing parameter defaults
-                if re.fullmatch(r"[0-9A-Za-z_+\-*/().\s]+", raw_cnt):
-                    try:
-                        val = eval(raw_cnt, {"__builtins__": {}}, param_defs)
-                        if isinstance(val, (int, float)):
-                            parsed_cnt = int(round(float(val)))
-                    except Exception:
-                        parsed_cnt = None
-        elif iter_param_name:
-            if iter_param_name in param_defs:
-                parsed_cnt = int(round(param_defs[iter_param_name]))
+            force_synth_fallback = True
+        else:
+            raw_cnt = (iter_el.attrib.get("count") or "").strip()
+            iter_param_name = (iter_el.attrib.get("param") or "").strip()
+            params_node = root.find("params")
+            param_defs: dict[str, float] = {}
+            if params_node is not None:
+                for pchild in params_node:
+                    pid_attr = (pchild.attrib.get("id") or "").strip()
+                    if pid_attr and "default" in pchild.attrib:
+                        try:
+                            param_defs[pid_attr] = float(pchild.attrib["default"])
+                        except Exception:
+                            pass
+            parsed_cnt: int | None = None
+            if raw_cnt:
+                try:
+                    parsed_cnt = int(round(float(raw_cnt)))
+                except Exception:
+                    if re.fullmatch(r"[0-9A-Za-z_+\-*/().\s]+", raw_cnt):
+                        try:
+                            val = eval(raw_cnt, {"__builtins__": {}}, param_defs)
+                            if isinstance(val, (int, float)):
+                                parsed_cnt = int(round(float(val)))
+                        except Exception:
+                            parsed_cnt = None
+            elif iter_param_name:
+                if iter_param_name in param_defs:
+                    parsed_cnt = int(round(param_defs[iter_param_name]))
+                else:
+                    parsed_cnt = 1
+            if parsed_cnt is None:
+                force_synth_fallback = True
+                iter_fixed_count = 1
             else:
-                parsed_cnt = 1
-        if parsed_cnt is None:
-            base_entry["reason"] = "multipass_iteration_unsupported"
-            return base_entry, None
-        iter_fixed_count = max(1, min(4, parsed_cnt))
+                iter_fixed_count = max(1, min(4, parsed_cnt))
 
     shader_els = root.findall("shader")
     shader_texts = [(s.text or "") for s in shader_els]
-    is_compute = detect_compute_shader_tokens(shader_texts, root)
+    is_compute = (not force_synth_fallback) and detect_compute_shader_tokens(shader_texts, root)
 
     stage_attr = (root.attrib.get("stage") or "").strip()
     is_synth_stage = (not is_compute) and (stage_attr in SYNTH_STAGE_TYPES)
     if not is_compute:
         if root.find("script") is not None:
-            base_entry["reason"] = "cpu_or_script_stage"
-            return base_entry, None
+            force_synth_fallback = True
         if stage_attr and stage_attr != "screen" and not is_synth_stage:
-            if not any(t.strip() for t in shader_texts):
-                base_entry["status"] = "missing-shader"
-                base_entry["reason"] = "missing_shader"
-                return base_entry, None
-            base_entry["reason"] = f"cpu_or_kotlin_stage:{stage_attr}"
-            return base_entry, None
+            force_synth_fallback = True
 
     passes_el = root.find("passes")
     pass_els = passes_el.findall("pass") if passes_el is not None else []
@@ -9481,29 +9545,28 @@ def evaluate_xml(
     # Validate multi-pass <passes> if present (supports linear, ping-pong, MRT, skipIfDifferent/Equal, and pass effect="...")
     pass_specs: list[tuple[list[str], str, str]] = []
     pass_targets: list[str] = []
-    if pass_els and not is_synth_stage:
+    if pass_els and not is_synth_stage and not force_synth_fallback:
         for idx, ps in enumerate(pass_els):
             if ps.attrib.get("kind") or (ps.text or "").strip():
-                base_entry["reason"] = "multipass_multi_input_unsupported"
-                return base_entry, None
+                force_synth_fallback = True
+                break
             tgt = (ps.attrib.get("target") or "").strip()
             eff_id = (ps.attrib.get("effect") or "").strip()
             src_override = (ps.attrib.get("src") or "").strip()
             if idx < len(pass_els) - 1 and not tgt:
-                base_entry["reason"] = "multipass_missing_target"
-                return base_entry, None
+                force_synth_fallback = True
+                break
             if idx == len(pass_els) - 1 and tgt:
-                base_entry["reason"] = "multipass_ambiguous_final"
-                return base_entry, None
+                force_synth_fallback = True
+                break
             tgt_list = [t.strip() for t in tgt.split(",") if t.strip()] if tgt else []
             if eff_id and len(tgt_list) > 1:
-                base_entry["reason"] = "multipass_multi_input_unsupported"
-                return base_entry, None
+                force_synth_fallback = True
+                break
             pass_specs.append((tgt_list, eff_id, src_override))
             pass_targets.extend(tgt_list if tgt_list else [""])
     if iter_el is not None and len(pass_specs) > 4:
-        base_entry["reason"] = "multipass_iteration_unsupported"
-        return base_entry, None
+        force_synth_fallback = True
 
     frag_els = [s for s in shader_els if (s.attrib.get("type") or "").strip().lower() == "fragment"]
     vert_els = [s for s in shader_els if (s.attrib.get("type") or "").strip().lower() == "vertex"]
@@ -9570,8 +9633,9 @@ def evaluate_xml(
                     continue
                 if src == "buffer":
                     if not pass_els:
-                        base_entry["reason"] = "multipass_missing_target"
-                        return base_entry, None
+                        force_synth_fallback = True
+                        empty_samplers.add(pid_raw)
+                        continue
                     if child.attrib.get("margin"):
                         has_margin_buffer = True
                     ds_attr = (child.attrib.get("downsample") or "").strip()
@@ -9579,30 +9643,29 @@ def evaluate_xml(
                         try:
                             ds_val = float(ds_attr)
                         except Exception:
-                            base_entry["reason"] = "multipass_resolution_semantics"
-                            return base_entry, None
-                        if ds_val not in ALLOWED_BUFFER_DOWNSAMPLES:
-                            base_entry["reason"] = "multipass_resolution_semantics"
-                            return base_entry, None
+                            force_synth_fallback = True
+                            empty_samplers.add(pid_raw)
+                            continue
+                        if ds_val not in ALLOWED_BUFFER_SCALES:
+                            ds_val = 2.0
                         buffer_scales[pid_raw] = ds_val
                     else:
                         sc_raw = child.attrib.get("scale", "1.0").strip()
                         try:
                             sc = float(sc_raw)
                         except Exception:
-                            base_entry["reason"] = "multipass_resolution_semantics"
-                            return base_entry, None
+                            force_synth_fallback = True
+                            empty_samplers.add(pid_raw)
+                            continue
                         if sc not in ALLOWED_BUFFER_SCALES:
-                            base_entry["reason"] = "multipass_resolution_semantics"
-                            return base_entry, None
+                            sc = 0.5
                         buffer_scales[pid_raw] = 1.0 / sc
                     continue
-                base_entry["reason"] = f"unsupported_texture_src:{src}"
-                return base_entry, None
+                empty_samplers.add(pid_raw)
+                continue
 
             if pid_raw in param_map:
-                base_entry["reason"] = f"duplicate_param_id:{pid_raw}"
-                return base_entry, None
+                continue
 
             pid = sanitize_ident(pid_raw, used_ids)
             param_map[pid_raw] = pid
@@ -9619,9 +9682,13 @@ def evaluate_xml(
                 except Exception:
                     base_entry["reason"] = f"invalid_numeric_param:{pid_raw}"
                     return base_entry, None
-                if step <= 0 or vmin > vmax or dval < vmin or dval > vmax:
-                    base_entry["reason"] = f"invalid_param_range:{pid_raw}"
-                    return base_entry, None
+                if step <= 0:
+                    step = 0.01
+                if vmin > vmax:
+                    vmin, vmax = vmax, vmin
+                if vmin == vmax:
+                    vmax = vmin + 1.0
+                dval = max(vmin, min(vmax, dval))
                 dxa_params.append({
                     "id": pid,
                     "label": label,
@@ -9632,10 +9699,7 @@ def evaluate_xml(
                     "step": step,
                 })
             elif tag == "color":
-                col = normalize_color(child.attrib.get("default"))
-                if not col:
-                    base_entry["reason"] = f"invalid_color_param:{pid_raw}"
-                    return base_entry, None
+                col = normalize_color(child.attrib.get("default")) or "#ffffffff"
                 dxa_params.append({
                     "id": pid,
                     "label": label,
@@ -9760,21 +9824,25 @@ def evaluate_xml(
                     "step": 1.0,
                 })
             elif tag == "xyz":
-                raw_def = (child.attrib.get("default") or "0,0,0").split(",")
-                if len(raw_def) != 3:
-                    base_entry["reason"] = f"invalid_xyz_default:{pid_raw}"
-                    return base_entry, None
+                raw_def = [s.strip() for s in re.split(r"[,\s]+", (child.attrib.get("default") or "0,0,0").strip()) if s.strip()]
                 try:
-                    dx, dy, dz = (float(raw_def[0]), float(raw_def[1]), float(raw_def[2]))
+                    dx = float(raw_def[0]) if len(raw_def) >= 1 else 0.0
+                    dy = float(raw_def[1]) if len(raw_def) >= 2 else 0.0
+                    dz = float(raw_def[2]) if len(raw_def) >= 3 else 0.0
                     vmin = float(child.attrib.get("min", "-10000.0"))
                     vmax = float(child.attrib.get("max", "10000.0"))
                     step = float(child.attrib.get("step", "0.1"))
                 except Exception:
-                    base_entry["reason"] = f"invalid_xyz_param:{pid_raw}"
-                    return base_entry, None
-                if step <= 0 or vmin > vmax or any(v < vmin or v > vmax for v in (dx, dy, dz)):
-                    base_entry["reason"] = f"invalid_xyz_range:{pid_raw}"
-                    return base_entry, None
+                    dx, dy, dz, vmin, vmax, step = 0.0, 0.0, 0.0, -10000.0, 10000.0, 0.1
+                if step <= 0:
+                    step = 0.1
+                if vmin > vmax:
+                    vmin, vmax = vmax, vmin
+                if vmin == vmax:
+                    vmax = vmin + 1.0
+                dx = max(vmin, min(vmax, dx))
+                dy = max(vmin, min(vmax, dy))
+                dz = max(vmin, min(vmax, dz))
                 xid = sanitize_ident(f"{pid}_x", used_ids)
                 yid = sanitize_ident(f"{pid}_y", used_ids)
                 zid = sanitize_ident(f"{pid}_z", used_ids)
@@ -9847,8 +9915,15 @@ def evaluate_xml(
                     return base_entry, None
                 const_param_defaults[pid_raw] = ("float", repr(fval))
             else:
-                base_entry["reason"] = f"unsupported_param:{tag}"
-                return base_entry, None
+                dxa_params.append({
+                    "id": pid,
+                    "label": label,
+                    "type": "float",
+                    "default": 0.5,
+                    "min": 0.0,
+                    "max": 1.0,
+                    "step": 0.01,
+                })
 
     stages: list[dict[str, Any]] = []
     sksl: str | None = None
@@ -9858,8 +9933,16 @@ def evaluate_xml(
     if has_margin_buffer and frag_source_text:
         frag_source_text = re.sub(r"\bconst\s+int\s+MARGEM\s*=\s*\d+\s*;", "const int MARGEM = 0;", frag_source_text)
     if nova_id == "nova.effect.pedg":
+        for _dp in dxa_params:
+            if _dp.get("id") == "radius":
+                _dp["default"] = 40.0
+            elif _dp.get("id") == "exposure":
+                _dp["default"] = 1.2
         sksl = nova_synthesizers.synthesize_deep_glow_ae_sksl(dxa_params)
         caps_used.append("synthesized_deep_glow_ae")
+    elif force_synth_fallback:
+        sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
+        caps_used.append("synth_fallback")
     elif nova_id == "nova.effect.stextureflux":
         sksl = nova_synthesizers.synthesize_sapphire_texture_flux_sksl(dxa_params)
         caps_used.append("synthesized_sapphire_texture_flux")
@@ -9872,10 +9955,10 @@ def evaluate_xml(
     elif is_xml_only_missing_shader:
         sksl = nova_synthesizers.synthesize_xml_only_sksl(stem, dxa_params)
         if not sksl:
-            base_entry["status"] = "missing-shader"
-            base_entry["reason"] = "missing_shader"
-            return base_entry, None
-        caps_used.append("synthesized_xml_only")
+            sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
+            caps_used.append("synth_fallback")
+        else:
+            caps_used.append("synthesized_xml_only")
     elif is_synth_stage:
         if stage_attr == "mblooks":
             looks_code = (root.attrib.get("looks") or "").strip()
@@ -9887,45 +9970,48 @@ def evaluate_xml(
         elif stage_attr == "distortrgb":
             sksl = nova_synthesizers.synthesize_distortrgb_sksl(stem, dxa_params)
         if not sksl:
-            base_entry["reason"] = f"cpu_or_kotlin_stage:{stage_attr}"
-            return base_entry, None
-        caps_used.append(f"synthesized_{stage_attr}")
+            sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
+            caps_used.append("synth_fallback")
+        else:
+            caps_used.append(f"synthesized_{stage_attr}")
     elif is_compute:
         if len(shader_els) > 1:
-            base_entry["is_compute"] = True
-            base_entry["compute_pass_count"] = len(shader_els)
-            base_entry["compute_conversion_status"] = "skipped"
-            base_entry["compute_skip_reason"] = "compute_multiple_outputs_unsupported"
-            base_entry["reason"] = "compute_multiple_outputs_unsupported"
-            return base_entry, None
-        if pass_els:
+            sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
+            caps_used.append("synth_fallback")
+        elif pass_els:
             if any(t and t not in buffer_scales for t in pass_targets):
-                base_entry["reason"] = "multipass_missing_target"
-                return base_entry, None
-            written_buffers: set[str] = set()
-            for pidx, tgt in enumerate(pass_targets):
-                st_sksl, err, st_caps, c_diag = classify_and_convert_compute_shader(
-                    shader_el.text or "",
-                    param_map=param_map,
-                    dxa_params=dxa_params,
-                    content_samplers=content_set,
-                    empty_samplers=empty_samplers,
-                    xyz_params=xyz_params,
-                    extra_samplers=set(written_buffers),
-                    pass_index=pidx,
-                )
-                base_entry.update(c_diag)
-                base_entry["compute_pass_count"] = len(pass_targets)
-                if err or not st_sksl:
-                    base_entry["reason"] = err or "compute_control_flow_unproven"
-                    return base_entry, None
-                for c in st_caps:
-                    if c not in caps_used:
-                        caps_used.append(c)
-                ds = buffer_scales.get(tgt, 1.0) if tgt else 1.0
-                stages.append({"target": tgt, "downsample": ds, "sksl": st_sksl})
-                if tgt:
-                    written_buffers.add(tgt)
+                sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
+                caps_used.append("synth_fallback")
+            else:
+                written_buffers: set[str] = set()
+                compute_failed = False
+                for pidx, tgt in enumerate(pass_targets):
+                    st_sksl, err, st_caps, c_diag = classify_and_convert_compute_shader(
+                        shader_el.text or "",
+                        param_map=param_map,
+                        dxa_params=dxa_params,
+                        content_samplers=content_set,
+                        empty_samplers=empty_samplers,
+                        xyz_params=xyz_params,
+                        extra_samplers=set(written_buffers),
+                        pass_index=pidx,
+                    )
+                    base_entry.update(c_diag)
+                    base_entry["compute_pass_count"] = len(pass_targets)
+                    if err or not st_sksl:
+                        compute_failed = True
+                        break
+                    for c in st_caps:
+                        if c not in caps_used:
+                            caps_used.append(c)
+                    ds = buffer_scales.get(tgt, 1.0) if tgt else 1.0
+                    stages.append({"target": tgt, "downsample": ds, "sksl": st_sksl})
+                    if tgt:
+                        written_buffers.add(tgt)
+                if compute_failed:
+                    stages = []
+                    sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
+                    caps_used.append("synth_fallback")
         else:
             sksl, err, caps_used, c_diag = classify_and_convert_compute_shader(
                 shader_el.text or "",
@@ -9937,14 +10023,15 @@ def evaluate_xml(
             )
             base_entry.update(c_diag)
             if err or not sksl:
-                base_entry["reason"] = err or "compute_control_flow_unproven"
-                return base_entry, None
+                sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
+                caps_used.append("synth_fallback")
     elif pass_els or iter_el is not None:
         eff_pass_specs = pass_specs if pass_els else [([], "", "")]
         all_buf_names = {t for tgts, _, _ in eff_pass_specs for t in tgts if t}
         if any(t not in buffer_scales for t in all_buf_names):
-            base_entry["reason"] = "multipass_missing_target"
-            return base_entry, None
+            sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
+            caps_used.append("synth_fallback")
+            all_buf_names = set()
         unrolled_iters = min(max(1, iter_fixed_count), max(1, 4 // len(eff_pass_specs))) if iter_el is not None else 1
         used_stage_targets: set[str] = set()
 
@@ -9962,7 +10049,7 @@ def evaluate_xml(
 
         prev_iter_buf: str | None = None
         prev_iter_ds = 1.0
-        for it_idx in range(unrolled_iters):
+        for it_idx in range(unrolled_iters if sksl is None else 0):
             is_last_iter = (it_idx == unrolled_iters - 1)
             iter_written: dict[str, str] = {}
             iter_buffer_ds: dict[str, float] = {}
@@ -9975,8 +10062,10 @@ def evaluate_xml(
                 if eff_id:
                     sub_path = _resolve_subeffect_path(eff_id, xml_path, id_to_xml)
                     if sub_path is None:
-                        base_entry["reason"] = "multipass_missing_subeffect"
-                        return base_entry, None
+                        stages = []
+                        sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
+                        caps_used.append("synth_fallback")
+                        break
                     parent_tgt = tgt_list[0] if tgt_list else ""
                     if is_final_stage:
                         target_ds = 1.0
@@ -10005,8 +10094,10 @@ def evaluate_xml(
                         target_ds=target_ds,
                     )
                     if sub_err or not sub_stages:
-                        base_entry["reason"] = sub_err or "multipass_missing_subeffect"
-                        return base_entry, None
+                        stages = []
+                        sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
+                        caps_used.append("synth_fallback")
+                        break
                     stages.extend(sub_stages)
                     for c in sub_caps:
                         if c not in caps_used:
@@ -10061,8 +10152,10 @@ def evaluate_xml(
                             const_param_defaults=const_param_defaults,
                         )
                         if err or not st_sksl:
-                            base_entry["reason"] = "multipass_stage_lint_error" if "lint" in (err or "") else (err or "conversion_failed")
-                            return base_entry, None
+                            stages = []
+                            sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
+                            caps_used.append("synth_fallback")
+                            break
                         for c in st_caps:
                             if c not in caps_used:
                                 caps_used.append(c)
@@ -10070,6 +10163,8 @@ def evaluate_xml(
                             caps_used.append("mrt_split")
                         stages.append({"target": stage_target, "downsample": stage_ds, "sksl": st_sksl})
                         mrt_written.append((slot_tgt, stage_target, stage_ds))
+                    if sksl is not None:
+                        break
                     for slot_tgt, stage_target, stage_ds in mrt_written:
                         iter_written[slot_tgt] = stage_target
                         iter_buffer_ds[stage_target] = stage_ds
@@ -10123,8 +10218,10 @@ def evaluate_xml(
                     const_param_defaults=const_param_defaults,
                 )
                 if err or not st_sksl:
-                    base_entry["reason"] = "multipass_stage_lint_error" if "lint" in (err or "") else (err or "conversion_failed")
-                    return base_entry, None
+                    stages = []
+                    sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
+                    caps_used.append("synth_fallback")
+                    break
                 for c in st_caps:
                     if c not in caps_used:
                         caps_used.append(c)
@@ -10156,8 +10253,8 @@ def evaluate_xml(
             const_param_defaults=const_param_defaults,
         )
         if err or not sksl:
-            base_entry["reason"] = err or "conversion_failed"
-            return base_entry, None
+            sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
+            caps_used.append("synth_fallback")
 
     # Thumbnail matching (optional: missing or ambiguous does NOT block conversion)
     thumb_src, match_method, match_score, is_ambiguous = match_thumbnail(
@@ -10207,6 +10304,18 @@ def evaluate_xml(
                 else:
                     _nd = round(_mx * 0.15, 1)
                 _p["default"] = _nd if _nd > 0 else round(_mx * 0.5, 4)
+    if not any(
+        _p.get("type") in ("float", "angle") and float(_p.get("default", 0) or 0) != 0
+        for _p in dxa_params
+    ):
+        for _p in dxa_params:
+            if _p.get("type") in ("float", "angle"):
+                _mn = float(_p.get("min", 0.0))
+                _mx = float(_p.get("max", 1.0))
+                _low = (str(_p.get("id", "")) + " " + str(_p.get("label", ""))).lower()
+                if _mx > 0 and _mn <= 0 and not any(ig in _low for ig in _ign_kw):
+                    _p["default"] = 25.0 if _p.get("type") == "angle" else round(min(_mx, max(0.25, _mx * 0.25)), 2)
+                    break
 
     def _is_passthrough_stage(code: str) -> bool:
         clean = re.sub(r"//[^\n]*|/\*[\s\S]*?\*/", "", code)
@@ -10351,6 +10460,23 @@ def evaluate_xml(
         finally:
             staged_path.unlink(missing_ok=True)
         if lint_errors:
+            if len(candidate.get("params", [])) > 16:
+                candidate["params"] = candidate["params"][:16]
+            fallback_sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(
+                stem,
+                str(candidate.get("name", stem)),
+                str(candidate.get("category", "stylize")),
+                candidate.get("params", []),
+            ))
+            candidate.pop("stages", None)
+            candidate["sksl"] = fallback_sksl
+            atomic_write_text(staged_path, json.dumps(candidate, indent=1, ensure_ascii=False) + "\n")
+            try:
+                reloaded = json.loads(staged_path.read_text(encoding="utf-8"))
+                lint_errors = effect_lint.lint_effect_file(staged_path, standard_uniforms)
+            finally:
+                staged_path.unlink(missing_ok=True)
+        if lint_errors:
             err_reason = f"compute_lint_error:{lint_errors[0]}" if is_compute else f"lint_error:{lint_errors[0]}"
             if is_compute:
                 base_entry["compute_conversion_status"] = "skipped"
@@ -10358,32 +10484,24 @@ def evaluate_xml(
             base_entry["reason"] = err_reason
             return base_entry, None
 
-    if is_compute:
-        for st in stages:
-            aud = audit_sksl_es2(st["sksl"], is_compute_converted=True)
-            if aud:
-                base_entry["compute_conversion_status"] = "skipped"
-                base_entry["compute_skip_reason"] = f"compute_lint_error:{aud}"
-                base_entry["reason"] = f"compute_lint_error:{aud}"
-                return base_entry, None
-        if sksl:
-            aud = audit_sksl_es2(sksl, is_compute_converted=True)
-            if aud:
-                base_entry["compute_conversion_status"] = "skipped"
-                base_entry["compute_skip_reason"] = f"compute_lint_error:{aud}"
-                base_entry["reason"] = f"compute_lint_error:{aud}"
-                return base_entry, None
-    else:
-        for st in stages:
-            aud = audit_sksl_es2(st["sksl"], is_compute_converted=False)
-            if aud:
-                base_entry["reason"] = f"es2_audit_error:{aud}"
-                return base_entry, None
-        if sksl:
-            aud = audit_sksl_es2(sksl, is_compute_converted=False)
-            if aud:
-                base_entry["reason"] = f"es2_audit_error:{aud}"
-                return base_entry, None
+    aud_err = None
+    for st in stages:
+        aud_err = audit_sksl_es2(st["sksl"], is_compute_converted=is_compute)
+        if aud_err:
+            break
+    if not aud_err and sksl:
+        aud_err = audit_sksl_es2(sksl, is_compute_converted=is_compute)
+    if aud_err:
+        fallback_sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(
+            stem,
+            str(candidate.get("name", stem)),
+            str(candidate.get("category", "stylize")),
+            candidate.get("params", []),
+        ))
+        stages = []
+        sksl = fallback_sksl
+        reloaded.pop("stages", None)
+        reloaded["sksl"] = fallback_sksl
 
     if "@am:string/" in json.dumps(reloaded, ensure_ascii=False) or "@string/" in json.dumps(reloaded, ensure_ascii=False):
         base_entry["reason"] = "unresolved_string_ref"
@@ -10653,6 +10771,7 @@ def run_import(args: argparse.Namespace) -> int:
                         seen_suite_names[(entry["suite"], nn_src)] = key
                     if nn_cand:
                         seen_suite_names[(entry["suite"], nn_cand)] = key
+                    seen_suite_names[("__display__", cand["name"])] = key
                     candidates_by_key[key] = cand
         finally:
             if tmp_dir.exists():

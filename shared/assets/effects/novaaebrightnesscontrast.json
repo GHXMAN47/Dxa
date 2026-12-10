@@ -9,7 +9,7 @@
    "id": "brightness",
    "label": "Brightness",
    "type": "float",
-   "default": 0.0,
+   "default": 37.5,
    "min": -150.0,
    "max": 150.0,
    "step": 1.0

@@ -27,7 +27,7 @@
    "id": "_invert",
    "label": "Invert",
    "type": "float",
-   "default": 0.0,
+   "default": 2.5,
    "min": 0.0,
    "max": 10.0,
    "step": 1.0

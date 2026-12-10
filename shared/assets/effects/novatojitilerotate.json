@@ -1,0 +1,85 @@
+{
+ "id": "novatojitilerotate",
+ "name": "Tile Rotate (Alight Motion)",
+ "category": "repeat",
+ "suite": "Alight Motion",
+ "description": "Applies Tile Rotate to the layer.",
+ "params": [
+  {
+   "id": "rotation",
+   "label": "Rotation",
+   "type": "angle",
+   "default": 45.0,
+   "min": 0.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "position",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "amount",
+   "label": "Count",
+   "type": "float",
+   "default": 10.0,
+   "min": 0.5,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 2.5,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "screenSpace",
+   "label": "Screenspace",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "novaId": "com.alightcreative.effects.tilerotate",
+ "novaSourceSha256": "84099b37cfe7585f1e8d7855ad3b6229e5ad371638bf4008744ffcc983ef42c7",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float rotation;\nuniform float2 position;\nuniform float amount;\nuniform float stretch;\nuniform float angle;\nuniform float strength;\nuniform float seed;\nuniform float screenSpace;\nfloat rand(float2 co);\n float rand(float2 co){\nfloat a=719.310;\nfloat b=178.233;\nfloat c=33758.5453;\nfloat dt=dot(co.xy, float2(a, b));\nfloat sn=mod(dt, 3.14);\nreturn fract(sin(sn)*c);\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat offset=0.5;\nfloat4 texColor=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat2 relPos=(position/1200.0);\nfloat layerSizeMag=length(layer);\nfloat2 st;\nif(((screenSpace)!=0.0)){\nst=(coord/max(size, float2(1.0)));\nst.y=1.0-st.y;\nst-=float2(0.5);\nst.x*=size.x/size.y;\nst-=relPos;\n}\nelse{\nst=((float2((coord/max(size, float2(1.0))).x, 1.0-(coord/max(size, float2(1.0))).y)*size)-(size*0.5))/layerSizeMag-relPos;\n}\nfloat a=angle*0.0174533;\nfloat ra=rotation*0.0174533;\nst*=float2x2(cos(a),-sin(a), sin(a), cos(a));\nfloat px=floor(st.x*amount);\nfloat py=floor(st.y*amount/stretch);\nfloat rmag=rand(float2(px, py+3937.7249*seed));\nra+=(rmag-0.5)*2.0*6.28318*strength;\nfloat2 pcenter=float2((px+offset)/amount,(py+offset)/(amount/stretch));\npcenter*=float2x2(cos(-a),-sin(-a), sin(-a), cos(-a));\nif(((screenSpace)!=0.0)){\npcenter+=relPos;\npcenter*=float2((size.y/size.x));\npcenter+=float2(0.5);\npcenter.y=1.0-pcenter.y;\n}\nelse{\npcenter+=relPos;\npcenter*=float2(layerSizeMag);\npcenter+=(size*0.5);\npcenter/=size;\npcenter.y=1.0-pcenter.y;\n}\nfloat2 sampCoord=(coord/max(size, float2(1.0)));\nsampCoord-=pcenter;\nsampCoord*=float2x2(cos(ra),-sin(ra), sin(ra), cos(ra));\nsampCoord+=pcenter;\nsampCoord=abs(mod(sampCoord-1.0, 2.0)-1.0);\nfloat4 sampColor=float4(unpremul(image.eval(clamp((sampCoord)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\n{\nfloat4 _nova_out=float4(clamp(sampColor*texColor.a, 0.0, 1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
+ "thumbnail": "thumb/novatojitilerotate.webp"
+}

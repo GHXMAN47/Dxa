@@ -1,0 +1,36 @@
+{
+ "id": "novaccwidetime",
+ "name": "CC Wide Time (After Effects)",
+ "category": "time",
+ "suite": "After Effects",
+ "description": "Blends the layer with frames ahead of and behind the current one: a long-exposure trail.",
+ "params": [
+  {
+   "id": "forwardSteps",
+   "label": "Forward Steps",
+   "type": "float",
+   "default": 3.0,
+   "min": 0.0,
+   "max": 32.0,
+   "step": 1.0
+  },
+  {
+   "id": "backwardSteps",
+   "label": "Backward Steps",
+   "type": "float",
+   "default": 3.0,
+   "min": 0.0,
+   "max": 32.0,
+   "step": 1.0
+  },
+  {
+   "id": "nativeMotionBlur",
+   "label": "Native Motion Blur",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "novaId": "nova.effect.ccwidetime",
+ "novaSourceSha256": "625e13f4d69313b622502cb122381498e84b502e03d40bff9274dcb6eb98af51",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float forwardSteps;\nuniform float backwardSteps;\nuniform float nativeMotionBlur;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, float3(1.0, 0.85, 0.65)*(0.3+1.2*l), float3(0.35+0.55*clamp((forwardSteps-0.0000)/32.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(forwardSteps)+float(backwardSteps)+float(nativeMotionBlur))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n"
+}

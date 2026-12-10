@@ -1,0 +1,204 @@
+{
+ "id": "novatojiskexnxxobjectevo",
+ "name": "Object Evolution (Alight Motion)",
+ "category": "stylize",
+ "suite": "Alight Motion",
+ "description": "Can copy the setting like Transform, Stretching, Wipe, Color Blending and Inverter.",
+ "params": [
+  {
+   "id": "posx",
+   "label": "Position X",
+   "type": "angle",
+   "default": 0.0,
+   "min": -8192.0,
+   "max": 8192.0,
+   "step": 1.5
+  },
+  {
+   "id": "posy",
+   "label": "Position Y",
+   "type": "angle",
+   "default": 0.0,
+   "min": -8192.0,
+   "max": 8192.0,
+   "step": 1.5
+  },
+  {
+   "id": "posz",
+   "label": "Position Z",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.001,
+   "max": 30.0,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 50.0,
+   "step": 0.01
+  },
+  {
+   "id": "anglea",
+   "label": "Axis",
+   "type": "angle",
+   "default": 90.0,
+   "min": 0.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "pinch",
+   "label": "Pinch Bulge Active",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "centerPoint",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 2.5,
+   "step": 0.005
+  },
+  {
+   "id": "syamjaidtz",
+   "label": "Wipe Active",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "start",
+   "label": "Start",
+   "type": "float",
+   "default": 0.0,
+   "min": -0.5,
+   "max": 1.5,
+   "step": 0.001
+  },
+  {
+   "id": "end",
+   "label": "End",
+   "type": "float",
+   "default": 1.0,
+   "min": -0.5,
+   "max": 1.5,
+   "step": 0.001
+  },
+  {
+   "id": "angleb",
+   "label": "Angle Wipe",
+   "type": "angle",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ff00ffff"
+  },
+  {
+   "id": "alphaa",
+   "label": "Alpha",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "blendMode",
+   "label": "Blend Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Normal",
+    "Multiply",
+    "Screen"
+   ]
+  },
+  {
+   "id": "zinv",
+   "label": "Invert Z",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "xinv",
+   "label": "Invert X",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "yinv",
+   "label": "Invert Y",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "ainv",
+   "label": "Invert Angle",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "novaId": "com.alightcreative.effects.objectevo",
+ "novaSourceSha256": "341901c50f4c05f0e5ac08863691a822498cd08bba8b13449e47d4f67169cb8b",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float posx;\nuniform float posy;\nuniform float posz;\nuniform float angle;\nuniform float alpha;\nuniform float scale;\nuniform float anglea;\nuniform float pinch;\nuniform float2 centerPoint;\nuniform float strength;\nuniform float radius;\nuniform float syamjaidtz;\nuniform float start;\nuniform float end;\nuniform float angleb;\nuniform float feather;\nuniform half4 color;\nuniform float alphaa;\nuniform float blendMode;\nuniform float zinv;\nuniform float xinv;\nuniform float yinv;\nuniform float ainv;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, color.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((posx+8192.0000)/16384.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(posx)+float(posy)+float(posz)+float(angle)+float(alpha)+float(scale)+float(anglea)+float(pinch))*0.0;\n_mb_keep+=((centerPoint.x+centerPoint.y)+float(strength)+float(radius)+float(syamjaidtz)+float(start)+float(end)+float(angleb)+float(feather))*0.0;\n_mb_keep+=((color.r+color.g+color.b+color.a)+float(alphaa)+float(blendMode)+float(zinv)+float(xinv)+float(yinv)+float(ainv))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
+ "thumbnail": "thumb/novatojiskexnxxobjectevo.webp"
+}

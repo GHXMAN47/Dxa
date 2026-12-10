@@ -1,0 +1,22 @@
+{
+ "id": "novatojiblendcolormultiply",
+ "name": "Blend/Color Multiply (Alight Motion)",
+ "category": "color",
+ "suite": "Alight Motion",
+ "description": "Blend/Color Multiply effect.",
+ "params": [
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01,
+   "percent": true
+  }
+ ],
+ "novaId": "com.alightcreative.blend.colormultiply",
+ "novaSourceSha256": "600cc01d78e7e1e441b1cc5df60f7d447403e037746c7e529db2cdcc3ad07ba6",
+ "sksl": "uniform float intensity;\nuniform shader image;\nuniform shader below;\nuniform float2 size;\nuniform float4 visible;\nhalf4 _nova_fx_main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 texColor=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat4 compColor=float4(unpremul(below.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat4 backgrnd=float4(float4(1.0, 1.0, 1.0, 1.0)*(1.0-compColor.a)+compColor*compColor.a);\n{\nfloat4 _nova_out=clamp(texColor*backgrnd, float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n\nhalf4 main(float2 coord) {\n    half4 _base = image.eval(coord);\n    half4 _fx = _nova_fx_main(coord);\n    _fx = mix(_base, _fx, clamp((intensity - 0.000000) / 1.000000, 0.0, 1.0));\n    return _fx;\n}\n"
+}

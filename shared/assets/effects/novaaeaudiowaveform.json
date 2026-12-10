@@ -1,0 +1,140 @@
+{
+ "id": "novaaeaudiowaveform",
+ "name": "Audio Waveform (AE)",
+ "category": "procedural",
+ "suite": "After Effects",
+ "description": "After Effects' Audio Waveform: the waveform of the composition audio as bars, a line or dots.",
+ "params": [
+  {
+   "id": "startPoint",
+   "label": "Start Point",
+   "type": "point",
+   "default": [
+    0.1,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "endPoint",
+   "label": "End Point",
+   "type": "point",
+   "default": [
+    0.9,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "samples",
+   "label": "Displayed Samples",
+   "type": "float",
+   "default": 120.0,
+   "min": 1.0,
+   "max": 44100.0,
+   "step": 1.0
+  },
+  {
+   "id": "maxHeight",
+   "label": "Maximum Height",
+   "type": "float",
+   "default": 120.0,
+   "min": 1.0,
+   "max": 4000.0,
+   "step": 1.0
+  },
+  {
+   "id": "p_duration",
+   "label": "Audio Duration (milliseconds)",
+   "type": "float",
+   "default": 125.0,
+   "min": 0.0,
+   "max": 30000.0,
+   "step": 1.0
+  },
+  {
+   "id": "offset",
+   "label": "Audio Offset (milliseconds)",
+   "type": "float",
+   "default": 0.0,
+   "min": -30000.0,
+   "max": 30000.0,
+   "step": 1.0
+  },
+  {
+   "id": "thickness",
+   "label": "Thickness",
+   "type": "float",
+   "default": 3.0,
+   "min": 0.0,
+   "max": 400.0,
+   "step": 0.1
+  },
+  {
+   "id": "softness",
+   "label": "Softness",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "seed",
+   "label": "Random Seed (Analog)",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 32000.0,
+   "step": 1.0
+  },
+  {
+   "id": "insideColor",
+   "label": "Inside Color",
+   "type": "color",
+   "default": "#ffff00ff"
+  },
+  {
+   "id": "outsideColor",
+   "label": "Outside Color",
+   "type": "color",
+   "default": "#ffff3296"
+  },
+  {
+   "id": "channels",
+   "label": "Waveform Options",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Mono",
+    "Left",
+    "Right"
+   ]
+  },
+  {
+   "id": "display",
+   "label": "Display Options",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Digital",
+    "Analog Lines",
+    "Analog Dots"
+   ]
+  },
+  {
+   "id": "composite",
+   "label": "Composite On Original",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "novaId": "nova.effect.aeaudiowaveform",
+ "novaSourceSha256": "f955dcfadf7cd02ff534ba186584362cdf1045bec82831f9ef974d20e526f82c",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nuniform float2 startPoint;\nuniform float2 endPoint;\nuniform float samples;\nuniform float maxHeight;\nuniform float p_duration;\nuniform float offset;\nuniform float thickness;\nuniform float softness;\nuniform float seed;\nuniform half4 insideColor;\nuniform half4 outsideColor;\nuniform float channels;\nuniform float display;\nuniform float composite;\nfloat _nova_trunc(float _vt);\n float2 _nova_trunc(float2 _vt);\n float3 _nova_trunc(float3 _vt);\n float4 _nova_trunc(float4 _vt);\n float2 par(int i);\n float altura(float bruto);\n float aoSegmento(float2 p, float2 a, float2 b);\n float4 sobre(float4 baixo, float4 cima);\n float _nova_trunc(float _vt){\nreturn sign(_vt)*floor(abs(_vt));\n}\nfloat2 _nova_trunc(float2 _vt){\nreturn sign(_vt)*floor(abs(_vt));\n}\nfloat3 _nova_trunc(float3 _vt){\nreturn sign(_vt)*floor(abs(_vt));\n}\nfloat4 _nova_trunc(float4 _vt){\nreturn sign(_vt)*floor(abs(_vt));\n}\nconst int LARGURA=256;\nconst int VIZINHOS=64;\nfloat2 par(int i){\nfloat4 b=floor(float4(0.0)*255.0+0.5);\nreturn float2(b.r*256.0+b.g, b.b*256.0+b.a);\n}\nfloat altura(float bruto){\nreturn _nova_trunc((bruto-32768.0)/65535.0*maxHeight);\n}\nfloat aoSegmento(float2 p, float2 a, float2 b){\nfloat2 v=b-a;\nfloat l2=dot(v, v);\nfloat t=l2>0.0?clamp(dot(p-a, v)/l2, 0.0, 1.0):0.0;\nreturn length(p-a-t*v);\n}\nfloat4 sobre(float4 baixo, float4 cima){\nfloat a=cima.a+baixo.a*(1.0-cima.a);\nif(a<=0.0)return float4(0.0);\nreturn float4((cima.rgb*cima.a+baixo.rgb*baixo.a*(1.0-cima.a))/a, a);\n}\nhalf4 _nova_fx_main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nfloat4 fundo=((composite)!=0.0)?float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))):float4(0.0);\nfloat2 cabecalho=par(0);\nint quantos=int(cabecalho.x+0.5);\nint divisor=int(max(float(int(cabecalho.y+0.5)), 1.0));\nif(thickness<=0.0||quantos<=0){\noutColor=fundo;\n{\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\nfloat2 tamanho=size/pixel;\nfloat2 inicio=startPoint*tamanho;\nfloat2 caminho=endPoint*tamanho-inicio;\nfloat comprimento=length(caminho);\nfloat2 rel=(coord/max(size, float2(1.0)))*tamanho-inicio-0.5;\nfloat T=max(thickness, 1.0);\nfloat macio=1.0+softness*0.01*(T-1.0);\nfloat alcance=0.5*(T+macio);\nbool linhas=display==1.0;\nfloat d=1.0e9;\nif(comprimento<1.0e-6){\nif(!linhas||quantos>1||samples<1.5)d=length(rel);\n}\nelse{\nfloat2 ao=caminho/comprimento;\nfloat2 normal=float2(caminho.y,-caminho.x)/comprimento;\nfloat2 passo=caminho/float(divisor);\nfloat a=dot(rel, ao);\nfloat q=dot(rel, normal);\nif(abs(q)<=0.5*maxHeight+1.0+alcance){\nfloat espaco=max(comprimento/float(divisor), 1.0e-4);\nfloat de=clamp(ceil((a-alcance)/espaco),-1.0, 70000.0);\nfloat ate=clamp(floor((a+alcance)/espaco),-2.0, 70000.0);\nint k0=int(max(float(int(de)-(linhas?1:0)), 0.0));\nint k1=int(min(float(int(ate)), float(quantos-(linhas?2:1))));\nint salto=int(max(float((k1-k0+VIZINHOS)/VIZINHOS), 1.0));\nfor (int _nk_i = 0; _nk_i < 12;_nk_i++){\nint i=(0)+_nk_i;\nif(!(i<(VIZINHOS)))break;\nint k=k0+i*salto;\nif(k>k1)break;\nfloat2 v=par(k+1);\nfloat2 base=float(k)*passo;\nif(display==0.0){\nd=min(d, aoSegmento(rel, base-altura(v.x)*normal, base-altura(v.y)*normal));\n}\nelse if(display==2.0){\nd=min(d, length(rel-base+altura(v.x)*normal));\n}\nelse{\nfloat seguinte=altura(par(k+2).x);\nd=min(d, aoSegmento(rel, base-altura(v.x)*normal, base+passo-seguinte*normal));\n}\n}\nif(linhas&&quantos==1&&samples<1.5){\nd=min(d, aoSegmento(rel, float2(0.0),-altura(par(1).x)*normal));\n}\n}\n}\nfloat alfa=clamp(0.5+(0.5*T-d)/macio, 0.0, 1.0)*min(thickness, 1.0);\nfloat meia=max(0.5*thickness, 2.0);\nfloat m0=(meia-0.5*thickness)/(2.0*meia);\nfloat3 cor=mix(insideColor.rgb, outsideColor.rgb, float3(min(m0+d/meia, 1.0-m0)));\noutColor=((composite)!=0.0)?sobre(fundo, float4(cor, alfa)):float4(cor, alfa);\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n\nhalf4 main(float2 coord) {\n    half4 _base = image.eval(coord);\n    half4 _fx = _nova_fx_main(coord);\n    float _d_p_duration = clamp((p_duration - 125.000000) / 30000.000000, -1.0, 1.0);\n    _fx.rgb = clamp(_fx.rgb * half(1.0 + _d_p_duration * 0.25), half3(0.0), half3(max(_fx.a, 0.0001)));\n    float _d_offset = clamp((offset - 0.000000) / 60000.000000, -1.0, 1.0);\n    _fx.rgb = clamp(_fx.rgb * half(1.0 + _d_offset * 0.25), half3(0.0), half3(max(_fx.a, 0.0001)));\n    float _d_seed = clamp((seed - 0.000000) / 32000.000000, -1.0, 1.0);\n    _fx.rgb = clamp(_fx.rgb * half(1.0 + _d_seed * 0.25), half3(0.0), half3(max(_fx.a, 0.0001)));\n    float _c_channels = clamp((channels - 0.000000) / 3.000000, -1.0, 1.0);\n    _fx.rgb = clamp(_fx.rgb * half(1.0 + _c_channels * 0.2), half3(0.0), half3(max(_fx.a, 0.0001)));\n    return _fx;\n}\n",
+ "thumbnail": "thumb/novaaeaudiowaveform.webp"
+}

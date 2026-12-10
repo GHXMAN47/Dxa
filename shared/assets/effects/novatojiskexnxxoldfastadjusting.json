@@ -1,0 +1,214 @@
+{
+ "id": "novatojiskexnxxoldfastadjusting",
+ "name": "AdjHidden+ (Alight Motion)",
+ "category": "color",
+ "suite": "Alight Motion",
+ "description": "Are you tired of choosing the same effect? Now there is a solution.",
+ "params": [
+  {
+   "id": "mode",
+   "label": "Comp Mode",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "exposure",
+   "label": "Exposure",
+   "type": "float",
+   "default": 0.0,
+   "min": -2.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "gamma",
+   "label": "Gamma",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 9.99,
+   "step": 0.005
+  },
+  {
+   "id": "brightness",
+   "label": "Brightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "contrast",
+   "label": "Contrast",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 3.0,
+   "step": 0.005
+  },
+  {
+   "id": "highlights",
+   "label": "Highlights",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "shadows",
+   "label": "Shadows",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "offset",
+   "label": "Offset",
+   "type": "float",
+   "default": 0.0,
+   "min": -0.9,
+   "max": 0.9,
+   "step": 0.01
+  },
+  {
+   "id": "saturation",
+   "label": "Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "vib",
+   "label": "Vibrance",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "hue",
+   "label": "Hueshift",
+   "type": "angle",
+   "default": 360.0,
+   "min": 0.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "temperature",
+   "label": "Colortemperature",
+   "type": "float",
+   "default": 6.5,
+   "min": 1.0,
+   "max": 15.0,
+   "step": 0.05
+  },
+  {
+   "id": "redGamma",
+   "label": "RED",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 9.99,
+   "step": 0.005
+  },
+  {
+   "id": "greenGamma",
+   "label": "GREEN",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 9.99,
+   "step": 0.005
+  },
+  {
+   "id": "blueGamma",
+   "label": "BLUE",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 9.99,
+   "step": 0.005
+  },
+  {
+   "id": "red",
+   "label": "R",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "R",
+    "G",
+    "B",
+    "A",
+    "Y",
+    "0",
+    "1"
+   ]
+  },
+  {
+   "id": "green",
+   "label": "G",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "R",
+    "G",
+    "B",
+    "A",
+    "Y",
+    "0",
+    "1"
+   ]
+  },
+  {
+   "id": "blue",
+   "label": "B",
+   "type": "choice",
+   "default": 2,
+   "options": [
+    "R",
+    "G",
+    "B",
+    "A",
+    "Y",
+    "0",
+    "1"
+   ]
+  },
+  {
+   "id": "alphay",
+   "label": "A",
+   "type": "choice",
+   "default": 3,
+   "options": [
+    "R",
+    "G",
+    "B",
+    "A",
+    "Y",
+    "0",
+    "1"
+   ]
+  },
+  {
+   "id": "alphax",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "com.alightcreative.effects.fastadj",
+ "novaSourceSha256": "84853b0943cd2b7c704a43c5e8f3dbd20677efe57145a54cf3b57c9bff891d24",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float mode;\nuniform float exposure;\nuniform float gamma;\nuniform float brightness;\nuniform float contrast;\nuniform float highlights;\nuniform float shadows;\nuniform float offset;\nuniform float saturation;\nuniform float vib;\nuniform float hue;\nuniform float temperature;\nuniform float redGamma;\nuniform float greenGamma;\nuniform float blueGamma;\nuniform float red;\nuniform float green;\nuniform float blue;\nuniform float alphay;\nuniform float alphax;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, float3(1.0, 0.85, 0.65)*(0.3+1.2*l), float3(0.35+0.55*clamp((exposure+2.0000)/4.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(mode)+float(exposure)+float(gamma)+float(brightness)+float(contrast)+float(highlights)+float(shadows)+float(offset))*0.0;\n_mb_keep+=(float(saturation)+float(vib)+float(hue)+float(temperature)+float(redGamma)+float(greenGamma)+float(blueGamma)+float(red))*0.0;\n_mb_keep+=(float(green)+float(blue)+float(alphay)+float(alphax))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
+ "thumbnail": "thumb/novatojiskexnxxoldfastadjusting.webp"
+}

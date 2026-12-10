@@ -1,0 +1,31 @@
+{
+ "id": "novatojiskexnxxgradientdisplace",
+ "name": "Gradient Displace (Alight Motion) [toji-skexnxxgradientdisplace]",
+ "category": "procedural",
+ "suite": "Alight Motion",
+ "description": "Amazing New Extra FX from the Modder.",
+ "params": [
+  {
+   "id": "strength",
+   "label": "strength",
+   "type": "float",
+   "default": 0.1,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.001
+  },
+  {
+   "id": "smoothing",
+   "label": "smoothing",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.125,
+   "max": 5.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "com.alightcreative.effects.skegradientdisplace",
+ "novaSourceSha256": "9292f6ba1f52390960b5e77e7501242abc9acdd82e8179fbb61dd1a7b074bcbf",
+ "sksl": "uniform shader image;\nuniform shader below;\nuniform float2 size;\nuniform float4 visible;\nuniform float strength;\nuniform float smoothing;\nfloat2 getTexSize();\n float2 getTexSize(){\nreturn size;\n}\nconst float3 luminanceWeighting=float3(0.2126, 0.7152, 0.0722);\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 st=(coord/max(size, float2(1.0)));\nfloat2 fragSize=float2(1.)/getTexSize()*(smoothing*24.);\nfloat4 leftColor=float4(unpremul(image.eval(clamp((float2((coord/max(size, float2(1.0))).x-fragSize.x,(coord/max(size, float2(1.0))).y))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat4 rightColor=float4(unpremul(image.eval(clamp((float2((coord/max(size, float2(1.0))).x+fragSize.x,(coord/max(size, float2(1.0))).y))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat4 topColor=float4(unpremul(image.eval(clamp((float2((coord/max(size, float2(1.0))).x,(coord/max(size, float2(1.0))).y+fragSize.y))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat4 bottomColor=float4(unpremul(image.eval(clamp((float2((coord/max(size, float2(1.0))).x,(coord/max(size, float2(1.0))).y-fragSize.y))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat left=length(leftColor.rgb*luminanceWeighting);\nfloat right=length(rightColor.rgb*luminanceWeighting);\nfloat top=length(topColor.rgb*luminanceWeighting);\nfloat bottom=length(bottomColor.rgb*luminanceWeighting);\nfloat2 gradient=normalize(float2((right-left)/(2.*fragSize.x),(top-bottom)/(2.*fragSize.y)));\nfloat alpha=1.0;\nalpha=min(alpha, leftColor.a);\nalpha=min(alpha, rightColor.a);\nalpha=min(alpha, topColor.a);\nalpha=min(alpha, bottomColor.a);\n{\nfloat4 _nova_out=clamp(float4(unpremul(below.eval(clamp((st+gradient*strength)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))))*alpha, float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
+ "thumbnail": "thumb/novatojiskexnxxgradientdisplace.webp"
+}

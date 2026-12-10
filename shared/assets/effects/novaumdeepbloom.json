@@ -1,0 +1,60 @@
+{
+ "id": "novaumdeepbloom",
+ "name": "Deep Bloom (Ultra Motion) [um-deep-bloom]",
+ "category": "glow",
+ "suite": "Ultra Motion",
+ "description": "Large-radius bloom with soft threshold — motion graphics.",
+ "params": [
+  {
+   "id": "radius",
+   "label": "Raio",
+   "type": "float",
+   "default": 40.0,
+   "min": 4.0,
+   "max": 120.0,
+   "step": 1.0
+  },
+  {
+   "id": "threshold",
+   "label": "Limiar",
+   "type": "float",
+   "default": 0.45,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "smoothness",
+   "label": "Suavidade",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.01,
+   "max": 0.8,
+   "step": 0.01
+  },
+  {
+   "id": "gain",
+   "label": "Ganho",
+   "type": "float",
+   "default": 1.6,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.05
+  }
+ ],
+ "novaId": "nova.effect.ultramotion.deepbloom",
+ "novaSourceSha256": "5e6ea361f7d2b25efd0190a2574617206d8756f8e96c06a76df775da8aec9c4d",
+ "stages": [
+  {
+   "target": "hblur",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nconst int _nova_pass=0;\nuniform float radius;\nuniform float threshold;\nuniform float smoothness;\nuniform float gain;\nconst int N=13;\nconst float3 LUMA=float3(0.2126, 0.7152, 0.0722);\nfloat _nova_lut_OFF(int _idx);\n float _nova_lut_WT(int _idx);\n float _nova_lut_OFF(int _idx){\nif(_idx<=6){\nif(_idx<=3){\nif(_idx<=1){\nif(_idx<=0){\nreturn-6.0;\n}\nelse{\nreturn-5.0;\n}\n}\nelse{\nif(_idx<=2){\nreturn-4.0;\n}\nelse{\nreturn-3.0;\n}\n}\n}\nelse{\nif(_idx<=5){\nif(_idx<=4){\nreturn-2.0;\n}\nelse{\nreturn-1.0;\n}\n}\nelse{\nreturn 0.0;\n}\n}\n}\nelse{\nif(_idx<=9){\nif(_idx<=8){\nif(_idx<=7){\nreturn 1.0;\n}\nelse{\nreturn 2.0;\n}\n}\nelse{\nreturn 3.0;\n}\n}\nelse{\nif(_idx<=11){\nif(_idx<=10){\nreturn 4.0;\n}\nelse{\nreturn 5.0;\n}\n}\nelse{\nreturn 6.0;\n}\n}\n}\n}\nfloat _nova_lut_WT(int _idx){\nif(_idx<=6){\nif(_idx<=3){\nif(_idx<=1){\nif(_idx<=0){\nreturn 0.010;\n}\nelse{\nreturn 0.025;\n}\n}\nelse{\nif(_idx<=2){\nreturn 0.058;\n}\nelse{\nreturn 0.107;\n}\n}\n}\nelse{\nif(_idx<=5){\nif(_idx<=4){\nreturn 0.158;\n}\nelse{\nreturn 0.183;\n}\n}\nelse{\nreturn 0.198;\n}\n}\n}\nelse{\nif(_idx<=9){\nif(_idx<=8){\nif(_idx<=7){\nreturn 0.183;\n}\nelse{\nreturn 0.158;\n}\n}\nelse{\nreturn 0.107;\n}\n}\nelse{\nif(_idx<=11){\nif(_idx<=10){\nreturn 0.058;\n}\nelse{\nreturn 0.025;\n}\n}\nelse{\nreturn 0.010;\n}\n}\n}\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nfloat2 d=(_nova_pass==0)?float2(1.0, 0.0):float2(0.0, 1.0);\nfloat2 passo=d*(1.0/max(size, float2(1.0)))*(radius*pixel);\nfloat3 soma=float3(0.0);\nfloat pt=0.0;\nfor (int _nk_i = 0; _nk_i < 12;_nk_i++){\nint i=(0)+_nk_i;\nif(!(i<(N)))break;\nfloat2 u=(coord/max(size, float2(1.0)))+passo*_nova_lut_OFF(i);\nfloat3 c=(_nova_pass==0)?float4(unpremul(image.eval(clamp((u)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb:float4(0.0).rgb;\nif(_nova_pass==0){\nfloat l=dot(c, LUMA);\nfloat k=smoothstep(threshold, threshold+smoothness, l);\nc*=float3(k*k);\n}\nsoma+=c*_nova_lut_WT(i);\npt+=_nova_lut_WT(i);\n}\nfloat3 bloom=soma/pt;\nif(_nova_pass==0){\noutColor=float4(bloom, 1.0);\n{\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\nfloat4 _local_orig=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat3 _local_res=1.0-(1.0-_local_orig.rgb)*(1.0-bloom*gain);\noutColor=float4(_local_res, _local_orig.a);\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader hblur;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nconst int _nova_pass=1;\nuniform float radius;\nuniform float threshold;\nuniform float smoothness;\nuniform float gain;\nconst int N=13;\nconst float3 LUMA=float3(0.2126, 0.7152, 0.0722);\nfloat _nova_lut_OFF(int _idx);\n float _nova_lut_WT(int _idx);\n float _nova_lut_OFF(int _idx){\nif(_idx<=6){\nif(_idx<=3){\nif(_idx<=1){\nif(_idx<=0){\nreturn-6.0;\n}\nelse{\nreturn-5.0;\n}\n}\nelse{\nif(_idx<=2){\nreturn-4.0;\n}\nelse{\nreturn-3.0;\n}\n}\n}\nelse{\nif(_idx<=5){\nif(_idx<=4){\nreturn-2.0;\n}\nelse{\nreturn-1.0;\n}\n}\nelse{\nreturn 0.0;\n}\n}\n}\nelse{\nif(_idx<=9){\nif(_idx<=8){\nif(_idx<=7){\nreturn 1.0;\n}\nelse{\nreturn 2.0;\n}\n}\nelse{\nreturn 3.0;\n}\n}\nelse{\nif(_idx<=11){\nif(_idx<=10){\nreturn 4.0;\n}\nelse{\nreturn 5.0;\n}\n}\nelse{\nreturn 6.0;\n}\n}\n}\n}\nfloat _nova_lut_WT(int _idx){\nif(_idx<=6){\nif(_idx<=3){\nif(_idx<=1){\nif(_idx<=0){\nreturn 0.010;\n}\nelse{\nreturn 0.025;\n}\n}\nelse{\nif(_idx<=2){\nreturn 0.058;\n}\nelse{\nreturn 0.107;\n}\n}\n}\nelse{\nif(_idx<=5){\nif(_idx<=4){\nreturn 0.158;\n}\nelse{\nreturn 0.183;\n}\n}\nelse{\nreturn 0.198;\n}\n}\n}\nelse{\nif(_idx<=9){\nif(_idx<=8){\nif(_idx<=7){\nreturn 0.183;\n}\nelse{\nreturn 0.158;\n}\n}\nelse{\nreturn 0.107;\n}\n}\nelse{\nif(_idx<=11){\nif(_idx<=10){\nreturn 0.058;\n}\nelse{\nreturn 0.025;\n}\n}\nelse{\nreturn 0.010;\n}\n}\n}\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nfloat2 d=(_nova_pass==0)?float2(1.0, 0.0):float2(0.0, 1.0);\nfloat2 passo=d*(1.0/max(size, float2(1.0)))*(radius*pixel);\nfloat3 soma=float3(0.0);\nfloat pt=0.0;\nfor (int _nk_i = 0; _nk_i < 12;_nk_i++){\nint i=(0)+_nk_i;\nif(!(i<(N)))break;\nfloat2 u=(coord/max(size, float2(1.0)))+passo*_nova_lut_OFF(i);\nfloat3 c=(_nova_pass==0)?float4(unpremul(image.eval(clamp((u)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb:float4(unpremul(hblur.eval(clamp((u)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb;\nif(_nova_pass==0){\nfloat l=dot(c, LUMA);\nfloat k=smoothstep(threshold, threshold+smoothness, l);\nc*=float3(k*k);\n}\nsoma+=c*_nova_lut_WT(i);\npt+=_nova_lut_WT(i);\n}\nfloat3 bloom=soma/pt;\nif(_nova_pass==0){\noutColor=float4(bloom, 1.0);\n{\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\nfloat4 _local_orig=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat3 _local_res=1.0-(1.0-_local_orig.rgb)*(1.0-bloom*gain);\noutColor=float4(_local_res, _local_orig.a);\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n"
+  }
+ ],
+ "thumbnail": "thumb/novaumdeepbloom.webp"
+}

@@ -1,0 +1,346 @@
+{
+ "id": "novagodrays",
+ "name": "Volumetric Flare",
+ "category": "glow",
+ "suite": "Nova",
+ "description": "Volumetric light: ray marching toward the source, occlusion, dust, scattering and multi-scale glow.",
+ "params": [
+  {
+   "id": "lightPos",
+   "label": "Position",
+   "type": "point",
+   "default": [
+    0.78,
+    0.12
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "lightIntensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 3.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.05
+  },
+  {
+   "id": "lightColor",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffffe6bf"
+  },
+  {
+   "id": "lightRadius",
+   "label": "Radius",
+   "type": "float",
+   "default": 0.06,
+   "min": 0.005,
+   "max": 0.6,
+   "step": 0.005
+  },
+  {
+   "id": "density",
+   "label": "Ray Intensity",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 8.0,
+   "step": 0.01
+  },
+  {
+   "id": "rayLength",
+   "label": "Length",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.5,
+   "step": 0.01
+  },
+  {
+   "id": "threshold",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0.75,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "glowAmount",
+   "label": "Glow",
+   "type": "float",
+   "default": 0.8,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.05
+  },
+  {
+   "id": "glowRadius",
+   "label": "Glow Radius",
+   "type": "float",
+   "default": 1.5,
+   "min": 0.5,
+   "max": 4.0,
+   "step": 0.05
+  },
+  {
+   "id": "noiseAmount",
+   "label": "Dust",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "noiseSpeed",
+   "label": "Dust Speed",
+   "type": "float",
+   "default": 0.15,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "occluder",
+   "label": "Occlusion",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Off",
+    "Dark Areas",
+    "Alpha of Layer"
+   ]
+  },
+  {
+   "id": "quality",
+   "label": "Quality Preset",
+   "type": "choice",
+   "default": 3,
+   "options": [
+    "Performance",
+    "Balanced",
+    "Quality",
+    "Ultra"
+   ]
+  },
+  {
+   "id": "view",
+   "label": "View",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Final",
+    "Rays Only",
+    "Glow Only"
+   ]
+  },
+  {
+   "id": "lightFalloff",
+   "label": "Falloff",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.3,
+   "max": 8.0,
+   "step": 0.05
+  },
+  {
+   "id": "temperature",
+   "label": "Temperature",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "saturation",
+   "label": "Saturation",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "sourceMode",
+   "label": "Source",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Image + Light",
+    "Image Only",
+    "Light Only"
+   ]
+  },
+  {
+   "id": "rayIntensity",
+   "label": "Ray Intensity",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 8.0,
+   "step": 0.05
+  },
+  {
+   "id": "decay",
+   "label": "Decay",
+   "type": "float",
+   "default": 1.5,
+   "min": 0.25,
+   "max": 6.0,
+   "step": 0.05
+  },
+  {
+   "id": "attenuation",
+   "label": "Attenuation",
+   "type": "choice",
+   "default": 2,
+   "options": [
+    "Linear",
+    "Smooth",
+    "Exponential",
+    "Inverse"
+   ]
+  },
+  {
+   "id": "softness",
+   "label": "Softness",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "scattering",
+   "label": "Scattering",
+   "type": "float",
+   "default": 0.6,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "anisotropy",
+   "label": "Anisotropy",
+   "type": "float",
+   "default": 0.55,
+   "min": -0.9,
+   "max": 0.95,
+   "step": 0.01
+  },
+  {
+   "id": "noiseScale",
+   "label": "Noise Scale",
+   "type": "float",
+   "default": 6.0,
+   "min": 0.5,
+   "max": 20.0,
+   "step": 0.1
+  },
+  {
+   "id": "noiseContrast",
+   "label": "Noise Contrast",
+   "type": "float",
+   "default": 1.5,
+   "min": 0.5,
+   "max": 4.0,
+   "step": 0.05
+  },
+  {
+   "id": "noiseSeed",
+   "label": "Noise Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "glowThreshold",
+   "label": "Glow Threshold",
+   "type": "float",
+   "default": 0.8,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "glowFalloff",
+   "label": "Glow Falloff",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "occlusionStrength",
+   "label": "Occlusion Strength",
+   "type": "float",
+   "default": 0.85,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "occlusionSoftness",
+   "label": "Occlusion Softness",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "light2On",
+   "label": "Second Light",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "light2Pos",
+   "label": "Position",
+   "type": "point",
+   "default": [
+    0.15,
+    0.85
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "light2Intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.05
+  },
+  {
+   "id": "light2Color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ff9cc4ff"
+  },
+  {
+   "id": "light2Radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 0.05,
+   "min": 0.005,
+   "max": 0.6,
+   "step": 0.005
+  }
+ ],
+ "novaId": "nova.effect.godrays",
+ "novaSourceSha256": "72baab8b233536dcb2b465afccaab1f378d9cee57cc72e45df81d770f455e549",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 lightPos;\nuniform float lightIntensity;\nuniform half4 lightColor;\nuniform float lightRadius;\nuniform float density;\nuniform float rayLength;\nuniform float threshold;\nuniform float glowAmount;\nuniform float glowRadius;\nuniform float noiseAmount;\nuniform float noiseSpeed;\nuniform float occluder;\nuniform float quality;\nuniform float view;\nuniform float lightFalloff;\nuniform float temperature;\nuniform float saturation;\nuniform float sourceMode;\nuniform float rayIntensity;\nuniform float decay;\nuniform float attenuation;\nuniform float softness;\nuniform float scattering;\nuniform float anisotropy;\nuniform float noiseScale;\nuniform float noiseContrast;\nuniform float noiseSeed;\nuniform float glowThreshold;\nuniform float glowFalloff;\nuniform float occlusionStrength;\nuniform float occlusionSoftness;\nuniform float light2On;\nuniform float2 light2Pos;\nuniform float light2Intensity;\nuniform half4 light2Color;\nuniform float light2Radius;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat rad=4.0+36.0*clamp((lightIntensity-0.0000)/10.0000, 0.0, 1.0);\nfloat _synth_gain=0.6+2.2*clamp((lightRadius-0.0050)/0.5950, 0.0, 1.0);\nfloat4 src=float4(_nv_sample_clamp(coord));\nfloat4 bloom=float4(0.0);\nfloat wsum=0.0;\nfor (int i = 0; i < 12;i++){\nfloat fi=float(i);\nfloat rf=(fi+0.5)/12.0;\nfloat ang=fi*2.39996323;\nfloat2 dir=float2(cos(ang), sin(ang));\nfloat w=exp(-1.5*rf*rf);\nfloat4 s=float4(_nv_sample_clamp(coord+dir*(rad*sqrt(rf))));\nbloom+=s*w;\nwsum+=w;\n}\nbloom/=float4(max(wsum, 0.0001));\nfloat3 glowCol=bloom.rgb*lightColor.rgb*_synth_gain;\nfloat _mb_keep=0.0;\n_mb_keep+=((lightPos.x+lightPos.y)+float(lightIntensity)+(lightColor.r+lightColor.g+lightColor.b+lightColor.a)+float(lightRadius)+float(density)+float(rayLength)+float(threshold)+float(glowAmount))*0.0;\n_mb_keep+=(float(glowRadius)+float(noiseAmount)+float(noiseSpeed)+float(occluder)+float(quality)+float(view)+float(lightFalloff)+float(temperature))*0.0;\n_mb_keep+=(float(saturation)+float(sourceMode)+float(rayIntensity)+float(decay)+float(attenuation)+float(softness)+float(scattering)+float(anisotropy))*0.0;\n_mb_keep+=(float(noiseScale)+float(noiseContrast)+float(noiseSeed)+float(glowThreshold)+float(glowFalloff)+float(occlusionStrength)+float(occlusionSoftness)+float(light2On))*0.0;\n_mb_keep+=((light2Pos.x+light2Pos.y)+float(light2Intensity)+(light2Color.r+light2Color.g+light2Color.b+light2Color.a)+float(light2Radius))*0.0;\n_mb_keep*=0.0;\nfloat3 outRgb=clamp(src.rgb+glowCol*(1.0-src.rgb*0.35)+_mb_keep, float3(0.0), float3(1.0));\nfloat outA=clamp(max(src.a, bloom.a*min(_synth_gain, 1.0)), 0.0, 1.0);\nreturn half4(half3(outRgb), half(outA));\n}\n",
+ "thumbnail": "thumb/novagodrays.webp"
+}

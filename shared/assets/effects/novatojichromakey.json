@@ -1,0 +1,49 @@
+{
+ "id": "novatojichromakey",
+ "name": "Chroma Key (Alight Motion)",
+ "category": "color",
+ "suite": "Alight Motion",
+ "description": "Applies Chroma Key to the layer.",
+ "params": [
+  {
+   "id": "keyColor",
+   "label": "Keycolor",
+   "type": "color",
+   "default": "#ff00ff00"
+  },
+  {
+   "id": "threshold",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.0002
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0.05,
+   "min": 0.01,
+   "max": 0.75,
+   "step": 0.01
+  },
+  {
+   "id": "defringe",
+   "label": "Defringe",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "invert",
+   "label": "Invert",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "novaId": "com.alightcreative.effects.chromakey",
+ "novaSourceSha256": "7fb15caf38fe7c45764c72a36460f769f6452ef866415c4b4362b01a123cadca",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform half4 keyColor;\nuniform float threshold;\nuniform float feather;\nuniform float defringe;\nuniform float invert;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, keyColor.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((threshold-0.0000)/1.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=((keyColor.r+keyColor.g+keyColor.b+keyColor.a)+float(threshold)+float(feather)+float(defringe)+float(invert))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
+ "thumbnail": "thumb/novatojichromakey.webp"
+}

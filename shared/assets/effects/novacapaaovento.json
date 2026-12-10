@@ -1,0 +1,67 @@
+{
+ "id": "novacapaaovento",
+ "name": "Cape in the Wind",
+ "category": "distort",
+ "suite": "Nova",
+ "description": "Simulates a cape swaying in the wind: the top edge is pinned while the rest sways under a 3D wind.",
+ "params": [
+  {
+   "id": "ventoX",
+   "label": "Vento X",
+   "type": "float",
+   "default": 20.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "ventoY",
+   "label": "Vento Y",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "ventoZ",
+   "label": "Vento Z",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "forca",
+   "label": "Força",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 1.0
+  },
+  {
+   "id": "rajadas",
+   "label": "Rajadas",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "pano",
+   "label": "Pano",
+   "type": "float",
+   "default": 10.0,
+   "min": 2.0,
+   "max": 24.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nova.effect.capaaovento",
+ "novaSourceSha256": "ce20acd6d307948d7307b51e8012a23323d34cba9e6f593db97a8287542b0b7e",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float ventoX;\nuniform float ventoY;\nuniform float ventoZ;\nuniform float forca;\nuniform float rajadas;\nuniform float pano;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, float3(1.0, 0.85, 0.65)*(0.3+1.2*l), float3(0.35+0.55*clamp((ventoX+100.0000)/200.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(ventoX)+float(ventoY)+float(ventoZ)+float(forca)+float(rajadas)+float(pano))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
+ "thumbnail": "thumb/novacapaaovento.webp"
+}

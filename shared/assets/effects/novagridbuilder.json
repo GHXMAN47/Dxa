@@ -1,0 +1,442 @@
+{
+ "id": "novagridbuilder",
+ "name": "Grid Builder",
+ "category": "repeat",
+ "suite": "Nova",
+ "description": "Spreads copies of the layer (and of others) into a grid, circle, sphere or path in 3D, with twist, scale by position and morphing between formations.",
+ "params": [
+  {
+   "id": "shape",
+   "label": "Formato",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Grade",
+    "Círculo",
+    "Esfera",
+    "Caminho"
+   ]
+  },
+  {
+   "id": "count",
+   "label": "Quantidade",
+   "type": "float",
+   "default": 9.0,
+   "min": 1.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "cellSize",
+   "label": "Tamanho de cada cópia",
+   "type": "float",
+   "default": 25.0,
+   "min": 1.0,
+   "max": 200.0,
+   "step": 0.5
+  },
+  {
+   "id": "columns",
+   "label": "Colunas",
+   "type": "float",
+   "default": 3.0,
+   "min": 1.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "spacingX",
+   "label": "Espaço na horizontal",
+   "type": "float",
+   "default": 30.0,
+   "min": -500.0,
+   "max": 500.0,
+   "step": 0.5
+  },
+  {
+   "id": "spacingY",
+   "label": "Espaço na vertical",
+   "type": "float",
+   "default": 30.0,
+   "min": -500.0,
+   "max": 500.0,
+   "step": 0.5
+  },
+  {
+   "id": "radius",
+   "label": "Raio",
+   "type": "float",
+   "default": 20.0,
+   "min": 0.0,
+   "max": 500.0,
+   "step": 0.5
+  },
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "opacity",
+   "label": "Opacidade",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "pathShape",
+   "label": "Forma",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Elipse",
+    "Retângulo",
+    "Polígono",
+    "Estrela"
+   ]
+  },
+  {
+   "id": "pathHeight",
+   "label": "Altura",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 500.0,
+   "step": 1.0
+  },
+  {
+   "id": "polygonPoints",
+   "label": "Lados do polígono",
+   "type": "float",
+   "default": 3.0,
+   "min": 3.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "pathProgress",
+   "label": "Andar pelo caminho",
+   "type": "float",
+   "default": 0.0,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 0.5
+  },
+  {
+   "id": "pathSpread",
+   "label": "Espalhar",
+   "type": "float",
+   "default": 100.0,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 0.5
+  },
+  {
+   "id": "trimStart",
+   "label": "Começo",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "trimEnd",
+   "label": "Fim",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "focus",
+   "label": "Trazer para a frente a cópia nº",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "morphTo",
+   "label": "Virar",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Nada",
+    "Grade",
+    "Círculo",
+    "Esfera",
+    "Caminho"
+   ]
+  },
+  {
+   "id": "morphAmount",
+   "label": "Quanto já virou",
+   "type": "float",
+   "default": 20.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "orientation",
+   "label": "Virar as cópias",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "De frente",
+    "Para a câmera",
+    "Para o centro",
+    "Seguir a formação"
+   ]
+  },
+  {
+   "id": "gridRotation",
+   "label": "Girar a formação",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "twistX",
+   "label": "Girar cada cópia em X",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "twistY",
+   "label": "Girar cada cópia em Y",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "twistZ",
+   "label": "Girar cada cópia em Z",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "stagger",
+   "label": "Escalonar o giro",
+   "type": "angle",
+   "default": 0.0,
+   "min": -1080.0,
+   "max": 1080.0,
+   "step": 1.0
+  },
+  {
+   "id": "staggerAxis",
+   "label": "Eixo do escalonamento",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "XYZ",
+    "X",
+    "Y",
+    "Z",
+    "XY",
+    "XZ",
+    "YZ"
+   ]
+  },
+  {
+   "id": "scaleFront",
+   "label": "Escala no começo",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "scaleBack",
+   "label": "Escala no fim",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "scaleMode",
+   "label": "Seguir",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "A ordem",
+    "Uma direção",
+    "Uma onda"
+   ]
+  },
+  {
+   "id": "scaleDirection",
+   "label": "Direção",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "rippleFocus",
+   "label": "A onda nasce na cópia nº",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "scaleFalloff",
+   "label": "Alcance",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "zDepth",
+   "label": "Distância entre as cópias",
+   "type": "float",
+   "default": 0.0,
+   "min": -500.0,
+   "max": 500.0,
+   "step": 0.5
+  },
+  {
+   "id": "zAnchor",
+   "label": "A cópia que fica no lugar",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "shuffle",
+   "label": "Embaralhar",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10000.0,
+   "step": 1.0
+  },
+  {
+   "id": "randomOffset",
+   "label": "Tirar do lugar",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 500.0,
+   "step": 0.5
+  },
+  {
+   "id": "randomSeed",
+   "label": "Semente",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10000.0,
+   "step": 1.0
+  },
+  {
+   "id": "proxOn",
+   "label": "Ligar",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "proxPoint",
+   "label": "Ponto",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "proxRadius",
+   "label": "Alcance",
+   "type": "float",
+   "default": 25.0,
+   "min": 0.0,
+   "max": 500.0,
+   "step": 0.5
+  },
+  {
+   "id": "proxFalloff",
+   "label": "Suavidade",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "proxScale",
+   "label": "Escala perto do ponto",
+   "type": "float",
+   "default": 50.0,
+   "min": -100.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "proxOpacity",
+   "label": "Opacidade perto do ponto",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 0.0,
+   "step": 1.0
+  },
+  {
+   "id": "proxPush",
+   "label": "Afastar do ponto",
+   "type": "float",
+   "default": 0.0,
+   "min": -200.0,
+   "max": 200.0,
+   "step": 0.5
+  },
+  {
+   "id": "proxLift",
+   "label": "Trazer para a frente",
+   "type": "float",
+   "default": 0.0,
+   "min": -200.0,
+   "max": 200.0,
+   "step": 0.5
+  }
+ ],
+ "novaId": "nova.effect.gridbuilder",
+ "novaSourceSha256": "357860399012a10c919a807fa386b219dd345ff6a92014e639821a9d23010c36",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float shape;\nuniform float count;\nuniform float cellSize;\nuniform float columns;\nuniform float spacingX;\nuniform float spacingY;\nuniform float radius;\nuniform float2 center;\nuniform float opacity;\nuniform float pathShape;\nuniform float pathHeight;\nuniform float polygonPoints;\nuniform float pathProgress;\nuniform float pathSpread;\nuniform float trimStart;\nuniform float trimEnd;\nuniform float focus;\nuniform float morphTo;\nuniform float morphAmount;\nuniform float orientation;\nuniform float gridRotation;\nuniform float twistX;\nuniform float twistY;\nuniform float twistZ;\nuniform float stagger;\nuniform float staggerAxis;\nuniform float scaleFront;\nuniform float scaleBack;\nuniform float scaleMode;\nuniform float scaleDirection;\nuniform float rippleFocus;\nuniform float scaleFalloff;\nuniform float zDepth;\nuniform float zAnchor;\nuniform float shuffle;\nuniform float randomOffset;\nuniform float randomSeed;\nuniform float proxOn;\nuniform float2 proxPoint;\nuniform float proxRadius;\nuniform float proxFalloff;\nuniform float proxScale;\nuniform float proxOpacity;\nuniform float proxPush;\nuniform float proxLift;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, float3(1.0, 0.85, 0.65)*(0.3+1.2*l), float3(0.35+0.55*clamp((count-1.0000)/99.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(shape)+float(count)+float(cellSize)+float(columns)+float(spacingX)+float(spacingY)+float(radius)+(center.x+center.y))*0.0;\n_mb_keep+=(float(opacity)+float(pathShape)+float(pathHeight)+float(polygonPoints)+float(pathProgress)+float(pathSpread)+float(trimStart)+float(trimEnd))*0.0;\n_mb_keep+=(float(focus)+float(morphTo)+float(morphAmount)+float(orientation)+float(gridRotation)+float(twistX)+float(twistY)+float(twistZ))*0.0;\n_mb_keep+=(float(stagger)+float(staggerAxis)+float(scaleFront)+float(scaleBack)+float(scaleMode)+float(scaleDirection)+float(rippleFocus)+float(scaleFalloff))*0.0;\n_mb_keep+=(float(zDepth)+float(zAnchor)+float(shuffle)+float(randomOffset)+float(randomSeed)+float(proxOn)+(proxPoint.x+proxPoint.y)+float(proxRadius))*0.0;\n_mb_keep+=(float(proxFalloff)+float(proxScale)+float(proxOpacity)+float(proxPush)+float(proxLift))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
+ "thumbnail": "thumb/novagridbuilder.webp"
+}

@@ -1,0 +1,39 @@
+{
+ "id": "novatojicolorhot2",
+ "name": "Hot Color 2 (Alight Motion) [toji-colorhot2]",
+ "category": "color",
+ "suite": "Alight Motion",
+ "description": "Applies Hotcolor to the layer.",
+ "params": [
+  {
+   "id": "tint_hue",
+   "label": "Tint Hue",
+   "type": "angle",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "tint_sat",
+   "label": "Tint Saturation",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "tint_bias",
+   "label": "Tint Bias",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "com.alightcreative.effects.colorhot2",
+ "novaSourceSha256": "b66464f0505b62633641e619ab84a51efd41f754f09ec949ae5526295bc870ac",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float tint_hue;\nuniform float tint_sat;\nuniform float tint_bias;\nfloat3 hsv2rgb(float3 c);\n float3 hsv2rgb(float3 c){\nfloat4 K=float4(1.0, 2.0/3.0, 1.0/3.0, 3.0);\nfloat3 p=abs(fract(c.xxx+K.xyz)*6.0-K.www);\nreturn c.z*mix(K.xxx, clamp(p-K.xxx, float3(0.0), float3(1.0)), float3(c.y));\n}\nconst float3 luminanceWeighting=float3(0.2126, 0.7152, 0.0722);\nconst float3x3 rgb2yuv=float3x3(0.299, 0.587, 0.114,-0.14713,-0.28886, 0.436, 0.615,-0.51499,-0.10001);\nconst float3x3 yuv2rgb=float3x3(1.0, 0.0, 1.13983, 1.0,-0.39465,-0.58060, 1.0, 2.03211, 0.0);\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat3 tint=float3(tint_hue, tint_sat, tint_bias);\nfloat4 source=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat luminance=dot(source.rgb, luminanceWeighting);\nfloat gamma=tint.z+1.0;\nluminance=pow(luminance, 1.0/gamma);\nfloat hue=tint.x/360.;\nfloat sat=tint.y;\nfloat lowHue=hue-mod(hue, 1./6.);\nfloat highHue=lowHue+1./6.;\nfloat3 lowColor=hsv2rgb(float3(lowHue, sat, 1.0));\nfloat3 baseColor=hsv2rgb(float3(hue, sat, 1.0));\nfloat3 highColor=hsv2rgb(float3(highHue, sat, 1.0));\nfloat3 darkColor;\nfloat3 lightColor;\nif(abs(hue-lowHue)>abs(hue-highHue)){\nlightColor=highColor;\ndarkColor=lowColor;\n}\nelse{\nlightColor=lowColor;\ndarkColor=highColor;\n}\nfloat3 blendColor=luminance<0.5?mix(darkColor, baseColor, float3(luminance*2.)):mix(baseColor, lightColor, float3((luminance-0.5)*2.));\nfloat3 yuv=blendColor*rgb2yuv;\nyuv.x=luminance;\nyuv.yz*=float2(luminance);\nblendColor=yuv*yuv2rgb;\nfloat shineStart=.85;\nfloat shineAmount=max(0., luminance-shineStart)*(1./(1.-shineStart));\nshineAmount=shineAmount*shineAmount*sat;\nblendColor=mix(blendColor, float3(1.), float3(shineAmount));\n{\nfloat4 _nova_out=float4(clamp(float4(blendColor, 1.0)*source.a, 0.0, 1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n"
+}

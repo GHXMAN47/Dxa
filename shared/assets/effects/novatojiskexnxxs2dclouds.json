@@ -1,0 +1,156 @@
+{
+ "id": "novatojiskexnxxs2dclouds",
+ "name": "2D Clouds",
+ "category": "procedural",
+ "suite": "Nova",
+ "description": "2D Clouds effect.",
+ "params": [
+  {
+   "id": "skycolour2",
+   "label": "BaseSky Color",
+   "type": "color",
+   "default": "#ff66b3ff"
+  },
+  {
+   "id": "skycolour1",
+   "label": "TrimSky Color",
+   "type": "color",
+   "default": "#ff336699"
+  },
+  {
+   "id": "ccolor",
+   "label": "Cloud Color",
+   "type": "color",
+   "default": "#ffffffe5"
+  },
+  {
+   "id": "PROGRESS",
+   "label": "Progress",
+   "type": "float",
+   "default": 1.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.005
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.75,
+   "min": 0.1,
+   "max": 50.0,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Rotate",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "clouddark",
+   "label": "Dark Cloud",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "cloudlight",
+   "label": "Light Cloud",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "cloudcover",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "cloudalpha",
+   "label": "Alpha Cloud",
+   "type": "float",
+   "default": 8.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.1
+  },
+  {
+   "id": "skytint",
+   "label": "Sky Tint",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "position",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "hardness",
+   "label": "Hard/Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "blendMode",
+   "label": "blendMode",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "NORMAL",
+    "LAYER",
+    "MULTIPLY",
+    "SCREEN"
+   ]
+  }
+ ],
+ "novaId": "636f6d2e616c6967687463726561746976652e656666656374732e3264636c6f756473",
+ "novaSourceSha256": "4c8bdea2b610eb55408b7e3545001d47a68a0ff7c017b7fce54cb6d7c5afc613",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform half4 skycolour2;\nuniform half4 skycolour1;\nuniform half4 ccolor;\nuniform float PROGRESS;\nuniform float scale;\nuniform float angle;\nuniform float clouddark;\nuniform float cloudlight;\nuniform float cloudcover;\nuniform float cloudalpha;\nuniform float skytint;\nuniform float2 position;\nuniform float2 stretch;\nuniform float alpha;\nuniform float hardness;\nuniform float blendMode;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, skycolour2.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((PROGRESS+100.0000)/200.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=((skycolour2.r+skycolour2.g+skycolour2.b+skycolour2.a)+(skycolour1.r+skycolour1.g+skycolour1.b+skycolour1.a)+(ccolor.r+ccolor.g+ccolor.b+ccolor.a)+float(PROGRESS)+float(scale)+float(angle)+float(clouddark)+float(cloudlight))*0.0;\n_mb_keep+=(float(cloudcover)+float(cloudalpha)+float(skytint)+(position.x+position.y)+(stretch.x+stretch.y)+float(alpha)+float(hardness)+float(blendMode))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n"
+}

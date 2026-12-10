@@ -1,0 +1,73 @@
+{
+ "id": "novatojiskexnxxtransform2",
+ "name": "Transform (Alight Motion)",
+ "category": "3d",
+ "suite": "Alight Motion",
+ "description": "Can copy the setting like Transform, Angle, Scale.",
+ "params": [
+  {
+   "id": "posz",
+   "label": "Z Dist",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.001,
+   "max": 30.0,
+   "step": 0.005
+  },
+  {
+   "id": "posx",
+   "label": "Shift X",
+   "type": "float",
+   "default": 0.0,
+   "min": -8192.0,
+   "max": 8192.0,
+   "step": 0.5
+  },
+  {
+   "id": "posy",
+   "label": "Shift Y",
+   "type": "float",
+   "default": 0.0,
+   "min": -8192.0,
+   "max": 8192.0,
+   "step": 0.5
+  },
+  {
+   "id": "angle",
+   "label": "Rotate",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "zinv",
+   "label": "Invert Z",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "xinv",
+   "label": "Invert X",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "yinv",
+   "label": "Invert Y",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "ainv",
+   "label": "Invert Angle",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "novaId": "com.alightcreative.effects.transform2",
+ "novaSourceSha256": "af2dcbe398fef255b2d7ccb2b82c59c96f9f8e6cd030e7ffc2ad2e4793b7f19b",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float posz;\nuniform float posx;\nuniform float posy;\nuniform float angle;\nuniform float zinv;\nuniform float xinv;\nuniform float yinv;\nuniform float ainv;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p);\nfloat _nv_hash(float2 p);\nfloat _nv_luma(float3 c);\nhalf4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, float3(1.0, 0.85, 0.65)*(0.3+1.2*l), float3(0.35+0.55*clamp((posz-0.0010)/29.9990, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(posz)+float(posx)+float(posy)+float(angle)+float(zinv)+float(xinv)+float(yinv)+float(ainv))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
+ "thumbnail": "thumb/novatojiskexnxxtransform2.webp"
+}

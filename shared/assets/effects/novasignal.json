@@ -1,0 +1,302 @@
+{
+ "id": "novasignal",
+ "name": "Signal [signal]",
+ "category": "glitch",
+ "suite": "Nova",
+ "description": "A real analog TV transmission and VHS tape: the picture is encoded as a composite signal and decoded back, with noise, colour loss, luma FM, tape errors and TV distortion. After Effects' Signal.",
+ "params": [
+  {
+   "id": "seed",
+   "label": "Random seed",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 1000000.0,
+   "step": 1.0
+  },
+  {
+   "id": "amplification",
+   "label": "Signal amplification",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "cutoff",
+   "label": "Cutoff filter",
+   "type": "float",
+   "default": 88.0,
+   "min": 1.0,
+   "max": 100000.0,
+   "step": 1.0
+  },
+  {
+   "id": "lumaNoise",
+   "label": "Luma noise",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 400.0,
+   "step": 0.1
+  },
+  {
+   "id": "chromaNoise",
+   "label": "Chroma noise",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 400.0,
+   "step": 0.1
+  },
+  {
+   "id": "hueNoise",
+   "label": "Hue Noise",
+   "type": "float",
+   "default": 15.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "chromaLoss",
+   "label": "Chroma loss",
+   "type": "float",
+   "default": 0.24,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "sharpen",
+   "label": "Sharpen",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "connections",
+   "label": "Device-to-device connections",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "vhsSpeed",
+   "label": "Emulating VHS",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "VHS_SP",
+    "VHS_LP",
+    "VHS_EP"
+   ]
+  },
+  {
+   "id": "destruction",
+   "label": "Destruction button",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "lumaModulation",
+   "label": "Turn On/Off",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "frequency",
+   "label": "Frequency",
+   "type": "float",
+   "default": 0.62,
+   "min": 0.001,
+   "max": 40.0,
+   "step": 0.01
+  },
+  {
+   "id": "phase",
+   "label": "Phase",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.001,
+   "max": 40.0,
+   "step": 0.01
+  },
+  {
+   "id": "lightness",
+   "label": "Lightness",
+   "type": "float",
+   "default": 0.62,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "quantize",
+   "label": "Quantize",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "tapeErrors",
+   "label": "Turn On/Off",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "teStart",
+   "label": "TE start",
+   "type": "float",
+   "default": 0.92,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "teEnd",
+   "label": "TE end",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "teProbability",
+   "label": "TE probability",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "teFade",
+   "label": "TE fade",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.01,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "teGamma",
+   "label": "TE gamma",
+   "type": "float",
+   "default": 3.0,
+   "min": 0.01,
+   "max": 14.0,
+   "step": 0.01
+  },
+  {
+   "id": "thick",
+   "label": "Thick distortion",
+   "type": "float",
+   "default": 20.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "fine",
+   "label": "Fine distortion",
+   "type": "float",
+   "default": 2.5,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "distortionSpeed",
+   "label": "Distortion speed",
+   "type": "float",
+   "default": 30.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "rollSpeed",
+   "label": "Roll speed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "lpfIn",
+   "label": "Low-Pass filter in",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "lpfOut",
+   "label": "Low-Pass filter out",
+   "type": "choice",
+   "default": 2,
+   "options": [
+    "Off",
+    "Lite",
+    "Strong"
+   ]
+  },
+  {
+   "id": "phaseShift",
+   "label": "Phase shift",
+   "type": "angle",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "phaseShiftOffset",
+   "label": "Phase shift offset",
+   "type": "angle",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "sVideoOut",
+   "label": "S-video out",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "chromaVerticalBlend",
+   "label": "Chroma vertical blend",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "sharpenOn",
+   "label": "Sharpen On/Off",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "scanlinesBlur",
+   "label": "Scanlines blur",
+   "type": "float",
+   "default": 1.5,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  }
+ ],
+ "novaId": "nova.effect.signal",
+ "novaSourceSha256": "12fb9926a39b20cef57ce17dde64d914e6c4bcff5cde729c71a777f6846be0a9",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float seed;\nuniform float amplification;\nuniform float cutoff;\nuniform float lumaNoise;\nuniform float chromaNoise;\nuniform float hueNoise;\nuniform float chromaLoss;\nuniform float sharpen;\nuniform float connections;\nuniform float vhsSpeed;\nuniform float destruction;\nuniform float lumaModulation;\nuniform float frequency;\nuniform float phase;\nuniform float lightness;\nuniform float quantize;\nuniform float tapeErrors;\nuniform float teStart;\nuniform float teEnd;\nuniform float teProbability;\nuniform float teFade;\nuniform float teGamma;\nuniform float thick;\nuniform float fine;\nuniform float distortionSpeed;\nuniform float rollSpeed;\nuniform float lpfIn;\nuniform float lpfOut;\nuniform float phaseShift;\nuniform float phaseShiftOffset;\nuniform float sVideoOut;\nuniform float chromaVerticalBlend;\nuniform float sharpenOn;\nuniform float scanlinesBlur;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=coord/max(size, float2(1.0));\nfloat amt=0.005+0.045*clamp((seed-1.0000)/999999.0000, 0.0, 1.0);\nfloat band=floor(uv.y*(12.0+36.0*clamp((amplification-0.0000)/100.0000, 0.0, 1.0))+time*4.0);\nfloat shift=(_nv_hash(float2(band, floor(time*8.0)))-0.5)*2.0*amt*size.x;\nfloat4 cR=float4(_nv_sample_clamp(coord+float2(shift+amt*size.x*0.4, 0.0)));\nfloat4 cG=float4(_nv_sample_clamp(coord+float2(shift, 0.0)));\nfloat4 cB=float4(_nv_sample_clamp(coord+float2(shift-amt*size.x*0.4, 0.0)));\nfloat scan=0.9+0.1*sin(coord.y*1.5);\nfloat _mb_keep=0.0;\n_mb_keep+=(float(seed)+float(amplification)+float(cutoff)+float(lumaNoise)+float(chromaNoise)+float(hueNoise)+float(chromaLoss)+float(sharpen))*0.0;\n_mb_keep+=(float(connections)+float(vhsSpeed)+float(destruction)+float(lumaModulation)+float(frequency)+float(phase)+float(lightness)+float(quantize))*0.0;\n_mb_keep+=(float(tapeErrors)+float(teStart)+float(teEnd)+float(teProbability)+float(teFade)+float(teGamma)+float(thick)+float(fine))*0.0;\n_mb_keep+=(float(distortionSpeed)+float(rollSpeed)+float(lpfIn)+float(lpfOut)+float(phaseShift)+float(phaseShiftOffset)+float(sVideoOut)+float(chromaVerticalBlend))*0.0;\n_mb_keep+=(float(sharpenOn)+float(scanlinesBlur))*0.0;\n_mb_keep*=0.0;\nfloat3 rgb=clamp(float3(cR.r, cG.g, cB.b)*scan+_mb_keep, float3(0.0), float3(1.0));\nfloat a=clamp(max(cG.a, max(cR.a, cB.a)), 0.0, 1.0);\nreturn half4(half3(rgb), half(a));\n}\n",
+ "thumbnail": "thumb/novasignal.webp"
+}

@@ -479,13 +479,15 @@ std::string ResolveParamName(const LayerEffect& e, const std::map<std::string, A
     const std::string lowerNoPrefix = (uniformName.size() >= 2 &&
         (uniformName[0] == 'u' || uniformName[0] == 'U' ||
          uniformName[0] == 'a' || uniformName[0] == 'A' ||
-         uniformName[0] == 'm' || uniformName[0] == 'M'))
+         uniformName[0] == 'm' || uniformName[0] == 'M' ||
+         uniformName[0] == 'p' || uniformName[0] == 'P'))
         ? ToLowerAscii(uniformName.substr(1))
         : std::string();
     const std::string lowerNoUnderscorePrefix = (uniformName.size() >= 3 && uniformName[1] == '_' &&
         (uniformName[0] == 'u' || uniformName[0] == 'U' ||
          uniformName[0] == 'a' || uniformName[0] == 'A' ||
-         uniformName[0] == 'm' || uniformName[0] == 'M'))
+         uniformName[0] == 'm' || uniformName[0] == 'M' ||
+         uniformName[0] == 'p' || uniformName[0] == 'P'))
         ? ToLowerAscii(uniformName.substr(2))
         : std::string();
     for (const Property& p : e.props) {
@@ -3791,21 +3793,22 @@ std::string AuditAllShaders(const std::string& jsonList) {
                 bool matchedUserParam = false;
                 const std::string paramName = ResolveParamName(auditEffect, nullptr, paramMap, paramOrder, name, &matchedUserParam);
                 const bool automatic = !matchedUserParam;
-                if (automatic && (name == "size" || name == "res" || name == "uResolution" || name == "u_resolution" || name == "resolution" || name == "iResolution" || name == "uSize" || name == "u_size" || name == "iChannelResolution")) {
+                const std::string lname = ToLowerAscii(name);
+                if (automatic && (lname == "size" || lname == "res" || lname == "ures" || lname == "u_res" || lname == "uresolution" || lname == "u_resolution" || lname == "resolution" || lname == "iresolution" || lname == "usize" || lname == "u_size" || lname == "ichannelresolution")) {
                     if (n >= 3) v = {64.0f, 64.0f, 1.0f};
                     else if (n == 2) v = {64.0f, 64.0f};
                     else v = {64.0f};
-                } else if (automatic && (name == "time" || name == "uTime" || name == "u_time" || name == "iTime")) {
+                } else if (automatic && (lname == "time" || lname == "utime" || lname == "u_time" || lname == "itime")) {
                     v = {0.5f};
-                } else if (automatic && (name == "uProgress" || name == "progress")) {
+                } else if (automatic && (lname == "uprogress" || lname == "u_progress" || lname == "progress")) {
                     v = {0.5f};
-                } else if (automatic && name == "layer") {
+                } else if (automatic && (lname == "layer" || lname == "ulayer" || lname == "u_layer")) {
                     v = {64.0f, 64.0f};
                 } else if (automatic && (name == "fromLayer" || name == "toLayer" || name == "orient" || u.type == SkRuntimeEffect::Uniform::Type::kFloat3x3)) {
                     v = {1, 0, 0, 0, 1, 0, 0, 0, 1};
                 } else if (automatic && (name == "nmModel" || name == "nmView" || name == "nmProj" || u.type == SkRuntimeEffect::Uniform::Type::kFloat4x4)) {
                     v = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
-                } else if (automatic && name == "screen") {
+                } else if (automatic && (lname == "screen" || lname == "uscreen" || lname == "u_screen")) {
                     v = {0.0f, 0.0f, 64.0f, 64.0f};
                 } else if (automatic && name == "amzIteration") {
                     v = {0.0f};
@@ -3826,11 +3829,11 @@ std::string AuditAllShaders(const std::string& jsonList) {
                     else v = {12.0f};
                 } else if (automatic && (name == "amzAngularVelocity" || name == "amzScaleVelocity")) {
                     std::fill(v.begin(), v.end(), 0.0f);
-                } else if (automatic && name == "duration") {
+                } else if (automatic && (lname == "duration" || lname == "uduration" || lname == "u_duration")) {
                     v = {2.0f};
-                } else if (automatic && name == "visible") {
+                } else if (automatic && (lname == "visible" || lname == "uvisible" || lname == "u_visible")) {
                     v = {0.0f, 0.0f, 64.0f, 64.0f};
-                } else if (automatic && name == "pixel") {
+                } else if (automatic && (lname == "pixel" || lname == "upixel" || lname == "u_pixel")) {
                     v = {1.0f};
                 } else if (automatic && name == "beat") {
                     v = {0.65f};

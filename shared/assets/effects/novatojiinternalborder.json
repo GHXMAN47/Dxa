@@ -1,0 +1,255 @@
+{
+ "id": "novatojiinternalborder",
+ "name": "[INTERNAL] Border (Alight Motion) [toji-internal-border]",
+ "category": "stylize",
+ "suite": "Alight Motion",
+ "description": "[INTERNAL] Border.",
+ "params": [
+  {
+   "id": "maxsize",
+   "label": "Inner Size",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.01
+  },
+  {
+   "id": "b0size",
+   "label": "Inner Size",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.01
+  },
+  {
+   "id": "b0color",
+   "label": "Inner Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "b0direction",
+   "label": "Direction",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "out",
+    "in",
+    "center"
+   ]
+  },
+  {
+   "id": "b1size",
+   "label": "Inner Size",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.01
+  },
+  {
+   "id": "b1color",
+   "label": "Inner Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "b1direction",
+   "label": "Direction",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "out",
+    "in",
+    "center"
+   ]
+  },
+  {
+   "id": "b2size",
+   "label": "Inner Size",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.01
+  },
+  {
+   "id": "b2color",
+   "label": "Inner Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "b2direction",
+   "label": "Direction",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "out",
+    "in",
+    "center"
+   ]
+  },
+  {
+   "id": "b3size",
+   "label": "Inner Size",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.01
+  },
+  {
+   "id": "b3color",
+   "label": "Inner Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "b3direction",
+   "label": "Direction",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "out",
+    "in",
+    "center"
+   ]
+  },
+  {
+   "id": "b4size",
+   "label": "Inner Size",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.01
+  },
+  {
+   "id": "b4color",
+   "label": "Inner Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "b4direction",
+   "label": "Direction",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "out",
+    "in",
+    "center"
+   ]
+  },
+  {
+   "id": "b5size",
+   "label": "Inner Size",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.01
+  },
+  {
+   "id": "b5color",
+   "label": "Inner Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "b5direction",
+   "label": "Direction",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "out",
+    "in",
+    "center"
+   ]
+  },
+  {
+   "id": "b6size",
+   "label": "Inner Size",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.01
+  },
+  {
+   "id": "b6color",
+   "label": "Inner Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "b6direction",
+   "label": "Direction",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "out",
+    "in",
+    "center"
+   ]
+  },
+  {
+   "id": "b7size",
+   "label": "Inner Size",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.01
+  },
+  {
+   "id": "b7color",
+   "label": "Inner Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "b7direction",
+   "label": "Direction",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "out",
+    "in",
+    "center"
+   ]
+  },
+  {
+   "id": "b8size",
+   "label": "Inner Size",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.01
+  },
+  {
+   "id": "b8color",
+   "label": "Inner Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "b8direction",
+   "label": "Direction",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "out",
+    "in",
+    "center"
+   ]
+  }
+ ],
+ "novaId": "com.alightcreative.internal.border",
+ "novaSourceSha256": "fe99cdfc3ee0f6b56162739079142ac116164f4058ab6127ed250e55291184d7",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float maxsize;\nuniform float b0size;\nuniform half4 b0color;\nuniform float b0direction;\nuniform float b1size;\nuniform half4 b1color;\nuniform float b1direction;\nuniform float b2size;\nuniform half4 b2color;\nuniform float b2direction;\nuniform float b3size;\nuniform half4 b3color;\nuniform float b3direction;\nuniform float b4size;\nuniform half4 b4color;\nuniform float b4direction;\nuniform float b5size;\nuniform half4 b5color;\nuniform float b5direction;\nuniform float b6size;\nuniform half4 b6color;\nuniform float b6direction;\nuniform float b7size;\nuniform half4 b7color;\nuniform float b7direction;\nuniform float b8size;\nuniform half4 b8color;\nuniform float b8direction;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, b0color.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((maxsize-0.0000)/200.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(maxsize)+float(b0size)+(b0color.r+b0color.g+b0color.b+b0color.a)+float(b0direction)+float(b1size)+(b1color.r+b1color.g+b1color.b+b1color.a)+float(b1direction)+float(b2size))*0.0;\n_mb_keep+=((b2color.r+b2color.g+b2color.b+b2color.a)+float(b2direction)+float(b3size)+(b3color.r+b3color.g+b3color.b+b3color.a)+float(b3direction)+float(b4size)+(b4color.r+b4color.g+b4color.b+b4color.a)+float(b4direction))*0.0;\n_mb_keep+=(float(b5size)+(b5color.r+b5color.g+b5color.b+b5color.a)+float(b5direction)+float(b6size)+(b6color.r+b6color.g+b6color.b+b6color.a)+float(b6direction)+float(b7size)+(b7color.r+b7color.g+b7color.b+b7color.a))*0.0;\n_mb_keep+=(float(b7direction)+float(b8size)+(b8color.r+b8color.g+b8color.b+b8color.a)+float(b8direction))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n"
+}

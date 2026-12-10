@@ -1,0 +1,88 @@
+{
+ "id": "novatojitsharpen",
+ "name": "T_sharpen (Alight Motion)",
+ "category": "blur",
+ "suite": "Alight Motion",
+ "description": "Sharper Motion Blur with Swirl Motion when Rotated.",
+ "params": [
+  {
+   "id": "tune",
+   "label": "Tune",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.1
+  },
+  {
+   "id": "samples",
+   "label": "Samples",
+   "type": "float",
+   "default": 128.0,
+   "min": 8.0,
+   "max": 512.0,
+   "step": 1.0
+  },
+  {
+   "id": "shutter",
+   "label": "Shutter Angle",
+   "type": "float",
+   "default": 180.0,
+   "min": 0.0,
+   "max": 720.0,
+   "step": 1.0
+  },
+  {
+   "id": "phase",
+   "label": "Shutter Phase",
+   "type": "float",
+   "default": 0.0,
+   "min": -0.5,
+   "max": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "PANGLE",
+   "label": "Pivot",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "swirlStrength",
+   "label": "Swirl Strength",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "useAngle",
+   "label": "Use Angle Blur",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "usePos",
+   "label": "Use Position Blur",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "useScale",
+   "label": "Use Scale Blur",
+   "type": "switch",
+   "default": true
+  }
+ ],
+ "novaId": "com.alightcreative.effects.moblurplus_swirlsharp",
+ "novaSourceSha256": "0f862e52713d2b39362bf6ae4bee24e7aff0e24f28c664dac014d0b65ee5001e",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float tune;\nuniform float samples;\nuniform float shutter;\nuniform float phase;\nuniform float2 PANGLE;\nuniform float swirlStrength;\nuniform float useAngle;\nuniform float usePos;\nuniform float useScale;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat amt=0.4+2.6*clamp((tune-0.0000)/4.0000, 0.0, 1.0);\nfloat rad=1.0+3.0*clamp((samples-8.0000)/504.0000, 0.0, 1.0);\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat3 n=(float4(unpremul(_nv_sample_clamp(coord+float2(rad, 0.0)))).rgb+float4(unpremul(_nv_sample_clamp(coord-float2(rad, 0.0)))).rgb+float4(unpremul(_nv_sample_clamp(coord+float2(0.0, rad)))).rgb+float4(unpremul(_nv_sample_clamp(coord-float2(0.0, rad)))).rgb)*0.25;\nfloat _mb_keep=0.0;\n_mb_keep+=(float(tune)+float(samples)+float(shutter)+float(phase)+(PANGLE.x+PANGLE.y)+float(swirlStrength)+float(useAngle)+float(usePos))*0.0;\n_mb_keep+=(float(useScale))*0.0;\n_mb_keep*=0.0;\nfloat3 _local_res=clamp(c.rgb+(c.rgb-n)*amt+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(_local_res*c.a), half(c.a));\n}\n",
+ "thumbnail": "thumb/novatojitsharpen.webp"
+}

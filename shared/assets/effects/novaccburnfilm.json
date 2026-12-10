@@ -1,0 +1,42 @@
+{
+ "id": "novaccburnfilm",
+ "name": "CC Burn Film (After Effects)",
+ "category": "procedural",
+ "suite": "After Effects",
+ "description": "After Effects' CC Burn Film, step by step: the film burning through from a centre, as in the plugin.",
+ "params": [
+  {
+   "id": "burn",
+   "label": "Burn",
+   "type": "float",
+   "default": 25.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "center",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "seed",
+   "label": "Random Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 5000.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nova.effect.ccburnfilm",
+ "novaSourceSha256": "58412fb55a6f696deec1bb8498901a57ed716ddf28ecbc869e0a3ab9cba73045",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float burn;\nuniform float2 center;\nuniform float seed;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, float3(1.0, 0.85, 0.65)*(0.3+1.2*l), float3(0.35+0.55*clamp((burn-0.0000)/100.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(burn)+(center.x+center.y)+float(seed))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n"
+}

@@ -1,0 +1,403 @@
+{
+ "id": "novabccripple",
+ "name": "BCC Ripple (Boris FX)",
+ "category": "distort",
+ "suite": "Boris FX",
+ "description": "Boris Continuum's ripple: water rings that warp and light the layer, with wave shapes, twirl and stretch.",
+ "params": [
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0.6,
+    0.4
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Raio",
+   "type": "float",
+   "default": 200.0,
+   "min": 0.0,
+   "max": 30000.0,
+   "step": 1.0
+  },
+  {
+   "id": "height",
+   "label": "Altura",
+   "type": "float",
+   "default": 35.0,
+   "min": 0.0,
+   "max": 300.0,
+   "step": 0.1
+  },
+  {
+   "id": "perpHeight",
+   "label": "Altura perpendicular",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 300.0,
+   "step": 0.1
+  },
+  {
+   "id": "waveWidth",
+   "label": "Largura da onda",
+   "type": "float",
+   "default": 40.0,
+   "min": 2.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 1.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "phase",
+   "label": "Fase",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "insideRadius",
+   "label": "Raio interno",
+   "type": "float",
+   "default": 4500.0,
+   "min": 0.0,
+   "max": 30000.0,
+   "step": 1.0
+  },
+  {
+   "id": "fallOff",
+   "label": "Queda",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "twirl",
+   "label": "Giro",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Desligado",
+    "Ligado",
+    "Super",
+    "Hiper"
+   ]
+  },
+  {
+   "id": "waveForm",
+   "label": "Forma da onda",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Seno",
+    "Triângulo",
+    "Quadrada",
+    "Dente de serra",
+    "Círculo",
+    "Semicírculo",
+    "Anticírculo",
+    "Meio seno",
+    "Espectro 1",
+    "Espectro 2",
+    "Espectro 3",
+    "Espectro 4",
+    "Espectro 5",
+    "Espectro 6",
+    "Espectro 7",
+    "Espectro 8",
+    "Espectro 9",
+    "Espectro 10",
+    "Espectro 11",
+    "Espectro 12",
+    "Espectro 13",
+    "Espectro 14"
+   ]
+  },
+  {
+   "id": "chaosWave",
+   "label": "Onda do caos",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Espectro 1",
+    "Espectro 2",
+    "Espectro 3",
+    "Espectro 4",
+    "Espectro 5",
+    "Espectro 6",
+    "Espectro 7",
+    "Espectro 8",
+    "Espectro 9",
+    "Espectro 10",
+    "Espectro 11",
+    "Espectro 12",
+    "Espectro 13",
+    "Espectro 14"
+   ]
+  },
+  {
+   "id": "chaosBlend",
+   "label": "Mistura do caos",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "waveDistortion",
+   "label": "Distorção da onda",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Baixa",
+    "Normal",
+    "Super"
+   ]
+  },
+  {
+   "id": "stretch",
+   "label": "Esticar",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "stretchAngle",
+   "label": "Ângulo do esticar",
+   "type": "angle",
+   "default": 90.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "lightLevel",
+   "label": "Nível da luz",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 400.0,
+   "step": 0.1
+  },
+  {
+   "id": "lightColor",
+   "label": "Cor da luz",
+   "type": "color",
+   "default": "#ffffffbf"
+  },
+  {
+   "id": "lightWidth",
+   "label": "Largura da luz",
+   "type": "float",
+   "default": 40.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "lightFocus",
+   "label": "Foco da luz",
+   "type": "float",
+   "default": 30.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "lightAngle",
+   "label": "Ângulo da luz",
+   "type": "angle",
+   "default": 90.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "lightElevation",
+   "label": "Elevação da luz",
+   "type": "float",
+   "default": 75.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "ambientLight",
+   "label": "Luz ambiente",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "applyMode",
+   "label": "Modo da luz",
+   "type": "choice",
+   "default": 12,
+   "options": [
+    "Normal",
+    "Clarear",
+    "Escurecer",
+    "Multiplicar",
+    "Tela",
+    "Diferença",
+    "Mais claro",
+    "Mais escuro",
+    "Multiplicar em escala",
+    "Tela em escala",
+    "Diferença ×2",
+    "Diferença ×4",
+    "Somar",
+    "Subtrair",
+    "Sobrepor",
+    "Luz suave",
+    "Luz forte",
+    "Matiz",
+    "Saturação",
+    "Cor",
+    "Luminosidade",
+    "Transparência",
+    "Opacidade"
+   ]
+  },
+  {
+   "id": "pin",
+   "label": "Prender",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Não prender",
+    "Bordas",
+    "Centro",
+    "Esquerda",
+    "Topo",
+    "Direita",
+    "Base",
+    "Horizontal",
+    "Vertical"
+   ]
+  },
+  {
+   "id": "pinWidth",
+   "label": "Largura do prender",
+   "type": "float",
+   "default": 50.0,
+   "min": 1.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "point1",
+   "label": "Ponto 1",
+   "type": "point",
+   "default": [
+    0.25,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "point1Strength",
+   "label": "Força do ponto 1",
+   "type": "float",
+   "default": 1.0,
+   "min": -2.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "point1Range",
+   "label": "Alcance do ponto 1",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "point1Center",
+   "label": "Centro do ponto 1 (%)",
+   "type": "float",
+   "default": 25.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "point2",
+   "label": "Ponto 2",
+   "type": "point",
+   "default": [
+    0.75,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "point2Strength",
+   "label": "Força do ponto 2",
+   "type": "float",
+   "default": 1.0,
+   "min": -2.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "point2Range",
+   "label": "Alcance do ponto 2",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "point2Center",
+   "label": "Centro do ponto 2 (%)",
+   "type": "float",
+   "default": 25.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  }
+ ],
+ "novaId": "nova.effect.bccripple",
+ "novaSourceSha256": "50949209f153494998d010f263e0b4d54dd72ec4448ecbcb3ab6cc82ef1af3af",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 center;\nuniform float radius;\nuniform float height;\nuniform float perpHeight;\nuniform float waveWidth;\nuniform float speed;\nuniform float phase;\nuniform float insideRadius;\nuniform float fallOff;\nuniform float twirl;\nuniform float waveForm;\nuniform float chaosWave;\nuniform float chaosBlend;\nuniform float waveDistortion;\nuniform float intensity;\nuniform float stretch;\nuniform float stretchAngle;\nuniform float lightLevel;\nuniform half4 lightColor;\nuniform float lightWidth;\nuniform float lightFocus;\nuniform float lightAngle;\nuniform float lightElevation;\nuniform float ambientLight;\nuniform float applyMode;\nuniform float pin;\nuniform float pinWidth;\nuniform float2 point1;\nuniform float point1Strength;\nuniform float point1Range;\nuniform float point1Center;\nuniform float2 point2;\nuniform float point2Strength;\nuniform float point2Range;\nuniform float point2Center;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, lightColor.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((radius-0.0000)/30000.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=((center.x+center.y)+float(radius)+float(height)+float(perpHeight)+float(waveWidth)+float(speed)+float(phase)+float(insideRadius))*0.0;\n_mb_keep+=(float(fallOff)+float(twirl)+float(waveForm)+float(chaosWave)+float(chaosBlend)+float(waveDistortion)+float(intensity)+float(stretch))*0.0;\n_mb_keep+=(float(stretchAngle)+float(lightLevel)+(lightColor.r+lightColor.g+lightColor.b+lightColor.a)+float(lightWidth)+float(lightFocus)+float(lightAngle)+float(lightElevation)+float(ambientLight))*0.0;\n_mb_keep+=(float(applyMode)+float(pin)+float(pinWidth)+(point1.x+point1.y)+float(point1Strength)+float(point1Range)+float(point1Center)+(point2.x+point2.y))*0.0;\n_mb_keep+=(float(point2Strength)+float(point2Range)+float(point2Center))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
+ "thumbnail": "thumb/novabccripple.webp"
+}

@@ -1,0 +1,166 @@
+{
+ "id": "novatojifillbehind",
+ "name": "Fill Behind (Alight Motion) [toji-fillbehind]",
+ "category": "blur",
+ "suite": "Alight Motion",
+ "description": "Applies Fill Behind to the layer.",
+ "params": [
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0.05,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "saturation",
+   "label": "Saturation",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "brightness",
+   "label": "Brightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "gamma",
+   "label": "Gamma",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 9.99,
+   "step": 0.005
+  },
+  {
+   "id": "alpha",
+   "label": "Background Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "fgAlpha",
+   "label": "Fg Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "tintColor",
+   "label": "Tint Color",
+   "type": "color",
+   "default": "#ffff5566"
+  },
+  {
+   "id": "tintStrength",
+   "label": "Tint",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "edgeColor",
+   "label": "Edge Color",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "edgeStrength",
+   "label": "Edge Strength",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "scanLines",
+   "label": "Scan Line Strength",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "scanLineCount",
+   "label": "Scan Line Count",
+   "type": "float",
+   "default": 720.0,
+   "min": 100.0,
+   "max": 2160.0,
+   "step": 1.0
+  },
+  {
+   "id": "fgOffset",
+   "label": "Fg Offset",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "fgScale",
+   "label": "Fg Scale",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "bgOffset",
+   "label": "Background Offset",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "bgScale",
+   "label": "Background Scale",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 100.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "com.alightcreative.effects.fillbehind",
+ "novaSourceSha256": "11d7974c5f7cea741cc2a0dccf36b55ee5aba6196abfc7ccdf0d42703bf20f75",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float strength;\nuniform float feather;\nuniform float saturation;\nuniform float brightness;\nuniform float gamma;\nuniform float alpha;\nuniform float fgAlpha;\nuniform half4 tintColor;\nuniform float tintStrength;\nuniform half4 edgeColor;\nuniform float edgeStrength;\nuniform float scanLines;\nuniform float scanLineCount;\nuniform float2 fgOffset;\nuniform float fgScale;\nuniform float2 bgOffset;\nuniform float bgScale;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat rad=1.5+14.0*clamp((strength-0.0000)/2.0000, 0.0, 1.0);\nfloat4 acc=float4(0.0);\nfloat wsum=0.0;\nfor(int i=0;i<12;i++){\nfloat fi=float(i);\nfloat t=(fi+0.5)/12.0;\nfloat ang=fi*2.39996323;\nfloat2 off=float2(cos(ang), sin(ang))*(sqrt(t)*rad*2.0);\nfloat w=exp(-2.2*t);\nacc+=float4(_nv_sample_clamp(coord+off))*w;\nwsum+=w;\n}\nfloat4 _local_res=acc/max(wsum, 0.0001);\nfloat _mb_keep=0.0;\n_mb_keep+=(float(strength)+float(feather)+float(saturation)+float(brightness)+float(gamma)+float(alpha)+float(fgAlpha)+(tintColor.r+tintColor.g+tintColor.b+tintColor.a))*0.0;\n_mb_keep+=(float(tintStrength)+(edgeColor.r+edgeColor.g+edgeColor.b+edgeColor.a)+float(edgeStrength)+float(scanLines)+float(scanLineCount)+(fgOffset.x+fgOffset.y)+float(fgScale)+(bgOffset.x+bgOffset.y))*0.0;\n_mb_keep+=(float(bgScale))*0.0;\n_mb_keep*=0.0;\nreturn half4(clamp(_local_res+_mb_keep, float4(0.0), float4(1.0)));\n}\n",
+ "thumbnail": "thumb/novatojifillbehind.webp"
+}

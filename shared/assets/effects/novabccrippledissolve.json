@@ -1,0 +1,246 @@
+{
+ "id": "novabccrippledissolve",
+ "name": "BCC Ripple Dissolve (Boris FX)",
+ "category": "distort",
+ "suite": "Boris FX",
+ "description": "Boris Continuum's ripple transition: water rings that warp and light the layer while it fades away.",
+ "params": [
+  {
+   "id": "animation",
+   "label": "Animação",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Automática",
+    "Porcentagem"
+   ]
+  },
+  {
+   "id": "percentDone",
+   "label": "Porcentagem",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "radiusPeak",
+   "label": "Raio máximo",
+   "type": "float",
+   "default": 500.0,
+   "min": 0.0,
+   "max": 30000.0,
+   "step": 1.0
+  },
+  {
+   "id": "height",
+   "label": "Altura",
+   "type": "float",
+   "default": 30.0,
+   "min": 0.0,
+   "max": 300.0,
+   "step": 0.1
+  },
+  {
+   "id": "perpHeight",
+   "label": "Altura perpendicular",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 300.0,
+   "step": 0.1
+  },
+  {
+   "id": "waveWidth",
+   "label": "Largura da onda",
+   "type": "float",
+   "default": 50.0,
+   "min": 2.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "widthIncrease",
+   "label": "Aumento da largura (%)",
+   "type": "float",
+   "default": 300.0,
+   "min": -400.0,
+   "max": 400.0,
+   "step": 1.0
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 20.0,
+   "min": -200.0,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "speedDecel",
+   "label": "Desaceleração",
+   "type": "float",
+   "default": 100.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "phase",
+   "label": "Fase",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "insideRadius",
+   "label": "Raio interno",
+   "type": "float",
+   "default": 400.0,
+   "min": 0.0,
+   "max": 30000.0,
+   "step": 1.0
+  },
+  {
+   "id": "fallOff",
+   "label": "Queda",
+   "type": "float",
+   "default": 50.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "pinWidth",
+   "label": "Prender as bordas",
+   "type": "float",
+   "default": 8.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "lightLevel",
+   "label": "Nível da luz",
+   "type": "float",
+   "default": 75.0,
+   "min": 0.0,
+   "max": 400.0,
+   "step": 0.1
+  },
+  {
+   "id": "lightColor",
+   "label": "Cor da luz",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "lightWidth",
+   "label": "Largura da luz",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "lightFocus",
+   "label": "Foco da luz",
+   "type": "float",
+   "default": -90.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "lightAngle",
+   "label": "Ângulo da luz",
+   "type": "angle",
+   "default": 55.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "lightElevation",
+   "label": "Elevação da luz",
+   "type": "float",
+   "default": 75.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "applyMode",
+   "label": "Modo da luz",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Normal",
+    "Somar"
+   ]
+  },
+  {
+   "id": "dissolver",
+   "label": "Dissolver no fim",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "dissolveDuration",
+   "label": "Duração da dissolução",
+   "type": "float",
+   "default": 60.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "heightScale",
+   "label": "Escala da altura",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 0.1
+  },
+  {
+   "id": "widthScale",
+   "label": "Escala da largura",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 0.1
+  },
+  {
+   "id": "speedScale",
+   "label": "Escala da velocidade",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 0.1
+  }
+ ],
+ "novaId": "nova.effect.bccrippledissolve",
+ "novaSourceSha256": "65674fb4289b4205f0030a2da54deead3e92a79d39e54ea5945b8945a8f0ca4e",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float animation;\nuniform float percentDone;\nuniform float2 center;\nuniform float radiusPeak;\nuniform float height;\nuniform float perpHeight;\nuniform float waveWidth;\nuniform float widthIncrease;\nuniform float speed;\nuniform float speedDecel;\nuniform float phase;\nuniform float insideRadius;\nuniform float fallOff;\nuniform float pinWidth;\nuniform float lightLevel;\nuniform half4 lightColor;\nuniform float lightWidth;\nuniform float lightFocus;\nuniform float lightAngle;\nuniform float lightElevation;\nuniform float applyMode;\nuniform float dissolver;\nuniform float dissolveDuration;\nuniform float heightScale;\nuniform float widthScale;\nuniform float speedScale;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, lightColor.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((percentDone-0.0000)/100.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(animation)+float(percentDone)+(center.x+center.y)+float(radiusPeak)+float(height)+float(perpHeight)+float(waveWidth)+float(widthIncrease))*0.0;\n_mb_keep+=(float(speed)+float(speedDecel)+float(phase)+float(insideRadius)+float(fallOff)+float(pinWidth)+float(lightLevel)+(lightColor.r+lightColor.g+lightColor.b+lightColor.a))*0.0;\n_mb_keep+=(float(lightWidth)+float(lightFocus)+float(lightAngle)+float(lightElevation)+float(applyMode)+float(dissolver)+float(dissolveDuration)+float(heightScale))*0.0;\n_mb_keep+=(float(widthScale)+float(speedScale))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
+ "thumbnail": "thumb/novabccrippledissolve.webp"
+}

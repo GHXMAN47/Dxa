@@ -21,7 +21,7 @@
    "id": "blendWithOriginal",
    "label": "Blend With Original",
    "type": "float",
-   "default": 0.0,
+   "default": 0.25,
    "min": 0.0,
    "max": 1.0,
    "step": 0.01

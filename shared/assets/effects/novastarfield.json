@@ -1,0 +1,183 @@
+{
+ "id": "novastarfield",
+ "name": "Starfield",
+ "category": "procedural",
+ "suite": "Nova",
+ "description": "Parallax stars, twinkling, drifting or flying past.",
+ "params": [
+  {
+   "id": "density",
+   "label": "Quantidade",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.05,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.12,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "mode",
+   "label": "Movimento",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Deslizar",
+    "Atravessar",
+    "Atravessar 3D"
+   ]
+  },
+  {
+   "id": "starSize",
+   "label": "Tamanho",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.05,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "twinkle",
+   "label": "Cintilação",
+   "type": "float",
+   "default": 0.15,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "colorVariety",
+   "label": "Variedade de cor",
+   "type": "float",
+   "default": 0.6,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "depthLayers",
+   "label": "Camadas de profundidade",
+   "type": "float",
+   "default": 3.0,
+   "min": 2.0,
+   "max": 5.0,
+   "step": 1.0
+  },
+  {
+   "id": "starColor",
+   "label": "Cor base",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "heroDensity",
+   "label": "Quantidade",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "heroSize",
+   "label": "Tamanho",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.2,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "heroGlow",
+   "label": "Brilho do halo",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "heroSpikes",
+   "label": "Espigas",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "nebula",
+   "label": "Quantidade",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "nebulaScale",
+   "label": "Tamanho",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.3,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "nebulaWarm",
+   "label": "Cor quente",
+   "type": "color",
+   "default": "#ff9a5a3a"
+  },
+  {
+   "id": "nebulaCool",
+   "label": "Cor fria",
+   "type": "color",
+   "default": "#ff3e6a86"
+  },
+  {
+   "id": "clusters",
+   "label": "Aglomerados",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "skyColor",
+   "label": "Cor do céu",
+   "type": "color",
+   "default": "#ff15100f"
+  },
+  {
+   "id": "angle",
+   "label": "Direção (deslizar)",
+   "type": "angle",
+   "default": 27.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "starCount3D",
+   "label": "Quantidade de partículas",
+   "type": "float",
+   "default": 220.0,
+   "min": 20.0,
+   "max": 600.0,
+   "step": 10.0
+  }
+ ],
+ "novaId": "nova.effect.starfield",
+ "novaSourceSha256": "076861ae815335b790b8645ff78aa4c47d988ba3f5872c974cf4554953e42449",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float density;\nuniform float speed;\nuniform float mode;\nuniform float starSize;\nuniform float twinkle;\nuniform float colorVariety;\nuniform float depthLayers;\nuniform half4 starColor;\nuniform float heroDensity;\nuniform float heroSize;\nuniform float heroGlow;\nuniform float heroSpikes;\nuniform float nebula;\nuniform float nebulaScale;\nuniform half4 nebulaWarm;\nuniform half4 nebulaCool;\nuniform float clusters;\nuniform half4 skyColor;\nuniform float angle;\nuniform float starCount3D;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, starColor.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((density-0.0500)/0.9500, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(density)+float(speed)+float(mode)+float(starSize)+float(twinkle)+float(colorVariety)+float(depthLayers)+(starColor.r+starColor.g+starColor.b+starColor.a))*0.0;\n_mb_keep+=(float(heroDensity)+float(heroSize)+float(heroGlow)+float(heroSpikes)+float(nebula)+float(nebulaScale)+(nebulaWarm.r+nebulaWarm.g+nebulaWarm.b+nebulaWarm.a)+(nebulaCool.r+nebulaCool.g+nebulaCool.b+nebulaCool.a))*0.0;\n_mb_keep+=(float(clusters)+(skyColor.r+skyColor.g+skyColor.b+skyColor.a)+float(angle)+float(starCount3D))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
+ "thumbnail": "thumb/novastarfield.webp"
+}

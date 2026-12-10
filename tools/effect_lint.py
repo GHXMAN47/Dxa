@@ -838,8 +838,12 @@ def check_sksl_es2(shader: str, label: str, here):
                                 )
                                 if not is_lval:
                                     here(f"{label}: {tv}() out/inout arg {a_idx + 1} cannot assign to non-lvalue")
-                                elif at is not None and _base_scalar(exp) != _base_scalar(at):
-                                    here(f"{label}: {tv}() out/inout arg {a_idx + 1} expected {exp!r}, got {at!r}")
+                                else:
+                                    arg_ident = a[0][1]
+                                    if arg_ident in uniforms and not any(arg_ident in s for s in block_locals):
+                                        here(f"{label}: cannot modify immutable variable {arg_ident!r}")
+                                    if at is not None and _base_scalar(exp) != _base_scalar(at):
+                                        here(f"{label}: {tv}() out/inout arg {a_idx + 1} expected {exp!r}, got {at!r}")
                             if exp in _INT_TYPES and at in _FLOAT_TYPES:
                                 here(f"{label}: {tv}() arg {a_idx + 1} expected {exp!r}, got {at!r}")
                             elif exp in _FLOAT_VEC_TYPES and at in _FLOAT_SCALAR_TYPES:
@@ -847,10 +851,23 @@ def check_sksl_es2(shader: str, label: str, here):
                             elif exp in _FLOAT_VEC_TYPES and at in _FLOAT_VEC_TYPES and _vec_dim(exp) != _vec_dim(at):
                                 here(f"{label}: {tv}() arg {a_idx + 1} expected {exp!r}, got {at!r}")
 
+        # Prefix/postfix ++/-- on immutable uniforms
+        if brace_depth > 0 and tk == "OP" and tv in ("++", "--"):
+            if i + 1 < len(toks) and toks[i + 1][0] == "IDENT":
+                u_cand = toks[i + 1][1]
+                if u_cand in uniforms and not any(u_cand in s for s in block_locals):
+                    here(f"{label}: cannot modify immutable variable {u_cand!r}")
+            elif i > 0 and toks[i - 1][0] == "IDENT":
+                u_cand = toks[i - 1][1]
+                if u_cand in uniforms and not any(u_cand in s for s in block_locals):
+                    here(f"{label}: cannot modify immutable variable {u_cand!r}")
+
         # Assignment statements (x = expr; / x += expr; etc.)
-        elif brace_depth > 0 and tk == "IDENT" and tv in cur_env and i + 1 < len(toks) and toks[i + 1][1] in ("=", "+=", "-=", "*=", "/="):
+        elif brace_depth > 0 and tk == "IDENT" and tv in cur_env and i + 1 < len(toks) and toks[i + 1][1] in ("=", "+=", "-=", "*=", "/=", "%="):
             prev_tok = toks[i - 1] if i > 0 else None
             if not (prev_tok and prev_tok[0] == "IDENT" and prev_tok[1] in _SKSL_TYPES) and prev_tok != ("PUNCT", "."):
+                if tv in uniforms and not any(tv in s for s in block_locals):
+                    here(f"{label}: cannot modify immutable variable {tv!r}")
                 k = i + 2
                 rhs = []
                 d2 = 0
@@ -877,9 +894,11 @@ def check_sksl_es2(shader: str, label: str, here):
                     here(f"{label}: cannot assign {rt_full!r} to 'bool' in `{tv}`")
 
         # Swizzled assignment statements (x.xy = expr;)
-        elif brace_depth > 0 and tk == "IDENT" and tv in cur_env and i + 3 < len(toks) and toks[i + 1] == ("PUNCT", ".") and toks[i + 2][0] == "IDENT" and toks[i + 3][1] in ("=", "+=", "-=", "*=", "/="):
+        elif brace_depth > 0 and tk == "IDENT" and tv in cur_env and i + 3 < len(toks) and toks[i + 1] == ("PUNCT", ".") and toks[i + 2][0] == "IDENT" and toks[i + 3][1] in ("=", "+=", "-=", "*=", "/=", "%="):
             prev_tok = toks[i - 1] if i > 0 else None
             if not (prev_tok and prev_tok[0] == "IDENT" and prev_tok[1] in _SKSL_TYPES) and prev_tok != ("PUNCT", "."):
+                if tv in uniforms and not any(tv in s for s in block_locals):
+                    here(f"{label}: cannot modify immutable variable {tv!r}")
                 sw = toks[i + 2][1]
                 k = i + 4
                 rhs = []

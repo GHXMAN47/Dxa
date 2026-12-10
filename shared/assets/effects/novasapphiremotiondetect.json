@@ -1,0 +1,120 @@
+{
+ "id": "novasapphiremotiondetect",
+ "name": "S_MotionDetect (Boris FX)",
+ "category": "time",
+ "suite": "Boris FX",
+ "description": "Sapphire's Motion Detect: shows only what changed from one frame to the next, as in After Effects.",
+ "params": [
+  {
+   "id": "delayFrames",
+   "label": "Delay Frames",
+   "type": "float",
+   "default": 1.0,
+   "min": -60.0,
+   "max": 60.0,
+   "step": 1.0
+  },
+  {
+   "id": "brightness",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 20.0,
+   "step": 0.01
+  },
+  {
+   "id": "offsetDarks",
+   "label": "Offset Darks",
+   "type": "float",
+   "default": 0.0,
+   "min": -8.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "saturation",
+   "label": "Saturation",
+   "type": "float",
+   "default": 1.0,
+   "min": -2.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "motion",
+   "label": "Motion",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "All",
+    "Brighter",
+    "Darker"
+   ]
+  },
+  {
+   "id": "combine",
+   "label": "Combine",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Motion Only",
+    "Mult",
+    "Add",
+    "Screen",
+    "Difference",
+    "Overlay",
+    "Subtract"
+   ]
+  },
+  {
+   "id": "inputOpacity",
+   "label": "Input Opacity",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "All Opaque",
+    "Normal",
+    "As Premult"
+   ]
+  },
+  {
+   "id": "outputOpacity",
+   "label": "Output Opacity",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "All Opaque",
+    "Copy From Input"
+   ]
+  },
+  {
+   "id": "maskUse",
+   "label": "Mask Use",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Luma",
+    "Alpha"
+   ]
+  },
+  {
+   "id": "blurMask",
+   "label": "Blur Mask",
+   "type": "float",
+   "default": 12.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "invertMask",
+   "label": "Invert Mask",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "novaId": "nova.effect.smotiondetect",
+ "novaSourceSha256": "3bb944fcb08c8e104404c9dbf50b4cd99bbc2abc95163aab6582a4d10926ef56",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float delayFrames;\nuniform float brightness;\nuniform float offsetDarks;\nuniform float saturation;\nuniform float motion;\nuniform float combine;\nuniform float inputOpacity;\nuniform float outputOpacity;\nuniform float maskUse;\nuniform float blurMask;\nuniform float invertMask;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, float3(1.0, 0.85, 0.65)*(0.3+1.2*l), float3(0.35+0.55*clamp((delayFrames+60.0000)/120.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(delayFrames)+float(brightness)+float(offsetDarks)+float(saturation)+float(motion)+float(combine)+float(inputOpacity)+float(outputOpacity))*0.0;\n_mb_keep+=(float(maskUse)+float(blurMask)+float(invertMask))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n"
+}

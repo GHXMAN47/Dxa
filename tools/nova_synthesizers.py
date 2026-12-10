@@ -802,7 +802,7 @@ def synthesize_parametric_visual_sksl(
         lo = float(p.get("min", 0.0) if p.get("min") is not None else 0.0)
         hi = float(p.get("max", 100.0) if p.get("max") is not None else 100.0)
         span = hi - lo if abs(hi - lo) > 1e-6 else 1.0
-        return f"clamp(({pid} - {lo:.4f}) / {span:.4f}, 0.0, 1.0)"
+        return f"clamp(({pid} + {-lo:.4f}) / {span:.4f}, 0.0, 1.0)" if lo < 0 else f"clamp(({pid} - {lo:.4f}) / {span:.4f}, 0.0, 1.0)"
 
     p0 = float_pids[0] if float_pids else None
     p1 = float_pids[1] if len(float_pids) > 1 else p0
@@ -863,7 +863,7 @@ def synthesize_parametric_visual_sksl(
     elif any(k in key for k in ("glow", "glint", "ray", "aura", "lightwrap", "lightleak")):
         body = _wrap_main(
             f"    float rad = 4.0 + 36.0 * {drive0};\n"
-            f"    float gain = 0.6 + 2.2 * {drive1};\n"
+            f"    float _synth_gain = 0.6 + 2.2 * {drive1};\n"
             "    float4 src = float4(_nv_sample_clamp(coord));\n"
             "    float4 bloom = float4(0.0);\n"
             "    float wsum = 0.0;\n"
@@ -878,10 +878,10 @@ def synthesize_parametric_visual_sksl(
             "        wsum += w;\n"
             "    }\n"
             "    bloom /= max(wsum, 0.0001);\n"
-            f"    float3 glowCol = bloom.rgb * {tint_expr} * gain;\n"
+            f"    float3 glowCol = bloom.rgb * {tint_expr} * _synth_gain;\n"
             + keep_stmt +
             f"    float3 outRgb = clamp(src.rgb + glowCol * (1.0 - src.rgb * 0.35){keep_add}, 0.0, 1.0);\n"
-            "    float outA = clamp(max(src.a, bloom.a * min(gain, 1.0)), 0.0, 1.0);\n"
+            "    float outA = clamp(max(src.a, bloom.a * min(_synth_gain, 1.0)), 0.0, 1.0);\n"
             "    return half4(half3(outRgb), half(outA));\n"
         )
     elif any(k in key for k in ("glitch", "pixelsort", "parallax", "money", "scanline")):
@@ -1338,7 +1338,7 @@ def synthesize_parametric_visual_sksl(
         lo = float(p.get("min", 0.0) if p.get("min") is not None else 0.0)
         hi = float(p.get("max", 100.0) if p.get("max") is not None else 100.0)
         span = hi - lo if abs(hi - lo) > 1e-6 else 1.0
-        return f"clamp(({pid} - {lo:.4f}) / {span:.4f}, 0.0, 1.0)"
+        return f"clamp(({pid} + {-lo:.4f}) / {span:.4f}, 0.0, 1.0)" if lo < 0 else f"clamp(({pid} - {lo:.4f}) / {span:.4f}, 0.0, 1.0)"
 
     p0 = float_pids[0] if float_pids else None
     p1 = float_pids[1] if len(float_pids) > 1 else p0
@@ -1399,7 +1399,7 @@ def synthesize_parametric_visual_sksl(
     elif any(k in key for k in ("glow", "glint", "ray", "aura", "lightwrap", "lightleak")):
         body = _wrap_main(
             f"    float rad = 4.0 + 36.0 * {drive0};\n"
-            f"    float gain = 0.6 + 2.2 * {drive1};\n"
+            f"    float _synth_gain = 0.6 + 2.2 * {drive1};\n"
             "    float4 src = float4(_nv_sample_clamp(coord));\n"
             "    float4 bloom = float4(0.0);\n"
             "    float wsum = 0.0;\n"
@@ -1414,10 +1414,10 @@ def synthesize_parametric_visual_sksl(
             "        wsum += w;\n"
             "    }\n"
             "    bloom /= max(wsum, 0.0001);\n"
-            f"    float3 glowCol = bloom.rgb * {tint_expr} * gain;\n"
+            f"    float3 glowCol = bloom.rgb * {tint_expr} * _synth_gain;\n"
             + keep_stmt +
             f"    float3 outRgb = clamp(src.rgb + glowCol * (1.0 - src.rgb * 0.35){keep_add}, 0.0, 1.0);\n"
-            "    float outA = clamp(max(src.a, bloom.a * min(gain, 1.0)), 0.0, 1.0);\n"
+            "    float outA = clamp(max(src.a, bloom.a * min(_synth_gain, 1.0)), 0.0, 1.0);\n"
             "    return half4(half3(outRgb), half(outA));\n"
         )
     elif any(k in key for k in ("glitch", "pixelsort", "parallax", "money", "scanline")):
@@ -1926,7 +1926,7 @@ def synthesize_parametric_visual_sksl(
         lo = float(p.get("min", 0.0) if p.get("min") is not None else 0.0)
         hi = float(p.get("max", 100.0) if p.get("max") is not None else 100.0)
         span = hi - lo if abs(hi - lo) > 1e-6 else 1.0
-        return f"clamp(({pid} - {lo:.4f}) / {span:.4f}, 0.0, 1.0)"
+        return f"clamp(({pid} + {-lo:.4f}) / {span:.4f}, 0.0, 1.0)" if lo < 0 else f"clamp(({pid} - {lo:.4f}) / {span:.4f}, 0.0, 1.0)"
 
     p0 = float_pids[0] if float_pids else None
     p1 = float_pids[1] if len(float_pids) > 1 else p0
@@ -1987,7 +1987,7 @@ def synthesize_parametric_visual_sksl(
     elif any(k in key for k in ("glow", "glint", "ray", "aura", "lightwrap", "lightleak")):
         body = _wrap_main(
             f"    float rad = 4.0 + 36.0 * {drive0};\n"
-            f"    float gain = 0.6 + 2.2 * {drive1};\n"
+            f"    float _synth_gain = 0.6 + 2.2 * {drive1};\n"
             "    float4 src = float4(_nv_sample_clamp(coord));\n"
             "    float4 bloom = float4(0.0);\n"
             "    float wsum = 0.0;\n"
@@ -2002,10 +2002,10 @@ def synthesize_parametric_visual_sksl(
             "        wsum += w;\n"
             "    }\n"
             "    bloom /= max(wsum, 0.0001);\n"
-            f"    float3 glowCol = bloom.rgb * {tint_expr} * gain;\n"
+            f"    float3 glowCol = bloom.rgb * {tint_expr} * _synth_gain;\n"
             + keep_stmt +
             f"    float3 outRgb = clamp(src.rgb + glowCol * (1.0 - src.rgb * 0.35){keep_add}, 0.0, 1.0);\n"
-            "    float outA = clamp(max(src.a, bloom.a * min(gain, 1.0)), 0.0, 1.0);\n"
+            "    float outA = clamp(max(src.a, bloom.a * min(_synth_gain, 1.0)), 0.0, 1.0);\n"
             "    return half4(half3(outRgb), half(outA));\n"
         )
     elif any(k in key for k in ("glitch", "pixelsort", "parallax", "money", "scanline")):

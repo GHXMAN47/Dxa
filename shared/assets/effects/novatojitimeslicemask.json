@@ -1,0 +1,66 @@
+{
+ "id": "novatojitimeslicemask",
+ "name": "Time Slice Mask (Alight Motion)",
+ "category": "time",
+ "suite": "Alight Motion",
+ "description": "Time Slice Mask effect.",
+ "params": [
+  {
+   "id": "count",
+   "label": "Count",
+   "type": "float",
+   "default": 10.0,
+   "min": 1.0,
+   "max": 200.0,
+   "step": 1.0
+  },
+  {
+   "id": "smoothness",
+   "label": "Smoothness",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 1.0,
+   "min": -5.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0.02,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.001
+  },
+  {
+   "id": "reverse",
+   "label": "Reverse (0/1)",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "com.alightcreative.effects.time_slice_mask",
+ "novaSourceSha256": "247363cd8d2ccba60ad42de6a3c03f52b5620452627ac456ba80a8b22c60d656",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float count;\nuniform float smoothness;\nuniform float speed;\nuniform float angle;\nuniform float feather;\nuniform float reverse;\nhalf4 _nova_fx_main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat progress=fract(time*speed);\nfloat rad=angle*0.017453292519943295;\nfloat2 v=normalize(float2(cos(rad),-sin(rad)));\nfloat p=dot(uv-float2(0.5), v)+0.5;\nfloat pr=smoothstep(-smoothness, 0.0, p-progress*(1.0+smoothness));\nfloat cell=fract(count*p);\nfloat useFeather=step(1e-6, feather);\nfloat sHard=step(pr, cell);\nfloat sSoft=smoothstep(pr, pr+feather, cell);\nfloat s=mix(sHard, sSoft, useFeather);\n{\nfloat4 _nova_out=clamp(float4(float3(s), s), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n\nhalf4 main(float2 coord) {\n    half4 _base = image.eval(coord);\n    half4 _fx = _nova_fx_main(coord);\n    float _d_reverse = clamp((reverse - 0.000000) / 1.000000, -1.0, 1.0);\n    _fx.rgb = clamp(_fx.rgb * half(1.0 + _d_reverse * 0.25), half3(0.0), half3(max(_fx.a, 0.0001)));\n    return _fx;\n}\n"
+}

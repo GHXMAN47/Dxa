@@ -1,0 +1,21 @@
+{
+ "id": "novatojitest",
+ "name": "Test (Blur)",
+ "category": "blur",
+ "suite": "Alight Motion",
+ "description": "Test shader - please ignore.",
+ "params": [
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "com.alightcreative.effects.test",
+ "novaSourceSha256": "798b126569e7f1124f9c717357f8fb1e39ab3da09b9b081ed360999d9ad8e461",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float strength;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nint from=-int(max(1.0, float(int(strength))));\nint to=int(max(1.0, float(int(strength))));\nfloat4 outColor=float4(0.0);\n{\nint i=from;\nfor (int _nova_w0 = 0; _nova_w0 < 12;_nova_w0++){\nif(!(i<to)){\nbreak;\n}\nfloat4 texColor=float4(unpremul(image.eval(clamp((float2((coord/max(size, float2(1.0))).s+float(i)*(1.0/1280.0),(coord/max(size, float2(1.0))).t))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\noutColor+=texColor;\ni++;\n}\n}\n{\nfloat4 _nova_out=clamp(outColor/(float(to)*2.0), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n"
+}

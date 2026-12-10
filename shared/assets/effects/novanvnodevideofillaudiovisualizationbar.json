@@ -1,0 +1,111 @@
+{
+ "id": "novanvnodevideofillaudiovisualizationbar",
+ "name": "Fill Audiovisualization Bar (NV)",
+ "category": "color",
+ "suite": "Node Video",
+ "description": "NodeVideo effect 'NodeVideo/Fill_AudioVisualization_bar', decompiled do bundle .unity3d.",
+ "params": [
+  {
+   "id": "_use_inner_mask",
+   "label": "Use Inner Mask",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_b_clip_mask",
+   "label": "B Clip Mask",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_show_inner_mask",
+   "label": "Show Inner Mask",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_scale",
+   "label": "Scale",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_invert",
+   "label": "Invert",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  },
+  {
+   "id": "_band_count",
+   "label": "Band Count",
+   "type": "float",
+   "default": 4.0,
+   "min": 1.0,
+   "max": 32.0,
+   "step": 1.0
+  },
+  {
+   "id": "_offset",
+   "label": "Offset",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "_color1",
+   "label": "Color1",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "_color2",
+   "label": "Color2",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "_color3",
+   "label": "Color3",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "_color4",
+   "label": "Color4",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "_blend_mode",
+   "label": "Blend Mode",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nv.effect.nodevideo-fill-audiovisualization-bar",
+ "novaSourceSha256": "a1bd59cc77d950012d15c623fc43429df4520338cab9f84da30c07d8a77c8a92",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _use_inner_mask;\nuniform float _b_clip_mask;\nuniform float _show_inner_mask;\nuniform float2 _scale;\nuniform float _invert;\nuniform float _band_count;\nuniform float _offset;\nuniform half4 _color1;\nuniform half4 _color2;\nuniform half4 _color3;\nuniform half4 _color4;\nuniform float _blend_mode;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, _color1.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((_use_inner_mask-0.0000)/1.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(_use_inner_mask)+float(_b_clip_mask)+float(_show_inner_mask)+(_scale.x+_scale.y)+float(_invert)+float(_band_count)+float(_offset)+(_color1.r+_color1.g+_color1.b+_color1.a))*0.0;\n_mb_keep+=((_color2.r+_color2.g+_color2.b+_color2.a)+(_color3.r+_color3.g+_color3.b+_color3.a)+(_color4.r+_color4.g+_color4.b+_color4.a)+float(_blend_mode))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n"
+}

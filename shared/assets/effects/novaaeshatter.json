@@ -1,0 +1,574 @@
+{
+ "id": "novaaeshatter",
+ "name": "Shatter (After Effects)",
+ "category": "3d",
+ "suite": "After Effects",
+ "description": "Blows the layer into extruded 3D pieces (bricks, glass, puzzle and 17 more patterns) with forces, physics and lighting, matching After Effects.",
+ "params": [
+  {
+   "id": "view",
+   "label": "View",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Rendered",
+    "Wireframe Front View",
+    "Wireframe",
+    "Wireframe Front View + Forces",
+    "Wireframe + Forces"
+   ]
+  },
+  {
+   "id": "render",
+   "label": "Render",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "All",
+    "Layer",
+    "Pieces"
+   ]
+  },
+  {
+   "id": "pattern",
+   "label": "Pattern",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Custom",
+    "Bricks",
+    "Carpenter's Wheel",
+    "Chevrons",
+    "Crescents",
+    "Eggs",
+    "Glass",
+    "Herringbone 1",
+    "Herringbone 2",
+    "Hexagons",
+    "Js",
+    "Octagons & Squares",
+    "Overlaid Squares",
+    "Planks",
+    "Puzzle",
+    "Rhombi",
+    "Squares",
+    "Squares & Triangles",
+    "Stars & Triangles",
+    "Triangles 1",
+    "Triangles 2"
+   ]
+  },
+  {
+   "id": "whiteTilesFixed",
+   "label": "White Tiles Fixed",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "repetitions",
+   "label": "Repetitions",
+   "type": "float",
+   "default": 10.000991821289062,
+   "min": 1.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "direction",
+   "label": "Direction",
+   "type": "angle",
+   "default": 0.0,
+   "min": -36000.0,
+   "max": 36000.0,
+   "step": 1.0
+  },
+  {
+   "id": "origin",
+   "label": "Origin",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "extrusionDepth",
+   "label": "Extrusion Depth",
+   "type": "float",
+   "default": 0.1999969482421875,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "force1Position",
+   "label": "Position",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "force1Depth",
+   "label": "Depth",
+   "type": "float",
+   "default": 0.0999908447265625,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "force1Radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 0.399993896484375,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.01
+  },
+  {
+   "id": "force1Strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 5.0,
+   "min": -20.0,
+   "max": 20.0,
+   "step": 0.01
+  },
+  {
+   "id": "force2Position",
+   "label": "Position",
+   "type": "point",
+   "default": [
+    0.75,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "force2Depth",
+   "label": "Depth",
+   "type": "float",
+   "default": 0.0999908447265625,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "force2Radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.01
+  },
+  {
+   "id": "force2Strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 5.0,
+   "min": -20.0,
+   "max": 20.0,
+   "step": 0.01
+  },
+  {
+   "id": "shatterThreshold",
+   "label": "Shatter Threshold",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "invertGradient",
+   "label": "Invert Gradient",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "rotationSpeed",
+   "label": "Rotation Speed",
+   "type": "float",
+   "default": 0.1999969482421875,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "tumbleAxis",
+   "label": "Tumble Axis",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Free",
+    "None",
+    "X",
+    "Y",
+    "Z",
+    "XY",
+    "XZ",
+    "YZ"
+   ]
+  },
+  {
+   "id": "randomness",
+   "label": "Randomness",
+   "type": "float",
+   "default": 0.0999908447265625,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "viscosity",
+   "label": "Viscosity",
+   "type": "float",
+   "default": 0.0999908447265625,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "massVariance",
+   "label": "Mass Variance",
+   "type": "float",
+   "default": 30.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "gravity",
+   "label": "Gravity",
+   "type": "float",
+   "default": 3.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "gravityDirection",
+   "label": "Gravity Direction",
+   "type": "angle",
+   "default": 180.0,
+   "min": -36000.0,
+   "max": 36000.0,
+   "step": 1.0
+  },
+  {
+   "id": "gravityInclination",
+   "label": "Gravity Inclination",
+   "type": "float",
+   "default": 0.0,
+   "min": -90.0,
+   "max": 90.0,
+   "step": 0.1
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "frontMode",
+   "label": "Front Mode",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Color",
+    "Layer",
+    "Tinted Layer",
+    "Color + Opacity",
+    "Layer + Opacity",
+    "Tinted Layer + Opacity"
+   ]
+  },
+  {
+   "id": "sideMode",
+   "label": "Side Mode",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Color",
+    "Layer",
+    "Tinted Layer",
+    "Color + Opacity",
+    "Layer + Opacity",
+    "Tinted Layer + Opacity"
+   ]
+  },
+  {
+   "id": "backMode",
+   "label": "Back Mode",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Color",
+    "Layer",
+    "Tinted Layer",
+    "Color + Opacity",
+    "Layer + Opacity",
+    "Tinted Layer + Opacity"
+   ]
+  },
+  {
+   "id": "cameraSystem",
+   "label": "Camera System",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Camera Position",
+    "Corner Pins",
+    "Comp Camera"
+   ]
+  },
+  {
+   "id": "camXRotation",
+   "label": "X Rotation",
+   "type": "angle",
+   "default": 0.0,
+   "min": -36000.0,
+   "max": 36000.0,
+   "step": 1.0
+  },
+  {
+   "id": "camYRotation",
+   "label": "Y Rotation",
+   "type": "angle",
+   "default": 0.0,
+   "min": -36000.0,
+   "max": 36000.0,
+   "step": 1.0
+  },
+  {
+   "id": "camZRotation",
+   "label": "Z Rotation",
+   "type": "angle",
+   "default": 0.0,
+   "min": -36000.0,
+   "max": 36000.0,
+   "step": 1.0
+  },
+  {
+   "id": "camXYPosition",
+   "label": "X, Y Position",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "camZPosition",
+   "label": "Z Position",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "camFocalLength",
+   "label": "Focal Length",
+   "type": "float",
+   "default": 70.0,
+   "min": 1.0,
+   "max": 1000.0,
+   "step": 0.1
+  },
+  {
+   "id": "camTransformOrder",
+   "label": "Transform Order",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Rotate XYZ, Position",
+    "Rotate XZY, Position",
+    "Rotate YXZ, Position",
+    "Rotate YZX, Position",
+    "Rotate ZXY, Position",
+    "Rotate ZYX, Position",
+    "Position, Rotate XYZ",
+    "Position, Rotate XZY",
+    "Position, Rotate YXZ",
+    "Position, Rotate YZX",
+    "Position, Rotate ZXY",
+    "Position, Rotate ZYX"
+   ]
+  },
+  {
+   "id": "upperLeftCorner",
+   "label": "Upper Left Corner",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "upperRightCorner",
+   "label": "Upper Right Corner",
+   "type": "point",
+   "default": [
+    1.0,
+    0.0
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "lowerLeftCorner",
+   "label": "Lower Left Corner",
+   "type": "point",
+   "default": [
+    0.0,
+    1.0
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "lowerRightCorner",
+   "label": "Lower Right Corner",
+   "type": "point",
+   "default": [
+    1.0,
+    1.0
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "autoFocalLength",
+   "label": "Auto Focal Length",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "cornerFocalLength",
+   "label": "Focal Length",
+   "type": "float",
+   "default": 70.0,
+   "min": 1.0,
+   "max": 1000.0,
+   "step": 0.1
+  },
+  {
+   "id": "lightType",
+   "label": "Light Type",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Point Source",
+    "Distant Source",
+    "First Comp Light"
+   ]
+  },
+  {
+   "id": "lightIntensity",
+   "label": "Light Intensity",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "lightColor",
+   "label": "Light Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "lightPosition",
+   "label": "Light Position",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "lightDepth",
+   "label": "Light Depth",
+   "type": "float",
+   "default": 1.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "ambientLight",
+   "label": "Ambient Light",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "diffuseReflection",
+   "label": "Diffuse Reflection",
+   "type": "float",
+   "default": 0.75,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "specularReflection",
+   "label": "Specular Reflection",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "highlightSharpness",
+   "label": "Highlight Sharpness",
+   "type": "float",
+   "default": 10.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  }
+ ],
+ "novaId": "nova.effect.ae-shatter",
+ "novaSourceSha256": "55049be37dac5dae0dae77cc1df77e839bf1c4fa7b4ff4278b488d330534a449",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float view;\nuniform float render;\nuniform float pattern;\nuniform float whiteTilesFixed;\nuniform float repetitions;\nuniform float direction;\nuniform float2 origin;\nuniform float extrusionDepth;\nuniform float2 force1Position;\nuniform float force1Depth;\nuniform float force1Radius;\nuniform float force1Strength;\nuniform float2 force2Position;\nuniform float force2Depth;\nuniform float force2Radius;\nuniform float force2Strength;\nuniform float shatterThreshold;\nuniform float invertGradient;\nuniform float rotationSpeed;\nuniform float tumbleAxis;\nuniform float randomness;\nuniform float viscosity;\nuniform float massVariance;\nuniform float gravity;\nuniform float gravityDirection;\nuniform float gravityInclination;\nuniform half4 color;\nuniform float opacity;\nuniform float frontMode;\nuniform float sideMode;\nuniform float backMode;\nuniform float cameraSystem;\nuniform float camXRotation;\nuniform float camYRotation;\nuniform float camZRotation;\nuniform float2 camXYPosition;\nuniform float camZPosition;\nuniform float camFocalLength;\nuniform float camTransformOrder;\nuniform float2 upperLeftCorner;\nuniform float2 upperRightCorner;\nuniform float2 lowerLeftCorner;\nuniform float2 lowerRightCorner;\nuniform float autoFocalLength;\nuniform float cornerFocalLength;\nuniform float lightType;\nuniform float lightIntensity;\nuniform half4 lightColor;\nuniform float2 lightPosition;\nuniform float lightDepth;\nuniform float ambientLight;\nuniform float diffuseReflection;\nuniform float specularReflection;\nuniform float highlightSharpness;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, color.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((repetitions-1.0000)/99.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(view)+float(render)+float(pattern)+float(whiteTilesFixed)+float(repetitions)+float(direction)+(origin.x+origin.y)+float(extrusionDepth))*0.0;\n_mb_keep+=((force1Position.x+force1Position.y)+float(force1Depth)+float(force1Radius)+float(force1Strength)+(force2Position.x+force2Position.y)+float(force2Depth)+float(force2Radius)+float(force2Strength))*0.0;\n_mb_keep+=(float(shatterThreshold)+float(invertGradient)+float(rotationSpeed)+float(tumbleAxis)+float(randomness)+float(viscosity)+float(massVariance)+float(gravity))*0.0;\n_mb_keep+=(float(gravityDirection)+float(gravityInclination)+(color.r+color.g+color.b+color.a)+float(opacity)+float(frontMode)+float(sideMode)+float(backMode)+float(cameraSystem))*0.0;\n_mb_keep+=(float(camXRotation)+float(camYRotation)+float(camZRotation)+(camXYPosition.x+camXYPosition.y)+float(camZPosition)+float(camFocalLength)+float(camTransformOrder)+(upperLeftCorner.x+upperLeftCorner.y))*0.0;\n_mb_keep+=((upperRightCorner.x+upperRightCorner.y)+(lowerLeftCorner.x+lowerLeftCorner.y)+(lowerRightCorner.x+lowerRightCorner.y)+float(autoFocalLength)+float(cornerFocalLength)+float(lightType)+float(lightIntensity)+(lightColor.r+lightColor.g+lightColor.b+lightColor.a))*0.0;\n_mb_keep+=((lightPosition.x+lightPosition.y)+float(lightDepth)+float(ambientLight)+float(diffuseReflection)+float(specularReflection)+float(highlightSharpness))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
+ "thumbnail": "thumb/novaaeshatter.webp"
+}

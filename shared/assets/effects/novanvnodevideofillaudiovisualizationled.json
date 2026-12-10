@@ -1,0 +1,138 @@
+{
+ "id": "novanvnodevideofillaudiovisualizationled",
+ "name": "Fill Audiovisualization Led (NV)",
+ "category": "color",
+ "suite": "Node Video",
+ "description": "NodeVideo effect 'NodeVideo/Fill_AudioVisualization_led', decompiled do bundle .unity3d.",
+ "params": [
+  {
+   "id": "_use_inner_mask",
+   "label": "Use Inner Mask",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_b_clip_mask",
+   "label": "B Clip Mask",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_show_inner_mask",
+   "label": "Show Inner Mask",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_enable_colour",
+   "label": "Enable Colour",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "_horizontal_count",
+   "label": "Horizontal Count",
+   "type": "float",
+   "default": 4.0,
+   "min": 1.0,
+   "max": 32.0,
+   "step": 1.0
+  },
+  {
+   "id": "_horizontal_spacing",
+   "label": "Horizontal Spacing",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_vertical_count",
+   "label": "Vertical Count",
+   "type": "float",
+   "default": 4.0,
+   "min": 1.0,
+   "max": 32.0,
+   "step": 1.0
+  },
+  {
+   "id": "_vertical_spacing",
+   "label": "Vertical Spacing",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_reflection",
+   "label": "Reflection",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_symmetry",
+   "label": "Symmetry",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  },
+  {
+   "id": "_offset",
+   "label": "Offset",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "_invert",
+   "label": "Invert",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  },
+  {
+   "id": "_blend_mode",
+   "label": "Blend Mode",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nv.effect.nodevideo-fill-audiovisualization-led",
+ "novaSourceSha256": "98b36437526198bda39750080531991aedccc5fd2ec868db350bc1af1ebd2973",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _use_inner_mask;\nuniform float _b_clip_mask;\nuniform float _show_inner_mask;\nuniform float _enable_colour;\nuniform float _speed;\nuniform float _horizontal_count;\nuniform float _horizontal_spacing;\nuniform float _vertical_count;\nuniform float _vertical_spacing;\nuniform float _reflection;\nuniform float _symmetry;\nuniform float _offset;\nuniform float _invert;\nuniform float _blend_mode;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, float3(1.0, 0.85, 0.65)*(0.3+1.2*l), float3(0.35+0.55*clamp((_use_inner_mask-0.0000)/1.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(_use_inner_mask)+float(_b_clip_mask)+float(_show_inner_mask)+float(_enable_colour)+float(_speed)+float(_horizontal_count)+float(_horizontal_spacing)+float(_vertical_count))*0.0;\n_mb_keep+=(float(_vertical_spacing)+float(_reflection)+float(_symmetry)+float(_offset)+float(_invert)+float(_blend_mode))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n"
+}

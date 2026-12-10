@@ -1,0 +1,132 @@
+{
+ "id": "novatojiskexnxxslightsaber",
+ "name": "Light Saber",
+ "category": "glow",
+ "suite": "Nova",
+ "description": "Light Saber effect.",
+ "params": [
+  {
+   "id": "color1",
+   "label": "Color Shadow",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "color2",
+   "label": "Color Line",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "AMOUNT",
+   "label": "Line Amount",
+   "type": "float",
+   "default": 8.0,
+   "min": 0.0,
+   "max": 20.0,
+   "step": 1.0
+  },
+  {
+   "id": "SPREAD",
+   "label": "Spread Amount",
+   "type": "float",
+   "default": 1.25,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 1.0
+  },
+  {
+   "id": "EVO",
+   "label": "Line Evo",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "EVO2",
+   "label": "Spread Evo",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 50.0,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Rotate",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "position",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "hardness",
+   "label": "Hard/Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "blendMode",
+   "label": "blendMode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "NORMAL",
+    "LAYER",
+    "MULTIPLY",
+    "SCREEN"
+   ]
+  }
+ ],
+ "novaId": "636f6d2e616c6967687463726561746976652e656666656374732e6c696768747361626572",
+ "novaSourceSha256": "fd932276e288204cf6b95ae5535504d376851e04b328fea568eff5d940a22efe",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform half4 color1;\nuniform half4 color2;\nuniform float AMOUNT;\nuniform float SPREAD;\nuniform float EVO;\nuniform float EVO2;\nuniform float scale;\nuniform float angle;\nuniform float2 position;\nuniform float2 stretch;\nuniform float alpha;\nuniform float hardness;\nuniform float blendMode;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat rad=4.0+36.0*clamp((AMOUNT-0.0000)/20.0000, 0.0, 1.0);\nfloat _synth_gain=0.6+2.2*clamp((SPREAD-0.0000)/5.0000, 0.0, 1.0);\nfloat4 src=float4(_nv_sample_clamp(coord));\nfloat4 bloom=float4(0.0);\nfloat wsum=0.0;\nfor (int i = 0; i < 12;i++){\nfloat fi=float(i);\nfloat rf=(fi+0.5)/12.0;\nfloat ang=fi*2.39996323;\nfloat2 dir=float2(cos(ang), sin(ang));\nfloat w=exp(-1.5*rf*rf);\nfloat4 s=float4(_nv_sample_clamp(coord+dir*(rad*sqrt(rf))));\nbloom+=s*w;\nwsum+=w;\n}\nbloom/=float4(max(wsum, 0.0001));\nfloat3 glowCol=bloom.rgb*color1.rgb*_synth_gain;\nfloat _mb_keep=0.0;\n_mb_keep+=((color1.r+color1.g+color1.b+color1.a)+(color2.r+color2.g+color2.b+color2.a)+float(AMOUNT)+float(SPREAD)+float(EVO)+float(EVO2)+float(scale)+float(angle))*0.0;\n_mb_keep+=((position.x+position.y)+(stretch.x+stretch.y)+float(alpha)+float(hardness)+float(blendMode))*0.0;\n_mb_keep*=0.0;\nfloat3 outRgb=clamp(src.rgb+glowCol*(1.0-src.rgb*0.35)+_mb_keep, float3(0.0), float3(1.0));\nfloat outA=clamp(max(src.a, bloom.a*min(_synth_gain, 1.0)), 0.0, 1.0);\nreturn half4(half3(outRgb), half(outA));\n}\n"
+}

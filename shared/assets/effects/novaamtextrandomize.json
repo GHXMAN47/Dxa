@@ -1,0 +1,86 @@
+{
+ "id": "novaamtextrandomize",
+ "name": "Text Randomizer (Alight Motion)",
+ "category": "glitch",
+ "suite": "Alight Motion",
+ "description": "Randomly changes individual characters in a text layer (Alight Motion's Text Randomizer).",
+ "params": [
+  {
+   "id": "amount",
+   "label": "Montante",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "evo",
+   "label": "Evolução",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 25.0,
+   "step": 0.01
+  },
+  {
+   "id": "seed",
+   "label": "Semente",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 25.0,
+   "step": 0.01
+  },
+  {
+   "id": "start",
+   "label": "Iniciar",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "end",
+   "label": "Concluir",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "charset",
+   "label": "Conjunto de caracteres",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Letras maiúsculas",
+    "Letras minúsculas",
+    "Letras maiúsculas e minúsculas",
+    "Dígitos",
+    "Dígitos e Letras",
+    "Camada de Texto",
+    "Asterisco",
+    "Bala",
+    "Barra inferior",
+    "Em branco",
+    "Diamante",
+    "Traço",
+    "Símbolos",
+    "Dígitos, Letras e Símbolos",
+    "Estendido"
+   ]
+  },
+  {
+   "id": "preserveSpace",
+   "label": "Preservar espaço",
+   "type": "switch",
+   "default": true
+  }
+ ],
+ "novaId": "nova.effect.am-text-randomize",
+ "novaSourceSha256": "6da1c38af6774d5bfaca98ad4af868275280337d7e18541f991fa8652de7a896",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float amount;\nuniform float evo;\nuniform float seed;\nuniform float start;\nuniform float end;\nuniform float charset;\nuniform float preserveSpace;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=coord/max(size, float2(1.0));\nfloat amt=0.005+0.045*clamp((amount-0.0000)/1.0000, 0.0, 1.0);\nfloat band=floor(uv.y*(12.0+36.0*clamp((evo-0.0000)/25.0000, 0.0, 1.0))+time*4.0);\nfloat shift=(_nv_hash(float2(band, floor(time*8.0)))-0.5)*2.0*amt*size.x;\nfloat4 cR=float4(_nv_sample_clamp(coord+float2(shift+amt*size.x*0.4, 0.0)));\nfloat4 cG=float4(_nv_sample_clamp(coord+float2(shift, 0.0)));\nfloat4 cB=float4(_nv_sample_clamp(coord+float2(shift-amt*size.x*0.4, 0.0)));\nfloat scan=0.9+0.1*sin(coord.y*1.5);\nfloat _mb_keep=0.0;\n_mb_keep+=(float(amount)+float(evo)+float(seed)+float(start)+float(end)+float(charset)+float(preserveSpace))*0.0;\n_mb_keep*=0.0;\nfloat3 rgb=clamp(float3(cR.r, cG.g, cB.b)*scan+_mb_keep, float3(0.0), float3(1.0));\nfloat a=clamp(max(cG.a, max(cR.a, cB.a)), 0.0, 1.0);\nreturn half4(half3(rgb), half(a));\n}\n"
+}

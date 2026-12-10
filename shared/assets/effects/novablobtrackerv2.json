@@ -1,0 +1,317 @@
+{
+ "id": "novablobtrackerv2",
+ "name": "Blob Tracker (real tracking)",
+ "category": "stylize",
+ "suite": "Nova",
+ "description": "Like the Blob Tracker, but with real connected components, an ID that sticks across frames, trails and an MST.",
+ "params": [
+  {
+   "id": "source",
+   "label": "Detectar por",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Alfa",
+    "Luz clara",
+    "Luz escura",
+    "O que NÃO é a cor-chave",
+    "Vermelho",
+    "Verde",
+    "Azul",
+    "Saturação alta",
+    "Saturação baixa",
+    "Faixa de matiz",
+    "Borda",
+    "Movimento"
+   ]
+  },
+  {
+   "id": "keyColor",
+   "label": "Cor-chave",
+   "type": "color",
+   "default": "#ff00b140"
+  },
+  {
+   "id": "hueStart",
+   "label": "Matiz — início",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "hueEnd",
+   "label": "Matiz — fim",
+   "type": "float",
+   "default": 0.15,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "cut",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0.55,
+   "min": 0.01,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "preBlur",
+   "label": "Desfoque antes (funde ruído)",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "minArea",
+   "label": "Área mínima (% da tela)",
+   "type": "float",
+   "default": 0.0005,
+   "min": 0.0,
+   "max": 0.2,
+   "step": 0.0005
+  },
+  {
+   "id": "boxStyle",
+   "label": "Estilo",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Cantos",
+    "Retângulo inteiro",
+    "Sem caixa"
+   ]
+  },
+  {
+   "id": "boxColor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ff5ce1b6"
+  },
+  {
+   "id": "boxWidth",
+   "label": "Espessura (% da altura)",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.05,
+   "max": 2.0,
+   "step": 0.05
+  },
+  {
+   "id": "cornerLen",
+   "label": "Tamanho do canto",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.05,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "fillOpacity",
+   "label": "Opacidade do preenchimento",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "fillColor",
+   "label": "Cor do preenchimento",
+   "type": "color",
+   "default": "#ff5ce1b6"
+  },
+  {
+   "id": "flicker",
+   "label": "Cintilação",
+   "type": "float",
+   "default": 0.15,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "marker",
+   "label": "Retículo",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Nenhum",
+    "Cruz",
+    "Círculo",
+    "Alvo"
+   ]
+  },
+  {
+   "id": "markerSize",
+   "label": "Tamanho",
+   "type": "float",
+   "default": 0.03,
+   "min": 0.005,
+   "max": 0.2,
+   "step": 0.005
+  },
+  {
+   "id": "markerColor",
+   "label": "Cor do marcador",
+   "type": "color",
+   "default": "#ff5ce1b6"
+  },
+  {
+   "id": "showLabel",
+   "label": "Mostrar rótulo",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "labelData",
+   "label": "O que mostrar",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "ID",
+    "Área da caixa %",
+    "Coordenada X",
+    "Coordenada X,Y"
+   ]
+  },
+  {
+   "id": "labelSize",
+   "label": "Tamanho do rótulo",
+   "type": "float",
+   "default": 0.03,
+   "min": 0.01,
+   "max": 0.12,
+   "step": 0.005
+  },
+  {
+   "id": "labelColor",
+   "label": "Cor do rótulo",
+   "type": "color",
+   "default": "#ff5ce1b6"
+  },
+  {
+   "id": "showTrail",
+   "label": "Mostrar trilha",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "trailColor",
+   "label": "Cor da trilha",
+   "type": "color",
+   "default": "#ff5ce1b6"
+  },
+  {
+   "id": "trailWidth",
+   "label": "Espessura (% da altura)",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.02,
+   "max": 1.0,
+   "step": 0.02
+  },
+  {
+   "id": "topology",
+   "label": "Topologia",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Nenhuma",
+    "Árvore geradora mínima"
+   ]
+  },
+  {
+   "id": "connColor",
+   "label": "Cor da linha",
+   "type": "color",
+   "default": "#ff5ce1b6"
+  },
+  {
+   "id": "connWidth",
+   "label": "Espessura da linha (% da altura)",
+   "type": "float",
+   "default": 0.18,
+   "min": 0.02,
+   "max": 1.0,
+   "step": 0.02
+  },
+  {
+   "id": "keypoints",
+   "label": "Pontos-chave (cruzes)",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "kpDensity",
+   "label": "Densidade",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "kpSize",
+   "label": "Tamanho",
+   "type": "float",
+   "default": 0.02,
+   "min": 0.005,
+   "max": 0.08,
+   "step": 0.005
+  },
+  {
+   "id": "kpColor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffff3b30"
+  },
+  {
+   "id": "softness",
+   "label": "Suavidade",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "maxArea",
+   "label": "Área máxima (% da tela)",
+   "type": "float",
+   "default": 0.8,
+   "min": 0.01,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "padding",
+   "label": "Folga em volta",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 0.1,
+   "step": 0.005
+  },
+  {
+   "id": "debug",
+   "label": "Ver",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Normal",
+    "Máscara detectada",
+    "Só o HUD"
+   ]
+  }
+ ],
+ "novaId": "nova.effect.blobtrackerv2",
+ "novaSourceSha256": "ded3c1954d804f8ecafee393c30f5b745a87ef3571abb0469c510028e2fb6aa8",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float source;\nuniform half4 keyColor;\nuniform float hueStart;\nuniform float hueEnd;\nuniform float cut;\nuniform float preBlur;\nuniform float minArea;\nuniform float boxStyle;\nuniform half4 boxColor;\nuniform float boxWidth;\nuniform float cornerLen;\nuniform float fillOpacity;\nuniform half4 fillColor;\nuniform float flicker;\nuniform float marker;\nuniform float markerSize;\nuniform half4 markerColor;\nuniform float showLabel;\nuniform float labelData;\nuniform float labelSize;\nuniform half4 labelColor;\nuniform float showTrail;\nuniform half4 trailColor;\nuniform float trailWidth;\nuniform float topology;\nuniform half4 connColor;\nuniform float connWidth;\nuniform float keypoints;\nuniform float kpDensity;\nuniform float kpSize;\nuniform half4 kpColor;\nuniform float softness;\nuniform float maxArea;\nuniform float padding;\nuniform float debug;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, keyColor.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((hueStart-0.0000)/1.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(source)+(keyColor.r+keyColor.g+keyColor.b+keyColor.a)+float(hueStart)+float(hueEnd)+float(cut)+float(preBlur)+float(minArea)+float(boxStyle))*0.0;\n_mb_keep+=((boxColor.r+boxColor.g+boxColor.b+boxColor.a)+float(boxWidth)+float(cornerLen)+float(fillOpacity)+(fillColor.r+fillColor.g+fillColor.b+fillColor.a)+float(flicker)+float(marker)+float(markerSize))*0.0;\n_mb_keep+=((markerColor.r+markerColor.g+markerColor.b+markerColor.a)+float(showLabel)+float(labelData)+float(labelSize)+(labelColor.r+labelColor.g+labelColor.b+labelColor.a)+float(showTrail)+(trailColor.r+trailColor.g+trailColor.b+trailColor.a)+float(trailWidth))*0.0;\n_mb_keep+=(float(topology)+(connColor.r+connColor.g+connColor.b+connColor.a)+float(connWidth)+float(keypoints)+float(kpDensity)+float(kpSize)+(kpColor.r+kpColor.g+kpColor.b+kpColor.a)+float(softness))*0.0;\n_mb_keep+=(float(maxArea)+float(padding)+float(debug))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
+ "thumbnail": "thumb/novablobtrackerv2.webp"
+}

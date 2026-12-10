@@ -1,0 +1,662 @@
+{
+ "id": "novaaecarddance",
+ "name": "Card Dance (After Effects)",
+ "category": "repeat",
+ "suite": "After Effects",
+ "description": "Splits the layer into 3D cards that move, rotate and scale driven by gradient layers, matching After Effects.",
+ "params": [
+  {
+   "id": "rowsColumns",
+   "label": "Rows & Columns",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Independent",
+    "Columns Follows Rows"
+   ]
+  },
+  {
+   "id": "rows",
+   "label": "Rows",
+   "type": "float",
+   "default": 9.0,
+   "min": 1.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "columns",
+   "label": "Columns",
+   "type": "float",
+   "default": 12.0,
+   "min": 1.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "rotationOrder",
+   "label": "Rotation Order",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "XYZ",
+    "XZY",
+    "YXZ",
+    "YZX",
+    "ZXY",
+    "ZYX"
+   ]
+  },
+  {
+   "id": "transformationOrder",
+   "label": "Transformation Order",
+   "type": "choice",
+   "default": 5,
+   "options": [
+    "Position, Rotate, Scale",
+    "Position, Scale, Rotate",
+    "Rotate, Position, Scale",
+    "Rotate, Scale, Position",
+    "Scale, Position, Rotate",
+    "Scale, Rotate, Position"
+   ]
+  },
+  {
+   "id": "xPosSource",
+   "label": "Source",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "None",
+    "Intensity 1",
+    "Red 1",
+    "Green 1",
+    "Blue 1",
+    "Alpha 1",
+    "Intensity H Slope 1",
+    "Intensity V Slope 1",
+    "Red H Slope 1",
+    "Red V Slope 1",
+    "Intensity 2",
+    "Red 2",
+    "Green 2",
+    "Blue 2",
+    "Alpha 2",
+    "Intensity H Slope 2",
+    "Intensity V Slope 2",
+    "Red H Slope 2",
+    "Red V Slope 2"
+   ]
+  },
+  {
+   "id": "xPosMultiplier",
+   "label": "Multiplier",
+   "type": "float",
+   "default": 1.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "xPosOffset",
+   "label": "Offset",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "yPosSource",
+   "label": "Source",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "None",
+    "Intensity 1",
+    "Red 1",
+    "Green 1",
+    "Blue 1",
+    "Alpha 1",
+    "Intensity H Slope 1",
+    "Intensity V Slope 1",
+    "Red H Slope 1",
+    "Red V Slope 1",
+    "Intensity 2",
+    "Red 2",
+    "Green 2",
+    "Blue 2",
+    "Alpha 2",
+    "Intensity H Slope 2",
+    "Intensity V Slope 2",
+    "Red H Slope 2",
+    "Red V Slope 2"
+   ]
+  },
+  {
+   "id": "yPosMultiplier",
+   "label": "Multiplier",
+   "type": "float",
+   "default": 1.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "yPosOffset",
+   "label": "Offset",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "zPosSource",
+   "label": "Source",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "None",
+    "Intensity 1",
+    "Red 1",
+    "Green 1",
+    "Blue 1",
+    "Alpha 1",
+    "Intensity H Slope 1",
+    "Intensity V Slope 1",
+    "Red H Slope 1",
+    "Red V Slope 1",
+    "Intensity 2",
+    "Red 2",
+    "Green 2",
+    "Blue 2",
+    "Alpha 2",
+    "Intensity H Slope 2",
+    "Intensity V Slope 2",
+    "Red H Slope 2",
+    "Red V Slope 2"
+   ]
+  },
+  {
+   "id": "zPosMultiplier",
+   "label": "Multiplier",
+   "type": "float",
+   "default": 1.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "zPosOffset",
+   "label": "Offset",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "xRotSource",
+   "label": "Source",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "None",
+    "Intensity 1",
+    "Red 1",
+    "Green 1",
+    "Blue 1",
+    "Alpha 1",
+    "Intensity H Slope 1",
+    "Intensity V Slope 1",
+    "Red H Slope 1",
+    "Red V Slope 1",
+    "Intensity 2",
+    "Red 2",
+    "Green 2",
+    "Blue 2",
+    "Alpha 2",
+    "Intensity H Slope 2",
+    "Intensity V Slope 2",
+    "Red H Slope 2",
+    "Red V Slope 2"
+   ]
+  },
+  {
+   "id": "xRotMultiplier",
+   "label": "Multiplier",
+   "type": "float",
+   "default": 90.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.01
+  },
+  {
+   "id": "xRotOffset",
+   "label": "Offset",
+   "type": "float",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.01
+  },
+  {
+   "id": "yRotSource",
+   "label": "Source",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "None",
+    "Intensity 1",
+    "Red 1",
+    "Green 1",
+    "Blue 1",
+    "Alpha 1",
+    "Intensity H Slope 1",
+    "Intensity V Slope 1",
+    "Red H Slope 1",
+    "Red V Slope 1",
+    "Intensity 2",
+    "Red 2",
+    "Green 2",
+    "Blue 2",
+    "Alpha 2",
+    "Intensity H Slope 2",
+    "Intensity V Slope 2",
+    "Red H Slope 2",
+    "Red V Slope 2"
+   ]
+  },
+  {
+   "id": "yRotMultiplier",
+   "label": "Multiplier",
+   "type": "float",
+   "default": 90.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.01
+  },
+  {
+   "id": "yRotOffset",
+   "label": "Offset",
+   "type": "float",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.01
+  },
+  {
+   "id": "zRotSource",
+   "label": "Source",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "None",
+    "Intensity 1",
+    "Red 1",
+    "Green 1",
+    "Blue 1",
+    "Alpha 1",
+    "Intensity H Slope 1",
+    "Intensity V Slope 1",
+    "Red H Slope 1",
+    "Red V Slope 1",
+    "Intensity 2",
+    "Red 2",
+    "Green 2",
+    "Blue 2",
+    "Alpha 2",
+    "Intensity H Slope 2",
+    "Intensity V Slope 2",
+    "Red H Slope 2",
+    "Red V Slope 2"
+   ]
+  },
+  {
+   "id": "zRotMultiplier",
+   "label": "Multiplier",
+   "type": "float",
+   "default": 90.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.01
+  },
+  {
+   "id": "zRotOffset",
+   "label": "Offset",
+   "type": "float",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.01
+  },
+  {
+   "id": "xScaleSource",
+   "label": "Source",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "None",
+    "Intensity 1",
+    "Red 1",
+    "Green 1",
+    "Blue 1",
+    "Alpha 1",
+    "Intensity H Slope 1",
+    "Intensity V Slope 1",
+    "Red H Slope 1",
+    "Red V Slope 1",
+    "Intensity 2",
+    "Red 2",
+    "Green 2",
+    "Blue 2",
+    "Alpha 2",
+    "Intensity H Slope 2",
+    "Intensity V Slope 2",
+    "Red H Slope 2",
+    "Red V Slope 2"
+   ]
+  },
+  {
+   "id": "xScaleMultiplier",
+   "label": "Multiplier",
+   "type": "float",
+   "default": 1.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "xScaleOffset",
+   "label": "Offset",
+   "type": "float",
+   "default": 1.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "yScaleSource",
+   "label": "Source",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "None",
+    "Intensity 1",
+    "Red 1",
+    "Green 1",
+    "Blue 1",
+    "Alpha 1",
+    "Intensity H Slope 1",
+    "Intensity V Slope 1",
+    "Red H Slope 1",
+    "Red V Slope 1",
+    "Intensity 2",
+    "Red 2",
+    "Green 2",
+    "Blue 2",
+    "Alpha 2",
+    "Intensity H Slope 2",
+    "Intensity V Slope 2",
+    "Red H Slope 2",
+    "Red V Slope 2"
+   ]
+  },
+  {
+   "id": "yScaleMultiplier",
+   "label": "Multiplier",
+   "type": "float",
+   "default": 1.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "yScaleOffset",
+   "label": "Offset",
+   "type": "float",
+   "default": 1.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "cameraSystem",
+   "label": "Camera System",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Camera Position",
+    "Corner Pins",
+    "Comp Camera"
+   ]
+  },
+  {
+   "id": "camXRotation",
+   "label": "X Rotation",
+   "type": "angle",
+   "default": 0.0,
+   "min": -36000.0,
+   "max": 36000.0,
+   "step": 1.0
+  },
+  {
+   "id": "camYRotation",
+   "label": "Y Rotation",
+   "type": "angle",
+   "default": 0.0,
+   "min": -36000.0,
+   "max": 36000.0,
+   "step": 1.0
+  },
+  {
+   "id": "camZRotation",
+   "label": "Z Rotation",
+   "type": "angle",
+   "default": 0.0,
+   "min": -36000.0,
+   "max": 36000.0,
+   "step": 1.0
+  },
+  {
+   "id": "camXYPosition",
+   "label": "X, Y Position",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "camZPosition",
+   "label": "Z Position",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "camFocalLength",
+   "label": "Focal Length",
+   "type": "float",
+   "default": 70.0,
+   "min": 1.0,
+   "max": 1000.0,
+   "step": 0.1
+  },
+  {
+   "id": "camTransformOrder",
+   "label": "Transform Order",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Rotate XYZ, Position",
+    "Rotate XZY, Position",
+    "Rotate YXZ, Position",
+    "Rotate YZX, Position",
+    "Rotate ZXY, Position",
+    "Rotate ZYX, Position",
+    "Position, Rotate XYZ",
+    "Position, Rotate XZY",
+    "Position, Rotate YXZ",
+    "Position, Rotate YZX",
+    "Position, Rotate ZXY",
+    "Position, Rotate ZYX"
+   ]
+  },
+  {
+   "id": "upperLeftCorner",
+   "label": "Upper Left Corner",
+   "type": "point",
+   "default": [
+    0.0,
+    0.0
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "upperRightCorner",
+   "label": "Upper Right Corner",
+   "type": "point",
+   "default": [
+    1.0,
+    0.0
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "lowerLeftCorner",
+   "label": "Lower Left Corner",
+   "type": "point",
+   "default": [
+    0.0,
+    1.0
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "lowerRightCorner",
+   "label": "Lower Right Corner",
+   "type": "point",
+   "default": [
+    1.0,
+    1.0
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "autoFocalLength",
+   "label": "Auto Focal Length",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "cornerFocalLength",
+   "label": "Focal Length",
+   "type": "float",
+   "default": 70.0,
+   "min": 1.0,
+   "max": 1000.0,
+   "step": 0.1
+  },
+  {
+   "id": "lightType",
+   "label": "Light Type",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Point Source",
+    "Distant Source",
+    "First Comp Light"
+   ]
+  },
+  {
+   "id": "lightIntensity",
+   "label": "Light Intensity",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "lightColor",
+   "label": "Light Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "lightPosition",
+   "label": "Light Position",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "lightDepth",
+   "label": "Light Depth",
+   "type": "float",
+   "default": 1.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "ambientLight",
+   "label": "Ambient Light",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "diffuseReflection",
+   "label": "Diffuse Reflection",
+   "type": "float",
+   "default": 0.75,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "specularReflection",
+   "label": "Specular Reflection",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "highlightSharpness",
+   "label": "Highlight Sharpness",
+   "type": "float",
+   "default": 10.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  }
+ ],
+ "novaId": "nova.effect.carddance",
+ "novaSourceSha256": "8d1ffdc1760010cbf3eaec43cd1f8d8a1f8e12ae8f9d147461e713edbcff5ee7",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float rowsColumns;\nuniform float rows;\nuniform float columns;\nuniform float rotationOrder;\nuniform float transformationOrder;\nuniform float xPosSource;\nuniform float xPosMultiplier;\nuniform float xPosOffset;\nuniform float yPosSource;\nuniform float yPosMultiplier;\nuniform float yPosOffset;\nuniform float zPosSource;\nuniform float zPosMultiplier;\nuniform float zPosOffset;\nuniform float xRotSource;\nuniform float xRotMultiplier;\nuniform float xRotOffset;\nuniform float yRotSource;\nuniform float yRotMultiplier;\nuniform float yRotOffset;\nuniform float zRotSource;\nuniform float zRotMultiplier;\nuniform float zRotOffset;\nuniform float xScaleSource;\nuniform float xScaleMultiplier;\nuniform float xScaleOffset;\nuniform float yScaleSource;\nuniform float yScaleMultiplier;\nuniform float yScaleOffset;\nuniform float cameraSystem;\nuniform float camXRotation;\nuniform float camYRotation;\nuniform float camZRotation;\nuniform float2 camXYPosition;\nuniform float camZPosition;\nuniform float camFocalLength;\nuniform float camTransformOrder;\nuniform float2 upperLeftCorner;\nuniform float2 upperRightCorner;\nuniform float2 lowerLeftCorner;\nuniform float2 lowerRightCorner;\nuniform float autoFocalLength;\nuniform float cornerFocalLength;\nuniform float lightType;\nuniform float lightIntensity;\nuniform half4 lightColor;\nuniform float2 lightPosition;\nuniform float lightDepth;\nuniform float ambientLight;\nuniform float diffuseReflection;\nuniform float specularReflection;\nuniform float highlightSharpness;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, lightColor.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((rows-1.0000)/999.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(rowsColumns)+float(rows)+float(columns)+float(rotationOrder)+float(transformationOrder)+float(xPosSource)+float(xPosMultiplier)+float(xPosOffset))*0.0;\n_mb_keep+=(float(yPosSource)+float(yPosMultiplier)+float(yPosOffset)+float(zPosSource)+float(zPosMultiplier)+float(zPosOffset)+float(xRotSource)+float(xRotMultiplier))*0.0;\n_mb_keep+=(float(xRotOffset)+float(yRotSource)+float(yRotMultiplier)+float(yRotOffset)+float(zRotSource)+float(zRotMultiplier)+float(zRotOffset)+float(xScaleSource))*0.0;\n_mb_keep+=(float(xScaleMultiplier)+float(xScaleOffset)+float(yScaleSource)+float(yScaleMultiplier)+float(yScaleOffset)+float(cameraSystem)+float(camXRotation)+float(camYRotation))*0.0;\n_mb_keep+=(float(camZRotation)+(camXYPosition.x+camXYPosition.y)+float(camZPosition)+float(camFocalLength)+float(camTransformOrder)+(upperLeftCorner.x+upperLeftCorner.y)+(upperRightCorner.x+upperRightCorner.y)+(lowerLeftCorner.x+lowerLeftCorner.y))*0.0;\n_mb_keep+=((lowerRightCorner.x+lowerRightCorner.y)+float(autoFocalLength)+float(cornerFocalLength)+float(lightType)+float(lightIntensity)+(lightColor.r+lightColor.g+lightColor.b+lightColor.a)+(lightPosition.x+lightPosition.y)+float(lightDepth))*0.0;\n_mb_keep+=(float(ambientLight)+float(diffuseReflection)+float(specularReflection)+float(highlightSharpness))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n"
+}

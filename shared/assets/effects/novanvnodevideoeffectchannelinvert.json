@@ -18,7 +18,7 @@
    "id": "_b_clip_mask",
    "label": "B Clip Mask",
    "type": "float",
-   "default": 0.0,
+   "default": 0.25,
    "min": 0.0,
    "max": 1.0,
    "step": 1.0

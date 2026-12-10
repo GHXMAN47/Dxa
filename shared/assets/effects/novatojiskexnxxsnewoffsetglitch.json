@@ -1,0 +1,153 @@
+{
+ "id": "novatojiskexnxxsnewoffsetglitch",
+ "name": "New Offset Glitch",
+ "category": "glitch",
+ "suite": "Nova",
+ "description": "New Offset Glitch effect.",
+ "params": [
+  {
+   "id": "autop",
+   "label": "Auto Progress",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "OFFSIDE",
+   "label": "Anti Offside",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "PROGRESS",
+   "label": "Progress",
+   "type": "float",
+   "default": 1.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "SPEED",
+   "label": "Speed AutoProg",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "glitchAmplitude",
+   "label": "Amplitude",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "AMOUNT",
+   "label": "Amount",
+   "type": "float",
+   "default": 8.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.025
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 50.0,
+   "step": 0.01
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "DISTORT",
+   "label": "Distort",
+   "type": "float",
+   "default": 1.2,
+   "min": 1.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "STEP",
+   "label": "Step",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "glitchNarrowness",
+   "label": "Narrowness",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "glitchBlockiness",
+   "label": "Blockiness",
+   "type": "float",
+   "default": 4.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "glitchMinimizer",
+   "label": "Minimizer",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "rcolor",
+   "label": "Red Offset",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "gcolor",
+   "label": "Green Offset",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "bcolor",
+   "label": "Blue Offset",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "novaId": "636f6d2e616c6967687463726561746976652e656666656374732e6e65776f6666736574676c69746368",
+ "novaSourceSha256": "38356f88b09227995c32a410071e934d952f47e292f1b450d9b24b210893faea",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float autop;\nuniform float OFFSIDE;\nuniform float PROGRESS;\nuniform float SPEED;\nuniform float glitchAmplitude;\nuniform float AMOUNT;\nuniform float scale;\nuniform float2 stretch;\nuniform float DISTORT;\nuniform float STEP;\nuniform float glitchNarrowness;\nuniform float glitchBlockiness;\nuniform float glitchMinimizer;\nuniform float alpha;\nuniform float rcolor;\nuniform float gcolor;\nuniform float bcolor;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=coord/max(size, float2(1.0));\nfloat amt=0.005+0.045*clamp((PROGRESS+100.0000)/200.0000, 0.0, 1.0);\nfloat band=floor(uv.y*(12.0+36.0*clamp((SPEED-0.0000)/100.0000, 0.0, 1.0))+time*4.0);\nfloat shift=(_nv_hash(float2(band, floor(time*8.0)))-0.5)*2.0*amt*size.x;\nfloat4 cR=float4(_nv_sample_clamp(coord+float2(shift+amt*size.x*0.4, 0.0)));\nfloat4 cG=float4(_nv_sample_clamp(coord+float2(shift, 0.0)));\nfloat4 cB=float4(_nv_sample_clamp(coord+float2(shift-amt*size.x*0.4, 0.0)));\nfloat scan=0.9+0.1*sin(coord.y*1.5);\nfloat _mb_keep=0.0;\n_mb_keep+=(float(autop)+float(OFFSIDE)+float(PROGRESS)+float(SPEED)+float(glitchAmplitude)+float(AMOUNT)+float(scale)+(stretch.x+stretch.y))*0.0;\n_mb_keep+=(float(DISTORT)+float(STEP)+float(glitchNarrowness)+float(glitchBlockiness)+float(glitchMinimizer)+float(alpha)+float(rcolor)+float(gcolor))*0.0;\n_mb_keep+=(float(bcolor))*0.0;\n_mb_keep*=0.0;\nfloat3 rgb=clamp(float3(cR.r, cG.g, cB.b)*scan+_mb_keep, float3(0.0), float3(1.0));\nfloat a=clamp(max(cG.a, max(cR.a, cB.a)), 0.0, 1.0);\nreturn half4(half3(rgb), half(a));\n}\n"
+}

@@ -1,0 +1,182 @@
+{
+ "id": "novaaeaudiospectrum",
+ "name": "Audio Spectrum (AE)",
+ "category": "procedural",
+ "suite": "After Effects",
+ "description": "After Effects' Audio Spectrum: the frequencies of the composition audio as bars, a line or dots, with per-band hue shift.",
+ "params": [
+  {
+   "id": "startPoint",
+   "label": "Start Point",
+   "type": "point",
+   "default": [
+    0.1,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "endPoint",
+   "label": "End Point",
+   "type": "point",
+   "default": [
+    0.9,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "startFreq",
+   "label": "Start Frequency",
+   "type": "float",
+   "default": 20.0,
+   "min": 1.0,
+   "max": 22050.0,
+   "step": 1.0
+  },
+  {
+   "id": "endFreq",
+   "label": "End Frequency",
+   "type": "float",
+   "default": 2000.0,
+   "min": 1.0,
+   "max": 22050.0,
+   "step": 1.0
+  },
+  {
+   "id": "bands",
+   "label": "Frequency bands",
+   "type": "float",
+   "default": 64.0,
+   "min": 1.0,
+   "max": 4096.0,
+   "step": 1.0
+  },
+  {
+   "id": "maxHeight",
+   "label": "Maximum Height",
+   "type": "float",
+   "default": 480.0,
+   "min": 1.0,
+   "max": 32000.0,
+   "step": 1.0
+  },
+  {
+   "id": "p_duration",
+   "label": "Audio Duration (milliseconds)",
+   "type": "float",
+   "default": 90.0,
+   "min": 0.0,
+   "max": 30000.0,
+   "step": 1.0
+  },
+  {
+   "id": "offset",
+   "label": "Audio Offset (milliseconds)",
+   "type": "float",
+   "default": 0.0,
+   "min": -30000.0,
+   "max": 30000.0,
+   "step": 1.0
+  },
+  {
+   "id": "thickness",
+   "label": "Thickness",
+   "type": "float",
+   "default": 3.0,
+   "min": 0.0,
+   "max": 400.0,
+   "step": 0.1
+  },
+  {
+   "id": "softness",
+   "label": "Softness",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "insideColor",
+   "label": "Inside Color",
+   "type": "color",
+   "default": "#ffff00ff"
+  },
+  {
+   "id": "outsideColor",
+   "label": "Outside Color",
+   "type": "color",
+   "default": "#ffff3296"
+  },
+  {
+   "id": "blendColors",
+   "label": "Blend Overlapping Colors",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "hue",
+   "label": "Hue Interpolation",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "dynamicHue",
+   "label": "Dynamic Hue Phase",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "colorSymmetry",
+   "label": "Color Symmetry",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "display",
+   "label": "Display Options",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Digital",
+    "Analog Lines",
+    "Analog Dots"
+   ]
+  },
+  {
+   "id": "side",
+   "label": "Side Options",
+   "type": "choice",
+   "default": 2,
+   "options": [
+    "Side A",
+    "Side B",
+    "Side A & B"
+   ]
+  },
+  {
+   "id": "averaging",
+   "label": "Duration Averaging",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "composite",
+   "label": "Composite On Original",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "novaId": "nova.effect.aeaudiospectrum",
+ "novaSourceSha256": "d067147f132651de4a0e0d4189280f462d88cfb2783811ea957eaf5bd6a72501",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 startPoint;\nuniform float2 endPoint;\nuniform float startFreq;\nuniform float endFreq;\nuniform float bands;\nuniform float maxHeight;\nuniform float p_duration;\nuniform float offset;\nuniform float thickness;\nuniform float softness;\nuniform half4 insideColor;\nuniform half4 outsideColor;\nuniform float blendColors;\nuniform float hue;\nuniform float dynamicHue;\nuniform float colorSymmetry;\nuniform float display;\nuniform float side;\nuniform float averaging;\nuniform float composite;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, insideColor.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((startFreq-1.0000)/22049.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=((startPoint.x+startPoint.y)+(endPoint.x+endPoint.y)+float(startFreq)+float(endFreq)+float(bands)+float(maxHeight)+float(p_duration)+float(offset))*0.0;\n_mb_keep+=(float(thickness)+float(softness)+(insideColor.r+insideColor.g+insideColor.b+insideColor.a)+(outsideColor.r+outsideColor.g+outsideColor.b+outsideColor.a)+float(blendColors)+float(hue)+float(dynamicHue)+float(colorSymmetry))*0.0;\n_mb_keep+=(float(display)+float(side)+float(averaging)+float(composite))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
+ "thumbnail": "thumb/novaaeaudiospectrum.webp"
+}

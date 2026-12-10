@@ -1,0 +1,485 @@
+{
+ "id": "novatojis3dhollowbox",
+ "name": "Hollow Box (Alight Motion)",
+ "category": "3d",
+ "suite": "Alight Motion",
+ "description": "Applies Hollow Box to the layer.",
+ "params": [
+  {
+   "id": "orient",
+   "label": "Orientation",
+   "type": "angle",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "rotate_x",
+   "label": "Rotation X",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "rotate_y",
+   "label": "Rotation Y",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "rotate_z",
+   "label": "Rotation Z",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "width",
+   "label": "Width",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 10.0,
+   "step": 0.001
+  },
+  {
+   "id": "height",
+   "label": "Height",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 10.0,
+   "step": 0.001
+  },
+  {
+   "id": "depth",
+   "label": "Depth",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 10.0,
+   "step": 0.001
+  },
+  {
+   "id": "thick",
+   "label": "Thickness",
+   "type": "float",
+   "default": 0.05,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.001
+  },
+  {
+   "id": "outset",
+   "label": "Outset",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.001
+  },
+  {
+   "id": "p_smooth",
+   "label": "Smoothing",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.001
+  },
+  {
+   "id": "position_x",
+   "label": "Position X",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.01
+  },
+  {
+   "id": "position_y",
+   "label": "Position Y",
+   "type": "float",
+   "default": 100.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.01
+  },
+  {
+   "id": "position_z",
+   "label": "Position Z",
+   "type": "float",
+   "default": 600.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.01
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "frontMode",
+   "label": "Style",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Normal",
+    "Hidden",
+    "Circular Cutout",
+    "Circular Crop",
+    "Square Cutout",
+    "Square Crop"
+   ]
+  },
+  {
+   "id": "frontAmount",
+   "label": "Progress",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "frontOutset",
+   "label": "Outset",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "topMode",
+   "label": "Style",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Normal",
+    "Hidden",
+    "Circular Cutout",
+    "Circular Crop",
+    "Square Cutout",
+    "Square Crop"
+   ]
+  },
+  {
+   "id": "topAmount",
+   "label": "Progress",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "topOutset",
+   "label": "Outset",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "leftMode",
+   "label": "Style",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Normal",
+    "Hidden",
+    "Circular Cutout",
+    "Circular Crop",
+    "Square Cutout",
+    "Square Crop"
+   ]
+  },
+  {
+   "id": "leftAmount",
+   "label": "Progress",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "leftOutset",
+   "label": "Outset",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "rightMode",
+   "label": "Style",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Normal",
+    "Hidden",
+    "Circular Cutout",
+    "Circular Crop",
+    "Square Cutout",
+    "Square Crop"
+   ]
+  },
+  {
+   "id": "rightAmount",
+   "label": "Progress",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "rightOutset",
+   "label": "Outset",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "backMode",
+   "label": "Style",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Normal",
+    "Hidden",
+    "Circular Cutout",
+    "Circular Crop",
+    "Square Cutout",
+    "Square Crop"
+   ]
+  },
+  {
+   "id": "backAmount",
+   "label": "Progress",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "backOutset",
+   "label": "Outset",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "bottomMode",
+   "label": "Style",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Normal",
+    "Hidden",
+    "Circular Cutout",
+    "Circular Crop",
+    "Square Cutout",
+    "Square Crop"
+   ]
+  },
+  {
+   "id": "bottomAmount",
+   "label": "Progress",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "bottomOutset",
+   "label": "Outset",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "shadingType",
+   "label": "Shading",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Shading Flat",
+    "Shading Pointlight",
+    "Shading Dirlight",
+    "Shading Depth",
+    "Shading Normal",
+    "Shading Normal With Depth"
+   ]
+  },
+  {
+   "id": "lightIntensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.001
+  },
+  {
+   "id": "shine",
+   "label": "Shine",
+   "type": "float",
+   "default": 0.8,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "spec",
+   "label": "Specularity",
+   "type": "float",
+   "default": 30.0,
+   "min": 1.0,
+   "max": 150.0,
+   "step": 0.5
+  },
+  {
+   "id": "ambient",
+   "label": "Ambient",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "lightColor",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "lightDir",
+   "label": "Direction",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "lightDepth",
+   "label": "Elevation",
+   "type": "float",
+   "default": 100.0,
+   "min": -100.0,
+   "max": 800.0,
+   "step": 0.5
+  },
+  {
+   "id": "mirror",
+   "label": "Mirror",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "texStretch",
+   "label": "Stretch",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "texRepeatX",
+   "label": "Repeat X",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 20.0,
+   "step": 0.01
+  },
+  {
+   "id": "texRepeatY",
+   "label": "Repeat Y",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 20.0,
+   "step": 0.01
+  },
+  {
+   "id": "texAngle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.1
+  },
+  {
+   "id": "texCrop",
+   "label": "Crop",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 2.0,
+   "step": 0.001
+  },
+  {
+   "id": "texTwirl",
+   "label": "Twirl",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.1
+  },
+  {
+   "id": "texOffset",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "MAX_ITER",
+   "label": "Raymarch Iter",
+   "type": "float",
+   "default": 30.0,
+   "min": 10.0,
+   "max": 200.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "com.alightcreative.effects.hollowbox",
+ "novaSourceSha256": "14b2910c3965ebc7720599b95d49204d7eaec7dcdfa3dee692ae31791b371288",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float orient;\nuniform float rotate_x;\nuniform float rotate_y;\nuniform float rotate_z;\nuniform float width;\nuniform float height;\nuniform float depth;\nuniform float thick;\nuniform float outset;\nuniform float p_smooth;\nuniform float position_x;\nuniform float position_y;\nuniform float position_z;\nuniform float scale;\nuniform float frontMode;\nuniform float frontAmount;\nuniform float frontOutset;\nuniform float topMode;\nuniform float topAmount;\nuniform float topOutset;\nuniform float leftMode;\nuniform float leftAmount;\nuniform float leftOutset;\nuniform float rightMode;\nuniform float rightAmount;\nuniform float rightOutset;\nuniform float backMode;\nuniform float backAmount;\nuniform float backOutset;\nuniform float bottomMode;\nuniform float bottomAmount;\nuniform float bottomOutset;\nuniform float shadingType;\nuniform float lightIntensity;\nuniform float shine;\nuniform float spec;\nuniform float ambient;\nuniform half4 lightColor;\nuniform float2 lightDir;\nuniform float lightDepth;\nuniform float mirror;\nuniform float texStretch;\nuniform float texRepeatX;\nuniform float texRepeatY;\nuniform float texAngle;\nuniform float texCrop;\nuniform float texTwirl;\nuniform float2 texOffset;\nuniform float MAX_ITER;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, lightColor.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((orient-0.0000)/360.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(orient)+float(rotate_x)+float(rotate_y)+float(rotate_z)+float(width)+float(height)+float(depth)+float(thick))*0.0;\n_mb_keep+=(float(outset)+float(p_smooth)+float(position_x)+float(position_y)+float(position_z)+float(scale)+float(frontMode)+float(frontAmount))*0.0;\n_mb_keep+=(float(frontOutset)+float(topMode)+float(topAmount)+float(topOutset)+float(leftMode)+float(leftAmount)+float(leftOutset)+float(rightMode))*0.0;\n_mb_keep+=(float(rightAmount)+float(rightOutset)+float(backMode)+float(backAmount)+float(backOutset)+float(bottomMode)+float(bottomAmount)+float(bottomOutset))*0.0;\n_mb_keep+=(float(shadingType)+float(lightIntensity)+float(shine)+float(spec)+float(ambient)+(lightColor.r+lightColor.g+lightColor.b+lightColor.a)+(lightDir.x+lightDir.y)+float(lightDepth))*0.0;\n_mb_keep+=(float(mirror)+float(texStretch)+float(texRepeatX)+float(texRepeatY)+float(texAngle)+float(texCrop)+float(texTwirl)+(texOffset.x+texOffset.y))*0.0;\n_mb_keep+=(float(MAX_ITER))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n"
+}

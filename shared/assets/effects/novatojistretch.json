@@ -1,0 +1,37 @@
+{
+ "id": "novatojistretch",
+ "name": "Stretch (Alight Motion)",
+ "category": "3d",
+ "suite": "Alight Motion",
+ "description": "Applies Stretch to the layer.",
+ "params": [
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 50.0,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "contentOnly",
+   "label": "Masktolayer",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "novaId": "com.alightcreative.effects.stretch",
+ "novaSourceSha256": "adb8746756c75004a809767cf4ceb1c9bdf5cadd8d99c8d75d3d3646838aa9e1",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float scale;\nuniform float angle;\nuniform float contentOnly;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nfloat rad=angle*0.0174533;\nfloat2x2 rot=float2x2(cos(rad),-sin(rad), sin(rad), cos(rad));\nfloat2x2 invrot=float2x2(cos(-rad),-sin(-rad), sin(-rad), cos(-rad));\nfloat2 sampleCoord=(((((coord/max(size, float2(1.0)))-0.5)*rot)*float2((1.0/scale), 1.0))*invrot)+0.5;\nsampleCoord=(float4(sampleCoord, 0.0, 1.0)*float4x4(1.0)).xy;\nif(((contentOnly)!=0.0)){\nfloat4 texColor=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat4 newColor=float4(float4(unpremul(image.eval(clamp((sampleCoord)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))))*texColor.a);\noutColor=newColor+(texColor*(1.0-newColor.a));\n}\nelse{\noutColor=float4(unpremul(image.eval(clamp((sampleCoord)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\n}\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n",
+ "thumbnail": "thumb/novatojistretch.webp"
+}

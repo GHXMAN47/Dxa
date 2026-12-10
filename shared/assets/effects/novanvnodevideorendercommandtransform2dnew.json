@@ -1,0 +1,279 @@
+{
+ "id": "novanvnodevideorendercommandtransform2dnew",
+ "name": "Rendercommand Transform2D New (NV)",
+ "category": "stylize",
+ "suite": "Node Video",
+ "description": "NodeVideo effect 'NodeVideo/RenderCommand_transform2d_new', decompiled do bundle .unity3d.",
+ "params": [
+  {
+   "id": "_do_motion_warp",
+   "label": "Do Motion Warp",
+   "type": "float",
+   "default": 2.5,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  },
+  {
+   "id": "_asset_size",
+   "label": "Asset Size",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_norm_size",
+   "label": "Norm Size",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_asset_rotation",
+   "label": "Asset Rotation",
+   "type": "float",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 1.0
+  },
+  {
+   "id": "_viewport_ratio",
+   "label": "Viewport Ratio",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "_amount",
+   "label": "Amount",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "_stay",
+   "label": "Stay",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_samples",
+   "label": "Samples",
+   "type": "float",
+   "default": 4.0,
+   "min": 1.0,
+   "max": 32.0,
+   "step": 1.0
+  },
+  {
+   "id": "_enable_motion_blur",
+   "label": "Enable Motion Blur",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_dispersion",
+   "label": "Dispersion",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "_trans_alpha",
+   "label": "Trans Alpha",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_enable_motion_tile",
+   "label": "Enable Motion Tile",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_mirror_edges",
+   "label": "Mirror Edges",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  },
+  {
+   "id": "_phase",
+   "label": "Phase",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_phase_type",
+   "label": "Phase Type",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  },
+  {
+   "id": "_edge_width",
+   "label": "Edge Width",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_asset_scale",
+   "label": "Asset Scale",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_is_image_asset",
+   "label": "Is Image Asset",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_tex_rotation",
+   "label": "Tex Rotation",
+   "type": "float",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 1.0
+  },
+  {
+   "id": "_has_sam2_mask",
+   "label": "Has Sam2 Mask",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  },
+  {
+   "id": "_sam2_state",
+   "label": "Sam2 State",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  },
+  {
+   "id": "_sam2_dilate",
+   "label": "Sam2 Dilate",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_sam2_color_channel",
+   "label": "Sam2 Color Channel",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_sam2_outline_color",
+   "label": "Sam2 Outline Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "_sam2_outline",
+   "label": "Sam2 Outline",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_sam2_resolution",
+   "label": "Sam2 Resolution",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_sam2_invert",
+   "label": "Sam2 Invert",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  },
+  {
+   "id": "_has_camera_tracker_mask",
+   "label": "Has Camera Tracker Mask",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  },
+  {
+   "id": "_texture_wrap_mode",
+   "label": "Texture Wrap Mode",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nv.effect.nodevideo-rendercommand-transform2d-new",
+ "novaSourceSha256": "492431551692f73d800183766cec7ca399d8a56450c12d7179ca2e7e3dc3deb0",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _do_motion_warp;\nuniform float2 _asset_size;\nuniform float2 _norm_size;\nuniform float _asset_rotation;\nuniform half4 _viewport_ratio;\nuniform float _amount;\nuniform float _stay;\nuniform float _samples;\nuniform float _enable_motion_blur;\nuniform float _dispersion;\nuniform float _trans_alpha;\nuniform float _enable_motion_tile;\nuniform float _mirror_edges;\nuniform float _phase;\nuniform float _phase_type;\nuniform float _edge_width;\nuniform float2 _asset_scale;\nuniform float _is_image_asset;\nuniform float _tex_rotation;\nuniform float _has_sam2_mask;\nuniform float _sam2_state;\nuniform float _sam2_dilate;\nuniform float _sam2_color_channel;\nuniform half4 _sam2_outline_color;\nuniform float _sam2_outline;\nuniform float2 _sam2_resolution;\nuniform float _sam2_invert;\nuniform float _has_camera_tracker_mask;\nuniform float _texture_wrap_mode;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, _viewport_ratio.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((_do_motion_warp-0.0000)/10.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(_do_motion_warp)+(_asset_size.x+_asset_size.y)+(_norm_size.x+_norm_size.y)+float(_asset_rotation)+(_viewport_ratio.r+_viewport_ratio.g+_viewport_ratio.b+_viewport_ratio.a)+float(_amount)+float(_stay)+float(_samples))*0.0;\n_mb_keep+=(float(_enable_motion_blur)+float(_dispersion)+float(_trans_alpha)+float(_enable_motion_tile)+float(_mirror_edges)+float(_phase)+float(_phase_type)+float(_edge_width))*0.0;\n_mb_keep+=((_asset_scale.x+_asset_scale.y)+float(_is_image_asset)+float(_tex_rotation)+float(_has_sam2_mask)+float(_sam2_state)+float(_sam2_dilate)+float(_sam2_color_channel)+(_sam2_outline_color.r+_sam2_outline_color.g+_sam2_outline_color.b+_sam2_outline_color.a))*0.0;\n_mb_keep+=(float(_sam2_outline)+(_sam2_resolution.x+_sam2_resolution.y)+float(_sam2_invert)+float(_has_camera_tracker_mask)+float(_texture_wrap_mode))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n"
+}

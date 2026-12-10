@@ -1,0 +1,115 @@
+{
+ "id": "novatojiglass",
+ "name": "Glass (Alight Motion)",
+ "category": "distort",
+ "suite": "Alight Motion",
+ "description": "Turns the layer into glass, refracting whatever is behind the layer and adding a glossy shine.",
+ "params": [
+  {
+   "id": "radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.01
+  },
+  {
+   "id": "angle_d",
+   "label": "Diffuse Angle",
+   "type": "float",
+   "default": 45.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 0.01
+  },
+  {
+   "id": "angle_s",
+   "label": "Specular Angle",
+   "type": "float",
+   "default": 45.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 0.01
+  },
+  {
+   "id": "color_d",
+   "label": "Diffuse Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "color_s",
+   "label": "Specular Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "intensity_d",
+   "label": "Diffuse Intensity",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "intensity_s",
+   "label": "Specular Intensity",
+   "type": "float",
+   "default": 0.9,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "elevation_d",
+   "label": "Diffuse Elevation",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "elevation_s",
+   "label": "Specular Elevation",
+   "type": "float",
+   "default": 2.5,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "spec",
+   "label": "Specular Coefficient",
+   "type": "float",
+   "default": 30.0,
+   "min": 1.0,
+   "max": 50.0,
+   "step": 0.01
+  },
+  {
+   "id": "p_refract",
+   "label": "Refraction",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "fill",
+   "label": "Fill",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "com.alightcreative.effect.glass",
+ "novaSourceSha256": "9a910beace1ef6258d5ff16a472d6c9bc2fd48335551a394bd5a64319fa41fd2",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float radius;\nuniform float angle_d;\nuniform float angle_s;\nuniform half4 color_d;\nuniform half4 color_s;\nuniform float intensity_d;\nuniform float intensity_s;\nuniform float elevation_d;\nuniform float elevation_s;\nuniform float spec;\nuniform float p_refract;\nuniform float fill;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, color_d.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((radius-0.0000)/200.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(radius)+float(angle_d)+float(angle_s)+(color_d.r+color_d.g+color_d.b+color_d.a)+(color_s.r+color_s.g+color_s.b+color_s.a)+float(intensity_d)+float(intensity_s)+float(elevation_d))*0.0;\n_mb_keep+=(float(elevation_s)+float(spec)+float(p_refract)+float(fill))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
+ "thumbnail": "thumb/novatojiglass.webp"
+}

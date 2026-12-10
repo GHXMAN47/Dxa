@@ -1,0 +1,94 @@
+{
+ "id": "novanvnodevideoeffectstarglow",
+ "name": "Effect Star Glow (NV)",
+ "category": "glow",
+ "suite": "Node Video",
+ "description": "Estrela de raios saindo das partes claras (o Star Glow do Node Video).",
+ "params": [
+  {
+   "id": "_threshold",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0.9,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "_quality",
+   "label": "Quality",
+   "type": "float",
+   "default": 10.0,
+   "min": 4.0,
+   "max": 20.0,
+   "step": 1.0
+  },
+  {
+   "id": "_blur",
+   "label": "Blur",
+   "type": "float",
+   "default": 2.0,
+   "min": 2.0,
+   "max": 20.0,
+   "step": 1.0
+  },
+  {
+   "id": "_length",
+   "label": "Length",
+   "type": "float",
+   "default": 0.95,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_angle",
+   "label": "Angle",
+   "type": "float",
+   "default": 90.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "_streaks",
+   "label": "Streaks",
+   "type": "float",
+   "default": 4.0,
+   "min": 1.0,
+   "max": 6.0,
+   "step": 1.0
+  },
+  {
+   "id": "_blend_mode",
+   "label": "Blend Mode",
+   "type": "choice",
+   "default": 3,
+   "options": [
+    "Add",
+    "Add Colored",
+    "Screen",
+    "Screen Colored"
+   ]
+  },
+  {
+   "id": "_composite_color",
+   "label": "Composite Color",
+   "type": "color",
+   "default": "#ffffffff"
+  }
+ ],
+ "novaId": "nv.effect.nodevideo-effect-star-glow",
+ "novaSourceSha256": "ec8b0f43cf1590376a8641c67ee2a4a5eb2722c633964ce4df6af9afd6af0e8f",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _threshold;\nuniform float _intensity;\nuniform float _quality;\nuniform float _blur;\nuniform float _length;\nuniform float _angle;\nuniform float _streaks;\nuniform float _blend_mode;\nuniform half4 _composite_color;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat rad=4.0+36.0*clamp((_threshold-0.0000)/1.0000, 0.0, 1.0);\nfloat _synth_gain=0.6+2.2*clamp((_intensity-0.0000)/10.0000, 0.0, 1.0);\nfloat4 src=float4(_nv_sample_clamp(coord));\nfloat4 bloom=float4(0.0);\nfloat wsum=0.0;\nfor (int i = 0; i < 12;i++){\nfloat fi=float(i);\nfloat rf=(fi+0.5)/12.0;\nfloat ang=fi*2.39996323;\nfloat2 dir=float2(cos(ang), sin(ang));\nfloat w=exp(-1.5*rf*rf);\nfloat4 s=float4(_nv_sample_clamp(coord+dir*(rad*sqrt(rf))));\nbloom+=s*w;\nwsum+=w;\n}\nbloom/=float4(max(wsum, 0.0001));\nfloat3 glowCol=bloom.rgb*_composite_color.rgb*_synth_gain;\nfloat _mb_keep=0.0;\n_mb_keep+=(float(_threshold)+float(_intensity)+float(_quality)+float(_blur)+float(_length)+float(_angle)+float(_streaks)+float(_blend_mode))*0.0;\n_mb_keep+=((_composite_color.r+_composite_color.g+_composite_color.b+_composite_color.a))*0.0;\n_mb_keep*=0.0;\nfloat3 outRgb=clamp(src.rgb+glowCol*(1.0-src.rgb*0.35)+_mb_keep, float3(0.0), float3(1.0));\nfloat outA=clamp(max(src.a, bloom.a*min(_synth_gain, 1.0)), 0.0, 1.0);\nreturn half4(half3(outRgb), half(outA));\n}\n",
+ "thumbnail": "thumb/novanvnodevideoeffectstarglow.webp"
+}

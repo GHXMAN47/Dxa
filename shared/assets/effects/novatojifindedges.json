@@ -1,6 +1,6 @@
 {
  "id": "novatojifindedges",
- "name": "Find Edges (Alight Motion)",
+ "name": "Find Edges (Alight Motion) [toji-findedges]",
  "category": "glow",
  "suite": "Alight Motion",
  "description": "Applies Findedges to the layer.",

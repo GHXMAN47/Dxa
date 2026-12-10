@@ -1,0 +1,154 @@
+{
+ "id": "novatojiskexnxxscheapstars",
+ "name": "Cheap Stars",
+ "category": "procedural",
+ "suite": "Nova",
+ "description": "Cheap Stars effect.",
+ "params": [
+  {
+   "id": "color1",
+   "label": "Color BG",
+   "type": "color",
+   "default": "#00000000"
+  },
+  {
+   "id": "color2",
+   "label": "Color FG",
+   "type": "color",
+   "default": "#00f4b446"
+  },
+  {
+   "id": "RADIUS",
+   "label": "Radius",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 50.0,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Rotate",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "position",
+   "label": "Position",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "autop",
+   "label": "Blink Anim",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "xxb",
+   "label": "BlinkAnim Evo",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "SPEED2",
+   "label": "Speed BlinkAnim",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "autos",
+   "label": "Scale Anim",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "xxa",
+   "label": "ScaleAnim Evo",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "SPEED1",
+   "label": "Speed ScaleAnim",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 0.75,
+   "min": 0.1,
+   "max": 50.0,
+   "step": 0.01
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "hardness",
+   "label": "Hard/Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "blendMode",
+   "label": "blendMode",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "NORMAL",
+    "LAYER",
+    "MULTIPLY",
+    "SCREEN"
+   ]
+  }
+ ],
+ "novaId": "636f6d2e616c6967687463726561746976652e656666656374732e63686561707374617273",
+ "novaSourceSha256": "62c2fb9a177b2f4c8b5290910455510e2b8fc2586c715816f0ba1d748457b7b3",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform half4 color1;\nuniform half4 color2;\nuniform float RADIUS;\nuniform float angle;\nuniform float2 position;\nuniform float autop;\nuniform float xxb;\nuniform float SPEED2;\nuniform float autos;\nuniform float xxa;\nuniform float SPEED1;\nuniform float scale;\nuniform float2 stretch;\nuniform float alpha;\nuniform float hardness;\nuniform float blendMode;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, color1.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((RADIUS-0.1000)/49.9000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=((color1.r+color1.g+color1.b+color1.a)+(color2.r+color2.g+color2.b+color2.a)+float(RADIUS)+float(angle)+(position.x+position.y)+float(autop)+float(xxb)+float(SPEED2))*0.0;\n_mb_keep+=(float(autos)+float(xxa)+float(SPEED1)+float(scale)+(stretch.x+stretch.y)+float(alpha)+float(hardness)+float(blendMode))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
+ "thumbnail": "thumb/novatojiskexnxxscheapstars.webp"
+}

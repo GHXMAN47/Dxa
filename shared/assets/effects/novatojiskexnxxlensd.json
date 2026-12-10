@@ -1,0 +1,113 @@
+{
+ "id": "novatojiskexnxxlensd",
+ "name": "Lens Distortion+ (Alight Motion)",
+ "category": "distort",
+ "suite": "Alight Motion",
+ "description": "Amazing New Extra FX from the Modder.",
+ "params": [
+  {
+   "id": "offs",
+   "label": "Offside",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "amp",
+   "label": "Fish Eye",
+   "type": "float",
+   "default": -0.15,
+   "min": -10.0,
+   "max": 10.0,
+   "step": 0.0025
+  },
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 100.0,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "blurMax",
+   "label": "Blur Max",
+   "type": "float",
+   "default": 0.2,
+   "min": -10.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "aberrationMax",
+   "label": "Abberation Max",
+   "type": "float",
+   "default": 1.2,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "numIters",
+   "label": "Iteration",
+   "type": "float",
+   "default": 50.0,
+   "min": 30.0,
+   "max": 70.0,
+   "step": 1.0
+  },
+  {
+   "id": "bright",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "new",
+   "label": "New Fisheye",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "iter",
+   "label": "Hardness",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 3.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "com.alightcreative.effects.lensd",
+ "novaSourceSha256": "e8dbc8c8a7cc7c07056622a7c7b4ff7c3075ef7803078b0e3a28f5a934f4a899",
+ "stages": [
+  {
+   "target": "_sub0_xdist",
+   "downsample": 2.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass=0;\nuniform float offs;\nuniform float amp;\nuniform float strength;\nuniform float blurMax;\nuniform float aberrationMax;\nuniform float numIters;\nuniform float bright;\nuniform float alpha;\nuniform float new;\nuniform float iter;\nconst float _nova_sub_rgbsplit=0.0;\nconst float _nova_sub_alphaa=1.0;\nfloat2x2 rot2m(float a);\n float2 computeUVnew(float2 uv, float k, float kcube);\n float2 computeUV(float2 uv, float k, float kcube);\n float2x2 rot2m(float a){\nfloat s=sin(a);\nfloat c=cos(a);\nreturn float2x2(c,-s, s, c);\n}\nfloat2 computeUVnew(float2 uv, float k, float kcube){\nfloat2 offsetScale=float2(1., 1.);\nif(size.y>size.x){\noffsetScale.x*=size.x/size.y;\n}\nelse{\noffsetScale.y*=size.y/size.x;\n}\nuv*=offsetScale;\nfloat2 t=uv-(offsetScale*0.5);\nfloat r2=t.x*t.x+t.y*t.y;\nfloat f=0.;\nif(kcube==0.0){\nf=1.+r2*k;\n}\nelse{\nf=1.+r2*(k+kcube*sqrt(r2));\n}\nfloat2 nUv=f*t+(offsetScale*0.5);\nreturn nUv/offsetScale;\n}\nfloat2 computeUV(float2 uv, float k, float kcube){\nfloat2 t=uv-.5;\nfloat r2=t.x*t.x+t.y*t.y;\nfloat f=0.;\nif(kcube==0.0){\nf=1.+r2*k;\n}\nelse{\nf=1.+r2*(k+kcube*sqrt(r2));\n}\nfloat2 nUv=f*t+.5;\nnUv.y=nUv.y;\nreturn nUv;\n}\nhalf4 main(float2 coord){\nfloat2 _nova_coord=coord*2.0;\nif(_nova_coord.x<visible.x||_nova_coord.x>=visible.z||_nova_coord.y<visible.y||_nova_coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nif(_nova_pass==0){\noutColor=float4(unpremul(image.eval(clamp(((_nova_coord/max(size, float2(1.0))).st)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\n}\nelse if(_nova_pass==1){\nfloat4 result;\nfloat2 uv=(_nova_coord/max(size, float2(1.0)));\nfloat k=0.0;\nfloat kcube=amp;\nif(kcube<-1.0){\nkcube=kcube*kcube*-1.;\n}\nfloat offset=_nova_sub_rgbsplit;\nresult=float4(0.0);\nif(((new)!=0.0)){\nfloat red=(float4(unpremul(image.eval(clamp((computeUVnew(float2(uv.x, uv.y), k+offset, kcube))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).r);\nfloat green=(float4(unpremul(image.eval(clamp((computeUVnew(float2(uv.x, uv.y), k, kcube))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).g);\nfloat blue=(float4(unpremul(image.eval(clamp((computeUVnew(float2(uv.x, uv.y), k-offset, kcube))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).b);\nresult=float4(red, green, blue, 1.);\n}\nelse{\nfloat red=float4(unpremul(image.eval(clamp((computeUV(float2(uv.x, uv.y), k+offset, kcube))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).r;\nfloat green=float4(unpremul(image.eval(clamp((computeUV(float2(uv.x, uv.y), k, kcube))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).g;\nfloat blue=float4(unpremul(image.eval(clamp((computeUV(float2(uv.x, uv.y), k-offset, kcube))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).b;\nresult=float4(red, green, blue, 1.);\n}\nfloat4 texColor=float4(unpremul(image.eval(clamp(((_nova_coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\noutColor=float4(mix(texColor, result, float4(_nova_sub_alphaa))*texColor.a);\n}\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "xdist",
+   "downsample": 2.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass=1;\nuniform float offs;\nuniform float amp;\nuniform float strength;\nuniform float blurMax;\nuniform float aberrationMax;\nuniform float numIters;\nuniform float bright;\nuniform float alpha;\nuniform float new;\nuniform float iter;\nconst float _nova_sub_rgbsplit=0.0;\nconst float _nova_sub_alphaa=1.0;\nfloat2x2 rot2m(float a);\n float2 computeUVnew(float2 uv, float k, float kcube);\n float2 computeUV(float2 uv, float k, float kcube);\n float2x2 rot2m(float a){\nfloat s=sin(a);\nfloat c=cos(a);\nreturn float2x2(c,-s, s, c);\n}\nfloat2 computeUVnew(float2 uv, float k, float kcube){\nfloat2 offsetScale=float2(1., 1.);\nif(size.y>size.x){\noffsetScale.x*=size.x/size.y;\n}\nelse{\noffsetScale.y*=size.y/size.x;\n}\nuv*=offsetScale;\nfloat2 t=uv-(offsetScale*0.5);\nfloat r2=t.x*t.x+t.y*t.y;\nfloat f=0.;\nif(kcube==0.0){\nf=1.+r2*k;\n}\nelse{\nf=1.+r2*(k+kcube*sqrt(r2));\n}\nfloat2 nUv=f*t+(offsetScale*0.5);\nreturn nUv/offsetScale;\n}\nfloat2 computeUV(float2 uv, float k, float kcube){\nfloat2 t=uv-.5;\nfloat r2=t.x*t.x+t.y*t.y;\nfloat f=0.;\nif(kcube==0.0){\nf=1.+r2*k;\n}\nelse{\nf=1.+r2*(k+kcube*sqrt(r2));\n}\nfloat2 nUv=f*t+.5;\nnUv.y=nUv.y;\nreturn nUv;\n}\nhalf4 main(float2 coord){\nfloat2 _nova_coord=coord*2.0;\nif(_nova_coord.x<visible.x||_nova_coord.x>=visible.z||_nova_coord.y<visible.y||_nova_coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nif(_nova_pass==0){\noutColor=float4(unpremul(image.eval(clamp(((_nova_coord/max(size, float2(1.0))).st)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\n}\nelse if(_nova_pass==1){\nfloat4 result;\nfloat2 uv=(_nova_coord/max(size, float2(1.0)));\nfloat k=0.0;\nfloat kcube=amp;\nif(kcube<-1.0){\nkcube=kcube*kcube*-1.;\n}\nfloat offset=_nova_sub_rgbsplit;\nresult=float4(0.0);\nif(((new)!=0.0)){\nfloat red=(float4(unpremul(image.eval(clamp((computeUVnew(float2(uv.x, uv.y), k+offset, kcube))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).r);\nfloat green=(float4(unpremul(image.eval(clamp((computeUVnew(float2(uv.x, uv.y), k, kcube))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).g);\nfloat blue=(float4(unpremul(image.eval(clamp((computeUVnew(float2(uv.x, uv.y), k-offset, kcube))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).b);\nresult=float4(red, green, blue, 1.);\n}\nelse{\nfloat red=float4(unpremul(image.eval(clamp((computeUV(float2(uv.x, uv.y), k+offset, kcube))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).r;\nfloat green=float4(unpremul(image.eval(clamp((computeUV(float2(uv.x, uv.y), k, kcube))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).g;\nfloat blue=float4(unpremul(image.eval(clamp((computeUV(float2(uv.x, uv.y), k-offset, kcube))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).b;\nresult=float4(red, green, blue, 1.);\n}\nfloat4 texColor=float4(unpremul(image.eval(clamp(((_nova_coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\noutColor=float4(mix(texColor, result, float4(_nova_sub_alphaa))*texColor.a);\n}\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader xdist;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass=1;\nuniform float offs;\nuniform float amp;\nuniform float strength;\nuniform float blurMax;\nuniform float aberrationMax;\nuniform float numIters;\nuniform float bright;\nuniform float alpha;\nuniform float new;\nuniform float iter;\nfloat2 getTexSize();\n float4 newLayer(float4 a, float4 b);\n float2x2 rot2m(float a);\n float2 l2s(float2 v);\n float weightedColour(float colour, float offset, float mid);\n float2 getTexSize(){\nreturn size;\n}\nfloat4 newLayer(float4 a, float4 b){\nreturn a*(1.-b.a)+b;\n}\nfloat2x2 rot2m(float a){\nfloat s=sin(a);\nfloat c=cos(a);\nreturn float2x2(c,-s, s, c);\n}\nfloat2 l2s(float2 v){\nreturn(float4(v, 0., 1.)*float4x4(1.0)).xy;\n}\nfloat weightedColour(float colour, float offset, float mid){\nreturn colour*1.0*(mid-abs(mid-float(offset)))/mid;\n}\nhalf4 _nova_fx_main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nfloat4 texColor=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat4 texColorX=float4(float4(0.0, 0.0, 0.0, 1.0)*texColor.a);\nfloat2 image_size=getTexSize();\nfloat2 iRes=float2(size.x, size.y);\nfloat maxF=max(size.x, size.y);\nfloat2 texelSize=1.0/float2(maxF, maxF);\nfloat2 syamjaidtz;\nsyamjaidtz=(coord/max(size, float2(1.0)));\nfloat2 scaledInput=float2(strength, 0.0)/iRes;\nfloat blur=-blurMax*scaledInput.x;\nfloat aberration=1.0+(aberrationMax*(1.0-scaledInput.y));\nint channelspread=int(float(numIters)/aberration);\nfloat mid=float(channelspread+1)/2.0;\nfloat3 lobound=float3(float(int(numIters)-channelspread), float((int(numIters)-channelspread)/2), 0.0);\nfloat3 hibound=float3(float(int(numIters)), float((int(numIters)+channelspread)/2), float(channelspread));\nfloat2 uv=syamjaidtz;\nconst float2 centre=float2(0.5, 0.5);\nuv-=centre;\nfloat4 colour=float4(0.0);\nfloat blurPerIter=blur/float(int(numIters)-1);\n{\nfloat i=0.0;\nfor (int _nova_w0 = 0; _nova_w0 < 12;_nova_w0++){\nif(!(i<numIters)){\nbreak;\n}\nfloat scale=1.0+(blurPerIter*float(i));\nfloat4 txColour=float4(unpremul(xdist.eval(clamp((centre+(uv*scale))*(size/2.0),(visible.xy/2.0+0.5), max(visible.xy/2.0+0.5, visible.zw/2.0-0.5)))));\nfloat3 kk=float3(i+1.0)-lobound;\nif(i>=lobound.x&&i<hibound.x){\ncolour.x+=weightedColour(txColour.x, kk.x, mid);\n}\nif(i>=lobound.y&&i<hibound.y){\ncolour.y+=weightedColour(txColour.y, kk.y, mid);\n}\nif(i>=lobound.z&&i<hibound.z){\ncolour.z+=weightedColour(txColour.z, kk.z, mid);\n}\ni++;\n}\n}\noutColor=colour/(0.5*float(channelspread+1));\nfloat4 factor=mix(texColorX, newLayer(texColorX, outColor), float4(1.0));\nfactor*=float4(bright);\noutColor=float4(mix(texColor, factor, float4(alpha))*texColor.a);\nif(((offs)!=0.0)){\noutColor=newLayer(texColorX, outColor)*bright;\n}\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n\nhalf4 main(float2 coord) {\n    half4 _base = image.eval(coord);\n    half4 _fx = _nova_fx_main(coord);\n    float _d_iter = clamp((iter - 1.000000) / 2.000000, -1.0, 1.0);\n    _fx.rgb = clamp(_fx.rgb * half(1.0 + _d_iter * 0.25), half3(0.0), half3(max(_fx.a, 0.0001)));\n    return _fx;\n}\n"
+  }
+ ],
+ "thumbnail": "thumb/novatojiskexnxxlensd.webp"
+}

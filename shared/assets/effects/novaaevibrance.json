@@ -9,7 +9,7 @@
    "id": "vibrance",
    "label": "Vibrance",
    "type": "float",
-   "default": 0.0,
+   "default": 25.0,
    "min": -100.0,
    "max": 100.0,
    "step": 1.0

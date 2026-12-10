@@ -1,0 +1,58 @@
+{
+ "id": "novatojireplacecolor",
+ "name": "Replace Color (Alight Motion) [toji-replacecolor]",
+ "category": "color",
+ "suite": "Alight Motion",
+ "description": "Applies Replacecolor to the layer.",
+ "params": [
+  {
+   "id": "oldcolor",
+   "label": "Color Replace",
+   "type": "color",
+   "default": "#ffff0000"
+  },
+  {
+   "id": "newcolor",
+   "label": "Color New",
+   "type": "color",
+   "default": "#ff0000ff"
+  },
+  {
+   "id": "threshold",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.01
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "lockLuminance",
+   "label": "Lock Luminance",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "novaId": "com.alightcreative.replacecolor",
+ "novaSourceSha256": "84ac7381b7631b2816919d2ab4e5e2c954e4852eb84e1a8819f9e02612f0d020",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform half4 oldcolor;\nuniform half4 newcolor;\nuniform float threshold;\nuniform float feather;\nuniform float alpha;\nuniform float lockLuminance;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, oldcolor.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((threshold-0.0000)/4.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=((oldcolor.r+oldcolor.g+oldcolor.b+oldcolor.a)+(newcolor.r+newcolor.g+newcolor.b+newcolor.a)+float(threshold)+float(feather)+float(alpha)+float(lockLuminance))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
+ "thumbnail": "thumb/novatojireplacecolor.webp"
+}

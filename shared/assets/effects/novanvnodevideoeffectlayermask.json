@@ -9,7 +9,7 @@
    "id": "_channel",
    "label": "Channel",
    "type": "float",
-   "default": 0.0,
+   "default": 1.0,
    "min": 0.0,
    "max": 4.0,
    "step": 1.0

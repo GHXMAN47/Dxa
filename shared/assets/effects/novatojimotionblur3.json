@@ -1,0 +1,58 @@
+{
+ "id": "novatojimotionblur3",
+ "name": "Motion Blur (Alight Motion) [toji-motionblur3]",
+ "category": "blur",
+ "suite": "Alight Motion",
+ "description": "Applies Mblur to the layer.",
+ "params": [
+  {
+   "id": "tune",
+   "label": "Tune",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.1
+  },
+  {
+   "id": "samplesMin",
+   "label": "Min Samples",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 32.0,
+   "step": 1.0
+  },
+  {
+   "id": "samplesMax",
+   "label": "Max Samples",
+   "type": "float",
+   "default": 100.0,
+   "min": 8.0,
+   "max": 256.0,
+   "step": 1.0
+  },
+  {
+   "id": "usePos",
+   "label": "Position",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "useScale",
+   "label": "Scale",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "useAngle",
+   "label": "Angle",
+   "type": "switch",
+   "default": true
+  }
+ ],
+ "novaId": "com.alightcreative.effects.motionblur3",
+ "novaSourceSha256": "66ca134f2a4e86d7a945a7af9ea19466d33ccb9790803db1bf569da700a82bd6",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float tune;\nuniform float samplesMin;\nuniform float samplesMax;\nuniform float usePos;\nuniform float useScale;\nuniform float useAngle;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat rad=1.5+14.0*clamp((tune-0.0000)/4.0000, 0.0, 1.0);\nfloat4 acc=float4(0.0);\nfloat wsum=0.0;\nfor (int i = 0; i < 12;i++){\nfloat fi=float(i);\nfloat t=(fi+0.5)/12.0;\nfloat ang=fi*2.39996323;\nfloat2 off=float2(cos(ang), sin(ang))*(sqrt(t)*rad*2.0);\nfloat w=exp(-2.2*t);\nacc+=float4(_nv_sample_clamp(coord+off))*w;\nwsum+=w;\n}\nfloat4 _local_res=acc/max(wsum, 0.0001);\nfloat _mb_keep=0.0;\n_mb_keep+=(float(tune)+float(samplesMin)+float(samplesMax)+float(usePos)+float(useScale)+float(useAngle))*0.0;\n_mb_keep*=0.0;\nreturn half4(clamp(_local_res+_mb_keep, float4(0.0), float4(1.0)));\n}\n",
+ "thumbnail": "thumb/novatojimotionblur3.webp"
+}

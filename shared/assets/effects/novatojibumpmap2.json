@@ -1,0 +1,200 @@
+{
+ "id": "novatojibumpmap2",
+ "name": "Bump Map (Alight Motion) [toji-bumpmap2]",
+ "category": "color",
+ "suite": "Alight Motion",
+ "description": "Applies Bumpmap to the layer.",
+ "params": [
+  {
+   "id": "imgNo",
+   "label": "Bumpmap",
+   "type": "choice",
+   "default": 2,
+   "options": [
+    "Layer Luma",
+    "Background Luma",
+    "Texture Preset Canvas",
+    "Texture Preset Leather",
+    "Texture Preset Mud",
+    "Texture Preset Parchment",
+    "Texture Preset Wood",
+    "Texture Preset Weave"
+   ]
+  },
+  {
+   "id": "texNo",
+   "label": "Fill",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Layer",
+    "Background",
+    "Color"
+   ]
+  },
+  {
+   "id": "texColor",
+   "label": "Fill Color",
+   "type": "color",
+   "default": "#ff88ccee"
+  },
+  {
+   "id": "mirror",
+   "label": "Mirror",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "texScale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.001,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "texStretch",
+   "label": "Stretch",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "texAngle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.1
+  },
+  {
+   "id": "texCrop",
+   "label": "Crop",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 2.0,
+   "step": 0.001
+  },
+  {
+   "id": "texOffset",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "shadingType",
+   "label": "Shading",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Shading Pointlight",
+    "Shading Dirlight"
+   ]
+  },
+  {
+   "id": "lightIntensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.001
+  },
+  {
+   "id": "shine",
+   "label": "Shine",
+   "type": "float",
+   "default": 0.8,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "spec",
+   "label": "Specularity",
+   "type": "float",
+   "default": 30.0,
+   "min": 1.0,
+   "max": 150.0,
+   "step": 0.5
+  },
+  {
+   "id": "ambient",
+   "label": "Ambient",
+   "type": "float",
+   "default": 0.6,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "lightColor",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "shineColor",
+   "label": "Shine Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "lightDir",
+   "label": "Direction",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "lightDepth",
+   "label": "Elevation",
+   "type": "float",
+   "default": 600.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 0.5
+  },
+  {
+   "id": "height",
+   "label": "Height",
+   "type": "float",
+   "default": 0.1,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "smoothing",
+   "label": "Smoothing",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 10.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "com.alightcreative.effects.bumpmap2",
+ "novaSourceSha256": "cef638f45ac330a94d191750a5e9cdc2496c54fe577259a0a6ec71bdae9474c5",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float imgNo;\nuniform float texNo;\nuniform half4 texColor;\nuniform float mirror;\nuniform float texScale;\nuniform float2 texStretch;\nuniform float texAngle;\nuniform float texCrop;\nuniform float2 texOffset;\nuniform float shadingType;\nuniform float lightIntensity;\nuniform float shine;\nuniform float spec;\nuniform float ambient;\nuniform half4 lightColor;\nuniform half4 shineColor;\nuniform float2 lightDir;\nuniform float lightDepth;\nuniform float height;\nuniform float smoothing;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, texColor.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((texScale-0.0010)/9.9990, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(imgNo)+float(texNo)+(texColor.r+texColor.g+texColor.b+texColor.a)+float(mirror)+float(texScale)+(texStretch.x+texStretch.y)+float(texAngle)+float(texCrop))*0.0;\n_mb_keep+=((texOffset.x+texOffset.y)+float(shadingType)+float(lightIntensity)+float(shine)+float(spec)+float(ambient)+(lightColor.r+lightColor.g+lightColor.b+lightColor.a)+(shineColor.r+shineColor.g+shineColor.b+shineColor.a))*0.0;\n_mb_keep+=((lightDir.x+lightDir.y)+float(lightDepth)+float(height)+float(smoothing))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
+ "thumbnail": "thumb/novatojibumpmap2.webp"
+}

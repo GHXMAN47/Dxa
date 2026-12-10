@@ -9,7 +9,7 @@
    "id": "crLow",
    "label": "C/V",
    "type": "float",
-   "default": 0.0,
+   "default": 25.0,
    "min": -100.0,
    "max": 100.0,
    "step": 2.0

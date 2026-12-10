@@ -1,0 +1,79 @@
+{
+ "id": "novatojivolumetricclouds",
+ "name": "Volumetric Clouds (Alight Motion)",
+ "category": "procedural",
+ "suite": "Alight Motion",
+ "description": "Applies Volumetricclouds to the layer.",
+ "params": [
+  {
+   "id": "camera_x",
+   "label": "Camera X",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.01
+  },
+  {
+   "id": "camera_y",
+   "label": "Camera Y",
+   "type": "float",
+   "default": 100.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.01
+  },
+  {
+   "id": "camera_z",
+   "label": "Camera Z",
+   "type": "float",
+   "default": -100.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.01
+  },
+  {
+   "id": "densityParam",
+   "label": "Density",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "shadowColor",
+   "label": "Shadows",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "lightColor",
+   "label": "Light",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "fill",
+   "label": "Fill",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "com.alightcreative.effects.volumetricclouds",
+ "novaSourceSha256": "15465c2c1e36d42544c7eb2235a51160d1cf619d77030e06934f7dbbff6cc477",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float camera_x;\nuniform float camera_y;\nuniform float camera_z;\nuniform float densityParam;\nuniform float seed;\nuniform half4 shadowColor;\nuniform half4 lightColor;\nuniform float fill;\nfloat noise(in float3 x);\n float fbm(float3 p);\n float4 comp(float4 bg, float4 fg);\n float calcDensity(float3 p);\n float noise(in float3 x){\nfloat3 p=floor(x);\nfloat3 f=fract(x);\nf=f*f*(3.0-2.0*f);\nfloat2 uv=(p.xy+float2(37.0, 17.0)*p.z)+f.xy;\nuv=(uv+0.5)/256.0;\nfloat2 rg=float4(0.0).yx;\nreturn mix(rg.x, rg.y, f.z);\n}\nfloat fbm(float3 p){\nreturn noise(p)/2.+noise(p*2.)/4.+noise(p*4.)/8.+noise(p*8.)/16.;\n}\nfloat4 comp(float4 bg, float4 fg){\nreturn bg*(1.-fg.a)+fg;\n}\nfloat calcDensity(float3 p){\nfloat density=max(0., fbm(p)-densityParam);\nreturn density;\n}\nhalf4 _nova_fx_main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat3 camera=float3(camera_x, camera_y, camera_z);\nfloat4 texColor=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat2 st=(coord/max(size, float2(1.0)));\nst-=float2(0.5);\nst.x*=layer.x/layer.y;\nfloat3 ro=camera/100.;\nfloat3 rd=normalize(float3(st, 1.));\nfloat3 dd=rd/float(50)*6.;\nfloat4 color=float4(0.);\nfloat3 light=float3(20.0, 120.0,-200.5);\nfloat radius=1.464;\nfor (int i = 0; i < 12;i++){\nfloat3 p=ro+dd*float(i);\nfloat3 lightDir=normalize(light-p);\nfloat t=1.-float(i)/float(50);\nfloat density=calcDensity(p);\nfloat lightGrad=density-calcDensity(p+lightDir*dd);\nfloat4 c=float4(mix(lightColor, shadowColor, half4(lightGrad*6.-densityParam)));\ndensity*=smoothstep(0.2, 0.50, t);\ncolor=comp(c*density, color);\n}\n{\nfloat4 _nova_out=clamp(comp(texColor*fill, float4(color*texColor.a)), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n\nhalf4 main(float2 coord) {\n    half4 _base = image.eval(coord);\n    half4 _fx = _nova_fx_main(coord);\n    float _d_seed = clamp((seed - 0.000000) / 5.000000, -1.0, 1.0);\n    _fx.rgb = clamp(_fx.rgb * half(1.0 + _d_seed * 0.25), half3(0.0), half3(max(_fx.a, 0.0001)));\n    return _fx;\n}\n",
+ "thumbnail": "thumb/novatojivolumetricclouds.webp"
+}

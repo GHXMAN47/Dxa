@@ -1,0 +1,168 @@
+{
+ "id": "novanvnodevideorendercommandtransform2d",
+ "name": "Rendercommand Transform2D (NV)",
+ "category": "stylize",
+ "suite": "Node Video",
+ "description": "NodeVideo effect 'NodeVideo/RenderCommand_transform2d', decompiled do bundle .unity3d.",
+ "params": [
+  {
+   "id": "_do_motion_warp",
+   "label": "Do Motion Warp",
+   "type": "float",
+   "default": 2.5,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  },
+  {
+   "id": "_asset_size",
+   "label": "Asset Size",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_norm_size",
+   "label": "Norm Size",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_asset_rotation",
+   "label": "Asset Rotation",
+   "type": "float",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 1.0
+  },
+  {
+   "id": "_viewport_ratio",
+   "label": "Viewport Ratio",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "_amount",
+   "label": "Amount",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "_stay",
+   "label": "Stay",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_samples",
+   "label": "Samples",
+   "type": "float",
+   "default": 4.0,
+   "min": 1.0,
+   "max": 32.0,
+   "step": 1.0
+  },
+  {
+   "id": "_enable_motion_blur",
+   "label": "Enable Motion Blur",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_dispersion",
+   "label": "Dispersion",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "_trans_alpha",
+   "label": "Trans Alpha",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_enable_motion_tile",
+   "label": "Enable Motion Tile",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0
+  },
+  {
+   "id": "_mirror_edges",
+   "label": "Mirror Edges",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  },
+  {
+   "id": "_phase",
+   "label": "Phase",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_phase_type",
+   "label": "Phase Type",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  },
+  {
+   "id": "_edge_width",
+   "label": "Edge Width",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_texture_wrap_mode",
+   "label": "Texture Wrap Mode",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nv.effect.nodevideo-rendercommand-transform2d",
+ "novaSourceSha256": "1e417fab10624eb80f55fcb7725cecb21fa5c0a5a66e3963d9d03f77a244a329",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _do_motion_warp;\nuniform float2 _asset_size;\nuniform float2 _norm_size;\nuniform float _asset_rotation;\nuniform half4 _viewport_ratio;\nuniform float _amount;\nuniform float _stay;\nuniform float _samples;\nuniform float _enable_motion_blur;\nuniform float _dispersion;\nuniform float _trans_alpha;\nuniform float _enable_motion_tile;\nuniform float _mirror_edges;\nuniform float _phase;\nuniform float _phase_type;\nuniform float _edge_width;\nuniform float _texture_wrap_mode;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, _viewport_ratio.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((_do_motion_warp-0.0000)/10.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(_do_motion_warp)+(_asset_size.x+_asset_size.y)+(_norm_size.x+_norm_size.y)+float(_asset_rotation)+(_viewport_ratio.r+_viewport_ratio.g+_viewport_ratio.b+_viewport_ratio.a)+float(_amount)+float(_stay)+float(_samples))*0.0;\n_mb_keep+=(float(_enable_motion_blur)+float(_dispersion)+float(_trans_alpha)+float(_enable_motion_tile)+float(_mirror_edges)+float(_phase)+float(_phase_type)+float(_edge_width))*0.0;\n_mb_keep+=(float(_texture_wrap_mode))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n"
+}

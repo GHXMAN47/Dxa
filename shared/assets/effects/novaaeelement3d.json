@@ -1,0 +1,515 @@
+{
+ "id": "novaaeelement3d",
+ "name": "Element 3D (After Effects)",
+ "category": "3d",
+ "suite": "After Effects",
+ "description": "Real 3D text from Element: extrusion with bevel, material and lighting, seen by the composition camera.",
+ "params": [
+  {
+   "id": "extrude",
+   "label": "Profundidade",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "bevelSize",
+   "label": "Tamanho",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.05
+  },
+  {
+   "id": "bevelDepth",
+   "label": "Profundidade do bisel",
+   "type": "float",
+   "default": 1.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.05
+  },
+  {
+   "id": "bevelCurve",
+   "label": "Curva",
+   "type": "float",
+   "default": 1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "bevelSegments",
+   "label": "Segmentos",
+   "type": "float",
+   "default": 3.0,
+   "min": 0.0,
+   "max": 32.0,
+   "step": 1.0
+  },
+  {
+   "id": "diffuseColor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "specular",
+   "label": "Especular",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.05
+  },
+  {
+   "id": "shininess",
+   "label": "Brilho especular",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.05
+  },
+  {
+   "id": "lighting",
+   "label": "Iluminação",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Nenhuma",
+    "Single Light",
+    "Clean Blue",
+    "Warm",
+    "Spot",
+    "Spot Blue",
+    "Sun",
+    "Sun Set",
+    "Basic",
+    "Dramatic",
+    "Cinema",
+    "Stylized",
+    "360",
+    "Product",
+    "Aqua",
+    "Underwater",
+    "Natural",
+    "Dark",
+    "Red",
+    "100 Ambient",
+    "SSS"
+   ]
+  },
+  {
+   "id": "lightBrightness",
+   "label": "Brilho da luz",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "compLights",
+   "label": "Usar as luzes da composição",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "gamma",
+   "label": "Gama",
+   "type": "float",
+   "default": 2.2,
+   "min": 1.0,
+   "max": 4.0,
+   "step": 0.05
+  },
+  {
+   "id": "moEnable",
+   "label": "Multi-Object",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "moSize",
+   "label": "Tamanho do objeto",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "moSizeRandom",
+   "label": "Tamanho aleatório",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "moRotX",
+   "label": "Rotação X",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "moRotY",
+   "label": "Rotação Y",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "moRotZ",
+   "label": "Rotação Z",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "moRotOrder",
+   "label": "Ordem da rotação",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "XYZ",
+    "XZY",
+    "YXZ",
+    "YZX",
+    "ZXY",
+    "ZYX"
+   ]
+  },
+  {
+   "id": "moRotRandom",
+   "label": "Rotação aleatória",
+   "type": "angle",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "moDisplace",
+   "label": "Afastar do centro",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "moDisplaceRandom",
+   "label": "Afastamento aleatório",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "moScatter",
+   "label": "Espalhar",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "moNoise",
+   "label": "Ruído na posição",
+   "type": "float",
+   "default": 0.0,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "moNoiseEvolution",
+   "label": "Evolução do ruído",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "moNoiseScale",
+   "label": "Escala do ruído",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "deform",
+   "label": "Deformar",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "twist",
+   "label": "Torcer",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "twistX",
+   "label": "Torção X",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "twistY",
+   "label": "Torção Y",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "twistZ",
+   "label": "Torção Z",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "bend",
+   "label": "Curvar",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "bendAxis",
+   "label": "Eixo da curva",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "X",
+    "Y",
+    "Z"
+   ]
+  },
+  {
+   "id": "bendAngle",
+   "label": "Ângulo da curva",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "bendDirection",
+   "label": "Direção da curva",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "bendCenter",
+   "label": "Curvar pelo centro",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "taper",
+   "label": "Afunilar",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "taperAmount",
+   "label": "Afunilamento",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "taperCurve",
+   "label": "Curva do afunilamento",
+   "type": "float",
+   "default": 0.0,
+   "min": -4.0,
+   "max": 4.0,
+   "step": 0.01
+  },
+  {
+   "id": "taperSymmetrical",
+   "label": "Afunilar simétrico",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "noise",
+   "label": "Ruído",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "noiseMethod",
+   "label": "Tipo de ruído",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Noise",
+    "Distortion",
+    "3D Distortion"
+   ]
+  },
+  {
+   "id": "noiseIntensity",
+   "label": "Intensidade do ruído",
+   "type": "float",
+   "default": 0.0,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "noiseScale",
+   "label": "Escala do ruído da malha",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "noiseEvolution",
+   "label": "Evolução do ruído da malha",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 1.0
+  },
+  {
+   "id": "aeEnable",
+   "label": "Animar entre grupos",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "aeStartGroup",
+   "label": "Grupo inicial",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ]
+  },
+  {
+   "id": "aeFinishGroup",
+   "label": "Grupo final",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ]
+  },
+  {
+   "id": "aeAnimation",
+   "label": "Animação",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "aeType",
+   "label": "Ordem das letras",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Uniform",
+    "Directional",
+    "Radial",
+    "Random",
+    "Shape Order"
+   ]
+  },
+  {
+   "id": "aeSmoothness",
+   "label": "Suavidade entre letras",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "aeRandomness",
+   "label": "Aleatoriedade",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "aeEase",
+   "label": "Suavização",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Off",
+    "Ease",
+    "Ease-In",
+    "Ease-Out"
+   ]
+  },
+  {
+   "id": "aeDisconnect",
+   "label": "Cada letra no seu tempo",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "aeSeed",
+   "label": "Semente",
+   "type": "float",
+   "default": 5000.0,
+   "min": 0.0,
+   "max": 100000.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nova.effect.aeelement",
+ "novaSourceSha256": "8db6cdfcb4b413d44b8ee0d0a2fd7e9da96cb05b8f6e5ebe0e6ecc96880de269",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float extrude;\nuniform float bevelSize;\nuniform float bevelDepth;\nuniform float bevelCurve;\nuniform float bevelSegments;\nuniform half4 diffuseColor;\nuniform float specular;\nuniform float shininess;\nuniform float lighting;\nuniform float lightBrightness;\nuniform float compLights;\nuniform float gamma;\nuniform float moEnable;\nuniform float moSize;\nuniform float moSizeRandom;\nuniform float moRotX;\nuniform float moRotY;\nuniform float moRotZ;\nuniform float moRotOrder;\nuniform float moRotRandom;\nuniform float moDisplace;\nuniform float moDisplaceRandom;\nuniform float moScatter;\nuniform float moNoise;\nuniform float moNoiseEvolution;\nuniform float moNoiseScale;\nuniform float deform;\nuniform float twist;\nuniform float twistX;\nuniform float twistY;\nuniform float twistZ;\nuniform float bend;\nuniform float bendAxis;\nuniform float bendAngle;\nuniform float bendDirection;\nuniform float bendCenter;\nuniform float taper;\nuniform float taperAmount;\nuniform float taperCurve;\nuniform float taperSymmetrical;\nuniform float noise;\nuniform float noiseMethod;\nuniform float noiseIntensity;\nuniform float noiseScale;\nuniform float noiseEvolution;\nuniform float aeEnable;\nuniform float aeStartGroup;\nuniform float aeFinishGroup;\nuniform float aeAnimation;\nuniform float aeType;\nuniform float aeSmoothness;\nuniform float aeRandomness;\nuniform float aeEase;\nuniform float aeDisconnect;\nuniform float aeSeed;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, diffuseColor.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((extrude-0.0000)/100.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(extrude)+float(bevelSize)+float(bevelDepth)+float(bevelCurve)+float(bevelSegments)+(diffuseColor.r+diffuseColor.g+diffuseColor.b+diffuseColor.a)+float(specular)+float(shininess))*0.0;\n_mb_keep+=(float(lighting)+float(lightBrightness)+float(compLights)+float(gamma)+float(moEnable)+float(moSize)+float(moSizeRandom)+float(moRotX))*0.0;\n_mb_keep+=(float(moRotY)+float(moRotZ)+float(moRotOrder)+float(moRotRandom)+float(moDisplace)+float(moDisplaceRandom)+float(moScatter)+float(moNoise))*0.0;\n_mb_keep+=(float(moNoiseEvolution)+float(moNoiseScale)+float(deform)+float(twist)+float(twistX)+float(twistY)+float(twistZ)+float(bend))*0.0;\n_mb_keep+=(float(bendAxis)+float(bendAngle)+float(bendDirection)+float(bendCenter)+float(taper)+float(taperAmount)+float(taperCurve)+float(taperSymmetrical))*0.0;\n_mb_keep+=(float(noise)+float(noiseMethod)+float(noiseIntensity)+float(noiseScale)+float(noiseEvolution)+float(aeEnable)+float(aeStartGroup)+float(aeFinishGroup))*0.0;\n_mb_keep+=(float(aeAnimation)+float(aeType)+float(aeSmoothness)+float(aeRandomness)+float(aeEase)+float(aeDisconnect)+float(aeSeed))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n"
+}

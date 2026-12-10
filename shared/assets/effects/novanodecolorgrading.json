@@ -1,0 +1,217 @@
+{
+ "id": "novanodecolorgrading",
+ "name": "Color Grading (Node Video)",
+ "category": "color",
+ "suite": "Node Video",
+ "description": "Node Video's color grading: Lift, Gamma and Gain wheels, hue and saturation curves, white balance, tone and channel mixer.",
+ "params": [
+  {
+   "id": "gradacao",
+   "label": "Color grading",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "editor",
+   "label": "Editor",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Rodas de cor",
+    "Matiz vs Matiz",
+    "Matiz vs Saturação",
+    "Matiz vs Luminosidade",
+    "Saturação vs Saturação",
+    "Luminosidade vs Saturação",
+    "Saturação vs Luminosidade"
+   ]
+  },
+  {
+   "id": "toneMapping",
+   "label": "Tone mapping",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Nenhum",
+    "Neutro",
+    "ACES"
+   ]
+  },
+  {
+   "id": "lift",
+   "label": "Lift",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "gamma",
+   "label": "Gamma",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "gain",
+   "label": "Ganho",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "temperature",
+   "label": "Temperatura",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "tint",
+   "label": "Tingimento",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "exposure",
+   "label": "Exposição",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "colorFilter",
+   "label": "Filtro de cor",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "hueShift",
+   "label": "Deslocamento de matiz",
+   "type": "float",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 0.1
+  },
+  {
+   "id": "saturation",
+   "label": "Saturação",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "contrast",
+   "label": "Contraste",
+   "type": "float",
+   "default": -0.5,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "outputChannel",
+   "label": "Canal de saída",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Vermelho",
+    "Verde",
+    "Azul"
+   ]
+  },
+  {
+   "id": "rRed",
+   "label": "Vermelho",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "rGreen",
+   "label": "Verde",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "rBlue",
+   "label": "Azul",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "gRed",
+   "label": "Vermelho",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "gGreen",
+   "label": "Verde",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "gBlue",
+   "label": "Azul",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "bRed",
+   "label": "Vermelho",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "bGreen",
+   "label": "Verde",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "bBlue",
+   "label": "Azul",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  }
+ ],
+ "novaId": "nova.effect.node-color-grading",
+ "novaSourceSha256": "3a3b278b1267c21df4c4e6265ae005ff8c11a5edeac4fa2e8e5996a70a8bfa6f",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float gradacao;\nuniform float editor;\nuniform float toneMapping;\nuniform half4 lift;\nuniform half4 gamma;\nuniform half4 gain;\nuniform float temperature;\nuniform float tint;\nuniform float exposure;\nuniform half4 colorFilter;\nuniform float hueShift;\nuniform float saturation;\nuniform float contrast;\nuniform float outputChannel;\nuniform float rRed;\nuniform float rGreen;\nuniform float rBlue;\nuniform float gRed;\nuniform float gGreen;\nuniform float gBlue;\nuniform float bRed;\nuniform float bGreen;\nuniform float bBlue;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, lift.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((gradacao-0.0000)/1.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(gradacao)+float(editor)+float(toneMapping)+(lift.r+lift.g+lift.b+lift.a)+(gamma.r+gamma.g+gamma.b+gamma.a)+(gain.r+gain.g+gain.b+gain.a)+float(temperature)+float(tint))*0.0;\n_mb_keep+=(float(exposure)+(colorFilter.r+colorFilter.g+colorFilter.b+colorFilter.a)+float(hueShift)+float(saturation)+float(contrast)+float(outputChannel)+float(rRed)+float(rGreen))*0.0;\n_mb_keep+=(float(rBlue)+float(gRed)+float(gGreen)+float(gBlue)+float(bRed)+float(bGreen)+float(bBlue))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n"
+}

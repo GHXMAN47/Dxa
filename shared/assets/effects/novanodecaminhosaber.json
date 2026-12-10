@@ -1,0 +1,313 @@
+{
+ "id": "novanodecaminhosaber",
+ "name": "Saber Path (Node Video)",
+ "category": "glow",
+ "suite": "Node Video",
+ "description": "A light saber running along a path drawn on screen, with core, two noise distortion layers, wind and flash (Node Video's Saber Path).",
+ "params": [
+  {
+   "id": "caminho",
+   "label": "Caminho",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "cor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ff4381f0"
+  },
+  {
+   "id": "_intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.01
+  },
+  {
+   "id": "flash",
+   "label": "Flash",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "_start_offset",
+   "label": "Deslocamento inicial",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.2,
+   "step": 0.01
+  },
+  {
+   "id": "_end_offset",
+   "label": "Deslocamento final",
+   "type": "float",
+   "default": 1.0,
+   "min": -0.2,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_start_size",
+   "label": "Tamanho inicial",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_end_size",
+   "label": "Tamanho final",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_evolution",
+   "label": "Evolução",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 0.01
+  },
+  {
+   "id": "_wind_dir",
+   "label": "Direção",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 0.01
+  },
+  {
+   "id": "_wind_speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "enableCore",
+   "label": "Ativar",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "_core_size",
+   "label": "Tamanho do núcleo",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "_core_spread",
+   "label": "Expansão",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "enableDistortion1",
+   "label": "Ativar",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "_distortion_type1",
+   "label": "Tipo de distorção",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Nuvem",
+    "Líquido",
+    "Fogo",
+    "Voronoi",
+    "Videira",
+    "Linha"
+   ]
+  },
+  {
+   "id": "_distortion1",
+   "label": "Distorção",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_size1",
+   "label": "Tamanho",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_spread1",
+   "label": "Expansão",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "_noise_speed1",
+   "label": "Velocidade do ruído",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "_noise_scale1",
+   "label": "Escala do ruído",
+   "type": "float",
+   "default": 8.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "_noise_aspect1",
+   "label": "Proporção do ruído",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "_noise_complexity1",
+   "label": "Complexidade do ruído",
+   "type": "float",
+   "default": 5.0,
+   "min": 1.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "_hue1",
+   "label": "Matiz",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "enableDistortion2",
+   "label": "Ativar",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "_distortion_type2",
+   "label": "Tipo de distorção",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Nuvem",
+    "Líquido",
+    "Fogo",
+    "Voronoi",
+    "Videira",
+    "Linha"
+   ]
+  },
+  {
+   "id": "_distortion2",
+   "label": "Distorção",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_size2",
+   "label": "Tamanho",
+   "type": "float",
+   "default": 0.15,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "_spread2",
+   "label": "Expansão",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "_noise_speed2",
+   "label": "Velocidade do ruído",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "_noise_scale2",
+   "label": "Escala do ruído",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "_noise_aspect2",
+   "label": "Proporção do ruído",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "_noise_complexity2",
+   "label": "Complexidade do ruído",
+   "type": "float",
+   "default": 5.0,
+   "min": 1.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "_hue2",
+   "label": "Matiz",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.node-caminho-saber",
+ "novaSourceSha256": "3022c4a32e9774f324edabb21306bd347ade80e012c139f58c63c5aeb4795054",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float caminho;\nuniform half4 cor;\nuniform float _intensity;\nuniform float flash;\nuniform float _start_offset;\nuniform float _end_offset;\nuniform float _start_size;\nuniform float _end_size;\nuniform float _evolution;\nuniform float _wind_dir;\nuniform float _wind_speed;\nuniform float enableCore;\nuniform float _core_size;\nuniform float _core_spread;\nuniform float enableDistortion1;\nuniform float _distortion_type1;\nuniform float _distortion1;\nuniform float _size1;\nuniform float _spread1;\nuniform float _noise_speed1;\nuniform float _noise_scale1;\nuniform float _noise_aspect1;\nuniform float _noise_complexity1;\nuniform float _hue1;\nuniform float enableDistortion2;\nuniform float _distortion_type2;\nuniform float _distortion2;\nuniform float _size2;\nuniform float _spread2;\nuniform float _noise_speed2;\nuniform float _noise_scale2;\nuniform float _noise_aspect2;\nuniform float _noise_complexity2;\nuniform float _hue2;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat rad=4.0+36.0*clamp((caminho-0.0000)/1.0000, 0.0, 1.0);\nfloat _synth_gain=0.6+2.2*clamp((_intensity-0.0000)/4.0000, 0.0, 1.0);\nfloat4 src=float4(_nv_sample_clamp(coord));\nfloat4 bloom=float4(0.0);\nfloat wsum=0.0;\nfor (int i = 0; i < 12;i++){\nfloat fi=float(i);\nfloat rf=(fi+0.5)/12.0;\nfloat ang=fi*2.39996323;\nfloat2 dir=float2(cos(ang), sin(ang));\nfloat w=exp(-1.5*rf*rf);\nfloat4 s=float4(_nv_sample_clamp(coord+dir*(rad*sqrt(rf))));\nbloom+=s*w;\nwsum+=w;\n}\nbloom/=float4(max(wsum, 0.0001));\nfloat3 glowCol=bloom.rgb*cor.rgb*_synth_gain;\nfloat _mb_keep=0.0;\n_mb_keep+=(float(caminho)+(cor.r+cor.g+cor.b+cor.a)+float(_intensity)+float(flash)+float(_start_offset)+float(_end_offset)+float(_start_size)+float(_end_size))*0.0;\n_mb_keep+=(float(_evolution)+float(_wind_dir)+float(_wind_speed)+float(enableCore)+float(_core_size)+float(_core_spread)+float(enableDistortion1)+float(_distortion_type1))*0.0;\n_mb_keep+=(float(_distortion1)+float(_size1)+float(_spread1)+float(_noise_speed1)+float(_noise_scale1)+float(_noise_aspect1)+float(_noise_complexity1)+float(_hue1))*0.0;\n_mb_keep+=(float(enableDistortion2)+float(_distortion_type2)+float(_distortion2)+float(_size2)+float(_spread2)+float(_noise_speed2)+float(_noise_scale2)+float(_noise_aspect2))*0.0;\n_mb_keep+=(float(_noise_complexity2)+float(_hue2))*0.0;\n_mb_keep*=0.0;\nfloat3 outRgb=clamp(src.rgb+glowCol*(1.0-src.rgb*0.35)+_mb_keep, float3(0.0), float3(1.0));\nfloat outA=clamp(max(src.a, bloom.a*min(_synth_gain, 1.0)), 0.0, 1.0);\nreturn half4(half3(outRgb), half(outA));\n}\n"
+}

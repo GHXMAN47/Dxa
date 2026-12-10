@@ -1,0 +1,189 @@
+{
+ "id": "novatojiskexnxxsfuji",
+ "name": "Fuji",
+ "category": "color",
+ "suite": "Nova",
+ "description": "Fuji effect.",
+ "params": [
+  {
+   "id": "scalex",
+   "label": "Scale Normalize",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "positionn",
+   "label": "Sun Position",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "progressa",
+   "label": "Sun Progress",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 0.01
+  },
+  {
+   "id": "scalen",
+   "label": "Scale Sun",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.1,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "anglen",
+   "label": "Angle Sun",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "alphan",
+   "label": "Alpha Sun",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "position",
+   "label": "Position Grid",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "sstretch",
+   "label": "Stretch",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "progressb",
+   "label": "Grid Progress",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "scale",
+   "label": "Scale Grid",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.1,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Angle Grid",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "p_visible",
+   "label": "Remove Grid",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "color1",
+   "label": "Base ColorSun",
+   "type": "color",
+   "default": "#ffdd44dd"
+  },
+  {
+   "id": "color3",
+   "label": "Top ColorSun",
+   "type": "color",
+   "default": "#ffdd66dd"
+  },
+  {
+   "id": "color4",
+   "label": "Grid Color",
+   "type": "color",
+   "default": "#ffdd77dd"
+  },
+  {
+   "id": "color2",
+   "label": "Backgrund",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha Comp",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "bright",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "blendMode",
+   "label": "Blend Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "NORMAL",
+    "MULTIPLY",
+    "SCREEN"
+   ]
+  }
+ ],
+ "novaId": "636f6d2e616c6967687463726561746976652e656666656374732e66756a69",
+ "novaSourceSha256": "e0e3de325a1e1f22e71da13494b67ed1697c627d5a036fb86b43b0f2fbce26eb",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float scalex;\nuniform float2 positionn;\nuniform float progressa;\nuniform float scalen;\nuniform float anglen;\nuniform float alphan;\nuniform float2 position;\nuniform float2 sstretch;\nuniform float2 stretch;\nuniform float progressb;\nuniform float scale;\nuniform float angle;\nuniform float p_visible;\nuniform half4 color1;\nuniform half4 color3;\nuniform half4 color4;\nuniform half4 color2;\nuniform float alpha;\nuniform float bright;\nuniform float blendMode;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, color1.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((progressa-0.0000)/1000.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(scalex)+(positionn.x+positionn.y)+float(progressa)+float(scalen)+float(anglen)+float(alphan)+(position.x+position.y)+(sstretch.x+sstretch.y))*0.0;\n_mb_keep+=((stretch.x+stretch.y)+float(progressb)+float(scale)+float(angle)+float(p_visible)+(color1.r+color1.g+color1.b+color1.a)+(color3.r+color3.g+color3.b+color3.a)+(color4.r+color4.g+color4.b+color4.a))*0.0;\n_mb_keep+=((color2.r+color2.g+color2.b+color2.a)+float(alpha)+float(bright)+float(blendMode))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
+ "thumbnail": "thumb/novatojiskexnxxsfuji.webp"
+}

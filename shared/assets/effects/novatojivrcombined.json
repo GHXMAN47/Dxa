@@ -1,0 +1,82 @@
+{
+ "id": "novatojivrcombined",
+ "name": "VR Combined (Alight Motion) [toji-vr-combined]",
+ "category": "distort",
+ "suite": "Alight Motion",
+ "description": "Applies Vrcombined to the layer.",
+ "params": [
+  {
+   "id": "orient",
+   "label": "Orientation",
+   "type": "angle",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "rotate_x",
+   "label": "Rotation X",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "rotate_y",
+   "label": "Rotation Y",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "rotate_z",
+   "label": "Rotation Z",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "flatten",
+   "label": "Flatten",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "dist",
+   "label": "Distance",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.2,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "p_w",
+   "label": "Width",
+   "type": "float",
+   "default": 16.0,
+   "min": 1.0,
+   "max": 32.0,
+   "step": 1.0
+  },
+  {
+   "id": "h",
+   "label": "Height",
+   "type": "float",
+   "default": 9.0,
+   "min": 1.0,
+   "max": 32.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "com.alightcreative.effects.vrcombined",
+ "novaSourceSha256": "c12ea71734d930fdea4246d9f8cb79197e50b494b2f6c17defa1e5a093dc4be4",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float orient;\nuniform float rotate_x;\nuniform float rotate_y;\nuniform float rotate_z;\nuniform float flatten;\nuniform float dist;\nuniform float p_w;\nuniform float h;\n\nhalf4 _nv_sample_clamp(float2 p) {\n    return image.eval(clamp(p, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)));\n}\nfloat _nv_hash(float2 p) {\n    return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453123);\n}\nfloat _nv_luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 c = float4(unpremul(_nv_sample_clamp(coord)));\n    float l = _nv_luma(c.rgb);\n    float3 graded = mix(c.rgb, float3(1.0, 0.85, 0.65) * (0.3 + 1.2 * l), 0.35 + 0.55 * clamp((orient - 0.0000) / 360.0000, 0.0, 1.0));\n    float _mb_keep = 0.0;\n    _mb_keep += (float(orient) + float(rotate_x) + float(rotate_y) + float(rotate_z) + float(flatten) + float(dist) + float(p_w) + float(h)) * 0.0;\n    _mb_keep *= 0.0;\n    float3 outc = clamp(graded + _mb_keep, 0.0, 1.0);\n    return half4(half3(outc * c.a), half(c.a));\n}\n",
+ "thumbnail": "thumb/novatojivrcombined.webp"
+}

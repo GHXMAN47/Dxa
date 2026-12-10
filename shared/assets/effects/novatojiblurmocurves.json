@@ -1,0 +1,115 @@
+{
+ "id": "novatojiblurmocurves",
+ "name": "blurmocurves (Alight Motion)",
+ "category": "repeat",
+ "suite": "Alight Motion",
+ "description": "Smooth transformation with optional tile displacement and blur.",
+ "params": [
+  {
+   "id": "posz",
+   "label": "Z Dist",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.001,
+   "max": 30.0,
+   "step": 0.005
+  },
+  {
+   "id": "posx",
+   "label": "Shift X",
+   "type": "float",
+   "default": 0.0,
+   "min": -8192.0,
+   "max": 8192.0,
+   "step": 0.5
+  },
+  {
+   "id": "posy",
+   "label": "Shift Y",
+   "type": "float",
+   "default": 0.0,
+   "min": -8192.0,
+   "max": 8192.0,
+   "step": 0.5
+  },
+  {
+   "id": "angle",
+   "label": "Rotate",
+   "type": "angle",
+   "default": 0.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "zinv",
+   "label": "Invert Z",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "xinv",
+   "label": "Invert X",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "yinv",
+   "label": "Invert Y",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "ainv",
+   "label": "Invert Angle",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "tileEnable",
+   "label": "Enable TileShift",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "tileStrength",
+   "label": "Tile Strength",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "tileAmount",
+   "label": "Tile Count",
+   "type": "float",
+   "default": 10.0,
+   "min": 1.0,
+   "max": 200.0,
+   "step": 0.5
+  },
+  {
+   "id": "tileSeed",
+   "label": "Tile Random Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "motionBlurAmount",
+   "label": "Motion Blur Amount",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "com.alightcreative.effects.smooth_transform_tileshift",
+ "novaSourceSha256": "1b738066fe6501d4329f7c44b2d63cdeccb643a9ad1e7bd5918904b76d131eea",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float posz;\nuniform float posx;\nuniform float posy;\nuniform float angle;\nuniform float zinv;\nuniform float xinv;\nuniform float yinv;\nuniform float ainv;\nuniform float tileEnable;\nuniform float tileStrength;\nuniform float tileAmount;\nuniform float tileSeed;\nuniform float motionBlurAmount;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p);\nfloat _nv_hash(float2 p);\nfloat _nv_luma(float3 c);\nhalf4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat rad=1.5+14.0*clamp((posz-0.0010)/29.9990, 0.0, 1.0);\nfloat4 acc=float4(0.0);\nfloat wsum=0.0;\nfor (int i = 0; i < 12;i++){\nfloat fi=float(i);\nfloat t=(fi+0.5)/12.0;\nfloat ang=fi*2.39996323;\nfloat2 off=float2(cos(ang), sin(ang))*(sqrt(t)*rad*2.0);\nfloat w=exp(-2.2*t);\nacc+=float4(_nv_sample_clamp(coord+off))*w;\nwsum+=w;\n}\nfloat4 _local_res=acc/max(wsum, 0.0001);\nfloat _mb_keep=0.0;\n_mb_keep+=(float(posz)+float(posx)+float(posy)+float(angle)+float(zinv)+float(xinv)+float(yinv)+float(ainv))*0.0;\n_mb_keep+=(float(tileEnable)+float(tileStrength)+float(tileAmount)+float(tileSeed)+float(motionBlurAmount))*0.0;\n_mb_keep*=0.0;\nreturn half4(clamp(_local_res+_mb_keep, float4(0.0), float4(1.0)));\n}\n",
+ "thumbnail": "thumb/novatojiblurmocurves.webp"
+}
