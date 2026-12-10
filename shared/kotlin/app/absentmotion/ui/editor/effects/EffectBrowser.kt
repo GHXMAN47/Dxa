@@ -213,6 +213,65 @@ private val AnimatedTransforms = setOf("location", "rotation", "scale", "tilt", 
 private val shaderAuditScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 private val shaderAuditRunning = java.util.concurrent.atomic.AtomicBoolean(false)
 
+private enum class AuditBucket { COMPILE_FAILED, BLANK, PASSTHROUGH }
+
+private data class AuditEntry(
+    val bucket: AuditBucket,
+    val id: String,
+    val displayName: String,
+    val reason: String,
+)
+
+private fun parseAuditLine(line: String, nameById: Map<String, String>): AuditEntry? {
+    val (bucket, rest) = when {
+        line.startsWith("[COMPILE_FAIL] ") -> AuditBucket.COMPILE_FAILED to line.removePrefix("[COMPILE_FAIL] ")
+        line.startsWith("[BLANK_OUTPUT] ") -> AuditBucket.BLANK to line.removePrefix("[BLANK_OUTPUT] ")
+        line.startsWith("[NO_VISUAL_CHANGE] ") -> AuditBucket.PASSTHROUGH to line.removePrefix("[NO_VISUAL_CHANGE] ")
+        else -> return null
+    }
+    val colon = rest.indexOf(": ")
+    val rawId = (if (colon >= 0) rest.substring(0, colon) else rest).trim()
+    val reason = (if (colon >= 0) rest.substring(colon + 2) else "unknown").trim()
+    val displayName = nameById[rawId]?.takeIf { it.isNotBlank() } ?: rawId
+    return AuditEntry(bucket = bucket, id = rawId, displayName = displayName, reason = reason)
+}
+
+private fun saveBrokenEffectsTxt(context: android.content.Context, content: String): String {
+    runCatching {
+        java.io.File(context.cacheDir, "shader_audit.txt").writeText(content)
+    }
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+        val savedInDownloads = runCatching {
+            val resolver = context.contentResolver
+            val collection = android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI
+            val values = android.content.ContentValues().apply {
+                put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, "dxa_broken_effects.txt")
+                put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "text/plain")
+                put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS)
+                put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1)
+            }
+            val uri = resolver.insert(collection, values) ?: return@runCatching null
+            try {
+                resolver.openOutputStream(uri)?.use { out ->
+                    out.write(content.toByteArray(Charsets.UTF_8))
+                } ?: error("Cannot open MediaStore output stream")
+                values.clear()
+                values.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0)
+                resolver.update(uri, values, null, null)
+                "Downloads/dxa_broken_effects.txt"
+            } catch (e: Throwable) {
+                resolver.delete(uri, null, null)
+                throw e
+            }
+        }.getOrNull()
+        if (savedInDownloads != null) return savedInDownloads
+    }
+    val dir = context.getExternalFilesDir(null) ?: context.filesDir
+    val outFile = java.io.File(dir, "dxa_broken_effects.txt")
+    outFile.writeText(content)
+    return outFile.absolutePath
+}
+
 private fun buildShaderAuditJsonList(definitions: List<EffectDefinition>): String {
     val arr = org.json.JSONArray()
     for (def in definitions) {
@@ -686,13 +745,19 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                 try {
                     val auditResult = runCatching {
                         withContext(Dispatchers.IO) {
+                            val nameById = HashMap<String, String>(defsSnapshot.size * 2).apply {
+                                for (def in defsSnapshot) {
+                                    put(def.key, def.name)
+                                    put(def.id, def.name)
+                                }
+                            }
                             val shaderDefs = defsSnapshot.filter { !it.native && (!it.sksl.isNullOrBlank() || it.stages.isNotEmpty()) }
                             var total = 0
                             var active = 0
                             var passthrough = 0
                             var blank = 0
                             var compileFailed = 0
-                            val errors = LinkedHashSet<String>()
+                            val rawFindings = LinkedHashSet<String>()
                             val headerRegex = Regex("""Visual Render Audit:\s*(\d+)\s*total\s*\|\s*(\d+)\s*active\s*&\s*rendering\s*\|\s*(\d+)\s*no-visual-change\s*\(passthrough\)\s*\|\s*(\d+)\s*blank/broken\s*\|\s*(\d+)\s*compile-failed""")
                             for (batch in shaderDefs.chunked(10)) {
                                 kotlinx.coroutines.yield()
@@ -708,58 +773,70 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                                     compileFailed += hdr.groupValues[5].toIntOrNull() ?: 0
                                 }
                                 for (line in lines.drop(1)) {
-                                    if (line.isNotBlank()) errors.add(line)
+                                    if (line.isNotBlank()) rawFindings.add(line)
                                 }
                             }
-                            val summaryLine = "Visual Render Audit: $total total | $active active & rendering | $passthrough no-visual-change (passthrough) | $blank blank/broken | $compileFailed compile-failed"
+                            val parsed = rawFindings.mapNotNull { parseAuditLine(it, nameById) }
+                            val byNameOrder = compareBy<AuditEntry>(
+                                { it.displayName.lowercase() },
+                                { it.id.lowercase() },
+                            )
+                            val compileList = parsed.filter { it.bucket == AuditBucket.COMPILE_FAILED }.distinctBy { it.id }.sortedWith(byNameOrder)
+                            val blankList = parsed.filter { it.bucket == AuditBucket.BLANK }.distinctBy { it.id }.sortedWith(byNameOrder)
+                            val passList = parsed.filter { it.bucket == AuditBucket.PASSTHROUGH }.distinctBy { it.id }.sortedWith(byNameOrder)
+
+                            val compileCount = maxOf(compileFailed, compileList.size)
+                            val blankCount = maxOf(blank, blankList.size)
+                            val passCount = maxOf(passthrough, passList.size)
+                            val notWorkingCount = compileCount + blankCount + passCount
+
                             val fullReport = buildString {
-                                append(summaryLine)
-                                for (e in errors) {
-                                    append('\n').append(e)
+                                appendLine("=== DXA BROKEN EFFECTS AUDIT ===")
+                                appendLine("Total Tested: $total | Working: $active | Not Working: $notWorkingCount")
+                                appendLine("(Compile Failed: $compileCount | Blank/Black: $blankCount | No Visual Change: $passCount)")
+                                appendLine()
+                                appendLine("--- 1. COMPILE FAILED ($compileCount) ---")
+                                for (entry in compileList) {
+                                    appendLine("- ${entry.displayName} (${entry.id}) \u2014 ${entry.reason}")
                                 }
-                            }
-                            runCatching {
-                                java.io.File(appContext.cacheDir, "shader_audit.txt").writeText(fullReport)
-                            }
-                            val maxClipBytes = 78_000
-                            val clipSb = StringBuilder(summaryLine)
-                            var currentBytes = summaryLine.toByteArray(Charsets.UTF_8).size
-                            var shown = 0
-                            var truncated = false
-                            for (e in errors) {
-                                if (shown >= 150) {
-                                    truncated = true
-                                    break
+                                appendLine()
+                                appendLine("--- 2. BLANK / BLACK OUTPUT ($blankCount) ---")
+                                for (entry in blankList) {
+                                    appendLine("- ${entry.displayName} (${entry.id}) \u2014 ${entry.reason}")
                                 }
-                                val lineBytes = 1 + e.toByteArray(Charsets.UTF_8).size
-                                if (currentBytes + lineBytes > maxClipBytes) {
-                                    truncated = true
-                                    break
+                                appendLine()
+                                appendLine("--- 3. NO VISUAL CHANGE / PASSTHROUGH ($passCount) ---")
+                                for (entry in passList) {
+                                    appendLine("- ${entry.displayName} (${entry.id}) \u2014 ${entry.reason}")
                                 }
-                                clipSb.append('\n').append(e)
-                                currentBytes += lineBytes
-                                shown++
-                            }
-                            if (truncated) {
-                                val note = "\n...(showing $shown/${errors.size}; full audit in cache/shader_audit.txt)"
-                                if (currentBytes + note.toByteArray(Charsets.UTF_8).size <= 80_000) {
-                                    clipSb.append(note)
-                                }
-                            }
-                            clipSb.toString()
+                            }.trimEnd()
+
+                            val savedPath = runCatching { saveBrokenEffectsTxt(appContext, fullReport) }.getOrNull()
+                            Triple(fullReport, notWorkingCount, savedPath)
                         }
                     }
-                    val clipText = auditResult.getOrElse { e -> "Shader Audit failed: ${e.message ?: "unknown error"}" }
                     withContext(Dispatchers.Main) {
-                        val copyResult = runCatching {
-                            val cm = appContext.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                            cm.setPrimaryClip(android.content.ClipData.newPlainText("Shader Audit", clipText))
-                        }
-                        val toastMsg = copyResult.fold(
-                            onSuccess = { "Copied audit to clipboard" },
-                            onFailure = { e -> "Clipboard copy failed: ${e.message ?: "unknown error"}" },
+                        auditResult.fold(
+                            onSuccess = { (fullReport, notWorkingCount, savedPath) ->
+                                val cm = appContext.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                                val copyResult = runCatching {
+                                    cm.setPrimaryClip(android.content.ClipData.newPlainText("Shader Audit", fullReport))
+                                }
+                                if (copyResult.isFailure && savedPath != null) {
+                                    runCatching {
+                                        val fallbackClip = fullReport.take(120_000) + "\n...(full report saved to $savedPath)"
+                                        cm.setPrimaryClip(android.content.ClipData.newPlainText("Shader Audit", fallbackClip))
+                                    }
+                                }
+                                val pathMsg = savedPath?.let { " | Saved: $it" } ?: ""
+                                val clipMsg = if (copyResult.isSuccess) "Copied $notWorkingCount broken" else "Saved $notWorkingCount broken"
+                                Toast.makeText(appContext, "$clipMsg$pathMsg", Toast.LENGTH_LONG).show()
+                            },
+                            onFailure = { e ->
+                                val msg = "Shader Audit failed: ${e.message ?: "unknown error"}"
+                                Toast.makeText(appContext, msg, Toast.LENGTH_LONG).show()
+                            },
                         )
-                        Toast.makeText(appContext, toastMsg, Toast.LENGTH_SHORT).show()
                     }
                 } finally {
                     shaderAuditRunning.set(false)

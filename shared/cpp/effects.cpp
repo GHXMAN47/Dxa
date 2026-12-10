@@ -780,8 +780,8 @@ bool CheckMaliShaderSafety(const char* sksl, std::string* reasonOut) {
         return false;
     }
     const size_t len = std::strlen(sksl);
-    if (len > 28672) {
-        if (reasonOut) *reasonOut = "source.size() " + std::to_string(len) + " > 28672";
+    if (len > 32768) {
+        if (reasonOut) *reasonOut = "source.size() " + std::to_string(len) + " > 32768";
         return false;
     }
     int braceDepth = 0;
@@ -3867,7 +3867,7 @@ std::string AuditAllShaders(const std::string& jsonList) {
         }
         if (!compileErr.empty()) {
             compileFailed++;
-            if (findings.size() < 200) findings.push_back("[COMPILE_FAIL] " + effId + ": " + compileErr);
+            findings.push_back("[COMPILE_FAIL] " + effId + ": " + compileErr);
             continue;
         }
 
@@ -4070,14 +4070,14 @@ std::string AuditAllShaders(const std::string& jsonList) {
 
         if (!renderOk || !lastSurf) {
             blank++;
-            if (findings.size() < 200) findings.push_back("[BLANK_OUTPUT] " + effId + ": makeShader/snapshot failed" + unboundStr);
+            findings.push_back("[BLANK_OUTPUT] " + effId + ": makeShader/snapshot failed" + unboundStr);
             continue;
         }
 
         std::vector<uint8_t> outputPixels(64 * 64 * 4, 0);
         if (!lastSurf->readPixels(info, outputPixels.data(), 64 * 4, 0, 0)) {
             blank++;
-            if (findings.size() < 200) findings.push_back("[BLANK_OUTPUT] " + effId + ": readPixels failed" + unboundStr);
+            findings.push_back("[BLANK_OUTPUT] " + effId + ": readPixels failed" + unboundStr);
             continue;
         }
 
@@ -4101,10 +4101,10 @@ std::string AuditAllShaders(const std::string& jsonList) {
         if (allAlphaZero || allRgbZero) {
             blank++;
             const char* reason = allAlphaZero ? "all alpha == 0" : "all RGB == 0";
-            if (findings.size() < 200) findings.push_back("[BLANK_OUTPUT] " + effId + ": " + reason + unboundStr);
+            findings.push_back("[BLANK_OUTPUT] " + effId + ": " + reason + unboundStr);
         } else if (maxDiff < 2) {
             passthrough++;
-            if (findings.size() < 200) findings.push_back("[NO_VISUAL_CHANGE] " + effId + ": max_diff=" + std::to_string(maxDiff) + "/255" + unboundStr);
+            findings.push_back("[NO_VISUAL_CHANGE] " + effId + ": max_diff=" + std::to_string(maxDiff) + "/255" + unboundStr);
         } else {
             active++;
         }
