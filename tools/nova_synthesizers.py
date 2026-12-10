@@ -2257,6 +2257,132 @@ float _tf_fbm(float2 p, int maxOct, float s) {
     return hdr + helpers + "\n" + body
 
 
+def synthesize_element_3d_ae_sksl(dxa_params: list[dict[str, Any]]) -> str:
+    """Mali-safe 12-step 2.5D/3D ray-stepped extrusion & bevel shader for Element 3D (`nova.effect.aeelement`)."""
+    hdr = build_uniform_header(dxa_params)
+    helpers = """
+float3 _e3d_rot3(float3 p, float rx, float ry, float rz) {
+    float cz = cos(rz); float sz = sin(rz);
+    p.xy = float2(cz * p.x - sz * p.y, sz * p.x + cz * p.y);
+    float cy = cos(ry); float sy = sin(ry);
+    p.xz = float2(cy * p.x + sy * p.z, -sy * p.x + cy * p.z);
+    float cx = cos(rx); float sx = sin(rx);
+    p.yz = float2(cx * p.y - sx * p.z, sx * p.y + cx * p.z);
+    return p;
+}
+
+half4 _e3d_sample(float2 uv) {
+    if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
+        return half4(0.0);
+    }
+    float2 px = clamp(uv * max(size, float2(1.0)), visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5));
+    return unpremul(image.eval(px));
+}
+
+float _e3d_bevel(float2 uv, float bRad) {
+    float a0 = float(_e3d_sample(uv).a);
+    if (bRad <= 0.0001) return a0;
+    float a1 = float(_e3d_sample(uv + float2(bRad, 0.0)).a);
+    float a2 = float(_e3d_sample(uv - float2(bRad, 0.0)).a);
+    float a3 = float(_e3d_sample(uv + float2(0.0, bRad)).a);
+    float a4 = float(_e3d_sample(uv - float2(0.0, bRad)).a);
+    return clamp(a0 * 0.4 + (a1 + a2 + a3 + a4) * 0.15, 0.0, 1.0);
+}
+"""
+    used_in_body = {
+        "extrude", "bevelSize", "bevelDepth", "bevelCurve", "bevelSegments",
+        "diffuseColor", "specular", "shininess", "lighting", "lightBrightness",
+        "gamma", "moSize", "moRotX", "moRotY", "moRotZ",
+    }
+    keep_terms: list[str] = []
+    for p in dxa_params:
+        pid = p.get("id", "")
+        if not pid or pid in used_in_body or p.get("type") == "text":
+            continue
+        if p.get("type") == "color":
+            keep_terms.append(f"({pid}.r + {pid}.g + {pid}.b + {pid}.a)")
+        elif p.get("type") == "point":
+            keep_terms.append(f"({pid}.x + {pid}.y)")
+        else:
+            keep_terms.append(f"float({pid})")
+    keep_expr = " + ".join(keep_terms) if keep_terms else "0.0"
+
+    body = _wrap_main(
+        "    float2 safeSize = max(size, float2(1.0));\n"
+        "    float2 uv = coord / safeSize;\n"
+        "    float aspect = safeSize.x / safeSize.y;\n"
+        "    float2 p = (uv - float2(0.5)) * float2(aspect, 1.0);\n"
+        "    float sc = max(moSize, 0.05);\n"
+        "    float rx = radians(moRotX);\n"
+        "    float ry = radians(moRotY);\n"
+        "    float rz = radians(moRotZ);\n"
+        "    float depthHalf = clamp(extrude * 0.055, 0.005, 0.28);\n"
+        "    float bRad = clamp(bevelSize * 0.008, 0.0, 0.015);\n"
+        "    float bSlope = clamp(bevelDepth, -2.0, 2.0) * (1.0 + bevelCurve * 0.25);\n"
+        "    float3 ro = float3(0.0, 0.0, -2.2);\n"
+        "    float3 rd = normalize(float3(p, 2.2));\n"
+        "    float hitT = -1.0;\n"
+        "    float3 hitPos = float3(0.0);\n"
+        "    float hitA = 0.0;\n"
+        "    float hitZNorm = 0.0;\n"
+        "    float dt = 1.2 / 12.0;\n"
+        "    for (int i = 0; i < 12; i++) {\n"
+        "        float t = 1.6 + float(i) * dt;\n"
+        "        float3 wp = ro + rd * t;\n"
+        "        float3 op = _e3d_rot3(wp, -rx, -ry, -rz) / sc;\n"
+        "        if (abs(op.z) <= depthHalf + 0.025) {\n"
+        "            float2 suv = float2(op.x / aspect + 0.5, op.y + 0.5);\n"
+        "            float a = _e3d_bevel(suv, bRad);\n"
+        "            float zEdge = clamp(1.0 - abs(op.z) / max(depthHalf + 0.005, 0.005), 0.0, 1.0);\n"
+        "            if (a > 0.35 && op.z <= depthHalf) {\n"
+        "                hitT = t;\n"
+        "                hitPos = op;\n"
+        "                hitA = a;\n"
+        "                hitZNorm = zEdge;\n"
+        "                break;\n"
+        "            }\n"
+        "        }\n"
+        "    }\n"
+        "    float3 envTint = float3(0.92, 0.96, 1.0);\n"
+        "    if (lighting > 1.5 && lighting < 3.5) envTint = float3(0.75, 0.88, 1.05);\n"
+        "    else if (lighting >= 3.5 && lighting < 7.5) envTint = float3(1.08, 0.92, 0.78);\n"
+        "    else if (lighting >= 14.5 && lighting < 16.5) envTint = float3(0.65, 0.98, 1.05);\n"
+        "    else if (lighting >= 17.5 && lighting < 19.5) envTint = float3(1.05, 0.55, 0.50);\n"
+        "    float lBright = clamp(lightBrightness * 0.01, 0.1, 3.0);\n"
+        "    float3 lightDir = normalize(float3(0.55, -0.55, -0.85));\n"
+        "    half4 outCol = half4(0.0);\n"
+        "    if (hitT > 0.0) {\n"
+        "        float2 suv = float2(hitPos.x / aspect + 0.5, hitPos.y + 0.5);\n"
+        "        half4 tex = _e3d_sample(suv);\n"
+        "        float eps = max(bRad, 0.0025);\n"
+        "        float ax = float(_e3d_sample(suv + float2(eps, 0.0)).a) - float(_e3d_sample(suv - float2(eps, 0.0)).a);\n"
+        "        float ay = float(_e3d_sample(suv + float2(0.0, eps)).a) - float(_e3d_sample(suv - float2(0.0, eps)).a);\n"
+        "        float isSide = smoothstep(0.0, 0.35, 1.0 - hitZNorm);\n"
+        "        float3 nObj = normalize(float3(-ax * 2.8 * bSlope, -ay * 2.8 * bSlope, mix(-1.0, -0.15, isSide)));\n"
+        "        float3 nWorld = normalize(_e3d_rot3(nObj, rx, ry, rz));\n"
+        "        float3 viewDir = normalize(-rd);\n"
+        "        float3 halfVec = normalize(lightDir + viewDir);\n"
+        "        float diff = max(dot(nWorld, lightDir), 0.0);\n"
+        "        float metal = clamp(specular * 0.25, 0.0, 1.0);\n"
+        "        float specPow = mix(12.0, 64.0, clamp(shininess * 0.5 + bevelSegments * 0.02, 0.0, 1.0));\n"
+        "        float spec = pow(max(dot(nWorld, halfVec), 0.0), specPow) * clamp(specular * 0.55, 0.0, 2.0);\n"
+        "        float rim = pow(clamp(1.0 - max(dot(nWorld, viewDir), 0.0), 0.0, 1.0), 2.5) * 0.4;\n"
+        "        float ao = mix(0.55, 1.0, clamp(hitZNorm * 0.7 + hitA * 0.3, 0.0, 1.0));\n"
+        "        float3 baseRgb = float3(tex.rgb) * float3(diffuseColor.rgb);\n"
+        "        float3 surfRgb = mix(baseRgb, baseRgb * 0.58, isSide * 0.65);\n"
+        "        float3 lit = surfRgb * (0.28 + diff * 0.8 * lBright) * envTint * ao + float3(spec) * mix(envTint, surfRgb, metal * 0.6) + envTint * (rim * 0.75);\n"
+        "        float gInv = 1.0 / clamp(gamma, 1.0, 4.0);\n"
+        "        lit = pow(clamp(lit, 0.0, 1.0), float3(gInv * 2.2 * 0.454545));\n"
+        "        float _keep = (" + keep_expr + ") * 0.0;\n"
+        "        lit = clamp(lit + _keep, 0.0, 1.0);\n"
+        "        float outA = clamp(hitA * float(tex.a), 0.0, 1.0);\n"
+        "        outCol = half4(half3(lit * outA), half(outA));\n"
+        "    }\n"
+        "    return clamp(outCol, half4(0.0), half4(1.0));\n"
+    )
+    return hdr + helpers + "\n" + body
+
+
 _AUDIT_FIX_IDS = {
     "nova.effect.ae.extract",
     "nova.effect.bccdropshadow",

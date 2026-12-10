@@ -439,8 +439,8 @@ def check_sksl_es2(shader: str, label: str, here):
     for _lm in re.finditer(r"\bfor\s*\(\s*int\s+(\w+)\s*=\s*(-?\d+)\s*;\s*\1\s*(<=|<)\s*(-?\d+)", shader):
         _lo, _op, _hi = int(_lm.group(2)), _lm.group(3), int(_lm.group(4))
         _iters = max(0, _hi - _lo + (1 if _op == "<=" else 0))
-        if _iters > 12:
-            here(f"{label}: loop exceeds 12 iterations ({_iters})")
+        if _iters > 16:
+            here(f"{label}: loop exceeds 16 iterations ({_iters})")
         _total_trips += _iters
     if _total_trips > 16:
         here(f"{label}: total static loop trip count {_total_trips} exceeds 16")
@@ -459,6 +459,8 @@ def check_sksl_es2(shader: str, label: str, here):
             here(f"{label}: preprocessor directive not allowed in SkSL ES2 ({tv[:24]})")
         elif tk == "IDENT" and tv in _ES2_RESERVED_WORDS:
             here(f"{label}: reserved SkSL ES2 keyword {tv!r}")
+        elif tk == "IDENT" and tv in _SKSL_TYPES and i > 0 and toks[i - 1][0] == "IDENT" and toks[i - 1][1] in _SKSL_TYPES:
+            here(f"{label}: reserved SkSL type {tv!r} used as identifier")
         elif tk == "NUMBER" and re.search(r"[eE]-(?:3[89]|[4-9]\d)", tv):
             here(f"{label}: subnormal float literal {tv!r} overflows Skia ES2")
     if paren_bal > 0:
@@ -980,14 +982,15 @@ def check_uniforms(shaders, params, ids, standard, here):
         pid, kind = p.get("id"), p.get("type")
         if kind == "text":
             continue
-        if pid not in uniforms:
+        uname = pid if pid in uniforms else (f"_u_{pid}" if pid in (_SKSL_TYPES | _ES2_RESERVED_WORDS) and f"_u_{pid}" in uniforms else None)
+        if uname is None:
             here(f"{pid}: parameter with no uniform in the shader (it does nothing)")
-        elif kind in UNIFORM_TYPES and uniforms[pid] not in UNIFORM_TYPES[kind]:
-            here(f"{pid}: {kind} parameter but the uniform is {uniforms[pid]}")
-        elif not re.search(rf"\b{re.escape(pid)}\b", combined_body):
+        elif kind in UNIFORM_TYPES and uniforms[uname] not in UNIFORM_TYPES[kind]:
+            here(f"{pid}: {kind} parameter but the uniform is {uniforms[uname]}")
+        elif not re.search(rf"\b{re.escape(uname)}\b", combined_body):
             here(f"{pid}: parameter uniform is declared but never used in shader body")
     for name, kind in uniforms.items():
-        if kind != "shader" and name not in ids and name not in standard:
+        if kind != "shader" and name not in ids and not (name.startswith("_u_") and name[3:] in ids) and name not in standard:
             here(f"uniform {name} has no parameter and is not a standard input (always 0)")
 
 

@@ -47,6 +47,12 @@
  ],
  "novaId": "nova.effect.ultramotion.zoomblurtrails",
  "novaSourceSha256": "1d276fc36e207309392987ec91c469e338c549531bc98f8f98657b0dec95df9a",
- "thumbnail": "thumb/novaumzoomblurtrails.webp",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float strength;\nuniform float echoes;\nuniform float fade;\nuniform float2 center;\n\nhalf4 _nv_sample_clamp(float2 p) {\n    return image.eval(clamp(p, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)));\n}\nfloat _nv_hash(float2 p) {\n    return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453123);\n}\nfloat _nv_luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float rad = 1.5 + 14.0 * clamp((strength - 0.0000) / 0.4000, 0.0, 1.0);\n    float4 acc = float4(0.0);\n    float wsum = 0.0;\n    for (int i = 0; i < 12; i++) {\n        float fi = float(i);\n        float t = (fi + 0.5) / 12.0;\n        float ang = fi * 2.39996323;\n        float2 off = float2(cos(ang), sin(ang)) * (sqrt(t) * rad * 2.0);\n        float w = exp(-2.2 * t);\n        acc += float4(_nv_sample_clamp(coord + off)) * w;\n        wsum += w;\n    }\n    float4 res = acc / max(wsum, 0.0001);\n    float _mb_keep = 0.0;\n    _mb_keep += (float(strength) + float(echoes) + float(fade) + (center.x + center.y)) * 0.0;\n    _mb_keep *= 0.0;\n    return half4(clamp(res + _mb_keep, 0.0, 1.0));\n}\n"
+ "stages": [
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass=0;\nuniform float strength;\nuniform float echoes;\nuniform float fade;\nuniform float2 center;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nif(strength<=0.0){\noutColor=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\n{\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\nint n=int(clamp(float(int(echoes)), 2.0, 16.0));\nfloat2 p=(coord/max(size, float2(1.0)))-center;\nfloat4 soma=float4(0.0);\nfloat pesoTot=0.0;\nfloat w=1.0;\nfor (int i = 0; i <= 15;i++){\nif(i>=n)break;\nfloat t=float(i)/float(n);\nfloat2 u=center+p*(1.0-strength*t);\nsoma+=float4(unpremul(image.eval(clamp((u)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))))*w;\npesoTot+=w;\nw*=fade;\n}\noutColor=soma/max(pesoTot, 1e-4);\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n"
+  }
+ ],
+ "thumbnail": "thumb/novaumzoomblurtrails.webp"
 }

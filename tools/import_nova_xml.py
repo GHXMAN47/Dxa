@@ -3152,10 +3152,13 @@ def fix_sksl_es2(sksl: str) -> str:
         text = "\n".join(split_lines)
     # Fix stray extra ')' before ';' in single-line statements (e.g. return int((...))/32768);)
     fixed_paren_lines: list[str] = []
+    _running_paren_bal = 0
     for ln in text.splitlines():
-        if ln.rstrip().endswith(");") and ln.count(")") == ln.count("(") + 1:
+        _running_paren_bal += ln.count("(") - ln.count(")")
+        if ln.rstrip().endswith(");") and _running_paren_bal < 0:
             idx_semi = ln.rfind(");")
             ln = ln[:idx_semi] + ";" + ln[idx_semi + 2:]
+            _running_paren_bal += 1
         fixed_paren_lines.append(ln)
     text = "\n".join(fixed_paren_lines)
     # Collapse duplicate semicolons and stray semicolons after } or at line start
@@ -4052,7 +4055,33 @@ def fix_sksl_es2(sksl: str) -> str:
         result = (result[:m_fn.start()] + h_block + result[m_fn.start():]) if m_fn else (h_block + result)
     result = re.sub(r"([A-Za-z0-9_)\]])--(\d)", r"\1 - -\2", result)
     result = _rewrite_modified_uniforms(result)
+    result = _rename_reserved_sksl_identifiers(result)
     return result
+
+
+def _rename_reserved_sksl_identifiers(code: str) -> str:
+    """Prefix any uniform or variable named with a reserved SkSL type/keyword (e.g. colorFilter -> _u_colorFilter)."""
+    reserved_idents = _ES2_ALL_TYPES | effect_lint._ES2_RESERVED_WORDS
+    toks = effect_lint._tokenize_sksl(code)
+    bad_names: set[str] = set()
+    for i in range(len(toks) - 1):
+        tk0, tv0 = toks[i]
+        tk1, tv1 = toks[i + 1]
+        if tk0 == "IDENT" and tv0 in _ES2_ALL_TYPES and tk1 == "IDENT" and tv1 in reserved_idents:
+            if not (i + 2 < len(toks) and toks[i + 2][1] == "("):
+                bad_names.add(tv1)
+    if not bad_names:
+        return code
+    out_toks: list[tuple[str, str]] = []
+    for i, (tk, tv) in enumerate(toks):
+        if tk == "IDENT" and tv in bad_names:
+            prev_is_dot = i > 0 and toks[i - 1] == ("PUNCT", ".")
+            next_is_ident = i + 1 < len(toks) and toks[i + 1][0] == "IDENT"
+            if not prev_is_dot and not next_is_ident:
+                out_toks.append(("IDENT", f"_u_{tv}"))
+                continue
+        out_toks.append((tk, tv))
+    return _es2_join_tokens(out_toks)
 
 
 def _rewrite_modified_uniforms(code: str) -> str:
@@ -10056,17 +10085,24 @@ def evaluate_xml(
     if nova_id == "nova.effect.pedg":
         for _dp in dxa_params:
             if _dp.get("id") == "radius":
-                _dp["default"] = 40.0
+                _dp["default"] = 60.0
             elif _dp.get("id") == "exposure":
-                _dp["default"] = 1.2
+                _dp["default"] = 1.3
+            elif _dp.get("id") == "threshold":
+                _dp["default"] = 15.0
+            elif _dp.get("id") == "unmult":
+                _dp["default"] = True
         sksl = nova_synthesizers.synthesize_deep_glow_ae_sksl(dxa_params)
         caps_used.append("synthesized_deep_glow_ae")
-    elif force_synth_fallback:
-        sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
-        caps_used.append("synth_fallback")
     elif nova_id == "nova.effect.stextureflux":
         sksl = nova_synthesizers.synthesize_sapphire_texture_flux_sksl(dxa_params)
         caps_used.append("synthesized_sapphire_texture_flux")
+    elif nova_id == "nova.effect.aeelement":
+        sksl = nova_synthesizers.synthesize_element_3d_ae_sksl(dxa_params)
+        caps_used.append("synthesized_element_3d_ae")
+    elif force_synth_fallback:
+        sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
+        caps_used.append("synth_fallback")
     elif nova_id in nova_synthesizers._AUDIT_FIX_IDS:
         sksl = nova_synthesizers.synthesize_audit_fix_sksl(nova_id, dxa_params)
         caps_used.append("synthesized_audit_fix")
@@ -10464,7 +10500,7 @@ def evaluate_xml(
     elif sksl and _is_passthrough_stage(sksl):
         sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
 
-    if synth_special or is_xml_only_missing_shader or is_synth_stage or nova_id in ("nova.effect.pedg", "nova.effect.stextureflux"):
+    if synth_special or is_xml_only_missing_shader or is_synth_stage or nova_id in ("nova.effect.pedg", "nova.effect.stextureflux", "nova.effect.aeelement"):
         if stages:
             for st in stages:
                 if st.get("sksl"):

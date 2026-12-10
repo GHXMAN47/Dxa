@@ -537,12 +537,18 @@ std::string ResolveParamName(const LayerEffect& e, const std::map<std::string, A
         }
         return out;
     };
-    std::string normU = normAlnum(uniformName);
-    if (normU.size() > 1 && (normU[0] == 'u' || normU[0] == 'a' || normU[0] == 'm' || normU[0] == 'p')) normU = normU.substr(1);
+    auto stripPrefix = [](const std::string& norm) -> std::string {
+        if (norm.size() > 1 && (norm[0] == 'u' || norm[0] == 'a' || norm[0] == 'm' || norm[0] == 'p')) {
+            return norm.substr(1);
+        }
+        return std::string();
+    };
     const std::string normFull = normAlnum(uniformName);
+    const std::string normU = stripPrefix(normFull);
     for (const Property& p : e.props) {
         const std::string np = normAlnum(p.name);
-        if (np == normFull || (!normU.empty() && np == normU)) {
+        const std::string npNoPrefix = stripPrefix(np);
+        if (np == normFull || (!normU.empty() && np == normU) || (!npNoPrefix.empty() && npNoPrefix == normFull)) {
             *matchedUserParam = true;
             return p.name;
         }
@@ -550,7 +556,8 @@ std::string ResolveParamName(const LayerEffect& e, const std::map<std::string, A
     if (defaults) {
         for (const auto& kv : *defaults) {
             const std::string nk = normAlnum(kv.first);
-            if (nk == normFull || (!normU.empty() && nk == normU)) {
+            const std::string nkNoPrefix = stripPrefix(nk);
+            if (nk == normFull || (!normU.empty() && nk == normU) || (!nkNoPrefix.empty() && nkNoPrefix == normFull)) {
                 *matchedUserParam = true;
                 return kv.first;
             }
