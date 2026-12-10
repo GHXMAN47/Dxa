@@ -158,6 +158,7 @@ private fun EditorBody(state: EditorState, onExit: () -> Unit) {
     MissingMediaCheck(state)
     AiProgressDialog(state.aiTools)
     app.absentmotion.ui.editor.effects.AiBeatSyncDialog(state.aiTools, state.scene)
+    app.absentmotion.ui.editor.effects.ColabAiDialog(state)
     if (deskLayout) {
         if (app.absentmotion.platform.PlatformFeatures.desktop) DeskWorkspace(state, onExit, addLibrary)
         else Column(Modifier.fillMaxSize().background(Am.TopBar).windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.safeDrawing)) {

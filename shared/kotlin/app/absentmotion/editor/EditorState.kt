@@ -364,6 +364,7 @@ class EditorState(
 
     var cameraOpen by mutableStateOf(false)
     var captionsOpen by mutableStateOf(false)
+    var colabAiOpen by mutableStateOf(false)
     var bodyShown = false
     var sourcePick by mutableStateOf<SourcePick?>(null)
     var missingMedia by mutableStateOf<Set<String>>(emptySet())

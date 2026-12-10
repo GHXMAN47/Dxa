@@ -48,6 +48,7 @@ import app.absentmotion.library.TemplateStore
 import app.absentmotion.ui.home.EmbedRequest
 import app.absentmotion.ui.home.rememberFileBitmap
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
@@ -120,6 +121,7 @@ private val Tabs = listOf(
     Tab(R.string.add_tab_object_asset, ChromeIcons.ObjectTab), Tab(R.string.add_tab_template, ChromeIcons.TemplateTab),
     Tab(R.string.add_tab_tools, app.absentmotion.ui.home.HomeIcons.ToolsTab),
     Tab(icon = ChromeIcons.MediaTab, title = "Saved Clips"),
+    Tab(icon = ChromeIcons.ObjectTab, title = "Stickers"),
 )
 
 @Composable
@@ -191,6 +193,7 @@ private fun TabPage(tab: Int, state: EditorState, library: AddLibrary) {
         4 -> TemplatePage(state, Modifier.fillMaxSize())
         5 -> ToolsPage(state, Modifier.fillMaxSize())
         6 -> SavedClipsGrid(onInsert = { state.insertSavedClip(it) }, revision = if (state.addOpen) 1 else 0)
+        7 -> StickersPage(state, Modifier.fillMaxSize())
         else -> AudioTab(state, Modifier.fillMaxSize(), library)
     }
 }
@@ -244,6 +247,66 @@ private fun ShapePages(state: EditorState, modifier: Modifier) = androidx.compos
         Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             repeat(pages.size) { Box(Modifier.size(4.dp).background(if (it == pager.currentPage) Am.OnDark else DotIdle, CircleShape)) }
         }
+    }
+}
+
+@Composable
+private fun StickersPage(state: EditorState, modifier: Modifier) {
+    val context = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var browserOpen by remember { mutableStateOf(false) }
+    var busyId by remember { mutableStateOf<String?>(null) }
+
+    Column(modifier.padding(8.dp)) {
+        Row(
+            Modifier.fillMaxWidth().padding(bottom = 6.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("Aesthetic & Ornamental Stickers", color = Am.OnDark, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Am.Accent)
+                    .clickable { browserOpen = true }
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+            ) {
+                Text("Stickers (Search & Categories)", color = Color.Black, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        LazyHorizontalGrid(
+            rows = GridCells.Fixed(2),
+            modifier = Modifier.weight(1f).fillMaxWidth().clipToBounds(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            items(StickerLibrary.all, key = { it.id }) { sticker ->
+                Box(Modifier.width(76.dp)) {
+                    StickerGridCell(
+                        sticker = sticker,
+                        busy = busyId == sticker.id,
+                        onClick = {
+                            if (busyId != null) return@StickerGridCell
+                            busyId = sticker.id
+                            scope.launch {
+                                try {
+                                    StickerLibrary.insertSticker(context, state, sticker)
+                                } catch (e: kotlinx.coroutines.CancellationException) {
+                                    throw e
+                                } catch (e: Exception) {
+                                    android.widget.Toast.makeText(context, e.message ?: "Could not insert sticker", android.widget.Toast.LENGTH_SHORT).show()
+                                } finally {
+                                    busyId = null
+                                }
+                            }
+                        },
+                    )
+                }
+            }
+        }
+    }
+    if (browserOpen) {
+        StickerBrowserDialog(state) { browserOpen = false }
     }
 }
 

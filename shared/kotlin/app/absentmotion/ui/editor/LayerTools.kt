@@ -280,6 +280,7 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
             if (kind == "text") Tile(TextAnimatorTool) { state.panel = EditorPanel.TextAnimator } else null,
             if (kind == "text") Tile(ThreeDTextTool) { state.panel = EditorPanel.ThreeDText } else null,
             if (app.absentmotion.platform.PlatformFeatures.ai && still?.mediaFill != null) Tile(AiTools) { openEffectBrowser(state, "ai") } else null,
+            if (still?.mediaFill != null) Tile(ColabAiTool) { state.playing = false; state.colabAiOpen = true } else null,
             if (app.absentmotion.platform.PlatformFeatures.ai && video) Tile(CaptionTools) { state.playing = false; captions = true } else null,
             if (app.absentmotion.platform.PlatformFeatures.ai && video) Tile(ReverseTool, enabled = ai.running == null, active = still.reverseMark != null) { state.playing = false; ai.apply(AiAction.Reverse) } else null,
             if (kind != "text") Tile(LyricsTool) { state.playing = false; lyricsOpen = true } else null,
@@ -460,6 +461,7 @@ private val TextAnimatorTool = Tool(R.string.edit_panel_text_animator, PanelIcon
 private val ThreeDTextTool = Tool(R.string.layer_tool_3d_text, PanelIcons.TabTilt, 19.6f)
 private val CaptionTools = Tool(R.string.auto_captions, ChromeIcons.Captions, 19.4f)
 private val AiTools = Tool(R.string.ai, PanelIcons.Bot, 19.4f)
+private val ColabAiTool = Tool(icon = PanelIcons.Bot, iconY = 19.4f, title = "Colab AI")
 private val MarkBeats = Tool(R.string.menu_mark_beats, AudioIcons.Note, 19.4f)
 private const val ToolPageSnapMs = 120
 private val EditGroup = Tool(R.string.layer_tool_edit_group, SelectionIcons.EnterGroup, 18.1f)

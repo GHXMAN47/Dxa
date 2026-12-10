@@ -1281,6 +1281,91 @@ half4 main(float2 p) {
     return SkImageFilters::RuntimeShader(b, 0.0f, "image", std::move(input));
 }
 
+bool IsNovaDeepGlow(const std::string& id) {
+    if (id == "absent.deepglow") return false;
+    return id == "novaaedeepglow" || id.find("deepglow") != std::string::npos;
+}
+
+float DeepGlowMaxSigma(float radius) {
+    const float r = std::clamp(radius, 0.0f, 2500.0f) * 0.18f;
+    return std::max(16.0f, r * 1.15f);
+}
+
+sk_sp<SkImageFilter> DeepGlowThreshold(sk_sp<SkImageFilter> input, float threshold) {
+    static const sk_sp<SkRuntimeEffect> effect = SkRuntimeEffect::MakeForShader(SkString(R"(
+uniform shader image;
+uniform float threshold;
+half4 main(float2 p) {
+    float4 c = float4(image.eval(p));
+    if (c.a <= 0.0001) return half4(0.0);
+    float3 rgb = max(c.rgb / c.a, float3(0.0));
+    float luma = dot(rgb, float3(0.2126, 0.7152, 0.0722));
+    float knee = 0.15;
+    float w = smoothstep(threshold - knee, threshold + knee, luma);
+    return half4(half3(c.rgb * w), half(c.a * w));
+})")).effect;
+    if (!effect) return input;
+    SkRuntimeShaderBuilder b(effect);
+    b.uniform("threshold") = threshold;
+    return SkImageFilters::RuntimeShader(b, 0.0f, "image", std::move(input));
+}
+
+sk_sp<SkImageFilter> DeepGlowPyramidFilter(const std::function<float(const char*, int, float)>& v,
+                                           const std::unordered_map<std::string, std::vector<float>>* defaults,
+                                           sk_sp<SkImageFilter> input) {
+    const float radius = std::max(v("radius", 0, 250.0f), 0.0f);
+    const float exposure = std::max(v("exposure", 0, 1.0f), 0.0f);
+    const float rawThreshold = v("threshold", 0, 0.0f);
+    bool percentThresh = rawThreshold > 1.0f;
+    if (!percentThresh && defaults) {
+        auto it = defaults->find("threshold");
+        if (it != defaults->end() && !it->second.empty() && it->second[0] >= 1.0f) percentThresh = true;
+    }
+    const float threshold = std::clamp(percentThresh ? rawThreshold * 0.01f : rawThreshold, 0.0f, 1.0f);
+
+    const bool hasTint = v("tint", 0, 0.0f) > 0.5f;
+    const float tintAmt = hasTint ? std::clamp(v("tintAmount", 0, 100.0f) * 0.01f, 0.0f, 1.0f) : 0.0f;
+    const float tintR = 1.0f + (v("tintColor", 1, 1.0f) - 1.0f) * tintAmt;
+    const float tintG = 1.0f + (v("tintColor", 2, 1.0f) - 1.0f) * tintAmt;
+    const float tintB = 1.0f + (v("tintColor", 3, 1.0f) - 1.0f) * tintAmt;
+
+    sk_sp<SkImageFilter> threshFilter = DeepGlowThreshold(input, threshold);
+
+    const float r = std::clamp(radius, 0.0f, 2500.0f) * 0.18f;
+    const float s1 = std::max(1.0f, r * 0.04f);
+    const float s2 = std::max(2.0f, r * 0.12f);
+    const float s3 = std::max(4.0f, r * 0.28f);
+    const float s4 = std::max(8.0f, r * 0.60f);
+    const float s5 = std::max(16.0f, r * 1.15f);
+
+    auto blurPass = [&](float sigma) {
+        return SkImageFilters::Blur(sigma, sigma, SkTileMode::kDecal, threshFilter);
+    };
+    auto scaleOctave = [&](sk_sp<SkImageFilter> oct, float weight) {
+        const float m = weight * exposure * 1.8f;
+        const float mat[20] = {
+            m * tintR, 0,         0,         0, 0,
+            0,         m * tintG, 0,         0, 0,
+            0,         0,         m * tintB, 0, 0,
+            0,         0,         0,         m, 0
+        };
+        return SkImageFilters::ColorFilter(SkColorFilters::Matrix(mat), std::move(oct));
+    };
+
+    sk_sp<SkImageFilter> b1 = scaleOctave(blurPass(s1), 0.38f);
+    sk_sp<SkImageFilter> b2 = scaleOctave(blurPass(s2), 0.30f);
+    sk_sp<SkImageFilter> b3 = scaleOctave(blurPass(s3), 0.22f);
+    sk_sp<SkImageFilter> b4 = scaleOctave(blurPass(s4), 0.15f);
+    sk_sp<SkImageFilter> b5 = scaleOctave(blurPass(s5), 0.10f);
+
+    sk_sp<SkImageFilter> sum12 = SkImageFilters::Blend(SkBlendMode::kPlus, std::move(b1), std::move(b2));
+    sk_sp<SkImageFilter> sum34 = SkImageFilters::Blend(SkBlendMode::kPlus, std::move(b3), std::move(b4));
+    sk_sp<SkImageFilter> sum1234 = SkImageFilters::Blend(SkBlendMode::kPlus, std::move(sum12), std::move(sum34));
+    sk_sp<SkImageFilter> combinedGlow = SkImageFilters::Blend(SkBlendMode::kPlus, std::move(sum1234), std::move(b5));
+
+    return SkImageFilters::Blend(SkBlendMode::kPlus, std::move(input), std::move(combinedGlow));
+}
+
 sk_sp<SkImageFilter> FeatherAlpha(sk_sp<SkImageFilter> input, float radius, float iterations, const SkRect& screen) {
     static const float lit[20] = {0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0};
     static const float inward[20] = {0, 0, 0, 2, -1, 0, 0, 0, 2, -1, 0, 0, 0, 2, -1, 0, 0, 0, 2, -1};
@@ -1906,7 +1991,7 @@ sk_sp<SkImage> EffectRuntime::held(SkCanvas* canvas, const Scene& scene, const L
 bool EffectRuntime::reaches(const Layer& layer) const {
     return std::any_of(layer.effects.begin(), layer.effects.end(), [&](const LayerEffect& e) {
         if (e.hidden || e.id == kLift) return false;
-        if (BuiltIn(e.id) || e.id == "absent.texttransformpro" || e.id == "absent.ransomnote") return true;
+        if (BuiltIn(e.id) || IsNovaDeepGlow(e.id) || e.id == "absent.texttransformpro" || e.id == "absent.ransomnote") return true;
         const Definition* d = find(e.id);
         return d && ((d->hasShader() && (!d->pointwise || d->blurred || !d->stages.empty())) || !d->padExpr.empty());
     });
@@ -1914,8 +1999,15 @@ bool EffectRuntime::reaches(const Layer& layer) const {
 
 float EffectRuntime::padOf(const Layer& layer, float t) const {
     float total = 0.0f;
+    float deepMaxPad = 0.0f;
     for (const LayerEffect& e : layer.effects) {
         if (e.hidden || e.id == kLift) continue;
+        if (IsNovaDeepGlow(e.id)) {
+            const Definition* d = find(e.id);
+            const float radius = std::max(Value(e, d ? &d->defaults : nullptr, "radius", 0, t, 250.0f), 0.0f);
+            deepMaxPad = std::max(deepMaxPad, std::ceil(DeepGlowMaxSigma(radius) * 2.5f));
+            continue;
+        }
         if (e.id == "absent.glow") {
             const Definition* d = find(e.id);
             total += GlowExtent([&](const char* name, int i, float fallback) {
@@ -1962,7 +2054,7 @@ float EffectRuntime::padOf(const Layer& layer, float t) const {
             }
         }
     }
-    return std::clamp(total, 0.0f, 48.0f);
+    return std::max(std::clamp(total, 0.0f, 48.0f), deepMaxPad);
 }
 
 bool EffectRuntime::steady(const Layer& layer, float from, float to) const {
@@ -2087,6 +2179,9 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
             } else {
                 f = BuiltInFilter(e.id, value, f, SkRect::MakeXYWH(-area.left(), -area.top(), scene.width, scene.height));
             }
+        } else if (IsNovaDeepGlow(e.id)) {
+            const auto value = [&](const char* name, int i, float fallback) { return Value(e, defaults, name, i, t, fallback); };
+            f = DeepGlowPyramidFilter(value, defaults, std::move(f));
         } else if (d && !d->stages.empty()) {
             const int maxIter = interactivePreview ? 4 : 6;
             int iterCount = std::clamp(d->iterFixed, 1, maxIter);
@@ -2652,7 +2747,7 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
     const float extraPad = lift < 0 && layerReaches ? padOf(layer, t) : 0.0f;
     SkRect frame = SkRect::MakeIWH(scene.width, scene.height);
     if (InsideGroup() && area.isFinite()) {
-        const float groupPad = std::min(extraPad > 0 ? extraPad : (layerReaches ? 48.0f : 0.0f), 48.0f);
+        const float groupPad = extraPad > 0 ? extraPad : (layerReaches ? 48.0f : 0.0f);
         frame.join(groupPad > 0 ? area.makeOutset(groupPad, groupPad) : area);
     }
     const SkRect bounds = WorldView() ? canvas->getLocalClipBounds() : frame;
@@ -2879,7 +2974,7 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
     SkRect inside = local, layerBounds = bounds;
     const sk_sp<SkImageFilter> captured = capture && !seesBehind && !window.isEmpty() ? record(source, nullptr, 0, &window) : nullptr;
     if (!capture && !bent && !seesBehind && lift < 0 && reaches(layer)) {
-        const float expand = std::clamp(extraPad > 0.0f ? extraPad : 48.0f, 0.0f, 48.0f);
+        const float expand = extraPad > 0.0f ? extraPad : 48.0f;
         SkRect wanted = at.makeOutset(expand, expand);
         const SkRect viewport = SkRect::MakeIWH(std::max(scene.width, 1), std::max(scene.height, 1));
         const SkRect clampRect = (bounds.width() > 0 && bounds.height() > 0) ? bounds : viewport;

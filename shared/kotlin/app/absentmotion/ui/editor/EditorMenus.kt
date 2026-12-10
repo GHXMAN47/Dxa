@@ -253,6 +253,11 @@ internal fun LayerMenu(state: EditorState, onDismiss: () -> Unit) {
             onDismiss()
         }
         if (mediaRecord != null) MenuRow(stringResource(R.string.media_info)) { mediaInfo = true }
+        if (!MultiSelect.active) MenuRow("AI Tools (Colab GPU)") {
+            state.playing = false
+            state.colabAiOpen = true
+            onDismiss()
+        }
         LabelColours(state, onDismiss)
     }
 }
