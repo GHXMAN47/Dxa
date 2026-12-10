@@ -1311,7 +1311,7 @@ half4 main(float2 p) {
 }
 
 sk_sp<SkImageFilter> DeepGlowPyramidFilter(const std::function<float(const char*, int, float)>& v,
-                                           const std::unordered_map<std::string, std::vector<float>>* defaults,
+                                           const std::map<std::string, Anim>* defaults,
                                            sk_sp<SkImageFilter> input) {
     const float radius = std::max(v("radius", 0, 250.0f), 0.0f);
     const float exposure = std::max(v("exposure", 0, 1.0f), 0.0f);
@@ -1319,7 +1319,7 @@ sk_sp<SkImageFilter> DeepGlowPyramidFilter(const std::function<float(const char*
     bool percentThresh = rawThreshold > 1.0f;
     if (!percentThresh && defaults) {
         auto it = defaults->find("threshold");
-        if (it != defaults->end() && !it->second.empty() && it->second[0] >= 1.0f) percentThresh = true;
+        if (it != defaults->end() && it->second.get(0, 0.0f, 0.0f) >= 1.0f) percentThresh = true;
     }
     const float threshold = std::clamp(percentThresh ? rawThreshold * 0.01f : rawThreshold, 0.0f, 1.0f);
 
