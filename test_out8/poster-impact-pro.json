@@ -1,0 +1,69 @@
+{
+ "id": "poster-impact-pro",
+ "name": "Poster Impact Pro",
+ "description": "Low-step posterisation with thick luminance ink, crushed colour and a bold graphic finish that reads instantly.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "steps",
+   "label": "Colour Steps",
+   "type": "float",
+   "default": 4,
+   "min": 2,
+   "max": 12,
+   "step": 1,
+   "section": "Poster Impact"
+  },
+  {
+   "id": "gamma",
+   "label": "Tone Gamma",
+   "type": "float",
+   "default": 1.15,
+   "min": 0.35,
+   "max": 2.5,
+   "step": 0.01,
+   "section": "Poster Impact"
+  },
+  {
+   "id": "edge",
+   "label": "Ink Strength",
+   "type": "float",
+   "default": 0.9,
+   "min": 0,
+   "max": 1.5,
+   "step": 0.01,
+   "section": "Poster Impact"
+  },
+  {
+   "id": "edgeWidth",
+   "label": "Ink Width",
+   "type": "float",
+   "default": 0.003,
+   "min": 0.0005,
+   "max": 0.012,
+   "step": 0.0005,
+   "section": "Poster Impact"
+  },
+  {
+   "id": "inkColor",
+   "label": "Ink Colour",
+   "type": "color",
+   "default": "#ff090909",
+   "section": "Poster Impact"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float steps;\nuniform float gamma;\nuniform float edge;\nuniform float edgeWidth;\nlayout(color) uniform half4 inkColor;\nuniform float mixAmt;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    float a=max(src.a,1e-4);\n    vec3 c=src.rgb/a;\n    float l0=gmLum(c);\n    vec2 px=vec2(edgeWidth/max(acScreenSize.x,1.0),edgeWidth/max(acScreenSize.y,1.0));\n    float l1=gmLum(_ac_tex(uv+vec2(px.x,0.0)).rgb/max(_ac_tex(uv+vec2(px.x,0.0)).a,1e-4));\n    float l2=gmLum(_ac_tex(uv-vec2(px.x,0.0)).rgb/max(_ac_tex(uv-vec2(px.x,0.0)).a,1e-4));\n    float l3=gmLum(_ac_tex(uv+vec2(0.0,px.y)).rgb/max(_ac_tex(uv+vec2(0.0,px.y)).a,1e-4));\n    float l4=gmLum(_ac_tex(uv-vec2(0.0,px.y)).rgb/max(_ac_tex(uv-vec2(0.0,px.y)).a,1e-4));\n    float edgeAmt=smoothstep(0.04,0.55,abs(l0-l1)+abs(l0-l2)+abs(l0-l3)+abs(l0-l4));\n    vec3 toned=pow(clamp(c,0.0,1.0),vec3(1.0/max(gamma,0.05)));\n    float n=max(steps,2.0)-1.0;\n    vec3 poster=floor(toned*n+0.5)/n;\n    poster=mix(poster,inkColor.rgb,edgeAmt*edge);\n    vec3 col=mix(c,poster,mixAmt);\n    _ac_out=vec4(clamp(col,0.0,1.0)*src.a,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenSize, acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

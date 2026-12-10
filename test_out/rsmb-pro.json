@@ -1,0 +1,32 @@
+{
+ "id": "rsmb-pro",
+ "name": "RSMB Pro",
+ "description": "O ReelSmart Motion Blur Pro do After Effects: o mesmo borrão pelo movimento do RSMB, com o quadro rastreado (anterior ou seguinte), o realce do rastreio e o Display de lá.",
+ "category": "blur",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "blurAmount",
+   "label": "Quantidade do borrão",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "motionSensitivity",
+   "label": "Sensibilidade do movimento",
+   "type": "float",
+   "default": 70,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float blurAmount;\nuniform float motionSensitivity;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    fragColor=_ac_tex(acScreenNorm);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

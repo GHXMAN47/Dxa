@@ -1,0 +1,62 @@
+{
+ "id": "liquid-rupture-pro",
+ "name": "Liquid Rupture Pro",
+ "description": "Violent animated fractal tearing with layered displacement and split RGB edges for high-energy impact moments.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "amount",
+   "label": "Rupture Amount",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 0.35,
+   "step": 0.002,
+   "section": "Liquid Rupture"
+  },
+  {
+   "id": "scale",
+   "label": "Tear Scale",
+   "type": "float",
+   "default": 5,
+   "min": 1,
+   "max": 24,
+   "step": 0.1,
+   "section": "Liquid Rupture"
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 6,
+   "step": 0.05,
+   "section": "Liquid Rupture"
+  },
+  {
+   "id": "chroma",
+   "label": "RGB Split",
+   "type": "float",
+   "default": 0.018,
+   "min": 0,
+   "max": 0.08,
+   "step": 0.001,
+   "section": "Liquid Rupture"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float amount;\nuniform float scale;\nuniform float speed;\nuniform float chroma;\nuniform float mixAmt;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat gmHash(vec2 p){\n    return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);\n}\nfloat gmNoise(vec2 p){\n    vec2 i=floor(p),f=fract(p);\n    vec2 u=f*f*(3.0-2.0*f);\n    return mix(mix(gmHash(i),gmHash(i+vec2(1.0,0.0)),u.x),mix(gmHash(i+vec2(0.0,1.0)),gmHash(i+vec2(1.0,1.0)),u.x),u.y);\n}\nfloat gmFbm(vec2 p){\n    float total=0.0,amp=0.5;\n    for(int i=0; i<5; i++){\n        total+=amp*gmNoise(p);\n        p=p*2.07+13.1;\n        amp*=0.5;\n    }\n    return total;\n}\nvoid _ac_main(){\n    vec2 baseUv=acScreenNorm;\n    float t=acTime*speed;\n    float n1=gmFbm(baseUv*scale+vec2(t*1.3,-t*0.7));\n    float n2=gmFbm(baseUv.yx*scale+vec2(-t,t*1.4)+17.0);\n    vec2 offset=(vec2(n1,n2)-0.5)*2.0*amount*mixAmt;\n    vec2 warped=baseUv+offset;\n    vec4 origin=_ac_tex(baseUv);\n    vec4 sr=_ac_tex(warped+vec2(chroma*mixAmt,0.0));\n    vec4 sg=_ac_tex(warped);\n    vec4 sb=_ac_tex(warped-vec2(chroma*mixAmt,0.0));\n    float a=max(origin.a,1e-4);\n    vec3 broken=vec3(sr.r/max(sr.a,1e-4),sg.g/max(sg.a,1e-4),sb.b/max(sb.a,1e-4));\n    vec4 outSrc=vec4(clamp(broken,0.0,1.0)*a,a);\n    _ac_out=mix(origin,outSrc,mixAmt);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

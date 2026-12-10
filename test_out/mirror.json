@@ -1,0 +1,55 @@
+{
+ "id": "mirror",
+ "name": "Mirror",
+ "description": "",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "type",
+   "label": "Type",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Horizontal",
+    "Vertical"
+   ]
+  },
+  {
+   "id": "blendMode_ix",
+   "label": "Blendmode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Normal",
+    "Over",
+    "Under",
+    "Multiply",
+    "Screen"
+   ]
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "offset",
+   "label": "Offset",
+   "type": "float",
+   "default": 0,
+   "min": -2,
+   "max": 2,
+   "step": 0.001,
+   "percent": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform int type;\nuniform int blendMode_ix;\nint blendMode_v;\nint _ac_blendMode(int k) { if (k == 0) return 0; if (k == 1) return 3; if (k == 2) return 4; if (k == 3) return 1; return 2; }\nuniform float alpha;\nuniform float offset;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat2 _ac_layerToNorm(float2 uv) { float3 a = fromLayer * float3(float2(uv.x, 1.0 - uv.y) * layer, 1.0); return _ac_norm(a.xy / a.z - visible.xy); }\nvec2 l2s(vec2 v){\n    return (vec4(v,0.0,1.0)*acLayerToScreen).xy;\n}\nvoid _ac_main(){\n    vec2 st=acLayerNorm;\n    vec4 texColor=_ac_tex(acScreenNorm);\n    if(type==1){\n        st.y=1.0-st.y;\n        st.y+=offset;\n    }\n    else {\n        st.x=1.0-st.x;\n        st.x+=offset;\n    }\n    vec4 color=_ac_tex(l2s(st));\n    vec4 result;\n    if(blendMode_v==1){\n        result=vec4((texColor.rgb/max(texColor.a,1e-5))*color.rgb,1.0)*texColor.a;\n    }\n    else if(blendMode_v==2){\n        result=vec4(1.0-((1.0-(texColor.rgb/max(texColor.a,1e-5)))*(1.0-color.rgb)),1.0)*texColor.a;\n    }\n    else if(blendMode_v==3){\n        result=texColor*(1.0-color.a)+color;\n    }\n    else if(blendMode_v==4){\n        result=color*(1.0-texColor.a)+texColor;\n    }\n    else {\n        result=color;\n    }\n    _ac_out=mix(texColor,result,alpha);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    float2 _ac_o = _ac_layerToNorm(float2(0.0));\n    float2 _ac_ex = _ac_layerToNorm(float2(1.0, 0.0)) - _ac_o;\n    float2 _ac_ey = _ac_layerToNorm(float2(0.0, 1.0)) - _ac_o;\n    float4x4 acLayerToScreen = float4x4(_ac_ex.x, _ac_ey.x, 0.0, _ac_o.x, _ac_ex.y, _ac_ey.y, 0.0, _ac_o.y, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0);\n    blendMode_v = _ac_blendMode(blendMode_ix);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

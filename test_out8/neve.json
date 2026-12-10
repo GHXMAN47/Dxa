@@ -1,0 +1,78 @@
+{
+ "id": "neve",
+ "name": "Neve",
+ "description": "Flocos de neve caindo pela tela, com camadas de profundidade.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "density",
+   "label": "Densidade",
+   "type": "float",
+   "default": 40,
+   "min": 5,
+   "max": 200,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.15,
+   "min": 0.01,
+   "max": 1.5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "size_",
+   "label": "Tamanho do floco",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.05,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "wind",
+   "label": "Vento",
+   "type": "float",
+   "default": 0.1,
+   "min": -0.5,
+   "max": 0.5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "layers",
+   "label": "Camadas de profundidade",
+   "type": "float",
+   "default": 3,
+   "min": 1,
+   "max": 5,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "flakeColor",
+   "label": "Cor do floco",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "seed",
+   "label": "Semente",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 99,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float density;\nuniform float speed;\nuniform float size_;\nuniform float wind;\nuniform float layers;\nlayout(color) uniform half4 flakeColor;\nuniform float seed;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst int MAXIMO_DE_CAMADAS=5;\nfloat hash2(vec2 c){\n    c+=vec2(float(seed)*13.7);\n    return fract(sin(dot(c,vec2(127.1,311.7)))*43758.5453);\n}\nfloat neveDaCamada(vec2 uv,float t,float densidadeDaCamada,float velocidadeDaCamada,float tamanhoDaCamada){\n    vec2 grade=vec2(densidadeDaCamada,densidadeDaCamada);\n    vec2 escalado=uv*grade;\n    vec2 i=floor(escalado);\n    vec2 f=fract(escalado);\n    float xDoFloco=hash2(i+0.1);\n    float yFase=hash2(i+0.3);\n    float tamDoFloco=mix(0.25,1.0,hash2(i+0.7));\n    float y=fract(yFase+t*velocidadeDaCamada);\n    float x=fract(xDoFloco+t*wind);\n    vec2 pontoDoFloco=vec2(x,1.0-y);\n    vec2 dentroDaCelula=(f-pontoDoFloco);\n    float d=length(dentroDaCelula);\n    float raio=tamanhoDaCamada*tamDoFloco*0.3;\n    float floco=1.0-smoothstep(0.0,raio,d);\n    return floco;\n}\nvoid _ac_main(){\n    vec4 original=_ac_tex(acScreenNorm);\n    int n=clamp(int(layers+0.5),1,MAXIMO_DE_CAMADAS);\n    float acumulado=0.0;\n    for(int k=0; k<MAXIMO_DE_CAMADAS; k++){\n        if(k>=n)break;\n        float profundidade=(float(k)+1.0)/float(n);\n        float dens=density*(0.5+0.5*profundidade);\n        float vel=speed*(0.6+profundidade);\n        float tam=size_*profundidade;\n        acumulado=max(acumulado,neveDaCamada(acScreenNorm,acTime,dens,vel,tam)*profundidade);\n    }\n    float alfaFloco=clamp(acumulado,0.0,1.0)*flakeColor.a;\n    vec3 cor=mix(original.rgb,flakeColor.rgb,alfaFloco);\n    float alfa=max(original.a,alfaFloco);\n    fragColor=vec4(cor,alfa);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,86 @@
+{
+ "id": "perfect-slice",
+ "name": "Perfect Slice",
+ "description": "Radial slice explosion with glowing cut lines and void gaps",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "progress",
+   "label": "Progress",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "section": "Animation"
+  },
+  {
+   "id": "sliceCount",
+   "label": "Slice Count",
+   "type": "float",
+   "default": 12,
+   "min": 3,
+   "max": 30,
+   "step": 1,
+   "section": "Slice Settings"
+  },
+  {
+   "id": "sliceRadius",
+   "label": "Slice Radius",
+   "type": "float",
+   "default": 0.7,
+   "min": 0.1,
+   "max": 2,
+   "step": 0.01,
+   "section": "Slice Settings"
+  },
+  {
+   "id": "explosionSpeed",
+   "label": "Explosion Speed",
+   "type": "float",
+   "default": 0.8,
+   "min": 0,
+   "max": 3,
+   "step": 0.01,
+   "section": "Physics"
+  },
+  {
+   "id": "glowIntensity",
+   "label": "Glow Intensity",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 5,
+   "step": 0.1,
+   "section": "Physics"
+  },
+  {
+   "id": "glowColor",
+   "label": "Glow Color",
+   "type": "color",
+   "default": "#ffffff",
+   "section": "Physics"
+  },
+  {
+   "id": "flashEnabled_on",
+   "label": "Impact Flash",
+   "type": "switch",
+   "default": true,
+   "section": "Physics"
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 123.45,
+   "min": 0,
+   "max": 10000,
+   "step": 0.01,
+   "section": "Randomness"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float progress;\nuniform float sliceCount;\nuniform float sliceRadius;\nuniform float explosionSpeed;\nuniform float glowIntensity;\nlayout(color) uniform half4 glowColor;\nuniform float flashEnabled_on;\nuniform float seed;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat hash(float n){\n    return fract(sin(n)*43758.5453123);\n}\nfloat2x2 rot(float a){\n    float s=sin(a),c=cos(a);\n    return float2x2(c,-s,s,c);\n}\nstruct ShardInfo{\n    float id;\n    vec2 moveDir;\n    float distToCut;\n}\n;\nShardInfo getShardInfo(vec2 p,float numCuts,float cutRadius){\n    float id=0.0;\n    vec2 moveAcc=vec2(0.0);\n    float minDist=100.0;\n    int NUM_CUTS=int(numCuts);\n    for(int i=0; i<30; i++){\n        if(i>=NUM_CUTS)break;\n        float fi=float(i);\n        float h1=hash(fi+seed);\n        float h2=hash(fi+seed*5.0+99.0);\n        float angle=h1*3.14159265359*2.0;\n        vec2 n=vec2(cos(angle),sin(angle));\n        float off=(h2-0.5)*cutRadius;\n        float d=dot(p,n)-off;\n        minDist=min(minDist,abs(d));\n        float side=sign(d);\n        if(side>0.0){\n            id+=pow(1.5,fi);\n        }\n        moveAcc+=n*side;\n    }\n    vec2 randomDir=vec2(hash(id)-0.5,hash(id+1.0)-0.5);\n    moveAcc+=randomDir*1.5;\n    return ShardInfo(id,normalize(moveAcc),minDist);\n}\nfloat drawSwipe(vec2 p,vec2 n,float off,float t,float hashSeed){\n    vec2 tangent=vec2(-n.y,n.x);\n    float posAlongLine=dot(p,tangent);\n    float dir=step(0.5,hash(hashSeed))*2.0-1.0;\n    float swipe=(t*12.0-6.0)*dir;\n    return smoothstep(-0.2,0.2,(swipe-posAlongLine)*dir);\n}\nvoid _ac_main(){\n    vec2 texSize=(acScreenSize);\n    vec2 uv=acScreenNorm;\n    vec2 p=(acScreenNorm-0.5)*vec2(texSize.x/texSize.y,1.0);\n    float t=progress*4.0;\n    float slashEnd=1.2;\n    float explodeStart=1.4;\n    if(progress<=0.001){\n        _ac_out=_ac_tex(uv);\n        return;\n    }\n    float force=0.0;\n    if(t>explodeStart){\n        float et=t-explodeStart;\n        force=et*et*explosionSpeed+et*0.2;\n    }\n    int NUM_CUTS=int(sliceCount);\n    ShardInfo destInfo=getShardInfo(p,sliceCount,sliceRadius);\n    float zScale=1.0;\n    if(force>0.0){\n        zScale=1.0+(hash(destInfo.id)-0.5)*force;\n        zScale=max(0.1,zScale);\n    }\n    vec2 offset=destInfo.moveDir*force;\n    vec2 srcP=(p-offset)/zScale;\n    ShardInfo srcInfo=getShardInfo(srcP,sliceCount,sliceRadius);\n    bool isSameShard=abs(destInfo.id-srcInfo.id)<0.1;\n    vec3 col=vec3(0.0);\n    float alpha=0.0;\n    if(isSameShard){\n        vec2 srcUV=srcP/vec2(texSize.x/texSize.y,1.0)+0.5;\n        if(srcUV.x>=0.0&&srcUV.x<=1.0&&srcUV.y>=0.0&&srcUV.y<=1.0){\n            vec4 texCol=_ac_tex(srcUV);\n            col=texCol.rgb;\n            alpha=texCol.a;\n            if(force>0.0){\n                float dim=1.0/(1.0+force*0.5);\n                float glint=sin(force*5.0+hash(destInfo.id)*10.0)*0.5+0.5;\n                col*=dim*(0.8+0.4*glint);\n            }\n        }\n    }\n    if(t<explodeStart+0.5){\n        float accumulatedGlow=0.0;\n        for(int i=0; i<30; i++){\n            if(i>=NUM_CUTS)break;\n            float fi=float(i);\n            float h1=hash(fi+seed);\n            float h2=hash(fi+seed*5.0+99.0);\n            float angle=h1*3.14159265359*2.0;\n            vec2 n=vec2(cos(angle),sin(angle));\n            float off=(h2-0.5)*sliceRadius;\n            float d=abs(dot(p,n)-off);\n            float myStart=(fi/float(NUM_CUTS))*slashEnd;\n            if(t>myStart){\n                float locT=t-myStart;\n                float line=0.0015/(d+0.0001);\n                float swipe=drawSwipe(p,n,off,locT,h1);\n                float fade=exp(-locT*4.0);\n                accumulatedGlow+=line*swipe*fade*2.0;\n            }\n        }\n        col+=glowColor.rgb*accumulatedGlow*glowIntensity;\n        alpha=max(alpha,accumulatedGlow*glowIntensity);\n    }\n    float flash=smoothstep(explodeStart,explodeStart+0.05,t)*(1.0-smoothstep(explodeStart+0.05,explodeStart+0.4,t));\n    if((flashEnabled_on>0.5)){\n        col+=vec3(1.0)*flash;\n        alpha=max(alpha,flash);\n    }\n    _ac_out=vec4(col,alpha);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenSize, acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

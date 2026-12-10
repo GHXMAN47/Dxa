@@ -1,0 +1,101 @@
+{
+ "id": "forma",
+ "name": "Forma",
+ "description": "Círculo, elipse ou retângulo arredondado, com preenchimento e borda.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "kind",
+   "label": "Tipo",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Círculo",
+    "Elipse",
+    "Retângulo"
+   ]
+  },
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "sizeX",
+   "label": "Largura",
+   "type": "float",
+   "default": 0.4,
+   "min": 0.01,
+   "max": 1.5,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "sizeY",
+   "label": "Altura",
+   "type": "float",
+   "default": 0.4,
+   "min": 0.01,
+   "max": 1.5,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "cornerRadius",
+   "label": "Arredondar (retângulo)",
+   "type": "float",
+   "default": 0.04,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "softness",
+   "label": "Suavidade da borda",
+   "type": "float",
+   "default": 0.003,
+   "min": 0,
+   "max": 0.05,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "fillColor",
+   "label": "Preenchimento",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "outlineColor",
+   "label": "Borda",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "outlineWidth",
+   "label": "Espessura da borda",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 0.2,
+   "step": 0.002,
+   "slider": true
+  },
+  {
+   "id": "invert_on",
+   "label": "Inverter (buraco)",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float kind;\nuniform float2 center;\nuniform float sizeX;\nuniform float sizeY;\nuniform float cornerRadius;\nuniform float softness;\nlayout(color) uniform half4 fillColor;\nlayout(color) uniform half4 outlineColor;\nuniform float outlineWidth;\nuniform float invert_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat sdfRetangulo(vec2 p,vec2 metade,float raio){\n    vec2 q=abs(p)-metade+vec2(raio);\n    return length(max(q,0.0))+min(max(q.x,q.y),0.0)-raio;\n}\nfloat sdfElipse(vec2 p,vec2 raio){\n    vec2 r=max(raio,vec2(1e-5));\n    float d=length(p/r);\n    return (d-1.0)*min(r.x,r.y);\n}\nvoid _ac_main (float2 acScreenNorm){\n    vec4 original=_ac_tex(acScreenNorm);\n    vec2 p=(acScreenNorm-center)*vec2(acAspect,1.0);\n    vec2 metade=vec2(sizeX,sizeY)*0.5;\n    float d;\n    if(kind==1){\n        d=sdfElipse(p,metade);\n    }\n    else if(kind==2){\n        d=sdfRetangulo(p,metade,min(cornerRadius,min(metade.x,metade.y)));\n    }\n    else {\n        d=length(p)-min(metade.x,metade.y);\n    }\n    float suave=max(softness,1e-4);\n    float dentro=1.0-smoothstep(-suave,suave,d);\n    float anel=smoothstep(outlineWidth+suave,outlineWidth-suave,d)-smoothstep(0.0+suave,0.0-suave,d);\n    anel=clamp(anel,0.0,1.0);\n    float dentroPintado=dentro;\n    if((invert_on>0.5))dentroPintado=1.0-dentro;\n    vec4 comPreench=mix(original,vec4(fillColor.rgb,fillColor.a),dentroPintado*fillColor.a);\n    vec4 final_=mix(comPreench,vec4(outlineColor.rgb,outlineColor.a),anel*outlineColor.a);\n    fragColor=final_;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

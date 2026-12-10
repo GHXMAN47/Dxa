@@ -1,0 +1,22 @@
+{
+ "id": "invert-ae",
+ "name": "Invert (AE)",
+ "description": "O Invert do After Effects: inverte RGB, um canal, matiz, claridade, saturação, YIQ ou o alfa.",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "blendWithOriginal",
+   "label": "Blend With Original",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float blendWithOriginal;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat2 _nova_textureSize() { return size; }\nfloat4 _nova_texelFetch(ivec2 uv, int level) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat matizDe(vec3 c,float mx,float d){\n    if(d<1e-9)return 0.0;\n    float h=mx==c.r?mod((c.g-c.b)/d,6.0):(mx==c.g?(c.b-c.r)/d+2.0:(c.r-c.g)/d+4.0);\n    return h/6.0;\n}\nfloat canalDoHls(float p,float q,float t){\n    t=fract(t);\n    if(t<1.0/6.0)return p+(q-p)*6.0*t;\n    if(t<0.5)return q;\n    if(t<2.0/3.0)return p+(q-p)*(2.0/3.0-t)*6.0;\n    return p;\n}\nvec3 deHlc(float h,float l,float d){\n    float q=l+0.5*d,p=l-0.5*d;\n    return vec3(canalDoHls(p,q,h+1.0/3.0),canalDoHls(p,q,h),canalDoHls(p,q,h-1.0/3.0));\n}\nvoid _ac_main(){\n    ivec2 T=_nova_textureSize(0);\n    vec4 c=_nova_texelFetch(ivec2(min(floor(acScreenNorm*vec2(T)),vec2(T)-1.0)),0);\n    vec4 o=c;\n    int k=channel;\n    if(k==0||k==8)o.rgb=1.0-c.rgb;\n    else if(k==1)o.r=1.0-c.r;\n    else if(k==2)o.g=1.0-c.g;\n    else if(k==3)o.b=1.0-c.b;\n    else if(k>=4&&k<=7){\n        float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));\n        float d=mx-mn,l=0.5*(mx+mn),h=matizDe(c.rgb,mx,d);\n        if(k==4||k==5)h=fract(0.5-h);\n        if(k==4||k==6)l=1.0-l;\n        float teto=1.0-abs(2.0*l-1.0);\n        d=min((k==4||k==7)?1.0-d:d,teto);\n        o.rgb=deHlc(h,l,d);\n    }\n    else if(k==9)o.rgb=c.rgb+(1.0-2.0*dot(c.rgb,vec3(0.299,0.587,0.114)));\n    else if(k==10)o.rgb=vec3(dot(c.rgb,vec3(-0.13937,0.52492,0.61442)),dot(c.rgb,vec3(0.32419,0.85063,-0.17484)),dot(c.rgb,vec3(1.31888,-0.60762,0.28872)));\n    else if(k==11)o.rgb=vec3(dot(c.rgb,vec3(0.73735,0.64906,-0.38643)),dot(c.rgb,vec3(0.27379,0.32335,0.40283)),dot(c.rgb,vec3(-0.72089,1.78160,-0.06072)));\n    else o.a=1.0-c.a;\n    o=clamp(o,0.0,1.0);\n    fragColor=mix(o,c,clamp(blendWithOriginal/100.0,0.0,1.0));\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

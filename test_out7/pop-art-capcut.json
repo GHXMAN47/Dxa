@@ -1,0 +1,11 @@
+{
+ "id": "pop-art-capcut",
+ "name": "Pop Art (CapCut)",
+ "description": "Quatro quadrantes estilo Warhol.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvec3 duotone(float y,vec3 low,vec3 high){\n    return mix(low,high,y);\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec2 q=fract(uv*2.0);\n    vec2 which=step(0.5,uv);\n    vec4 src=_ac_tex(q);\n    float y=dot(src.rgb,vec3(0.299,0.587,0.114));\n    vec3 col;\n    if(which.x<0.5&&which.y<0.5)col=duotone(y,vec3(0.9,0.1,0.4),vec3(1.0,0.95,0.7));\n    else if(which.x>=0.5&&which.y<0.5)col=duotone(y,vec3(0.0,0.3,0.7),vec3(1.0,0.9,0.1));\n    else if(which.x<0.5&&which.y>=0.5)col=duotone(y,vec3(0.1,0.5,0.2),vec3(1.0,0.8,0.9));\n    else col=duotone(y,vec3(0.5,0.0,0.5),vec3(1.0,0.7,0.3));\n    fragColor=vec4(col,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

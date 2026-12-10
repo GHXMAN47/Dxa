@@ -1,0 +1,59 @@
+{
+ "id": "faded-matte",
+ "name": "Faded Matte",
+ "description": "Raises the blacks and rolls off the whites for that soft, low-contrast matte finish. The modern film emulation base.",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "fade",
+   "label": "Black Fade",
+   "type": "float",
+   "default": 0.22,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01,
+   "section": "Fade"
+  },
+  {
+   "id": "desat",
+   "label": "Desaturation",
+   "type": "float",
+   "default": 0.25,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Fade"
+  },
+  {
+   "id": "rolloff",
+   "label": "Highlight Rolloff",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01,
+   "section": "Fade"
+  },
+  {
+   "id": "tint",
+   "label": "Fade Tint",
+   "type": "color",
+   "default": "#ffdce3ea",
+   "section": "Fade"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float fade;\nuniform float desat;\nuniform float rolloff;\nlayout(color) uniform half4 tint;\nuniform float mixAmt;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    float a=max(src.a,1e-4);\n    vec3 c=src.rgb/a;\n    vec3 g=mix(c,vec3(gmLum(c)),desat);\n    g=mix(g,tint.rgb,fade);\n    g=g*(1.0-rolloff*smoothstep(0.6,1.0,gmLum(g)));\n    vec3 col=mix(c,g,mixAmt);\n    _ac_out=vec4(col*a,a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

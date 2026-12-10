@@ -1,0 +1,60 @@
+{
+ "id": "an-is-flutuantes-ultra-motion",
+ "name": "Anéis Flutuantes (Ultra Motion)",
+ "description": "Anéis concêntricos pulsando a partir do centro.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 0.001,
+   "min": 0,
+   "max": 1
+  },
+  {
+   "id": "count",
+   "label": "Anéis",
+   "type": "float",
+   "default": 8,
+   "min": 1,
+   "max": 40,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "thick",
+   "label": "Espessura",
+   "type": "float",
+   "default": 0.02,
+   "min": 0.002,
+   "max": 0.1,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.5,
+   "min": -4,
+   "max": 4,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "color",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ff80e0ff"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float2 center;\nuniform float count;\nuniform float thick;\nuniform float speed;\nlayout(color) uniform half4 color;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    float r=length(uv-center);\n    float f=fract(r*count-acTime*speed);\n    float ring=smoothstep(thick,0.0,abs(f-0.5));\n    vec3 col=src.rgb+color.rgb*color.a*ring*0.8;\n    fragColor=vec4(col,max(src.a,ring));\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

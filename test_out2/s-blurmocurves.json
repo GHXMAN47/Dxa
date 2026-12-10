@@ -1,0 +1,102 @@
+{
+ "id": "s-blurmocurves",
+ "name": "S_BlurMoCurves",
+ "description": "O Blur Motion Curves do Sapphire: zoom, giro e deslocamento com o borrão de movimento das próprias curvas.",
+ "category": "blur",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "center",
+   "label": "Center XY",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "zDist",
+   "label": "Z Dist",
+   "type": "float",
+   "default": 1,
+   "min": 0.01,
+   "max": 10,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "rotate",
+   "label": "Rotate",
+   "type": "angle",
+   "default": 0,
+   "min": -720,
+   "max": 720,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "shiftX",
+   "label": "Shift X",
+   "type": "float",
+   "default": 0,
+   "min": -4000,
+   "max": 4000,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "shiftY",
+   "label": "Shift Y",
+   "type": "float",
+   "default": 0,
+   "min": -4000,
+   "max": 4000,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "shutterDuration",
+   "label": "Shutter Duration",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "shutterShift",
+   "label": "Shutter Shift",
+   "type": "float",
+   "default": 0,
+   "min": -2,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "exposureBias",
+   "label": "Exposure Bias",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "brightness",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 4,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 center;\nuniform float zDist;\nuniform float rotate;\nuniform float shiftX;\nuniform float shiftY;\nuniform float shutterDuration;\nuniform float shutterShift;\nuniform float exposureBias;\nuniform float brightness;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat2 _nova_textureSize(sampler2D sampler, int level) { return size; }\nfloat2 _nova_textureSize(sampler2D sampler) { return size; }\nfloat4 _nova_texelFetch(sampler2D sampler, ivec2 uv, int level) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nfloat4 _nova_texelFetch(sampler2D sampler, ivec2 uv) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst int MAX_PASSOS=512;\nconst int PASSOS_DO_RASCUNHO=96;\nint dobrar(int i,int n,int modo){\n    if(i>=0&&i<n)return i;\n    if(modo==1){\n        i=i-(i/n)*n;\n        return i<0?i+n:i;\n    }\n    if(modo==2){\n        int p=2*n;\n        int m=i-(i/p)*p;\n        if(m<0)m+=p;\n        if(m>n)m=p-m;\n        return min(m,n-1);\n    }\n    return i;\n}\nvec4 pixel(ivec2 i){\n    if(acEntradaDePe==1)i.y=_nova_textureSize(0).y-1-i.y;\n    vec4 c=_nova_texelFetch(i,0);\n    return vec4(c.rgb*c.a,c.a);\n}\nvec4 parado(vec2 p,ivec2 T){\n    vec2 b=floor(p),f=p-b;\n    vec4 soma=vec4(0.0);\n    for(int k=0; k<4; k++){\n        ivec2 i=ivec2(b)+ivec2(k&1,k>>1);\n        if((wrapX==0&&(i.x<0||i.x>=T.x))||(wrapY==0&&(i.y<0||i.y>=T.y)))continue;\n        float w=((k&1)==1?f.x:1.0-f.x)*((k>>1)==1?f.y:1.0-f.y);\n        soma+=w*pixel(ivec2(dobrar(i.x,T.x,wrapX),dobrar(i.y,T.y,wrapY)));\n    }\n    return soma;\n}\nvec4 ponto(bool emx,int iu,int it,int tf,ivec2 T){\n    int nu=emx?T.x:T.y,nt=emx?T.y:T.x;\n    int mu=emx?wrapX:wrapY,mt=emx?wrapY:wrapX;\n    if(mu==0&&(iu<0||iu>=nu))return vec4(0.0);\n    if(mt==0&&(tf<-1||tf>=nt))return vec4(0.0);\n    iu=dobrar(iu,nu,mu);\n    it=mt==0?_nova_clamp_int(it,0,nt-1):dobrar(it,nt,mt);\n    return pixel(emx?ivec2(iu,it):ivec2(it,iu));\n}\nvec4 reta(vec2 p0,vec2 p1,ivec2 T){\n    vec2 d=p1-p0;\n    if(d.x==0.0&&d.y==0.0)return parado(p0,T);\n    bool emx=abs(d.x)>=abs(d.y);\n    float u0=emx?p0.x:p0.y,u1=emx?p1.x:p1.y;\n    float t0=emx?p0.y:p0.x,t1=emx?p1.y:p1.x;\n    bool sobe=u1>u0;\n    float a=sobe?floor(u0):ceil(u0),b=sobe?ceil(u1):floor(u1);\n    float fa=abs(u0-a),fb=abs(b-u1),passo=sobe?1.0:-1.0;\n    int n=min(int(abs(b-a)+0.5)+1,1000);\n    float incl=(t1-t0)/(u1-u0);\n    int teto=acRascunho==1?PASSOS_DO_RASCUNHO:MAX_PASSOS;\n    int salto=(n+teto-1)/teto;\n    vec4 soma=vec4(0.0);\n    float pesos=0.0;\n    for(int j=0; j<MAX_PASSOS; j++){\n        int k=j*salto;\n        if(k>=n)break;\n        float u=a+passo*float(k);\n        float t=t0+(u-u0)*incl;\n        float w=exposureBias*float(n-k)+(1.0-exposureBias)*float(k+1);\n        if(n==1)w=1.0;\n        else {\n            if(k==0)w*=1.0-fa;\n            if(k==n-1)w*=1.0-fb;\n        }\n        float tf=floor(t),ft=t-tf;\n        int iu=int(u),it=int(tf);\n        soma+=w*mix(ponto(emx,iu,it,it,T),ponto(emx,iu,it+1,it,T),ft);\n        pesos+=w;\n    }\n    return pesos>0.0?soma/pesos:vec4(0.0);\n}\nfloat antes(float c,float n,int modo){\n    if(modo==1)return c-floor(c/n)*n;\n    if(modo==2){\n        float q=floor(c/n),r=c-q*n;\n        return mod(q,2.0)==1.0?n-r:r;\n    }\n    return c;\n}\nvec2 girar(vec2 v,float graus){\n    float a=radians(graus),c=cos(a),s=sin(a);\n    return vec2(c*v.x+s*v.y,-s*v.x+c*v.y);\n}\nvec2 paraAFonte(vec2 p,vec2 c,float z,float giro,vec2 desloc){\n    return girar(p-c,giro)*z+c-desloc;\n}\nvoid _ac_main(){\n    ivec2 T=_nova_textureSize(0);\n    vec2 R=vec2(T);\n    vec2 p=min(floor(acScreenNorm*R),R-1.0);\n    vec2 c=mix(center,centerFim,0.5)*R-0.5;\n    if(acEntradaDePe==1){\n        p.y=R.y-1.0-p.y;\n        c.y=R.y-1.0-c.y;\n    }\n    vec2 s0=vec2(shiftX,shiftY)*acEscalaDePixel,s1=vec2(shiftXFim,shiftYFim)*acEscalaDePixel;\n    float z0=max(zDist,0.001),z1=max(zDistFim,0.001);\n    vec2 p0=paraAFonte(p,c,z0,rotate,s0);\n    vec2 p1=paraAFonte(p,c,z1,rotateFim,s1);\n    if(mode==1){\n        vec2 dv=girar((p1-p0)*(0.5/(0.5*(z0+z1))),-0.5*(rotate+rotateFim));\n        p0=p-dv;\n        p1=p+dv;\n    }\n    vec2 q1=vec2(antes(p1.x,R.x,wrapX),antes(p1.y,R.y,wrapY));\n    p0=q1+(p0-p1);\n    p1=q1;\n    vec4 soma=reta(p0,p1,T)*brightness;\n    float alfa=min(soma.a,1.0);\n    fragColor=alfa>0.0?vec4(min(soma.rgb/alfa,vec3(1.0)),alfa):vec4(0.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

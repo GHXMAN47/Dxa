@@ -1,0 +1,52 @@
+{
+ "id": "perspective-warp",
+ "name": "Perspective Warp",
+ "description": "A true perspective tilt of the layer plane. Tilts the image back like a card on a table.",
+ "category": "3d",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "tiltX",
+   "label": "Tilt X",
+   "type": "float",
+   "default": 0.25,
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "section": "Perspective"
+  },
+  {
+   "id": "tiltY",
+   "label": "Tilt Y",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "section": "Perspective"
+  },
+  {
+   "id": "zoom",
+   "label": "Zoom",
+   "type": "float",
+   "default": 1,
+   "min": 0.3,
+   "max": 3,
+   "step": 0.01,
+   "section": "Perspective"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float tiltX;\nuniform float tiltY;\nuniform float zoom;\nuniform float mixAmt;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec2 p=(uv-0.5)*2.0;\n    float w=1.0+tiltX*p.x*mixAmt+tiltY*p.y*mixAmt;\n    p/=max(w,0.1);\n    p/=max(zoom,0.05);\n    vec2 tuv=p*0.5+0.5;\n    vec4 warped=_ac_tex(tuv);\n    vec4 orig=_ac_tex(uv);\n    float inside=step(0.0,tuv.x)*step(tuv.x,1.0)*step(0.0,tuv.y)*step(tuv.y,1.0);\n    _ac_out=mix(orig,warped*inside,mixAmt);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

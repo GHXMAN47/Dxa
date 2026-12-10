@@ -1,0 +1,187 @@
+{
+ "id": "texttransform",
+ "name": "Texttransform",
+ "description": "",
+ "category": "text",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "start",
+   "label": "Start",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "percent": true,
+   "section": "Range"
+  },
+  {
+   "id": "end",
+   "label": "End",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "percent": true,
+   "section": "Range"
+  },
+  {
+   "id": "phase",
+   "label": "Phase",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 2,
+   "step": 0.001,
+   "percent": true,
+   "section": "Range"
+  },
+  {
+   "id": "component",
+   "label": "Component",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Component Contour",
+    "Component Letter",
+    "Component Word",
+    "Component Line"
+   ]
+  },
+  {
+   "id": "anchor",
+   "label": "Anchor",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Layer",
+    "Component"
+   ]
+  },
+  {
+   "id": "offset",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": -9999,
+   "max": 9999
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0,
+   "min": -1800,
+   "max": 1800,
+   "step": 0.1
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 10,
+   "step": 0.01
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 10,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.001
+  },
+  {
+   "id": "useFillColor_on",
+   "label": "Override Fill Color",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "fillColor",
+   "label": "Fillcolor",
+   "type": "color",
+   "default": "#ff00ff00"
+  },
+  {
+   "id": "easeIn",
+   "label": "Ease In",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "percent": true,
+   "slider": true
+  },
+  {
+   "id": "easeOut",
+   "label": "Ease Out",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "percent": true,
+   "slider": true
+  },
+  {
+   "id": "overlap",
+   "label": "Overlap",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 10,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "shape",
+   "label": "Shape",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Square",
+    "Smooth",
+    "Triangle"
+   ]
+  },
+  {
+   "id": "randomOrder_on",
+   "label": "Random Order",
+   "type": "switch",
+   "default": false,
+   "section": "Random Order"
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "section": "Random Order"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float start;\nuniform float end;\nuniform float phase;\nuniform int component;\nuniform int anchor;\nuniform float2 offset;\nuniform float angle;\nuniform float scale;\nuniform float stretch;\nuniform float alpha;\nuniform float useFillColor_on;\nlayout(color) uniform half4 fillColor;\nuniform float easeIn;\nuniform float easeOut;\nuniform float overlap;\nuniform int shape;\nuniform float randomOrder_on;\nuniform float seed;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    fragColor=_ac_tex(acScreenNorm);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

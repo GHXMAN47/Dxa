@@ -1,0 +1,32 @@
+{
+ "id": "pintura-a-leo",
+ "name": "Pintura a óleo",
+ "description": "Kuwahara: cores achatadas em regiões, bordas preservadas.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "radius",
+   "label": "Raio (px)",
+   "type": "float",
+   "default": 4,
+   "min": 1,
+   "max": 12,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "strength",
+   "label": "Mistura",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float radius;\nuniform float strength;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat2 _nova_textureSize() { return size; }\nfloat luma(vec3 c){\n    return dot(c,vec3(0.2126,0.7152,0.0722));\n}\nvec4 quadrante(vec2 uv,vec2 passo,int ox,int oy){\n    vec3 somaCor=vec3(0.0);\n    float somaLuma=0.0;\n    float somaLumaQuadrado=0.0;\n    int n=0;\n    for(int y=0; y<3; y++){\n        for(int x=0; x<3; x++){\n            vec2 d=vec2(float(ox+x),float(oy+y))*passo;\n            vec3 c=_ac_tex(uv+d).rgb;\n            somaCor+=c;\n            float L=luma(c);\n            somaLuma+=L;\n            somaLumaQuadrado+=L*L;\n            n++;\n        }\n    }\n    float m=somaLuma/float(n);\n    float variancia=somaLumaQuadrado/float(n)-m*m;\n    vec3 mediaRGB=somaCor/float(n);\n    return vec4(mediaRGB,variancia);\n}\nvoid _ac_main(){\n    vec2 tam=vec2(_nova_textureSize(0));\n    vec2 passo=radius/tam/3.0;\n    vec4 original=_ac_tex(acScreenNorm);\n    vec4 tl=quadrante(acScreenNorm,passo,-3,-3);\n    vec4 tr=quadrante(acScreenNorm,passo,1,-3);\n    vec4 bl=quadrante(acScreenNorm,passo,-3,1);\n    vec4 br=quadrante(acScreenNorm,passo,1,1);\n    vec3 escolhido=tl.rgb;\n    float menorVar=tl.a;\n    if(tr.a<menorVar){\n        escolhido=tr.rgb;\n        menorVar=tr.a;\n    }\n    if(bl.a<menorVar){\n        escolhido=bl.rgb;\n        menorVar=bl.a;\n    }\n    if(br.a<menorVar){\n        escolhido=br.rgb;\n        menorVar=br.a;\n    }\n    vec3 cor=mix(original.rgb,escolhido,strength);\n    fragColor=vec4(cor,original.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

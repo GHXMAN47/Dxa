@@ -1,0 +1,59 @@
+{
+ "id": "anamorphic-streak",
+ "name": "Anamorphic Streak",
+ "description": "A wide horizontal flare with a colour tint. The signature anamorphic lens look.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 0.8,
+   "min": 0,
+   "max": 3,
+   "step": 0.01,
+   "section": "Streak"
+  },
+  {
+   "id": "length",
+   "label": "Length",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.02,
+   "max": 0.6,
+   "step": 0.005,
+   "section": "Streak"
+  },
+  {
+   "id": "threshold",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0.65,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Streak"
+  },
+  {
+   "id": "streakColor",
+   "label": "Streak Colour",
+   "type": "color",
+   "default": "#ff3f6fff",
+   "section": "Streak"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float intensity;\nuniform float length;\nuniform float threshold;\nlayout(color) uniform half4 streakColor;\nuniform float mixAmt;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst int TAPS=24;\nvoid _ac_main (float2 acScreenNorm){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    float a=max(src.a,1e-4);\n    vec3 c=src.rgb/a;\n    vec3 acc=vec3(0.0);\n    float w=1.0;\n    for(int i=0; i<TAPS; i++){\n        float t=(float(i)/float(TAPS-1)-0.5)*length;\n        vec4 s=_ac_tex(uv+vec2(t,0.0));\n        vec3 sc=s.rgb/max(s.a,1e-4);\n        acc+=sc*smoothstep(threshold,1.0,gmLum(sc))*w;\n        w*=0.94;\n    }\n    acc/=float(TAPS);\n    vec3 col=c+acc*streakColor.rgb*intensity*mixAmt;\n    _ac_out=vec4(clamp(col,0.0,1.0)*a,a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

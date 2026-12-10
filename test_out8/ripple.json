@@ -1,0 +1,82 @@
+{
+ "id": "ripple",
+ "name": "Ripple",
+ "description": "O Ripple do AE: onda radial senoidal, pingo d'agua. EXATO.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "centerX",
+   "label": "Center X",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "centerY",
+   "label": "Center Y",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1.5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "waveWidth",
+   "label": "Wave Width (px)",
+   "type": "float",
+   "default": 40,
+   "min": 5,
+   "max": 300,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "waveHeight",
+   "label": "Wave Height (px)",
+   "type": "float",
+   "default": 10,
+   "min": 0,
+   "max": 100,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "phase",
+   "label": "Phase (deg)",
+   "type": "float",
+   "default": 0,
+   "min": -720,
+   "max": 720,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "conversionType",
+   "label": "Type (0=Symmetric 1=Asymmetric)",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float centerX;\nuniform float centerY;\nuniform float radius;\nuniform float waveWidth;\nuniform float waveHeight;\nuniform float phase;\nuniform float conversionType;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main(){\n    vec2 centro=vec2(centerX,centerY);\n    vec2 pxPos=acScreenNorm*size;\n    vec2 centroPx=centro*size;\n    vec2 rel=pxPos-centroPx;\n    float d=length(rel);\n    float raioPx=radius*min(size.x,size.y)*0.5*2.0;\n    if(d>raioPx||d<1e-3){\n        fragColor=_ac_tex(acScreenNorm);\n        return;\n    }\n    vec2 dir=rel/d;\n    float fase=radians(phase);\n    float onda=sin(d/max(waveWidth,1.0)*6.2831853-fase);\n    if(int(conversionType)==1)onda*=(1.0-d/raioPx);\n    vec2 offPx=dir*onda*waveHeight;\n    vec2 uv=(pxPos+offPx)/size;\n    fragColor=_ac_tex(clamp(uv,0.0,1.0));\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

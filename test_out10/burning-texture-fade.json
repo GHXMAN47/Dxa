@@ -1,0 +1,96 @@
+{
+ "id": "burning-texture-fade",
+ "name": "Burning Texture Fade",
+ "description": "Burn-to-black with noisy edge burn and optional moving smoky background.",
+ "category": "opacity",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "progress",
+   "label": "Progress",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "section": "Fade"
+  },
+  {
+   "id": "feather",
+   "label": "Feather (Edge Softness)",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.001,
+   "section": "Fade"
+  },
+  {
+   "id": "noiseScale",
+   "label": "Noise Scale",
+   "type": "float",
+   "default": 0.4,
+   "min": 0.01,
+   "max": 3,
+   "step": 0.01,
+   "section": "Fade"
+  },
+  {
+   "id": "heatColor",
+   "label": "Heat Color",
+   "type": "color",
+   "default": "#ff7f1a",
+   "section": "Burn"
+  },
+  {
+   "id": "burnIntensity",
+   "label": "Burn Intensity",
+   "type": "float",
+   "default": 1.6,
+   "min": 0,
+   "max": 4,
+   "step": 0.01,
+   "section": "Burn"
+  },
+  {
+   "id": "useBackground_on",
+   "label": "Show Background Under Holes",
+   "type": "switch",
+   "default": true,
+   "section": "Background"
+  },
+  {
+   "id": "bgScale",
+   "label": "BG UV Scale",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.01,
+   "max": 1,
+   "step": 0.001,
+   "section": "Background"
+  },
+  {
+   "id": "time_",
+   "label": "BG Time",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1000,
+   "step": 0.001,
+   "section": "Background"
+  },
+  {
+   "id": "bgSpeed",
+   "label": "BG Move Speed",
+   "type": "float",
+   "default": 0.01,
+   "min": 0,
+   "max": 0.1,
+   "step": 0.0001,
+   "section": "Background"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float progress;\nuniform float feather;\nuniform float noiseScale;\nlayout(color) uniform half4 heatColor;\nuniform float burnIntensity;\nuniform float useBackground_on;\nuniform float bgScale;\nuniform float time_;\nuniform float bgSpeed;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat r(vec2 p){\n    return fract(cos(p.x*42.98+p.y*43.23)*1127.53);\n}\nfloat n(vec2 p){\n    vec2 fn=floor(p);\n    vec2 sn=smoothstep(vec2(0.0),vec2(1.0),fract(p));\n    float h1=mix(r(fn),r(fn+vec2(1.0,0.0)),sn.x);\n    float h2=mix(r(fn+vec2(0.0,1.0)),r(fn+vec2(1.0)),sn.x);\n    return mix(h1,h2,sn.y);\n}\nfloat noiseFBM(vec2 p){\n    return n(p/32.0)*0.58+n(p/16.0)*0.20+n(p/8.0)*0.10+n(p/4.0)*0.05+n(p/2.0)*0.02+n(p)*0.0125;\n}\nvec3 backgroundTex(vec2 pos){\n    vec2 offset=vec2(0.0,bgSpeed*time_);\n    vec3 color=vec3(1.0);\n    for(int i=0; i<3; ++i){\n        float w=abs(mod(float(i)*0.666,2.0)-1.0);\n        vec3 a=_ac_tex(pos-0.25*offset+0.5).rgb;\n        vec3 b=_ac_tex(pos-offset).rgb;\n        color+=mix(a,b,w)*color*color;\n    }\n    return color*vec3(0.0666,0.0266,0.00333);\n}\nvoid _ac_main (float2 acScreenSize, float2 acScreenNorm){\n    vec2 res=acScreenSize;\n    vec2 fragCoord=acScreenNorm*res;\n    vec2 uv=acScreenNorm;\n    float t=progress*1.2;\n    float val=noiseFBM(fragCoord*(noiseScale));\n    float m=smoothstep(t+feather,t-feather,val);\n    vec4 src=_ac_tex(uv);\n    vec4 c=mix(src,vec4(0.0),m);\n    float edge=step(c.a,0.10);\n    vec3 heat=heatColor.rgb*(burnIntensity*noiseFBM(2000.0*uv));\n    c.rgb=clamp(c.rgb+edge*heat,0.0,1.0);\n    if((useBackground_on>0.5)){\n        vec3 bg=backgroundTex(bgScale*uv);\n        c.rgb=c.rgb*step(0.01,c.a)+bg*step(c.a,0.01);\n    }\n    else {\n        c.rgb*=step(0.01,c.a);\n    }\n    _ac_out=c;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenSize, acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

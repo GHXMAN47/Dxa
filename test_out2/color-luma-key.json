@@ -1,0 +1,77 @@
+{
+ "id": "color-luma-key",
+ "name": "Color-Luma Key",
+ "description": "Remove a selected color with luminance-aware keying",
+ "category": "opacity",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "keyColor",
+   "label": "Color to Remove",
+   "type": "color",
+   "default": "#ff00ff00",
+   "section": "Key"
+  },
+  {
+   "id": "tolerance",
+   "label": "Tolerance",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "section": "Key"
+  },
+  {
+   "id": "softness",
+   "label": "Softness",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "section": "Key"
+  },
+  {
+   "id": "lumaWeight",
+   "label": "Luma Weight",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Key"
+  },
+  {
+   "id": "invertKey_on",
+   "label": "Invert (Keep keyed color)",
+   "type": "switch",
+   "default": false,
+   "section": "Key"
+  },
+  {
+   "id": "despill",
+   "label": "Despill Amount",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Despill"
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 keyColor;\nuniform float tolerance;\nuniform float softness;\nuniform float lumaWeight;\nuniform float invertKey_on;\nuniform float despill;\nuniform float alpha;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nconst vec3 LUMA=vec3(0.2126,0.7152,0.0722);\nvec2 chroma(vec3 c){\n    float y=dot(c,LUMA);\n    return vec2(c.b-y,c.r-y);\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    vec3 c=src.rgb;\n    vec3 k=keyColor.rgb;\n    float y=dot(c,LUMA);\n    float yk=dot(k,LUMA);\n    vec2 cc=chroma(c);\n    vec2 ck=chroma(k);\n    float chromaDist=length(cc-ck);\n    float lumaDist=abs(y-yk);\n    float d=chromaDist+lumaWeight*lumaDist;\n    float t=tolerance;\n    float s=max(softness,1e-5);\n    float matte=1.0-smoothstep(t-s,t+s,d);\n    if((invertKey_on>0.5))matte=1.0-matte;\n    float match=matte;\n    vec3 neutral=vec3(y);\n    vec3 cDespill=mix(c,mix(c,neutral,0.6),despill*match);\n    float aOut=src.a*(1.0-matte)*alpha;\n    _ac_out=vec4(cDespill,1.0)*aOut;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

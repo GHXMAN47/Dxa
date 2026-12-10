@@ -1,0 +1,73 @@
+{
+ "id": "tileshift",
+ "name": "Tileshift",
+ "description": "",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 1,
+   "step": 0.001
+  },
+  {
+   "id": "position",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "amount",
+   "label": "Count",
+   "type": "float",
+   "default": 10,
+   "min": 0.5,
+   "max": 200,
+   "step": 0.1
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "float",
+   "default": 1,
+   "min": 0.01,
+   "max": 10,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0,
+   "min": 0,
+   "max": 3600,
+   "step": 0.5
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 5,
+   "step": 0.01
+  },
+  {
+   "id": "screenSpace_on",
+   "label": "Screenspace",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float strength;\nuniform float2 position;\nuniform float amount;\nuniform float stretch;\nuniform float angle;\nuniform float seed;\nuniform float screenSpace_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat rand(vec2 co){\n    float a=719.310;\n    float b=178.233;\n    float c=33758.5453;\n    float dt=dot(co.xy,vec2(a,b));\n    float sn=mod(dt,3.14);\n    return fract(sin(sn)*c);\n}\nvoid _ac_main (float2 acScreenSize, float2 acScreenNorm, float2 acLayerSize, float2 acLayerCenter, float2 acLayerPivot, float2 acLayerCenterNorm){\n    vec4 texColor=_ac_tex(acScreenNorm);\n    vec2 st;\n    if((screenSpace_on>0.5)){\n        st=acScreenNorm;\n        st.y=1.0-st.y;\n        st-=0.5;\n        st.x*=acScreenSize.x/acScreenSize.y;\n        st-=(position/1200.0);\n    }\n    else {\n        st=((vec2(acScreenNorm.x,1.0-acScreenNorm.y)*acScreenSize)-acLayerCenter)/length(acLayerSize)-(position/1200.0);\n    }\n    float a=angle*0.0174533;\n    st*=float2x2(sin(a),-cos(a),cos(a),sin(a));\n    float px=floor(st.x*amount);\n    float py=floor(st.y*amount/stretch);\n    float dx=rand(vec2(px,py+3937.7249*seed));\n    float dy=rand(vec2(px+328.7319+432.7249*seed,py-971.382));\n    vec2 dv=(vec2(dx,dy)-0.5)*2.0;\n    vec2 sampCoord=acScreenNorm+dv*strength;\n    sampCoord=abs(mod(sampCoord-1.0,2.0)-1.0);\n    vec4 sampColor=_ac_tex(sampCoord);\n    _ac_out=sampColor*texColor.a;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float2 acLayerCenter = _ac_c.xy / _ac_c.z - visible.xy;\n    float2 acLayerPivot = acLayerCenter;\n    float2 acLayerCenterNorm = _ac_norm(acLayerCenter);\n    _ac_main(acScreenSize, acScreenNorm, acLayerSize, acLayerCenter, acLayerPivot, acLayerCenterNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,52 @@
+{
+ "id": "twirl-capcut",
+ "name": "Twirl (CapCut)",
+ "description": "Rotação em espiral ao redor de um centro.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "centerX",
+   "label": "Centro X",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "centerY",
+   "label": "Centro Y",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "radius",
+   "label": "Raio",
+   "type": "float",
+   "default": 0.45,
+   "min": 0.05,
+   "max": 1.2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "angle",
+   "label": "Ângulo",
+   "type": "float",
+   "default": 3.14,
+   "min": -9.42,
+   "max": 9.42,
+   "step": 0.05,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float centerX;\nuniform float centerY;\nuniform float radius;\nuniform float angle;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main (float2 acScreenNorm){\n    vec2 uv=acScreenNorm;\n    vec2 c=vec2(centerX,centerY);\n    vec2 d=uv-c;\n    float r=length(d)/radius;\n    if(r<1.0){\n        float t=angle*(1.0-r)*(1.0-r);\n        float co=cos(t);\n        float si=sin(t);\n        d=float2x2(co,-si,si,co)*d;\n        uv=c+d;\n    }\n    fragColor=_ac_tex(uv);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

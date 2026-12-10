@@ -1,0 +1,124 @@
+{
+ "id": "repetir-em-volta",
+ "name": "Repetir em volta",
+ "description": "Cópias da camada em círculo, em linha ou espalhadas, com giro e escala.",
+ "category": "repeat",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "copies",
+   "label": "Cópias",
+   "type": "float",
+   "default": 6,
+   "min": 1,
+   "max": 16,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "radius",
+   "label": "Distância do centro",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "startAngle",
+   "label": "Ângulo inicial",
+   "type": "angle",
+   "default": 0,
+   "min": 0,
+   "max": 360,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "arc",
+   "label": "Abertura do arco",
+   "type": "angle",
+   "default": 360,
+   "min": 10,
+   "max": 360,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "lineAngle",
+   "label": "Direção (em linha)",
+   "type": "angle",
+   "default": 0,
+   "min": 0,
+   "max": 360,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "seed",
+   "label": "Semente (espalhadas)",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 99,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "spin",
+   "label": "Girar a cópia",
+   "type": "angle",
+   "default": 0,
+   "min": -360,
+   "max": 360,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "faceCenter_on",
+   "label": "Apontar para o centro",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "shrink",
+   "label": "Encolher a cada cópia",
+   "type": "float",
+   "default": 0,
+   "min": -0.5,
+   "max": 0.5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "fade",
+   "label": "Apagar a cada cópia",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "keepOriginal_on",
+   "label": "Manter a camada original",
+   "type": "switch",
+   "default": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float copies;\nuniform float radius;\nuniform float2 center;\nuniform float startAngle;\nuniform float arc;\nuniform float lineAngle;\nuniform float seed;\nuniform float spin;\nuniform float faceCenter_on;\nuniform float shrink;\nuniform float fade;\nuniform float keepOriginal_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst float PI=3.14159265;\nfloat hash(float x){\n    return fract(sin(x*127.1+seed*37.13)*43758.5453);\n}\nvec2 girar(vec2 v,float rad){\n    float c=cos(rad);\n    float s=sin(rad);\n    return vec2(v.x*c-v.y*s,v.x*s+v.y*c);\n}\nvec4 sobre(vec4 baixo,vec4 cima){\n    float a=cima.a+baixo.a*(1.0-cima.a);\n    if(a<=0.0)return vec4(0.0);\n    return vec4((cima.rgb*cima.a+baixo.rgb*baixo.a*(1.0-cima.a))/a,a);\n}\nvoid _ac_main(){\n    vec4 original=_ac_tex(acScreenNorm);\n    int quantas=clamp(int(copies+0.5),1,16);\n    vec2 meio=vec2(center.x*acAspect,center.y);\n    vec2 p=vec2(acScreenNorm.x*acAspect,acScreenNorm.y);\n    vec4 montado=vec4(0.0);\n    float abertura=arc*PI/180.0;\n    float inicio=startAngle*PI/180.0;\n    for(int i=16; i>=1; i--){\n        if(i>quantas)continue;\n        float indice=float(i-1);\n        vec2 desloca;\n        float giro=spin*PI/180.0*indice;\n        if(mode==0){\n            float divisor=abertura>=6.2?float(quantas):max(float(quantas-1),1.0);\n            float ang=inicio+abertura*indice/divisor;\n            desloca=vec2(cos(ang),sin(ang))*radius;\n            if((faceCenter_on>0.5))giro+=ang+PI*0.5;\n        }\n        else if(mode==1){\n            float ang=lineAngle*PI/180.0;\n            desloca=vec2(cos(ang),sin(ang))*radius*indice;\n        }\n        else {\n            desloca=vec2(hash(indice*3.7)-0.5,hash(indice*7.1)-0.5)*radius*2.0;\n            giro+=(hash(indice*11.3)-0.5)*2.0*PI*0.15;\n        }\n        float escala=1.0+shrink*indice;\n        if(abs(escala)<0.02)continue;\n        vec2 local=girar(p-meio-desloca,-giro)/escala+meio;\n        vec2 uv=vec2(local.x/max(acAspect,1e-4),local.y);\n        if(uv.x<0.0||uv.x>1.0||uv.y<0.0||uv.y>1.0)continue;\n        vec4 copia=_ac_tex(uv);\n        copia.a*=max(1.0-fade*indice,0.0);\n        montado=sobre(montado,copia);\n    }\n    fragColor=(keepOriginal_on>0.5)?sobre(montado,original):montado;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

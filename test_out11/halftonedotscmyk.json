@@ -1,0 +1,58 @@
+{
+ "id": "halftonedotscmyk",
+ "name": "Halftonedotscmyk",
+ "description": "",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "amount",
+   "label": "Amount",
+   "type": "float",
+   "default": 100,
+   "min": 0,
+   "max": 500,
+   "step": 0.1
+  },
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.001
+  },
+  {
+   "id": "blackWeight",
+   "label": "Black",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 45,
+   "min": 0,
+   "max": 3600,
+   "step": 0.5
+  },
+  {
+   "id": "phase",
+   "label": "Phase",
+   "type": "float",
+   "default": 0.5,
+   "min": -1000,
+   "max": 1000,
+   "step": 0.01
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float amount;\nuniform float strength;\nuniform float blackWeight;\nuniform float angle;\nuniform float phase;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nconst vec3 luminanceWeighting=vec3(0.2126,0.7152,0.0722);\nfloat halftone(float a,vec4 mask){\n    float rad=a*0.0174533;\n    float2x2 rot=float2x2(cos(rad),-sin(rad),sin(rad),cos(rad));\n    float2x2 invrot=float2x2(cos(-rad),-sin(-rad),sin(-rad),cos(-rad));\n    vec2 st=acScreenNorm;\n    st-=acLayerCenterNorm;\n    st.y*=(acScreenSize.y/acScreenSize.x);\n    st*=rot;\n    float distY=mod(st.y*amount,1.0);\n    if(distY<0.5){\n        distY=-distY;\n    }\n    else {\n        distY=1.0-distY;\n    }\n    float absDistY=abs(distY);\n    distY/=amount;\n    float xoffs=step(1.0,mod(st.y*amount+0.5,2.0))*phase;\n    float distX=mod(st.x*amount+xoffs,1.0);\n    if(distX<0.5){\n        distX=-distX;\n    }\n    else {\n        distX=1.0-distX;\n    }\n    float absDistX=abs(distX);\n    distX/=amount;\n    st.y+=distY;\n    st.x+=distX;\n    st*=invrot;\n    st.y/=(acScreenSize.y/acScreenSize.x);\n    st+=acLayerCenterNorm;\n    vec4 samp=_ac_tex(st);\n    float k=min(1.0-samp.r,min(1.0-samp.g,1.0-samp.b))*blackWeight;\n    float c=k>=1.0?0.0:((1.0-samp.r)-k)/(1.0-k);\n    float m=k>=1.0?0.0:((1.0-samp.g)-k)/(1.0-k);\n    float y=k>=1.0?0.0:((1.0-samp.b)-k)/(1.0-k);\n    vec4 cmyk=vec4(c,m,y,k);\n    float lum=length(cmyk*mask)/length(mask);\n    float dist=length(vec2(absDistX,absDistY));\n    float radius=strength*2.0;\n    float mag=max(0.0,radius-dist);\n    float p=smoothstep(0.4,0.6,mag*lum)*samp.a;\n    return p;\n}\nvoid _ac_main (float2 acScreenSize, float2 acScreenNorm, float2 acLayerSize, float2 acLayerCenter, float2 acLayerPivot, float2 acLayerCenterNorm){\n    float c=halftone(angle+15.0,vec4(1.0,0.0,0.0,0.0));\n    float m=halftone(angle+75.0,vec4(0.0,1.0,0.0,0.0));\n    float y=halftone(angle+0.0,vec4(0.0,0.0,1.0,0.0));\n    float k=halftone(angle+45.0,vec4(0.0,0.0,0.0,1.0));\n    vec4 texColor=_ac_tex(acScreenNorm);\n    vec4 outColor=vec4(1.0-c-k,1.0-m-k,1.0-y-k,1.0)*texColor.a;\n    _ac_out=outColor;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float2 acLayerCenter = _ac_c.xy / _ac_c.z - visible.xy;\n    float2 acLayerPivot = acLayerCenter;\n    float2 acLayerCenterNorm = _ac_norm(acLayerCenter);\n    _ac_main(acScreenSize, acScreenNorm, acLayerSize, acLayerCenter, acLayerPivot, acLayerCenterNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

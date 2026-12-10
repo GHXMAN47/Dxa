@@ -1,0 +1,62 @@
+{
+ "id": "bisel-com-varredura-ultra-motion",
+ "name": "Bisel com Varredura (Ultra Motion)",
+ "description": "Bisel suave na borda + varredura de brilho atravessando a camada.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "radius",
+   "label": "Raio Bisel",
+   "type": "float",
+   "default": 0.01,
+   "min": 0.002,
+   "max": 0.04,
+   "step": 0.0005,
+   "slider": true
+  },
+  {
+   "id": "bevel",
+   "label": "Intensidade Bisel",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1.5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "sweep",
+   "label": "Sweep",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "width",
+   "label": "Largura Faixa",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.02,
+   "max": 0.4,
+   "step": 0.005,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float radius;\nuniform float bevel;\nuniform float sweep;\nuniform float speed;\nuniform float width;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main (float2 acScreenNorm, float acTime){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    float a=src.a;\n    float left=_ac_tex(uv+vec2(-radius,0.0)).a;\n    float right=_ac_tex(uv+vec2(radius,0.0)).a;\n    float up=_ac_tex(uv+vec2(0.0,-radius)).a;\n    float down=_ac_tex(uv+vec2(0.0,radius)).a;\n    vec2 g=vec2(right-left,down-up);\n    vec2 L=normalize(vec2(-1.0,-1.0));\n    float ndl=clamp(dot(normalize(g+vec2(0.0001)),L),0.0,1.0);\n    vec3 col=src.rgb+vec3(ndl)*bevel*a;\n    float pos=fract(acTime*speed);\n    float q=(uv.x-pos)/width;\n    float band=exp(-q*q*4.0);\n    col+=vec3(1.0)*band*sweep*a;\n    fragColor=vec4(col,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

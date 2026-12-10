@@ -1,0 +1,30 @@
+{
+ "id": "monitor-scene",
+ "name": "Monitor Scene",
+ "description": "A 3D monitor on a desk setup with texture mapping.",
+ "category": "3d",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "zoom",
+   "label": "Zoom Level",
+   "type": "float",
+   "default": 2.3,
+   "min": 0.2,
+   "max": 3,
+   "step": 0.01
+  },
+  {
+   "id": "rotation",
+   "label": "View Rotation",
+   "type": "float",
+   "default": -0.15,
+   "min": -1.5,
+   "max": 1.5,
+   "step": 0.01
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float zoom;\nuniform float rotation;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat2x2 Rot(float a){\n    float s=sin(a),c=cos(a);\n    return float2x2(c,-s,s,c);\n}\nfloat sdBox(vec3 p,vec3 b){\n    vec3 q=abs(p)-b;\n    return length(max(q,0.0))+min(max(q.x,max(q.y,q.z)),0.0);\n}\nvec2 map(vec3 p){\n    vec2 res=vec2(50.0,0.0);\n    float dFloor=p.y;\n    float dWall=2.5-p.z;\n    if(dFloor<res.x)res=vec2(dFloor,1.0);\n    if(dWall<res.x)res=vec2(dWall,5.0);\n    float tH=0.8;\n    float tW=1.4;\n    float tD=0.7;\n    float tThick=0.05;\n    vec3 pTop=p-vec3(0.0,tH,0.0);\n    float dTop=sdBox(pTop,vec3(tW*0.5,tThick*0.5,tD*0.5));\n    vec3 pLegs=p;\n    pLegs.x=abs(pLegs.x);\n    pLegs.z=abs(pLegs.z);\n    pLegs-=vec3(tW*0.4,tH*0.5,tD*0.4);\n    float dLegs=sdBox(pLegs,vec3(0.04,tH*0.5,0.04));\n    float dTable=min(dTop,dLegs);\n    if(dTable<res.x)res=vec2(dTable,2.0);\n    vec3 pm=p-vec3(0.0,tH+tThick*0.5,0.0);\n    float dBase=sdBox(pm-vec3(0.0,0.01,0.0),vec3(0.15,0.01,0.12));\n    float dNeck=sdBox(pm-vec3(0.0,0.15,0.05),vec3(0.04,0.15,0.02));\n    vec3 ph=pm-vec3(0.0,0.45,0.0);\n    float dBezel=sdBox(ph,vec3(0.6,0.35,0.04));\n    float dMonitorFrame=min(dBase,min(dNeck,dBezel));\n    if(dMonitorFrame<res.x)res=vec2(dMonitorFrame,3.0);\n    float dScreen=sdBox(ph-vec3(0.0,0.0,-0.041),vec3(0.57,0.32,0.001));\n    if(dScreen<res.x)res=vec2(dScreen,4.0);\n    return res;\n}\nvec2 rayMarch(vec3 ro,vec3 rd){\n    float dO=0.0;\n    float m=0.0;\n    for(int i=0; i<100; i++){\n        vec3 p=ro+rd*dO;\n        vec2 dS=map(p);\n        dO+=dS.x;\n        m=dS.y;\n        if(dO>50.0||abs(dS.x)<0.001)break;\n    }\n    return vec2(dO,m);\n}\nvec3 getNormal(vec3 p){\n    float d=map(p).x;\n    vec2 e=vec2(0.001,0);\n    vec3 n=d-vec3(map(p-e.xyy).x,map(p-e.yxy).x,map(p-e.yyx).x);\n    return normalize(n);\n}\nfloat getShadow(vec3 p,vec3 l,float k){\n    float res=1.0;\n    float t=0.02;\n    for(int i=0; i<20; i++){\n        float h=map(p+l*t).x;\n        if(h<0.001)return 0.0;\n        res=min(res,k*h/t);\n        t+=h;\n        if(t>10.0)break;\n    }\n    return res;\n}\nvoid _ac_main (float2 acScreenNorm, float2 acLayerSize){\n    vec2 uv=acScreenNorm-0.5;\n    uv.x*=(acLayerSize.x/acLayerSize.y);\n    float d=4.0/zoom;\n    vec3 pivot=vec3(0.0,1.25,0.0);\n    vec3 camPos=vec3(0.0,0.5,-d);\n    camPos.xz*=Rot(rotation);\n    camPos+=pivot;\n    vec3 lookAt=pivot;\n    vec3 f=normalize(lookAt-camPos);\n    vec3 r=normalize(cross(vec3(0,1,0),f));\n    vec3 u=cross(f,r);\n    vec3 rd=normalize(f+uv.x*r+uv.y*u);\n    vec2 tr=rayMarch(camPos,rd);\n    float dist=tr.x;\n    float m=tr.y;\n    vec3 col=vec3(0.05,0.05,0.08);\n    if(dist<50.0){\n        vec3 p=camPos+rd*dist;\n        vec3 n=getNormal(p);\n        vec3 lightPos=vec3(2.0,4.0,-2.0);\n        vec3 l=normalize(lightPos-p);\n        float shadow=getShadow(p,l,8.0);\n        float diff=max(0.0,dot(n,l));\n        float amb=0.05;\n        vec3 albedo=vec3(0.5);\n        if(m==1.0){\n            albedo=vec3(0.15);\n            if((fract(p.x)>0.5)!=(fract(p.z)>0.5))albedo*=0.8;\n        }\n        else if(m==2.0){\n            albedo=vec3(0.95);\n        }\n        else if(m==3.0){\n            albedo=vec3(0.1);\n        }\n        else if(m==5.0){\n            albedo=vec3(0.8,0.8,0.85);\n        }\n        else if(m==4.0){\n            vec3 screenCenter=vec3(0.0,1.275,-0.041);\n            vec3 local=p-screenCenter;\n            vec2 sUV=local.xy/vec2(0.57,0.32)*0.5+0.5;\n            sUV=clamp(sUV,0.0,1.0);\n            albedo=_ac_tex(sUV).rgb;\n            col=albedo*1.5;\n        }\n        if(m!=4.0){\n            col=albedo*(diff*shadow+amb);\n            vec3 h=normalize(l-rd);\n            float spec=pow(max(0.0,dot(n,h)),32.0);\n            float specStr=(m==2.0)?0.5:0.3;\n            col+=vec3(spec*specStr*shadow);\n        }\n        col=mix(col,vec3(0.05,0.05,0.08),1.0-exp(-dist*0.02));\n    }\n    col=pow(col,vec3(0.4545));\n    _ac_out=vec4(col,1.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    _ac_main(acScreenNorm, acLayerSize);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

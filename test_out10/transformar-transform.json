@@ -1,0 +1,118 @@
+{
+ "id": "transformar-transform",
+ "name": "Transformar (Transform)",
+ "description": "Posição, escala, inclinação, giro e opacidade como efeito, com o mesmo conjunto de parâmetros do After Effects.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "anchorPoint",
+   "label": "Anchor Point",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": -1,
+   "max": 2
+  },
+  {
+   "id": "position",
+   "label": "Position",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": -1,
+   "max": 2
+  },
+  {
+   "id": "uniformScale_on",
+   "label": "Uniform Scale",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "scaleHeight",
+   "label": "Scale Height",
+   "type": "float",
+   "default": 1,
+   "min": -5,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "scaleWidth",
+   "label": "Scale Width",
+   "type": "float",
+   "default": 1,
+   "min": -5,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "skew",
+   "label": "Skew",
+   "type": "angle",
+   "default": 0,
+   "min": -85,
+   "max": 85,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "skewAxis",
+   "label": "Skew Axis",
+   "type": "angle",
+   "default": 0,
+   "min": -360,
+   "max": 360,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "rotation",
+   "label": "Rotation",
+   "type": "angle",
+   "default": 0,
+   "min": -720,
+   "max": 720,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "useCompShutter_on",
+   "label": "Use Composition's Shutter Angle",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "shutterAngle",
+   "label": "Shutter Angle",
+   "type": "angle",
+   "default": 0,
+   "min": 0,
+   "max": 720,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 anchorPoint;\nuniform float2 position;\nuniform float uniformScale_on;\nuniform float scaleHeight;\nuniform float scaleWidth;\nuniform float skew;\nuniform float skewAxis;\nuniform float rotation;\nuniform float opacity;\nuniform float useCompShutter_on;\nuniform float shutterAngle;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nivec2 _nova_textureSize(int texUnit, int level) { return ivec2(size); }\nivec2 _nova_textureSize(int texUnit) { return ivec2(size); }\nfloat4 _nova_texelFetch(int texUnit, ivec2 uv, int level) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nfloat4 _nova_texelFetch(int texUnit, ivec2 uv) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec4 premult(vec4 c){\n    return vec4(c.rgb*c.a,c.a);\n}\nvec4 depremult(vec4 c){\n    return c.a>0.0?vec4(c.rgb/c.a,c.a):vec4(0.0);\n}\nbool impar(float k){\n    return mod(k,2.0)==1.0;\n}\nfloat noLadrilho(float f,float k){\n    return (mtEspelhar==1&&impar(k))?1.0-f:f;\n}\nfloat dobrarNoEixo(float x,float org,float t,float n,out float kDe,out float kPara){\n    float u=(x-org)/t;\n    kDe=floor(u);\n    float f=noLadrilho(u-kDe,kDe);\n    float k0=floor(-org/t);\n    for(int i=0; i<3; i++){\n        float k=k0+float(i);\n        float y=org+(k+noLadrilho(f,k))*t;\n        if(y>=0.0&&y<n){\n            kPara=k;\n            return y;\n        }\n    }\n    kPara=kDe;\n    return clamp(x,0.0,n-0.5);\n}\nfloat faseDe(float k,float t){\n    return impar(k)?mtFase*t:0.0;\n}\nivec2 continuarLadrilho(ivec2 c,ivec2 tam){\n    vec2 T=vec2(tam);\n    vec2 n=clamp(floor(max(acCamada,vec2(0.001))*T+0.5),vec2(1.0),T);\n    vec2 inicio=floor((T-n)*0.5);\n    vec2 x=vec2(c)+0.5-inicio;\n    if(any(greaterThan(abs(x/n-0.5),mtSaida*0.5)))return ivec2(-1);\n    vec2 t=max(mtTam*n,vec2(1e-3));\n    vec2 org=mtCentro*n-t*0.5;\n    vec2 y=x;\n    float kDe=0.0;\n    float kPara=0.0;\n    if(mtFaseH==0){\n        if(x.x<0.0||x.x>=n.x){\n            y.x=dobrarNoEixo(x.x,org.x,t.x,n.x,kDe,kPara);\n            y.y+=faseDe(kPara,t.y)-faseDe(kDe,t.y);\n        }\n        if(y.y<0.0||y.y>=n.y)y.y=dobrarNoEixo(y.y,org.y,t.y,n.y,kDe,kPara);\n    }\n    else {\n        if(x.y<0.0||x.y>=n.y){\n            y.y=dobrarNoEixo(x.y,org.y,t.y,n.y,kDe,kPara);\n            y.x+=faseDe(kPara,t.x)-faseDe(kDe,t.x);\n        }\n        if(y.x<0.0||y.x>=n.x)y.x=dobrarNoEixo(y.x,org.x,t.x,n.x,kDe,kPara);\n    }\n    return _nova_clamp_ivec2(ivec2(floor(y+inicio)),ivec2(0),tam-1);\n}\nvec4 pixelDe(ivec2 c,ivec2 tam){\n    if(c.x<0||c.y<0||c.x>=tam.x||c.y>=tam.y){\n        if(mtAtivo!=1)return vec4(0.0);\n        c=continuarLadrilho(c,tam);\n        if(c.x<0)return vec4(0.0);\n    }\n    return premult(_nova_texelFetch(0,c,0));\n}\nvec4 lerBilinear(vec2 pos,ivec2 tam){\n    vec2 p=pos-0.5;\n    vec2 base=floor(p);\n    vec2 f=p-base;\n    ivec2 i=ivec2(base);\n    vec4 a=pixelDe(i,tam);\n    vec4 b=pixelDe(i+ivec2(1,0),tam);\n    vec4 c=pixelDe(i+ivec2(0,1),tam);\n    vec4 d=pixelDe(i+ivec2(1,1),tam);\n    return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);\n}\nvec4 pesosCubicos(float t){\n    float t2=t*t;\n    float t3=t2*t;\n    return vec4(-0.5*t3+t2-0.5*t,1.5*t3-2.5*t2+1.0,-1.5*t3+2.0*t2+0.5*t,0.5*t3-0.5*t2);\n}\nvec4 lerBicubico(vec2 pos,ivec2 tam){\n    vec2 p=pos-0.5;\n    vec2 base=floor(p);\n    vec2 f=p-base;\n    ivec2 i=ivec2(base);\n    vec4 wx=pesosCubicos(f.x);\n    vec4 wy=pesosCubicos(f.y);\n    vec4 soma=vec4(0.0);\n    for(int y=0; y<4; y++){\n        vec4 linha=vec4(0.0);\n        for(int x=0; x<4; x++){\n            linha+=pixelDe(i+ivec2(x-1,y-1),tam)*wx[x];\n        }\n        soma+=linha*wy[y];\n    }\n    soma.a=clamp(soma.a,0.0,1.0);\n    soma.rgb=clamp(soma.rgb,vec3(0.0),vec3(soma.a));\n    return soma;\n}\nvec2 girar(vec2 v,float angulo){\n    float c=cos(angulo);\n    float s=sin(angulo);\n    return vec2(c*v.x-s*v.y,s*v.x+c*v.y);\n}\nvec2 origemDe(vec2 p,vec2 ancora,vec2 pos,vec2 escala,float inclina,float eixo,float giro){\n    vec2 v=p-pos;\n    if(inclina!=0.0||eixo!=0.0){\n        v=girar(v,eixo);\n        v.y-=tan(inclina)*v.x;\n        v=girar(v,-eixo);\n    }\n    v=girar(v,-giro);\n    v/=escala;\n    return v+ancora;\n}\nvoid _ac_main (float2 acScreenNorm){\n    ivec2 tam=_nova_textureSize(0,0);\n    vec2 tamF=vec2(tam);\n    vec2 p=acScreenNorm*tamF;\n    bool bicubico=sampling==1;\n    int n=bicubico?min(acAmostras,6):acAmostras;\n    n=max(n,1);\n    vec4 soma=vec4(0.0);\n    for(int i=0; i<16; i++){\n        if(i>=n)break;\n        float f=(float(i)+0.5)/float(n);\n        vec2 ancora=mix(anchorPoint,anchorPointFim,f)*tamF;\n        vec2 pos=mix(position,positionFim,f)*tamF;\n        float altura=mix(scaleHeight,scaleHeightFim,f);\n        float largura=mix(scaleWidth,scaleWidthFim,f);\n        vec2 escala=(uniformScale_on>0.5)?vec2(altura):vec2(largura,altura);\n        if(abs(escala.x)<1e-4||abs(escala.y)<1e-4)continue;\n        float inclina=radians(clamp(mix(skew,skewFim,f),-85.0,85.0));\n        float eixo=radians(mix(skewAxis,skewAxisFim,f));\n        float giro=radians(mix(rotation,rotationFim,f));\n        float opaco=clamp(mix(opacity,opacityFim,f),0.0,1.0);\n        vec2 q=origemDe(p,ancora,pos,escala,inclina,eixo,giro);\n        vec4 c=bicubico?lerBicubico(q,tam):lerBilinear(q,tam);\n        soma+=c*opaco;\n    }\n    fragColor=depremult(soma/float(n));\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

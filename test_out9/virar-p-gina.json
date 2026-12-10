@@ -1,0 +1,58 @@
+{
+ "id": "virar-p-gina",
+ "name": "Virar página",
+ "description": "Revela ou esconde a camada como uma página virando de verdade, com o rolo de papel e o verso à mostra.",
+ "category": "opacity",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "completion",
+   "label": "Transição (%)",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "curlCurve",
+   "label": "Raio do rolo",
+   "type": "float",
+   "default": 0.08,
+   "min": 0.02,
+   "max": 0.3,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "shadowAmount",
+   "label": "Sombra à frente do rolo",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "feather",
+   "label": "Suavidade da borda",
+   "type": "float",
+   "default": 0.02,
+   "min": 0,
+   "max": 0.15,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "invertWipe_on",
+   "label": "Inverter",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float completion;\nuniform float curlCurve;\nuniform float shadowAmount;\nuniform float feather;\nuniform float invertWipe_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst float PI=3.14159265;\nvec2 uvEm(float posAlvo,vec2 centred,vec2 axis,vec2 perp,float perpComp,float support){\n    float along2=posAlvo*2.0*support-support;\n    vec2 centred2=along2*axis+perpComp*perp;\n    return clamp(centred2/vec2(acAspect,1.0)+0.5,0.0,1.0);\n}\nvoid _ac_main (float2 acScreenNorm){\n    vec2 uv0=acScreenNorm;\n    vec2 axis;\n    if(corner==0)axis=normalize(vec2(-1.0,-1.0));\n    else if(corner==1)axis=normalize(vec2(1.0,-1.0));\n    else if(corner==2)axis=normalize(vec2(-1.0,1.0));\n    else axis=normalize(vec2(1.0,1.0));\n    vec2 perp=vec2(-axis.y,axis.x);\n    vec2 centred=(uv0-0.5)*vec2(acAspect,1.0);\n    float support=max(0.5*(acAspect*abs(axis.x)+abs(axis.y)),1e-4);\n    float along=dot(centred,axis);\n    float perpComp=dot(centred,perp);\n    float p=(along+support)/(2.0*support);\n    float completion01=(invertWipe_on>0.5)?(1.0-completion*0.01):(completion*0.01);\n    float R=max(curlCurve,0.005);\n    float foldPos=-R*(PI*0.5)+completion01*(1.0+R*PI);\n    float dist=p-foldPos;\n    float soft=max(feather,0.0005);\n    vec4 frente=_ac_tex(uv0);\n    const float FAIXA_DE_SOMBRA=0.06;\n    float sombraT=clamp((dist-R)/FAIXA_DE_SOMBRA,0.0,1.0);\n    float sombra=1.0-shadowAmount*(1.0-sombraT);\n    vec4 corFrente=vec4(frente.rgb*sombra,frente.a);\n    float distC=clamp(dist,0.0,R);\n    float theta=PI-asin(clamp(distC/R,0.0,1.0));\n    float rim=sin(theta);\n    float pBack=foldPos-distC;\n    vec2 uvBack=uvEm(clamp(pBack,0.0,1.0),centred,axis,perp,perpComp,support);\n    vec3 verso=_ac_tex(uvBack).rgb;\n    vec3 versoPintado=mix(vec3(0.08),verso*0.4+0.06,0.85);\n    float brilho=mix(0.4,1.0,rim);\n    vec4 corRolo=vec4(versoPintado*brilho,1.0);\n    vec4 corVazio=vec4(0.0);\n    float wFrente=smoothstep(R-soft,R+soft,dist);\n    float wVazio=1.0-smoothstep(-soft,soft,dist);\n    float wRolo=max(1.0-wFrente-wVazio,0.0);\n    fragColor=corVazio*wVazio+corRolo*wRolo+corFrente*wFrente;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

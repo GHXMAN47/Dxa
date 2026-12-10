@@ -1,0 +1,32 @@
+{
+ "id": "rendercommand-clipping-mask-nv",
+ "name": "Rendercommand  Clipping Mask (NV)",
+ "description": "NodeVideo effect 'NodeVideo/RenderCommand__clipping_mask', decompiled do bundle .unity3d.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "_clipping_channel",
+   "label": "Clipping Channel",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_clipping_invert",
+   "label": "Clipping Invert",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _clipping_channel;\nuniform float _clipping_invert;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvec4 ImmCB_0[4];\nbool u_xlatb4;\nvoid _ac_main (vec4 u_xlat0, vec4 u_xlat1, int u_xlati1, float u_xlat2){\n    ImmCB_0[0]=vec4(1.0,0.0,0.0,0.0);\n    ImmCB_0[1]=vec4(0.0,1.0,0.0,0.0);\n    ImmCB_0[2]=vec4(0.0,0.0,1.0,0.0);\n    ImmCB_0[3]=vec4(0.0,0.0,0.0,1.0);\n    u_xlat0=_ac_tex(acScreenNorm.xy);\n    u_xlati1=int(_clipping_channel);\n    u_xlat0.x=dot(u_xlat0,ImmCB_0[u_xlati1]);\n    u_xlat2=(-u_xlat0.x)+1.0;\n    u_xlatb4=int(_clipping_invert)==1;\n    u_xlat0.x=(u_xlatb4)?u_xlat2:u_xlat0.x;\n    u_xlat1=_ac_tex(acScreenNorm.xy);\n    fragColor=u_xlat0.xxxx*u_xlat1;\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    vec4 u_xlat0 = vec4(0);\n    vec4 u_xlat1 = vec4(0);\n    int u_xlati1 = int(0);\n    float u_xlat2 = float(0);\n    _ac_main(u_xlat0, u_xlat1, u_xlati1, u_xlat2);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

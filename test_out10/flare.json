@@ -1,0 +1,162 @@
+{
+ "id": "flare",
+ "name": "Flare ",
+ "description": "Flare accumulation adapted from Shadertoy",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "level",
+   "label": "Level",
+   "type": "float",
+   "default": 0.25,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "slider": true,
+   "section": "Controls"
+  },
+  {
+   "id": "iterations",
+   "label": "Iterations",
+   "type": "float",
+   "default": 60,
+   "min": 1,
+   "max": 1024,
+   "step": 1,
+   "section": "Controls"
+  },
+  {
+   "id": "radiusScale",
+   "label": "Radius Scale",
+   "type": "float",
+   "default": 0.75,
+   "min": 0.1,
+   "max": 2,
+   "step": 0.01,
+   "slider": true,
+   "section": "Controls"
+  },
+  {
+   "id": "basePower",
+   "label": "Base Power",
+   "type": "float",
+   "default": 8,
+   "min": 1,
+   "max": 16,
+   "step": 0.1,
+   "slider": true,
+   "section": "Controls"
+  },
+  {
+   "id": "peakPower",
+   "label": "Peak Power",
+   "type": "float",
+   "default": 64,
+   "min": 1,
+   "max": 256,
+   "step": 1,
+   "section": "Controls"
+  },
+  {
+   "id": "falloffExp",
+   "label": "Falloff Exponent",
+   "type": "float",
+   "default": 1.8,
+   "min": 0.5,
+   "max": 4,
+   "step": 0.01,
+   "slider": true,
+   "section": "Controls"
+  },
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.05,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "slider": true,
+   "section": "Controls"
+  },
+  {
+   "id": "gamma",
+   "label": "Gamma",
+   "type": "float",
+   "default": 1.333,
+   "min": 0.5,
+   "max": 3,
+   "step": 0.001,
+   "slider": true,
+   "section": "Controls"
+  },
+  {
+   "id": "tintColor",
+   "label": "Tint Color",
+   "type": "color",
+   "default": "#ffffff",
+   "section": "Color Bloom"
+  },
+  {
+   "id": "bloomThreshold",
+   "label": "Bloom Threshold",
+   "type": "float",
+   "default": 0.8,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "slider": true,
+   "section": "Color Bloom"
+  },
+  {
+   "id": "bloomRadius",
+   "label": "Bloom Radius (px)",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 20,
+   "step": 0.1,
+   "slider": true,
+   "section": "Color Bloom"
+  },
+  {
+   "id": "bloomStrength",
+   "label": "Bloom Strength",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 2,
+   "step": 0.001,
+   "slider": true,
+   "section": "Color Bloom"
+  },
+  {
+   "id": "blendMode_ix",
+   "label": "Blend Mode",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Effect Only",
+    "Add",
+    "Screen",
+    "Behind Source"
+   ],
+   "section": "Blend"
+  },
+  {
+   "id": "mixAmount",
+   "label": "Mix",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true,
+   "section": "Blend"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float level;\nuniform float iterations;\nuniform float radiusScale;\nuniform float basePower;\nuniform float peakPower;\nuniform float falloffExp;\nuniform float strength;\nuniform float gamma;\nlayout(color) uniform half4 tintColor;\nuniform float bloomThreshold;\nuniform float bloomRadius;\nuniform float bloomStrength;\nuniform float blendMode_ix;\nint _ac_blendMode(int k) { if (k == 0) return 1; if (k == 1) return 2; if (k == 2) return 3; return 4; }\nuniform float mixAmount;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec4 src(vec2 uv){\n    return _ac_tex(uv);\n}\nvoid _ac_main (float2 acScreenSize, float2 acScreenNorm, int blendMode_v){\n    vec2 uv=acScreenNorm;\n    vec4 srcCol=src(uv);\n    vec3 hdr=srcCol.rgb;\n    vec3 accum=vec3(floor(level+pow(hdr.r,basePower)));\n    float c=float(max(iterations,1.0));\n    vec2 r=acScreenSize*max(radiusScale,1e-3);\n    int samples=int(iterations);\n    for(int i=0; i<2048; i++){\n        if(i>=samples)break;\n        float it=float(i);\n        float w=(1.0-it/c);\n        float texL=src(uv+vec2(it/r.x,0.0)).r;\n        float texR=src(uv-vec2(it/r.x,0.0)).r;\n        accum+=floor(level+pow(max(texL,texR),float(peakPower)))*w;\n        float texU=src(uv+vec2(0.0,it/r.y)).r;\n        float texD=src(uv-vec2(0.0,it/r.y)).r;\n        accum+=floor(level+pow(max(texU,texD),float(peakPower)))*w;\n        float ring=smoothstep(0.5,0.75,length(vec2(it/r.x,it/r.y)))/c;\n        accum+=pow(ring,1.0/max(falloffExp,1e-3));\n    }\n    vec3 effectRGB=pow(accum*strength,vec3(1.0/max(gamma,1e-6)));\n    effectRGB*=tintColor.rgb;\n    vec3 luma=vec3(0.299,0.587,0.114);\n    float lum=dot(srcCol.rgb,luma);\n    float gate=smoothstep(bloomThreshold,1.0,lum);\n    vec3 b0=srcCol.rgb*gate;\n    vec2 texel=vec2(bloomRadius)/max(acScreenSize,vec2(1.0));\n    vec3 b=b0;\n    vec3 s1=src(uv+texel*vec2(1.0,0.0)).rgb;\n    b+=s1*smoothstep(bloomThreshold,1.0,dot(s1,luma));\n    vec3 s2=src(uv+texel*vec2(-1.0,0.0)).rgb;\n    b+=s2*smoothstep(bloomThreshold,1.0,dot(s2,luma));\n    vec3 s3=src(uv+texel*vec2(0.0,1.0)).rgb;\n    b+=s3*smoothstep(bloomThreshold,1.0,dot(s3,luma));\n    vec3 s4=src(uv+texel*vec2(0.0,-1.0)).rgb;\n    b+=s4*smoothstep(bloomThreshold,1.0,dot(s4,luma));\n    vec3 s5=src(uv+texel*vec2(1.0,1.0)).rgb;\n    b+=s5*smoothstep(bloomThreshold,1.0,dot(s5,luma));\n    vec3 s6=src(uv+texel*vec2(-1.0,1.0)).rgb;\n    b+=s6*smoothstep(bloomThreshold,1.0,dot(s6,luma));\n    vec3 s7=src(uv+texel*vec2(1.0,-1.0)).rgb;\n    b+=s7*smoothstep(bloomThreshold,1.0,dot(s7,luma));\n    vec3 s8=src(uv+texel*vec2(-1.0,-1.0)).rgb;\n    b+=s8*smoothstep(bloomThreshold,1.0,dot(s8,luma));\n    b*=(1.0/9.0);\n    vec3 bloom=b*bloomStrength;\n    int bm=int(blendMode_v);\n    vec3 outRGB;\n    if(bm==1){\n        outRGB=effectRGB;\n    }\n    else if(bm==2){\n        outRGB=srcCol.rgb+effectRGB;\n    }\n    else if(bm==3){\n        outRGB=1.0-(1.0-srcCol.rgb)*(1.0-effectRGB);\n    }\n    else {\n        outRGB=mix(effectRGB,srcCol.rgb,srcCol.a);\n    }\n    outRGB+=bloom;\n    vec3 mixed=mix(srcCol.rgb,outRGB,clamp(mixAmount,0.0,1.0));\n    _ac_out=vec4(mixed,srcCol.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    int blendMode_v = int(0);\n    blendMode_v = _ac_blendMode(int(blendMode_ix));\n    _ac_main(acScreenSize, acScreenNorm, blendMode_v);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

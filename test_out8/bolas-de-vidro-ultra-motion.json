@@ -1,0 +1,42 @@
+{
+ "id": "bolas-de-vidro-ultra-motion",
+ "name": "Bolas de Vidro (Ultra Motion)",
+ "description": "Grade de esferas de vidro refratando a imagem embaixo.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "size_",
+   "label": "Tamanho",
+   "type": "float",
+   "default": 40,
+   "min": 10,
+   "max": 150,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "refracao",
+   "label": "Refração",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "edge",
+   "label": "Borda",
+   "type": "float",
+   "default": 0.08,
+   "min": 0,
+   "max": 0.3,
+   "step": 0.005,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float size_;\nuniform float refracao;\nuniform float edge;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec2 cell=floor(uv*size_);\n    vec2 center=(cell+0.5)/size_;\n    vec2 local=(uv-center)*size_;\n    float r=length(local);\n    float sphere=smoothstep(0.5,0.48,r);\n    vec2 dir=local*refracao/size_;\n    vec3 refracted=_ac_tex(uv-dir).rgb;\n    float rim=smoothstep(0.5,0.5-edge,r)-sphere;\n    vec3 col=mix(_ac_tex(uv).rgb,refracted,sphere);\n    col+=vec3(rim)*0.3;\n    fragColor=vec4(col,1.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

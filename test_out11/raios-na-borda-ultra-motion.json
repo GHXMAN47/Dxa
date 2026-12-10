@@ -1,0 +1,54 @@
+{
+ "id": "raios-na-borda-ultra-motion",
+ "name": "Raios na Borda (Ultra Motion)",
+ "description": "Raios de luz saindo das bordas brilhantes da imagem.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "reach",
+   "label": "Alcance",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "threshold",
+   "label": "Limiar",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 0.001,
+   "min": 0,
+   "max": 1
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float reach;\nuniform float threshold;\nuniform float intensity;\nuniform float2 center;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nconst vec3 LUMA=vec3(0.2126,0.7152,0.0722);\nvoid _ac_main (float2 acScreenNorm){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    vec2 dir=uv-center;\n    vec3 acc=vec3(0.0);\n    const int N=32;\n    for(int i=0; i<N; i++){\n        float t=float(i)/float(N-1);\n        vec2 s=center+dir*(1.0-t*reach);\n        vec3 c=_ac_tex(s).rgb;\n        float g=smoothstep(threshold,1.0,dot(c,LUMA));\n        acc+=c*g*(1.0-t);\n    }\n    acc/=float(N);\n    fragColor=vec4(src.rgb+acc*intensity,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,74 @@
+{
+ "id": "grade-laser",
+ "name": "Grade laser",
+ "description": "Grade neon em perspectiva correndo em direção ao horizonte.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "lineColor",
+   "label": "Cor da linha",
+   "type": "color",
+   "default": "#ff00ffff"
+  },
+  {
+   "id": "skyColor",
+   "label": "Cor do céu",
+   "type": "color",
+   "default": "#110022ff"
+  },
+  {
+   "id": "horizon",
+   "label": "Altura do horizonte",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.1,
+   "max": 0.9,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "cameraHeight",
+   "label": "Altura da câmera",
+   "type": "float",
+   "default": 0.4,
+   "min": 0.05,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 8,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "lineWidth",
+   "label": "Espessura da linha",
+   "type": "float",
+   "default": 0.06,
+   "min": 0.005,
+   "max": 0.3,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "glow",
+   "label": "Halo",
+   "type": "float",
+   "default": 1.5,
+   "min": 0,
+   "max": 4,
+   "step": 0.05,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nlayout(color) uniform half4 lineColor;\nlayout(color) uniform half4 skyColor;\nuniform float horizon;\nuniform float cameraHeight;\nuniform float speed;\nuniform float lineWidth;\nuniform float glow;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat linha(float x,float largura){\n    float f=abs(fract(x)-0.5)*2.0;\n    return smoothstep(1.0-largura,1.0,f);\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    if(uv.y<horizon){\n        fragColor=vec4(skyColor.rgb,skyColor.a);\n        return;\n    }\n    float alturaNoChao=uv.y-horizon;\n    float z=cameraHeight/max(alturaNoChao,1e-4);\n    float xDoChao=(uv.x-0.5)*acAspect*z;\n    float profundidade=z+acTime*speed;\n    float linhaPerp=linha(profundidade,lineWidth*2.0);\n    float linhaPar=linha(xDoChao,lineWidth*2.0);\n    float grade=max(linhaPerp,linhaPar);\n    float halo=0.0;\n    halo+=exp(-abs(fract(profundidade)-0.5)*2.0/max(lineWidth,1e-4))*glow*0.5;\n    halo+=exp(-abs(fract(xDoChao)-0.5)*2.0/max(lineWidth,1e-4))*glow*0.5;\n    float neblina=exp(-z*0.08);\n    grade*=neblina;\n    halo*=neblina;\n    vec3 cor=skyColor.rgb+lineColor.rgb*(grade+halo);\n    cor=clamp(cor,0.0,1.0);\n    fragColor=vec4(cor,1.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

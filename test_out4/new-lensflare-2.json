@@ -1,0 +1,122 @@
+{
+ "id": "new-lensflare-2",
+ "name": "New Lensflare",
+ "description": "Amazing New Extra FX from the Modder",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "position_x",
+   "label": "Position X",
+   "type": "float",
+   "default": 0,
+   "step": 1
+  },
+  {
+   "id": "position_y",
+   "label": "Position Y",
+   "type": "float",
+   "default": 0,
+   "step": 1
+  },
+  {
+   "id": "position_z",
+   "label": "Position Z",
+   "type": "float",
+   "default": 100,
+   "step": 1
+  },
+  {
+   "id": "progressc",
+   "label": "Orient X",
+   "type": "float",
+   "default": 1,
+   "min": -10,
+   "max": 10,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "progressd",
+   "label": "Orient Y",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 10,
+   "step": 0.025,
+   "percent": true
+  },
+  {
+   "id": "progresse",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.1,
+   "max": 10,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "progressa",
+   "label": "Reflection",
+   "type": "float",
+   "default": 1.8,
+   "min": 0,
+   "max": 1000,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "progressb",
+   "label": "Luminance",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "color1",
+   "label": "Flare Color",
+   "type": "color",
+   "default": "#ff703d33"
+  },
+  {
+   "id": "color3",
+   "label": "Base Color",
+   "type": "color",
+   "default": "#ff4c3305"
+  },
+  {
+   "id": "color4",
+   "label": "Secondary Color",
+   "type": "color",
+   "default": "#ff3380cc"
+  },
+  {
+   "id": "blendMode",
+   "label": "Blendmode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "NORMAL",
+    "MULTIPLY",
+    "SCREEN"
+   ]
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float position_x;\nuniform float position_y;\nuniform float position_z;\nuniform float progressc;\nuniform float progressd;\nuniform float progresse;\nuniform float progressa;\nuniform float progressb;\nuniform float alpha;\nlayout(color) uniform half4 color1;\nlayout(color) uniform half4 color3;\nlayout(color) uniform half4 color4;\nuniform int blendMode;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat2 _ac_layerToNorm(float2 uv) { float3 a = fromLayer * float3(float2(uv.x, 1.0 - uv.y) * layer, 1.0); return _ac_norm(a.xy / a.z - visible.xy); }\nmat2 rot2m(float a){\n    float s=sin(a);\n    float c=cos(a);\n    return mat2(c,-s,s,c);\n}\nvec2 l2s(vec2 v){\n    return (vec4(v,0.0,1.0)*acLayerToScreen).xy;\n}\nfloat rnd(vec2 p){\n    float f=fract(sin(dot(p,vec2(12.1234,72.8392))*45123.2));\n    return f;\n}\nfloat rnd(float w){\n    float f=fract(sin(w)*1000.0);\n    return f;\n}\nfloat regShape(vec2 p,int N){\n    float f;\n    float a=atan(p.x,p.y)+0.2;\n    float b=6.28319/float(N);\n    f=smoothstep(0.5,0.51,cos(floor(0.5+a/b)*b-a)*length(p.xy));\n    return f;\n}\nvec3 circle(vec2 p,float size,float decay,vec3 color,vec3 color2,float dist,vec2 mouse){\n    float l=length(p+mouse*(dist*4.0))+size/2.0;\n    float l2=length(p+mouse*(dist*4.0))+size/3.0;\n    float c=max(00.01-pow(length(p+mouse*dist),size*1.4),0.0)*50.0;\n    float c1=max(0.001-pow(l-0.3,1.0/40.0)+sin(l*30.0),0.0)*3.0;\n    float c2=max(0.04/pow(length(p-mouse*dist/2.0+0.09)*1.0,1.0),0.0)/20.0;\n    float s=max(00.01-pow(regShape(p*5.0+mouse*dist*5.0+0.9,6),1.0),0.0)*5.0;\n    color=0.5+0.5*sin(color);\n    color=cos(vec3(color1.rgb)*8.0+dist*4.0)*0.5+0.5;\n    vec3 f=c*color;\n    f+=c1*color;\n    f+=c2*color;\n    f+=s*color;\n    return f-0.01;\n}\nfloat sun(vec2 p,vec2 mouse){\n    float f;\n    vec2 sunp=p+mouse;\n    float sun=1.0-length(sunp)*0.0;\n    return f;\n}\nvoid _ac_main(){\n    vec4 texColor=_ac_tex(acScreenNorm);\n    vec4 texColorX=vec4(0.0,0.0,0.0,1.0)*texColor.a;\n    vec2 syamjaidtz;\n    syamjaidtz=acScreenNorm;\n    syamjaidtz/=(float3(position_x,position_y,position_z).z/100.0);\n    syamjaidtz+=vec2((230.0+float3(position_x,position_y,position_z).x),(-130.0+float3(position_x,position_y,position_z).y))*vec2(-1.0,1.0)/500.0;\n    vec4 fragColor;\n    vec2 uv=syamjaidtz;\n    uv.x*=acScreenSize.x/acScreenSize.y;\n    vec2 mm=uv;\n    mm=vec2(sin(progressc/6.0)/1.0,cos(progressd/4.0)/2.0)/2.0;\n    vec3 circColor=vec3(0.9,0.2,0.1);\n    vec3 circColor2=vec3(0.3,0.1,0.9);\n    vec3 color=mix(vec3(color3.rgb)/0.9,vec3(color4.rgb),uv.y)*progressb;\n    for(float i=0.0; i<10.0; i++){\n        color+=circle(uv,pow(rnd(i*2000.0)*progressa,2.0)+1.41,0.0,circColor+i,circColor2+i,rnd(i*20.0)*3.0+0.2-0.5,mm);\n    }\n    float a=atan(uv.y-mm.y,uv.x-mm.x);\n    float l=max(1.0-length(uv-mm)-0.84,0.0);\n    float bright=progresse;\n    color+=max(0.1/pow(length(uv-mm)*5.0,5.0),0.0)*abs(sin(a*5.0+cos(a*9.0)))/20.0;\n    color+=max(0.1/pow(length(uv-mm)*10.0,1.0/20.0),0.0)+abs(sin(a*3.0+cos(a*9.0)))/8.0*(abs(sin(a*9.0)))/1.0;\n    color+=(max(bright/pow(length(uv-mm)*4.0,1.0/2.0),0.0)*4.0)*vec3(0.2,0.21,0.3)*4.0;\n    color*=exp(1.0-length(uv-mm))/5.0;\n    fragColor=vec4(color,1.0);\n    vec4 factor=mix(texColorX,fragColor,alpha);\n    vec4 resultfinal;\n    if(blendMode==0){\n        resultfinal=(factor*1.0)*texColor.a;\n    }\n    else if(blendMode==1){\n        factor*=1.0;\n        vec4 c=factor+vec4(1.0)*(1.0-factor.a);\n        resultfinal=vec4((texColor.rgb/max(texColor.a,1e-5))*c.rgb,1.0)*texColor.a;\n    }\n    else if(blendMode==2){\n        factor*=1.0;\n        resultfinal=vec4(1.0-((1.0-(texColor.rgb/max(texColor.a,1e-5)))*(1.0-factor.rgb)),1.0)*texColor.a;\n    }\n    _ac_out=resultfinal;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float2 _ac_o = _ac_layerToNorm(float2(0.0));\n    float2 _ac_ex = _ac_layerToNorm(float2(1.0, 0.0)) - _ac_o;\n    float2 _ac_ey = _ac_layerToNorm(float2(0.0, 1.0)) - _ac_o;\n    float4x4 acLayerToScreen = float4x4(_ac_ex.x, _ac_ey.x, 0.0, _ac_o.x, _ac_ex.y, _ac_ey.y, 0.0, _ac_o.y, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

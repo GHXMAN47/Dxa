@@ -1,0 +1,68 @@
+{
+ "id": "channelmaphsv",
+ "name": "Channelmaphsv",
+ "description": "",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "hue_ix",
+   "label": "H",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "H",
+    "S",
+    "V",
+    "A",
+    "0",
+    "1"
+   ]
+  },
+  {
+   "id": "sat_ix",
+   "label": "S",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "H",
+    "S",
+    "V",
+    "A",
+    "0",
+    "1"
+   ]
+  },
+  {
+   "id": "val_ix",
+   "label": "V",
+   "type": "choice",
+   "default": 2,
+   "options": [
+    "H",
+    "S",
+    "V",
+    "A",
+    "0",
+    "1"
+   ]
+  },
+  {
+   "id": "alpha_ix",
+   "label": "A",
+   "type": "choice",
+   "default": 3,
+   "options": [
+    "H",
+    "S",
+    "V",
+    "A",
+    "0",
+    "1"
+   ]
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform int hue_ix;\nint hue_v;\nint _ac_hue(int k) { if (k == 0) return 0; if (k == 1) return 1; if (k == 2) return 2; if (k == 3) return 3; if (k == 4) return 5; return 6; }\nuniform int sat_ix;\nint sat_v;\nint _ac_sat(int k) { if (k == 0) return 0; if (k == 1) return 1; if (k == 2) return 2; if (k == 3) return 3; if (k == 4) return 5; return 6; }\nuniform int val_ix;\nint val_v;\nint _ac_val(int k) { if (k == 0) return 0; if (k == 1) return 1; if (k == 2) return 2; if (k == 3) return 3; if (k == 4) return 5; return 6; }\nuniform int alpha_ix;\nint alpha_v;\nint _ac_alpha(int k) { if (k == 0) return 0; if (k == 1) return 1; if (k == 2) return 2; if (k == 3) return 3; if (k == 4) return 5; return 6; }\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst vec3 luminanceWeighting=vec3(0.2126,0.7152,0.0722);\nvec3 hsv2rgb(vec3 c){\n    vec4 K=vec4(1.0,2.0/3.0,1.0/3.0,3.0);\n    vec3 p=abs(fract(c.xxx+K.xyz)*6.0-K.www);\n    return c.z*mix(K.xxx,clamp(p-K.xxx,0.0,1.0),c.y);\n}\nvec3 rgb2hsv(vec3 c){\n    vec4 K=vec4(0.0,-1.0/3.0,2.0/3.0,-1.0);\n    vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));\n    vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));\n    float d=q.x-min(q.w,q.y);\n    float e=1.0e-10;\n    return vec3(abs(q.z+(q.w-q.y)/(6.0*d+e)),d/(q.x+e),q.x);\n}\nvoid _ac_main(){\n    vec4 texColor=_ac_tex(acScreenNorm);\n    float luminance=dot(texColor.rgb,luminanceWeighting);\n    vec2 s=step(vec2(0.0,0.0),acLayerNorm)-step(vec2(1.0,1.0),acLayerNorm);\n    float maskFactor=s.x*s.y;\n    vec4 outColor=vec4(0.0);\n    if(texColor.a>0.0)texColor.rgb/=texColor.a;\n    texColor.rgb=rgb2hsv(texColor.rgb);\n    if(hue_v==0){\n        outColor.r=texColor.r;\n    }\n    else if(hue_v==1){\n        outColor.r=texColor.g;\n    }\n    else if(hue_v==2){\n        outColor.r=texColor.b;\n    }\n    else if(hue_v==3){\n        outColor.r=texColor.a;\n    }\n    else if(hue_v==4){\n        outColor.r=luminance;\n    }\n    else if(hue_v==5){\n        outColor.r=0.0;\n    }\n    else {\n        outColor.r=1.0;\n    }\n    if(sat_v==0){\n        outColor.g=texColor.r;\n    }\n    else if(sat_v==1){\n        outColor.g=texColor.g;\n    }\n    else if(sat_v==2){\n        outColor.g=texColor.b;\n    }\n    else if(sat_v==3){\n        outColor.g=texColor.a;\n    }\n    else if(sat_v==4){\n        outColor.g=luminance;\n    }\n    else if(sat_v==5){\n        outColor.g=0.0;\n    }\n    else {\n        outColor.g=1.0;\n    }\n    if(val_v==0){\n        outColor.b=texColor.r;\n    }\n    else if(val_v==1){\n        outColor.b=texColor.g;\n    }\n    else if(val_v==2){\n        outColor.b=texColor.b;\n    }\n    else if(val_v==3){\n        outColor.b=texColor.a;\n    }\n    else if(val_v==4){\n        outColor.b=luminance;\n    }\n    else if(val_v==5){\n        outColor.b=0.0;\n    }\n    else {\n        outColor.b=1.0;\n    }\n    if(alpha_v==0){\n        outColor.a=texColor.r;\n    }\n    else if(alpha_v==1){\n        outColor.a=texColor.g;\n    }\n    else if(alpha_v==2){\n        outColor.a=texColor.b;\n    }\n    else if(alpha_v==3){\n        outColor.a=texColor.a;\n    }\n    else if(alpha_v==4){\n        outColor.a=luminance;\n    }\n    else if(alpha_v==5){\n        outColor.a=0.0;\n    }\n    else {\n        outColor.a=1.0;\n    }\n    outColor.rgb=hsv2rgb(outColor.rgb);\n    outColor.rgb*=outColor.a;\n    _ac_out=outColor*maskFactor;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    hue_v = _ac_hue(hue_ix);\n    sat_v = _ac_sat(sat_ix);\n    val_v = _ac_val(val_ix);\n    alpha_v = _ac_alpha(alpha_ix);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

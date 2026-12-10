@@ -1,0 +1,82 @@
+{
+ "id": "hexshift",
+ "name": "Hexshift",
+ "description": "",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 1,
+   "step": 0.001
+  },
+  {
+   "id": "position",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "size_",
+   "label": "Size",
+   "type": "float",
+   "default": 10,
+   "min": 0.5,
+   "max": 200,
+   "step": 0.1
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "point",
+   "default": [
+    1,
+    1
+   ],
+   "step": 0.01,
+   "min": 0,
+   "max": 0
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0,
+   "min": 0,
+   "max": 3600,
+   "step": 0.5
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 5,
+   "step": 0.01
+  },
+  {
+   "id": "screenSpace_on",
+   "label": "Screenspace",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "maskToLayer_on",
+   "label": "Masktolayer",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float strength;\nuniform float2 position;\nuniform float size_;\nuniform float2 stretch;\nuniform float angle;\nuniform float seed;\nuniform float screenSpace_on;\nuniform float maskToLayer_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nconst float PI=3.14159;\nconst float ulp=PI/240.0;\nconst vec2 hexRatio=vec2(1.0,1.73);\nconst vec2 hexRatioNorm=normalize(hexRatio);\nfloat hexDist(vec2 p){\n    return max(dot(abs(p),hexRatioNorm),abs(p.x));\n}\nvoid hexTile(vec2 st,out vec2 uv,out vec2 huv,out vec2 id){\n    vec2 grid=mod(st,hexRatio)-hexRatio/2.0;\n    vec2 offsetGrid=mod(st-hexRatio/2.0,hexRatio)-hexRatio/2.0;\n    uv=length(grid)<length(offsetGrid)?grid:offsetGrid;\n    huv=vec2(atan(uv.x,uv.y),(0.5-hexDist(uv))*2.0);\n    id=vec2(st.x-uv.x,st.y-uv.y);\n}\nfloat2x2 rot(float a){\n    float c=cos(a);\n    float s=sin(a);\n    return float2x2(c,-s,s,c);\n}\nvec2 l2s(vec2 v,float4x4 acLTS){\n    return (vec4(v,0.0,1.0)*acLTS).xy;\n}\nfloat rand(vec2 co){\n    float a=719.310;\n    float b=178.233;\n    float c=33758.5453;\n    float dt=dot(co.xy,vec2(a,b));\n    float sn=mod(dt,3.14);\n    return fract(sin(sn)*c);\n}\nvoid _ac_main(){\n    vec4 texColor=_ac_tex(acScreenNorm);\n    vec2 st;\n    if((screenSpace_on>0.5)){\n        st=acScreenNorm;\n        st-=0.5;\n        st.x*=acScreenSize.x/acScreenSize.y;\n    }\n    else {\n        st=acLayerNorm;\n        st-=0.5;\n        st.x*=acLayerSize.x/acLayerSize.y;\n    }\n    vec2 scale=vec2(size_/100.0*stretch.x,size_/100.0*stretch.y);\n    vec2 pos=(position/500.0)*vec2(1.0,-1.0);\n    st/=scale;\n    st*=rot(angle*0.0174533);\n    pos*=rot(-angle*0.0174533);\n    vec2 modPos=mod(pos,hexRatio*2.0);\n    vec2 basePos=pos-modPos;\n    vec2 stepPos=basePos;\n    st-=modPos;\n    vec2 uv;\n    vec2 huv;\n    vec2 id;\n    hexTile(st,uv,huv,id);\n    id-=stepPos;\n    id+=1000.0;\n    float px=id.x;\n    float py=id.y;\n    float dx=rand(vec2(px,py+3937.7249*(seed+0.01)));\n    float dy=rand(vec2(px+328.7319+432.7249*(seed+0.01),py-971.382));\n    vec2 dv=(vec2(dx,dy)-0.5)*2.0;\n    dv.x*=acScreenSize.x/acScreenSize.y;\n    vec2 sampCoord=acScreenNorm+dv*strength;\n    sampCoord=abs(mod(sampCoord-1.0,2.0)-1.0);\n    vec4 sampColor=_ac_tex(sampCoord);\n    if((maskToLayer_on>0.5)){\n        sampColor*=texColor.a;\n        _ac_out=texColor*(1.0-sampColor.a)+sampColor;\n    }\n    else {\n        _ac_out=sampColor;\n    }\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    _ac_main(acScreenSize, acScreenNorm, acLayerSize, acLayerNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

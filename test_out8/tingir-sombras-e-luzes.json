@@ -1,0 +1,54 @@
+{
+ "id": "tingir-sombras-e-luzes",
+ "name": "Tingir sombras e luzes",
+ "description": "Tinge sombras de uma cor e luzes de outra, preservando meio-tom.",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "shadowColor",
+   "label": "Cor das sombras",
+   "type": "color",
+   "default": "#2a5a7aff"
+  },
+  {
+   "id": "highlightColor",
+   "label": "Cor das luzes",
+   "type": "color",
+   "default": "#e0a060ff"
+  },
+  {
+   "id": "shadowAmount",
+   "label": "Força nas sombras",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "highlightAmount",
+   "label": "Força nas luzes",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "balance",
+   "label": "Equilíbrio",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.1,
+   "max": 0.9,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 shadowColor;\nlayout(color) uniform half4 highlightColor;\nuniform float shadowAmount;\nuniform float highlightAmount;\nuniform float balance;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat luma(vec3 c){\n    return dot(c,vec3(0.2126,0.7152,0.0722));\n}\nvec3 softLight(vec3 baixa,vec3 alta){\n    vec3 d=mix(sqrt(baixa)*(2.0*alta-1.0)+2.0*baixa*(1.0-alta),2.0*baixa*alta+baixa*baixa*(1.0-2.0*alta),step(alta,vec3(0.5)));\n    return d;\n}\nvoid _ac_main(){\n    vec4 original=_ac_tex(acScreenNorm);\n    float L=luma(original.rgb);\n    float forcaSombra=(1.0-smoothstep(0.0,balance,L))*shadowAmount;\n    float forcaLuz=smoothstep(balance,1.0,L)*highlightAmount;\n    vec3 comSombra=softLight(original.rgb,shadowColor.rgb);\n    vec3 comLuz=softLight(original.rgb,highlightColor.rgb);\n    vec3 cor=original.rgb;\n    cor=mix(cor,comSombra,forcaSombra*shadowColor.a);\n    cor=mix(cor,comLuz,forcaLuz*highlightColor.a);\n    fragColor=vec4(cor,original.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

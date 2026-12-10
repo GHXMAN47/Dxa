@@ -1,0 +1,32 @@
+{
+ "id": "arcade-capcut",
+ "name": "Arcade (CapCut)",
+ "description": "Pixel art 8-bit com palette crunch.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "pixels",
+   "label": "Pixels",
+   "type": "float",
+   "default": 80,
+   "min": 16,
+   "max": 200,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "colors",
+   "label": "Cores",
+   "type": "float",
+   "default": 8,
+   "min": 2,
+   "max": 16,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixels;\nuniform float colors;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 grid=vec2(pixels,pixels*size.y/size.x);\n    vec2 uv=(floor(acScreenNorm*grid)+0.5)/grid;\n    vec4 src=_ac_tex(uv);\n    src.rgb=floor(src.rgb*colors)/colors;\n    float line=sin(uv.y*size.y*1.0)*0.5+0.5;\n    src.rgb*=mix(1.0,line*0.5+0.7,0.3);\n    fragColor=src;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

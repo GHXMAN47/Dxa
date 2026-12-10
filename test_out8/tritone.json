@@ -1,0 +1,44 @@
+{
+ "id": "tritone",
+ "name": "Tritone",
+ "description": "Maps highlights, midtones, and shadows to three custom colors",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "highlights",
+   "label": "Highlights",
+   "type": "color",
+   "default": "#ffffffff",
+   "section": "Colors"
+  },
+  {
+   "id": "midtones",
+   "label": "Midtones",
+   "type": "color",
+   "default": "#ff71533b",
+   "section": "Colors"
+  },
+  {
+   "id": "shadows",
+   "label": "Shadows",
+   "type": "color",
+   "default": "#ff000000",
+   "section": "Colors"
+  },
+  {
+   "id": "blend",
+   "label": "Blend With Original",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "percent": true,
+   "section": "Settings"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 highlights;\nlayout(color) uniform half4 midtones;\nlayout(color) uniform half4 shadows;\nuniform float blend;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    float lum=dot(src.rgb,vec3(0.299,0.587,0.114));\n    vec3 tritoneCol;\n    if(lum<0.5){\n        tritoneCol=mix(shadows.rgb,midtones.rgb,lum*2.0);\n    }\n    else {\n        tritoneCol=mix(midtones.rgb,highlights.rgb,(lum-0.5)*2.0);\n    }\n    vec3 finalCol=mix(tritoneCol,src.rgb,blend);\n    _ac_out=vec4(finalCol,1.0)*src.a;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

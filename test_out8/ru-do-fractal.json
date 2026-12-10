@@ -1,0 +1,106 @@
+{
+ "id": "ru-do-fractal",
+ "name": "Ruído fractal",
+ "description": "Gera nuvem/fumaça procedural. Ótimo como mapa de deslocamento.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "size_",
+   "label": "Tamanho",
+   "type": "float",
+   "default": 1,
+   "min": 0.05,
+   "max": 8,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "octaves",
+   "label": "Complexidade",
+   "type": "float",
+   "default": 5,
+   "min": 1,
+   "max": 8,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "roughness",
+   "label": "Aspereza",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.1,
+   "max": 0.9,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "evolution",
+   "label": "Evolução",
+   "type": "float",
+   "default": 0,
+   "min": -20,
+   "max": 20,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0,
+   "min": -4,
+   "max": 4,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "contrast",
+   "label": "Contraste",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 6,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "brightness",
+   "label": "Brilho",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "invertNoise_on",
+   "label": "Inverter",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "ridged_on",
+   "label": "Nervurado (fumaça)",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "lowColor",
+   "label": "Cor do escuro",
+   "type": "color",
+   "default": "#000000"
+  },
+  {
+   "id": "highColor",
+   "label": "Cor do claro",
+   "type": "color",
+   "default": "#ffffff"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float size_;\nuniform float octaves;\nuniform float roughness;\nuniform float evolution;\nuniform float speed;\nuniform float contrast;\nuniform float brightness;\nuniform float invertNoise_on;\nuniform float ridged_on;\nlayout(color) uniform half4 lowColor;\nlayout(color) uniform half4 highColor;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst int MAX_OCTAVES=8;\nfloat hash21(vec2 p){\n    p=fract(p*vec2(127.1,311.7));\n    p+=dot(p,p+34.23);\n    return fract(p.x*p.y);\n}\nfloat valueNoise(vec2 p){\n    vec2 cell=floor(p);\n    vec2 f=fract(p);\n    vec2 w=f*f*(3.0-2.0*f);\n    float a=hash21(cell);\n    float b=hash21(cell+vec2(1.0,0.0));\n    float c=hash21(cell+vec2(0.0,1.0));\n    float d=hash21(cell+vec2(1.0,1.0));\n    return mix(mix(a,b,w.x),mix(c,d,w.x),w.y);\n}\nfloat fbm(vec2 p,int levels,float gain){\n    float sum=0.0;\n    float amplitude=1.0;\n    float norm=0.0;\n    for(int i=0; i<MAX_OCTAVES; i++){\n        if(i>=levels)break;\n        float n=valueNoise(p);\n        if((ridged_on>0.5)){\n            n=1.0-abs(n*2.0-1.0);\n        }\n        sum+=n*amplitude;\n        norm+=amplitude;\n        p*=2.0;\n        amplitude*=gain;\n    }\n    return sum/max(norm,0.0001);\n}\nvoid _ac_main(){\n    vec4 original=_ac_tex(acScreenNorm);\n    vec2 p=acScreenNorm*vec2(acAspect,1.0)/max(size_,0.01)*4.0;\n    p+=vec2(evolution+acTime*speed,evolution*0.7);\n    float n=fbm(p,clamp(int(octaves+0.5),1,MAX_OCTAVES),roughness);\n    if((invertNoise_on>0.5))n=1.0-n;\n    n=clamp((n-0.5)*contrast+0.5+brightness,0.0,1.0);\n    vec3 tinted=mix(lowColor.rgb,highColor.rgb,n);\n    float alpha=mix(lowColor.a,highColor.a,n);\n    fragColor=vec4(tinted,alpha*original.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

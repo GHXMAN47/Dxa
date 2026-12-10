@@ -1,0 +1,137 @@
+{
+ "id": "360-floor-grid",
+ "name": "360° Floor Grid",
+ "description": "Amazing New Extra FX from the Modder",
+ "category": "3d",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "colora",
+   "label": "Edge Color",
+   "type": "color",
+   "default": "#ff777777"
+  },
+  {
+   "id": "position_x",
+   "label": "Position X",
+   "type": "float",
+   "default": 0,
+   "step": 2
+  },
+  {
+   "id": "position_y",
+   "label": "Position Y",
+   "type": "float",
+   "default": 0,
+   "step": 2
+  },
+  {
+   "id": "position_z",
+   "label": "Position Z",
+   "type": "float",
+   "default": 20,
+   "step": 2
+  },
+  {
+   "id": "progressa",
+   "label": "Circular",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.02,
+   "percent": true
+  },
+  {
+   "id": "progressb",
+   "label": "Perspective",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "angle",
+   "label": "Rotate",
+   "type": "angle",
+   "default": 0,
+   "min": -3600,
+   "max": 3600,
+   "step": 0.5
+  },
+  {
+   "id": "progressh",
+   "label": "Thickness",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.1,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "progressg",
+   "label": "Second Grid",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "bright",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "gradient_on",
+   "label": "Custom Color",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "color1",
+   "label": "Color FG",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "color2",
+   "label": "Color BG",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "blendMode",
+   "label": "Blendmode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "NORMAL",
+    "MULTIPLY",
+    "SCREEN"
+   ]
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nlayout(color) uniform half4 colora;\nuniform float position_x;\nuniform float position_y;\nuniform float position_z;\nuniform float progressa;\nuniform float progressb;\nuniform float angle;\nuniform float progressh;\nuniform float progressg;\nuniform float bright;\nuniform float alpha;\nuniform float gradient_on;\nlayout(color) uniform half4 color1;\nlayout(color) uniform half4 color2;\nuniform float blendMode;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat2 _ac_layerToNorm(float2 uv) { float3 a = fromLayer * float3(float2(uv.x, 1.0 - uv.y) * layer, 1.0); return _ac_norm(a.xy / a.z - visible.xy); }\nfloat2x2 rot2m(float a){\n    float s=sin(a);\n    float c=cos(a);\n    return float2x2(c,-s,s,c);\n}\nvec2 l2s(vec2 v){\n    return (vec4(v,0.0,1.0)*acLayerToScreen).xy;\n}\nfloat derivative(vec2 p){\n    vec2 dx=vec2(0,0);\n    vec2 dy=vec2(0,0);\n    vec2 d=p-floor(p);\n    return exp2(-progressh*min((1.0-d.x)*d.x,(1.0-d.y)*d.y)/(dot(dx,dy)+dot(dy,dy)+2e-3));\n}\nvoid _ac_main (float2 acScreenSize, float2 acScreenNorm, float2 acLayerSize, float2 acLayerCenter, float2 acLayerPivot, float2 acLayerCenterNorm, float4x4 acLayerToScreen){\n    vec4 texColor=_ac_tex(acScreenNorm);\n    vec4 texColorX=vec4(0.0,0.0,0.0,1.0)*texColor.a;\n    vec2 syamjaidtz;\n    syamjaidtz=((vec2(acScreenNorm.x,1.0-acScreenNorm.y)*acScreenSize)-acLayerCenter)/acLayerSize;\n    syamjaidtz.y*=acLayerSize.y/acLayerSize.x;\n    syamjaidtz/=(float3(position_x,position_y,position_z).z/100.0);\n    syamjaidtz*=rot2m((-180.0+angle)*0.0174533);\n    syamjaidtz+=vec2(float3(position_x,position_y,position_z).x,float3(position_x,position_y,position_z).y)*vec2(-1.0,1.0)/500.0;\n    vec4 result;\n    vec3 tot=vec3(0.0);\n    float u=progressa*0.2;\n    float v=-3.14159265358979*0.6-cos(1.0*0.01)*3.14159265358979*0.1;\n    float f=clamp(cos(0.5),0.0,1.0)*progressb;\n    vec3 vCamTarget=vec3(0.0,0.2,0.0);\n    vec3 vCamPos=vec3(cos(u)*sin(v)*2.0,0.4+f,sin(u)*sin(v));\n    vec3 vCamForward=normalize(vCamTarget-vCamPos);\n    vec3 vCamRight=normalize(cross(vCamForward,vec3(0.0,1.0,0.0)));\n    vec3 vCamUp=normalize(cross(vCamRight,vCamForward));\n    for(int m=-1; m<2; m++){\n        for(int n=-1; n<2; n++){\n            vec2 o=vec2(float(m),float(n))*0.5;\n            vec2 s=syamjaidtz;\n            vec3 vRayDir=normalize(s.x*vCamRight+s.y*vCamUp+vCamForward*1.5);\n            float d=-vCamPos.y/min(vRayDir.y,-1e-6);\n            vec3 vHitPos=vCamPos+vRayDir*d;\n            float sV=progressg*derivative(vHitPos.xz*2.0);\n            float bV=derivative(vHitPos.xz);\n            tot+=mix(vec3(colora.rgb),vec3(1.0-max(bV,sV)),exp2(-0.12*length(vCamPos.xz-vHitPos.xz)));\n        }\n    }\n    tot*=float(1.0/9.0);\n    result=vec4(vec3(tot),1.0);\n    const vec3 luminanceWeighting=vec3(0.2126,0.7152,0.0722);\n    vec4 gradmap;\n    float luminance=dot(result.rgb,luminanceWeighting);\n    gradmap=mix(color1,color2,luminance)*result.a;\n    vec4 factor;\n    if((gradient_on>0.5)){\n        factor=mix(texColorX,gradmap,1.0)*bright;\n    }\n    else {\n        factor=mix(texColorX,result,1.0)*bright;\n    }\n    vec4 oriTex=mix(texColor,factor,alpha);\n    vec4 resultfinal;\n    if(blendMode==0){\n        resultfinal=oriTex*texColor.a;\n    }\n    else if(blendMode==1){\n        vec4 c=factor+vec4(1.0)*(1.0-factor.a);\n        resultfinal=vec4((texColor.rgb/max(texColor.a,1e-5))*c.rgb,1.0)*texColor.a;\n    }\n    else if(blendMode==2){\n        resultfinal=vec4(1.0-((1.0-(texColor.rgb/max(texColor.a,1e-5)))*(1.0-oriTex.rgb)),1.0)*texColor.a;\n    }\n    _ac_out=resultfinal;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float2 acLayerCenter = _ac_c.xy / _ac_c.z - visible.xy;\n    float2 acLayerPivot = acLayerCenter;\n    float2 acLayerCenterNorm = _ac_norm(acLayerCenter);\n    float2 _ac_o = _ac_layerToNorm(float2(0.0));\n    float2 _ac_ex = _ac_layerToNorm(float2(1.0, 0.0)) - _ac_o;\n    float2 _ac_ey = _ac_layerToNorm(float2(0.0, 1.0)) - _ac_o;\n    float4x4 acLayerToScreen = float4x4(_ac_ex.x, _ac_ey.x, 0.0, _ac_o.x, _ac_ex.y, _ac_ey.y, 0.0, _ac_o.y, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0);\n    _ac_main(acScreenSize, acScreenNorm, acLayerSize, acLayerCenter, acLayerPivot, acLayerCenterNorm, acLayerToScreen);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

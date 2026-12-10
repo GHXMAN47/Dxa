@@ -1,0 +1,99 @@
+{
+ "id": "cosine-web-zozuar-2",
+ "name": "Cosine Web (Zozuar 2)",
+ "description": "Rotating cosine web variant with iterative accumulation (Shadertoy port)",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "TIME_SPEED",
+   "label": "Time Speed",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 5,
+   "step": 0.001,
+   "section": "TIME_SPACE"
+  },
+  {
+   "id": "ITER",
+   "label": "Iterations",
+   "type": "float",
+   "default": 30,
+   "min": 1,
+   "max": 64,
+   "step": 1,
+   "section": "ITERATION"
+  },
+  {
+   "id": "ROT",
+   "label": "Rotation (rad)",
+   "type": "float",
+   "default": 1,
+   "min": -12,
+   "max": 12,
+   "step": 0.001,
+   "section": "ITERATION"
+  },
+  {
+   "id": "S0",
+   "label": "Start Scale S",
+   "type": "float",
+   "default": 10,
+   "min": 0.1,
+   "max": 64,
+   "step": 0.01,
+   "section": "ITERATION"
+  },
+  {
+   "id": "S_GROW",
+   "label": "Scale Growth",
+   "type": "float",
+   "default": 1.2,
+   "min": 1,
+   "max": 2.5,
+   "step": 0.001,
+   "section": "ITERATION"
+  },
+  {
+   "id": "COLOR_MUL",
+   "label": "Color Multiplier",
+   "type": "color",
+   "default": "#ff010204",
+   "section": "LOOK"
+  },
+  {
+   "id": "ADD_BIAS",
+   "label": "Add Bias",
+   "type": "float",
+   "default": 0.15,
+   "min": -1,
+   "max": 1,
+   "step": 0.001,
+   "section": "LOOK"
+  },
+  {
+   "id": "DETAIL",
+   "label": "Detail (1/len(N))",
+   "type": "float",
+   "default": 0.005,
+   "min": 0,
+   "max": 0.05,
+   "step": 0.0005,
+   "section": "LOOK"
+  },
+  {
+   "id": "GAMMA",
+   "label": "Gamma",
+   "type": "float",
+   "default": 1,
+   "min": 0.2,
+   "max": 2.2,
+   "step": 0.01,
+   "section": "LOOK"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float TIME_SPEED;\nuniform float ITER;\nuniform float ROT;\nuniform float S0;\nuniform float S_GROW;\nlayout(color) uniform half4 COLOR_MUL;\nuniform float ADD_BIAS;\nuniform float DETAIL;\nuniform float GAMMA;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat2x2 rotate2D(float r){\n    return float2x2(cos(r),sin(r),-sin(r),cos(r));\n}\nvoid _ac_main(){\n    vec2 R=acScreenSize;\n    vec2 uv=(acScreenNorm*R-0.5*R)/max(R.y,1.0);\n    vec3 col=vec3(0.0);\n    float t=acTime*TIME_SPEED;\n    vec2 n=vec2(0.0),q;\n    vec2 N=vec2(0.0);\n    vec2 p=uv+t/10.0;\n    float S=S0;\n    float2x2 m=rotate2D(ROT);\n    int iters=int(clamp(ITER,1.0,64.0));\n    const int MAX_IT=64;\n    for(int j=0; j<MAX_IT; ++j){\n        if(j>=iters)break;\n        p=m*p;\n        n=m*n;\n        q=p*S+float(j)+n+t;\n        n+=sin(q);\n        N+=cos(q)/S;\n        S*=S_GROW;\n    }\n    vec3 cm=COLOR_MUL.rgb;\n    float invLen=(length(N)>1e-6)?(DETAIL/length(N)):0.0;\n    col=cm*((N.x+N.y+ADD_BIAS)+invLen);\n    col=pow(max(col,0.0),vec3(GAMMA));\n    _ac_out=vec4(col,1.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenSize, acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,62 @@
+{
+ "id": "rastro-de-cometa-ultra-motion",
+ "name": "Rastro de Cometa (Ultra Motion)",
+ "description": "Cometa brilhante com cauda cortando a cena.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "start",
+   "label": "Início",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 0.001,
+   "min": -1,
+   "max": 2
+  },
+  {
+   "id": "end",
+   "label": "Fim",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 0.001,
+   "min": -1,
+   "max": 2
+  },
+  {
+   "id": "progress",
+   "label": "Progresso",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "thick",
+   "label": "Espessura",
+   "type": "float",
+   "default": 0.015,
+   "min": 0.001,
+   "max": 0.08,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "color",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffffe08a"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 start;\nuniform float2 end;\nuniform float progress;\nuniform float thick;\nlayout(color) uniform half4 color;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    vec2 head=mix(start,end,progress);\n    vec2 rumo=end-start;\n    vec2 dir=dot(rumo,rumo)>1e-10?normalize(rumo):vec2(1.0,0.0);\n    vec2 toPt=uv-head;\n    float along=dot(toPt,-dir);\n    float across=length(toPt-(-dir)*along);\n    float line=smoothstep(thick,0.0,across);\n    float tail=smoothstep(0.4,0.0,along)*smoothstep(0.0,0.01,along);\n    float head_=exp(-length(toPt)*60.0);\n    float glow=line*tail+head_;\n    vec3 col=src.rgb+color.rgb*color.a*glow;\n    fragColor=vec4(col,max(src.a,glow));\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

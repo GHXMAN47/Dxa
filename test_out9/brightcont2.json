@@ -1,0 +1,30 @@
+{
+ "id": "brightcont2",
+ "name": "Brightcont2",
+ "description": "",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "brightness",
+   "label": "Brightness",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "contrast",
+   "label": "Contrast",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 3,
+   "step": 0.01
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float brightness;\nuniform float contrast;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main (float2 acScreenNorm){\n    float3x3 rgb2yuv=float3x3(0.299,0.587,0.114,-0.14713,-0.28886,0.436,0.615,-0.51499,-0.10001);\n    float3x3 yuv2rgb=float3x3(1.0,0.0,1.13983,1.0,-0.39465,-0.58060,1.0,2.03211,0.0);\n    vec4 texColor=_ac_tex(acScreenNorm);\n    vec3 rgb=texColor.rgb;\n    float a=texColor.a;\n    vec3 yuv=rgb*rgb2yuv;\n    yuv.x=(yuv.x-0.5*a)*(contrast+1.0)+0.5*a+brightness*a;\n    rgb=yuv*yuv2rgb;\n    _ac_out=vec4(rgb,a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

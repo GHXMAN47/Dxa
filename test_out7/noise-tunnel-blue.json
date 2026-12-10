@@ -1,0 +1,160 @@
+{
+ "id": "noise-tunnel-blue",
+ "name": "Noise Tunnel Blue",
+ "description": "Blue simplex FBM tunnel with rotation and optional whiteout (Shadertoy port)",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "SPEED",
+   "label": "Scroll Speed",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 10,
+   "step": 0.001,
+   "section": "TIME"
+  },
+  {
+   "id": "CYCLE",
+   "label": "Cycle Length (t2)",
+   "type": "float",
+   "default": 4,
+   "min": 0.5,
+   "max": 20,
+   "step": 0.01,
+   "section": "TIME"
+  },
+  {
+   "id": "ROT_Y",
+   "label": "Yaw (ay rad)",
+   "type": "float",
+   "default": 0,
+   "min": -3.1416,
+   "max": 3.1416,
+   "step": 0.001,
+   "section": "ROTATION"
+  },
+  {
+   "id": "ROT_X",
+   "label": "Pitch (ax rad)",
+   "type": "float",
+   "default": 0,
+   "min": -3.1416,
+   "max": 3.1416,
+   "step": 0.001,
+   "section": "ROTATION"
+  },
+  {
+   "id": "ROT_SPEED",
+   "label": "Angular Scroll Speed",
+   "type": "float",
+   "default": 0.3,
+   "min": -4,
+   "max": 4,
+   "step": 0.001,
+   "section": "ROTATION"
+  },
+  {
+   "id": "FBM_SCALE",
+   "label": "Start Scale",
+   "type": "float",
+   "default": 5,
+   "min": 0.5,
+   "max": 16,
+   "step": 0.01,
+   "section": "FBM NOISE"
+  },
+  {
+   "id": "FBM_OCT",
+   "label": "Octaves (1..8)",
+   "type": "float",
+   "default": 5,
+   "min": 1,
+   "max": 8,
+   "step": 1,
+   "section": "FBM NOISE"
+  },
+  {
+   "id": "FBM_PERSIST",
+   "label": "Persistence",
+   "type": "float",
+   "default": 0.75,
+   "min": 0.1,
+   "max": 1,
+   "step": 0.001,
+   "section": "FBM NOISE"
+  },
+  {
+   "id": "FOCAL_DEPTH",
+   "label": "Focal Depth",
+   "type": "float",
+   "default": 0.15,
+   "min": 0.005,
+   "max": 1,
+   "step": 0.001,
+   "section": "DEPTH_DISK"
+  },
+  {
+   "id": "DISK_MIN",
+   "label": "Disk Min Size",
+   "type": "float",
+   "default": 0.025,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.001,
+   "section": "DEPTH_DISK"
+  },
+  {
+   "id": "DISK_SCALE",
+   "label": "Disk Scale",
+   "type": "float",
+   "default": 1.5,
+   "min": 0,
+   "max": 4,
+   "step": 0.01,
+   "section": "DEPTH_DISK"
+  },
+  {
+   "id": "COLOR_BASE",
+   "label": "Base Color",
+   "type": "color",
+   "default": "#ff2766e6",
+   "section": "LOOK"
+  },
+  {
+   "id": "WHITE_GAIN",
+   "label": "White Spots Gain",
+   "type": "float",
+   "default": 0.35,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "section": "LOOK"
+  },
+  {
+   "id": "GAMMA",
+   "label": "Gamma",
+   "type": "float",
+   "default": 1,
+   "min": 0.2,
+   "max": 2.2,
+   "step": 0.01,
+   "section": "LOOK"
+  },
+  {
+   "id": "WHITEOUT_ix",
+   "label": "Whiteout Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Enabled",
+    "Disabled"
+   ],
+   "section": "LOOK"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float SPEED;\nuniform float CYCLE;\nuniform float ROT_Y;\nuniform float ROT_X;\nuniform float ROT_SPEED;\nuniform float FBM_SCALE;\nuniform float FBM_OCT;\nuniform float FBM_PERSIST;\nuniform float FOCAL_DEPTH;\nuniform float DISK_MIN;\nuniform float DISK_SCALE;\nlayout(color) uniform half4 COLOR_BASE;\nuniform float WHITE_GAIN;\nuniform float GAMMA;\nuniform int WHITEOUT_ix;\nint WHITEOUT_v;\nint _ac_WHITEOUT(int k) { if (k == 0) return 1; return 0; }\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec3 hash33(vec3 p3){\n    p3=fract(p3*vec3(0.1031,0.11369,0.13787));\n    p3+=dot(p3,p3.yxz+19.19);\n    return -1.0+2.0*fract(vec3((p3.x+p3.y)*p3.z,(p3.x+p3.z)*p3.y,(p3.y+p3.z)*p3.x));\n}\nfloat simplexNoise(vec3 p){\n    const float K1=0.333333333;\n    const float K2=0.166666667;\n    vec3 i=floor(p+(p.x+p.y+p.z)*K1);\n    vec3 d0=p-(i-(i.x+i.y+i.z)*K2);\n    vec3 e=step(vec3(0.0),d0-d0.yzx);\n    vec3 i1=e*(1.0-e.zxy);\n    vec3 i2=1.0-e.zxy*(1.0-e);\n    vec3 d1=d0-(i1-vec3(1.0)*K2);\n    vec3 d2=d0-(i2-vec3(2.0)*K2);\n    vec3 d3=d0-(vec3(1.0)-vec3(3.0)*K2);\n    vec4 h=max(0.6-vec4(dot(d0,d0),dot(d1,d1),dot(d2,d2),dot(d3,d3)),0.0);\n    vec4 n=h*h*h*h*vec4(dot(d0,hash33(i)),dot(d1,hash33(i+i1)),dot(d2,hash33(i+i2)),dot(d3,hash33(i+vec3(1.0))));\n    return dot(vec4(31.316),n);\n}\nfloat fbm3(vec3 p){\n    float f=0.0;\n    float scale=FBM_SCALE;\n    float amp=0.75;\n    int oct=int(clamp(FBM_OCT,1.0,8.0));\n    const int MAX_OCT=8;\n    for(int i=0; i<MAX_OCT; ++i){\n        if(i>=oct)break;\n        f+=simplexNoise(p*scale)*amp;\n        amp*=FBM_PERSIST;\n        scale*=2.0;\n    }\n    return min(f,1.0);\n}\nmat3 rotY(float a){\n    return mat3(cos(a),0.0,sin(a),0.0,1.0,0.0,-sin(a),0.0,cos(a));\n}\nmat3 rotX(float a){\n    return mat3(1.0,0.0,0.0,0.0,cos(a),sin(a),0.0,-sin(a),cos(a));\n}\nvoid _ac_main(){\n    vec2 R=acScreenSize;\n    vec2 frag=acScreenNorm*R;\n    float t2=max(CYCLE,1e-3);\n    float t=mod(acTime,t2)/t2;\n    vec2 q=frag/R;\n    vec2 p=(2.0*frag-R)/min(R.y,R.x);\n    p+=vec2(0.0,-0.1);\n    float ay=ROT_Y;\n    float ax=ROT_X;\n    mat3 m=rotX(ax)*rotY(ay);\n    vec3 v=vec3(p,1.0);\n    v=m*v;\n    float v_xy=length(v.xy);\n    float z=v.z/max(v_xy,1e-5);\n    float focal_depth=FOCAL_DEPTH;\n    float whiteoutSel=float(WHITEOUT_v);\n    if(whiteoutSel>0.5){\n        float wf=smoothstep(0.65,0.9,t);\n        focal_depth=mix(0.15,0.015,wf);\n    }\n    vec2 polar;\n    float p_len=length(v.xy);\n    polar.y=z*focal_depth+acTime*SPEED;\n    float a=atan(v.y,v.x);\n    a=0.5+0.5*a/3.141592653589793;\n    a-=acTime*ROT_SPEED;\n    float x=fract(a);\n    if(x>=0.5)x=1.0-x;\n    polar.x=x;\n    float val=0.45+0.55*fbm3(vec3(vec2(2.0,0.5)*polar,0.15*acTime));\n    val=clamp(val,0.0,1.0);\n    vec3 baseCol=COLOR_BASE.rgb;\n    vec3 col=baseCol*vec3(val);\n    vec3 white=WHITE_GAIN*vec3(smoothstep(0.55,1.0,val));\n    col+=white;\n    col=clamp(col,0.0,1.0);\n    float w_total=0.0;\n    float w_out=0.0;\n    if(whiteoutSel>0.5){\n        float w_in=abs(1.0-smoothstep(0.0,0.25,t));\n        w_out=abs(smoothstep(0.8,1.0,t));\n        w_total=max(w_in,w_out);\n    }\n    float disk_size=max(DISK_MIN,DISK_SCALE*w_out);\n    float disk_col=exp(-(p_len-disk_size)*4.0);\n    col+=clamp(vec3(disk_col),0.0,1.0);\n    if(whiteoutSel>0.5){\n        col=mix(col,vec3(1.0),w_total);\n    }\n    col=pow(max(col,0.0),vec3(GAMMA));\n    _ac_out=vec4(col,1.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    WHITEOUT_v = _ac_WHITEOUT(WHITEOUT_ix);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

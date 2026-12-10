@@ -1,0 +1,28 @@
+{
+ "id": "spill-suppressor",
+ "name": "Spill Suppressor",
+ "description": "O Spill Suppressor do AE: remove o verde/azul derramado da pessoa apos chroma key. EXATO.",
+ "category": "key",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "keyColor",
+   "label": "Color to Suppress",
+   "type": "color",
+   "default": "#00b050"
+  },
+  {
+   "id": "suppression",
+   "label": "Suppression",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 keyColor;\nuniform float suppression;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec4 src=_ac_tex(acScreenNorm);\n    vec3 saida=src.rgb;\n    if(keyColor.g>keyColor.r&&keyColor.g>keyColor.b){\n        float limite=max(src.r,src.b);\n        saida.g=mix(src.g,min(src.g,limite),suppression);\n    }\n    else if(keyColor.b>keyColor.r&&keyColor.b>keyColor.g){\n        float limite=max(src.r,src.g);\n        saida.b=mix(src.b,min(src.b,limite),suppression);\n    }\n    else {\n        float limite=max(src.g,src.b);\n        saida.r=mix(src.r,min(src.r,limite),suppression);\n    }\n    fragColor=vec4(saida,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

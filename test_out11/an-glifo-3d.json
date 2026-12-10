@@ -1,0 +1,36 @@
+{
+ "id": "an-glifo-3d",
+ "name": "Anáglifo 3D",
+ "description": "Separa a camada em canais vermelho e ciano para visualização com óculos 3D.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "shift",
+   "label": "Deslocamento",
+   "type": "float",
+   "default": 8,
+   "min": 0,
+   "max": 80,
+   "step": 0.5
+  },
+  {
+   "id": "angleDeg",
+   "label": "Ângulo",
+   "type": "float",
+   "default": 0,
+   "min": -180,
+   "max": 180,
+   "step": 1
+  },
+  {
+   "id": "desat_on",
+   "label": "Dessaturar fonte",
+   "type": "switch",
+   "default": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float shift;\nuniform float angleDeg;\nuniform float desat_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main (float2 acScreenNorm){\n    vec2 uv=acScreenNorm;\n    float a=radians(angleDeg);\n    vec2 dir=vec2(cos(a),sin(a))/size;\n    vec2 off=dir*shift;\n    vec4 left=_ac_tex(uv-off);\n    vec4 right=_ac_tex(uv+off);\n    vec3 lRgb=left.rgb;\n    vec3 rRgb=right.rgb;\n    if((desat_on>0.5)){\n        lRgb=vec3(dot(lRgb,vec3(0.2126,0.7152,0.0722)));\n        rRgb=vec3(dot(rRgb,vec3(0.2126,0.7152,0.0722)));\n    }\n    vec3 col=vec3(lRgb.r,rRgb.g,rRgb.b);\n    float alpha=max(left.a,right.a);\n    fragColor=vec4(col,alpha);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

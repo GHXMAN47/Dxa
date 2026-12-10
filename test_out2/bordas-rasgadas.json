@@ -1,0 +1,62 @@
+{
+ "id": "bordas-rasgadas",
+ "name": "Bordas rasgadas",
+ "description": "Come a borda da camada com ruído: papel rasgado, giz, tinta seca.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "border",
+   "label": "Profundidade",
+   "type": "float",
+   "default": 14,
+   "min": 0,
+   "max": 120,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "scale",
+   "label": "Tamanho do grão",
+   "type": "float",
+   "default": 1,
+   "min": 0.05,
+   "max": 6,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "octaves",
+   "label": "Complexidade",
+   "type": "float",
+   "default": 4,
+   "min": 1,
+   "max": 8,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "sharpness",
+   "label": "Nitidez do corte",
+   "type": "float",
+   "default": 0.12,
+   "min": 0.005,
+   "max": 0.5,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "evolution",
+   "label": "Evolução",
+   "type": "float",
+   "default": 0,
+   "min": -20,
+   "max": 20,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float border;\nuniform float scale;\nuniform float octaves;\nuniform float sharpness;\nuniform float evolution;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst int MAX_OCTAVES=8;\nfloat hash21(vec2 p){\n    p=fract(p*vec2(127.1,311.7));\n    p+=dot(p,p+34.23);\n    return fract(p.x*p.y);\n}\nfloat valueNoise(vec2 p){\n    vec2 cell=floor(p);\n    vec2 f=fract(p);\n    vec2 w=f*f*(3.0-2.0*f);\n    float a=hash21(cell);\n    float b=hash21(cell+vec2(1.0,0.0));\n    float c=hash21(cell+vec2(0.0,1.0));\n    float d=hash21(cell+vec2(1.0,1.0));\n    return mix(mix(a,b,w.x),mix(c,d,w.x),w.y);\n}\nfloat fbm(vec2 p,int levels){\n    float sum=0.0;\n    float amplitude=1.0;\n    float norm=0.0;\n    for(int i=0; i<MAX_OCTAVES; i++){\n        if(i>=levels)break;\n        sum+=valueNoise(p)*amplitude;\n        norm+=amplitude;\n        p*=2.0;\n        amplitude*=0.5;\n    }\n    return sum/max(norm,0.0001);\n}\nvoid _ac_main(){\n    int levels=clamp(int(octaves+0.5),1,MAX_OCTAVES);\n    vec2 p=acScreenNorm*vec2(acAspect,1.0)/max(scale,0.01)*12.0+vec2(evolution);\n    vec2 shift=vec2(fbm(p,levels)-0.5,fbm(p+vec2(19.3,7.7),levels)-0.5)*border*acEscalaDePixel*acTexelSize*2.0;\n    vec4 color=_ac_tex(clamp(acScreenNorm+shift,0.0,1.0));\n    float alpha=smoothstep(0.5-sharpness,0.5+sharpness,color.a);\n    fragColor=vec4(color.rgb,alpha);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

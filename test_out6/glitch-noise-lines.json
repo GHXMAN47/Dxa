@@ -1,0 +1,62 @@
+{
+ "id": "glitch-noise-lines",
+ "name": "Glitch Noise Lines",
+ "description": "Shadertoy-style simplex-noise horizontal glitch with line interference",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "SPEED",
+   "label": "Speed",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "section": "CONTROLS"
+  },
+  {
+   "id": "DISPLACE",
+   "label": "Displace",
+   "type": "float",
+   "default": 0.25,
+   "min": 0,
+   "max": 1,
+   "step": 0.005,
+   "section": "CONTROLS"
+  },
+  {
+   "id": "INTERF",
+   "label": "Interference",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "CONTROLS"
+  },
+  {
+   "id": "SHIFT",
+   "label": "Chroma Shift",
+   "type": "float",
+   "default": 0.05,
+   "min": 0,
+   "max": 0.2,
+   "step": 0.005,
+   "section": "CONTROLS"
+  },
+  {
+   "id": "LINE_SCALE",
+   "label": "Line Scale (1/px)",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.05,
+   "max": 2,
+   "step": 0.05,
+   "section": "CONTROLS"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float SPEED;\nuniform float DISPLACE;\nuniform float INTERF;\nuniform float SHIFT;\nuniform float LINE_SCALE;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec3 mod289(vec3 x){\n    return x-floor(x*(1.0/289.0))*289.0;\n}\nvec2 mod289(vec2 x){\n    return x-floor(x*(1.0/289.0))*289.0;\n}\nvec3 permute(vec3 x){\n    return mod289(((x*34.0)+1.0)*x);\n}\nfloat snoise(vec2 v){\n    const vec4 C=vec4(0.211324865405187,0.366025403784439,-0.577350269189626,0.024390243902439);\n    vec2 i=floor(v+dot(v,C.yy));\n    vec2 x0=v-i+dot(i,C.xx);\n    vec2 i1=(x0.x>x0.y)?vec2(1.0,0.0):vec2(0.0,1.0);\n    vec4 x12=x0.xyxy+C.xxzz;\n    x12.xy-=i1;\n    i=mod289(i);\n    vec3 p=permute(permute(i.y+vec3(0.0,i1.y,1.0))+i.x+vec3(0.0,i1.x,1.0));\n    vec3 m=max(0.5-vec3(dot(x0,x0),dot(x12.xy,x12.xy),dot(x12.zw,x12.zw)),0.0);\n    m=m*m;\n    m=m*m;\n    vec3 x=2.0*fract(p*C.www)-1.0;\n    vec3 h=abs(x)-0.5;\n    vec3 ox=floor(x+0.5);\n    vec3 a0=x-ox;\n    m*=1.79284291400159-0.85373472095314*(a0*a0+h*h);\n    vec3 g;\n    g.x=a0.x*x0.x+h.x*x0.y;\n    g.yz=a0.yz*x12.xz+h.yz*x12.yw;\n    return 130.0*dot(m,g);\n}\nfloat rand(vec2 co){\n    return fract(sin(dot(co,vec2(12.9898,78.233)))*43758.5453);\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec2 fragCoord=uv*acScreenSize;\n    float time_=acTime*SPEED;\n    float n=max(0.0,snoise(vec2(time_,uv.y*0.3))-0.3)*(1.0/0.7);\n    n+=(snoise(vec2(time_*10.0,uv.y*2.4))-0.5)*0.15;\n    float xpos=uv.x-n*n*DISPLACE;\n    vec2 sUV=vec2(xpos,uv.y);\n    vec4 c=_ac_tex(clamp(sUV,0.0,1.0));\n    c.rgb=mix(c.rgb,vec3(rand(vec2(uv.y*time_))),n*INTERF);\n    if(floor(mod(fragCoord.y*LINE_SCALE,2.0))==0.0){\n        c.rgb*=1.0-(0.15*n);\n    }\n    float sh=n*SHIFT;\n    float gx=clamp(xpos+sh,0.0,1.0);\n    float bx=clamp(xpos-sh,0.0,1.0);\n    c.g=mix(c.r,_ac_tex(vec2(gx,uv.y)).g,0.25);\n    c.b=mix(c.r,_ac_tex(vec2(bx,uv.y)).b,0.25);\n    _ac_out=c;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

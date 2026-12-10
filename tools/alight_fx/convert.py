@@ -11,10 +11,11 @@ AUTHOR = "Toji Motion & Tanryu"
 LICENCE = "GPL-3.0"
 EXCLUDED = {"com.alightcreative.effects.deepglow", "com.alightcreative.effects.denoise",
             "com.alightcreative.effects.hsl", "com.alightcreative.fourcolorgradientnew"}
-CATEGORIES = {"color", "blur", "distort", "stylize", "noise", "procedural", "repeat", "key", "opacity", "move", "beat", "3d", "text", "other"}
-CATEGORY_MAP = {"drawing": "stylize", "matte": "opacity", "transform": "move", "generate": "procedural", "light": "stylize", "keying": "key"}
+CATEGORIES = {"color", "blur", "distort", "stylize", "procedural", "repeat", "key", "opacity", "move", "beat", "3d", "text", "other"}
+CATEGORY_MAP = {"drawing": "stylize", "matte": "opacity", "transform": "move", "generate": "procedural", "light": "stylize", "keying": "key", "noise": "procedural", "expressao": "expression", "expression": "expression", "control": "expression"}
 TAG_CATEGORIES = [("procedural", "procedural"), ("particles", "procedural"), ("blur", "blur"), ("distort", "distort"),
-                  ("color", "color"), ("3d", "3d"), ("glitch", "stylize"), ("stylize", "stylize"), ("drawing", "stylize")]
+                  ("color", "color"), ("3d", "3d"), ("glitch", "stylize"), ("stylize", "stylize"), ("drawing", "stylize"),
+                  ("noise", "procedural")]
 
 SKSL_RESERVED = set("""saturate unpremul toLinearSrgb fromLinearSrgb half half2 half3 half4 half2x2 half3x3 half4x4 float2 float3 float4
 float2x2 float3x3 float4x4 int2 int3 int4 bool2 bool3 bool4 short short2 short3 short4 shader colorFilter blender sample eval inline
@@ -42,7 +43,7 @@ DESC_FIXES = {
 
 TOKEN = re.compile(r"""
     (?P<ws>\s+)
-  | (?P<num>(?:\d+\.\d*|\.\d+|\d+)(?:[eE][+-]?\d+)?[fFuU]?)
+  | (?P<num>(?:0[xX][0-9A-Fa-f]+|\d+\.\d*|\.\d+|\d+)(?:[eE][+-]?\d+)?[fFuU]?)
   | (?P<id>[A-Za-z_]\w*)
   | (?P<op>\+\+|--|\+=|-=|\*=|/=|%=|==|!=|<=|>=|&&|\|\||\^\^|<<=|>>=|<<|>>|&=|\|=|\^=|[-+*/%<>=!&|^~?:;,.(){}\[\]#])
 """, re.X)
@@ -599,9 +600,13 @@ def convert_params(root, strings):
         label = text_of(label_ref, strings, fallback=readable(ident)) or readable(ident)
         label = label[:60]
         if tag == "texture":
-            if node.get("srcType") != "content":
-                raise Unsupported(f"texture {node.get('srcType')}")
+            # Accept both src="content" and srcType="content" for compatibility
+            src_type = node.get("srcType") or node.get("src")
+            if src_type != "content":
+                raise Unsupported(f"texture {src_type}")
             textures.add(ident)
+            # Replace texture identifier with texture unit index (0 for content)
+            repl[ident] = ["0"]
             continue
         if tag == "param":
             tag = node.get("type") or "slider"
@@ -628,7 +633,7 @@ def convert_params(root, strings):
             if not re.fullmatch(r"#[0-9A-Fa-f]{8}|#[0-9A-Fa-f]{6}", d):
                 d = "#FFFFFFFF"
             p = {"id": name, "label": label, "type": "color", "default": d.lower()}
-            uniforms.append(f"layout(color) uniform float4 {name};")
+            uniforms.append(f"layout(color) uniform half4 {name};")
         elif tag == "point":
             name = pid(ident)
             d = [num(x) for x in (node.get("default") or "0,0").split(",")][:2]
@@ -654,15 +659,15 @@ def convert_params(root, strings):
             index = values.index(dv) if dv in values else 0
             if values == list(range(len(values))):
                 name = pid(ident)
-                uniforms.append(f"uniform int {name};")
+                uniforms.append(f"uniform float {name};")
             else:
                 name = ident + "_ix"
                 used_ids.add(name)
-                uniforms.append(f"uniform int {name};")
+                uniforms.append(f"uniform float {name};")
                 cases = " ".join(f"if (k == {k}) return {v};" for k, v in enumerate(values[:-1]))
                 uniforms.append(f"int {ident}_v;")
                 uniforms.append(f"int _ac_{ident}(int k) {{ {cases} return {values[-1]}; }}")
-                setup.append(f"{ident}_v = _ac_{ident}({name});")
+                setup.append(f"{ident}_v = _ac_{ident}(int({name}));")
                 repl[ident] = [ident + "_v"]
             p = {"id": name, "label": label, "type": "choice", "default": index, "options": options}
         elif tag == "xyz":
@@ -712,6 +717,14 @@ AUTO = {
     "acLayerPivot": "float2 acLayerPivot;",
     "acLayerToScreen": "float4x4 acLayerToScreen;",
     "_ac_fc": "float4 _ac_fc;",
+    # Nova-specific uniforms
+    "acTamanhoDaTela": "float2 acTamanhoDaTela;",
+    "acTamanhoDaCamada": "float2 acTamanhoDaCamada;",
+    "acCamadaParaTela": "float3x3 acCamadaParaTela;",
+    "acParaTela": "float3x3 acParaTela;",
+    # Nova built-ins that map to existing uniforms
+    "acResolution": "float2 acResolution;",
+    "acEscalaDePixel": "float acEscalaDePixel;",
 }
 
 
@@ -731,7 +744,7 @@ def drop_sampler_params(toks, textures):
     res, i = [], 0
     while i < len(out):
         t = out[i]
-        if t == "(" and res and is_ident(res[-1]) and res[-1] not in ("texture2DCv", "texture2D", "texture", "texture2DLod", "textureLod"):
+        if t == "(" and res and is_ident(res[-1]) and res[-1] not in ("texture2DCv", "texture2D", "texture", "texture2DLod", "textureLod", "texelFetch", "textureSize"):
             close = match_close(out, i)
             args = split_top(out[i + 1:close], ",")
             kept = [a for a in args if not any(a in ([x, ".", "texture"], [x]) for x in textures)]
@@ -803,6 +816,18 @@ def translate(src, params_repl, textures, setup, param_bounds):
             reads = True
             i = close + 1
             continue
+        # Nova-specific: texelFetch and textureSize use integer texture units (not samplers)
+        # Allow them to use texture identifiers as first argument
+        if t in ("texelFetch", "textureSize") and i + 1 < len(toks) and toks[i + 1] == "(":
+            close = match_close(toks, i + 1)
+            args = split_top(toks[i + 2:close], ",")
+            first = args[0]
+            if not any(first in ([x, ".", "texture"], [x]) for x in textures):
+                raise Unsupported(f"{t} reads {''.join(first)}")
+            # Keep all arguments - function replacement will handle the rename
+            out += [t, "("] + [tok for arg in args for tok in (arg + [","] if arg != args[-1] else arg)] + [")"]
+            i = close + 1
+            continue
         if t in textures and i + 2 < len(toks) and toks[i + 1] == "." and toks[i + 2] == "size":
             out += ["acScreenSize"]
             i += 3
@@ -839,6 +864,54 @@ def translate(src, params_repl, textures, setup, param_bounds):
             out.append("_ac_main")
         elif t == "iTime" and "iTime" not in declared:
             out.append("acTime")
+        elif t == "acResolution" and "acResolution" not in declared:
+            out.append("size")
+        elif t == "acEscalaDePixel" and "acEscalaDePixel" not in declared:
+            out.append("acEscalaDePixel")
+        elif t == "acTexelSize" and "acTexelSize" not in declared:
+            # Nova's acTexelSize = 1.0 / acScreenSize
+            out += ["float2(", "1.0", ")", "/", "acScreenSize"]
+        else:
+            out.append(t)
+    toks = out
+    # Replace GLSL types not available in Skia ES2 (uint, uvec2, uvec3, uvec4, mat2, mat3, mat4, etc.)
+    type_replacements = {
+        "uint": "int",
+        "uvec2": "ivec2",
+        "uvec3": "ivec3",
+        "uvec4": "ivec4",
+        "mat2": "float2x2",
+        "mat3": "float3x3",
+        "mat4": "float4x4",
+    }
+    out = []
+    for t in toks:
+        if t in type_replacements:
+            out.append(type_replacements[t])
+        else:
+            out.append(t)
+    toks = out
+    # Replace GLSL functions not available in Skia ES2
+    func_replacements = {
+        "inverse": "_nova_inverse_mat3",
+        "isinf": "_nova_isinf",
+        "isnan": "_nova_isnan",
+        "texelFetch": "_nova_texelFetch",
+        "textureSize": "_nova_textureSize",
+        "uintBitsToFloat": "_nova_uintBitsToFloat",
+        "floatBitsToUint": "_nova_floatBitsToUint",
+        "intBitsToFloat": "_nova_intBitsToFloat",
+        "floatBitsToInt": "_nova_floatBitsToInt",
+        "acPontoNoBuffer": "_nova_acPontoNoBuffer",
+        "min": "_nova_min",
+        "max": "_nova_max",
+        "unpackHalf2x16": "_nova_unpackHalf2x16",
+        "packHalf2x16": "_nova_packHalf2x16",
+    }
+    out = []
+    for k, t in enumerate(toks):
+        if t in func_replacements:
+            out.append(func_replacements[t])
         else:
             out.append(t)
     toks = out
@@ -851,63 +924,718 @@ def translate(src, params_repl, textures, setup, param_bounds):
     return toks, reads, loops.rewritten
 
 
+def fix_float_vector_division(body):
+    """Fix cases where float literals are divided by vector variables.
+    e.g., '1.0 / acScreenSize' -> 'vec2(1.0) / acScreenSize'
+    Also handles: '1.0 / size' -> 'vec2(1.0) / size' etc.
+    """
+    # Known vector uniforms/variables and their types
+    vector_vars = {
+        'size': 'float2',
+        'visible': 'float4',
+        'layer': 'float2',
+        'fromLayer': 'float3x3',
+        'toLayer': 'float3x3',
+        'acScreenSize': 'float2',
+        'acScreenNorm': 'float2',
+        'acPreviewSize': 'float2',
+        'acLayerSize': 'float2',
+        'acLayerCenter': 'float2',
+        'acLayerPivot': 'float2',
+        'acLayerCenterNorm': 'float2',
+        'acLayerNorm': 'float2',
+        'acTamanhoDaTela': 'float2',
+        'acTamanhoDaCamada': 'float2',
+        'acCamadaParaTela': 'float3x3',
+        'acParaTela': 'float3x3',
+        '_ac_scale': 'float2',
+        '_ac_p': 'float2',
+        '_ac_fc': 'float4',
+    }
+    
+    import re
+    lines = body.split('\n')
+    out_lines = []
+    
+    for line in lines:
+        # Look for patterns like: float_literal / vector_var
+        # Match: number / identifier
+        # We need to be careful not to match things like: 1.0 / 2.0
+        def replace_div(match):
+            num = match.group(1)
+            op = match.group(2)
+            var = match.group(3)
+            # Check if the variable is a known vector type
+            if var in vector_vars:
+                vec_type = vector_vars[var]
+                if vec_type in ('float2', 'float3', 'float4'):
+                    dim = int(vec_type[-1])
+                    return f'{vec_type}({num}) {op} {var}'
+            return match.group(0)
+        
+        # Also handle: vector_var / float_literal
+        def replace_div_rev(match):
+            var = match.group(1)
+            op = match.group(2)
+            num = match.group(3)
+            if var in vector_vars:
+                vec_type = vector_vars[var]
+                if vec_type in ('float2', 'float3', 'float4'):
+                    dim = int(vec_type[-1])
+                    return f'{var} {op} {vec_type}({num})'
+            return match.group(0)
+        
+        # Pattern: number / ident (with optional parens around ident)
+        line = re.sub(r'(\d+\.\d*|\d+)\s*(/)\s*\(?([a-zA-Z_]\w*)\)?', replace_div, line)
+        # Pattern: ident / number (with optional parens around ident)
+        line = re.sub(r'\(?([a-zA-Z_]\w*)\)?\s*(/)\s*(\d+\.\d*|\d+)', replace_div_rev, line)
+        
+        out_lines.append(line)
+    
+    return '\n'.join(out_lines)
+
+
+def extract_global_vars(body):
+    """Extract global variable declarations from shader body and return modified body and list of vars."""
+    lines = body.split("\n")
+    out_lines = []
+    global_vars = []  # list of (type, name, initializer)
+    in_function = False
+    brace_depth = 0
+    
+    for line in lines:
+        stripped = line.strip()
+        # Track function scope
+        if "{" in line:
+            brace_depth += line.count("{")
+        if "}" in line:
+            brace_depth -= line.count("}")
+        
+        # Detect function definition (return type + name + (params) at brace_depth 0)
+        is_func_def = False
+        if brace_depth == 1 and "(" in stripped and ")" in stripped and not stripped.startswith("//"):
+            # Check if it looks like a function definition
+            before_paren = stripped.split("(")[0].strip()
+            if before_paren and not before_paren.startswith("if") and not before_paren.startswith("for") and not before_paren.startswith("while"):
+                is_func_def = True
+        
+        if is_func_def:
+            in_function = True
+        elif brace_depth == 0 and in_function:
+            in_function = False
+        
+        # Check for global variable declaration (at brace_depth 0, not in function)
+        if brace_depth == 0 and not in_function and stripped and not stripped.startswith("//") and not stripped.startswith("#"):
+            # Match type name [= value] ; pattern (including comma-separated: type a, b, c;)
+            import re
+            m = re.match(r"^(const\s+)?(bool|int|float|vec[2-4]|ivec[2-4]|bvec[2-4]|mat[2-4]|half|half[2-4]|float[2-4])\s+([^;]+);$", stripped)
+            if m:
+                is_const = m.group(1) is not None
+                var_type = m.group(2)
+                # Split comma-separated names
+                var_names_part = m.group(3).strip()
+                var_names = [v.strip().split('=')[0].strip() for v in var_names_part.split(',')]
+                if not is_const:
+                    for var_name in var_names:
+                        global_vars.append((var_type, var_name, None))
+                    continue  # Skip this line (will be moved to main)
+        out_lines.append(line)
+    
+    return "\n".join(out_lines), global_vars
+
+
+def update_ac_main_signature(body, vars_list):
+    """Update _ac_main function signature to accept vars as parameters.
+    vars_list can be tuples of (type, name) or (type, name, initializer).
+    The new parameters are ordered to match the call order (vars_list order).
+    """
+    lines = body.split("\n")
+    out_lines = []
+    
+    for line in lines:
+        stripped = line.strip()
+        # Find _ac_main function definition (handle various formatting)
+        if stripped.startswith("void _ac_main"):
+            # Check if it has parameters
+            if "(" in stripped and ")" in stripped:
+                # Has parameter list
+                before_paren = stripped.split("(")[0].strip()
+                after_paren = stripped.split(")", 1)[1] if ")" in stripped else ""
+                # Build parameter list from vars_list order (matching call order)
+                new_params = []
+                seen = set()
+                for var_type, var_name, *rest in vars_list:
+                    if var_name not in seen:
+                        new_params.append((var_type, var_name))
+                        seen.add(var_name)
+                
+                new_params_str = ", ".join(f"{t} {n}" for t, n in new_params)
+                out_lines.append(f"{before_paren} ({new_params_str}){after_paren}")
+            else:
+                out_lines.append(line)
+        else:
+            out_lines.append(line)
+    
+    return "\n".join(out_lines)
+
+
+def update_function_signatures(body, global_vars):
+    """Update all function signatures that use global vars to accept them as parameters."""
+    # Preserve declaration order
+    global_var_names = [name for _, name, _ in global_vars]
+    global_var_types = {name: var_type for var_type, name, _ in global_vars}
+    global_var_names_set = set(global_var_names)
+    
+    lines = body.split("\n")
+    func_uses_globals = set()
+    
+    # First pass: identify functions that use global vars
+    # We need to parse function definitions properly
+    brace_depth = 0
+    in_function = False
+    current_func_name = None
+    
+    for line in lines:
+        stripped = line.strip()
+        if "{" in line:
+            brace_depth += line.count("{")
+        if "}" in line:
+            brace_depth -= line.count("}")
+        
+        # Detect function definition: return_type name(params) {  OR  name(params) {
+        # At brace_depth 1, we're at the opening brace of a function
+        is_func_def = False
+        if brace_depth == 1 and "(" in stripped and ")" in stripped and not stripped.startswith("//"):
+            before_paren = stripped.split("(")[0].strip()
+            # Check if it looks like a function definition (has return type or is a known function pattern)
+            # Valid function defs: "void name", "float name", "vec2 name", "int name", etc. followed by name
+            # Also handle "name(params)" for functions without explicit return type (though rare in GLSL)
+            parts = before_paren.split()
+            if len(parts) >= 1:
+                # Last part should be the function name
+                # First parts (if any) should be return type
+                potential_name = parts[-1]
+                # Check if it's a valid identifier (not a keyword, not an assignment)
+                if potential_name and not potential_name.startswith("if") and not potential_name.startswith("for") and not potential_name.startswith("while") and "=" not in potential_name:
+                    # Additional check: the line should end with "{" or have "{" after the params
+                    if "{" in stripped:
+                        is_func_def = True
+        
+        if is_func_def:
+            in_function = True
+            before_paren = stripped.split("(")[0].strip()
+            current_func_name = before_paren.split()[-1] if before_paren else None
+        elif brace_depth == 0 and in_function:
+            in_function = False
+            current_func_name = None
+        
+        # Check if this line uses any global var
+        if in_function and current_func_name:
+            for gv_name in global_var_names:
+                # Use word boundary to avoid partial matches
+                import re
+                if re.search(rf"\b{re.escape(gv_name)}\b", stripped):
+                    func_uses_globals.add(current_func_name)
+    
+    # Second pass: update function signatures and calls
+    brace_depth = 0
+    in_function = False
+    current_func_name = None
+    out_lines = []
+    
+    for line in lines:
+        stripped = line.strip()
+        if "{" in line:
+            brace_depth += line.count("{")
+        if "}" in line:
+            brace_depth -= line.count("}")
+        
+        # Detect function definition
+        is_func_def = False
+        if brace_depth == 1 and "(" in stripped and ")" in stripped and not stripped.startswith("//"):
+            before_paren = stripped.split("(")[0].strip()
+            parts = before_paren.split()
+            if len(parts) >= 1:
+                potential_name = parts[-1]
+                if potential_name and not potential_name.startswith("if") and not potential_name.startswith("for") and not potential_name.startswith("while") and "=" not in potential_name:
+                    if "{" in stripped:
+                        is_func_def = True
+        
+        if is_func_def:
+            in_function = True
+            before_paren = stripped.split("(")[0].strip()
+            current_func_name = before_paren.split()[-1] if before_paren else None
+            # Update signature if this function uses globals
+            if current_func_name in func_uses_globals:
+                before_paren = stripped.split("(")[0].strip()
+                after_paren = stripped.split(")", 1)[1] if ")" in stripped else ""
+                params_inside = stripped.split("(", 1)[1].split(")")[0].strip()
+                # Add global var parameters (in declaration order)
+                new_params = []
+                if params_inside:
+                    new_params.append(params_inside)
+                for gv_name in global_var_names:
+                    if gv_name in global_var_types:
+                        new_params.append(f"{global_var_types[gv_name]} {gv_name}")
+                new_params_str = ", ".join(new_params)
+                out_lines.append(f"{before_paren} ({new_params_str}){after_paren}")
+                continue
+        elif brace_depth == 0 and in_function:
+            in_function = False
+            current_func_name = None
+        
+        # Update function calls to functions that use globals
+        updated_line = line
+        for func_name in func_uses_globals:
+            # Find function calls with balanced parentheses
+            updated_line = replace_function_calls(updated_line, func_name, global_var_names, global_var_types)
+        
+        out_lines.append(updated_line)
+    
+    return "\n".join(out_lines)
+
+
+def replace_function_calls(line, func_name, global_var_names, global_var_types):
+    """Replace calls to func_name with added global var arguments, handling nested parentheses."""
+    import re
+    result = []
+    i = 0
+    pattern = rf"\b{re.escape(func_name)}\s*\("
+    while i < len(line):
+        # Check for function call at current position
+        match = re.match(pattern, line[i:])
+        if match:
+            # Found function name followed by (
+            result.append(line[i:i+match.end()])
+            i += match.end()
+            # Now find the matching closing parenthesis
+            paren_count = 1
+            args_start = i
+            while i < len(line) and paren_count > 0:
+                if line[i] == '(':
+                    paren_count += 1
+                elif line[i] == ')':
+                    paren_count -= 1
+                i += 1
+            # i is now after the matching )
+            args = line[args_start:i-1]  # exclude the closing )
+            # Build new call with global vars appended (in declaration order)
+            new_args = []
+            if args.strip():
+                new_args.append(args.strip())
+            for gv_name in global_var_names:
+                if gv_name in global_var_types:
+                    new_args.append(gv_name)
+            result.append(f"{', '.join(new_args)})")
+        else:
+            result.append(line[i])
+            i += 1
+    return "".join(result)
+
+
+def replace_clamp_calls(code):
+    """Replace clamp() calls with type-specific versions for int/ivec types."""
+    import re
+    result = []
+    i = 0
+    while i < len(code):
+        # Look for "clamp(" 
+        if code[i:].startswith("clamp("):
+            i += 6  # len("clamp(")
+            # Find matching closing parenthesis, handling ternary operators
+            paren_count = 1
+            ternary_depth = 0
+            args_start = i
+            while i < len(code) and paren_count > 0:
+                ch = code[i]
+                if ch == '(' or ch == '[' or ch == '{':
+                    paren_count += 1
+                elif ch == ')' or ch == ']' or ch == '}':
+                    paren_count -= 1
+                elif ch == '?' and paren_count == 1:
+                    ternary_depth += 1
+                elif ch == ':' and paren_count == 1 and ternary_depth > 0:
+                    ternary_depth -= 1
+                i += 1
+            # i is now after the matching )
+            args_str = code[args_start:i-1]  # exclude the closing )
+            # Parse arguments (split by comma at depth 0, ignoring ternary)
+            args = []
+            cur = []
+            depth = 0
+            ternary_depth = 0
+            for ch in args_str:
+                if ch == '(' or ch == '[' or ch == '{':
+                    depth += 1
+                    cur.append(ch)
+                elif ch == ')' or ch == ']' or ch == '}':
+                    depth -= 1
+                    cur.append(ch)
+                elif ch == '?' and depth == 0:
+                    ternary_depth += 1
+                    cur.append(ch)
+                elif ch == ':' and depth == 0 and ternary_depth > 0:
+                    ternary_depth -= 1
+                    cur.append(ch)
+                elif ch == ',' and depth == 0 and ternary_depth == 0:
+                    args.append("".join(cur).strip())
+                    cur = []
+                else:
+                    cur.append(ch)
+            if cur:
+                args.append("".join(cur).strip())
+            
+            # Determine replacement based on arguments
+            # Only replace with int/ivec versions if ALL arguments appear to be int types
+            replacement = "clamp"
+            if len(args) >= 3:
+                first_arg = args[0]
+                if first_arg.startswith("ivec2("):
+                    replacement = "_nova_clamp_ivec2"
+                elif first_arg.startswith("ivec3("):
+                    replacement = "_nova_clamp_ivec3"
+                elif first_arg.startswith("ivec4("):
+                    replacement = "_nova_clamp_ivec4"
+                else:
+                    # Check if ALL args look like int (no decimal point, no 'f'/'F', not starting with float/vec/half)
+                    def looks_like_int(arg):
+                        arg = arg.strip()
+                        if any(c in arg for c in '.fF'):
+                            return False
+                        if arg.startswith(("float", "vec", "half")):
+                            return False
+                        # Check for float literals like 1.0, 0.5, etc.
+                        # Also check for function calls that return float
+                        return True
+                    
+                    if all(looks_like_int(arg) for arg in args[:3]):
+                        replacement = "_nova_clamp_int"
+            
+            # Add the replacement function name and arguments
+            result.append(replacement + "(" + args_str + ")")
+        else:
+            result.append(code[i])
+            i += 1
+    return "".join(result)
+
+
+def replace_mod_operator(code):
+    """Replace % operator with _nova_mod_int function calls."""
+    # This is a simplified replacement that handles common patterns:
+    # - var % var
+    # - var % constant
+    # - (expr) % var/constant
+    # We scan for % at paren_depth 0 and replace with function call
+    result = []
+    i = 0
+    while i < len(code):
+        if code[i] == '%':
+            # Found % operator. Need to find left and right operands.
+            # Left operand: scan backwards to find the start of the expression
+            # Right operand: scan forwards to find the end of the expression
+            
+            # Find left operand (scan backwards)
+            left_end = i
+            left_start = find_left_operand(code, i)
+            left_operand = code[left_start:left_end].strip()
+            
+            # Find right operand (scan forwards)
+            right_start = i + 1
+            right_end = find_right_operand(code, i + 1)
+            right_operand = code[right_start:right_end].strip()
+            
+            # Replace with function call
+            # Remove the left operand from result (it was already added)
+            # We need to backtrack in result to remove the left operand
+            result_str = "".join(result)
+            if result_str.endswith(left_operand):
+                result_str = result_str[:-len(left_operand)]
+                result = [result_str]
+            
+            result.append(f"_nova_mod_int({left_operand}, {right_operand})")
+            i = right_end
+        else:
+            result.append(code[i])
+            i += 1
+    return "".join(result)
+
+
+def find_left_operand(code, pos):
+    """Find the start of the left operand of an operator at pos."""
+    # Scan backwards, tracking paren depth
+    depth = 0
+    i = pos - 1
+    # Skip whitespace
+    while i >= 0 and code[i].isspace():
+        i -= 1
+    end = i + 1
+    while i >= 0:
+        ch = code[i]
+        if ch == ')' or ch == ']' or ch == '}':
+            depth += 1
+        elif ch == '(' or ch == '[' or ch == '{':
+            depth -= 1
+            if depth < 0:
+                break
+        elif depth == 0 and ch in '+-*/%<>=!&|^~?:,;':
+            # Found another operator at same depth
+            break
+        i -= 1
+    return i + 1
+
+
+def find_right_operand(code, pos):
+    """Find the end of the right operand of an operator at pos-1."""
+    # Scan forwards, tracking paren depth
+    depth = 0
+    i = pos
+    # Skip whitespace
+    while i < len(code) and code[i].isspace():
+        i += 1
+    start = i
+    while i < len(code):
+        ch = code[i]
+        if ch == '(' or ch == '[' or ch == '{':
+            depth += 1
+        elif ch == ')' or ch == ']' or ch == '}':
+            depth -= 1
+            if depth < 0:
+                break
+        elif depth == 0 and ch in '+-*/%<>=!&|^~?:,;':
+            # Found another operator at same depth
+            break
+        i += 1
+    return i
+
+
 def build_sksl(toks, uniforms, setup, reads, y_up):
     used = set(toks) | {w for line in setup for w in re.findall(r"\w+", line)}
     needs_layer = bool(used & {"acLayerSize", "acLayerCenter", "acLayerCenterNorm", "acLayerNorm", "acLayerPivot", "acLayerToScreen"})
-    head = ["uniform shader image;", "uniform float4 screen;"]
+    needs_nova_layer = bool(used & {"acTamanhoDaTela", "acTamanhoDaCamada", "acCamadaParaTela", "acParaTela", "acTela"})
+    head = ["uniform shader image;", "uniform float2 size;", "uniform float4 visible;"]
     if "acTime" in used:
         head.append("uniform float time;")
-    if needs_layer:
+    if needs_layer or needs_nova_layer:
         head += ["uniform float2 layer;", "uniform float3x3 fromLayer;", "uniform float3x3 toLayer;"]
-    head += uniforms
-    head.append("float4 _ac_out;")
-    autos = len(head)
+    
+    # Separate actual uniforms from mutable globals (which need to be moved to main())
+    actual_uniforms = []
+    extra_global_vars = []  # (type, name, initializer) from uniforms list
+    for u in uniforms:
+        stripped = u.strip()
+        if stripped.startswith("uniform ") or stripped.startswith("layout("):
+            actual_uniforms.append(u)
+        else:
+            # This is a mutable global declaration or function - parse it
+            # Match: type name [= value] ;  OR  type name(params) { ... }
+            # Check if it's a variable declaration (ends with ;)
+            m = re.match(r"^(const\s+)?(int|float|vec[2-4]|ivec[2-4]|bvec[2-4]|mat[2-4]|half|half[2-4]|float[2-4]|float[2-4]x[2-4])\s+(\w+)\s*(?:=\s*([^;]+))?\s*;$", stripped)
+            if m:
+                is_const = m.group(1) is not None
+                var_type = m.group(2)
+                var_name = m.group(3)
+                initializer = m.group(4)
+                if not is_const:
+                    extra_global_vars.append((var_type, var_name, initializer))
+            # Functions (ending with {) stay in head
+            else:
+                actual_uniforms.append(u)
+    head += actual_uniforms
+    # NOTE: Do NOT add mutable globals here (like _ac_out, acScreenSize, etc.)
+    # They will be declared as local variables in main() to comply with Skia ES2
     if "transpose4" in used:
         head.append("float4x4 transpose4(float4x4 m) { return float4x4(m[0][0], m[1][0], m[2][0], m[3][0], m[0][1], m[1][1], m[2][1], m[3][1], "
                     "m[0][2], m[1][2], m[2][2], m[3][2], m[0][3], m[1][3], m[2][3], m[3][3]); }")
     fy = "1.0 - " if y_up else ""
-    head.append("float2 _ac_norm(float2 p) { return float2(p.x / screen.z, %s(p.y / screen.w)); }" % fy)
-    head.append("float2 _ac_pixel(float2 uv) { return float2(uv.x, %suv.y) * screen.zw; }" % fy)
+    head.append("float2 _ac_norm(float2 p) { return float2(p.x / size.x, %s(p.y / size.y)); }" % fy)
+    head.append("float2 _ac_pixel(float2 uv) { return float2(uv.x, %suv.y) * size; }" % fy)
     if reads:
-        head.append("float4 _ac_tex(float2 uv) { return float4(image.eval(screen.xy + clamp(_ac_pixel(uv), float2(0.5), screen.zw - 0.5))); }")
+        head.append("float4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }")
+    # Nova-specific: acTela function (screen coord -> UV with y_up handling)
+    if "acTela" in used:
+        head.append("float2 acTela(float2 p) { return float2(p.x / size.x, %s(p.y / size.y)); }" % fy)
+    # Nova-specific: inverse() for mat3 (not available in Skia ES2)
+    if "inverse" in used:
+        head.append("float3x3 _nova_inverse_mat3(float3x3 m) {"
+                    "    float a = m[0][0], b = m[0][1], c = m[0][2],"
+                    "          d = m[1][0], e = m[1][1], f = m[1][2],"
+                    "          g = m[2][0], h = m[2][1], i = m[2][2];"
+                    "    float det = a*(e*i - f*h) - b*(d*i - f*g) + c*(d*h - e*g);"
+                    "    det = 1.0 / det;"
+                    "    return float3x3("
+                    "        (e*i - f*h)*det, (c*h - b*i)*det, (b*f - c*e)*det,"
+                    "        (f*g - d*i)*det, (a*i - c*g)*det, (c*d - a*f)*det,"
+                    "        (d*h - e*g)*det, (b*g - a*h)*det, (a*e - b*d)*det"
+                    "    );"
+                    "}")
+    # Nova-specific: isinf/isnan replacements
+    if "isinf" in used or "_nova_isinf" in used:
+        head.append("bool _nova_isinf(float x) { return isinf(x); }")
+    if "isnan" in used or "_nova_isnan" in used:
+        head.append("bool _nova_isnan(float x) { return isnan(x); }")
+    # Nova-specific: textureSize replacement (returns screen size)
+    # Nova uses textureSize(int texUnit, int level) -> returns ivec2
+    if "textureSize" in used or "_nova_textureSize" in used:
+        head.append("ivec2 _nova_textureSize(int texUnit, int level) { return ivec2(size); }")
+        head.append("ivec2 _nova_textureSize(int texUnit) { return ivec2(size); }")
+    # Nova-specific: texelFetch replacement (Nova: texelFetch(int texUnit, ivec2 P, int lod))
+    if "texelFetch" in used or "_nova_texelFetch" in used:
+        head.append("float4 _nova_texelFetch(int texUnit, ivec2 uv, int level) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }")
+        head.append("float4 _nova_texelFetch(int texUnit, ivec2 uv) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }")
+    # Nova-specific: uintBitsToFloat replacement
+    if "uintBitsToFloat" in used or "_nova_uintBitsToFloat" in used:
+        head.append("float _nova_uintBitsToFloat(int x) { return intBitsToFloat(x); }")
+    # Nova-specific: floatBitsToUint replacement
+    if "floatBitsToUint" in used or "_nova_floatBitsToUint" in used:
+        head.append("int _nova_floatBitsToUint(float x) { return floatBitsToInt(x); }")
+    # Nova-specific: intBitsToFloat replacement (may be available in Skia ES2)
+    if "intBitsToFloat" in used or "_nova_intBitsToFloat" in used:
+        head.append("float _nova_intBitsToFloat(int x) { return intBitsToFloat(x); }")
+    # Nova-specific: floatBitsToInt replacement (may be available in Skia ES2)
+    if "floatBitsToInt" in used or "_nova_floatBitsToInt" in used:
+        head.append("int _nova_floatBitsToInt(float x) { return floatBitsToInt(x); }")
+    # Nova-specific: clamp replacements for int/ivec types (not supported in Skia ES2)
+    if "clamp" in used:
+        head.append("int _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }")
+        head.append("ivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }")
+        head.append("ivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }")
+        head.append("ivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }")
+    # Nova-specific: acPontoNoBuffer - identity function for point parameters (normalized coordinates)
+    if "acPontoNoBuffer" in used or "_nova_acPontoNoBuffer" in used:
+        head.append("float2 _nova_acPontoNoBuffer(float2 p) { return p; }")
+    # Nova-specific: min/max with int support (Skia ES2 doesn't have int overloads)
+    # Float overloads first since most calls use floats
+    if "min" in used or "_nova_min" in used:
+        head.append("float _nova_min(float a, float b) { return a < b ? a : b; }")
+        head.append("int _nova_min(int a, int b) { return a < b ? a : b; }")
+        head.append("float2 _nova_min(float2 a, float2 b) { return min(a, b); }")
+        head.append("float3 _nova_min(float3 a, float3 b) { return min(a, b); }")
+        head.append("float4 _nova_min(float4 a, float4 b) { return min(a, b); }")
+    if "max" in used or "_nova_max" in used:
+        head.append("float _nova_max(float a, float b) { return a > b ? a : b; }")
+        head.append("int _nova_max(int a, int b) { return a > b ? a : b; }")
+        head.append("float2 _nova_max(float2 a, float2 b) { return max(a, b); }")
+        head.append("float3 _nova_max(float3 a, float3 b) { return max(a, b); }")
+        head.append("float4 _nova_max(float4 a, float4 b) { return max(a, b); }")
+    # Helper functions for mod289 / permute overloads if used
+    if "mod289" in used:
+        head.append("float3 mod289(float3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }")
+        head.append("float2 mod289(float2 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }")
+        head.append("float4 mod289(float4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }")
+    if "permute" in used:
+        head.append("float3 permute(float3 x) { return mod289(((x*34.0)+1.0)*x); }")
+        head.append("float4 permute(float4 x) { return mod289(((x*34.0)+1.0)*x); }")
+    # Nova-specific: unpackHalf2x16 / packHalf2x16 - GLSL half-precision packing
+    # Skia ES2 doesn't have intBitsToFloat/floatBitsToInt, so we approximate with identity
+    # (the precision reduction is a visual approximation anyway)
+    if "unpackHalf2x16" in used or "_nova_unpackHalf2x16" in used:
+        head.append("float2 _nova_unpackHalf2x16(int v) { return float2(float(v & 0xFFFF) / 65535.0, float((v >> 16) & 0xFFFF) / 65535.0); }")
+    if "packHalf2x16" in used or "_nova_packHalf2x16" in used:
+        head.append("int _nova_packHalf2x16(float2 v) { return int(clamp(v.x, 0.0, 1.0) * 65535.0) | (int(clamp(v.y, 0.0, 1.0) * 65535.0) << 16); }")
     body = fix_for_headers(format_tokens(toks))
+    # Fix float/vector division: promote float literals to vectors when divided by known vector vars
+    body = fix_float_vector_division(body)
+    # Extract global mutable variable declarations and move them to main()
+    body, global_vars = extract_global_vars(body)
+    # Combine with extra global vars from uniforms list
+    global_vars = extra_global_vars + global_vars
+    # Update function signatures for functions that use global vars
+    if global_vars:
+        body = update_function_signatures(body, global_vars)
+    # Replace clamp() calls with type-specific versions for int/ivec
+    if "clamp" in used:
+        body = replace_clamp_calls(body)
+    # Replace % operator with _nova_mod_int function calls (Skia ES2 doesn't support % for integers)
+    if "%" in body:
+        body = replace_mod_operator(body)
+        # Add helper function to head
+        head.append("int _nova_mod_int(int a, int b) { return int(mod(float(a), float(b))); }")
+    
     main = ["half4 main(float2 coord) {",
-            "    float2 _ac_p = coord - screen.xy;",
-            "    acScreenSize = screen.zw;"]
+            "    float2 _ac_p = coord - visible.xy;",
+            "    float2 acScreenSize = size;"]
     if "acScreenNorm" in used:
-        main.append("    acScreenNorm = _ac_norm(_ac_p);")
+        main.append("    float2 acScreenNorm = _ac_norm(_ac_p);")
     if "acPreviewSize" in used:
-        main.append("    acPreviewSize = screen.zw;")
+        main.append("    float2 acPreviewSize = size;")
     if "_ac_fc" in used:
-        main.append("    _ac_fc = float4(_ac_p.x, %s, 0.5, 1.0);" % ("screen.w - _ac_p.y" if y_up else "_ac_p.y"))
+        main.append("    float4 _ac_fc = float4(_ac_p.x, %s, 0.5, 1.0);" % ("size.y - _ac_p.y" if y_up else "_ac_p.y"))
     if "acTime" in used:
-        main.append("    acTime = time;")
+        main.append("    float acTime = time;")
+    # Nova-specific uniforms
+    if "acTamanhoDaTela" in used:
+        main.append("    float2 acTamanhoDaTela = size;")
+    if "acTamanhoDaCamada" in used:
+        main.append("    float2 acTamanhoDaCamada = max(layer, float2(1e-6));")
+    if "acCamadaParaTela" in used:
+        main.append("    float3x3 acCamadaParaTela = fromLayer;")
+    if "acParaTela" in used:
+        main.append("    float3x3 acParaTela = fromLayer;")
     if needs_layer:
         main += ["    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);",
                  "    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));",
-                 "    acLayerSize = layer * _ac_scale;"]
+                 "    float2 acLayerSize = layer * _ac_scale;"]
         if used & {"acLayerCenter", "acLayerCenterNorm", "acLayerPivot"}:
-            main.append("    acLayerCenter = _ac_c.xy / _ac_c.z - screen.xy;")
-            main.append("    acLayerPivot = acLayerCenter;")
-            main.append("    acLayerCenterNorm = _ac_norm(acLayerCenter);")
+            main.append("    float2 acLayerCenter = _ac_c.xy / _ac_c.z - visible.xy;")
+            main.append("    float2 acLayerPivot = acLayerCenter;")
+            main.append("    float2 acLayerCenterNorm = _ac_norm(acLayerCenter);")
         if "acLayerNorm" in used:
             main += ["    float3 _ac_w = toLayer * float3(coord, 1.0);",
-                     "    acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));"]
+                     "    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));"]
             if y_up:
                 main.append("    acLayerNorm.y = 1.0 - acLayerNorm.y;")
         if "acLayerToScreen" in used:
             main += ["    float2 _ac_o = _ac_layerToNorm(float2(0.0));",
                      "    float2 _ac_ex = _ac_layerToNorm(float2(1.0, 0.0)) - _ac_o;",
                      "    float2 _ac_ey = _ac_layerToNorm(float2(0.0, 1.0)) - _ac_o;",
-                     "    acLayerToScreen = float4x4(_ac_ex.x, _ac_ey.x, 0.0, _ac_o.x, _ac_ex.y, _ac_ey.y, 0.0, _ac_o.y, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0);"]
-            head.append("float2 _ac_layerToNorm(float2 uv) { float3 a = fromLayer * float3(float2(uv.x, %suv.y) * layer, 1.0); return _ac_norm(a.xy / a.z - screen.xy); }" % fy)
+                     "    float4x4 acLayerToScreen = float4x4(_ac_ex.x, _ac_ey.x, 0.0, _ac_o.x, _ac_ex.y, _ac_ey.y, 0.0, _ac_o.y, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0);"]
+            head.append("float2 _ac_layerToNorm(float2 uv) { float3 a = fromLayer * float3(float2(uv.x, %suv.y) * layer, 1.0); return _ac_norm(a.xy / a.z - visible.xy); }" % fy)
+    
+    # Collect AUTO variable names that are used in shader body and need to be passed to _ac_main
+    auto_var_names = []
+    # Standard AUTO variables
+    if "acScreenSize" in used: auto_var_names.append(("float2", "acScreenSize"))
+    if "acScreenNorm" in used: auto_var_names.append(("float2", "acScreenNorm"))
+    if "acPreviewSize" in used: auto_var_names.append(("float2", "acPreviewSize"))
+    if "_ac_fc" in used: auto_var_names.append(("float4", "_ac_fc"))
+    if "acTime" in used: auto_var_names.append(("float", "acTime"))
+    # Nova-specific AUTO variables
+    if "acTamanhoDaTela" in used: auto_var_names.append(("float2", "acTamanhoDaTela"))
+    if "acTamanhoDaCamada" in used: auto_var_names.append(("float2", "acTamanhoDaCamada"))
+    if "acCamadaParaTela" in used: auto_var_names.append(("float3x3", "acCamadaParaTela"))
+    if "acParaTela" in used: auto_var_names.append(("float3x3", "acParaTela"))
+    # Layer-related AUTO variables
+    if needs_layer:
+        auto_var_names.append(("float2", "acLayerSize"))
+        if used & {"acLayerCenter", "acLayerCenterNorm", "acLayerPivot"}:
+            auto_var_names.append(("float2", "acLayerCenter"))
+            auto_var_names.append(("float2", "acLayerPivot"))
+            auto_var_names.append(("float2", "acLayerCenterNorm"))
+        if "acLayerNorm" in used:
+            auto_var_names.append(("float2", "acLayerNorm"))
+        if "acLayerToScreen" in used:
+            auto_var_names.append(("float4x4", "acLayerToScreen"))
+    
+    # Add global variable declarations to main() BEFORE setup code (setup may reference them)
+    for var_type, var_name, initializer in global_vars:
+        if initializer:
+            main.append(f"    {var_type} {var_name} = {initializer};")
+        else:
+            main.append(f"    {var_type} {var_name} = {var_type}(0);")
     main += ["    " + s for s in setup]
-    main += ["    _ac_out = float4(0.0);",
-             "    _ac_main();",
-             "    return half4(clamp(_ac_out, 0.0, 1.0));",
+    # Update _ac_main signature to match call (AUTO vars + global vars)
+    all_ac_main_vars = auto_var_names + global_vars
+    if all_ac_main_vars:
+        body = update_ac_main_signature(body, all_ac_main_vars)
+    # Prepare _ac_main call with AUTO vars + global vars as arguments
+    all_var_names = [name for _, name in auto_var_names] + [name for _, name, _ in global_vars]
+    if all_var_names:
+        main.append(f"    _ac_main({', '.join(all_var_names)});")
+    else:
+        main.append("    _ac_main();")
+    main += ["    return half4(clamp(_ac_out, 0.0, 1.0));",
              "}"]
-    assigned = set(re.findall(r"\w+", "\n".join(main)))
-    head[autos:autos] = [decl for name, decl in AUTO.items() if name in used or name in assigned]
+    # Do not add AUTO declarations to head - they are now local in main()
     return "\n".join(head) + "\n" + body.strip() + "\n" + "\n".join(main) + "\n"
 
 
@@ -994,7 +1722,18 @@ def convert_file(path, taken, patches=()):
         return info, None, None
     try:
         params, uniforms, repl, textures, setup = convert_params(root, strings)
-        shader = [s for s in root.iter("shader") if s.get("type") != "vertex"][0]
+        shaders = [s for s in root.iter("shader") if s.get("type") != "vertex"]
+        if not shaders:
+            raise Unsupported("no fragment shader")
+        # Skip vertex shaders (detected by presence of gl_Position)
+        # Note: ElementTree Elements are falsy if they have no children, so use explicit checks
+        shader = None
+        for s in shaders:
+            if s.text is not None and "gl_Position" not in s.text:
+                shader = s
+                break
+        if shader is None:
+            raise Unsupported("only vertex shader found")
         bounds = {p["id"]: p["max"] for p in params if "max" in p and p["type"] in ("float", "angle")}
         for raw, new in repl.items():
             if len(new) == 1 and new[0] in bounds:

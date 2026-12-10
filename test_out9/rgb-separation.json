@@ -1,0 +1,38 @@
+{
+ "id": "rgb-separation",
+ "name": "RGB Separation",
+ "description": "O RGB Separation do Universe: desloca os canais R, G e B por distancia e angulo — aberracao cromatica, VHS, 3D retro. APROXIMADO.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "separation",
+   "label": "Distance",
+   "type": "float",
+   "default": 0.01,
+   "min": 0,
+   "max": 0.1,
+   "step": 0.0005,
+   "slider": true
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0,
+   "min": -180,
+   "max": 180,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "swapRB_on",
+   "label": "Swap R/B",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float separation;\nuniform float angle;\nuniform float swapRB_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main (float2 acScreenNorm){\n    float rad=radians(angle);\n    vec2 dir=vec2(cos(rad),sin(rad))*separation;\n    vec4 r=_ac_tex(clamp(acScreenNorm-dir,0.0,1.0));\n    vec4 g=_ac_tex(acScreenNorm);\n    vec4 b=_ac_tex(clamp(acScreenNorm+dir,0.0,1.0));\n    vec3 saida=(swapRB_on>0.5)?vec3(b.b,g.g,r.r):vec3(r.r,g.g,b.b);\n    float a=max(max(r.a,g.a),b.a);\n    fragColor=vec4(saida,a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

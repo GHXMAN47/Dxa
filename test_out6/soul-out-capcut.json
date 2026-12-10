@@ -1,0 +1,42 @@
+{
+ "id": "soul-out-capcut",
+ "name": "Soul Out (CapCut)",
+ "description": "Cópia translúcida saindo pra fora, estilo alma.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 1.2,
+   "min": 0.1,
+   "max": 4,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "maxScale",
+   "label": "Expansão",
+   "type": "float",
+   "default": 1.6,
+   "min": 1,
+   "max": 3,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "alpha",
+   "label": "Opacidade da alma",
+   "type": "float",
+   "default": 0.7,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float speed;\nuniform float maxScale;\nuniform float alpha;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 base=_ac_tex(uv);\n    float t=fract(acTime*speed*0.5);\n    float scale=mix(1.0,maxScale,t);\n    float fade=(1.0-t)*alpha;\n    vec2 soulUv=(uv-0.5)/scale+0.5;\n    vec4 soul=vec4(0.0);\n    if(all(greaterThanEqual(soulUv,vec2(0.0)))&&all(lessThanEqual(soulUv,vec2(1.0)))){\n        soul=_ac_tex(soulUv);\n    }\n    vec3 col=base.rgb+soul.rgb*fade;\n    float a=max(base.a,soul.a*fade);\n    fragColor=vec4(col,a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

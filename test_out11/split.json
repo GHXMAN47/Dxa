@@ -1,0 +1,122 @@
+{
+ "id": "split",
+ "name": "Split",
+ "description": "Eye-shaped split with bend; animating open/close. Inside area is black; outside shows layer.",
+ "category": "opacity",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "pointA",
+   "label": "Point A",
+   "type": "point",
+   "default": [
+    200,
+    540
+   ],
+   "step": 1,
+   "section": "Placement"
+  },
+  {
+   "id": "pointB",
+   "label": "Point B",
+   "type": "point",
+   "default": [
+    1720,
+    540
+   ],
+   "step": 1,
+   "section": "Placement"
+  },
+  {
+   "id": "split",
+   "label": "Split",
+   "type": "float",
+   "default": 54,
+   "min": 0,
+   "max": 1000,
+   "step": 0.5,
+   "section": "Split"
+  },
+  {
+   "id": "sharpness",
+   "label": "Sharpness",
+   "type": "float",
+   "default": 8.8,
+   "min": 0.5,
+   "max": 32,
+   "step": 0.1,
+   "section": "Advanced"
+  },
+  {
+   "id": "bendFactor",
+   "label": "Bend",
+   "type": "float",
+   "default": 0.1,
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "section": "Advanced"
+  },
+  {
+   "id": "tipSharpness",
+   "label": "Tip Sharpness",
+   "type": "float",
+   "default": 2.5,
+   "min": 0.5,
+   "max": 10,
+   "step": 0.05,
+   "section": "Advanced"
+  },
+  {
+   "id": "lobePower",
+   "label": "Lobe Power",
+   "type": "float",
+   "default": 1.2,
+   "min": 0.5,
+   "max": 4,
+   "step": 0.05,
+   "section": "Advanced"
+  },
+  {
+   "id": "upperScale",
+   "label": "Upper Scale",
+   "type": "float",
+   "default": 1.15,
+   "min": 0.5,
+   "max": 2,
+   "step": 0.01,
+   "section": "Advanced"
+  },
+  {
+   "id": "lowerScale",
+   "label": "Lower Scale",
+   "type": "float",
+   "default": 0.85,
+   "min": 0.5,
+   "max": 2,
+   "step": 0.01,
+   "section": "Advanced"
+  },
+  {
+   "id": "invertInside_on",
+   "label": "Invert Inside/Outside",
+   "type": "switch",
+   "default": false,
+   "section": "Advanced"
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 pointA;\nuniform float2 pointB;\nuniform float split;\nuniform float sharpness;\nuniform float bendFactor;\nuniform float tipSharpness;\nuniform float lobePower;\nuniform float upperScale;\nuniform float lowerScale;\nuniform float invertInside_on;\nuniform float alpha;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvec2 perp(vec2 v){\n    return vec2(-v.y,v.x);\n}\nvoid _ac_main (float2 acScreenSize, float2 acScreenNorm){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    vec2 Auv=pointA/acScreenSize;\n    vec2 Buv=pointB/acScreenSize;\n    vec2 Muv=(Auv+Buv)*0.5;\n    vec2 dir=normalize(Buv-Auv);\n    vec2 nrm=perp(dir);\n    float halfLen=max(length(Buv-Auv)*0.5,1e-6);\n    vec2 p=uv-Muv;\n    float x=dot(p,dir);\n    float y=dot(p,nrm);\n    float xN=x/halfLen;\n    float splitUV=(split/max(acScreenSize.y,1.0));\n    float xAbs=abs(xN);\n    float base=pow(max(0.0,1.0-pow(xAbs,tipSharpness)),sharpness);\n    base=pow(base,lobePower);\n    float topBoundary=splitUV*upperScale*base;\n    float bottomBoundary=splitUV*lowerScale*base;\n    float vertical_bend=bendFactor*(0.25-(xN*xN));\n    float yRel=y-vertical_bend;\n    bool inside=(yRel<=topBoundary)&&(yRel>=-bottomBoundary);\n    vec4 transparent=vec4(0.0,0.0,0.0,0.0);\n    vec4 outCol=((invertInside_on>0.5)?(inside?src:transparent):(inside?transparent:src));\n    float aSrc=src.a*alpha;\n    _ac_out=outCol*aSrc;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenSize, acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

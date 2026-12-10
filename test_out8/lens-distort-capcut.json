@@ -1,0 +1,32 @@
+{
+ "id": "lens-distort-capcut",
+ "name": "Lens Distort (CapCut)",
+ "description": "Distorção de lente com aberração cromática.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "distort",
+   "label": "Distorção",
+   "type": "float",
+   "default": 0.35,
+   "min": -1,
+   "max": 1.5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "chroma",
+   "label": "Aberração",
+   "type": "float",
+   "default": 0.01,
+   "min": 0,
+   "max": 0.05,
+   "step": 0.0005,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float distort;\nuniform float chroma;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvec2 distortUv(vec2 uv,float k){\n    vec2 c=uv-0.5;\n    c*=vec2(acAspect,1.0);\n    float r2=dot(c,c);\n    c*=1.0+k*r2;\n    c/=vec2(acAspect,1.0);\n    return c+0.5;\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec2 d=distortUv(uv,distort);\n    vec2 dr=distortUv(uv,distort*(1.0+chroma));\n    vec2 db=distortUv(uv,distort*(1.0-chroma));\n    vec4 col;\n    col.r=_ac_tex(dr).r;\n    col.g=_ac_tex(d).g;\n    col.b=_ac_tex(db).b;\n    col.a=_ac_tex(d).a;\n    fragColor=col;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,96 @@
+{
+ "id": "s-invert",
+ "name": "S_Invert",
+ "description": "O Invert do Sapphire: inverte brilho e cor em separado, por canal, com saturação e tons de luz e sombra.",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "invertLuma_on",
+   "label": "Invert Luma",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "invertChroma_on",
+   "label": "Invert Chroma",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "invertRed_on",
+   "label": "Invert Red",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "invertGreen_on",
+   "label": "Invert Green",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "invertBlue_on",
+   "label": "Invert Blue",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "invertAlpha_on",
+   "label": "Invert Alpha",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "remultByAlpha_on",
+   "label": "Remult By Alpha",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "scaleLights",
+   "label": "Scale Lights",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 4,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "tintLights",
+   "label": "Tint Lights",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "tintDarks",
+   "label": "Tint Darks",
+   "type": "color",
+   "default": "#000000"
+  },
+  {
+   "id": "offsetDarks",
+   "label": "Offset Darks",
+   "type": "float",
+   "default": 0,
+   "min": -8,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "saturation",
+   "label": "Saturation",
+   "type": "float",
+   "default": 1,
+   "min": -2,
+   "max": 8,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float invertLuma_on;\nuniform float invertChroma_on;\nuniform float invertRed_on;\nuniform float invertGreen_on;\nuniform float invertBlue_on;\nuniform float invertAlpha_on;\nuniform float remultByAlpha_on;\nuniform float scaleLights;\nlayout(color) uniform half4 tintLights;\nlayout(color) uniform half4 tintDarks;\nuniform float offsetDarks;\nuniform float saturation;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nivec2 _nova_textureSize(int texUnit, int level) { return ivec2(size); }\nivec2 _nova_textureSize(int texUnit) { return ivec2(size); }\nfloat4 _nova_texelFetch(int texUnit, ivec2 uv, int level) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nfloat4 _nova_texelFetch(int texUnit, ivec2 uv) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec3 croma(vec3 x,float k){\n    float y=dot(x,vec3(0.3125,0.5,0.1875));\n    return y+(x-y)*k;\n}\nvoid _ac_main (float2 acScreenNorm){\n    ivec2 T=_nova_textureSize(0,0);\n    vec4 c=_nova_texelFetch(0,ivec2(min(floor(acScreenNorm*vec2(T)),vec2(T)-1.0)),0);\n    float a=(invertAlpha_on>0.5)?1.0-c.a:c.a;\n    float um=((remultByAlpha_on>0.5)&&!(invertAlpha_on>0.5))?c.a:1.0;\n    vec3 x=croma((invertLuma_on>0.5)?um-c.rgb:c.rgb,(invertChroma_on>0.5)==(invertLuma_on>0.5)?1.0:-1.0);\n    if((invertRed_on>0.5))x.r=um-x.r;\n    if((invertGreen_on>0.5))x.g=um-x.g;\n    if((invertBlue_on>0.5))x.b=um-x.b;\n    vec3 claros=floor(tintLights.rgb*255.0+0.5)/255.0*scaleLights;\n    vec3 escuros=floor(tintDarks.rgb*255.0+0.5)/255.0+offsetDarks;\n    vec3 d=escuros+croma(x,saturation)*max(claros-escuros,vec3(0.0));\n    if((remultByAlpha_on>0.5)&&(invertAlpha_on>0.5))d*=a;\n    fragColor=vec4(clamp(d,0.0,1.0),a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,32 @@
+{
+ "id": "find-edges-ae",
+ "name": "Find Edges (AE)",
+ "description": "O Find Edges do AE: soma das diferencas com os 4 vizinhos, por canal. EXATO.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "invert",
+   "label": "Invert",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "blendWithOriginal",
+   "label": "Blend With Original",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float invert;\nuniform float blendWithOriginal;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main(){\n    vec4 src=_ac_tex(acScreenNorm);\n    vec2 px=vec2(1.0)/max(size,vec2(1.0));\n    vec3 n=_ac_tex(acScreenNorm+vec2(0.0,-px.y)).rgb;\n    vec3 s=_ac_tex(acScreenNorm+vec2(0.0,px.y)).rgb;\n    vec3 e=_ac_tex(acScreenNorm+vec2(px.x,0.0)).rgb;\n    vec3 w=_ac_tex(acScreenNorm+vec2(-px.x,0.0)).rgb;\n    vec3 borda=abs(src.rgb-n)+abs(src.rgb-s)+abs(src.rgb-e)+abs(src.rgb-w);\n    borda=clamp(borda,0.0,1.0);\n    if(invert>0.5)borda=1.0-borda;\n    vec3 saida=mix(borda,src.rgb,clamp(blendWithOriginal,0.0,1.0));\n    fragColor=vec4(saida,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

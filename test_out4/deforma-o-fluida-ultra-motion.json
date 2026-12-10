@@ -1,0 +1,42 @@
+{
+ "id": "deforma-o-fluida-ultra-motion",
+ "name": "Deformação Fluida (Ultra Motion)",
+ "description": "Deslocamento tipo correnteza — ruído rotacional aplicado à camada.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "strength",
+   "label": "Força",
+   "type": "float",
+   "default": 0.03,
+   "min": 0,
+   "max": 0.15,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "scale",
+   "label": "Escala",
+   "type": "float",
+   "default": 3,
+   "min": 0.5,
+   "max": 12,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 4,
+   "step": 0.05,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float strength;\nuniform float scale;\nuniform float speed;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat h12(vec2 p){\n    return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);\n}\nfloat vnoise(vec2 p){\n    vec2 i=floor(p);\n    vec2 f=fract(p);\n    vec2 u=f*f*(3.0-2.0*f);\n    return mix(mix(h12(i),h12(i+vec2(1,0)),u.x),mix(h12(i+vec2(0,1)),h12(i+vec2(1,1)),u.x),u.y);\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    float t=acTime*speed;\n    vec2 p=uv*scale+vec2(t,-t*0.7);\n    float eps=0.01;\n    float nx=vnoise(p+vec2(eps,0.0))-vnoise(p-vec2(eps,0.0));\n    float ny=vnoise(p+vec2(0.0,eps))-vnoise(p-vec2(0.0,eps));\n    vec2 curl=vec2(ny,-nx)/(2.0*eps);\n    vec2 s=uv+curl*strength;\n    fragColor=_ac_tex(clamp(s,0.0,1.0));\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

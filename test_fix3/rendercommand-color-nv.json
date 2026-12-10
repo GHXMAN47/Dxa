@@ -1,0 +1,90 @@
+{
+ "id": "rendercommand-color-nv",
+ "name": "Rendercommand Color (NV)",
+ "description": "NodeVideo effect 'NodeVideo/RenderCommand_color', decompiled do bundle .unity3d.",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "_fill_color",
+   "label": "Fill Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "_fill_type",
+   "label": "Fill Type",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_gradient_type",
+   "label": "Gradient Type",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_gradient_color1",
+   "label": "Gradient Color1",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "_gradient_color2",
+   "label": "Gradient Color2",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "_gradient_axis",
+   "label": "Gradient Axis",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_gradient_start",
+   "label": "Gradient Start",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_gradient_offset",
+   "label": "Gradient Offset",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "_gradient_rotation",
+   "label": "Gradient Rotation",
+   "type": "float",
+   "default": 0,
+   "min": -180,
+   "max": 180,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 _fill_color;\nuniform float _fill_type;\nuniform float _gradient_type;\nlayout(color) uniform half4 _gradient_color1;\nlayout(color) uniform half4 _gradient_color2;\nuniform float _gradient_axis;\nuniform float _gradient_start;\nuniform float2 _gradient_offset;\nuniform float _gradient_rotation;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nbool u_xlatb1;\nbool u_xlatb2;\nbool u_xlatb11;\nbool u_xlatb16;\nvoid _ac_main (vec4 u_xlat0, vec4 u_xlat1, vec4 u_xlat2, vec4 u_xlat3, vec3 u_xlat4, vec2 u_xlat11){\n    if(int(_fill_type)==0){\n        u_xlat0.xyz=_fill_color.xyz;\n        fragColor.w=_fill_color.w;\n    }\n    else {\n        u_xlatb1=int(_fill_type)==1;\n        if(u_xlatb1){\n            u_xlat1.xy=acProporcaoDoNode.yx*vec2(0.5,0.5);\n            u_xlat1.xy=acScreenNorm.yx*acProporcaoDoNode.yx+(-u_xlat1.xy);\n            u_xlat2.x=sin(_gradient_rotation);\n            u_xlat3.x=cos(_gradient_rotation);\n            u_xlat11.xy=u_xlat1.xy*u_xlat2.xx;\n            u_xlat2.x=u_xlat1.y*u_xlat3.x+(-u_xlat11.x);\n            u_xlat2.y=u_xlat1.x*u_xlat3.x+u_xlat11.y;\n            u_xlat1.xy=u_xlat2.xy+vec2(_gradient_offset.x,_gradient_offset.y);\n            u_xlat1.z=_gradient_start+-0.5;\n            u_xlat1.w=0.5;\n            u_xlat2.xyz=(int(_gradient_axis)!=0)?u_xlat1.zwy:u_xlat1.zwx;\n            u_xlatb11=int(_gradient_type)==1;\n            u_xlat3.xy=abs(u_xlat1.xy);\n            u_xlat3.z=_gradient_start*0.5;\n            u_xlat3.w=0.5;\n            u_xlat3.xyz=(int(_gradient_axis)!=0)?u_xlat3.zwy:u_xlat3.zwx;\n            u_xlat1.x=dot(u_xlat1.xy,u_xlat1.xy);\n            u_xlat4.z=sqrt(u_xlat1.x);\n            u_xlat4.x=_gradient_start*0.707106769;\n            u_xlat4.y=0.707106769;\n            u_xlat1.xyz=(bool(u_xlatb11))?u_xlat3.xyz:u_xlat4.xyz;\n            u_xlat1.xyz=(int(_gradient_type)!=0)?u_xlat1.xyz:u_xlat2.xyz;\n            u_xlatb16=u_xlat1.z>=u_xlat1.x;\n            u_xlatb2=u_xlat1.x==u_xlat1.y;\n            u_xlat1.xy=(-u_xlat1.xx)+u_xlat1.zy;\n            u_xlat1.x=u_xlat1.x/u_xlat1.y;\n            u_xlat3=(-_gradient_color1)+_gradient_color2;\n            u_xlat3=u_xlat1.xxxx*u_xlat3+_gradient_color1;\n            u_xlat2=(bool(u_xlatb2))?_gradient_color2:u_xlat3;\n            u_xlat0=(bool(u_xlatb16))?u_xlat2:_gradient_color1;\n            fragColor.w=u_xlat0.w;\n        }\n        else {\n            u_xlat0.x=float(0.0);\n            u_xlat0.y=float(0.0);\n            u_xlat0.z=float(0.0);\n            fragColor.w=0.0;\n        }\n    }\n    u_xlat1.xyz=u_xlat0.xyz*vec3(0.305306017,0.305306017,0.305306017)+vec3(0.682171106,0.682171106,0.682171106);\n    u_xlat1.xyz=u_xlat0.xyz*u_xlat1.xyz+vec3(0.0125228781,0.0125228781,0.0125228781);\n    fragColor.xyz=u_xlat0.xyz*u_xlat1.xyz;\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    vec4 u_xlat0 = vec4(0);\n    vec4 u_xlat1 = vec4(0);\n    vec4 u_xlat2 = vec4(0);\n    vec4 u_xlat3 = vec4(0);\n    vec3 u_xlat4 = vec3(0);\n    vec2 u_xlat11 = vec2(0);\n    _ac_main(u_xlat0, u_xlat1, u_xlat2, u_xlat3, u_xlat4, u_xlat11);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

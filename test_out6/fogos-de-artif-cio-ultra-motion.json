@@ -1,0 +1,52 @@
+{
+ "id": "fogos-de-artif-cio-ultra-motion",
+ "name": "Fogos de Artifício (Ultra Motion)",
+ "description": "Explosões radiais de faíscas coloridas no céu.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "bursts",
+   "label": "Explosões",
+   "type": "float",
+   "default": 4,
+   "min": 1,
+   "max": 16,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "rays",
+   "label": "Raios",
+   "type": "float",
+   "default": 48,
+   "min": 8,
+   "max": 128,
+   "step": 4,
+   "slider": true
+  },
+  {
+   "id": "duration_",
+   "label": "Duração",
+   "type": "float",
+   "default": 1.5,
+   "min": 0.3,
+   "max": 4,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 1.2,
+   "min": 0,
+   "max": 3,
+   "step": 0.05,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float bursts;\nuniform float rays;\nuniform float duration_;\nuniform float intensity;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat h11(float x){\n    return fract(sin(x*523.713)*17345.133);\n}\nvec3 h31(float x){\n    return vec3(h11(x),h11(x+11.0),h11(x+23.0));\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    vec3 acc=vec3(0.0);\n    int b=int(bursts);\n    for(int i=0; i<16; i++){\n        if(i>=b)break;\n        float fi=float(i);\n        float cycle=floor((acTime+fi*duration_*0.4)/duration_);\n        float phase=fract((acTime+fi*duration_*0.4)/duration_);\n        vec2 c=vec2(h11(cycle*13.0+fi),h11(cycle*17.0+fi*3.0));\n        c=c*0.8+0.1;\n        vec2 d=uv-c;\n        float r=length(d);\n        float a=atan(d.y,d.x);\n        float ray=pow(0.5+0.5*cos(a*rays),20.0);\n        float life=exp(-phase*3.0);\n        float shell=smoothstep(0.3*phase+0.005,0.3*phase,r);\n        float spark=ray*shell*life;\n        vec3 col=mix(h31(fi+cycle*31.0),vec3(1.0),0.3);\n        acc+=col*spark;\n    }\n    fragColor=vec4(src.rgb+acc*intensity,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

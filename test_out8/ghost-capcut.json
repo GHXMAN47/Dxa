@@ -1,0 +1,32 @@
+{
+ "id": "ghost-capcut",
+ "name": "Ghost (CapCut)",
+ "description": "Três cópias fantasmas sobre a imagem.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "offset",
+   "label": "Distância",
+   "type": "float",
+   "default": 0.015,
+   "min": 0,
+   "max": 0.1,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "alpha",
+   "label": "Opacidade",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float offset;\nuniform float alpha;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 a=_ac_tex(uv);\n    vec4 r=_ac_tex(uv-vec2(offset,0.0));\n    vec4 g=_ac_tex(uv-vec2(offset*2.0,offset));\n    vec4 b=_ac_tex(uv-vec2(offset*3.0,offset*2.0));\n    vec3 col=a.rgb;\n    col+=r.rgb*vec3(1.0,0.3,0.3)*alpha;\n    col+=g.rgb*vec3(0.3,1.0,0.3)*alpha*0.7;\n    col+=b.rgb*vec3(0.3,0.3,1.0)*alpha*0.5;\n    col=col/(1.0+alpha*1.5);\n    fragColor=vec4(col,a.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

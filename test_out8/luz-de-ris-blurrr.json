@@ -1,0 +1,60 @@
+{
+ "id": "luz-de-ris-blurrr",
+ "name": "Luz de Íris (Blurrr)",
+ "description": "Círculo de luz revelando a camada.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 0.001,
+   "min": 0,
+   "max": 1
+  },
+  {
+   "id": "radius",
+   "label": "Raio",
+   "type": "float",
+   "default": 0.35,
+   "min": 0,
+   "max": 1.5,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "feather",
+   "label": "Suavidade",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "darken",
+   "label": "Escurecer",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "tint",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffffffe6"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 center;\nuniform float radius;\nuniform float feather;\nuniform float darken;\nlayout(color) uniform half4 tint;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    float d=length(uv-center);\n    float m=1.0-smoothstep(radius,radius+feather+0.001,d);\n    vec3 glow=tint.rgb*tint.a*m*0.25;\n    vec3 col=mix(src.rgb*(1.0-darken),src.rgb+glow,m);\n    fragColor=vec4(col,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

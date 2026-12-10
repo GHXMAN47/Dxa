@@ -1,0 +1,42 @@
+{
+ "id": "fisheye",
+ "name": "Fisheye",
+ "description": "Barrel / pincushion lens distortion with a scale control to keep the frame filled.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.35,
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "section": "Lens"
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.05,
+   "min": 0.5,
+   "max": 2,
+   "step": 0.01,
+   "section": "Lens"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float strength;\nuniform float scale;\nuniform float mixAmt;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    float ar=acScreenSize.x/max(acScreenSize.y,1.0);\n    vec2 p=(uv-0.5)*vec2(ar,1.0)*scale;\n    float r2=dot(p,p);\n    p*=(1.0+strength*r2*mixAmt);\n    uv=p/vec2(ar,1.0)+0.5;\n    _ac_out=_ac_tex(uv);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

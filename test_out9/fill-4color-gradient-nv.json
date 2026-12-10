@@ -1,0 +1,126 @@
+{
+ "id": "fill-4color-gradient-nv",
+ "name": "Fill 4Color Gradient (NV)",
+ "description": "NodeVideo effect 'NodeVideo/Fill_4color_gradient', decompiled do bundle .unity3d.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "_use_inner_mask",
+   "label": "Use Inner Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_b_clip_mask",
+   "label": "B Clip Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_show_inner_mask",
+   "label": "Show Inner Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_point1",
+   "label": "Point1",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "_color1",
+   "label": "Color1",
+   "type": "color",
+   "default": "#ffff0000"
+  },
+  {
+   "id": "_point2",
+   "label": "Point2",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "_color2",
+   "label": "Color2",
+   "type": "color",
+   "default": "#ff00ff00"
+  },
+  {
+   "id": "_point3",
+   "label": "Point3",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "_color3",
+   "label": "Color3",
+   "type": "color",
+   "default": "#ff0000ff"
+  },
+  {
+   "id": "_point4",
+   "label": "Point4",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "_color4",
+   "label": "Color4",
+   "type": "color",
+   "default": "#ffffff00"
+  },
+  {
+   "id": "_blend",
+   "label": "Blend",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_blend_mode",
+   "label": "Blend Mode",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 2,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _use_inner_mask;\nuniform float _b_clip_mask;\nuniform float _show_inner_mask;\nuniform float2 _point1;\nlayout(color) uniform half4 _color1;\nuniform float2 _point2;\nlayout(color) uniform half4 _color2;\nuniform float2 _point3;\nlayout(color) uniform half4 _color3;\nuniform float2 _point4;\nlayout(color) uniform half4 _color4;\nuniform float _blend;\nuniform float _blend_mode;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nbool u_xlatb6;\nbool u_xlatb18;\nbool u_xlatb19;\nvoid _ac_main (float2 acScreenNorm, vec4 u_xlat0, vec4 u_xlat1, bvec2 u_xlatb1, vec4 u_xlat2, vec4 u_xlat3, vec4 u_xlat4, vec4 u_xlat5, vec2 u_xlat12, float u_xlat18){\n    u_xlat0.xy=acScreenNorm.xy*vec2(acProporcaoDoNode.x,acProporcaoDoNode.y);\n    u_xlat12.xy=(-_point1.xy)*vec2(acProporcaoDoNode.x,acProporcaoDoNode.y)+u_xlat0.xy;\n    u_xlat12.x=dot(u_xlat12.xy,u_xlat12.xy);\n    u_xlat12.x=sqrt(u_xlat12.x);\n    u_xlatb18=u_xlat12.x==0.0;\n    u_xlat12.x=log2(u_xlat12.x);\n    u_xlat12.x=u_xlat12.x*_blend;\n    u_xlat12.x=exp2(u_xlat12.x);\n    u_xlat12.x=float(1.0)/u_xlat12.x;\n    u_xlat12.x=(u_xlatb18)?1.0:u_xlat12.x;\n    u_xlat1.xy=(-_point2.xy)*vec2(acProporcaoDoNode.x,acProporcaoDoNode.y)+u_xlat0.xy;\n    u_xlat18=dot(u_xlat1.xy,u_xlat1.xy);\n    u_xlat18=sqrt(u_xlat18);\n    u_xlatb1.x=u_xlat18==0.0;\n    u_xlat18=log2(u_xlat18);\n    u_xlat18=u_xlat18*_blend;\n    u_xlat18=exp2(u_xlat18);\n    u_xlat18=float(1.0)/u_xlat18;\n    u_xlat18=(u_xlatb1.x)?1.0:u_xlat18;\n    u_xlat1.xyz=vec3(u_xlat18)*_color2.xyz;\n    u_xlat1.xyz=u_xlat12.xxx*_color1.xyz+u_xlat1.xyz;\n    u_xlat12.x=u_xlat18+u_xlat12.x;\n    u_xlat2.xy=(-_point3.xy)*vec2(acProporcaoDoNode.x,acProporcaoDoNode.y)+u_xlat0.xy;\n    u_xlat18=dot(u_xlat2.xy,u_xlat2.xy);\n    u_xlat18=sqrt(u_xlat18);\n    u_xlatb19=u_xlat18==0.0;\n    u_xlat18=log2(u_xlat18);\n    u_xlat18=u_xlat18*_blend;\n    u_xlat18=exp2(u_xlat18);\n    u_xlat18=float(1.0)/u_xlat18;\n    u_xlat18=(u_xlatb19)?1.0:u_xlat18;\n    u_xlat1.xyz=vec3(u_xlat18)*_color3.xyz+u_xlat1.xyz;\n    u_xlat12.x=u_xlat18+u_xlat12.x;\n    u_xlat0.xy=(-_point4.xy)*vec2(acProporcaoDoNode.x,acProporcaoDoNode.y)+u_xlat0.xy;\n    u_xlat0.x=dot(u_xlat0.xy,u_xlat0.xy);\n    u_xlat0.x=sqrt(u_xlat0.x);\n    u_xlatb6=u_xlat0.x==0.0;\n    u_xlat0.x=log2(u_xlat0.x);\n    u_xlat0.x=u_xlat0.x*_blend;\n    u_xlat0.x=exp2(u_xlat0.x);\n    u_xlat0.x=float(1.0)/u_xlat0.x;\n    u_xlat0.x=(u_xlatb6)?1.0:u_xlat0.x;\n    u_xlat1.xyz=u_xlat0.xxx*_color4.xyz+u_xlat1.xyz;\n    u_xlat0.x=u_xlat0.x+u_xlat12.x;\n    u_xlat0.xyz=u_xlat1.xyz/u_xlat0.xxx;\n    u_xlat1.xyz=u_xlat0.xyz*vec3(0.305306017,0.305306017,0.305306017)+vec3(0.682171106,0.682171106,0.682171106);\n    u_xlat1.xyz=u_xlat0.xyz*u_xlat1.xyz+vec3(0.0125228781,0.0125228781,0.0125228781);\n    u_xlat2.xyz=u_xlat0.xyz*u_xlat1.xyz;\n    u_xlat3=_ac_tex(acScreenNorm.xy);\n    u_xlatb18=int(_blend_mode)==1;\n    u_xlat2.w=1.0;\n    u_xlat4=u_xlat2*u_xlat3;\n    u_xlat1.xyz=u_xlat0.xyz*u_xlat1.xyz+u_xlat3.xyz;\n    u_xlat1.w=u_xlat3.w;\n    u_xlat0=(bool(u_xlatb18))?u_xlat4:u_xlat1;\n    u_xlat1.xyz=u_xlat2.xyz;\n    u_xlat0=(int(_blend_mode)!=0)?u_xlat0:u_xlat1;\n    if(int(_use_inner_mask)!=0){\n        u_xlatb1.xy=equal(ivec4(int(_show_inner_mask),int(_b_clip_mask),int(_show_inner_mask),int(_show_inner_mask)),ivec4(1,1,0,0)).xy;\n        u_xlat2=(u_xlatb1.x)?vec4(1.0,0.0,1.0,1.0):u_xlat0;\n        u_xlat4=_ac_tex(acScreenNorm.xy);\n        u_xlat5=(-u_xlat4)+vec4(1.0,1.0,1.0,1.0);\n        u_xlat3=u_xlat3*u_xlat5;\n        u_xlat2=u_xlat2*u_xlat4+u_xlat3;\n        u_xlat1.x=u_xlat4.x*u_xlat2.w;\n        fragColor.w=(u_xlatb1.y)?u_xlat1.x:u_xlat2.w;\n        fragColor.xyz=u_xlat2.xyz;\n    }\n    else {\n        fragColor=u_xlat0;\n    }\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    vec4 u_xlat0 = vec4(0);\n    vec4 u_xlat1 = vec4(0);\n    bvec2 u_xlatb1 = bvec2(0);\n    vec4 u_xlat2 = vec4(0);\n    vec4 u_xlat3 = vec4(0);\n    vec4 u_xlat4 = vec4(0);\n    vec4 u_xlat5 = vec4(0);\n    vec2 u_xlat12 = vec2(0);\n    float u_xlat18 = float(0);\n    _ac_main(acScreenNorm, u_xlat0, u_xlat1, u_xlatb1, u_xlat2, u_xlat3, u_xlat4, u_xlat5, u_xlat12, u_xlat18);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,131 @@
+{
+ "id": "colorama",
+ "name": "colorama",
+ "description": "Procedural animated Perlin/fractal noise with HSV colorization",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "octaves",
+   "label": "Octaves",
+   "type": "float",
+   "default": 3,
+   "min": 1,
+   "max": 8,
+   "step": 1,
+   "slider": true,
+   "section": "Noise"
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1,
+   "min": 0.05,
+   "max": 20,
+   "step": 0.01,
+   "section": "Noise"
+  },
+  {
+   "id": "lacunarity",
+   "label": "Lacunarity",
+   "type": "float",
+   "default": 2,
+   "min": 1,
+   "max": 4,
+   "step": 0.01,
+   "section": "Noise"
+  },
+  {
+   "id": "gain",
+   "label": "Gain",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Noise"
+  },
+  {
+   "id": "timeSpeed",
+   "label": "Time Speed",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "section": "Noise"
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1000,
+   "step": 0.01,
+   "section": "Noise"
+  },
+  {
+   "id": "colorizeHSV_on",
+   "label": "HSV Colorize",
+   "type": "switch",
+   "default": true,
+   "section": "Color"
+  },
+  {
+   "id": "hueScale",
+   "label": "Hue Scale",
+   "type": "float",
+   "default": 10,
+   "min": 0,
+   "max": 50,
+   "step": 0.1,
+   "section": "Color"
+  },
+  {
+   "id": "saturation",
+   "label": "Saturation",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Color"
+  },
+  {
+   "id": "value",
+   "label": "Value",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "section": "Color"
+  },
+  {
+   "id": "blend",
+   "label": "Blend with Source",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Composite"
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true,
+   "section": "Composite"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float octaves;\nuniform float scale;\nuniform float lacunarity;\nuniform float gain;\nuniform float timeSpeed;\nuniform float seed;\nuniform float colorizeHSV_on;\nuniform float hueScale;\nuniform float saturation;\nuniform float value;\nuniform float blend;\nuniform float alpha;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat hash11(float n){\n    return fract(sin(n)*43758.5453123);\n}\nfloat hash21(vec2 p){\n    return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);\n}\nfloat hash31(vec3 p){\n    return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453123);\n}\nvec2 randVec2(vec2 p){\n    float a=hash21(p)*6.28318530718;\n    return vec2(cos(a),sin(a));\n}\nvec3 randVec3(vec3 p){\n    float a=hash31(p);\n    float b=hash31(p+17.17);\n    float theta=a*6.28318530718;\n    float phi=acos(1.0-2.0*b);\n    return vec3(sin(phi)*cos(theta),sin(phi)*sin(theta),cos(phi));\n}\nvec2 smooth2(vec2 x){\n    return x*x*x*((6.0*x-15.0)*x+10.0);\n}\nvec3 smooth3(vec3 x){\n    return x*x*x*((6.0*x-15.0)*x+10.0);\n}\nfloat perlin2(vec2 p){\n    vec2 ip=floor(p);\n    vec2 f=fract(p);\n    vec2 u=smooth2(f);\n    vec2 g00=randVec2(ip);\n    vec2 g10=randVec2(ip+vec2(1.0,0.0));\n    vec2 g01=randVec2(ip+vec2(0.0,1.0));\n    vec2 g11=randVec2(ip+vec2(1.0,1.0));\n    float n00=dot(g00,f);\n    float n10=dot(g10,f-vec2(1.0,0.0));\n    float n01=dot(g01,f-vec2(0.0,1.0));\n    float n11=dot(g11,f-vec2(1.0,1.0));\n    float nx0=mix(n00,n10,u.x);\n    float nx1=mix(n01,n11,u.x);\n    float nxy=mix(nx0,nx1,u.y);\n    return nxy*1.41421356*0.5+0.5;\n}\nfloat perlin3(vec3 p){\n    vec3 ip=floor(p);\n    vec3 f=fract(p);\n    vec3 u=smooth3(f);\n    vec3 g000=randVec3(ip);\n    vec3 g100=randVec3(ip+vec3(1.0,0.0,0.0));\n    vec3 g010=randVec3(ip+vec3(0.0,1.0,0.0));\n    vec3 g110=randVec3(ip+vec3(1.0,1.0,0.0));\n    vec3 g001=randVec3(ip+vec3(0.0,0.0,1.0));\n    vec3 g101=randVec3(ip+vec3(1.0,0.0,1.0));\n    vec3 g011=randVec3(ip+vec3(0.0,1.0,1.0));\n    vec3 g111=randVec3(ip+vec3(1.0,1.0,1.0));\n    float n000=dot(g000,f);\n    float n100=dot(g100,f-vec3(1.0,0.0,0.0));\n    float n010=dot(g010,f-vec3(0.0,1.0,0.0));\n    float n110=dot(g110,f-vec3(1.0,1.0,0.0));\n    float n001=dot(g001,f-vec3(0.0,0.0,1.0));\n    float n101=dot(g101,f-vec3(1.0,0.0,1.0));\n    float n011=dot(g011,f-vec3(0.0,1.0,1.0));\n    float n111=dot(g111,f-vec3(1.0,1.0,1.0));\n    float nx00=mix(n000,n100,u.x);\n    float nx10=mix(n010,n110,u.x);\n    float nx01=mix(n001,n101,u.x);\n    float nx11=mix(n011,n111,u.x);\n    float nxy0=mix(nx00,nx10,u.y);\n    float nxy1=mix(nx01,nx11,u.y);\n    float nxyz=mix(nxy0,nxy1,u.z);\n    return nxyz*1.154700538*0.5+0.5;\n}\nfloat fbm2(vec2 p,int oct){\n    float sum=0.0;\n    float amp=1.0;\n    float tot=0.0;\n    float freq=1.0;\n    for(int i=0; i<8; i++){\n        if(i>=oct)break;\n        sum+=perlin2(p*freq)*amp;\n        tot+=amp;\n        freq*=lacunarity;\n        amp*=gain;\n    }\n    return sum/max(tot,1e-6);\n}\nfloat fbm3(vec3 p,int oct){\n    float sum=0.0;\n    float amp=1.0;\n    float tot=0.0;\n    float freq=1.0;\n    for(int i=0; i<8; i++){\n        if(i>=oct)break;\n        sum+=perlin3(p*freq)*amp;\n        tot+=amp;\n        freq*=lacunarity;\n        amp*=gain;\n    }\n    return sum/max(tot,1e-6);\n}\nvec3 hsv2rgb(vec3 c){\n    vec4 K=vec4(1.0,2.0/3.0,1.0/3.0,3.0);\n    vec3 p=abs(fract(c.xxx+K.xyz)*6.0-K.www);\n    return c.z*mix(K.xxx,clamp(p-K.xxx,0.0,1.0),c.y);\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    uv.x*=acScreenSize.x/acScreenSize.y;\n    int oct=int(clamp(float(octaves),1.0,8.0));\n    float t=acTime*timeSpeed;\n    vec3 p3=vec3(uv*scale+seed,t);\n    float n=fbm3(p3,oct);\n    vec3 col;\n    if((colorizeHSV_on>0.5)){\n        col=hsv2rgb(vec3(n*hueScale,clamp(saturation,0.0,1.0),value));\n    }\n    else {\n        col=vec3(n);\n    }\n    vec4 src=_ac_tex(acScreenNorm);\n    vec3 outRGB=mix(src.rgb,col,clamp(blend,0.0,1.0));\n    float a=src.a*alpha;\n    _ac_out=vec4(outRGB,1.0)*a;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenSize, acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

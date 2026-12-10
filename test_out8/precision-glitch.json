@@ -1,0 +1,179 @@
+{
+ "id": "precision-glitch",
+ "name": "Precision Glitch",
+ "description": "Horizontal tearing, colored bands, datamosh and static blocks, with scanlines",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "timeSpeed",
+   "label": "Time Speed",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "section": "Timing"
+  },
+  {
+   "id": "glitchRate",
+   "label": "Glitch Steps / s",
+   "type": "float",
+   "default": 7,
+   "min": 0,
+   "max": 30,
+   "step": 0.1,
+   "section": "Timing"
+  },
+  {
+   "id": "flickerThreshold",
+   "label": "Flicker Threshold",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Timing"
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 99999,
+   "step": 1,
+   "section": "Timing"
+  },
+  {
+   "id": "tearHeightMin",
+   "label": "Min Height",
+   "type": "float",
+   "default": 0.05,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "section": "Tear"
+  },
+  {
+   "id": "tearHeightRand",
+   "label": "Height Random",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "section": "Tear"
+  },
+  {
+   "id": "tearOffsetMax",
+   "label": "Max X Offset",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "section": "Tear"
+  },
+  {
+   "id": "tearScanFreq",
+   "label": "Scanline Freq",
+   "type": "float",
+   "default": 3,
+   "min": 0,
+   "max": 40,
+   "step": 0.1,
+   "section": "Tear"
+  },
+  {
+   "id": "tearScanAmp",
+   "label": "Scanline Amp",
+   "type": "float",
+   "default": 0.04,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "section": "Tear"
+  },
+  {
+   "id": "bandMix",
+   "label": "Band Mix",
+   "type": "float",
+   "default": 0.7,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Tear"
+  },
+  {
+   "id": "blockGridMin",
+   "label": "Grid X Min",
+   "type": "float",
+   "default": 10,
+   "min": 1,
+   "max": 200,
+   "step": 1,
+   "section": "Blocks"
+  },
+  {
+   "id": "blockGridRand",
+   "label": "Grid X Rand",
+   "type": "float",
+   "default": 20,
+   "min": 0,
+   "max": 200,
+   "step": 1,
+   "section": "Blocks"
+  },
+  {
+   "id": "blockGridY",
+   "label": "Grid Y",
+   "type": "float",
+   "default": 20,
+   "min": 1,
+   "max": 200,
+   "step": 1,
+   "section": "Blocks"
+  },
+  {
+   "id": "blockAffectThr",
+   "label": "Block Affect Threshold",
+   "type": "float",
+   "default": 0.95,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Blocks"
+  },
+  {
+   "id": "staticProbThr",
+   "label": "Static vs Datamosh Split",
+   "type": "float",
+   "default": 0.7,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Blocks"
+  },
+  {
+   "id": "enableColorBands_on",
+   "label": "Enable Colored Bands",
+   "type": "switch",
+   "default": true,
+   "section": "Look"
+  },
+  {
+   "id": "bandProbThr",
+   "label": "Band Trigger",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Look"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float timeSpeed;\nuniform float glitchRate;\nuniform float flickerThreshold;\nuniform float seed;\nuniform float tearHeightMin;\nuniform float tearHeightRand;\nuniform float tearOffsetMax;\nuniform float tearScanFreq;\nuniform float tearScanAmp;\nuniform float bandMix;\nuniform float blockGridMin;\nuniform float blockGridRand;\nuniform float blockGridY;\nuniform float blockAffectThr;\nuniform float staticProbThr;\nuniform float enableColorBands_on;\nuniform float bandProbThr;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat random(vec2 st){\n    return fract(sin(dot(st.xy,vec2(12.9898,78.233)))*43758.5453123);\n}\nvec2 random2(vec2 st){\n    return vec2(random(st),random(st+vec2(1.0,1.0)));\n}\nvoid _ac_main(){\n    vec2 fragCoord=acScreenNorm*acScreenSize;\n    vec2 uv=acScreenNorm;\n    vec4 originalColor=_ac_tex(uv);\n    float t=floor((acTime*timeSpeed+seed*0.001)*glitchRate);\n    float glitchTrigger=random(vec2(t,0.0));\n    if(glitchTrigger>flickerThreshold){\n        float tearY=random(vec2(t,2.0));\n        float tearHeight=tearHeightMin+random(vec2(t,3.0))*tearHeightRand;\n        float tearOffset=(random(vec2(t,4.0))-0.5)*(tearOffsetMax*2.0);\n        if(uv.y>tearY&&uv.y<tearY+max(tearHeight,0.0)){\n            float isColorBand=random(vec2(t,5.0));\n            if((enableColorBands_on>0.5)&&isColorBand>bandProbThr){\n                vec2 duv=uv;\n                duv.x=fract(duv.x+tearOffset);\n                vec4 displacedColor=_ac_tex(duv);\n                vec3 bandColor=vec3(random(vec2(t,6.0)),random(vec2(t,7.0)),random(vec2(t,8.0)));\n                displacedColor.rgb=mix(displacedColor.rgb,bandColor,clamp(bandMix,0.0,1.0));\n                float scanLine=sin(fragCoord.y*tearScanFreq)*tearScanAmp;\n                displacedColor.rgb=clamp(displacedColor.rgb-scanLine,0.0,1.0);\n                originalColor=displacedColor;\n            }\n            else {\n                vec2 duv=uv;\n                duv.x=fract(duv.x+tearOffset);\n                originalColor=_ac_tex(duv);\n            }\n        }\n        float gridX=blockGridMin+random(vec2(t,9.0))*blockGridRand;\n        vec2 blockGrid=floor(uv*vec2(max(1.0,gridX),max(1.0,blockGridY)));\n        float blockTrigger=random(blockGrid+t);\n        if(blockTrigger>blockAffectThr){\n            float blockType=random(blockGrid+10.0+t);\n            if(blockType>staticProbThr){\n                vec2 sc=fract(uv*10.0);\n                originalColor.rgb=clamp(vec3(random(sc),random(sc.yx),random(uv)),0.0,1.0);\n            }\n            else {\n                vec2 ro=(random2(blockGrid+23.0)-0.5)*2.0;\n                originalColor=_ac_tex(fract(uv+ro));\n            }\n        }\n    }\n    _ac_out=originalColor;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenSize, acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

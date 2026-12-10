@@ -1,0 +1,42 @@
+{
+ "id": "c-u-de-rel-mpagos-ultra-motion",
+ "name": "Céu de Relâmpagos (Ultra Motion)",
+ "description": "Ramos de raio brilhando no topo da cena — tempestade.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 1.3,
+   "min": 0,
+   "max": 3,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 10,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "seed",
+   "label": "Semente",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 100,
+   "step": 0.5,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float intensity;\nuniform float speed;\nuniform float seed;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat h11(float x){\n    return fract(sin(x*523.713)*17345.133);\n}\nfloat h12(vec2 p){\n    return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);\n}\nfloat vnoise(vec2 p){\n    vec2 i=floor(p);\n    vec2 f=fract(p);\n    vec2 u=f*f*(3.0-2.0*f);\n    return mix(mix(h12(i),h12(i+vec2(1,0)),u.x),mix(h12(i+vec2(0,1)),h12(i+vec2(1,1)),u.x),u.y);\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    float ti=floor(acTime*speed*0.5);\n    float strike=step(0.6,h11(ti+seed));\n    float phase=fract(acTime*speed*0.5);\n    float fade=exp(-phase*4.0)*strike;\n    float bolt=0.5-uv.x+vnoise(vec2(uv.y*25.0,ti))*0.1;\n    float line=smoothstep(0.015,0.0,abs(bolt));\n    line*=smoothstep(0.7,0.0,uv.y);\n    float flash=fade*0.3;\n    vec3 col=src.rgb+vec3(0.9,0.9,1.0)*(line*fade*2.0+flash)*intensity;\n    fragColor=vec4(col,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

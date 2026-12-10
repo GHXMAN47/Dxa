@@ -1,0 +1,276 @@
+{
+ "id": "estilha-ar",
+ "name": "Estilhaçar",
+ "description": "A camada explode em pedaços 3D: vidro, tijolos, quebra-cabeça. Força, física, luz e espessura, como no After Effects.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "reverse_on",
+   "label": "Ao contrário (os pedaços voltam)",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "repetitions",
+   "label": "Repetitions",
+   "type": "float",
+   "default": 10,
+   "min": 1,
+   "max": 100,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "direction",
+   "label": "Direction",
+   "type": "angle",
+   "default": 0,
+   "min": -180,
+   "max": 180,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "origin",
+   "label": "Origin",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": -1,
+   "max": 2
+  },
+  {
+   "id": "extrusionDepth",
+   "label": "Extrusion Depth",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "forcePosition",
+   "label": "Position",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": -1,
+   "max": 2
+  },
+  {
+   "id": "forceDepth",
+   "label": "Depth",
+   "type": "float",
+   "default": 0.1,
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "forceRadius",
+   "label": "Radius",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 4,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "forceStrength",
+   "label": "Strength",
+   "type": "float",
+   "default": 5,
+   "min": -20,
+   "max": 20,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "rotationSpeed",
+   "label": "Rotation Speed",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "randomness",
+   "label": "Randomness",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "viscosity",
+   "label": "Viscosity",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "massVariance",
+   "label": "Mass Variance",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "gravity",
+   "label": "Gravity",
+   "type": "float",
+   "default": 4,
+   "min": -20,
+   "max": 20,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "gravityDirection",
+   "label": "Gravity Direction",
+   "type": "angle",
+   "default": 180,
+   "min": -180,
+   "max": 360,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "gravityInclination",
+   "label": "Gravity Inclination",
+   "type": "angle",
+   "default": 0,
+   "min": -90,
+   "max": 90,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "lightIntensity",
+   "label": "Light Intensity",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "lightColor",
+   "label": "Light Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "lightPosition",
+   "label": "Light Position",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": -1,
+   "max": 2
+  },
+  {
+   "id": "lightDepth",
+   "label": "Light Depth",
+   "type": "float",
+   "default": 1.5,
+   "min": -3,
+   "max": 3,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "ambientLight",
+   "label": "Ambient Light",
+   "type": "float",
+   "default": 0.35,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "specular",
+   "label": "Specular Reflection",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "ao_on",
+   "label": "Ambient Occlusion",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "aoIntensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "aoRadius",
+   "label": "Radius",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.05,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "aoContact",
+   "label": "Contact AO",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "seed",
+   "label": "Semente",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float reverse_on;\nuniform float repetitions;\nuniform float direction;\nuniform float2 origin;\nuniform float extrusionDepth;\nuniform float2 forcePosition;\nuniform float forceDepth;\nuniform float forceRadius;\nuniform float forceStrength;\nuniform float rotationSpeed;\nuniform float randomness;\nuniform float viscosity;\nuniform float massVariance;\nuniform float gravity;\nuniform float gravityDirection;\nuniform float gravityInclination;\nuniform float lightIntensity;\nlayout(color) uniform half4 lightColor;\nuniform float2 lightPosition;\nuniform float lightDepth;\nuniform float ambientLight;\nuniform float specular;\nuniform float ao_on;\nuniform float aoIntensity;\nuniform float aoRadius;\nuniform float aoContact;\nuniform float seed;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    fragColor=_ac_tex(acScreenNorm);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

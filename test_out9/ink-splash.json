@@ -1,0 +1,83 @@
+{
+ "id": "ink-splash",
+ "name": "Ink Splash",
+ "description": "A fluid ink splash effect with organic domain warping.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "expansion",
+   "label": "Splash Size",
+   "type": "float",
+   "default": 1.7,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "section": "Splash Controls"
+  },
+  {
+   "id": "roughness",
+   "label": "Edge Roughness",
+   "type": "float",
+   "default": 3,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "section": "Splash Controls"
+  },
+  {
+   "id": "bleed",
+   "label": "Ink Bleed",
+   "type": "float",
+   "default": 0,
+   "min": 0.001,
+   "max": 1,
+   "step": 0.001,
+   "section": "Splash Controls"
+  },
+  {
+   "id": "speed",
+   "label": "Motion Speed",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "section": "Animation"
+  },
+  {
+   "id": "seed",
+   "label": "Variation Seed",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "step": 0.01,
+   "section": "Animation"
+  },
+  {
+   "id": "inkColor",
+   "label": "Ink Color",
+   "type": "color",
+   "default": "#ff0d0d14",
+   "section": "Colors"
+  },
+  {
+   "id": "paperColor",
+   "label": "Paper Color",
+   "type": "color",
+   "default": "#fff9f9f2",
+   "section": "Colors"
+  },
+  {
+   "id": "alphaMode_on",
+   "label": "Reveal Layer Below",
+   "type": "switch",
+   "default": false,
+   "section": "Colors"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float expansion;\nuniform float roughness;\nuniform float bleed;\nuniform float speed;\nuniform float seed;\nlayout(color) uniform half4 inkColor;\nlayout(color) uniform half4 paperColor;\nuniform float alphaMode_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat hash(vec2 p){\n    p=fract(p*vec2(123.34,456.21));\n    p+=dot(p,p+45.32);\n    return fract(p.x*p.y);\n}\nfloat noise(vec2 p){\n    vec2 i=floor(p);\n    vec2 f=fract(p);\n    f=f*f*(3.0-2.0*f);\n    float a=hash(i+vec2(0.0,0.0));\n    float b=hash(i+vec2(1.0,0.0));\n    float c=hash(i+vec2(0.0,1.0));\n    float d=hash(i+vec2(1.0,1.0));\n    return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);\n}\nfloat fbm(vec2 p){\n    float total=0.0;\n    float amp=0.5;\n    float2x2 rot=float2x2(0.877582,0.479426,-0.479426,0.877582);\n    for(int i=0; i<6; i++){\n        total+=noise(p)*amp;\n        p=rot*p*2.0+100.0;\n        amp*=0.5;\n    }\n    return total;\n}\nvoid _ac_main (float2 acScreenNorm, float acTime, float2 acLayerSize, float2 acLayerNorm){\n    vec2 uv=acLayerNorm.xy-0.5;\n    uv.x*=acLayerSize.x/acLayerSize.y;\n    float t=acTime*speed+seed;\n    vec2 q=vec2(0.0);\n    q.x=fbm(uv+vec2(0.0,0.0)+0.05*t);\n    q.y=fbm(uv+vec2(5.2,1.3)+0.05*t);\n    vec2 r=vec2(0.0);\n    r.x=fbm(uv+4.0*q+vec2(1.7,9.2)+0.15*t);\n    r.y=fbm(uv+4.0*q+vec2(8.3,2.8)+0.126*t);\n    float f=fbm(uv+4.0*r);\n    float dist=length(uv);\n    float inkShape=(expansion*0.3)-dist+(f-0.5)*(roughness*0.2);\n    float safeBleed=max(bleed,0.001);\n    float mask=smoothstep(-safeBleed,0.0,inkShape);\n    vec4 texColor=_ac_tex(acScreenNorm);\n    if((alphaMode_on>0.5)){\n        _ac_out=vec4(texColor.rgb,texColor.a*mask);\n    }\n    else {\n        vec3 finalCol=mix(paperColor.rgb,inkColor.rgb,mask);\n        _ac_out=vec4(finalCol,1.0);\n    }\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    _ac_main(acScreenNorm, acTime, acLayerSize, acLayerNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

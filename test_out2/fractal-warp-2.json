@@ -1,0 +1,98 @@
+{
+ "id": "fractal-warp-2",
+ "name": "Fractal Warp",
+ "description": "Distorts the layer using a fractal displacement map. For a heatwave effect, keyframe Parallax Y. For a handmade glass window effect, turn up intensity and scale, turn on Screen Space, and keyframe the layer position.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "mag",
+   "label": "Magnitude",
+   "type": "float",
+   "default": 0.2,
+   "min": -2,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "offsx",
+   "label": "Offset X",
+   "type": "float",
+   "default": 0,
+   "min": -5,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "offsy",
+   "label": "Offset Y",
+   "type": "float",
+   "default": 0,
+   "min": -5,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "parrx",
+   "label": "Parallax X",
+   "type": "float",
+   "default": 0,
+   "min": -5,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "parry",
+   "label": "Parallax Y",
+   "type": "float",
+   "default": 0,
+   "min": -5,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "octaves",
+   "label": "Octaves",
+   "type": "float",
+   "default": 6,
+   "min": 1,
+   "max": 9,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "intensity",
+   "label": "Lacunarity",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.25,
+   "max": 0.75,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "scale",
+   "label": "Detail",
+   "type": "float",
+   "default": 1,
+   "min": 0.1,
+   "max": 4,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "screenSpace_on",
+   "label": "Screen Space",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float mag;\nuniform float offsx;\nuniform float offsy;\nuniform float parrx;\nuniform float parry;\nuniform float octaves;\nuniform float intensity;\nuniform float scale;\nuniform float screenSpace_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat2 _ac_layerToNorm(float2 uv) { float3 a = fromLayer * float3(float2(uv.x, 1.0 - uv.y) * layer, 1.0); return _ac_norm(a.xy / a.z - visible.xy); }\nfloat random(in vec2 st){\n    return fract(sin(dot(st.xy,vec2(12.9898,78.233)))*43758.5453123);\n}\nfloat noise(vec2 st){\n    vec2 i=floor(st);\n    vec2 f=fract(st);\n    float a=random(i);\n    float b=random(i+vec2(1.0,0.0));\n    float c=random(i+vec2(0.0,1.0));\n    float d=random(i+vec2(1.0,1.0));\n    vec2 u=f*f*(3.0-2.0*f);\n    return mix(a,b,u.x)+(c-a)*u.y*(1.0-u.x)+(d-b)*u.x*u.y;\n}\nfloat fbm(vec2 st,vec2 parallax,int octaveCount,float intens){\n    float value=0.0;\n    float amplitude=0.5;\n    float frequency=0.0;\n    {\n        int i=0;\n        for(int _ac_l1=0; _ac_l1<1024; _ac_l1++){\n            if(_ac_l1>0){\n                i++;\n            }\n            if(!(i<octaveCount))break;\n            {\n                value+=amplitude*noise(st);\n                st*=2.0;\n                st+=parallax;\n                amplitude*=intens;\n            }\n        }\n    }\n    return value;\n}\nvoid _ac_main(){\n    vec2 st;\n    if((screenSpace_on>0.5)){\n        st=acScreenNorm;\n        st.x*=acScreenSize.x/acScreenSize.y;\n    }\n    else {\n        st=acLayerNorm;\n        st.x*=acLayerSize.x/acLayerSize.y;\n    }\n    st+=vec2(offsx,offsy);\n    vec2 parallax=vec2(parrx,parry);\n    float dx=fbm((st-vec2(0.5,0.5))*3.0*scale+vec2(0.5,0.5),parallax,int(octaves),intensity);\n    float dy=fbm(((st+vec2(25.3,12.9))-vec2(0.5,0.5))*3.0*scale+vec2(0.5,0.5),parallax,int(octaves),intensity);\n    vec2 sample_;\n    if((screenSpace_on>0.5)){\n        sample_=acScreenNorm;\n    }\n    else {\n        sample_=acLayerNorm;\n    }\n    sample_=sample_+vec2(dx-0.5,dy-0.5)*mag;\n    if(!(screenSpace_on>0.5)){\n        sample_=(vec4(sample_,0.0,1.0)*acLayerToScreen).st;\n    }\n    vec4 texColor=_ac_tex(sample_);\n    _ac_out=texColor;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    float2 _ac_o = _ac_layerToNorm(float2(0.0));\n    float2 _ac_ex = _ac_layerToNorm(float2(1.0, 0.0)) - _ac_o;\n    float2 _ac_ey = _ac_layerToNorm(float2(0.0, 1.0)) - _ac_o;\n    float4x4 acLayerToScreen = float4x4(_ac_ex.x, _ac_ey.x, 0.0, _ac_o.x, _ac_ex.y, _ac_ey.y, 0.0, _ac_o.y, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

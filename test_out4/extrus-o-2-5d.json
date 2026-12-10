@@ -1,0 +1,102 @@
+{
+ "id": "extrus-o-2-5d",
+ "name": "Extrusão 2.5D",
+ "description": "Espessura desenhada como imagem plana, barata e sem giro: lados com cor, profundidade e luz. Para espessura de verdade, use Extrusão 3D.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "depth",
+   "label": "Profundidade",
+   "type": "float",
+   "default": 60,
+   "min": 0,
+   "max": 600,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "angle",
+   "label": "Direção (no tipo reta; 45° = para baixo e à direita)",
+   "type": "angle",
+   "default": 45,
+   "min": -180,
+   "max": 180,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "vanish",
+   "label": "Ponto de fuga (no tipo perspectiva)",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": -1,
+   "max": 2
+  },
+  {
+   "id": "sideColor",
+   "label": "Cor (sólida, ou a da frente do degradê)",
+   "type": "color",
+   "default": "#5b6cff"
+  },
+  {
+   "id": "sideColor2",
+   "label": "Cor do fundo do degradê",
+   "type": "color",
+   "default": "#0a0a2e"
+  },
+  {
+   "id": "darken",
+   "label": "Escurecer com a profundidade",
+   "type": "float",
+   "default": 0.45,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "lightAmount",
+   "label": "Luz nos lados",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "lightAngle",
+   "label": "De onde vem a luz (−45° = do alto, à direita)",
+   "type": "angle",
+   "default": -45,
+   "min": -180,
+   "max": 180,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "quality",
+   "label": "Amostras (máximo por pixel)",
+   "type": "float",
+   "default": 128,
+   "min": 16,
+   "max": 128,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "hideFace_on",
+   "label": "Só a extrusão (sem a frente)",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float depth;\nuniform float angle;\nuniform float2 vanish;\nlayout(color) uniform half4 sideColor;\nlayout(color) uniform half4 sideColor2;\nuniform float darken;\nuniform float lightAmount;\nuniform float lightAngle;\nuniform float quality;\nuniform float hideFace_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst int MAX_STEPS=128;\nfloat escalaDePixel(){\n    return min(acResolution.x,acResolution.y)/1080.0;\n}\nvec2 origemNoFundo(vec2 uv,float t,vec2 deslocamento,float afunilamento){\n    if(mode==0)return uv-deslocamento*t;\n    return vanish+(uv-vanish)/max(1.0-afunilamento*t,0.05);\n}\nvec3 corDoLado(vec3 daCamada,float t){\n    if(sideMode==1)return sideColor.rgb;\n    if(sideMode==2)return mix(sideColor.rgb,sideColor2.rgb,t);\n    return daCamada;\n}\nvec2 normalDaBorda(vec2 uv){\n    float raio=max(1.5*escalaDePixel(),1.0);\n    vec2 ex=vec2(raio*acTexelSize.x,0.0);\n    vec2 ey=vec2(0.0,raio*acTexelSize.y);\n    vec2 gradiente=vec2(_ac_tex(uv+ex).a-_ac_tex(uv-ex).a,_ac_tex(uv+ey).a-_ac_tex(uv-ey).a);\n    float tamanho=length(gradiente);\n    return tamanho>0.001?-gradiente/tamanho:vec2(0.0);\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 frente=_ac_tex(uv);\n    float escala=escalaDePixel();\n    float profundidadePx=depth*escala;\n    float afunilamento=clamp(depth/1000.0,0.0,0.9);\n    float alcancePx=(mode==0)?profundidadePx:afunilamento*0.5*max(acResolution.x,acResolution.y);\n    if(alcancePx<0.5){\n        fragColor=(hideFace_on>0.5)?vec4(0.0):frente;\n        return;\n    }\n    float rad=radians(angle);\n    vec2 deslocamento=vec2(cos(rad),sin(rad))*profundidadePx*acTexelSize;\n    int passos=clamp(int(alcancePx*0.8),8,min(int(quality+0.5),MAX_STEPS));\n    vec4 lados=vec4(0.0);\n    bool achou=false;\n    vec2 pontoDaBorda=uv;\n    for(int i=1; i<=MAX_STEPS; i++){\n        if(i>passos)break;\n        float t=float(i)/float(passos);\n        vec2 origem=origemNoFundo(uv,t,deslocamento,afunilamento);\n        if(origem.x<0.0||origem.x>1.0||origem.y<0.0||origem.y>1.0)continue;\n        vec4 leitura=_ac_tex(origem);\n        if(leitura.a<0.004)continue;\n        vec3 cor=corDoLado(leitura.rgb,t)*mix(1.0,1.0-darken,t);\n        lados+=(1.0-lados.a)*vec4(cor*leitura.a,leitura.a);\n        if(!achou&&leitura.a>0.3){\n            achou=true;\n            pontoDaBorda=origem;\n        }\n        if(lados.a>0.995)break;\n    }\n    if(achou&&lightAmount>0.0){\n        float luzRad=radians(lightAngle);\n        vec2 paraALuz=vec2(cos(luzRad),sin(luzRad));\n        float aceso=0.5+0.5*dot(normalDaBorda(pontoDaBorda),paraALuz);\n        lados.rgb*=mix(1.0-lightAmount,1.0,aceso);\n    }\n    float alfaDaFrente=(hideFace_on>0.5)?0.0:frente.a;\n    float alfa=alfaDaFrente+lados.a*(1.0-alfaDaFrente);\n    vec3 rgb=alfa>0.0001?(frente.rgb*alfaDaFrente+lados.rgb*(1.0-alfaDaFrente))/alfa:vec3(0.0);\n    fragColor=vec4(clamp(rgb,0.0,1.0),clamp(alfa,0.0,1.0));\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

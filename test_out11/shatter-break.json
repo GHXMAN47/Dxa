@@ -1,0 +1,132 @@
+{
+ "id": "shatter-break",
+ "name": "Shatter Break",
+ "description": "Break image into blocks or glass shards",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "progress",
+   "label": "Progress",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "section": "Shatter"
+  },
+  {
+   "id": "style",
+   "label": "Shard Type",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Blocks",
+    "Glass",
+    "3D Cubes",
+    "3D Spheres",
+    "3D Thick Glass",
+    "Window"
+   ],
+   "section": "Shatter"
+  },
+  {
+   "id": "grid",
+   "label": "Shard Size (px)",
+   "type": "float",
+   "default": 30,
+   "min": 5,
+   "max": 200,
+   "step": 1,
+   "section": "Shatter"
+  },
+  {
+   "id": "origin",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "step": 1,
+   "section": "Physics"
+  },
+  {
+   "id": "strength",
+   "label": "Explosion Force",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "section": "Physics"
+  },
+  {
+   "id": "gravity",
+   "label": "Gravity",
+   "type": "float",
+   "default": 0.5,
+   "min": -2,
+   "max": 2,
+   "step": 0.01,
+   "section": "Physics"
+  },
+  {
+   "id": "rotation",
+   "label": "Rotation",
+   "type": "float",
+   "default": 180,
+   "min": 0,
+   "max": 1000,
+   "step": 1,
+   "section": "Physics"
+  },
+  {
+   "id": "sceneRotation_x",
+   "label": "Scene Rotation X",
+   "type": "angle",
+   "default": 0,
+   "step": 1,
+   "section": "3D Camera"
+  },
+  {
+   "id": "sceneRotation_y",
+   "label": "Scene Rotation Y",
+   "type": "angle",
+   "default": 0,
+   "step": 1,
+   "section": "3D Camera"
+  },
+  {
+   "id": "sceneRotation_z",
+   "label": "Scene Rotation Z",
+   "type": "angle",
+   "default": 0,
+   "step": 1,
+   "section": "3D Camera"
+  },
+  {
+   "id": "randomness",
+   "label": "Variation",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Randomness"
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 10000,
+   "step": 1,
+   "section": "Randomness"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float progress;\nuniform float style;\nuniform float grid;\nuniform float2 origin;\nuniform float strength;\nuniform float gravity;\nuniform float rotation;\nuniform float sceneRotation_x;\nuniform float sceneRotation_y;\nuniform float sceneRotation_z;\nuniform float randomness;\nuniform float seed;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat hash(vec2 p){\n    vec3 p3=fract(vec3(p.xyx)*0.1031);\n    p3+=dot(p3,p3.yzx+33.33);\n    return fract((p3.x+p3.y)*p3.z);\n}\nfloat2x2 rot2(float a){\n    float s=sin(a),c=cos(a);\n    return float2x2(c,-s,s,c);\n}\nfloat3x3 rotX(float a){\n    float c=cos(a),s=sin(a);\n    return float3x3(1,0,0,0,c,-s,0,s,c);\n}\nfloat3x3 rotY(float a){\n    float c=cos(a),s=sin(a);\n    return float3x3(c,0,s,0,1,0,-s,0,c);\n}\nfloat3x3 rotZ(float a){\n    float c=cos(a),s=sin(a);\n    return float3x3(c,-s,0,s,c,0,0,0,1);\n}\nfloat3x3 transpose3(float3x3 m){\n    return float3x3(m[0][0],m[1][0],m[2][0],m[0][1],m[1][1],m[2][1],m[0][2],m[1][2],m[2][2]);\n}\nfloat3x3 getRot3D(vec3 r){\n    vec3 rad=radians(r);\n    return rotY(rad.y)*rotX(rad.x)*rotZ(rad.z);\n}\nfloat iSphere(vec3 ro,vec3 rd,float r){\n    float b=dot(ro,rd);\n    float c=dot(ro,ro)-r*r;\n    float h=b*b-c;\n    if(h<0.0)return -1.0;\n    return -b-sqrt(h);\n}\nvec2 iBox(vec3 ro,vec3 rd,vec3 boxSize,out vec3 outNormal){\n    vec3 m=1.0/rd;\n    vec3 n=m*ro;\n    vec3 k=abs(m)*boxSize;\n    vec3 t1=-n-k;\n    vec3 t2=-n+k;\n    float tN=max(max(t1.x,t1.y),t1.z);\n    float tF=min(min(t2.x,t2.y),t2.z);\n    if(tN>tF||tF<0.0)return vec2(-1.0);\n    outNormal=-sign(rd)*step(t1.yzx,t1.xyz)*step(t1.zxy,t1.xyz);\n    return vec2(tN,tF);\n}\nstruct Shard{\n    vec2 disp;\n    float rot;\n    vec2 pivot;\n    float depth;\n    float scale;\n    float3x3 rot3d;\n    vec2 uvOffset;\n}\n;\nShard getShard(vec2 cid,int k,float t,float g){\n    Shard S;\n    vec2 cellCenter=(cid+0.5)*g;\n    float rnd=hash(cid+vec2(float(k)*1.23,float(seed)));\n    S.uvOffset=vec2(hash(cid+rnd),hash(cid-rnd))-0.5;\n    S.pivot=cellCenter/acScreenSize;\n    vec2 centerPx=origin*acScreenSize;\n    vec2 dir=cellCenter-centerPx;\n    float d=length(dir);\n    vec2 normDir=dir/max(d,1.0);\n    float angleVar=(rnd-0.5)*randomness*2.0;\n    normDir=rot2(angleVar)*normDir;\n    float forceMag=strength*500.0*(1.0+(rnd-0.5)*randomness);\n    vec2 vel=normDir*forceMag;\n    vec2 grav=vec2(0.0,-gravity*1000.0);\n    float time_=t*2.0;\n    S.disp=(vel*time_+0.5*grav*time_*time_)/acScreenSize;\n    S.rot=radians(rotation)*time_*(rnd-0.5)*2.0;\n    float bZ=(style==5)?-3.0:1.0;\n    S.depth=time_*(rnd+0.5)*bZ;\n    S.scale=1.0/(1.0+max(S.depth,-0.9)*0.5);\n    vec3 worldRot=vec3(0.0,0.0,degrees(S.rot))+float3(sceneRotation_x,sceneRotation_y,sceneRotation_z);\n    S.rot3d=getRot3D(worldRot);\n    return S;\n}\nvec4 checkPiece(vec2 cidC,int k,float t,float g,vec2 uvNow,out bool found,out float dOut){\n    Shard S=getShard(cidC,k,t,g);\n    float aspect=acScreenSize.x/acScreenSize.y;\n    if(style<=1||style==5){\n        vec2 uv0=uvNow-S.disp;\n        vec2 pRel=uv0-S.pivot;\n        pRel.x*=aspect;\n        pRel/=S.scale;\n        pRel=rot2(-S.rot)*pRel;\n        pRel.x/=aspect;\n        uv0=pRel+S.pivot;\n        vec2 px0=uv0*acScreenSize;\n        vec2 cid0=floor(px0/g);\n        vec2 q=fract(px0/g);\n        bool matchCell=length(cid0-cidC)<0.1;\n        bool isGlass=(style==1||style==5);\n        bool insideShape=(!isGlass)?true:((k==0)?(q.x+q.y<1.0):(q.x+q.y>=1.0));\n        found=matchCell&&insideShape;\n        if(found){\n            vec4 col=_ac_tex(clamp(uv0,0.0,1.0));\n            if(col.a<0.01){\n                found=false;\n                return vec4(0.0);\n            }\n            dOut=S.depth;\n            return col;\n        }\n        return vec4(0.0);\n    }\n    else {\n        vec3 ro=vec3((uvNow-S.pivot),-1.0);\n        ro.x*=aspect;\n        ro.xy-=S.disp*vec2(aspect,1.0);\n        ro.z-=S.depth;\n        vec3 rd=normalize(vec3(0.0,0.0,1.0));\n        float3x3 invRot=transpose3(S.rot3d);\n        vec3 roL=invRot*ro;\n        vec3 rdL=invRot*rd;\n        float dHit=-1.0;\n        vec3 normal=vec3(0.0,0.0,-1.0);\n        float shardSize=(g/acScreenSize.y)*0.5;\n        if(style==2||style==4){\n            float zThick=(style==4)?shardSize*0.2:shardSize;\n            vec3 bSize=(style==4)?vec3(shardSize,shardSize,zThick):vec3(shardSize);\n            vec2 res=iBox(roL,rdL,bSize,normal);\n            if(res.x>0.0)dHit=res.x;\n        }\n        else if(style==3){\n            dHit=iSphere(roL,rdL,shardSize);\n            normal=normalize(roL+rdL*dHit);\n        }\n        if(dHit>0.0){\n            vec3 pHit=roL+rdL*dHit;\n            vec3 worldNormal=S.rot3d*normal;\n            vec2 uv0=(pHit.xy/(shardSize*2.0))+0.5;\n            vec2 sampleUV=S.pivot+(uv0-0.5)*(g/acScreenSize);\n            vec4 col=_ac_tex(clamp(sampleUV,0.0,1.0));\n            if(col.a<0.01){\n                found=false;\n                return vec4(0.0);\n            }\n            vec3 lightDir=normalize(vec3(0.5,0.5,-1.0));\n            float diff=max(dot(worldNormal,lightDir),0.0);\n            float ambient=0.4;\n            col.rgb*=(ambient+(1.0-ambient)*diff);\n            found=true;\n            dOut=S.depth+dHit*0.1;\n            return col;\n        }\n    }\n    found=false;\n    return vec4(0.0);\n}\nvoid _ac_main (float2 acScreenSize, float2 acScreenNorm){\n    if(progress<=0.001){\n        _ac_out=_ac_tex(acScreenNorm);\n        return;\n    }\n    vec2 uv=acScreenNorm;\n    float g=max(grid,5.0);\n    vec2 px=uv*acScreenSize;\n    vec2 baseCid=floor(px/g);\n    float t=progress;\n    int R=int(min(2.0+strength*t*20.0,10.0));\n    vec4 bestCol=vec4(0.0);\n    float minDepth=10000.0;\n    bool hit=false;\n    vec2 winnerCid=vec2(0.0);\n    int winnerK=0;\n    int kMax=(style==1||style==5)?2:1;\n    {\n        int y=-R;\n        for(int _ac_l3=0; _ac_l3<1024; _ac_l3++){\n            if(_ac_l3>0){\n                y++;\n            }\n            if(!(y<=R))break;\n            {\n                {\n                    int x=-R;\n                    for(int _ac_l2=0; _ac_l2<1024; _ac_l2++){\n                        if(_ac_l2>0){\n                            x++;\n                        }\n                        if(!(x<=R))break;\n                        {\n                            vec2 cidC=baseCid+vec2(float(x),float(y));\n                            {\n                                int k=0;\n                                for(int _ac_l1=0; _ac_l1<1024; _ac_l1++){\n                                    if(_ac_l1>0){\n                                        k++;\n                                    }\n                                    if(!(k<kMax))break;\n                                    {\n                                        bool found;\n                                        float dHit;\n                                        vec4 res=checkPiece(cidC,k,t,g,uv,found,dHit);\n                                        if(found){\n                                            if(dHit<minDepth){\n                                                minDepth=dHit;\n                                                hit=true;\n                                                bestCol=res;\n                                            }\n                                        }\n                                    }\n                                }\n                            }\n                        }\n                    }\n                }\n            }\n        }\n    }\n    if(hit){\n        _ac_out=bestCol;\n    }\n    else {\n        _ac_out=vec4(0.0);\n    }\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenSize, acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,58 @@
+{
+ "id": "gal-xia-ultra-motion",
+ "name": "Galáxia (Ultra Motion)",
+ "description": "Espiral galáctica com núcleo brilhante e braços.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "arms",
+   "label": "Braços",
+   "type": "float",
+   "default": 3,
+   "min": 1,
+   "max": 8,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "swirl",
+   "label": "Rotação",
+   "type": "float",
+   "default": 4,
+   "min": 0,
+   "max": 12,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "blend",
+   "label": "Mistura",
+   "type": "float",
+   "default": 0.7,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "color",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffaa88ff"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float arms;\nuniform float swirl;\nuniform float speed;\nuniform float blend;\nlayout(color) uniform half4 color;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm-0.5;\n    vec4 src=_ac_tex(acScreenNorm);\n    float r=length(uv);\n    float a=atan(uv.y,uv.x);\n    float t=acTime*speed;\n    float spiral=0.5+0.5*cos(a*arms+r*swirl-t);\n    float core=exp(-r*r*12.0);\n    float arms_=pow(spiral,4.0)*exp(-r*r*6.0)*0.8;\n    vec3 gal=color.rgb*color.a*(core+arms_);\n    gal+=vec3(1.0)*core*0.6;\n    vec3 outc=mix(src.rgb,src.rgb+gal,blend);\n    fragColor=vec4(outc,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

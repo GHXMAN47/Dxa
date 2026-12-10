@@ -1,0 +1,42 @@
+{
+ "id": "fluxo-fragmentado-blurrr",
+ "name": "Fluxo Fragmentado (Blurrr)",
+ "description": "Estilhaços angulares que escorrem com o tempo.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "size_",
+   "label": "Tamanho",
+   "type": "float",
+   "default": 30,
+   "min": 4,
+   "max": 120,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "flow",
+   "label": "Fluxo",
+   "type": "float",
+   "default": 0.08,
+   "min": 0,
+   "max": 0.4,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 4,
+   "step": 0.05,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float size_;\nuniform float flow;\nuniform float speed;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvec2 h22(vec2 p){\n    return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec2 cell=floor(uv*size_);\n    vec2 r=h22(cell);\n    float t=acTime*speed;\n    float ang=r.x*6.28318530718+t*(r.y-0.5);\n    vec2 drift=vec2(cos(ang),sin(ang))*flow*r.y;\n    vec4 c=_ac_tex(uv+drift);\n    fragColor=c;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

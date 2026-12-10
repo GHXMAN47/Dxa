@@ -1,0 +1,62 @@
+{
+ "id": "holo-depth-pro",
+ "name": "Holo Depth Pro",
+ "description": "Deep red-cyan separation with holographic cyan tint, moving scanlines, flicker and hard luminance glow.",
+ "category": "3d",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "depth",
+   "label": "Depth Separation",
+   "type": "float",
+   "default": 0.026,
+   "min": 0,
+   "max": 0.09,
+   "step": 0.001,
+   "section": "Holo Depth"
+  },
+  {
+   "id": "cyanTint",
+   "label": "Hologram Tint",
+   "type": "float",
+   "default": 0.65,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Holo Depth"
+  },
+  {
+   "id": "scanlines",
+   "label": "Scanlines",
+   "type": "float",
+   "default": 0.35,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Holo Depth"
+  },
+  {
+   "id": "speed",
+   "label": "Scan Speed",
+   "type": "float",
+   "default": 1.5,
+   "min": 0,
+   "max": 8,
+   "step": 0.05,
+   "section": "Holo Depth"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float depth;\nuniform float cyanTint;\nuniform float scanlines;\nuniform float speed;\nuniform float mixAmt;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    float a=max(src.a,1e-4);\n    vec3 c=src.rgb/a;\n    float l=gmLum(c);\n    float o=depth*(l-0.5)*2.0*mixAmt;\n    float r=_ac_tex(uv+vec2(o,0.0)).r;\n    float g=_ac_tex(uv).g;\n    float b=_ac_tex(uv-vec2(o,0.0)).b;\n    vec3 stereo=vec3(r,g,b);\n    vec3 holo=vec3(l*0.12,l*1.20+0.035,l*1.42+0.075)*a;\n    float scan=1.0-scanlines*(0.5+0.5*sin((uv.y*acScreenSize.y+acTime*speed*42.0)*3.1415926));\n    float flicker=0.92+0.08*sin(acTime*37.0+uv.y*4.0);\n    vec3 glow=vec3(max(l-0.52,0.0)*0.95)*a;\n    vec3 strong=(mix(stereo,holo,cyanTint)+glow)*scan*flicker;\n    vec3 finalColor=mix(stereo,clamp(strong,0.0,1.0),mixAmt);\n    _ac_out=vec4(finalColor,a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

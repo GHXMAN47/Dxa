@@ -1,0 +1,52 @@
+{
+ "id": "vhs-capcut",
+ "name": "VHS (CapCut)",
+ "description": "Fita VHS: scanlines, ruido, chroma split.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "chroma",
+   "label": "Separação RGB",
+   "type": "float",
+   "default": 0.007,
+   "min": 0,
+   "max": 0.03,
+   "step": 0.0005,
+   "slider": true
+  },
+  {
+   "id": "scanline",
+   "label": "Scanlines",
+   "type": "float",
+   "default": 0.25,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "noise",
+   "label": "Ruido",
+   "type": "float",
+   "default": 0.08,
+   "min": 0,
+   "max": 0.3,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "wobble",
+   "label": "Wobble",
+   "type": "float",
+   "default": 0.005,
+   "min": 0,
+   "max": 0.03,
+   "step": 0.0005,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float chroma;\nuniform float scanline;\nuniform float noise;\nuniform float wobble;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat hash(vec2 p){\n    return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    uv.x+=sin(uv.y*100.0+acTime*2.0)*wobble;\n    vec4 col;\n    col.r=_ac_tex(uv+vec2(chroma,0.0)).r;\n    col.g=_ac_tex(uv).g;\n    col.b=_ac_tex(uv-vec2(chroma,0.0)).b;\n    col.a=_ac_tex(uv).a;\n    float scan=sin(uv.y*size.y*1.5)*0.5+0.5;\n    col.rgb*=mix(1.0,scan,scanline);\n    float n=(hash(uv*size+acTime)-0.5)*noise;\n    col.rgb+=n;\n    fragColor=col;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

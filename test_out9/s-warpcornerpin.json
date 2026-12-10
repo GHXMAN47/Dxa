@@ -1,0 +1,78 @@
+{
+ "id": "s-warpcornerpin",
+ "name": "S_WarpCornerPin",
+ "description": "O Corner Pin do Sapphire: prende os quatro cantos da camada onde você quiser, em perspectiva, com bulge, igual ao After Effects.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "corner1",
+   "label": "Corner1",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "corner2",
+   "label": "Corner2",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "corner3",
+   "label": "Corner3",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "corner4",
+   "label": "Corner4",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "useFilter_on",
+   "label": "Filter",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "bulgeX",
+   "label": "Bulge X",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "bulgeY",
+   "label": "Bulge Y",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 corner1;\nuniform float2 corner2;\nuniform float2 corner3;\nuniform float2 corner4;\nuniform float useFilter_on;\nuniform float bulgeX;\nuniform float bulgeY;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main (float2 acScreenNorm){\n    fragColor=_ac_tex(acScreenNorm);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

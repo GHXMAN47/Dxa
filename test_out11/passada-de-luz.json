@@ -1,0 +1,80 @@
+{
+ "id": "passada-de-luz",
+ "name": "Passada de luz",
+ "description": "Faixa de luz orientada que atravessa a camada e destaca suas bordas.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": -1,
+   "max": 2
+  },
+  {
+   "id": "direction",
+   "label": "Direção",
+   "type": "angle",
+   "default": -30,
+   "min": -180,
+   "max": 180,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "width",
+   "label": "Largura",
+   "type": "float",
+   "default": 0.09,
+   "min": 0.001,
+   "max": 1.5,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "sweepIntensity",
+   "label": "Intensidade do feixe",
+   "type": "float",
+   "default": 0.85,
+   "min": 0,
+   "max": 5,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "edgeIntensity",
+   "label": "Intensidade da borda",
+   "type": "float",
+   "default": 0.45,
+   "min": 0,
+   "max": 5,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "edgeThickness",
+   "label": "Espessura da borda",
+   "type": "float",
+   "default": 1.5,
+   "min": 0.5,
+   "max": 24,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "lightColor",
+   "label": "Cor da luz",
+   "type": "color",
+   "default": "#ffffff"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 center;\nuniform float direction;\nuniform float width;\nuniform float sweepIntensity;\nuniform float edgeIntensity;\nuniform float edgeThickness;\nlayout(color) uniform half4 lightColor;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat sweepProfile(float normalizedDistance){\n    float x=1.0-clamp(normalizedDistance,0.0,1.0);\n    if(shape==0)return x;\n    if(shape==1)return x*x*(3.0-2.0*x);\n    return pow(x,4.0);\n}\nvoid _ac_main (float2 acScreenSize, float2 acScreenNorm){\n    vec4 source=_ac_tex(acScreenNorm);\n    float radiansDirection=radians(direction);\n    vec2 normal=vec2(cos(radiansDirection),sin(radiansDirection));\n    vec2 pixelFromCenter=(acScreenNorm-center)*vec2(acAspect,1.0);\n    float signedDistance=dot(pixelFromCenter,normal);\n    float normalizedDistance=abs(signedDistance)/max(width,0.00001);\n    float bandProfile=sweepProfile(normalizedDistance);\n    float mainLight=bandProfile*sweepIntensity*source.a;\n    vec2 edgeOffset=float2(1.0)/acScreenSize*max(edgeThickness*0.5,0.5)*size;\n    float alphaLeft=_ac_tex(acScreenNorm-vec2(edgeOffset.x,0.0)).a;\n    float alphaRight=_ac_tex(acScreenNorm+vec2(edgeOffset.x,0.0)).a;\n    float alphaDown=_ac_tex(acScreenNorm-vec2(0.0,edgeOffset.y)).a;\n    float alphaUp=_ac_tex(acScreenNorm+vec2(0.0,edgeOffset.y)).a;\n    vec2 alphaGradient=vec2((alphaRight-alphaLeft)/max(acAspect,0.0001),alphaUp-alphaDown);\n    float gradientLength=length(alphaGradient);\n    vec2 edgeNormal=gradientLength>0.00001?alphaGradient/gradientLength:vec2(0.0);\n    float facing=max(dot(edgeNormal,-normal),0.0);\n    float edgeMask=smoothstep(0.005,0.25,gradientLength);\n    float edgeLight=bandProfile*edgeMask*facing*edgeIntensity*source.a;\n    float lightStrength=(mainLight+edgeLight)*lightColor.a;\n    vec3 lightContribution=lightColor.rgb*lightStrength;\n    if(lightReception==2){\n        float cutoutAlpha=clamp(lightStrength,0.0,1.0);\n        fragColor=vec4(lightColor.rgb,cutoutAlpha);\n    }\n    else if(lightReception==1){\n        float compositeAmount=clamp(lightStrength,0.0,1.0);\n        fragColor=vec4(mix(source.rgb,lightColor.rgb,compositeAmount),source.a);\n    }\n    else {\n        fragColor=vec4(source.rgb+lightContribution,source.a);\n    }\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenSize, acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

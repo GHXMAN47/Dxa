@@ -1,0 +1,42 @@
+{
+ "id": "rgb-glitch-capcut",
+ "name": "RGB Glitch (CapCut)",
+ "description": "Falha RGB intermitente, estilo CapCut.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 0.8,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "rate",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 10,
+   "min": 0.5,
+   "max": 40,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "split",
+   "label": "Separação",
+   "type": "float",
+   "default": 0.012,
+   "min": 0,
+   "max": 0.05,
+   "step": 0.0005,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float intensity;\nuniform float rate;\nuniform float split;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat hash(float n){\n    return fract(sin(n*12.9898)*43758.5453);\n}\nvoid _ac_main(){\n    float tick=floor(acTime*rate);\n    float ligado=step(0.5,hash(tick*1.73));\n    float strength=intensity*ligado;\n    vec2 uv=acScreenNorm;\n    float row=floor(uv.y*24.0);\n    float jitter=(hash(row+tick*7.17)-0.5)*0.03*strength;\n    uv.x+=jitter;\n    float s=split*strength;\n    vec4 col;\n    col.r=_ac_tex(uv+vec2(s,0.0)).r;\n    col.g=_ac_tex(uv).g;\n    col.b=_ac_tex(uv-vec2(s,0.0)).b;\n    col.a=_ac_tex(uv).a;\n    fragColor=col;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

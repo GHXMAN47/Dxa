@@ -1,0 +1,22 @@
+{
+ "id": "pintura-a-leo-ultra-motion",
+ "name": "Pintura a Óleo (Ultra Motion)",
+ "description": "Kuwahara simplificado — pinceladas quadradas estilo óleo.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "radius",
+   "label": "Raio",
+   "type": "float",
+   "default": 4,
+   "min": 1,
+   "max": 8,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float radius;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main (float2 acScreenNorm){\n    vec2 uv=acScreenNorm;\n    vec2 texel=acTexelSize;\n    int r=int(radius);\n    vec3 bestCol=vec3(0.0);\n    float bestVar=1e9;\n    for(int qx=-1; qx<=1; qx+=2){\n        for(int qy=-1; qy<=1; qy+=2){\n            vec3 sum=vec3(0.0);\n            vec3 sumSq=vec3(0.0);\n            float count=0.0;\n            for(int x=0; x<=8; x++){\n                if(x>r)break;\n                for(int y=0; y<=8; y++){\n                    if(y>r)break;\n                    vec2 off=vec2(float(x*qx),float(y*qy))*texel;\n                    vec3 c=_ac_tex(uv+off).rgb;\n                    sum+=c;\n                    sumSq+=c*c;\n                    count+=1.0;\n                }\n            }\n            vec3 mean=sum/count;\n            vec3 var=sumSq/count-mean*mean;\n            float v=var.r+var.g+var.b;\n            if(v<bestVar){\n                bestVar=v;\n                bestCol=mean;\n            }\n        }\n    }\n    fragColor=vec4(bestCol,_ac_tex(uv).a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

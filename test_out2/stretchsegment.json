@@ -1,0 +1,48 @@
+{
+ "id": "stretchsegment",
+ "name": "Stretchsegment",
+ "description": "",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0,
+   "min": 0,
+   "max": 3600,
+   "step": 0.5
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "float",
+   "default": 10,
+   "min": 0,
+   "max": 900,
+   "step": 1
+  },
+  {
+   "id": "offset",
+   "label": "Offset",
+   "type": "float",
+   "default": 0,
+   "min": -2000,
+   "max": 2000,
+   "step": 1
+  },
+  {
+   "id": "smooth",
+   "label": "Smoothing",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float angle;\nuniform float stretch;\nuniform float offset;\nuniform float smooth;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nmat2 rot(float a){\n    float c=cos(a);\n    float s=sin(a);\n    return mat2(c,-s,s,c);\n}\nfloat sminCubic(float a,float b,float k){\n    float h=max(k-abs(a-b),0.0)/k;\n    return min(a,b)-h*h*h*k*(1.0/6.0);\n}\nvoid _ac_main(){\n    vec2 v=vec2(1.0,0.0)*rot(angle*0.0174533);\n    vec2 st=acScreenNorm;\n    st-=acLayerCenterNorm;\n    float dist=dot(st,v)+(offset/1000.0);\n    float adjStretch=stretch/500.0;\n    float d=sminCubic(adjStretch,abs(dist),max(0.00001,*adjStretch));\n    vec4 color=_ac_tex(acScreenNorm+v*d*-sign(dist));\n    if(acShowGuides){\n        vec4 guideCenterColor=vec4(1.0,0.0,0.0,1.0);\n        vec4 guideStretchColor=vec4(1.0,1.0,0.0,1.0);\n        _ac_out=mix(mix(color,guideStretchColor,min(0.3,1.0-step(stretch/500.0,abs(dist)))),guideCenterColor,1.0-step(2.0/length(acScreenSize),abs(dist)));\n    }\n    else {\n        _ac_out=color;\n    }\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float2 acLayerCenter = _ac_c.xy / _ac_c.z - visible.xy;\n    float2 acLayerPivot = acLayerCenter;\n    float2 acLayerCenterNorm = _ac_norm(acLayerCenter);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

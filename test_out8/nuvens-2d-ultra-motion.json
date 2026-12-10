@@ -1,0 +1,48 @@
+{
+ "id": "nuvens-2d-ultra-motion",
+ "name": "Nuvens 2D (Ultra Motion)",
+ "description": "Nuvens procedurais sobre a camada — fBm animado.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "scale",
+   "label": "Escala",
+   "type": "float",
+   "default": 3,
+   "min": 0.5,
+   "max": 12,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "opacity",
+   "label": "Opacidade",
+   "type": "float",
+   "default": 0.7,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "color",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffffffff"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float scale;\nuniform float speed;\nuniform float opacity;\nlayout(color) uniform half4 color;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat h12(vec2 p){\n    return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);\n}\nfloat vnoise(vec2 p){\n    vec2 i=floor(p);\n    vec2 f=fract(p);\n    vec2 u=f*f*(3.0-2.0*f);\n    return mix(mix(h12(i),h12(i+vec2(1,0)),u.x),mix(h12(i+vec2(0,1)),h12(i+vec2(1,1)),u.x),u.y);\n}\nfloat fbm(vec2 p){\n    float v=0.0;\n    float a=0.5;\n    for(int i=0; i<5; i++){\n        v+=a*vnoise(p);\n        p*=2.0;\n        a*=0.5;\n    }\n    return v;\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    float n=fbm(uv*scale+vec2(acTime*speed,0.0));\n    n=smoothstep(0.35,0.75,n);\n    vec3 col=mix(src.rgb,color.rgb*color.a,n*opacity);\n    fragColor=vec4(col,max(src.a,n*opacity));\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,64 @@
+{
+ "id": "h-lice-dna-ultra-motion",
+ "name": "Hélice DNA (Ultra Motion)",
+ "description": "Dupla hélice senoidal — símbolo biológico animado.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "freq",
+   "label": "Frequência",
+   "type": "float",
+   "default": 6,
+   "min": 1,
+   "max": 20,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "amp",
+   "label": "Amplitude",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "thick",
+   "label": "Espessura",
+   "type": "float",
+   "default": 0.01,
+   "min": 0.002,
+   "max": 0.03,
+   "step": 0.0005,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 1.5,
+   "min": 0,
+   "max": 6,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "colorA",
+   "label": "Fita A",
+   "type": "color",
+   "default": "#ffff66cc"
+  },
+  {
+   "id": "colorB",
+   "label": "Fita B",
+   "type": "color",
+   "default": "#ff66ccff"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float freq;\nuniform float amp;\nuniform float thick;\nuniform float speed;\nlayout(color) uniform half4 colorA;\nlayout(color) uniform half4 colorB;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main (float2 acScreenNorm, float acTime){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    float t=acTime*speed;\n    float a=0.5+sin(uv.y*freq+t)*amp;\n    float b=0.5-sin(uv.y*freq+t)*amp;\n    float dA=abs(uv.x-a);\n    float dB=abs(uv.x-b);\n    float sA=smoothstep(thick,thick*0.3,dA);\n    float sB=smoothstep(thick,thick*0.3,dB);\n    float rung=step(0.9,abs(fract(uv.y*freq*0.5)*2.0-1.0));\n    float bar=smoothstep(0.02,0.005,abs(uv.x-mix(a,b,0.5)))*rung*step(min(dA,dB),0.5);\n    vec3 col=src.rgb+colorA.rgb*colorA.a*sA+colorB.rgb*colorB.a*sB+vec3(bar);\n    fragColor=vec4(col,max(src.a,max(sA,sB)));\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

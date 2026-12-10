@@ -1,0 +1,48 @@
+{
+ "id": "diagonal-stripes-capcut",
+ "name": "Diagonal Stripes (CapCut)",
+ "description": "Listras diagonais animadas.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "frequency",
+   "label": "Frequência",
+   "type": "float",
+   "default": 40,
+   "min": 4,
+   "max": 120,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.5,
+   "min": -3,
+   "max": 3,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "opacity",
+   "label": "Opacidade",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "stripeColor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffffff"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float frequency;\nuniform float speed;\nuniform float opacity;\nlayout(color) uniform half4 stripeColor;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec4 src=_ac_tex(acScreenNorm);\n    float s=sin((acScreenNorm.x+acScreenNorm.y)*frequency-acTime*speed*4.0);\n    float mask=step(0.0,s)*opacity;\n    vec3 col=mix(src.rgb,stripeColor.rgb,mask);\n    fragColor=vec4(col,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

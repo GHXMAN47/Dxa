@@ -1,0 +1,58 @@
+{
+ "id": "pontilhismo",
+ "name": "Pontilhismo",
+ "description": "Imagem repintada como grade de pontos coloridos, no estilo de Seurat.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "dotSize",
+   "label": "Tamanho do ponto (px)",
+   "type": "float",
+   "default": 10,
+   "min": 2,
+   "max": 40,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "radius",
+   "label": "Raio máximo",
+   "type": "float",
+   "default": 0.75,
+   "min": 0.1,
+   "max": 1.2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "softness",
+   "label": "Suavidade",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "paperColor",
+   "label": "Cor do papel",
+   "type": "color",
+   "default": "#f5f0e0ff"
+  },
+  {
+   "id": "paperAlpha",
+   "label": "Opacidade do papel",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float dotSize;\nuniform float radius;\nuniform float softness;\nlayout(color) uniform half4 paperColor;\nuniform float paperAlpha;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nivec2 _nova_textureSize(int texUnit, int level) { return ivec2(size); }\nivec2 _nova_textureSize(int texUnit) { return ivec2(size); }\nfloat luma(vec3 c){\n    return dot(c,vec3(0.2126,0.7152,0.0722));\n}\nvoid _ac_main (float2 acScreenNorm){\n    vec4 original=_ac_tex(acScreenNorm);\n    vec2 tam=vec2(_nova_textureSize(0,0));\n    float tamDaCelula=max(dotSize,1.0);\n    vec2 grade=tam/tamDaCelula;\n    vec2 escalado=acScreenNorm*grade;\n    vec2 i=floor(escalado);\n    vec2 f=fract(escalado)-0.5;\n    vec2 uvDoCentro=(i+0.5)/grade;\n    vec4 corDaCelula=_ac_tex(uvDoCentro);\n    float r=luma(corDaCelula.rgb)*radius*0.5;\n    float d=length(f);\n    float ponto=1.0-smoothstep(r-max(softness*0.25,1e-4),r+max(softness*0.25,1e-4),d);\n    vec4 fundo=mix(original,vec4(paperColor.rgb,1.0),paperAlpha*paperColor.a);\n    vec4 saida=mix(fundo,vec4(corDaCelula.rgb,1.0),ponto);\n    fragColor=saida;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,131 @@
+{
+ "id": "raios-radiais",
+ "name": "Raios radiais",
+ "description": "Sobrepõe vários raios radiais de cores sólidas nas partes opacas da camada (o Radial Rays do Alight Motion).",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "position",
+   "label": "Posição",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": -9999,
+   "max": 9999
+  },
+  {
+   "id": "pointCount",
+   "label": "Contagem",
+   "type": "float",
+   "default": 5,
+   "min": 3,
+   "max": 32,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "rayWidth",
+   "label": "Largura",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.001
+  },
+  {
+   "id": "angle",
+   "label": "Ângulo",
+   "type": "angle",
+   "default": 0,
+   "min": 0,
+   "max": 3600,
+   "step": 0.5
+  },
+  {
+   "id": "color",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ff2d1ef6"
+  },
+  {
+   "id": "alpha",
+   "label": "Alfa",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "innerRadius",
+   "label": "Raio interno",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.005
+  },
+  {
+   "id": "outerRadius",
+   "label": "Raio externo",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.005
+  },
+  {
+   "id": "feather",
+   "label": "Angular",
+   "type": "float",
+   "default": 1,
+   "min": 1,
+   "max": 500,
+   "step": 1
+  },
+  {
+   "id": "radialFeather",
+   "label": "Radial",
+   "type": "float",
+   "default": 1,
+   "min": 1,
+   "max": 500,
+   "step": 1
+  },
+  {
+   "id": "bendStrength",
+   "label": "Magnitude",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 10,
+   "step": 0.001
+  },
+  {
+   "id": "bendFrequency",
+   "label": "Frequência",
+   "type": "float",
+   "default": 50,
+   "min": 0,
+   "max": 200,
+   "step": 0.1
+  },
+  {
+   "id": "bendPhase",
+   "label": "Fase",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 2000,
+   "step": 0.1
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float2 position;\nuniform float pointCount;\nuniform float rayWidth;\nuniform float angle;\nlayout(color) uniform half4 color;\nuniform float alpha;\nuniform float innerRadius;\nuniform float outerRadius;\nuniform float feather;\nuniform float radialFeather;\nuniform float bendStrength;\nuniform float bendFrequency;\nuniform float bendPhase;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat2 acTela(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nvec4 preMultiplicada(vec4 c){\n    return vec4(c.rgb*c.a,c.a);\n}\nvec2 naCamada(vec2 t){\n    vec3 c=_nova_inverse_mat3(acCamadaParaTela)*vec3(t,1.0);\n    return c.xy/c.z;\n}\nfloat rays(vec2 st,float pixelSize,float feather,float width,float count,float innerRadius,float outerRadius,float radialFeather,float bendStrength,float bendFrequency,float bendPhase,float angle){\n    float r=length(st);\n    float theta=(atan(st.x,st.y)+angle)/(2.0*3.1415926536);\n    theta+=sin(r*bendFrequency+bendPhase)*bendStrength;\n    float sweep=1.0/count;\n    float t=mod(theta,sweep)/sweep;\n    float h=feather/2.0*pixelSize/r;\n    float halfWidth=width/2.0;\n    float low=smoothstep(0.5-halfWidth-h,0.5-halfWidth+h,t);\n    float high=smoothstep(0.5+halfWidth+h,0.5+halfWidth-h,t);\n    float rf=radialFeather/2.0*pixelSize;\n    float inside=smoothstep(innerRadius-rf,innerRadius+rf,r);\n    float outside=smoothstep(outerRadius+rf,outerRadius-rf,r);\n    return low*high*inside*outside;\n}\nvoid _ac_main(){\n    vec4 texColor=preMultiplicada(_ac_tex(acScreenNorm));\n    vec2 conteudo=max(acTamanhoDaCamada,vec2(1e-6));\n    vec2 st=0.5+(naCamada(acTela(acScreenNorm))-0.5)*acTamanhoDaTela/conteudo;\n    st.y=1.0-st.y;\n    st.y=1.0-st.y;\n    st-=0.5;\n    st.x*=conteudo.x/conteudo.y;\n    float pixelSize=1.0/length(acTamanhoDaTela);\n    float p=rays(st-position/1000.0,pixelSize,feather,rayWidth,pointCount,innerRadius,outerRadius,radialFeather,bendStrength/10.0,bendFrequency,bendPhase,angle/57.2958);\n    vec4 adjColor=vec4(color.rgb,1.0)*p;\n    vec4 result;\n    if(texColor.a<=0.0){\n        result=vec4(0.0);\n    }\n    else if(blendMode==1){\n        result=vec4((texColor.rgb/max(texColor.a,1e-5))*adjColor.rgb,1.0)*texColor.a;\n    }\n    else if(blendMode==2){\n        result=vec4(1.0-((1.0-(texColor.rgb/max(texColor.a,1e-5)))*(1.0-adjColor.rgb)),1.0)*texColor.a;\n    }\n    else {\n        result=adjColor*texColor.a;\n        result=texColor*(1.0-result.a)+result;\n    }\n    vec4 c=mix(texColor,result,alpha);\n    fragColor=c.a>0.0?vec4(min(c.rgb/c.a,vec3(1.0)),c.a):vec4(0.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float2 acTamanhoDaTela = size;\n    float2 acTamanhoDaCamada = max(layer, float2(1e-6));\n    float3x3 acCamadaParaTela = fromLayer;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

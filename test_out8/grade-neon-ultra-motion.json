@@ -1,0 +1,48 @@
+{
+ "id": "grade-neon-ultra-motion",
+ "name": "Grade Neon (Ultra Motion)",
+ "description": "Grade retrô em neon com perspectiva.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "density",
+   "label": "Densidade",
+   "type": "float",
+   "default": 20,
+   "min": 4,
+   "max": 60,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.5,
+   "min": -3,
+   "max": 3,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "thick",
+   "label": "Espessura",
+   "type": "float",
+   "default": 0.02,
+   "min": 0.002,
+   "max": 0.1,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "color",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffff00cc"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float density;\nuniform float speed;\nuniform float thick;\nlayout(color) uniform half4 color;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    vec2 g=uv;\n    g.y=pow(g.y,2.0);\n    g.y+=acTime*speed*0.1;\n    vec2 f=fract(g*density);\n    float line=smoothstep(thick,0.0,min(f.x,1.0-f.x));\n    line=max(line,smoothstep(thick,0.0,min(f.y,1.0-f.y)));\n    vec3 col=src.rgb+color.rgb*color.a*line*0.9;\n    fragColor=vec4(col,max(src.a,line));\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

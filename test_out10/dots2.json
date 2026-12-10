@@ -1,0 +1,130 @@
+{
+ "id": "dots2",
+ "name": "Dots2",
+ "description": "",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1,
+   "min": 0.01,
+   "max": 100,
+   "step": 0.01
+  },
+  {
+   "id": "phase",
+   "label": "Phase",
+   "type": "float",
+   "default": 0,
+   "min": -99,
+   "max": 99,
+   "step": 0.005
+  },
+  {
+   "id": "radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 2,
+   "step": 0.005
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 1,
+   "step": 0.005
+  },
+  {
+   "id": "color",
+   "label": "Color1",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "color2",
+   "label": "Color2",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "density",
+   "label": "Density",
+   "type": "float",
+   "default": 12,
+   "min": 1,
+   "max": 13,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "position",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "fill",
+   "label": "Fill",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.0025,
+   "percent": true
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.0025,
+   "percent": true
+  },
+  {
+   "id": "blendMode",
+   "label": "Blendmode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Normal",
+    "Multiply",
+    "Screen"
+   ]
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 5,
+   "step": 0.01
+  },
+  {
+   "id": "slack",
+   "label": "Slack",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float scale;\nuniform float phase;\nuniform float radius;\nuniform float feather;\nlayout(color) uniform half4 color;\nlayout(color) uniform half4 color2;\nuniform float density;\nuniform float2 position;\nuniform float fill;\nuniform float alpha;\nuniform float blendMode;\nuniform float seed;\nuniform float slack;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat random(in vec2 st){\n    return fract(sin(dot(st.xy,vec2(12.9898,78.233)))*43758.5453123);\n}\nfloat noise(vec2 st){\n    vec2 i=floor(st);\n    vec2 f=fract(st);\n    float a=random(i);\n    float b=random(i+vec2(1.0,0.0));\n    float c=random(i+vec2(0.0,1.0));\n    float d=random(i+vec2(1.0,1.0));\n    vec2 u=f*f*(3.0-2.0*f);\n    return mix(a,b,u.x)+(c-a)*u.y*(1.0-u.x)+(d-b)*u.x*u.y;\n}\nfloat fbm(vec2 st,vec2 parallax,int octaveCount,float intens){\n    float value=0.0;\n    float amplitude=0.5;\n    float frequency=0.0;\n    {\n        int i=0;\n        for(int _ac_l1=0; _ac_l1<1024; _ac_l1++){\n            if(_ac_l1>0){\n                i++;\n            }\n            if(!(i<octaveCount))break;\n            {\n                value+=amplitude*noise(st);\n                st*=2.0;\n                st+=parallax;\n                amplitude*=intens;\n            }\n        }\n    }\n    return value;\n}\nvec2 rand2v(vec2 co){\n    return vec2(noise(co),noise(co+vec2(613.312,736.019)));\n}\nvoid _ac_main (float2 acScreenNorm, float2 acLayerSize, float2 acLayerNorm){\n    vec4 texColor=_ac_tex(acScreenNorm);\n    vec2 st=acLayerNorm.st;\n    st.x*=acLayerSize.x/acLayerSize.y;\n    st-=vec2(0.5,0.5);\n    st-=(position*vec2(1.0,-1.0)/1000.0);\n    st/=(scale*0.07);\n    vec2 tile=floor(st);\n    vec2 tpart=fract(st);\n    float maxDist=100.0;\n    vec2 nearestTile=vec2(0.0,0.0);\n    float nearest_k=0.0;\n    int densitySteps=int(max(1.0,density-10.0));\n    float threshold=min(1.0,density/11.0);\n    float actualPhase=phase*6.28318;\n    for(int i=-1; i<=1; i++){\n        for(int j=-1; j<=1; j++){\n            vec2 checkTileOffs=vec2(float(i),float(j));\n            {\n                int k=0;\n                for(int _ac_l2=0; _ac_l2<1024; _ac_l2++){\n                    if(_ac_l2>0){\n                        k++;\n                    }\n                    if(!(k<densitySteps))break;\n                    {\n                        vec2 p=rand2v(tile+vec2(523.135,621.265)*float(k)+checkTileOffs+vec2(123.215,272.055)*seed);\n                        p=0.5+(0.5*sin(actualPhase+6.2831*p)*max(0.00001,slack));\n                        float dist=length(checkTileOffs+p-tpart);\n                        vec2 tileId=checkTileOffs+tile;\n                        float flk=float(k);\n                        float ck=random(tileId+vec2(flk,-flk)+vec2(541.117,163.713)*(seed+0.1));\n                        if(dist<maxDist&&ck<=threshold){\n                            maxDist=dist;\n                            nearest_k=float(k);\n                            nearestTile=tileId;\n                        }\n                    }\n                }\n            }\n        }\n    }\n    float colorPct=random(nearestTile+vec2(nearest_k,-nearest_k)+vec2(721.117,433.215)*seed);\n    float intensity=smoothstep(1.0-radius,1.0-(radius*(1.0-feather)),1.0-maxDist);\n    vec4 over=texColor*fill;\n    vec4 rcolor=mix(color,color2,colorPct)*intensity*texColor.a;\n    vec4 result;\n    if(blendMode==1){\n        result=vec4((texColor.rgb/max(texColor.a,1e-5))*(rcolor.rgb/rcolor.a),1.0)*rcolor.a*texColor.a;\n        result=clamp(result,0.0,1.0);\n        result=result+(over*(1.0-result.a));\n        result=clamp(result,0.0,1.0);\n    }\n    else if(blendMode==2){\n        result=vec4(1.0-((1.0-(texColor.rgb/max(texColor.a,1e-5)))*(1.0-(rcolor.rgb/rcolor.a))),1.0)*rcolor.a*texColor.a;\n        result=clamp(result,0.0,1.0);\n        result=result+(over*(1.0-result.a));\n        result=clamp(result,0.0,1.0);\n    }\n    else {\n        result=rcolor+(over*(1.0-rcolor.a));\n    }\n    _ac_out=mix(over,result,alpha);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    _ac_main(acScreenNorm, acLayerSize, acLayerNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

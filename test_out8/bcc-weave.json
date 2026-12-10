@@ -1,0 +1,48 @@
+{
+ "id": "bcc-weave",
+ "name": "BCC Weave",
+ "description": "O Weave do BCC: a imagem vira um tecido xadrez de fios verticais e horizontais alternados. APROXIMADO.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "density",
+   "label": "Density",
+   "type": "float",
+   "default": 40,
+   "min": 4,
+   "max": 200,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "depth",
+   "label": "Depth",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "gap",
+   "label": "Gap",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 0.4,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "gapColor",
+   "label": "Gap Color",
+   "type": "color",
+   "default": "#000000"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float density;\nuniform float depth;\nuniform float gap;\nlayout(color) uniform half4 gapColor;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec2 p=uv*density*vec2(acAspect,1.0);\n    vec2 cel=floor(p);\n    vec2 f=fract(p);\n    bool vert=mod(cel.x+cel.y,2.0)<1.0;\n    float g=max(gap,0.0)*0.5;\n    bool noGap=vert?(f.x>g&&f.x<1.0-g):(f.y>g&&f.y<1.0-g);\n    if(!noGap){\n        fragColor=vec4(gapColor.rgb,1.0);\n        return;\n    }\n    float sombra=vert?1.0-abs(f.x-0.5)*2.0*depth:1.0-abs(f.y-0.5)*2.0*depth;\n    vec4 c=_ac_tex(uv);\n    fragColor=vec4(c.rgb*sombra,c.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

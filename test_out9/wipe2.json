@@ -1,0 +1,50 @@
+{
+ "id": "wipe2",
+ "name": "Wipe2",
+ "description": "Wipes the layer in or out along a line.",
+ "category": "opacity",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "start",
+   "label": "Start",
+   "type": "float",
+   "default": 0,
+   "min": -0.5,
+   "max": 1.5,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "end",
+   "label": "End",
+   "type": "float",
+   "default": 1,
+   "min": -0.5,
+   "max": 1.5,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0,
+   "min": 0,
+   "max": 3600,
+   "step": 0.5
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "step": 0.1
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float start;\nuniform float end;\nuniform float angle;\nuniform float feather;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvec2 project(vec2 a,vec2 b){\n    return (dot(a,b)/dot(b,b))*b;\n}\nfloat smoothstepRev(float edge0,float edge1,float x){\n    if(edge0==edge1)return step(edge0,x);\n    else return smoothstep(edge0,edge1,x);\n}\nvoid _ac_main (float2 acScreenNorm, float2 acLayerSize, float2 acLayerNorm){\n    float adjStart=start;\n    float adjEnd=end;\n    float adjFeather=feather/100.0;\n    float rad=angle*0.0174533;\n    vec2 v=normalize(vec2(cos(rad),-sin(rad)));\n    float p=dot(acLayerNorm.st-vec2(0.5,0.5),v)+0.5;\n    float p0=smoothstepRev(adjStart-adjFeather,adjStart,p);\n    float p1=1.0-smoothstepRev(adjEnd,adjEnd+adjFeather,p);\n    _ac_out=_ac_tex(acScreenNorm.st)*p0*p1;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    _ac_main(acScreenNorm, acLayerSize, acLayerNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

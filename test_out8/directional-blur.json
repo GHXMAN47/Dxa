@@ -1,0 +1,42 @@
+{
+ "id": "directional-blur",
+ "name": "Directional Blur",
+ "description": "Smears the image along a single direction. The clean way to fake motion on a still.",
+ "category": "blur",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0,
+   "min": -180,
+   "max": 180,
+   "step": 0.5,
+   "section": "Direction"
+  },
+  {
+   "id": "amount",
+   "label": "Amount",
+   "type": "float",
+   "default": 0.04,
+   "min": 0,
+   "max": 0.4,
+   "step": 0.001,
+   "section": "Direction"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float angle;\nuniform float amount;\nuniform float mixAmt;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nconst int TAPS=12;\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    float rad=radians(angle);\n    vec2 dir=vec2(cos(rad),sin(rad));\n    vec4 sum=vec4(0.0);\n    for(int i=0; i<TAPS; i++){\n        float t=(float(i)/float(TAPS-1)-0.5)*amount*mixAmt;\n        sum+=_ac_tex(uv+dir*t);\n    }\n    _ac_out=sum/float(TAPS);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

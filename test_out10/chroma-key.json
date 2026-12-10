@@ -1,0 +1,54 @@
+{
+ "id": "chroma-key",
+ "name": "Chroma key",
+ "description": "Remove um fundo de cor sólida. Funciona em verde, azul ou qualquer cor.",
+ "category": "opacity",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "keyColor",
+   "label": "Cor do fundo",
+   "type": "color",
+   "default": "#00b140"
+  },
+  {
+   "id": "tolerance",
+   "label": "Tolerância",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "softness",
+   "label": "Suavidade da borda",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "spill",
+   "label": "Remover vazamento",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "showMatte_on",
+   "label": "Ver o recorte",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 keyColor;\nuniform float tolerance;\nuniform float softness;\nuniform float spill;\nuniform float showMatte_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvec2 chroma(vec3 rgb){\n    float cb=-0.168736*rgb.r-0.331264*rgb.g+0.5*rgb.b;\n    float cr=0.5*rgb.r-0.418688*rgb.g-0.081312*rgb.b;\n    return vec2(cb,cr);\n}\nfloat luma(vec3 rgb){\n    return dot(rgb,vec3(0.299,0.587,0.114));\n}\nvoid _ac_main (float2 acScreenNorm){\n    vec4 color=_ac_tex(acScreenNorm);\n    vec2 keyChroma=chroma(keyColor.rgb);\n    float lumaWeight=1.0-smoothstep(0.05,0.15,length(keyChroma));\n    float lumaGap=(luma(color.rgb)-luma(keyColor.rgb))*lumaWeight;\n    float chromaGap=length(vec3(chroma(color.rgb)-keyChroma,lumaGap));\n    float alpha=smoothstep(tolerance,tolerance+softness+0.001,chromaGap);\n    vec3 rgb=color.rgb;\n    if(spill>0.0&&lumaWeight<1.0){\n        float keyStrength=max(max(keyColor.r,keyColor.g),keyColor.b);\n        if(keyColor.g>=keyStrength){\n            float limit=(rgb.r+rgb.b)*0.5;\n            rgb.g=mix(rgb.g,min(rgb.g,limit),spill);\n        }\n        else if(keyColor.b>=keyStrength){\n            float limit=(rgb.r+rgb.g)*0.5;\n            rgb.b=mix(rgb.b,min(rgb.b,limit),spill);\n        }\n        else {\n            float limit=(rgb.g+rgb.b)*0.5;\n            rgb.r=mix(rgb.r,min(rgb.r,limit),spill);\n        }\n    }\n    if((showMatte_on>0.5)){\n        fragColor=vec4(vec3(alpha),1.0);\n        return;\n    }\n    fragColor=vec4(rgb,color.a*alpha);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

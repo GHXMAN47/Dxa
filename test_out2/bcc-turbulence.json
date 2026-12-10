@@ -1,0 +1,64 @@
+{
+ "id": "bcc-turbulence",
+ "name": "BCC Turbulence",
+ "description": "O Turbulence do BCC: ruido turbulento (fBm 3 oitavas) sobre a imagem. APROXIMADO.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 4,
+   "min": 0.5,
+   "max": 40,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "amount",
+   "label": "Amount",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 5,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "contrast",
+   "label": "Contrast",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 4,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "colorLow",
+   "label": "Low Color",
+   "type": "color",
+   "default": "#000000"
+  },
+  {
+   "id": "colorHigh",
+   "label": "High Color",
+   "type": "color",
+   "default": "#ffffff"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float scale;\nuniform float amount;\nuniform float speed;\nuniform float contrast;\nlayout(color) uniform half4 colorLow;\nlayout(color) uniform half4 colorHigh;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat hash21(vec2 p){\n    p=fract(p*vec2(123.34,456.21));\n    p+=dot(p,p+45.32);\n    return fract(p.x*p.y);\n}\nfloat valueNoise(vec2 p){\n    vec2 i=floor(p),f=fract(p);\n    vec2 u=f*f*(3.0-2.0*f);\n    return mix(mix(hash21(i),hash21(i+vec2(1,0)),u.x),mix(hash21(i+vec2(0,1)),hash21(i+vec2(1,1)),u.x),u.y);\n}\nfloat fbm(vec2 p){\n    return valueNoise(p)*0.5+valueNoise(p*2.0+5.3)*0.3+valueNoise(p*4.0+13.7)*0.2;\n}\nvoid _ac_main(){\n    vec4 src=_ac_tex(acScreenNorm);\n    vec2 p=acScreenNorm*scale*vec2(acAspect,1.0)+vec2(0.0,acTime*speed);\n    float n=fbm(p);\n    n=clamp((n-0.5)*contrast+0.5,0.0,1.0);\n    vec3 cor=mix(colorLow.rgb,colorHigh.rgb,n);\n    vec3 saida=mix(src.rgb,cor,clamp(amount,0.0,1.0));\n    fragColor=vec4(saida,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

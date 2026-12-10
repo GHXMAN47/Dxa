@@ -1,0 +1,78 @@
+{
+ "id": "rastros",
+ "name": "Rastros",
+ "description": "Puxa um rastro de luz das partes claras — reto, girando ou em zoom.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "angle",
+   "label": "Direção (linear)",
+   "type": "angle",
+   "default": 0,
+   "min": -90,
+   "max": 90,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "threshold",
+   "label": "Threshold de brilho",
+   "type": "float",
+   "default": 0.75,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "strength",
+   "label": "Intensidade do rastro",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "quality",
+   "label": "Amostras",
+   "type": "float",
+   "default": 48,
+   "min": 4,
+   "max": 48,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "intensity",
+   "label": "Ganho",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 4,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "streakColor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffffff"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 center;\nuniform float angle;\nuniform float threshold;\nuniform float strength;\nuniform float quality;\nuniform float intensity;\nlayout(color) uniform half4 streakColor;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst int MAX_SAMPLES=48;\nvoid _ac_main (float2 acScreenNorm){\n    vec4 original=_ac_tex(acScreenNorm);\n    int samples=clamp(int(quality+0.5),2,MAX_SAMPLES);\n    vec2 toCenter=acScreenNorm-center;\n    float rad=radians(angle);\n    vec2 axis=vec2(cos(rad),sin(rad))*acTexelSize*(strength*700.0*size);\n    vec3 streak=vec3(0.0);\n    float weightSum=0.0;\n    for(int i=0; i<MAX_SAMPLES; i++){\n        if(i>=samples)break;\n        float t=(float(i)/float(samples-1))*2.0-1.0;\n        vec2 uv;\n        if(mode==1){\n            float ang=strength*1.5708*t;\n            float c=cos(ang);\n            float s=sin(ang);\n            uv=center+float2x2(c,-s,s,c)*toCenter;\n        }\n        else if(mode==2){\n            uv=center+toCenter*(1.0-strength*t);\n        }\n        else {\n            uv=acScreenNorm+axis*t;\n        }\n        vec4 texel=_ac_tex(clamp(uv,0.0,1.0));\n        float luma=dot(texel.rgb,vec3(0.299,0.587,0.114))*texel.a;\n        float bright=smoothstep(threshold,min(threshold+0.2,1.0),luma);\n        float weight=1.0-abs(t);\n        streak+=texel.rgb*bright*weight;\n        weightSum+=weight;\n    }\n    streak*=intensity/max(weightSum,0.0001);\n    vec3 result=original.rgb+streak*streakColor.rgb*streakColor.a;\n    fragColor=vec4(clamp(result,0.0,1.0),original.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

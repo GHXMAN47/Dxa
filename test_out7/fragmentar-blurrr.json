@@ -1,0 +1,42 @@
+{
+ "id": "fragmentar-blurrr",
+ "name": "Fragmentar (Blurrr)",
+ "description": "Divide a camada em cópias deslocadas tipo lente composta.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "count",
+   "label": "Cópias",
+   "type": "float",
+   "default": 6,
+   "min": 2,
+   "max": 16,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "radius",
+   "label": "Raio",
+   "type": "float",
+   "default": 0.04,
+   "min": 0,
+   "max": 0.2,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "blend",
+   "label": "Mistura",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float count;\nuniform float radius;\nuniform float blend;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 base=_ac_tex(uv);\n    vec4 acc=vec4(0.0);\n    int n=int(count);\n    for(int i=0; i<32; i++){\n        if(i>=n)break;\n        float a=float(i)/float(n)*6.28318530718;\n        vec2 o=vec2(cos(a),sin(a))*radius;\n        acc+=_ac_tex(uv+o);\n    }\n    acc/=float(n);\n    fragColor=mix(base,acc,blend);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

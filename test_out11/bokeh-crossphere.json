@@ -1,0 +1,52 @@
+{
+ "id": "bokeh-crossphere",
+ "name": "Bokeh (CROSSPHERE)",
+ "description": "O Bokeh do CROSSPHERE: destaca os highlights como circulos de bokeh, o resto fica nitido. APROXIMADO.",
+ "category": "blur",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 0.025,
+   "min": 0,
+   "max": 0.1,
+   "step": 0.0005,
+   "slider": true
+  },
+  {
+   "id": "threshold",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0.7,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "softness",
+   "label": "Softness",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1.5,
+   "min": 0,
+   "max": 4,
+   "step": 0.05,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float radius;\nuniform float threshold;\nuniform float softness;\nuniform float intensity;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat luma(vec3 c){\n    return dot(c,vec3(0.299,0.587,0.114));\n}\nconst vec2 TAPS[19];\nTAPS[0]=vec2(0.0,0.0);\nTAPS[1]=vec2(1.0,0.0);\nTAPS[2]=vec2(0.5,0.866);\nTAPS[3]=vec2(-0.5,0.866);\nTAPS[4]=vec2(-1.0,0.0);\nTAPS[5]=vec2(-0.5,-0.866);\nTAPS[6]=vec2(0.5,-0.866);\nTAPS[7]=vec2(2.0,0.0);\nTAPS[8]=vec2(1.5,0.866);\nTAPS[9]=vec2(1.0,1.732);\nTAPS[10]=vec2(0.0,1.732);\nTAPS[11]=vec2(-1.0,1.732);\nTAPS[12]=vec2(-1.5,0.866);\nTAPS[13]=vec2(-2.0,0.0);\nTAPS[14]=vec2(-1.5,-0.866);\nTAPS[15]=vec2(-1.0,-1.732);\nTAPS[16]=vec2(0.0,-1.732);\nTAPS[17]=vec2(1.0,-1.732);\nTAPS[18]=vec2(1.5,-0.866);\nvoid _ac_main (float2 acScreenNorm){\n    vec4 src=_ac_tex(acScreenNorm);\n    vec3 acc=vec3(0.0);\n    float peso=0.0;\n    vec2 escala=vec2(radius/max(acAspect,0.001),radius);\n    for(int i=0; i<19; i++){\n        vec2 uv=acScreenNorm+TAPS[i]*escala*0.5;\n        vec4 c=_ac_tex(clamp(uv,0.0,1.0));\n        float l=luma(c.rgb);\n        float w=smoothstep(threshold-softness,threshold+softness,l);\n        acc+=c.rgb*w;\n        peso+=w;\n    }\n    if(peso>0.001)acc/=peso;\n    vec3 saida=src.rgb+acc*intensity*clamp(peso/19.0,0.0,1.0);\n    fragColor=vec4(saida,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

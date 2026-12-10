@@ -1,0 +1,32 @@
+{
+ "id": "bcc-median",
+ "name": "BCC Median",
+ "description": "O Median do BCC: filtro mediana 3x3 — remove sal-e-pimenta e suaviza sem perder bordas. APROXIMADO.",
+ "category": "blur",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 1,
+   "min": 1,
+   "max": 8,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "amount",
+   "label": "Amount",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float radius;\nuniform float amount;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec4 taps[9];\nfloat median9(float v0,float v1,float v2,float v3,float v4,float v5,float v6,float v7,float v8){\n    float a0=min(v0,v1),b0=max(v0,v1);\n    float a1=min(v2,v3),b1=max(v2,v3);\n    float a2=min(v5,v6),b2=max(v5,v6);\n    float a3=min(v7,v8),b3=max(v7,v8);\n    float min1=min(min(a0,a1),min(a2,a3));\n    float max1=max(max(b0,b1),max(b2,b3));\n    return (b0+a2+v4+b3)*0.25;\n}\nvoid _ac_main (float2 acScreenNorm){\n    vec4 src=_ac_tex(acScreenNorm);\n    vec2 px=radius/max(size,vec2(1.0));\n    vec4 c[9];\n    c[0]=_ac_tex(acScreenNorm+vec2(-px.x,-px.y));\n    c[1]=_ac_tex(acScreenNorm+vec2(0.0,-px.y));\n    c[2]=_ac_tex(acScreenNorm+vec2(px.x,-px.y));\n    c[3]=_ac_tex(acScreenNorm+vec2(-px.x,0.0));\n    c[4]=src;\n    c[5]=_ac_tex(acScreenNorm+vec2(px.x,0.0));\n    c[6]=_ac_tex(acScreenNorm+vec2(-px.x,px.y));\n    c[7]=_ac_tex(acScreenNorm+vec2(0.0,px.y));\n    c[8]=_ac_tex(acScreenNorm+vec2(px.x,px.y));\n    vec3 m=vec3(median9(c[0].r,c[1].r,c[2].r,c[3].r,c[4].r,c[5].r,c[6].r,c[7].r,c[8].r),median9(c[0].g,c[1].g,c[2].g,c[3].g,c[4].g,c[5].g,c[6].g,c[7].g,c[8].g),median9(c[0].b,c[1].b,c[2].b,c[3].b,c[4].b,c[5].b,c[6].b,c[7].b,c[8].b));\n    vec3 saida=mix(src.rgb,m,clamp(amount,0.0,1.0));\n    fragColor=vec4(saida,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

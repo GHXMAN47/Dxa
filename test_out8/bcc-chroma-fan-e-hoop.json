@@ -1,0 +1,308 @@
+{
+ "id": "bcc-chroma-fan-e-hoop",
+ "name": "BCC Chroma Fan e Hoop",
+ "description": "Os elementos Chroma Fan e Chroma Hoop do BCC Lens Flare 3D do After Effects: leque e anel de cores no eixo do flare.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "lightPos",
+   "label": "Posição da luz",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "pivot",
+   "label": "Pivô",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "globalIntensity",
+   "label": "Intensidade global",
+   "type": "float",
+   "default": 88.29,
+   "min": 0,
+   "max": 300,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "globalScale",
+   "label": "Escala global",
+   "type": "float",
+   "default": 0.65,
+   "min": 0,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "flareColor",
+   "label": "Cor do flare (Global)",
+   "type": "color",
+   "default": "#df4fb7"
+  },
+  {
+   "id": "mixWithOriginal",
+   "label": "Misturar com o original",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "fanOn_on",
+   "label": "Ligado",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "fanColor",
+   "label": "Cor personalizada",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "fanIntensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 55,
+   "min": 0,
+   "max": 500,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "fanColorOffset",
+   "label": "Deslocamento da cor",
+   "type": "float",
+   "default": 25,
+   "min": 0.1,
+   "max": 50,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "fanScale",
+   "label": "Escala",
+   "type": "float",
+   "default": 0.85,
+   "min": 0,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "fanPosOffset",
+   "label": "Deslocamento da posição (in/out)",
+   "type": "float",
+   "default": 0,
+   "min": -3,
+   "max": 3,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "fanRadial",
+   "label": "Deslocamento radial",
+   "type": "float",
+   "default": 185,
+   "min": 0,
+   "max": 2000,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "fanAngle",
+   "label": "Ângulo",
+   "type": "angle",
+   "default": 0,
+   "min": -35999,
+   "max": 35999,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "fanCycle",
+   "label": "Ciclos",
+   "type": "float",
+   "default": 3,
+   "min": 1,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "fanSpread",
+   "label": "Abertura",
+   "type": "float",
+   "default": 450,
+   "min": 0,
+   "max": 2000,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "fanDensity",
+   "label": "Densidade",
+   "type": "float",
+   "default": 6,
+   "min": 1,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "fanNoise",
+   "label": "Ruído",
+   "type": "float",
+   "default": 3,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "fanTaper_on",
+   "label": "Afinar nas pontas",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "hoopOn_on",
+   "label": "Ligado",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "hoopColor",
+   "label": "Cor personalizada",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "hoopIntensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 40,
+   "min": 0,
+   "max": 500,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "hoopScale",
+   "label": "Escala",
+   "type": "float",
+   "default": 0.96,
+   "min": 0,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "hoopPosOffset",
+   "label": "Deslocamento da posição",
+   "type": "float",
+   "default": 0,
+   "min": -3,
+   "max": 3,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "hoopSoftness",
+   "label": "Suavidade",
+   "type": "float",
+   "default": 12,
+   "min": 0.1,
+   "max": 50,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "hoopAngle",
+   "label": "Ângulo",
+   "type": "angle",
+   "default": 90,
+   "min": -35999,
+   "max": 35999,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "hoopDensity",
+   "label": "Densidade",
+   "type": "float",
+   "default": 22,
+   "min": 1,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "hoopNoise",
+   "label": "Ruído",
+   "type": "float",
+   "default": 50,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "hoopArc",
+   "label": "Arco completo",
+   "type": "float",
+   "default": 1750,
+   "min": 0,
+   "max": 2000,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "hoopCount",
+   "label": "Quantidade",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "hoopInterval",
+   "label": "Intervalo",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 3,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "hoopVariance",
+   "label": "Variação do intervalo",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 lightPos;\nuniform float2 pivot;\nuniform float globalIntensity;\nuniform float globalScale;\nlayout(color) uniform half4 flareColor;\nuniform float mixWithOriginal;\nuniform float fanOn_on;\nlayout(color) uniform half4 fanColor;\nuniform float fanIntensity;\nuniform float fanColorOffset;\nuniform float fanScale;\nuniform float fanPosOffset;\nuniform float fanRadial;\nuniform float fanAngle;\nuniform float fanCycle;\nuniform float fanSpread;\nuniform float fanDensity;\nuniform float fanNoise;\nuniform float fanTaper_on;\nuniform float hoopOn_on;\nlayout(color) uniform half4 hoopColor;\nuniform float hoopIntensity;\nuniform float hoopScale;\nuniform float hoopPosOffset;\nuniform float hoopSoftness;\nuniform float hoopAngle;\nuniform float hoopDensity;\nuniform float hoopNoise;\nuniform float hoopArc;\nuniform float hoopCount;\nuniform float hoopInterval;\nuniform float hoopVariance;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nivec2 _nova_textureSize(int texUnit, int level) { return ivec2(size); }\nivec2 _nova_textureSize(int texUnit) { return ivec2(size); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst float GANHO=0.9917;\nfloat ss(float e0,float e1,float x){\n    float t=clamp((x-e0)/(e1-e0),0.0,1.0);\n    return t*t*(3.0-2.0*t);\n}\nfloat faixa(float u,float v){\n    if(u<-1.0||u>=1.0||v<-1.0||v>=1.0)return 0.0;\n    float xc=(u+1.0)*0.5,yc=(v+1.0)*0.5;\n    float xw=xc<0.5?ss(0.0,0.4,xc):1.0-ss(0.6,1.0,xc);\n    float yw=yc<0.5?ss(0.0,0.5,yc):1.0-ss(0.5,1.0,yc);\n    return xw*yw;\n}\nvec2 desgira(vec2 q,float g){\n    float a=radians(g),c=cos(a),s=sin(a);\n    return vec2(c*q.x-s*q.y,s*q.x+c*q.y);\n}\nfloat sorteio(int n){\n    int am=1,ap=0,cm=0x41c64e6d,cp=0x3039;\n    int k=int(n);\n    for(int i=0; i<32; i++){\n        if(k==0)break;\n        if((k&1)!=0){\n            am*=cm;\n            ap=ap*cm+cp;\n        }\n        cp=(cm+1)*cp;\n        cm*=cm;\n        k>>=1;\n    }\n    return float(((am+ap)>>16)&0x7);\n}\nfloat inten(float x){\n    float g=(100.0-mixWithOriginal)*globalIntensity*1e-4;\n    return g>1.0?g*g*x:g*x;\n}\nvec3 rgb3(float u,vec3 v,float a,vec3 cor){\n    return vec3(clamp(a*cor.r,0.0,1.0)*faixa(u,v.r),clamp(a*cor.g,0.0,1.0)*faixa(u,v.g),clamp(a*cor.b,0.0,1.0)*faixa(u,v.b));\n}\nfloat ateMeiaVolta(float t){\n    return t-360.0*floor((t+180.0)/360.0);\n}\nvec3 chromaFan(vec2 P,vec2 luz,vec2 eixo,float W){\n    int D=int(floor(fanDensity*5.0+0.5)),D2=D>>1;\n    int C=int(floor(fanCycle+0.5));\n    float G=globalScale*fanScale;\n    if(D<=0||C<=0||G<=0.0)return vec3(0.0);\n    float I=inten(fanIntensity*0.008);\n    float sp=fanSpread*0.0005*180.0,passo=sp/float(D),inicio=sp*-0.5;\n    float c=fanColorOffset*0.025,co=c*(c*0.67+0.33);\n    vec3 desl=vec3(1.0-co,1.0,1.0+co);\n    float r0=W*(fanRadial*2.77777815e-07);\n    float s30=(0.05/float(C))*0.5;\n    float ruido=fanNoise*0.04*passo;\n    vec3 cor=fanColorChoice==0?flareColor.rgb:fanColor.rgb;\n    vec2 q=desgira((P-(luz+eixo*fanPosOffset))/G,fanAngle);\n    float rho=length(q),th=degrees(atan(q.x,q.y));\n    float larg=rho>0.002?degrees(asin(0.002/rho)):180.0;\n    int m=passo>0.0?int(ceil((larg+0.5*abs(ruido))/passo))+1:D;\n    bool todos=2*m+1>=D;\n    vec3 soma=vec3(0.0);\n    for(int i=0; i<100; i++){\n        if(i>=C)break;\n        float ri=r0+float(i)*(0.05/float(C));\n        if(rho<ri-s30*(co+0.1)-0.003||rho>ri+s30*(2.0+co)+0.003)continue;\n        float w=exp(float(i*i)*(1.0/float(C*C))*-3.0);\n        for(int e=0; e<2; e++){\n            int j0=0,j1=D-1;\n            if(!todos){\n                float t=ateMeiaVolta(th-180.0*float(e)-inicio-90.0)+90.0;\n                int jc=int(floor(t/passo+0.5));\n                j0=max(jc-m,0);\n                j1=min(jc+m,D-1);\n            }\n            {\n                int j=j0;\n                for(int _ac_l1=0; _ac_l1<1024; _ac_l1++){\n                    if(_ac_l1>0){\n                        j++;\n                    }\n                    if(!(j<=j1))break;\n                    {\n                        float r=sorteio(2*(i*D+j)+2);\n                        float g=inicio+float(j)*passo+(r*3.05185094e-05-0.5)*ruido+180.0*float(e);\n                        vec2 l=desgira(q,g);\n                        float tj=D2>0?float(abs(D2-j))*(1.0/float(D2)):0.0;\n                        float a=w*((fanTaper_on>0.5)?exp(tj*tj*-2.0)*I:I);\n                        soma+=rgb3(l.x/0.002,vec3((l.y-ri)/s30)-desl,a,cor);\n                    }\n                }\n            }\n        }\n    }\n    return soma;\n}\nvec3 chromaHoop(vec2 P,vec2 luz,vec2 eixo){\n    int D=int(floor(hoopDensity*50.0+0.5)),D2=D>>1;\n    int K=int(floor(hoopCount+0.5));\n    float x1=hoopArc*0.0005*-0.449999988;\n    float a2=x1+0.5,a6c=1.0-a2,a68=(0.5-a2)*x1;\n    if(D<=1||K<=0||a68==0.0)return vec3(0.0);\n    float passo=360.0/float(D);\n    float I=inten(hoopIntensity*0.01);\n    float x10=hoopScale*globalScale;\n    float suave=(hoopSoftness-10.0)*0.0599999987;\n    float x7c=x10*3.0-3.0;\n    vec3 cor=hoopColorChoice==0?flareColor.rgb:hoopColor.rgb;\n    float angh=hoopAngle*(1.0/180.0);\n    vec3 dy=vec3(1.0-angh,1.0,1.0+angh);\n    float var=hoopVariance*0.01;\n    float ruido=hoopNoise*0.02*passo;\n    vec2 piv=luz-eixo;\n    float pm=0.0;\n    for(int s=0; s<3; s++){\n        float u=float(s)*0.5;\n        pm=max(pm,(u-a6c)*((u-a2)*(2.0/a68)));\n    }\n    vec3 soma=vec3(0.0);\n    for(int k=0; k<10; k++){\n        if(k>=K)break;\n        float off=hoopPosOffset;\n        if(k>0){\n            float mm=(sorteio(k*(D+1))*6.10370189e-05-1.0)*var+1.0;\n            off=(k&1)==1?float((k+1)/2)*hoopInterval*mm+hoopPosOffset:hoopPosOffset-float(k/2)*hoopInterval*mm;\n        }\n        vec2 pos=piv+eixo*off;\n        vec2 d=pos-luz;\n        float comp=length(d);\n        if(x10<1.0){\n            comp*=x10;\n            pos=luz+d*x10;\n        }\n        float rot=degrees(atan(-d.y,d.x))-90.0;\n        if(k==0)I*=ss(0.0,0.25,comp*x10);\n        if(comp<=0.0||I<=0.0)continue;\n        vec2 q=desgira(P-pos,rot);\n        q.y-=comp;\n        q.x/=1.2;\n        q.y+=comp;\n        float rho=length(q),th=degrees(atan(q.x,q.y));\n        float alc=pm*comp*abs(suave)*(1.0+max(abs(dy.r),abs(dy.b)))+0.004;\n        float e8max=comp*max(x10,1.0)*1.2;\n        if(rho>e8max+alc)continue;\n        float larg=rho>alc?degrees(asin(alc/rho)):180.0;\n        int m=int(ceil((larg+0.5*abs(ruido))/passo))+1;\n        bool todos=2*m+1>=D;\n        float base=float(k*D)*passo;\n        int jc=int(floor(mod(th,360.0)/passo+0.5));\n        int n=todos?D:2*m+1;\n        for(int z=0; z<5000; z++){\n            if(z>=n)break;\n            int j=todos?z:jc-m+z;\n            j=j-D*int(floor(float(j)/float(D)));\n            float u=float(j)/float(D);\n            float prof=max((u-a6c)*comp*((u-a2)*(2.0/a68)),0.0);\n            float alt=prof*suave;\n            if(alt==0.0)continue;\n            float g=(sorteio(k*(D+1)+j+1)*3.05185094e-05-0.5)*ruido+(base+float(j)*passo);\n            float angS=(1.0-float(D2-abs(D2-j))*(1.0/float(D2)))*(j<D2?90.0:-90.0);\n            float e8=1.0;\n            if(x10>=1.0){\n                if(g>=0.0&&g<90.0){\n                    e8=((0.0222222228-x10*0.0222222228)*g+x7c)*g*(g*0.00012345679)+1.0;\n                }\n                else if(g>=90.0&&g<270.0){\n                    e8=x10;\n                }\n                else {\n                    float h=360.0-g;\n                    e8=((0.0222222228-x10*0.0222222228)*h+x7c)*h*(h*0.00012345679)+1.0;\n                }\n            }\n            vec2 l=desgira(q,g);\n            l.y-=e8*comp;\n            l=desgira(l,angS);\n            soma+=rgb3(l.x/0.002,vec3(l.y/alt)-dy,prof*I,cor);\n        }\n    }\n    return soma;\n}\nvoid _ac_main(){\n    ivec2 T=_nova_textureSize(0,0);\n    vec4 fonte=_ac_tex(acScreenNorm);\n    vec2 lado=vec2(T)/size;\n    float W=lado.x,H=lado.y;\n    vec2 p=acScreenNorm*lado;\n    vec2 P=vec2(p.x-0.5*W,0.5*H-p.y)/W;\n    vec2 luz=vec2(lightPos.x*W-0.5*W,0.5*H-lightPos.y*H)/W;\n    vec2 pv=vec2(pivot.x*W-0.5*W,0.5*H-pivot.y*H)/W;\n    vec2 eixo=luz-pv;\n    vec3 f=vec3(0.0);\n    if((hoopOn_on>0.5))f+=chromaHoop(P,luz,eixo);\n    if((fanOn_on>0.5))f+=chromaFan(P,luz,eixo,W);\n    f=clamp(f*GANHO,0.0,1.0);\n    vec3 s=fonte.rgb*fonte.a;\n    vec3 pre=1.0-(1.0-s)*(1.0-f);\n    float a=max(fonte.a,max(f.r,max(f.g,f.b)));\n    fragColor=a>0.0?vec4(clamp(pre/a,0.0,1.0),a):vec4(0.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

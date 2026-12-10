@@ -1,0 +1,32 @@
+{
+ "id": "soft-light-capcut",
+ "name": "Soft Light (CapCut)",
+ "description": "Difusão suave estilo glamour.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "radius",
+   "label": "Raio",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1.5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "strength",
+   "label": "Força",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 1.5,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float radius;\nuniform float strength;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    vec2 ts=acTexelSize*(radius*8.0);\n    vec4 blur=vec4(0.0);\n    for(int x=-3; x<=3; x++){\n        for(int y=-3; y<=3; y++){\n            blur+=_ac_tex(uv+vec2(float(x),float(y))*ts);\n        }\n    }\n    blur/=49.0;\n    vec3 b=blur.rgb;\n    vec3 a=src.rgb;\n    vec3 soft=mix(2.0*a*b+a*a*(1.0-2.0*b),sqrt(a)*(2.0*b-1.0)+2.0*a*(1.0-b),step(0.5,b));\n    vec3 col=mix(src.rgb,soft,strength);\n    fragColor=vec4(col,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

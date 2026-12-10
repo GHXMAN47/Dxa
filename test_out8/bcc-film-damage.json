@@ -1,0 +1,62 @@
+{
+ "id": "bcc-film-damage",
+ "name": "BCC Film Damage",
+ "description": "O Film Damage do BCC: riscos, poeira e flicker na exposicao, visual de filme velho. APROXIMADO.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "scratches",
+   "label": "Scratches",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "scratchFreq",
+   "label": "Scratch Frequency",
+   "type": "float",
+   "default": 60,
+   "min": 10,
+   "max": 300,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "dust",
+   "label": "Dust",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "flicker",
+   "label": "Flicker",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 20,
+   "min": 0,
+   "max": 120,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float scratches;\nuniform float scratchFreq;\nuniform float dust;\nuniform float flicker;\nuniform float speed;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat hash21(vec2 p){\n    p=fract(p*vec2(123.34,456.21));\n    p+=dot(p,p+45.32);\n    return fract(p.x*p.y);\n}\nvoid _ac_main(){\n    vec4 src=_ac_tex(acScreenNorm);\n    float passo=floor(acTime*speed);\n    float col=floor(acScreenNorm.x*scratchFreq);\n    float rngCol=hash21(vec2(col,passo));\n    float risco=(rngCol>1.0-scratches*0.05)?(hash21(vec2(col+7.0,passo))*2.0-1.0):0.0;\n    vec2 pxUV=acScreenNorm*size/2.0;\n    float rngDust=hash21(floor(pxUV)+vec2(passo));\n    float poeira=(rngDust>1.0-dust*0.015)?(rngDust>0.995?1.0:-1.0):0.0;\n    float flick=1.0+(hash21(vec2(passo,3.14))-0.5)*2.0*flicker;\n    vec3 saida=src.rgb*flick+vec3(risco+poeira)*src.a;\n    fragColor=vec4(clamp(saida,0.0,1.0),src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

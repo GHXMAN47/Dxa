@@ -1,0 +1,63 @@
+{
+ "id": "black-hole-circle",
+ "name": "Black Hole circle",
+ "description": "Circular black hole with event horizon distortion",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "size_",
+   "label": "Size",
+   "type": "float",
+   "default": 0.25,
+   "min": 0,
+   "max": 10.5,
+   "step": 0.01
+  },
+  {
+   "id": "distortion",
+   "label": "Warp Strength",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 10,
+   "step": 0.01
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0.01,
+   "min": 0,
+   "max": 10.5,
+   "step": 0.001
+  },
+  {
+   "id": "centerX",
+   "label": "Center X",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 10,
+   "step": 0.01
+  },
+  {
+   "id": "centerY",
+   "label": "Center Y",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 10,
+   "step": 0.01
+  },
+  {
+   "id": "invert_on",
+   "label": "Invert Mask",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float size_;\nuniform float distortion;\nuniform float feather;\nuniform float centerX;\nuniform float centerY;\nuniform float invert_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec2 center=vec2(centerX,centerY);\n    vec2 p=uv-center;\n    float aspect=acScreenSize.x/acScreenSize.y;\n    p.x*=aspect;\n    float dist=length(p);\n    vec2 warpedUV=uv;\n    if(dist>size_){\n        float pull=size_/dist;\n        float offsetAmount=pow(pull,2.0)*distortion;\n        vec2 shift=normalize(p)*offsetAmount;\n        shift.x/=aspect;\n        vec2 dir=normalize(p);\n        vec2 shiftVector=dir*offsetAmount;\n        shiftVector.x/=aspect;\n        warpedUV-=shiftVector;\n    }\n    vec4 tex=_ac_tex(warpedUV);\n    float mask=smoothstep(size_-feather,size_+feather,dist);\n    if((invert_on>0.5))mask=1.0-mask;\n    _ac_out=tex*mask;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenSize, acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

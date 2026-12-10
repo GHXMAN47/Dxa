@@ -1,0 +1,72 @@
+{
+ "id": "foco-de-aten-o",
+ "name": "Foco de Atenção",
+ "description": "Mantém nítido ao redor de um ponto e recua o resto: menos nitidez, menos luz e menos cor nas bordas.",
+ "category": "blur",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "centro",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "raio",
+   "label": "Raio",
+   "type": "float",
+   "default": 0.28,
+   "min": 0.05,
+   "max": 0.8,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "suavidade",
+   "label": "Suavidade",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.02,
+   "max": 0.8,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "desfoque",
+   "label": "Desfoque",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "escurecer",
+   "label": "Escurecer",
+   "type": "float",
+   "default": 0.35,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "dessaturar",
+   "label": "Dessaturar",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 centro;\nuniform float raio;\nuniform float suavidade;\nuniform float desfoque;\nuniform float escurecer;\nuniform float dessaturar;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nconst float TAPS=8.0;\nconst float MAX_PX=7.0;\nfloat edgeMask(vec2 uv){\n    vec2 d=(uv-centro)*vec2(acAspect,1.0);\n    float dist=length(d);\n    return smoothstep(raio,raio+max(suavidade,1e-3),dist);\n}\nvec4 ringBlur(vec2 uv,float radiusUV){\n    vec4 soma=_ac_tex(uv);\n    for(int i=0; i<8; i++){\n        float a=(float(i)/TAPS)*6.2831853;\n        vec2 off=vec2(cos(a),sin(a))*radiusUV;\n        soma+=_ac_tex(uv+off);\n    }\n    return soma/(TAPS+1.0);\n}\nvoid _ac_main (float2 acScreenSize, float2 acScreenNorm){\n    vec4 cor=_ac_tex(acScreenNorm);\n    float m=edgeMask(acScreenNorm);\n    float raioUV=MAX_PX*size*float2(1.0)/acScreenSize.x*desfoque*m;\n    vec3 rgb=(raioUV>1e-5)?ringBlur(acScreenNorm,raioUV).rgb:cor.rgb;\n    float luma=dot(rgb,vec3(0.2126,0.7152,0.0722));\n    rgb=mix(rgb,vec3(luma),dessaturar*m);\n    rgb*=1.0-escurecer*m;\n    fragColor=vec4(rgb,cor.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenSize, acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

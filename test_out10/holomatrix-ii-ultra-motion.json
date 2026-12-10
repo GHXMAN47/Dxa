@@ -1,0 +1,48 @@
+{
+ "id": "holomatrix-ii-ultra-motion",
+ "name": "Holomatrix II (Ultra Motion)",
+ "description": "Hologramazinho — scanlines, flicker e sangria de crominância verde.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "scanDensity",
+   "label": "Scanlines",
+   "type": "float",
+   "default": 300,
+   "min": 40,
+   "max": 900,
+   "step": 10,
+   "slider": true
+  },
+  {
+   "id": "flicker",
+   "label": "Flicker",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "bleed",
+   "label": "Sangria",
+   "type": "float",
+   "default": 0.004,
+   "min": 0,
+   "max": 0.02,
+   "step": 0.0005,
+   "slider": true
+  },
+  {
+   "id": "tint",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ff80ffc8"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float scanDensity;\nuniform float flicker;\nuniform float bleed;\nlayout(color) uniform half4 tint;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat h12(vec2 p){\n    return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);\n}\nvoid _ac_main (float2 acScreenNorm, float acTime){\n    vec2 uv=acScreenNorm;\n    vec3 r=_ac_tex(uv+vec2(bleed,0.0)).rgb;\n    vec3 g=_ac_tex(uv).rgb;\n    vec3 b=_ac_tex(uv-vec2(bleed,0.0)).rgb;\n    vec3 col=vec3(r.r,g.g,b.b);\n    float scan=0.5+0.5*sin(uv.y*scanDensity);\n    col*=0.6+0.4*scan;\n    float fk=(1.0-flicker*0.4)+flicker*0.4*h12(vec2(floor(acTime*15.0)));\n    col*=fk;\n    col*=tint.rgb*tint.a*2.0;\n    fragColor=vec4(col,_ac_tex(uv).a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

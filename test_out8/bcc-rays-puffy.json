@@ -1,0 +1,68 @@
+{
+ "id": "bcc-rays-puffy",
+ "name": "BCC Rays Puffy",
+ "description": "Os Rays Puffy do BCC: raios saindo do centro com volume (ruido radial). APROXIMADO.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "center",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "threshold",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1.2,
+   "min": 0,
+   "max": 4,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "puff",
+   "label": "Puff",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "noiseScale",
+   "label": "Puff Scale",
+   "type": "float",
+   "default": 30,
+   "min": 1,
+   "max": 120,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffe4b0"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 center;\nuniform float threshold;\nuniform float intensity;\nuniform float puff;\nuniform float noiseScale;\nlayout(color) uniform half4 color;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat hash21(vec2 p){\n    p=fract(p*vec2(123.34,456.21));\n    p+=dot(p,p+45.32);\n    return fract(p.x*p.y);\n}\nfloat valueNoise(vec2 p){\n    vec2 i=floor(p),f=fract(p);\n    vec2 u=f*f*(3.0-2.0*f);\n    return mix(mix(hash21(i),hash21(i+vec2(1,0)),u.x),mix(hash21(i+vec2(0,1)),hash21(i+vec2(1,1)),u.x),u.y);\n}\nfloat luma(vec3 c){\n    return dot(c,vec3(0.299,0.587,0.114));\n}\nvoid _ac_main(){\n    vec4 src=_ac_tex(acScreenNorm);\n    vec2 p=(acScreenNorm-center)*vec2(acAspect,1.0);\n    float r=length(p);\n    float ang=atan(p.y,p.x);\n    float n=valueNoise(vec2(ang*6.0,r*noiseScale));\n    float mod_=mix(1.0,n*2.0,clamp(puff,0.0,1.0));\n    float acc=0.0;\n    for(int i=0; i<8; i++){\n        float t=float(i)/7.0;\n        vec2 amostra=mix(acScreenNorm,center,t);\n        float l=luma(_ac_tex(clamp(amostra,0.0,1.0)).rgb);\n        acc+=smoothstep(threshold-0.08,threshold+0.08,l)*(1.0-t);\n    }\n    float brilho=acc/8.0*intensity*mod_;\n    vec3 saida=src.rgb+color.rgb*brilho*src.a;\n    fragColor=vec4(saida,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

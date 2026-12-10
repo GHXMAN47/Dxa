@@ -1,0 +1,154 @@
+{
+ "id": "lightning",
+ "name": "Lightning",
+ "description": "",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "start",
+   "label": "Point 1",
+   "type": "point",
+   "default": [
+    -400,
+    -400
+   ],
+   "step": 1
+  },
+  {
+   "id": "end",
+   "label": "Point 2",
+   "type": "point",
+   "default": [
+    400,
+    400
+   ],
+   "step": 1
+  },
+  {
+   "id": "evolution",
+   "label": "Evolution",
+   "type": "float",
+   "default": 0,
+   "min": -999,
+   "max": 999,
+   "step": 0.01
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 5,
+   "step": 0.01
+  },
+  {
+   "id": "color1",
+   "label": "Color1",
+   "type": "color",
+   "default": "#ff0000ff"
+  },
+  {
+   "id": "color2",
+   "label": "Color2",
+   "type": "color",
+   "default": "#ffff0000"
+  },
+  {
+   "id": "color3",
+   "label": "Color3",
+   "type": "color",
+   "default": "#ff00ff00"
+  },
+  {
+   "id": "limit",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0.5,
+   "min": -2,
+   "max": 2,
+   "step": 0.01
+  },
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 20,
+   "step": 0.01
+  },
+  {
+   "id": "glow",
+   "label": "Glow",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 20,
+   "step": 0.001
+  },
+  {
+   "id": "core",
+   "label": "Core",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 20,
+   "step": 0.001
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "count",
+   "label": "Count",
+   "type": "float",
+   "default": 6,
+   "min": 1,
+   "max": 9,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "octaves",
+   "label": "Octaves",
+   "type": "float",
+   "default": 3,
+   "min": 1,
+   "max": 5,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "smooth_on",
+   "label": "Smooth",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "blendMode_ix",
+   "label": "Blendmode",
+   "type": "choice",
+   "default": 2,
+   "options": [
+    "Normal",
+    "Multiply",
+    "Screen",
+    "Overlay",
+    "Punchout",
+    "Sourceonly"
+   ]
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float2 start;\nuniform float2 end;\nuniform float evolution;\nuniform float seed;\nlayout(color) uniform half4 color1;\nlayout(color) uniform half4 color2;\nlayout(color) uniform half4 color3;\nuniform float limit;\nuniform float intensity;\nuniform float glow;\nuniform float core;\nuniform float alpha;\nuniform float count;\nuniform float octaves;\nuniform float smooth_on;\nuniform int blendMode_ix;\nint blendMode_v;\nint _ac_blendMode(int k) { if (k == 0) return 0; if (k == 1) return 1; if (k == 2) return 2; if (k == 3) return 5; if (k == 4) return 4; return 6; }\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat sdLine(in vec2 p,in vec2 a,in vec2 b){\n    vec2 pa=p-a,ba=b-a;\n    float h=clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0);\n    return length(pa-ba*h);\n}\nvec2 projectAndClamp(vec2 a,vec2 b){\n    return clamp(dot(a,b)/dot(b,b),0.0,1.0)*b;\n}\nfloat random(vec2 st){\n    return fract(sin(dot(st.xy,vec2(12.9898,78.233)))*43758.5453123);\n}\nfloat noise(vec2 st){\n    vec2 i=floor(st);\n    vec2 f=fract(st);\n    float a=random(i);\n    float b=random(i+vec2(1.0,0.0));\n    float c=random(i+vec2(0.0,1.0));\n    float d=random(i+vec2(1.0,1.0));\n    vec2 u;\n    if(){\n        u=smoothstep(0.0,1.0,f);\n    }\n    else {\n        u=f;\n    }\n    return mix(a,b,u.x)+(c-a)*u.y*(1.0-u.x)+(d-b)*u.x*u.y;\n}\nfloat fractNoise(vec2 st,int octaves){\n    st*=4.0;\n    float result=noise(st);\n    if(octaves>=2)result+=noise(st*2.0)*0.5;\n    if(octaves>=3)result+=noise(st*4.0)*0.3;\n    if(octaves>=4)result+=noise(st*8.0)*0.2;\n    if(octaves>=5)result+=noise(st*16.0)*0.1;\n    return result;\n}\nvec2 l2s(vec2 v,mat4 acLTS){\n    return (vec4(v,0.0,1.0)*acLTS).xy;\n}\nvec3 lightning(vec2 st,vec2 a,vec2 b,float scale,float seed,float width,float limit){\n    vec2 ab=b-a;\n    vec2 n=normalize(ab).yx;\n    n.y*=-1.0;\n    vec2 p=projectAndClamp(st-a,ab)+a;\n    float t=distance(p,a)/distance(b,a);\n    float f=smoothstep(0.0,0.5,0.5-abs(t-0.5));\n    st+=n*(fractNoise(vec2(t,seed),int(octaves))-1.0)*scale*0.3*length(ab)*f;\n    float c=length(st-p);\n    float l=smoothstep(clamp(limit,0.0,0.5)-0.5,0.5,abs(0.5-t));\n    float xl=clamp(limit-0.5,0.0,1.0);\n    l=l*(1.0-xl)+xl;\n    return vec3(smoothstep(0.006*width*core,0.0,c),smoothstep(0.034*width,-0.032,c),smoothstep(0.034*width*glow,0.0,c))*l;\n}\nvoid _ac_main(){\n    vec4 texColor=_ac_tex(acScreenNorm);\n    vec2 st=acLayerNorm;\n    st-=0.5;\n    st.x*=acLayerSize.x/acLayerSize.y;\n    vec3 lcolor=vec3(0.0);\n    float adjseed=mod(258.35+42.78*seed,138.971);\n    float w=0.1;\n    float slimit=0.2;\n    vec2 a=start/1000.0;\n    vec2 b=end/1000.0;\n    a.y*=-1.0;\n    b.y*=-1.0;\n    int icount=int(count);\n    {\n        int i=0;\n        for(int _ac_l1=0; _ac_l1<1024; _ac_l1++){\n            if(_ac_l1>0){\n                i++;\n            }\n            if(!(i<icount))break;\n            {\n                w+=0.2;\n                slimit+=7.4;\n                adjseed=mod(adjseed*sin(adjseed+1.2)+4.3,45.32);\n                lcolor+=lightning(st,a,b,1.0,evolution+adjseed,pow((noise(vec2(w,evolution))+1.0)/2.0,1.584),pow((noise(vec2(slimit,evolution))*limit+1.0)/2.584,1.584))*intensity;\n            }\n        }\n    }\n    vec4 color=((color1*lcolor.r)+(color2*lcolor.g)+(color3*lcolor.b))/3.0;\n    color*=alpha;\n    vec4 result;\n    if(blendMode_v==0){\n        color*=texColor.a;\n        result=color+(texColor*(1.0-color.a));\n    }\n    else if(blendMode_v==1){\n        vec4 c=color+vec4(1.0)*(1.0-color.a);\n        result=vec4((texColor.rgb/max(texColor.a,1e-5))*c.rgb,1.0)*texColor.a;\n    }\n    else if(blendMode_v==2){\n        result=vec4(1.0-((1.0-(texColor.rgb/max(texColor.a,1e-5)))*(1.0-color.rgb)),1.0)*texColor.a;\n    }\n    else if(blendMode_v==4){\n        result=texColor*(1.0-color.a);\n    }\n    else if(blendMode_v==6){\n        result=color;\n    }\n    else if(blendMode_v==5){\n        vec3 top=color.rgb/color.a;\n        vec3 bot=texColor.rgb/texColor.a;\n        vec3 t=step(0.5,bot);\n        vec3 r3=t*(1.0-(1.0-2.0*(bot-0.5))*(1.0-top))+(1.0-t)*((2.0*bot)*top);\n        vec4 r4=vec4(r3,1.0)*color.a*texColor.a;\n        result=texColor*(1.0-r4.a)+r4;\n    }\n    _ac_out=result;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    blendMode_v = _ac_blendMode(blendMode_ix);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,42 @@
+{
+ "id": "3d-shake-capcut",
+ "name": "3D Shake (CapCut)",
+ "description": "Oscilação contínua com separação RGB tridimensional.",
+ "category": "3d",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "amplitude",
+   "label": "Força",
+   "type": "float",
+   "default": 0.006,
+   "min": 0,
+   "max": 0.05,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "split",
+   "label": "Separação",
+   "type": "float",
+   "default": 0.004,
+   "min": 0,
+   "max": 0.02,
+   "step": 0.0005,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 8,
+   "min": 0.5,
+   "max": 30,
+   "step": 0.1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float amplitude;\nuniform float split;\nuniform float speed;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    float t=acTime*speed;\n    vec2 wob=vec2(sin(t),cos(t*0.87))*amplitude;\n    vec2 r_off=vec2(split,0.0)+vec2(sin(t*1.1),0.0)*split;\n    vec2 g_off=vec2(0.0);\n    vec2 b_off=vec2(-split,0.0)+vec2(0.0,cos(t*0.9))*split;\n    vec2 uv=acScreenNorm+wob;\n    vec4 col;\n    col.r=_ac_tex(uv+r_off).r;\n    col.g=_ac_tex(uv+g_off).g;\n    col.b=_ac_tex(uv+b_off).b;\n    col.a=_ac_tex(uv).a;\n    fragColor=col;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

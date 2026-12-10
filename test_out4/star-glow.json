@@ -1,0 +1,52 @@
+{
+ "id": "star-glow",
+ "name": "Star Glow",
+ "description": "A four-point cross flare over the highlights. Uses directional taps so it stays cheap.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 0.7,
+   "min": 0,
+   "max": 2.5,
+   "step": 0.01,
+   "section": "Star"
+  },
+  {
+   "id": "length",
+   "label": "Length",
+   "type": "float",
+   "default": 0.06,
+   "min": 0.005,
+   "max": 0.25,
+   "step": 0.001,
+   "section": "Star"
+  },
+  {
+   "id": "threshold",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Star"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float intensity;\nuniform float length;\nuniform float threshold;\nuniform float mixAmt;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst int TAPS=10;\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    float a=max(src.a,1e-4);\n    vec3 c=src.rgb/a;\n    float ar=acScreenSize.x/max(acScreenSize.y,1.0);\n    vec3 acc=vec3(0.0);\n    for(int i=0; i<TAPS; i++){\n        float t=float(i)/float(TAPS-1);\n        vec2 o=vec2(t*length,0.0);\n        acc+=_ac_tex(uv+o).rgb/max(_ac_tex(uv+o).a,1e-4);\n        acc+=_ac_tex(uv-o).rgb/max(_ac_tex(uv-o).a,1e-4);\n        vec2 ov=vec2(0.0,t*length);\n        acc+=_ac_tex(uv+ov).rgb/max(_ac_tex(uv+ov).a,1e-4);\n        acc+=_ac_tex(uv-ov).rgb/max(_ac_tex(uv-ov).a,1e-4);\n    }\n    acc/=float(TAPS)*4.0;\n    acc*=smoothstep(threshold,1.0,gmLum(acc));\n    vec3 col=c+acc*intensity*mixAmt;\n    _ac_out=vec4(clamp(col,0.0,1.0)*a,a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

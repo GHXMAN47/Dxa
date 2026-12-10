@@ -1,0 +1,32 @@
+{
+ "id": "reflection-capcut",
+ "name": "Reflection (CapCut)",
+ "description": "Reflexo no chão com fade.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "line",
+   "label": "Linha do chão",
+   "type": "float",
+   "default": 0.6,
+   "min": 0.3,
+   "max": 0.9,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "opacity",
+   "label": "Opacidade",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float line;\nuniform float opacity;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    if(uv.y<line){\n        fragColor=_ac_tex(uv);\n    }\n    else {\n        vec2 ref=vec2(uv.x,2.0*line-uv.y);\n        ref.x+=sin(uv.y*80.0+acTime*1.2)*0.003;\n        vec4 col=_ac_tex(clamp(ref,0.0,1.0));\n        float fade=1.0-(uv.y-line)/max(1.0-line,0.001);\n        col.rgb*=fade*opacity;\n        col.a=fade*opacity;\n        fragColor=col;\n    }\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

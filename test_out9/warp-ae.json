@@ -1,0 +1,42 @@
+{
+ "id": "warp-ae",
+ "name": "Warp (AE)",
+ "description": "O Warp do After Effects: arco, arcada, bandeira, peixe, inflar, torcer e os outros estilos do AE (15 ao todo).",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "bend",
+   "label": "Bend",
+   "type": "float",
+   "default": 50,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "horizDistort",
+   "label": "Horizontal Distortion",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "vertDistort",
+   "label": "Vertical Distortion",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float bend;\nuniform float horizDistort;\nuniform float vertDistort;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat arcDy(float u,float abs_t,float half_chord){\n    if(abs_t<0.001)return abs_t*4.0*u*(1.0-u)*half_chord;\n    float theta=abs_t*1.57079632679489661923;\n    float R=half_chord/sin(theta);\n    return R*(cos(theta*(2.0*u-1.0))-cos(theta));\n}\nbool mtImpar(float k){\n    return mod(k,2.0)==1.0;\n}\nfloat mtNoLadrilho(float f,float k){\n    return (mtEspelhar==1&&mtImpar(k))?1.0-f:f;\n}\nfloat mtFaseDe(float k,float t){\n    return mtImpar(k)?mtFase*t:0.0;\n}\nfloat mtDobrar(float x,float org,float t,float n,out float kDe,out float kPara){\n    float u=(x-org)/t;\n    kDe=floor(u);\n    float f=mtNoLadrilho(u-kDe,kDe);\n    float k0=floor(-org/t);\n    for(int i=0; i<3; i++){\n        float k=k0+float(i);\n        float y=org+(k+mtNoLadrilho(f,k))*t;\n        if(y>=0.0&&y<=n){\n            kPara=k;\n            return y;\n        }\n    }\n    kPara=kDe;\n    return clamp(x,0.0,n);\n}\nbool mtContinuar(inout vec2 x,vec2 n){\n    if(any(greaterThan(abs(x/n-0.5),mtSaida*0.5)))return false;\n    vec2 t=max(mtTam*n,vec2(1e-3));\n    vec2 org=mtCentro*n-t*0.5;\n    float kDe=0.0;\n    float kPara=0.0;\n    if(mtFaseH==0){\n        if(x.x<0.0||x.x>n.x){\n            x.x=mtDobrar(x.x,org.x,t.x,n.x,kDe,kPara);\n            x.y+=mtFaseDe(kPara,t.y)-mtFaseDe(kDe,t.y);\n        }\n        if(x.y<0.0||x.y>n.y)x.y=mtDobrar(x.y,org.y,t.y,n.y,kDe,kPara);\n    }\n    else {\n        if(x.y<0.0||x.y>n.y){\n            x.y=mtDobrar(x.y,org.y,t.y,n.y,kDe,kPara);\n            x.x+=mtFaseDe(kPara,t.x)-mtFaseDe(kDe,t.x);\n        }\n        if(x.x<0.0||x.x>n.x)x.x=mtDobrar(x.x,org.x,t.x,n.x,kDe,kPara);\n    }\n    x=clamp(x,vec2(0.0),n);\n    return true;\n}\nvoid _ac_main (float2 acScreenNorm){\n    vec2 buf=size;\n    vec2 tam=clamp(floor(acCamada*buf+0.5),vec2(1.0),buf);\n    vec2 inicio=floor((buf-tam)*0.5);\n    bool dePe=acEntradaDePe==1;\n    vec2 op=acScreenNorm*buf-inicio;\n    if(dePe)op.y=tam.y-op.y;\n    float hd=float(horizDistort)/100.0;\n    float vd=float(vertDistort)/100.0;\n    int axis=int(warpAxis);\n    int style=_nova_clamp_int(int(warpStyle),1,15);\n    vec2 work=axis==0?op:op.yx;\n    float W=axis==0?tam.x:tam.y;\n    float H=axis==0?tam.y:tam.x;\n    float t=float(bend)/100.0;\n    float at=abs(t);\n    float sg=t<0.0?-1.0:1.0;\n    float u=work.x/W;\n    float v=work.y/H;\n    vec2 ip=work;\n    bool fora=false;\n    if(style==1){\n        if(at>=0.001){\n            float theta=at*1.57079632679489661923;\n            float R=(W*0.5)/sin(theta);\n            vec2 c=vec2(W*0.5,H*0.5+sg*R);\n            vec2 d=work-c;\n            float r=length(d);\n            float phi=atan(d.x,-sg*d.y);\n            ip.x=W*0.5+phi/theta*(W*0.5);\n            ip.y=H*0.5+sg*(R-r);\n            if(abs(phi)>theta+0.0001)fora=true;\n        }\n    }\n    else if(style==2){\n        ip.y-=sg*arcDy(u,at,W*0.5)*clamp(v,0.0,1.0);\n    }\n    else if(style==3){\n        ip.y+=sg*arcDy(u,at,W*0.5)*clamp(1.0-v,0.0,1.0);\n    }\n    else if(style==4){\n        ip.y+=sg*arcDy(u,at,W*0.5);\n    }\n    else if(style==5){\n        float hy=H*0.5;\n        float escalaV=(hy+sg*arcDy(u,at,W*0.5))/hy;\n        ip.y=hy+(work.y-hy)/max(escalaV,0.01);\n    }\n    else if(style==6||style==7){\n        bool baixo=style==6;\n        float lado=baixo?clamp(v,0.0,1.0):clamp(1.0-v,0.0,1.0);\n        float dy=sg*arcDy(u,at,W*0.5)*lado;\n        ip.y+=baixo?-dy:dy;\n        float ang=atan((work.y-H*0.5)/max(W*0.25,0.001))*(-4.0/3.14159265358979323846);\n        float hscale=1.0+sg*at*ang*0.25*(baixo?1.0:-1.0);\n        ip.x=W*0.5+(work.x-W*0.5)/max(hscale,0.01);\n    }\n    else if(style==8){\n        ip.y+=t*sin(2.0*3.14159265358979323846*u)*H*0.25;\n    }\n    else if(style==9){\n        ip.y+=t*sin(2.0*3.14159265358979323846*u)*H*0.25*(1.0-0.5*abs(2.0*v-1.0));\n    }\n    else if(style==10){\n        float escala=1.0+t*sin(3.14159265358979323846*u)*0.5;\n        ip.y=H*0.5+(work.y-H*0.5)/max(escala,0.01);\n    }\n    else if(style==11){\n        ip.y+=t*(0.5-0.5*cos(3.14159265358979323846*u))*H*0.5-t*H*0.25;\n    }\n    else if(style==12){\n        vec2 c=vec2(W,H)*0.5;\n        vec2 d=work-c;\n        float r=length(d);\n        if(r>0.001&&at>0.001){\n            float rn=r/length(c);\n            float rnIn=rn*(1.0-sg*at*(1.0-min(rn,1.0))*0.6);\n            ip=c+d*(rnIn/rn);\n        }\n    }\n    else if(style==13){\n        vec2 c=vec2(W,H)*0.5;\n        vec2 d=work-c;\n        float rn=min(length(d/c),1.0);\n        ip=c+d*(1.0-sg*at*0.5*(1.0-rn*rn));\n    }\n    else if(style==14){\n        vec2 c=vec2(W,H)*0.5;\n        vec2 d=work-c;\n        float rn=min(length(d/c),1.0);\n        float ang=-t*1.57079632679489661923*(1.0-rn)*(1.0-rn);\n        float cs=cos(ang);\n        float sn=sin(ang);\n        ip=c+vec2(d.x*cs-d.y*sn,d.x*sn+d.y*cs);\n    }\n    else {\n        float escala=1.0-t*sin(3.14159265358979323846*u)*0.5;\n        ip.y=H*0.5+(work.y-H*0.5)/max(escala,0.01);\n    }\n    if(abs(hd)>0.001||abs(vd)>0.001){\n        float sx=1.0+hd*(ip.y/H-0.5);\n        float sy=1.0+vd*(ip.x/W-0.5);\n        ip.x=W*0.5+(ip.x-W*0.5)/max(sx,0.01);\n        ip.y=H*0.5+(ip.y-H*0.5)/max(sy,0.01);\n    }\n    vec2 inPix=axis==0?ip:ip.yx;\n    vec2 alem=max(acEntradaAlemDaTela,vec2(1.0));\n    bool comFolga=alem.x>1.0||alem.y>1.0;\n    bool foraDaCamada=!comFolga&&(inPix.x<0.0||inPix.y<0.0||inPix.x>tam.x||inPix.y>tam.y);\n    if(fora||(foraDaCamada&&mtAtivo!=1)){\n        fragColor=vec4(0.0);\n        return;\n    }\n    if(dePe)inPix.y=tam.y-inPix.y;\n    if(foraDaCamada&&!mtContinuar(inPix,tam)){\n        fragColor=vec4(0.0);\n        return;\n    }\n    vec2 uv=0.5+((inPix+inicio)/buf-0.5)/alem;\n    if(comFolga&&(any(lessThan(uv,vec2(0.0)))||any(greaterThan(uv,vec2(1.0))))){\n        fragColor=vec4(0.0);\n        return;\n    }\n    fragColor=_ac_tex(uv);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

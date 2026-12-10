@@ -1,0 +1,82 @@
+{
+ "id": "effect-blur-bokeh-nv",
+ "name": "Effect Blur Bokeh (NV)",
+ "description": "NodeVideo effect 'NodeVideo/Effect_Blur_Bokeh', decompiled do bundle .unity3d.",
+ "category": "blur",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "_blur_radius",
+   "label": "Blur Radius",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_threshold",
+   "label": "Threshold",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "_gain",
+   "label": "Gain",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_blur_dir",
+   "label": "Blur Dir",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "_samples",
+   "label": "Samples",
+   "type": "float",
+   "default": 32,
+   "min": 1,
+   "max": 128,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_enable_highlight",
+   "label": "Enable Highlight",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_angle",
+   "label": "Angle",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 360,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float _blur_radius;\nuniform float2 _threshold;\nuniform float _gain;\nuniform float2 _blur_dir;\nuniform float _samples;\nuniform float _enable_highlight;\nuniform float _angle;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nbool u_xlatb9;\nvoid _ac_main (vec4 u_xlat0, vec2 u_xlat1, vec4 u_xlat2, int u_xlati3, vec4 u_xlat4, vec3 u_xlat5, vec3 u_xlat9, float u_xlat11, vec2 u_xlat12, vec2 u_xlat13, float u_xlat17){\n    u_xlat0.x=_angle*0.0174532942;\n    u_xlat1.x=sin(u_xlat0.x);\n    u_xlat2.x=cos(u_xlat0.x);\n    u_xlat0.x=sin((-u_xlat0.x));\n    u_xlat0.y=u_xlat2.x;\n    u_xlat2.x=dot(u_xlat0.yx,_blur_dir.xy);\n    u_xlat0.z=u_xlat1.x;\n    u_xlat2.y=dot(u_xlat0.zy,_blur_dir.xy);\n    u_xlat0.x=dot(u_xlat2.xy,u_xlat2.xy);\n    u_xlat0.x=inversesqrt(u_xlat0.x);\n    u_xlat0.xy=u_xlat0.xx*u_xlat2.xy;\n    u_xlat0.xy=u_xlat0.xy/vec2(acProporcaoDoNode.x,acProporcaoDoNode.y);\n    u_xlat12.x=_blur_radius*0.0500000007;\n    u_xlat1.xy=(-u_xlat12.xx)*u_xlat0.xy+acScreenNorm.xy;\n    u_xlat0.xy=u_xlat12.xx*u_xlat0.xy+acScreenNorm.xy;\n    u_xlat0.xy=(-u_xlat1.xy)+u_xlat0.xy;\n    u_xlat12.xy=vec2(ivec2(int(_samples),int(_enable_highlight)));\n    u_xlat0.xy=u_xlat0.xy/u_xlat12.xx;\n    u_xlat1.xy=u_xlat0.xy*vec2(0.5,0.5)+u_xlat1.xy;\n    u_xlat13.x=fract(acTime);\n    u_xlat13.xy=u_xlat13.xx+acScreenNorm.xy;\n    u_xlat13.xy=u_xlat13.xy*vec2(5.39870024,5.44210005);\n    u_xlat13.xy=fract(u_xlat13.xy);\n    u_xlat2.xy=u_xlat13.xy+vec2(21.5351009,14.3136997);\n    u_xlat2.x=dot(u_xlat13.yx,u_xlat2.xy);\n    u_xlat13.xy=u_xlat13.xy+u_xlat2.xx;\n    u_xlat13.x=u_xlat13.y*u_xlat13.x;\n    u_xlat13.x=u_xlat13.x*95.4307022;\n    u_xlat13.x=fract(u_xlat13.x);\n    u_xlat13.x=u_xlat13.x+-0.5;\n    u_xlat1.xy=u_xlat13.xx*u_xlat0.xy+u_xlat1.xy;\n    u_xlat2.x=float(0.0);\n    u_xlat2.y=float(0.0);\n    u_xlat2.z=float(0.0);\n    u_xlat2.w=float(0.0);\n    u_xlat13.xy=u_xlat1.xy;\n    {\n        int u_xlati_loop_1=0;\n        for(int _ac_l1=0; _ac_l1<130; _ac_l1++){\n            if(_ac_l1>0){\n                u_xlati_loop_1++;\n            }\n            if(!(u_xlati_loop_1<int(_samples)))break;\n            {\n                u_xlat4=_ac_tex(u_xlat13.xy);\n                u_xlat4=u_xlat4*u_xlat4;\n                u_xlat9.x=dot(u_xlat4.xyz,u_xlat4.xyz);\n                u_xlat9.x=inversesqrt(u_xlat9.x);\n                u_xlat9.xyz=u_xlat9.xxx*u_xlat4.xyz;\n                u_xlat9.xyz=u_xlat9.xyz*vec3(_threshold.y,_threshold.y,_threshold.y);\n                u_xlat9.xyz=min(u_xlat9.xyz,u_xlat4.xyz);\n                u_xlat9.xyz=u_xlat9.xyz*vec3(0.908999979,0.908999979,0.908999979);\n                u_xlat5.x=max(u_xlat9.z,u_xlat9.y);\n                u_xlat5.x=max(u_xlat9.x,u_xlat5.x);\n                u_xlat11=u_xlat5.x+(-_threshold.xxyx.y);\n                u_xlat5.z=u_xlat11+9.99999975e-05;\n                u_xlat5.xz=max(u_xlat5.xz,vec2(9.99999975e-05,0.0));\n                u_xlat17=min(u_xlat5.z,0.000199999995);\n                u_xlat17=u_xlat17*u_xlat17;\n                u_xlat17=u_xlat17*2000.00012;\n                u_xlat11=max(u_xlat11,u_xlat17);\n                u_xlat9.xyz=u_xlat9.xyz*vec3(u_xlat11);\n                u_xlat9.xyz=u_xlat9.xyz/u_xlat5.xxx;\n                u_xlat9.xyz=max(u_xlat9.xyz,vec3(0.0,0.0,0.0));\n                u_xlat9.xyz=u_xlat9.xyz*u_xlat4.xyz;\n                u_xlat9.xyz=u_xlat9.xyz*vec3(vec3(_gain,_gain,_gain));\n                u_xlat9.xyz=u_xlat12.yyy*u_xlat9.xyz;\n                u_xlat9.xyz=u_xlat9.xyz*vec3(_blur_radius);\n                u_xlat4.xyz=u_xlat9.xyz*vec3(2.0,2.0,2.0)+u_xlat4.xyz;\n                u_xlat2=u_xlat2+u_xlat4;\n                u_xlat13.xy=u_xlat0.xy+u_xlat13.xy;\n            }\n        }\n    }\n    u_xlat0=u_xlat2/u_xlat12.xxxx;\n    fragColor=sqrt(u_xlat0);\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    vec4 u_xlat0 = vec4(0);\n    vec2 u_xlat1 = vec2(0);\n    vec4 u_xlat2 = vec4(0);\n    int u_xlati3 = int(0);\n    vec4 u_xlat4 = vec4(0);\n    vec3 u_xlat5 = vec3(0);\n    vec3 u_xlat9 = vec3(0);\n    float u_xlat11 = float(0);\n    vec2 u_xlat12 = vec2(0);\n    vec2 u_xlat13 = vec2(0);\n    float u_xlat17 = float(0);\n    _ac_main(u_xlat0, u_xlat1, u_xlat2, u_xlati3, u_xlat4, u_xlat5, u_xlat9, u_xlat11, u_xlat12, u_xlat13, u_xlat17);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

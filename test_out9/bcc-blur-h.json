@@ -1,0 +1,56 @@
+{
+ "id": "bcc-blur-h",
+ "name": "BCC Blur H",
+ "description": "",
+ "category": "blur",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "xWidth",
+   "label": "X Width",
+   "type": "float",
+   "default": 100,
+   "min": 0,
+   "max": 400,
+   "step": 1
+  },
+  {
+   "id": "glowRadius",
+   "label": "Glow Radius",
+   "type": "float",
+   "default": 30,
+   "min": 0,
+   "max": 300,
+   "step": 0.1
+  },
+  {
+   "id": "blurType",
+   "label": "Blur Type",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Triangle",
+    "Gaussian",
+    "Box"
+   ]
+  },
+  {
+   "id": "triangleIterations",
+   "label": "Triangle Blur Iterations",
+   "type": "float",
+   "default": 1,
+   "min": 1,
+   "max": 4,
+   "step": 1
+  },
+  {
+   "id": "mirrorEdge_on",
+   "label": "Mirror Edge",
+   "type": "switch",
+   "default": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float xWidth;\nuniform float glowRadius;\nuniform float blurType;\nuniform float triangleIterations;\nuniform float mirrorEdge_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec2 clampMirror(vec2 uv){\n    if((mirrorEdge_on>0.5)){\n        uv=vec2(1.0,1.0)-abs(mod(uv,vec2(2.0,2.0))-vec2(1.0,1.0));\n    }\n    else {\n        uv=clamp(uv,vec2(0.0),vec2(1.0));\n    }\n    return uv;\n}\nvec4 sample_(vec2 uv){\n    return _ac_tex(clampMirror(uv));\n}\nvec4 blurBox(vec2 uv,float radiusPx){\n    if(radiusPx<=0.0)return sample_(uv);\n    vec2 texel=1.0/(acScreenSize);\n    int r=int(max(1.0,radiusPx));\n    vec4 acc=vec4(0.0);\n    float w=0.0;\n    for(int i=-1024; i<=1024; i++){\n        if(i<-r)continue;\n        if(i>r)break;\n        vec2 offs=vec2(float(i)*texel.x,0.0);\n        acc+=sample_(uv+offs);\n        w+=1.0;\n    }\n    return acc/max(1.0,w);\n}\nfloat gaussW(float x,float sigma){\n    return exp(-(x*x)/(2.0*sigma*sigma));\n}\nvec4 blurGaussian(vec2 uv,float radiusPx){\n    if(radiusPx<=0.0)return sample_(uv);\n    vec2 texel=1.0/(acScreenSize);\n    int r=int(max(1.0,radiusPx));\n    float sigma=radiusPx*0.35;\n    vec4 acc=vec4(0.0);\n    float wsum=0.0;\n    for(int i=-1024; i<=1024; i++){\n        if(i<-r)continue;\n        if(i>r)break;\n        float w=gaussW(float(i),sigma);\n        acc+=sample_(uv+vec2(float(i)*texel.x,0.0))*w;\n        wsum+=w;\n    }\n    return acc/max(0.0001,wsum);\n}\nvec4 blurTriangle(vec2 uv,float radiusPx,int iterations){\n    vec4 c=sample_(uv);\n    vec4 outC=c;\n    for(int it=0; it<4; it++){\n        if(it>=iterations)break;\n        outC=blurBox(uv,radiusPx);\n    }\n    return outC;\n}\nvoid _ac_main (float2 acScreenSize, float2 acScreenNorm){\n    float radiusPx=xWidth*(glowRadius/100.0);\n    vec2 uv=acScreenNorm;\n    vec4 col;\n    if(blurType==0){\n        col=blurTriangle(uv,radiusPx,int(triangleIterations));\n    }\n    else if(blurType==1){\n        col=blurGaussian(uv,radiusPx);\n    }\n    else {\n        col=blurBox(uv,radiusPx);\n    }\n    _ac_out=col;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenSize, acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

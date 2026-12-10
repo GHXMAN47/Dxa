@@ -1,0 +1,58 @@
+{
+ "id": "effect-stylize-fill-color-nv",
+ "name": "Effect Stylize Fill Color (NV)",
+ "description": "NodeVideo effect 'NodeVideo/Effect_Stylize_fill_color', decompiled do bundle .unity3d.",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "_use_inner_mask",
+   "label": "Use Inner Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_b_clip_mask",
+   "label": "B Clip Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_show_inner_mask",
+   "label": "Show Inner Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_fill_color2",
+   "label": "Fill Color2",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "_fill_blend",
+   "label": "Fill Blend",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 2,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _use_inner_mask;\nuniform float _b_clip_mask;\nuniform float _show_inner_mask;\nlayout(color) uniform half4 _fill_color2;\nuniform float _fill_blend;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main (vec4 u_xlat0, vec4 u_xlat1, vec4 u_xlat2, bvec2 u_xlatb2, vec4 u_xlat3, vec4 u_xlat4, vec4 u_xlat5){\n    u_xlat0=_ac_tex(acScreenNorm.xy);\n    u_xlat1.xyz=_fill_color2.xyz*vec3(0.305306017,0.305306017,0.305306017)+vec3(0.682171106,0.682171106,0.682171106);\n    u_xlat1.xyz=_fill_color2.xyz*u_xlat1.xyz+vec3(0.0125228781,0.0125228781,0.0125228781);\n    u_xlat1.xyz=u_xlat1.xyz*_fill_color2.xyz;\n    u_xlatb2.x=int(_fill_blend)==1;\n    u_xlat1.w=_fill_color2.w;\n    u_xlat3=u_xlat0*u_xlat1;\n    u_xlat4=u_xlat0+u_xlat1;\n    u_xlat4.w=u_xlat0.w*u_xlat4.w;\n    u_xlat2=(u_xlatb2.x)?u_xlat3:u_xlat4;\n    u_xlat3.xyz=u_xlat1.xyz;\n    u_xlat1=(int(_fill_blend)!=0)?u_xlat2:u_xlat3;\n    if(int(_use_inner_mask)!=0){\n        u_xlatb2.xy=equal(ivec4(int(_show_inner_mask),int(_b_clip_mask),int(_show_inner_mask),int(_show_inner_mask)),ivec4(1,1,0,0)).xy;\n        u_xlat3=(u_xlatb2.x)?vec4(1.0,0.0,1.0,1.0):u_xlat1;\n        u_xlat4=_ac_tex(acScreenNorm.xy);\n        u_xlat5=(-u_xlat4)+vec4(1.0,1.0,1.0,1.0);\n        u_xlat0=u_xlat0*u_xlat5;\n        u_xlat0=u_xlat3*u_xlat4+u_xlat0;\n        u_xlat2.x=u_xlat4.x*u_xlat0.w;\n        fragColor.w=(u_xlatb2.y)?u_xlat2.x:u_xlat0.w;\n        fragColor.xyz=u_xlat0.xyz;\n    }\n    else {\n        fragColor=u_xlat1;\n    }\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    vec4 u_xlat0 = vec4(0);\n    vec4 u_xlat1 = vec4(0);\n    vec4 u_xlat2 = vec4(0);\n    bvec2 u_xlatb2 = bvec2(0);\n    vec4 u_xlat3 = vec4(0);\n    vec4 u_xlat4 = vec4(0);\n    vec4 u_xlat5 = vec4(0);\n    _ac_main(acScreenNorm, u_xlat0, u_xlat1, u_xlat2, u_xlatb2, u_xlat3, u_xlat4, u_xlat5);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,42 @@
+{
+ "id": "chromatic-aberration",
+ "name": "Chromatic Aberration",
+ "description": "Radial lens dispersion: the channels separate toward the edges, exactly like a real lens.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "amount",
+   "label": "Amount",
+   "type": "float",
+   "default": 0.008,
+   "min": 0,
+   "max": 0.05,
+   "step": 0.0005,
+   "section": "Aberration"
+  },
+  {
+   "id": "falloff",
+   "label": "Edge Falloff",
+   "type": "float",
+   "default": 1.5,
+   "min": 0.2,
+   "max": 4,
+   "step": 0.05,
+   "section": "Aberration"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float amount;\nuniform float falloff;\nuniform float mixAmt;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec2 dir=uv-0.5;\n    float r=length(dir)*falloff;\n    vec2 o=dir*r*amount*mixAmt;\n    vec4 src=_ac_tex(uv);\n    float a=src.a;\n    float cr=_ac_tex(uv+o).r;\n    float cg=src.g;\n    float cb=_ac_tex(uv-o).b;\n    _ac_out=vec4(cr,cg,cb,a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,308 @@
+{
+ "id": "tv-danificada-estilo-bcc",
+ "name": "TV danificada (estilo BCC)",
+ "description": "TV de tubo com antena ruim: sinal que oscila e quebra, borda distorcida, cor gasta, canhões desalinhados, fantasmas, chuvisco e imagem rolando.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "signalStrength",
+   "label": "Signal Strength",
+   "type": "float",
+   "default": 40,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "breakingFrequency",
+   "label": "Breaking Frequency",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "maxSignal",
+   "label": "Max Signal Threshold",
+   "type": "float",
+   "default": 90,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "minSignal",
+   "label": "Min Signal Threshold",
+   "type": "float",
+   "default": 20,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1000,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "distortedAmount",
+   "label": "Distorted Amount",
+   "type": "float",
+   "default": 60,
+   "min": -300,
+   "max": 300,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "edgeJaggedness",
+   "label": "Edge Jaggedness",
+   "type": "float",
+   "default": 40,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "degradedAmount",
+   "label": "Degraded Amount",
+   "type": "float",
+   "default": 20,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "degradedColor",
+   "label": "Color",
+   "type": "color",
+   "default": "#ff9ce6b4"
+  },
+  {
+   "id": "redOffset",
+   "label": "Red Offset",
+   "type": "float",
+   "default": 3,
+   "min": -50,
+   "max": 50,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "greenOffset",
+   "label": "Green Offset",
+   "type": "float",
+   "default": 0,
+   "min": -50,
+   "max": 50,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "blueOffset",
+   "label": "Blue Offset",
+   "type": "float",
+   "default": -3,
+   "min": -50,
+   "max": 50,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "ghostStrength",
+   "label": "Ghost Strength",
+   "type": "float",
+   "default": 25,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "ghostCount",
+   "label": "Ghost Count",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 8,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "ghostDistance",
+   "label": "Ghost Distance",
+   "type": "float",
+   "default": 40,
+   "min": 0,
+   "max": 500,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "noiseAmount",
+   "label": "Amount",
+   "type": "float",
+   "default": 50,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "noiseSize",
+   "label": "Size",
+   "type": "float",
+   "default": 1.5,
+   "min": 0.5,
+   "max": 20,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "linesStrength",
+   "label": "Strength",
+   "type": "float",
+   "default": 10,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "linesDirection",
+   "label": "Direction",
+   "type": "angle",
+   "default": 15,
+   "min": -180,
+   "max": 180,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "linesSpacing",
+   "label": "Spacing",
+   "type": "float",
+   "default": 24,
+   "min": 2,
+   "max": 300,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "scanThickness",
+   "label": "Thickness",
+   "type": "float",
+   "default": 1.5,
+   "min": 0,
+   "max": 20,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "scanSpacing",
+   "label": "Spacing",
+   "type": "float",
+   "default": 4,
+   "min": 1,
+   "max": 40,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "scanSmoothness",
+   "label": "Smoothness",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "scanAlpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 35,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "vRollSpeed",
+   "label": "V-Rolling Speed",
+   "type": "float",
+   "default": 0,
+   "min": -5,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "vRollOffset",
+   "label": "V-Rolling Offset",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "hRollSpeed",
+   "label": "H-Rolling Speed",
+   "type": "float",
+   "default": 0,
+   "min": -5,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "hRollOffset",
+   "label": "H-Rolling Offset",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "interference",
+   "label": "Interference",
+   "type": "float",
+   "default": 30,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "mixWithOriginal",
+   "label": "Mix with Original",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float signalStrength;\nuniform float breakingFrequency;\nuniform float maxSignal;\nuniform float minSignal;\nuniform float seed;\nuniform float distortedAmount;\nuniform float edgeJaggedness;\nuniform float degradedAmount;\nlayout(color) uniform half4 degradedColor;\nuniform float redOffset;\nuniform float greenOffset;\nuniform float blueOffset;\nuniform float ghostStrength;\nuniform float ghostCount;\nuniform float ghostDistance;\nuniform float noiseAmount;\nuniform float noiseSize;\nuniform float linesStrength;\nuniform float linesDirection;\nuniform float linesSpacing;\nuniform float scanThickness;\nuniform float scanSpacing;\nuniform float scanSmoothness;\nuniform float scanAlpha;\nuniform float vRollSpeed;\nuniform float vRollOffset;\nuniform float hRollSpeed;\nuniform float hRollOffset;\nuniform float interference;\nuniform float mixWithOriginal;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst float DT_TAU=6.28318530718;\nconst float DT_BARRA_V=0.035;\nconst float DT_BARRA_H=0.03;\nfloat dtHash(vec2 p){\n    vec3 q=fract(vec3(p.x,p.y,p.x)*vec3(0.1031,0.1030,0.0973));\n    q+=dot(q,q.yzx+33.33);\n    return fract((q.x+q.y)*q.z);\n}\nfloat dtRuido(float x){\n    float i=floor(x);\n    float f=fract(x);\n    f=f*f*(3.0-2.0*f);\n    return mix(dtHash(vec2(i,17.0)),dtHash(vec2(i+1.0,17.0)),f);\n}\nfloat dtLuma(vec3 c){\n    return dot(c,vec3(0.299,0.587,0.114));\n}\nvec3 dtSinal(float t,float s){\n    if(controlType==1)return vec3(clamp(signalStrength/100.0,0.0,1.0),0.0,0.0);\n    float lo=clamp(min(minSignal,maxSignal)/100.0,0.0,1.0);\n    float hi=clamp(max(minSignal,maxSignal)/100.0,0.0,1.0);\n    float base=mix(lo,hi,0.55+0.45*dtRuido(t*0.4+s*7.0));\n    float f=max(breakingFrequency,0.0);\n    if(f<=0.0)return vec3(base,0.0,0.0);\n    float pos=t*f+s*3.0;\n    float janela=floor(pos);\n    float u=fract(pos);\n    float temQuebra=1.0-step(0.65,dtHash(vec2(janela,s+1.0)));\n    float fundo=0.5+0.5*dtHash(vec2(janela,s+2.0));\n    float env=smoothstep(0.0,0.06,u)*(1.0-smoothstep(0.22,0.55,u))*temQuebra*fundo;\n    float salto=env*(dtHash(vec2(janela,s+3.0))-0.5)*0.5;\n    return vec3(mix(base,lo,env),env,salto);\n}\nfloat dtForma(float yc,float altura,float t,float s,float quadro){\n    float jag=clamp(edgeJaggedness/100.0,0.0,1.0);\n    float y=yc/max(altura,1.0);\n    float freq=mix(1.5,14.0,jag);\n    float lento=t*0.9;\n    float tremor=dtHash(vec2(floor(yc/2.0),quadro+s*13.0))*2.0-1.0;\n    float f;\n    if(edgeShapes==1){\n        float p=fract(y*freq-lento+s);\n        f=1.0-4.0*abs(p-0.5);\n    }\n    else if(edgeShapes==2){\n        f=2.0*fract(y*freq-lento+s)-1.0;\n    }\n    else {\n        f=(dtRuido(y*freq*2.0-lento*2.0+s*5.0)*2.0-1.0)*0.7+(dtRuido(y*freq*7.0+lento*3.0+s*9.0)*2.0-1.0)*0.3;\n    }\n    return mix(f,tremor,jag*0.35);\n}\nvec4 dtLer(vec2 p){\n    if(p.x<0.0||p.x>1.0||p.y<0.0||p.y>1.0)return vec4(0.0);\n    vec4 c=_ac_tex(p);\n    return vec4(c.rgb*c.a,c.a);\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 orig=_ac_tex(uv);\n    float escala=max(size,0.0001);\n    vec2 compRes=size/escala;\n    vec2 pxUv=1.0/max(compRes,vec2(1.0));\n    vec2 pc=uv*compRes;\n    float t=acTime;\n    float s=seed*0.6180339+0.37;\n    float quadro=mod(floor(t*30.0),997.0);\n    vec3 sinal=dtSinal(t,s);\n    float dano=1.0-sinal.x;\n    vec2 p=uv;\n    float vazio=0.0;\n    float vOff=vRollOffset+vRollSpeed*t+sinal.z;\n    float hOff=hRollOffset+hRollSpeed*t;\n    if(vRollSpeed!=0.0||abs(vOff)>0.00001){\n        float ry=mod(uv.y+vOff,1.0+DT_BARRA_V);\n        if(ry>1.0)vazio=1.0;\n        p.y=min(ry,1.0);\n    }\n    if(hRollSpeed!=0.0||abs(hOff)>0.00001){\n        float rx=mod(uv.x+hOff,1.0+DT_BARRA_H);\n        if(rx>1.0)vazio=1.0;\n        p.x=min(rx,1.0);\n    }\n    p.x+=distortedAmount*dano*dtForma(pc.y,compRes.y,t,s,quadro)*pxUv.x;\n    vec2 dx=vec2(pxUv.x,0.0);\n    vec4 cR=dtLer(p-dx*redOffset);\n    vec4 cG=dtLer(p-dx*greenOffset);\n    vec4 cB=dtLer(p-dx*blueOffset);\n    vec3 cor=vec3(cR.r,cG.g,cB.b);\n    float a=max(max(cR.a,cG.a),cB.a);\n    float peso=clamp(ghostStrength/100.0,0.0,1.0)*0.5;\n    if(peso>0.0){\n        for(int i=1; i<=8; i++){\n            if(float(i)>ghostCount+0.5)break;\n            vec4 g=dtLer(p-dx*(ghostDistance*float(i)));\n            cor=mix(cor,g.rgb,peso);\n            a=mix(a,max(a,g.a),peso);\n            peso*=0.6;\n        }\n    }\n    float fora=(p.x<0.0||p.x>1.0)?1.0:vazio;\n    if(vazio>0.0){\n        cor=vec3(0.0);\n        a=0.0;\n    }\n    a=max(a,orig.a*fora);\n    vec3 c=a>0.0001?cor/a:vec3(0.0);\n    float deg=clamp(degradedAmount/100.0,0.0,1.0);\n    if(deg>0.0){\n        float l=dtLuma(c);\n        vec3 alvo=vec3(l);\n        if(degradedTo==1)alvo=clamp(degradedColor.rgb*(l/max(dtLuma(degradedColor.rgb),0.08)),0.0,1.0);\n        c=mix(c,alvo,deg);\n    }\n    float fLinhas=clamp(linesStrength/100.0,0.0,1.0);\n    if(fLinhas>0.0){\n        float ang=radians(linesDirection);\n        vec2 normal=vec2(-sin(ang),cos(ang));\n        float onda=0.5+0.5*sin((dot(pc,normal)/max(linesSpacing,1.0)-t*0.35)*DT_TAU);\n        c*=1.0-fLinhas*0.45+fLinhas*0.9*onda*onda;\n    }\n    float fInt=clamp(interference/100.0,0.0,1.0)*dano;\n    if(fInt>0.0){\n        float faixa=smoothstep(0.8,1.0,0.5+0.5*sin((uv.y*1.5-t*0.18+s)*DT_TAU));\n        c*=1.0-0.4*fInt*faixa;\n        float fileira=floor(pc.y/2.0);\n        float sorteio=dtHash(vec2(fileira,quadro+s*31.0));\n        float risco=1.0-step(0.01+0.05*fInt,1.0-sorteio);\n        float rastro=dtRuido(pc.x/40.0+fileira*3.1+quadro);\n        c=mix(c,vec3(1.0),risco*fInt*(0.4+0.6*rastro));\n    }\n    float fRuido=clamp(noiseAmount/100.0,0.0,1.0)*dano;\n    if(fRuido>0.0){\n        vec2 cel=floor(pc/max(noiseSize,0.5));\n        float neve=dtHash(cel+vec2(quadro*7.13,quadro*3.71)+s*19.0);\n        c=mix(c,vec3(neve),fRuido*0.85);\n    }\n    float fScan=clamp(scanAlpha/100.0,0.0,1.0);\n    if(fScan>0.0&&scanThickness>0.0){\n        float periodo=max(scanSpacing,1.0);\n        float esp=min(scanThickness,periodo);\n        float fase=abs(mod(pc.y,periodo)-periodo*0.5);\n        float suave=0.5/escala+scanSmoothness*esp*0.5;\n        float linha=1.0-smoothstep(esp*0.5-suave,esp*0.5+suave,fase);\n        float visivel=smoothstep(1.5,3.0,periodo*escala);\n        c*=1.0-fScan*linha*visivel;\n    }\n    vec4 res=vec4(clamp(c,0.0,1.0)*a,a);\n    res=mix(res,vec4(orig.rgb*orig.a,orig.a),clamp(mixWithOriginal/100.0,0.0,1.0));\n    fragColor=vec4(res.a>0.0001?res.rgb/res.a:vec3(0.0),res.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

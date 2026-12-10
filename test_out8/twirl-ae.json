@@ -1,0 +1,42 @@
+{
+ "id": "twirl-ae",
+ "name": "Twirl (AE)",
+ "description": "O Twirl do After Effects: torce a imagem em volta de um ponto, com Angle, Twirl Radius e Twirl Center.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0,
+   "min": -3600,
+   "max": 3600,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "twirlRadius",
+   "label": "Twirl Radius",
+   "type": "float",
+   "default": 30,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "twirlCenter",
+   "label": "Twirl Center",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float angle;\nuniform float twirlRadius;\nuniform float2 twirlCenter;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat4 _nova_texelFetch(int texUnit, ivec2 uv, int level) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nfloat4 _nova_texelFetch(int texUnit, ivec2 uv) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nconst float QUEDA[65];\nQUEDA[0]=1.000000;\nQUEDA[1]=0.999349;\nQUEDA[2]=0.997412;\nQUEDA[3]=0.994209;\nQUEDA[4]=0.989755;\nQUEDA[5]=0.984066;\nQUEDA[6]=0.977159;\nQUEDA[7]=0.969054;\nQUEDA[8]=0.959776;\nQUEDA[9]=0.949355;\nQUEDA[10]=0.937826;\nQUEDA[11]=0.925225;\nQUEDA[12]=0.911598;\nQUEDA[13]=0.896989;\nQUEDA[14]=0.881447;\nQUEDA[15]=0.865025;\nQUEDA[16]=0.847776;\nQUEDA[17]=0.829754;\nQUEDA[18]=0.811017;\nQUEDA[19]=0.791621;\nQUEDA[20]=0.771624;\nQUEDA[21]=0.751084;\nQUEDA[22]=0.730061;\nQUEDA[23]=0.708613;\nQUEDA[24]=0.686799;\nQUEDA[25]=0.664680;\nQUEDA[26]=0.642312;\nQUEDA[27]=0.619756;\nQUEDA[28]=0.597068;\nQUEDA[29]=0.574305;\nQUEDA[30]=0.551522;\nQUEDA[31]=0.528773;\nQUEDA[32]=0.506109;\nQUEDA[33]=0.483579;\nQUEDA[34]=0.461231;\nQUEDA[35]=0.439109;\nQUEDA[36]=0.417255;\nQUEDA[37]=0.395707;\nQUEDA[38]=0.374501;\nQUEDA[39]=0.353670;\nQUEDA[40]=0.333244;\nQUEDA[41]=0.313252;\nQUEDA[42]=0.293718;\nQUEDA[43]=0.274664;\nQUEDA[44]=0.256111;\nQUEDA[45]=0.238076;\nQUEDA[46]=0.220574;\nQUEDA[47]=0.203619;\nQUEDA[48]=0.187220;\nQUEDA[49]=0.171385;\nQUEDA[50]=0.156119;\nQUEDA[51]=0.141425;\nQUEDA[52]=0.127303;\nQUEDA[53]=0.113750;\nQUEDA[54]=0.100762;\nQUEDA[55]=0.088332;\nQUEDA[56]=0.076454;\nQUEDA[57]=0.065120;\nQUEDA[58]=0.054322;\nQUEDA[59]=0.044053;\nQUEDA[60]=0.034302;\nQUEDA[61]=0.025055;\nQUEDA[62]=0.016290;\nQUEDA[63]=0.007964;\nQUEDA[64]=0.000000;\nfloat queda(float u){\n    if(u>=1.0)return 0.0;\n    float x=max(u,0.0)*64.0;\n    int i=min(int(floor(x)),63);\n    float t=x-float(i);\n    float p1=QUEDA[i],p2=QUEDA[i+1];\n    float p0=i==0?QUEDA[1]:QUEDA[i-1];\n    float p3=i==63?2.0*QUEDA[64]-QUEDA[63]:QUEDA[i+2];\n    return 0.5*(2.0*p1+(p2-p0)*t+(2.0*p0-5.0*p1+4.0*p2-p3)*t*t+(3.0*p1-p0-3.0*p2+p3)*t*t*t);\n}\nfloat distancia(vec2 dd){\n    int a=abs(int(floor(dd.x*16.0)));\n    int b=abs(int(floor(dd.y*16.0)));\n    int maior=max(a,b),menor=min(a,b);\n    if(maior==0)return 0.0;\n    if(maior>=32768)return floor(length(vec2(float(a),float(b)))+0.5)/16.0;\n    float r=float((menor<<8)/maior)/256.0;\n    int hip=int(floor(16384.0*sqrt(1.0+r*r)+0.5));\n    return float((hip*maior)>>14)/16.0;\n}\nvec4 texel(ivec2 p,ivec2 tamanho){\n    if(p.x<0||p.y<0||p.x>=tamanho.x||p.y>=tamanho.y)return vec4(0.0);\n    vec4 c=_nova_texelFetch(0,p,0);\n    return vec4(c.rgb*c.a,c.a);\n}\nvec4 media(vec2 a,vec2 b,ivec2 tamanho){\n    ivec2 de=ivec2(floor(a));\n    ivec2 n=ivec2(floor(b))-de+1;\n    vec4 soma=vec4(0.0);\n    if(n.x<=12&&n.y<=12){\n        for(int j=0; j<12; j++){\n            if(j>=n.y)break;\n            float py=float(de.y+j);\n            float wy=max(min(py+1.0,b.y)-max(py,a.y),0.0);\n            for(int i=0; i<12; i++){\n                if(i>=n.x)break;\n                float px=float(de.x+i);\n                float wx=max(min(px+1.0,b.x)-max(px,a.x),0.0);\n                soma+=texel(ivec2(de.x+i,de.y+j),tamanho)*(wx*wy);\n            }\n        }\n        return soma/((b.x-a.x)*(b.y-a.y));\n    }\n    for(int j=0; j<12; j++){\n        for(int i=0; i<12; i++){\n            vec2 p=mix(a,b,(vec2(float(i),float(j))+0.5)/12.0);\n            soma+=texel(ivec2(floor(p)),tamanho);\n        }\n    }\n    return soma/144.0;\n}\nvoid _ac_main(){\n    float escala=size;\n    vec2 tamanho=size/escala;\n    vec2 centro=floor(twirlCenter*tamanho*1024.0+0.5)/1024.0;\n    vec2 dd=floor(acScreenNorm*size)/escala+(0.5/escala-0.5)-centro;\n    float R=ceil(twirlRadius*0.01*length(tamanho)-1.0e-4);\n    float d=distancia(dd);\n    float voltas=radians(angle);\n    if(R<=0.0||d>R||voltas==0.0){\n        fragColor=_ac_tex(acScreenNorm);\n        return;\n    }\n    float meio=floor(2.0*d);\n    float dq=(meio+0.5*(2.0*d-meio))*0.5;\n    float giro=-voltas*queda(dq/(0.875*R));\n    float c=cos(giro),s=sin(giro);\n    vec2 lido=vec2(dd.x*c-dd.y*s,dd.y*c+dd.x*s)+centro+0.5;\n    float meiaLargura=min(0.5*queda(abs(2.0*d/R-1.0))*abs(voltas)+0.5,16.0);\n    vec4 m=media((lido-meiaLargura)*escala,(lido+meiaLargura)*escala,ivec2(size+0.5));\n    fragColor=m.a>0.0?vec4(m.rgb/m.a,m.a):vec4(0.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,99 @@
+{
+ "id": "streaks-spin",
+ "name": "Streaks-spin",
+ "description": "",
+ "category": "blur",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "centerPoint",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "angle",
+   "label": "Sweep",
+   "type": "angle",
+   "default": 5,
+   "min": 0,
+   "max": 60,
+   "step": 0.1
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "bias",
+   "label": "Bias",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "rmode_ix",
+   "label": "R",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Minimum 4Char Abbreviation",
+    "Maximum 4Char Abbreviation",
+    "Average 4Char Abbreviation",
+    "Off 4Char Abbreviation"
+   ]
+  },
+  {
+   "id": "gmode_ix",
+   "label": "G",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Minimum 4Char Abbreviation",
+    "Maximum 4Char Abbreviation",
+    "Average 4Char Abbreviation",
+    "Off 4Char Abbreviation"
+   ]
+  },
+  {
+   "id": "bmode_ix",
+   "label": "B",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Minimum 4Char Abbreviation",
+    "Maximum 4Char Abbreviation",
+    "Average 4Char Abbreviation",
+    "Off 4Char Abbreviation"
+   ]
+  },
+  {
+   "id": "amode_ix",
+   "label": "A",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Minimum 4Char Abbreviation",
+    "Maximum 4Char Abbreviation",
+    "Average 4Char Abbreviation",
+    "Off 4Char Abbreviation"
+   ]
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float2 centerPoint;\nuniform float angle;\nuniform float alpha;\nuniform float bias;\nuniform float rmode_ix;\nint _ac_rmode(int k) { if (k == 0) return 0; if (k == 1) return 1; if (k == 2) return 3; return 2; }\nuniform float gmode_ix;\nint _ac_gmode(int k) { if (k == 0) return 0; if (k == 1) return 1; if (k == 2) return 3; return 2; }\nuniform float bmode_ix;\nint _ac_bmode(int k) { if (k == 0) return 0; if (k == 1) return 1; if (k == 2) return 3; return 2; }\nuniform float amode_ix;\nint _ac_amode(int k) { if (k == 0) return 0; if (k == 1) return 1; if (k == 2) return 3; return 2; }\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat2 _ac_layerToNorm(float2 uv) { float3 a = fromLayer * float3(float2(uv.x, 1.0 - uv.y) * layer, 1.0); return _ac_norm(a.xy / a.z - visible.xy); }\nvoid _ac_main (float2 acScreenSize, float2 acScreenNorm, float2 acLayerSize, float4x4 acLayerToScreen, int rmode_v, int gmode_v, int bmode_v, int amode_v){\n    vec2 image_size=(acScreenSize);\n    vec2 texelSize=1.0/image_size;\n    vec2 relCenter=vec2(0.5+centerPoint.x/500.0,0.5-centerPoint.y/500.0);\n    vec2 center=(vec4(relCenter,0.0,1.0)*acLayerToScreen).xy;\n    vec2 v=acScreenNorm.st-center;\n    v.y*=image_size.y/image_size.x;\n    float r=length(v);\n    float d=6.283185*r;\n    float l=d*angle/360.0;\n    float a=angle*0.0174533;\n    float amin=a/2.0+(a*bias/2.0);\n    float speed=l/texelSize.x;\n    int nSamples=int(clamp(speed,1.01,100.01));\n    vec4 originalColor=_ac_tex(acScreenNorm.st);\n    vec4 outColor=originalColor;\n    outColor.rgb=outColor.a>0.0?outColor.rgb/outColor.a:outColor.rgb;\n    {\n        int i=1;\n        for(int _ac_l1=0; _ac_l1<1024; _ac_l1++){\n            if(_ac_l1>0){\n                i++;\n            }\n            if(!(i<nSamples))break;\n            {\n                float sampleAngle=-amin+a*float(i)/float(nSamples);\n                float s=sin(sampleAngle);\n                float cs=cos(sampleAngle);\n                float2x2 rot=float2x2(cs,-s,s,cs);\n                vec2 temp=v*rot;\n                temp.y=temp.y*image_size.x/image_size.y;\n                vec4 c=_ac_tex(center+temp);\n                float r;\n                float g;\n                float b;\n                float a;\n                if(rmode_v==0){\n                    r=min(outColor.r,c.r);\n                }\n                else if(rmode_v==1){\n                    r=max(outColor.r,c.r);\n                }\n                else if(rmode_v==3){\n                    r=outColor.r+c.r;\n                }\n                else {\n                    r=outColor.r;\n                }\n                if(gmode_v==0){\n                    g=min(outColor.g,c.g);\n                }\n                else if(gmode_v==1){\n                    g=max(outColor.g,c.g);\n                }\n                else if(gmode_v==3){\n                    g=outColor.g+c.g;\n                }\n                else {\n                    g=outColor.g;\n                }\n                if(bmode_v==0){\n                    b=min(outColor.b,c.b);\n                }\n                else if(bmode_v==1){\n                    b=max(outColor.b,c.b);\n                }\n                else if(bmode_v==3){\n                    b=outColor.b+c.b;\n                }\n                else {\n                    b=outColor.b;\n                }\n                if(amode_v==0){\n                    a=min(outColor.a,c.a);\n                }\n                else if(amode_v==1){\n                    a=max(outColor.a,c.a);\n                }\n                else if(amode_v==3){\n                    a=outColor.a+c.a;\n                }\n                else {\n                    a=outColor.a;\n                }\n                outColor=vec4(r,g,b,a);\n            }\n        }\n    }\n    outColor=outColor/vec4(rmode_v==3?float(nSamples):1.0,gmode_v==3?float(nSamples):1.0,bmode_v==3?float(nSamples):1.0,amode_v==3?float(nSamples):1.0);\n    outColor.rgb*=outColor.a;\n    _ac_out=mix(originalColor,outColor,alpha);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float2 _ac_o = _ac_layerToNorm(float2(0.0));\n    float2 _ac_ex = _ac_layerToNorm(float2(1.0, 0.0)) - _ac_o;\n    float2 _ac_ey = _ac_layerToNorm(float2(0.0, 1.0)) - _ac_o;\n    float4x4 acLayerToScreen = float4x4(_ac_ex.x, _ac_ey.x, 0.0, _ac_o.x, _ac_ex.y, _ac_ey.y, 0.0, _ac_o.y, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0);\n    int rmode_v = int(0);\n    int gmode_v = int(0);\n    int bmode_v = int(0);\n    int amode_v = int(0);\n    rmode_v = _ac_rmode(int(rmode_ix));\n    gmode_v = _ac_gmode(int(gmode_ix));\n    bmode_v = _ac_bmode(int(bmode_ix));\n    amode_v = _ac_amode(int(amode_ix));\n    _ac_main(acScreenSize, acScreenNorm, acLayerSize, acLayerToScreen, rmode_v, gmode_v, bmode_v, amode_v);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,78 @@
+{
+ "id": "t-nel-am",
+ "name": "Túnel (AM)",
+ "description": "Renderiza um túnel de faux-3D redondo, usando a camada como a textura da superfície interna (o Tunnel do Alight Motion).",
+ "category": "3d",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "phase",
+   "label": "Fase",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1000,
+   "step": 0.01
+  },
+  {
+   "id": "fogColor",
+   "label": "Cor do Nevoeiro",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "fog",
+   "label": "Névoa",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 2,
+   "step": 0.01
+  },
+  {
+   "id": "depth",
+   "label": "Profundidade",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.01,
+   "max": 10,
+   "step": 0.001
+  },
+  {
+   "id": "twirl",
+   "label": "Giro",
+   "type": "angle",
+   "default": 0,
+   "min": -3600,
+   "max": 3600,
+   "step": 0.1
+  },
+  {
+   "id": "wrap",
+   "label": "Embrulho",
+   "type": "float",
+   "default": 2,
+   "min": 1,
+   "max": 8,
+   "step": 0.01
+  },
+  {
+   "id": "crop",
+   "label": "Recortar",
+   "type": "float",
+   "default": 0.995,
+   "min": 0.01,
+   "max": 2,
+   "step": 0.001
+  },
+  {
+   "id": "mirror_on",
+   "label": "Espelhar",
+   "type": "switch",
+   "default": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float phase;\nlayout(color) uniform half4 fogColor;\nuniform float fog;\nuniform float depth;\nuniform float twirl;\nuniform float wrap;\nuniform float crop;\nuniform float mirror_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat2 acTela(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nbool _nova_isinf(float x) { return isinf(x); }\nbool _nova_isnan(float x) { return isnan(x); }\nfloat2 _nova_textureSize() { return size; }\nfloat4 _nova_texelFetch(ivec2 uv, int level) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec4 preMultiplicada(vec4 c){\n    return vec4(c.rgb*c.a,c.a);\n}\nvec4 camadaNoPonto(vec2 uv){\n    ivec2 T=_nova_textureSize(0);\n    vec2 p=uv*vec2(T)-0.5;\n    vec2 i=floor(p);\n    vec2 f=p-i;\n    ivec2 a=ivec2(i);\n    ivec2 m=T-1;\n    vec4 c00=preMultiplicada(_nova_texelFetch(_nova_clamp_int(a,ivec2(0),m),0));\n    vec4 c10=preMultiplicada(_nova_texelFetch(_nova_clamp_int(a+ivec2(1,0),ivec2(0),m),0));\n    vec4 c01=preMultiplicada(_nova_texelFetch(_nova_clamp_int(a+ivec2(0,1),ivec2(0),m),0));\n    vec4 c11=preMultiplicada(_nova_texelFetch(_nova_clamp_int(a+ivec2(1,1),ivec2(0),m),0));\n    return mix(mix(c00,c10,f.x),mix(c01,c11,f.x),f.y);\n}\nvec2 naCamada(vec2 t){\n    vec3 c=_nova_inverse_mat3(acCamadaParaTela)*vec3(t,1.0);\n    return c.xy/c.z;\n}\nvoid _ac_main(){\n    vec2 conteudo=max(acTamanhoDaCamada,vec2(1e-6));\n    vec2 st=0.5+(naCamada(acTela(acScreenNorm))-0.5)*acTamanhoDaTela/conteudo;\n    st.y=1.0-st.y;\n    st-=vec2(0.5,0.5);\n    float tr=twirl*0.0174533;\n    float angle=atan(st.x,st.y);\n    float radius=length(st);\n    angle+=tr*radius;\n    vec2 uv=vec2(depth/radius+phase,angle/(3.1415927*2.0/wrap));\n    if((mirror_on>0.5)){\n        uv=abs(mod(uv,2.0)-1.0);\n    }\n    else {\n        uv=mod(uv,1.0);\n    }\n    uv-=0.5;\n    uv*=crop;\n    uv+=0.5;\n    vec2 b=0.5+(vec2(uv.x,1.0-uv.y)-0.5)*conteudo/acTamanhoDaTela;\n    vec2 p=b;\n    if(acParaTela==mat3(1.0)){\n        vec3 c=acCamadaParaTela*vec3(b,1.0);\n        bool afim=acCamadaParaTela[0].z==0.0&&acCamadaParaTela[1].z==0.0&&acCamadaParaTela[2].z==1.0;\n        p=afim?c.xy:c.xy/c.z;\n    }\n    bool foraDaConta=any(_nova_isinf(p))||any(_nova_isnan(p));\n    vec4 texColor=foraDaConta?preMultiplicada(_ac_tex(p)):camadaNoPonto(p);\n    vec4 nevoa=preMultiplicada(fogColor);\n    vec4 c=radius>0.5?vec4(0.0):mix(texColor,nevoa,clamp((1.0-radius*2.0)*fog,0.0,1.0));\n    fragColor=c.a>0.0?vec4(min(c.rgb/c.a,vec3(1.0)),c.a):vec4(0.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float2 acTamanhoDaTela = size;\n    float2 acTamanhoDaCamada = max(layer, float2(1e-6));\n    float3x3 acCamadaParaTela = fromLayer;\n    float3x3 acParaTela = fromLayer;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

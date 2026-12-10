@@ -1,0 +1,104 @@
+{
+ "id": "beam",
+ "name": "Beam",
+ "description": "O Beam do AE: feixe entre dois pontos, com cor interna e externa e softness. EXATO.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "startX",
+   "label": "Start X",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "startY",
+   "label": "Start Y",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "endX",
+   "label": "End X",
+   "type": "float",
+   "default": 0.9,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "endY",
+   "label": "End Y",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "beamLength",
+   "label": "Length",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "startingThickness",
+   "label": "Start Thickness (px)",
+   "type": "float",
+   "default": 6,
+   "min": 0,
+   "max": 80,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "endingThickness",
+   "label": "End Thickness (px)",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 80,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "softness",
+   "label": "Softness (px)",
+   "type": "float",
+   "default": 4,
+   "min": 0,
+   "max": 40,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "insideColor",
+   "label": "Inside Color",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "outsideColor",
+   "label": "Outside Color",
+   "type": "color",
+   "default": "#ff6020"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float startX;\nuniform float startY;\nuniform float endX;\nuniform float endY;\nuniform float beamLength;\nuniform float startingThickness;\nuniform float endingThickness;\nuniform float softness;\nlayout(color) uniform half4 insideColor;\nlayout(color) uniform half4 outsideColor;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main (float2 acScreenNorm){\n    vec4 src=_ac_tex(acScreenNorm);\n    vec2 A=vec2(startX,startY)*size;\n    vec2 B=vec2(endX,endY)*size;\n    vec2 P=acScreenNorm*size;\n    vec2 AB=B-A;\n    float compAB=length(AB);\n    if(compAB<1e-3){\n        fragColor=src;\n        return;\n    }\n    vec2 dir=AB/compAB;\n    float t=dot(P-A,dir)/compAB;\n    float perp=abs(dot(P-A,vec2(-dir.y,dir.x)));\n    float esp=mix(startingThickness,endingThickness,clamp(t,0.0,1.0))*0.5;\n    float s=max(softness,0.0);\n    float alfaDist=(s>0.0)?smoothstep(esp+s,max(esp-s,0.0),perp):step(perp,esp);\n    float alfaComp=step(0.0,t)*step(t,clamp(beamLength,0.0,1.0));\n    float alfa=alfaDist*alfaComp;\n    vec3 cor=mix(outsideColor.rgb,insideColor.rgb,1.0-perp/max(esp,1e-3));\n    fragColor=vec4(mix(src.rgb,cor,alfa),max(src.a,alfa));\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

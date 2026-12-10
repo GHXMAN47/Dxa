@@ -1,0 +1,54 @@
+{
+ "id": "hachura",
+ "name": "Hachura",
+ "description": "Desenho a lápis: linhas cruzando a imagem, mais densas no escuro.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "paperColor",
+   "label": "Cor do papel",
+   "type": "color",
+   "default": "#f5f0e0ff"
+  },
+  {
+   "id": "inkColor",
+   "label": "Cor do traço",
+   "type": "color",
+   "default": "#1a1a1aff"
+  },
+  {
+   "id": "density",
+   "label": "Densidade das linhas",
+   "type": "float",
+   "default": 50,
+   "min": 10,
+   "max": 200,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "thickness",
+   "label": "Espessura",
+   "type": "float",
+   "default": 0.7,
+   "min": 0.1,
+   "max": 2,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "strength",
+   "label": "Mistura",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 paperColor;\nlayout(color) uniform half4 inkColor;\nuniform float density;\nuniform float thickness;\nuniform float strength;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat luma(vec3 c){\n    return dot(c,vec3(0.2126,0.7152,0.0722));\n}\nfloat linhaEm(vec2 p,float graus,float frequencia){\n    float a=radians(graus);\n    float eixo=p.x*cos(a)-p.y*sin(a);\n    float onda=sin(frequencia*eixo);\n    return smoothstep(0.95-0.05*thickness,1.0,onda);\n}\nvoid _ac_main (float2 acScreenNorm){\n    vec4 original=_ac_tex(acScreenNorm);\n    float l=luma(original.rgb);\n    vec2 p=vec2(acScreenNorm.x*acAspect,acScreenNorm.y);\n    float freq=density;\n    float traco=0.0;\n    if(l<0.75)traco=max(traco,linhaEm(p,0.0,freq));\n    if(l<0.55)traco=max(traco,linhaEm(p,45.0,freq));\n    if(l<0.35)traco=max(traco,linhaEm(p,90.0,freq));\n    if(l<0.15)traco=max(traco,linhaEm(p,135.0,freq));\n    vec3 desenho=mix(paperColor.rgb,inkColor.rgb,traco);\n    vec3 cor=mix(original.rgb,desenho,strength);\n    fragColor=vec4(cor,original.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

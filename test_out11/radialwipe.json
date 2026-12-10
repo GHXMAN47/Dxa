@@ -1,0 +1,70 @@
+{
+ "id": "radialwipe",
+ "name": "Radialwipe",
+ "description": "",
+ "category": "opacity",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "progress",
+   "label": "Progress",
+   "type": "angle",
+   "default": 45,
+   "min": 0,
+   "max": 360,
+   "step": 1
+  },
+  {
+   "id": "offset",
+   "label": "Startangle",
+   "type": "angle",
+   "default": 0,
+   "min": -3600,
+   "max": 3600,
+   "step": 1
+  },
+  {
+   "id": "centerPoint",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "step": 0.1
+  },
+  {
+   "id": "direction",
+   "label": "Direction",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Angledir Clockwise",
+    "Angledir Counter Clockwise",
+    "Angledir Both"
+   ]
+  },
+  {
+   "id": "repeatCount",
+   "label": "Count",
+   "type": "float",
+   "default": 1,
+   "min": 1,
+   "max": 16,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float progress;\nuniform float offset;\nuniform float2 centerPoint;\nuniform float feather;\nuniform float direction;\nuniform float repeatCount;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvec2 project(vec2 a,vec2 b){\n    return (dot(a,b)/dot(b,b))*b;\n}\nconst float twopi=6.2831853072;\nvoid _ac_main (float2 acScreenNorm, float2 acLayerSize, float2 acLayerNorm){\n    vec2 st=acLayerNorm;\n    st.y=1.0-st.y;\n    st-=0.5;\n    st.x*=acLayerSize.x/acLayerSize.y;\n    st-=centerPoint/1200.0;\n    float adjProgress=(direction==1)?360.0-progress:progress;\n    float start=0.0;\n    float end=adjProgress;\n    end-=180.0;\n    end*=(360.0+feather)/360.0;\n    end+=180.0;\n    float offsetRad=(offset-90.0+(direction==2?end/2.0/repeatCount:0.0))*0.0174533;\n    float2x2 offsetRot=float2x2(cos(offsetRad),-sin(offsetRad),sin(offsetRad),cos(offsetRad));\n    st*=offsetRot;\n    float adjFeather=max(0.01,feather*0.0174533);\n    float halfFeather=adjFeather/2.0;\n    float startRad=start*0.0174533;\n    float endRad=end*0.0174533;\n    float a=atan(st.y,st.x)+3.14159;\n    a=mod(a*repeatCount,twopi);\n    float p0=smoothstep(adjFeather,0.0,a);\n    float p1=smoothstep(endRad-halfFeather,endRad+halfFeather,a);\n    float p2=smoothstep(endRad-twopi+halfFeather,endRad-twopi-halfFeather,a);\n    float pp=adjProgress<=0.0001?1.0:adjProgress>=359.999?0.0:min(1.0,p1+p0-p2);\n    if(direction==1){\n        pp=1.0-pp;\n    }\n    _ac_out=_ac_tex(acScreenNorm.st)*pp;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    _ac_main(acScreenNorm, acLayerSize, acLayerNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,173 @@
+{
+ "id": "polygon-tunnel-arrow",
+ "name": "Polygon Tunnel Arrow",
+ "description": "Tunnel grid with rotating rect+triangle arrows (Shadertoy port)",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "SPEED",
+   "label": "Time Speed",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 5,
+   "step": 0.001,
+   "section": "TIME"
+  },
+  {
+   "id": "TWIST_K",
+   "label": "Twist Amount",
+   "type": "float",
+   "default": 0.07,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "section": "TUNNEL"
+  },
+  {
+   "id": "TWIST_FREQ",
+   "label": "Twist Freq",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 8,
+   "step": 0.01,
+   "section": "TUNNEL"
+  },
+  {
+   "id": "PHASE",
+   "label": "Round/Rect Phase",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 10,
+   "step": 0.01,
+   "section": "TUNNEL"
+  },
+  {
+   "id": "GRID_SCALE",
+   "label": "Grid Scale",
+   "type": "float",
+   "default": 7,
+   "min": 1,
+   "max": 20,
+   "step": 0.1,
+   "section": "GRID"
+  },
+  {
+   "id": "GRID_PHASE",
+   "label": "Grid Phase Amp",
+   "type": "float",
+   "default": 5,
+   "min": 0,
+   "max": 10,
+   "step": 0.01,
+   "section": "GRID"
+  },
+  {
+   "id": "PREWARP_AMP",
+   "label": "Pre-warp Amp",
+   "type": "float",
+   "default": 0.25,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "section": "GRID"
+  },
+  {
+   "id": "PREWARP_FREQ",
+   "label": "Pre-warp Freq",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 10,
+   "step": 0.01,
+   "section": "GRID"
+  },
+  {
+   "id": "ROT",
+   "label": "Draw Rotation (rad)",
+   "type": "float",
+   "default": 1.570796,
+   "min": -6.283,
+   "max": 6.283,
+   "step": 0.0001,
+   "section": "SHAPES"
+  },
+  {
+   "id": "RECT_SIZE",
+   "label": "Rect Size",
+   "type": "float",
+   "default": 0.12,
+   "min": 0.01,
+   "max": 0.5,
+   "step": 0.001,
+   "section": "SHAPES"
+  },
+  {
+   "id": "TRI_SIZE",
+   "label": "Tri Size",
+   "type": "float",
+   "default": 0.12,
+   "min": 0.01,
+   "max": 0.5,
+   "step": 0.001,
+   "section": "SHAPES"
+  },
+  {
+   "id": "RECT_OFF_Y",
+   "label": "Rect Offset Y",
+   "type": "float",
+   "default": -0.08,
+   "min": -0.5,
+   "max": 0.5,
+   "step": 0.001,
+   "section": "SHAPES"
+  },
+  {
+   "id": "TRI_OFFSET",
+   "label": "Tri Offset",
+   "type": "point",
+   "default": [
+    -0.047,
+    0.15
+   ],
+   "step": 1,
+   "section": "SHAPES"
+  },
+  {
+   "id": "COLOR_GAIN",
+   "label": "Color Gain",
+   "type": "float",
+   "default": 1.5,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "section": "LOOK"
+  },
+  {
+   "id": "OUTER_BIAS",
+   "label": "Outer Bias",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "section": "LOOK"
+  },
+  {
+   "id": "GAMMA",
+   "label": "Gamma",
+   "type": "float",
+   "default": 1,
+   "min": 0.2,
+   "max": 2.2,
+   "step": 0.01,
+   "section": "LOOK"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float SPEED;\nuniform float TWIST_K;\nuniform float TWIST_FREQ;\nuniform float PHASE;\nuniform float GRID_SCALE;\nuniform float GRID_PHASE;\nuniform float PREWARP_AMP;\nuniform float PREWARP_FREQ;\nuniform float ROT;\nuniform float RECT_SIZE;\nuniform float TRI_SIZE;\nuniform float RECT_OFF_Y;\nuniform float2 TRI_OFFSET;\nuniform float COLOR_GAIN;\nuniform float OUTER_BIAS;\nuniform float GAMMA;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat polygon(vec2 p,float vertices,float size){\n    float a=atan(p.x,p.y)+0.2;\n    float b=6.283185307179586/max(vertices,1.0);\n    return cos(floor(0.5+a/b)*b-a)*length(p)-size;\n}\nfloat2x2 rot2(float r){\n    return float2x2(cos(r),sin(r),-sin(r),cos(r));\n}\nvoid _ac_main(){\n    float time_=acTime*SPEED;\n    vec2 R=acScreenSize;\n    vec2 frag=acScreenNorm*R;\n    vec2 p=(-R+2.0*frag)/max(R.y,1.0);\n    vec2 uvOrig=p;\n    float rotZ=1.0-TWIST_K*sin(TWIST_FREQ*sin(length(p*1.5)));\n    p*=rot2(rotZ);\n    float a=atan(p.y,p.x);\n    float rSquare=pow(pow(p.x*p.x,4.0)+pow(p.y*p.y,4.0),1.0/8.0);\n    float rRound=length(p);\n    float r=mix(rSquare,rRound,0.5+0.5*sin(time_*PHASE));\n    vec2 uv=vec2(0.3/max(r,1e-4)+time_,a/3.141592653589793);\n    uv+=vec2(0.0,PREWARP_AMP*sin(time_+uv.x*PREWARP_FREQ));\n    vec2 uvDraw=fract(uv*GRID_SCALE+GRID_PHASE*sin(time_))-0.5;\n    uvDraw*=rot2(ROT);\n    float antialias=8.0/max(R.y,1.0);\n    float col=0.0;\n    vec2 rectPos=uvDraw+vec2(0.0,RECT_OFF_Y);\n    col=max(col,smoothstep(antialias,0.0,polygon(rectPos,4.0,RECT_SIZE)));\n    vec2 triPos=uvDraw+TRI_OFFSET;\n    col=max(col,smoothstep(antialias,0.0,polygon(triPos,3.0,TRI_SIZE)));\n    col=col*r*COLOR_GAIN;\n    col+=OUTER_BIAS*length(uvOrig);\n    vec3 outc=vec3(col);\n    outc=pow(max(outc,0.0),vec3(GAMMA));\n    _ac_out=vec4(outc,1.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenSize, acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

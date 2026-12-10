@@ -1,0 +1,62 @@
+{
+ "id": "channel-blur",
+ "name": "Channel Blur",
+ "description": "O Channel Blur do AE: desfoque Gaussiano com raio separado para R, G, B e alfa. EXATO.",
+ "category": "blur",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "redBlurriness",
+   "label": "Red Blurriness",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 30,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "greenBlurriness",
+   "label": "Green Blurriness",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 30,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "blueBlurriness",
+   "label": "Blue Blurriness",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 30,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "alphaBlurriness",
+   "label": "Alpha Blurriness",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 30,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "edgeBehavior",
+   "label": "Repeat Edge Pixels",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float redBlurriness;\nuniform float greenBlurriness;\nuniform float blueBlurriness;\nuniform float alphaBlurriness;\nuniform float edgeBehavior;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat blurCanal(vec4 selMask,float r){\n    if(r<0.001)return dot(selMask,_ac_tex(acScreenNorm));\n    vec2 px=r/max(size,vec2(1.0));\n    vec2 uv0=acScreenNorm;\n    vec2 uvN=uv0+vec2(0.0,-px.y);\n    vec2 uvS=uv0+vec2(0.0,px.y);\n    vec2 uvE=uv0+vec2(px.x,0.0);\n    vec2 uvW=uv0+vec2(-px.x,0.0);\n    if(edgeBehavior>0.5){\n        uvN=clamp(uvN,0.0,1.0);\n        uvS=clamp(uvS,0.0,1.0);\n        uvE=clamp(uvE,0.0,1.0);\n        uvW=clamp(uvW,0.0,1.0);\n    }\n    float c=dot(selMask,_ac_tex(uv0));\n    float n=dot(selMask,_ac_tex(uvN));\n    float s=dot(selMask,_ac_tex(uvS));\n    float e=dot(selMask,_ac_tex(uvE));\n    float w=dot(selMask,_ac_tex(uvW));\n    return c*0.4+(n+s+e+w)*0.15;\n}\nvoid _ac_main (float2 acScreenNorm){\n    float r=blurCanal(vec4(1,0,0,0),redBlurriness);\n    float g=blurCanal(vec4(0,1,0,0),greenBlurriness);\n    float b=blurCanal(vec4(0,0,1,0),blueBlurriness);\n    float a=blurCanal(vec4(0,0,0,1),alphaBlurriness);\n    fragColor=vec4(r,g,b,a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,42 @@
+{
+ "id": "transi-o-quebra-ultra-motion",
+ "name": "Transição Quebra (Ultra Motion)",
+ "description": "Rachaduras irradiando do centro revelam o fundo.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "progress",
+   "label": "Progresso",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "cracks",
+   "label": "Rachaduras",
+   "type": "float",
+   "default": 12,
+   "min": 3,
+   "max": 40,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "jitter",
+   "label": "Irregularidade",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float progress;\nuniform float cracks;\nuniform float jitter;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat h11(float x){\n    return fract(sin(x*523.713)*17345.133);\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm-0.5;\n    vec4 src=_ac_tex(acScreenNorm);\n    float a=atan(uv.y,uv.x)+3.14159;\n    float seg=floor(a/6.28318530718*cracks);\n    float phase=h11(seg)*jitter*0.4;\n    float r=length(uv)+(h11(seg+11.0)-0.5)*0.1;\n    float reach=progress+phase;\n    float mask=step(reach,r);\n    fragColor=vec4(src.rgb*mask,src.a*mask);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

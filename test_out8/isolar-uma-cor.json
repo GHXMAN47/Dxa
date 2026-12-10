@@ -1,0 +1,58 @@
+{
+ "id": "isolar-uma-cor",
+ "name": "Isolar uma cor",
+ "description": "Mantém o matiz escolhido vivo e dessatura o resto da imagem.",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "targetColor",
+   "label": "Cor a manter",
+   "type": "color",
+   "default": "#cc2222ff"
+  },
+  {
+   "id": "tolerance",
+   "label": "Tolerância (°)",
+   "type": "float",
+   "default": 30,
+   "min": 1,
+   "max": 180,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "softness",
+   "label": "Suavidade (°)",
+   "type": "float",
+   "default": 20,
+   "min": 0,
+   "max": 90,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "minSat",
+   "label": "Mínimo de saturação",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "strength",
+   "label": "Força",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 targetColor;\nuniform float tolerance;\nuniform float softness;\nuniform float minSat;\nuniform float strength;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat matiz(vec3 c){\n    float mx=max(c.r,max(c.g,c.b));\n    float mn=min(c.r,min(c.g,c.b));\n    float delta=mx-mn;\n    if(delta<1e-5)return 0.0;\n    float h;\n    if(mx==c.r)h=mod((c.g-c.b)/delta,6.0);\n    else if(mx==c.g)h=(c.b-c.r)/delta+2.0;\n    else h=(c.r-c.g)/delta+4.0;\n    return h*60.0;\n}\nfloat saturacao(vec3 c){\n    float mx=max(c.r,max(c.g,c.b));\n    float mn=min(c.r,min(c.g,c.b));\n    return mx<1e-5?0.0:(mx-mn)/mx;\n}\nfloat luma(vec3 c){\n    return dot(c,vec3(0.2126,0.7152,0.0722));\n}\nfloat distanciaDeMatiz(float a,float b){\n    float d=abs(a-b);\n    return min(d,360.0-d);\n}\nvoid _ac_main(){\n    vec4 original=_ac_tex(acScreenNorm);\n    float hDoPixel=matiz(original.rgb);\n    float hAlvo=matiz(targetColor.rgb);\n    float d=distanciaDeMatiz(hDoPixel,hAlvo);\n    float dentro=1.0-smoothstep(tolerance,tolerance+max(softness,1e-4),d);\n    float temCor=smoothstep(minSat,minSat+0.1,saturacao(original.rgb));\n    dentro*=temCor;\n    vec3 cinza=vec3(luma(original.rgb));\n    vec3 pintado=mix(cinza,original.rgb,dentro);\n    vec3 cor=mix(original.rgb,pintado,strength);\n    fragColor=vec4(cor,original.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

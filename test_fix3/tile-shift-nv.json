@@ -1,0 +1,106 @@
+{
+ "id": "tile-shift-nv",
+ "name": "Tile Shift (NV)",
+ "description": "NodeVideo Asset Store effect 'tile_shift', decompiled do bundle .unity3d.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "_use_inner_mask",
+   "label": "Use Inner Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_b_clip_mask",
+   "label": "B Clip Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_show_inner_mask",
+   "label": "Show Inner Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_offset",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": 0,
+   "max": 5
+  },
+  {
+   "id": "_scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_stretch",
+   "label": "Stretch",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": 0,
+   "max": 5
+  },
+  {
+   "id": "_rotation",
+   "label": "Rotation",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 360,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_rgb_shift",
+   "label": "Rgb Shift",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float _use_inner_mask;\nuniform float _b_clip_mask;\nuniform float _show_inner_mask;\nuniform float _strength;\nuniform float2 _offset;\nuniform float _scale;\nuniform float2 _stretch;\nuniform float _rotation;\nuniform float _rgb_shift;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nbool u_xlatb7;\nbool u_xlatb19;\nvoid _ac_main (vec4 u_xlat0, vec4 u_xlat1, vec4 u_xlat2, bvec2 u_xlatb2, vec4 u_xlat3, vec4 u_xlat4, vec4 u_xlat5, float u_xlat7, vec2 u_xlat13){\n    u_xlat0=_ac_tex(acScreenNorm.xy);\n    u_xlat1.x=acScreenNorm.x;\n    u_xlat1.x=u_xlat1.x+-0.5;\n    u_xlat7=acTamanhoDaTela.x/acTamanhoDaTela.y;\n    u_xlat1.x=u_xlat7*u_xlat1.x;\n    u_xlat1.y=(-acScreenNorm.y)+0.5;\n    u_xlat1.xy=u_xlat1.xy+(-vec2(_offset.x,_offset.y));\n    u_xlat13.x=_rotation*0.0174532998;\n    u_xlat2.x=sin(u_xlat13.x);\n    u_xlat3.x=cos(u_xlat13.x);\n    u_xlat4.x=(-u_xlat3.x);\n    u_xlat4.y=u_xlat2.x;\n    u_xlat4.z=u_xlat3.x;\n    u_xlat1.z=dot(u_xlat1.xy,u_xlat4.yz);\n    u_xlat1.x=dot(u_xlat1.xy,u_xlat4.xy);\n    u_xlat7=_scale*0.100000001;\n    u_xlat1.xz=u_xlat1.xz/vec2(u_xlat7);\n    u_xlat1.xz=u_xlat1.xz/_stretch.yx;\n    u_xlat2.x=floor(u_xlat1.z);\n    u_xlat1.x=floor(u_xlat1.x);\n    u_xlat2.yz=u_xlat1.xx+vec2(3937.72485,-971.382019);\n    u_xlat1.x=dot(u_xlat2.xy,vec2(719.309998,178.233002));\n    u_xlat1.x=u_xlat1.x*0.318471313;\n    u_xlatb7=u_xlat1.x>=(-u_xlat1.x);\n    u_xlat1.x=fract(abs(u_xlat1.x));\n    u_xlat1.x=(u_xlatb7)?u_xlat1.x:(-u_xlat1.x);\n    u_xlat1.x=u_xlat1.x*3.1400001;\n    u_xlat1.x=sin(u_xlat1.x);\n    u_xlat1.x=u_xlat1.x*33758.5469;\n    u_xlat2.w=u_xlat2.x+761.456787;\n    u_xlat13.x=dot(u_xlat2.wz,vec2(719.309998,178.233002));\n    u_xlat13.x=u_xlat13.x*0.318471313;\n    u_xlatb19=u_xlat13.x>=(-u_xlat13.x);\n    u_xlat13.x=fract(abs(u_xlat13.x));\n    u_xlat13.x=(u_xlatb19)?u_xlat13.x:(-u_xlat13.x);\n    u_xlat13.x=u_xlat13.x*3.1400001;\n    u_xlat13.x=sin(u_xlat13.x);\n    u_xlat1.z=u_xlat13.x*33758.5469;\n    u_xlat1.xy=fract(u_xlat1.xz);\n    u_xlat1.xy=u_xlat1.xy+vec2(-0.5,-0.5);\n    u_xlat1.xy=u_xlat1.xy+u_xlat1.xy;\n    u_xlat13.xy=u_xlat1.xy*vec2(_strength)+acScreenNorm.xy;\n    u_xlat2.xw=_ac_tex(u_xlat13.xy).xw;\n    u_xlat13.x=(-_strength)*_rgb_shift+_strength;\n    u_xlat13.xy=u_xlat1.xy*u_xlat13.xx+acScreenNorm.xy;\n    u_xlat2.y=_ac_tex(u_xlat13.xy).y;\n    u_xlat13.x=_strength*_rgb_shift+_strength;\n    u_xlat1.xy=u_xlat1.xy*u_xlat13.xx+acScreenNorm.xy;\n    u_xlat2.z=_ac_tex(u_xlat1.xy).z;\n    u_xlat1=u_xlat0.wwww*u_xlat2;\n    if(int(_use_inner_mask)!=0){\n        u_xlatb2.xy=equal(ivec4(int(_show_inner_mask),int(_b_clip_mask),int(_show_inner_mask),int(_show_inner_mask)),ivec4(1,1,0,0)).xy;\n        u_xlat3=(u_xlatb2.x)?vec4(1.0,0.0,1.0,1.0):u_xlat1;\n        u_xlat4=_ac_tex(acScreenNorm.xy);\n        u_xlat5=(-u_xlat4)+vec4(1.0,1.0,1.0,1.0);\n        u_xlat0=u_xlat0*u_xlat5;\n        u_xlat0=u_xlat3*u_xlat4+u_xlat0;\n        u_xlat2.x=u_xlat4.x*u_xlat0.w;\n        fragColor.w=(u_xlatb2.y)?u_xlat2.x:u_xlat0.w;\n        fragColor.xyz=u_xlat0.xyz;\n    }\n    else {\n        fragColor=u_xlat1;\n    }\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float2 acTamanhoDaTela = size;\n    vec4 u_xlat0 = vec4(0);\n    vec4 u_xlat1 = vec4(0);\n    vec4 u_xlat2 = vec4(0);\n    bvec2 u_xlatb2 = bvec2(0);\n    vec4 u_xlat3 = vec4(0);\n    vec4 u_xlat4 = vec4(0);\n    vec4 u_xlat5 = vec4(0);\n    float u_xlat7 = float(0);\n    vec2 u_xlat13 = vec2(0);\n    _ac_main(u_xlat0, u_xlat1, u_xlat2, u_xlatb2, u_xlat3, u_xlat4, u_xlat5, u_xlat7, u_xlat13);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

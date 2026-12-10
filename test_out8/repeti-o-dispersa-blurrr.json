@@ -1,0 +1,52 @@
+{
+ "id": "repeti-o-dispersa-blurrr",
+ "name": "Repetição Dispersa (Blurrr)",
+ "description": "Cópias dispersas da camada com jitter e fade.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "count",
+   "label": "Cópias",
+   "type": "float",
+   "default": 8,
+   "min": 1,
+   "max": 24,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "spread",
+   "label": "Dispersão",
+   "type": "float",
+   "default": 0.25,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "jitter",
+   "label": "Jitter",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "fade",
+   "label": "Esmaecer",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float count;\nuniform float spread;\nuniform float jitter;\nuniform float fade;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat h11(float x){\n    return fract(sin(x*91.3458)*47453.5453);\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 acc=_ac_tex(uv);\n    int n=int(count);\n    for(int i=1; i<=32; i++){\n        if(i>n)break;\n        float fi=float(i);\n        float ang=h11(fi)*6.28318530718;\n        float dist=mix(0.1,1.0,h11(fi+11.0))*spread;\n        vec2 off=vec2(cos(ang),sin(ang))*dist;\n        off+=(vec2(h11(fi+21.0),h11(fi+31.0))-0.5)*jitter*0.1;\n        vec4 c=_ac_tex(uv-off);\n        float w=pow(1.0-fi/float(n),max(fade,0.01))*0.6;\n        acc.rgb=mix(acc.rgb,acc.rgb+c.rgb*c.a*w,0.5);\n        acc.a=max(acc.a,c.a*w);\n    }\n    fragColor=acc;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,32 @@
+{
+ "id": "vsync-tear-capcut",
+ "name": "VSync Tear (CapCut)",
+ "description": "Rasgo horizontal subindo, TV sem sync.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 3,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "width",
+   "label": "Largura rasgo",
+   "type": "float",
+   "default": 0.08,
+   "min": 0.01,
+   "max": 0.4,
+   "step": 0.005,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float speed;\nuniform float width;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main (float2 acScreenNorm, float acTime){\n    vec2 uv=acScreenNorm;\n    float roll=fract(uv.y+acTime*speed);\n    float tear=smoothstep(0.0,width,roll)*(1.0-smoothstep(width,width+0.02,roll));\n    uv.x=fract(uv.x+tear*0.15);\n    vec4 col=_ac_tex(uv);\n    col.rgb*=mix(1.0,0.3,tear);\n    fragColor=col;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

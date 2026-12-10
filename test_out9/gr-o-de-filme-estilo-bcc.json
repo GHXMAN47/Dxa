@@ -1,0 +1,64 @@
+{
+ "id": "gr-o-de-filme-estilo-bcc",
+ "name": "Grão de filme (estilo BCC)",
+ "description": "Grão de película com tamanho, cor e força nos meios-tons, redesenhado a cada quadro.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "grainAmount",
+   "label": "Grain Amount",
+   "type": "float",
+   "default": 25,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "grainSize",
+   "label": "Grain Size",
+   "type": "float",
+   "default": 1.5,
+   "min": 0.5,
+   "max": 12,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "colorGrain_on",
+   "label": "Color Grain",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "midtoneFocus",
+   "label": "Midtone Focus",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "animateGrain_on",
+   "label": "Animate",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "grainSeed",
+   "label": "Random Seed",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1000,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float grainAmount;\nuniform float grainSize;\nuniform float colorGrain_on;\nuniform float midtoneFocus;\nuniform float animateGrain_on;\nuniform float grainSeed;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat grHash(vec3 p){\n    p=fract(p*vec3(0.1031,0.1030,0.0973));\n    p+=dot(p,p.yxz+33.33);\n    return fract((p.x+p.y)*p.z);\n}\nfloat grRuido(vec2 g,float z){\n    vec2 i=floor(g);\n    vec2 f=fract(g);\n    f=f*f*(3.0-2.0*f);\n    float a=grHash(vec3(i,z));\n    float b=grHash(vec3(i+vec2(1.0,0.0),z));\n    float c=grHash(vec3(i+vec2(0.0,1.0),z));\n    float d=grHash(vec3(i+vec2(1.0,1.0),z));\n    return mix(mix(a,b,f.x),mix(c,d,f.x),f.y)-0.5;\n}\nvoid _ac_main (float2 acScreenNorm, float acTime){\n    vec4 c=_ac_tex(acScreenNorm);\n    float passo=max(grainSize,0.5)*size;\n    vec2 g=acScreenNorm*size/max(passo,0.0001);\n    float quadro=(animateGrain_on>0.5)?floor(acTime*24.0):0.0;\n    float z=quadro*7.0+grainSeed*131.0;\n    vec3 grao;\n    if((colorGrain_on>0.5)){\n        grao=vec3(grRuido(g,z),grRuido(g+17.3,z+3.1),grRuido(g+41.7,z+5.9));\n    }\n    else {\n        grao=vec3(grRuido(g,z));\n    }\n    float y=dot(c.rgb,vec3(0.2126,0.7152,0.0722));\n    float meio=4.0*y*(1.0-y);\n    float peso=mix(1.0,meio,clamp(midtoneFocus,0.0,1.0));\n    vec3 rgb=c.rgb+grao*(clamp(grainAmount,0.0,100.0)/100.0)*0.6*peso;\n    fragColor=vec4(clamp(rgb,0.0,1.0),c.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

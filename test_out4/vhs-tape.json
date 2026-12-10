@@ -1,0 +1,62 @@
+{
+ "id": "vhs-tape",
+ "name": "VHS Tape",
+ "description": "Chroma bleed, wobble, tape noise and a soft edge. The full 80s tape treatment.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "wobble",
+   "label": "Wobble",
+   "type": "float",
+   "default": 0.004,
+   "min": 0,
+   "max": 0.05,
+   "step": 0.0005,
+   "section": "VHS"
+  },
+  {
+   "id": "bleed",
+   "label": "Chroma Bleed",
+   "type": "float",
+   "default": 0.006,
+   "min": 0,
+   "max": 0.05,
+   "step": 0.0005,
+   "section": "VHS"
+  },
+  {
+   "id": "noise",
+   "label": "Tape Noise",
+   "type": "float",
+   "default": 0.12,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "VHS"
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 20,
+   "step": 0.1,
+   "section": "VHS"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float wobble;\nuniform float bleed;\nuniform float noise;\nuniform float speed;\nuniform float mixAmt;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat gmHash(vec2 p){\n    return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    float t=acTime*speed;\n    uv.x+=sin(uv.y*90.0+t)*wobble*mixAmt;\n    vec4 src=_ac_tex(uv);\n    float a=src.a;\n    vec3 c=src.rgb/max(a,1e-4);\n    float rr=_ac_tex(uv+vec2(bleed,0.0)).r/max(_ac_tex(uv+vec2(bleed,0.0)).a,1e-4);\n    float bb=_ac_tex(uv-vec2(bleed,0.0)).b/max(_ac_tex(uv-vec2(bleed,0.0)).a,1e-4);\n    c=mix(c,vec3(rr,c.g,bb),0.8);\n    float n=gmHash(floor(uv*acScreenSize)+floor(t*60.0));\n    c+=(n-0.5)*noise*0.4;\n    _ac_out=vec4(clamp(c,0.0,1.0)*a,a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,88 @@
+{
+ "id": "grid",
+ "name": "Grid",
+ "description": "O Grid do AE: linhas horizontais e verticais com tamanho, espessura e amaciamento. EXATO.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "anchor",
+   "label": "Anchor",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "sizeX",
+   "label": "Width",
+   "type": "float",
+   "default": 50,
+   "min": 1,
+   "max": 500,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "sizeY",
+   "label": "Height",
+   "type": "float",
+   "default": 50,
+   "min": 1,
+   "max": 500,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "border",
+   "label": "Border",
+   "type": "float",
+   "default": 2,
+   "min": 0.1,
+   "max": 40,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 20,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "gridColor",
+   "label": "Grid Color",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "overBlack",
+   "label": "Over Transparent (0=usa fonte 1=transparente)",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 anchor;\nuniform float sizeX;\nuniform float sizeY;\nuniform float border;\nuniform float feather;\nlayout(color) uniform half4 gridColor;\nuniform float opacity;\nuniform float overBlack;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat linha(float coord_,float tam,float bw,float fe){\n    float d=mod(coord_,tam);\n    float dist=min(d,tam-d);\n    return 1.0-smoothstep(bw-fe,bw+fe,dist);\n}\nvoid _ac_main (float2 acScreenNorm){\n    vec4 src=_ac_tex(acScreenNorm);\n    vec2 pxPos=acScreenNorm*size-anchor*size;\n    float lx=linha(pxPos.x,sizeX,border,max(feather,0.001));\n    float ly=linha(pxPos.y,sizeY,border,max(feather,0.001));\n    float mask=max(lx,ly)*clamp(opacity,0.0,1.0);\n    vec4 fundo=mix(src,vec4(0.0),step(0.5,overBlack));\n    fragColor=mix(fundo,vec4(gridColor.rgb,1.0),mask);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

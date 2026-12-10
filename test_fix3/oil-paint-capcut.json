@@ -1,0 +1,22 @@
+{
+ "id": "oil-paint-capcut",
+ "name": "Oil Paint (CapCut)",
+ "description": "Pintura a óleo por filtro Kuwahara.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "radius",
+   "label": "Pincel",
+   "type": "float",
+   "default": 4,
+   "min": 1,
+   "max": 12,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float radius;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvec4 regionMean(vec2 uv,vec2 ts,int r,ivec2 dir){\n    vec3 mean=vec3(0.0);\n    vec3 sq=vec3(0.0);\n    int n=0;\n    int passo=(acRascunho==1&&r>=3)?2:1;\n    for(int ix=0; ix<=6; ix++){\n        int x=ix*passo;\n        if(x>r)break;\n        for(int iy=0; iy<=6; iy++){\n            int y=iy*passo;\n            if(y>r)break;\n            vec3 c=_ac_tex(uv+vec2(float(x*dir.x),float(y*dir.y))*ts).rgb;\n            mean+=c;\n            sq+=c*c;\n            n++;\n        }\n    }\n    float fn=float(n);\n    mean/=fn;\n    vec3 var=sq/fn-mean*mean;\n    return vec4(mean,var.r+var.g+var.b);\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    int r=int(radius);\n    vec2 ts=acTexelSize;\n    vec4 a=regionMean(uv,ts,r,ivec2(-1,-1));\n    vec4 b=regionMean(uv,ts,r,ivec2(1,-1));\n    vec4 c=regionMean(uv,ts,r,ivec2(-1,1));\n    vec4 d=regionMean(uv,ts,r,ivec2(1,1));\n    vec4 best=a;\n    if(b.a<best.a)best=b;\n    if(c.a<best.a)best=c;\n    if(d.a<best.a)best=d;\n    fragColor=vec4(best.rgb,_ac_tex(uv).a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

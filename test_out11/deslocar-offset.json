@@ -1,0 +1,34 @@
+{
+ "id": "deslocar-offset",
+ "name": "Deslocar (Offset)",
+ "description": "Empurra a imagem dentro da camada: o que sai por um lado entra pelo oposto.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "shiftCenterTo",
+   "label": "Shift Center To",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": -1,
+   "max": 2
+  },
+  {
+   "id": "blendWithOriginal",
+   "label": "Blend With Original",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 shiftCenterTo;\nuniform float blendWithOriginal;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nivec2 _nova_textureSize(int texUnit, int level) { return ivec2(size); }\nivec2 _nova_textureSize(int texUnit) { return ivec2(size); }\nfloat4 _nova_texelFetch(int texUnit, ivec2 uv, int level) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nfloat4 _nova_texelFetch(int texUnit, ivec2 uv) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec2 pesoDaGpu(vec2 f){\n    return floor(f*256.0+0.5)/256.0;\n}\nvec4 nivel(vec4 c){\n    return floor(c*255.0+0.5);\n}\nvoid _ac_main (float2 acScreenNorm){\n    ivec2 tam=_nova_textureSize(0,0);\n    ivec2 aqui=min(ivec2(floor(acScreenNorm*vec2(tam))),tam-ivec2(1));\n    vec4 original=_nova_texelFetch(0,aqui,0);\n    ivec2 L=_nova_clamp_ivec2(ivec2(floor(acCamada*vec2(tam)+0.5)),ivec2(1),tam);\n    ivec2 inicio=(tam-L)/2;\n    ivec2 q=aqui-inicio;\n    if(any(lessThan(q,ivec2(0)))||any(greaterThanEqual(q,L))){\n        fragColor=original;\n        return;\n    }\n    vec2 Lf=vec2(L);\n    vec2 deslocamento=(shiftCenterTo-0.5)*vec2(tam);\n    vec2 X=vec2(q)-mod(deslocamento,Lf);\n    vec2 base=floor(X);\n    vec2 g=pesoDaGpu(X-base);\n    ivec2 i0=min(ivec2(mod(base,Lf)),L-ivec2(1));\n    ivec2 i1=min(ivec2(mod(base+1.0,Lf)),L-ivec2(1));\n    vec4 a=nivel(_nova_texelFetch(0,inicio+ivec2(i0.x,i0.y),0));\n    vec4 b=nivel(_nova_texelFetch(0,inicio+ivec2(i1.x,i0.y),0));\n    vec4 c=nivel(_nova_texelFetch(0,inicio+ivec2(i0.x,i1.y),0));\n    vec4 d=nivel(_nova_texelFetch(0,inicio+ivec2(i1.x,i1.y),0));\n    vec4 m=mix(mix(a,b,g.x),mix(c,d,g.x),g.y);\n    float r=blendWithOriginal;\n    if(r>0.0){\n        vec4 o=nivel(original);\n        float alfa=mix(m.a,o.a,r);\n        vec3 cor=mix(m.rgb*m.a,o.rgb*o.a,r);\n        m=vec4(alfa>0.0?cor/alfa:vec3(0.0),alfa);\n    }\n    fragColor=floor(clamp(m,0.0,255.0)+0.5)/255.0;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

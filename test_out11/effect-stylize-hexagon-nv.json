@@ -1,0 +1,78 @@
+{
+ "id": "effect-stylize-hexagon-nv",
+ "name": "Effect Stylize Hexagon (NV)",
+ "description": "NodeVideo effect 'NodeVideo/Effect_Stylize_hexagon', decompiled do bundle .unity3d.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "_use_inner_mask",
+   "label": "Use Inner Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_b_clip_mask",
+   "label": "B Clip Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_show_inner_mask",
+   "label": "Show Inner Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_edge",
+   "label": "Edge",
+   "type": "float",
+   "default": 1.2,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_blend",
+   "label": "Blend",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_edge_color",
+   "label": "Edge Color",
+   "type": "color",
+   "default": "#ff000000"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float _use_inner_mask;\nuniform float _b_clip_mask;\nuniform float _show_inner_mask;\nuniform float _edge;\nuniform float _scale;\nuniform float _blend;\nlayout(color) uniform half4 _edge_color;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nbool u_xlatb3;\nbool u_xlatb15;\nbool u_xlatb22;\nbool u_xlatb23;\nvoid _ac_main (float2 acScreenNorm, float2 acTamanhoDaTela, vec4 u_xlat0, vec4 u_xlat1, vec4 u_xlat2, bvec2 u_xlatb2, vec4 u_xlat3, vec4 u_xlat4, bvec2 u_xlatb4, vec4 u_xlat5, vec3 u_xlat6, vec2 u_xlat8, bvec2 u_xlatb8, vec2 u_xlat15, float u_xlat22, float u_xlat23){\n    u_xlat0=_ac_tex(acScreenNorm.xy);\n    u_xlat1.x=acTamanhoDaTela.x*_scale;\n    u_xlat8.xy=acScreenNorm.xy*acTamanhoDaTela.xy;\n    u_xlat2.xyz=u_xlat1.xxx*vec3(0.00625000009,0.0108253174,0.0187500007);\n    u_xlat22=u_xlat2.x/u_xlat2.y;\n    u_xlat3.xyz=u_xlat1.xxx*vec3(0.0216506347,0.0187500007,0.0216506347);\n    u_xlat4.xyz=u_xlat8.yxy/u_xlat3.yxy;\n    u_xlatb8.xy=greaterThanEqual(u_xlat4.yzyy,(-u_xlat4.yzyy)).xy;\n    u_xlat3.xw=fract(abs(u_xlat4.yz));\n    u_xlat8.x=(u_xlatb8.x)?u_xlat3.x:(-u_xlat3.x);\n    u_xlat8.y=(u_xlatb8.y)?u_xlat3.w:(-u_xlat3.w);\n    u_xlat8.xy=u_xlat3.zy*u_xlat8.xy;\n    u_xlat3.xyz=floor(u_xlat4.xyz);\n    u_xlat23=u_xlat3.x*0.5;\n    u_xlatb3=u_xlat23>=(-u_xlat23);\n    u_xlat23=fract(abs(u_xlat23));\n    u_xlat23=(u_xlatb3)?u_xlat23:(-u_xlat23);\n    u_xlatb23=0.0<u_xlat23;\n    u_xlat3.x=u_xlat22*u_xlat8.x;\n    u_xlat4.xy=u_xlat1.xx*vec2(0.00625000009,0.0125000002)+(-u_xlat3.xx);\n    u_xlatb4.xy=lessThan(u_xlat8.yyyy,u_xlat4.xyxx).xy;\n    u_xlat5=u_xlat3.yzyz+vec4(-1.0,-1.0,-1.0,0.0);\n    u_xlat22=u_xlat8.x*u_xlat22+(-u_xlat2.x);\n    u_xlatb22=u_xlat8.y<u_xlat22;\n    u_xlat3.w=(u_xlatb22)?u_xlat5.y:u_xlat3.z;\n    u_xlat4.xz=(u_xlatb4.x)?u_xlat5.xy:u_xlat3.yw;\n    u_xlatb8.x=u_xlat2.y<u_xlat8.x;\n    u_xlat6.z=(u_xlatb4.y)?u_xlat5.y:u_xlat3.z;\n    u_xlatb15=u_xlat8.y<u_xlat3.x;\n    u_xlat6.xy=u_xlat3.yz+vec2(0.0,-1.0);\n    u_xlat15.xy=(bool(u_xlatb15))?u_xlat6.xy:u_xlat5.zw;\n    u_xlat8.xy=(u_xlatb8.x)?u_xlat6.xz:u_xlat15.xy;\n    u_xlat8.xy=(bool(u_xlatb23))?u_xlat4.xz:u_xlat8.xy;\n    u_xlat22=u_xlat8.y*0.5;\n    u_xlatb2.x=u_xlat22>=(-u_xlat22);\n    u_xlat22=fract(abs(u_xlat22));\n    u_xlat22=(u_xlatb2.x)?u_xlat22:(-u_xlat22);\n    u_xlat22=dot(vec2(u_xlat22),u_xlat2.yy);\n    u_xlat8.x=dot(u_xlat8.xx,u_xlat2.yy);\n    u_xlat2.x=(-u_xlat22)+u_xlat8.x;\n    u_xlat2.y=u_xlat2.z*u_xlat8.y;\n    u_xlat8.xy=u_xlat1.xx*vec2(0.0216506347,0.0125000002)+u_xlat2.xy;\n    u_xlat2.xy=u_xlat8.xy/acTamanhoDaTela.xy;\n    u_xlat2=_ac_tex(u_xlat2.xy);\n    u_xlat8.xy=(-acScreenNorm.xy)*acTamanhoDaTela.xy+u_xlat8.xy;\n    u_xlat15.x=dot(abs(u_xlat8.xy),vec2(0.5,0.866025388));\n    u_xlat8.x=max(abs(u_xlat8.x),u_xlat15.x);\n    u_xlat8.x=u_xlat8.x*_edge;\n    u_xlat15.x=u_xlat1.x*0.0125000002+-1.0;\n    u_xlat1.x=u_xlat1.x*0.0125000002+(-u_xlat15.x);\n    u_xlat8.x=u_xlat8.x*1.15470052+(-u_xlat15.x);\n    u_xlat1.x=float(1.0)/u_xlat1.x;\n    u_xlat1.x=u_xlat1.x*u_xlat8.x;\n    u_xlat1.x=clamp(u_xlat1.x,0.0,1.0);\n    u_xlat8.x=u_xlat1.x*-2.0+3.0;\n    u_xlat1.x=u_xlat1.x*u_xlat1.x;\n    u_xlat1.x=(-u_xlat8.x)*u_xlat1.x+1.0;\n    u_xlat8.x=(-u_xlat1.x)+1.0;\n    u_xlat3=u_xlat8.xxxx*_edge_color;\n    u_xlat3=u_xlat0.wwww*u_xlat3;\n    u_xlat1=u_xlat2*u_xlat1.xxxx+u_xlat3;\n    u_xlat2.x=(-_blend)+1.0;\n    u_xlat1=u_xlat1*vec4(vec4(_blend,_blend,_blend,_blend));\n    u_xlat1=u_xlat0*u_xlat2.xxxx+u_xlat1;\n    if(int(_use_inner_mask)!=0){\n        u_xlatb2.xy=equal(ivec4(int(_show_inner_mask),int(_b_clip_mask),int(_show_inner_mask),int(_show_inner_mask)),ivec4(1,1,0,0)).xy;\n        u_xlat3=(u_xlatb2.x)?vec4(1.0,0.0,1.0,1.0):u_xlat1;\n        u_xlat4=_ac_tex(acScreenNorm.xy);\n        u_xlat5=(-u_xlat4)+vec4(1.0,1.0,1.0,1.0);\n        u_xlat0=u_xlat0*u_xlat5;\n        u_xlat0=u_xlat3*u_xlat4+u_xlat0;\n        u_xlat2.x=u_xlat4.x*u_xlat0.w;\n        fragColor.w=(u_xlatb2.y)?u_xlat2.x:u_xlat0.w;\n        fragColor.xyz=u_xlat0.xyz;\n    }\n    else {\n        fragColor=u_xlat1;\n    }\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float2 acTamanhoDaTela = size;\n    vec4 u_xlat0 = vec4(0);\n    vec4 u_xlat1 = vec4(0);\n    vec4 u_xlat2 = vec4(0);\n    bvec2 u_xlatb2 = bvec2(0);\n    vec4 u_xlat3 = vec4(0);\n    vec4 u_xlat4 = vec4(0);\n    bvec2 u_xlatb4 = bvec2(0);\n    vec4 u_xlat5 = vec4(0);\n    vec3 u_xlat6 = vec3(0);\n    vec2 u_xlat8 = vec2(0);\n    bvec2 u_xlatb8 = bvec2(0);\n    vec2 u_xlat15 = vec2(0);\n    float u_xlat22 = float(0);\n    float u_xlat23 = float(0);\n    _ac_main(acScreenNorm, acTamanhoDaTela, u_xlat0, u_xlat1, u_xlat2, u_xlatb2, u_xlat3, u_xlat4, u_xlatb4, u_xlat5, u_xlat6, u_xlat8, u_xlatb8, u_xlat15, u_xlat22, u_xlat23);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

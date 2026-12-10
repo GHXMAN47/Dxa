@@ -1,0 +1,199 @@
+{
+ "id": "vhs-scanline",
+ "name": "VHS Scanline",
+ "description": "VHS scanlines with grain, glitch, and vertical band",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "blendFactor",
+   "label": "Blend",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "scanlineHeight",
+   "label": "Scanline Height (px)",
+   "type": "float",
+   "default": 17,
+   "min": 1,
+   "max": 200,
+   "step": 0.1
+  },
+  {
+   "id": "scanlineIntensity",
+   "label": "Scanline Intensity",
+   "type": "float",
+   "default": 1.25,
+   "min": 0,
+   "max": 5,
+   "step": 0.01
+  },
+  {
+   "id": "scrollSpeed",
+   "label": "Scroll Speed",
+   "type": "float",
+   "default": 16,
+   "min": -200,
+   "max": 200,
+   "step": 1
+  },
+  {
+   "id": "scanAngle",
+   "label": "Scanline Angle",
+   "type": "float",
+   "default": 0,
+   "min": -180,
+   "max": 180,
+   "step": 0.1
+  },
+  {
+   "id": "scanColor",
+   "label": "Scanline Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "progress",
+   "label": "Progress",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1000,
+   "step": 1
+  },
+  {
+   "id": "grainIntensity",
+   "label": "Grain",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.001
+  },
+  {
+   "id": "grainTimeScale",
+   "label": "Grain Time Scale",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 5,
+   "step": 0.001
+  },
+  {
+   "id": "glitchProbability",
+   "label": "Glitch Probability",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.001
+  },
+  {
+   "id": "glitchIntensityX",
+   "label": "Glitch X",
+   "type": "float",
+   "default": 0.001,
+   "min": 0,
+   "max": 0.05,
+   "step": 0.0001
+  },
+  {
+   "id": "glitchIntensityY",
+   "label": "Glitch Y",
+   "type": "float",
+   "default": 0.003,
+   "min": 0,
+   "max": 0.05,
+   "step": 0.0001
+  },
+  {
+   "id": "glitchPhase",
+   "label": "Glitch Phase",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.001
+  },
+  {
+   "id": "bandSpeed",
+   "label": "Band Speed",
+   "type": "float",
+   "default": 0,
+   "min": -10,
+   "max": 10,
+   "step": 0.001
+  },
+  {
+   "id": "bandHeight",
+   "label": "Band Height",
+   "type": "float",
+   "default": 0.01,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.0001
+  },
+  {
+   "id": "bandIntensity",
+   "label": "Band Intensity",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 1,
+   "step": 0.001
+  },
+  {
+   "id": "bandChoppiness",
+   "label": "Band Choppiness",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 1,
+   "step": 0.001
+  },
+  {
+   "id": "staticAmount",
+   "label": "Static Amount",
+   "type": "float",
+   "default": 0.02,
+   "min": 0,
+   "max": 1,
+   "step": 0.001
+  },
+  {
+   "id": "warpFactor",
+   "label": "Warp Factor",
+   "type": "float",
+   "default": 0.005,
+   "min": 0,
+   "max": 0.1,
+   "step": 0.0001
+  },
+  {
+   "id": "chromaAmount",
+   "label": "Chroma Amount",
+   "type": "float",
+   "default": 0.9,
+   "min": 0,
+   "max": 5,
+   "step": 0.001
+  },
+  {
+   "id": "bandPos",
+   "label": "Band Position",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.001
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float blendFactor;\nuniform float scanlineHeight;\nuniform float scanlineIntensity;\nuniform float scrollSpeed;\nuniform float scanAngle;\nlayout(color) uniform half4 scanColor;\nuniform float progress;\nuniform float grainIntensity;\nuniform float grainTimeScale;\nuniform float glitchProbability;\nuniform float glitchIntensityX;\nuniform float glitchIntensityY;\nuniform float glitchPhase;\nuniform float bandSpeed;\nuniform float bandHeight;\nuniform float bandIntensity;\nuniform float bandChoppiness;\nuniform float staticAmount;\nuniform float warpFactor;\nuniform float chromaAmount;\nuniform float bandPos;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat hash12(vec2 p){\n    return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);\n}\nvoid _ac_main(){\n    vec2 res=acScreenSize;\n    vec2 uv=acScreenNorm;\n    float ang=radians(scanAngle);\n    vec2 dir=vec2(cos(ang),sin(ang));\n    float scanCoord=dot(uv*res,dir);\n    float scanline=sin((scanCoord-progress*scrollSpeed)/max(scanlineHeight,1.0));\n    vec3 vhsColor=scanColor.rgb*scanline*scanlineIntensity;\n    vec2 grainSeed=vec2(12.9898,78.233)+progress*grainTimeScale;\n    float grain=fract(sin(dot((uv*res)*uv,grainSeed))*43758.5453);\n    vhsColor+=vec3(grain)*grainIntensity;\n    vec2 tuv=uv;\n    if(glitchPhase<glitchProbability){\n        float gx=(fract(sin(progress*12.9898)*43758.5453)-0.5)*glitchIntensityX;\n        float gy=(fract(cos(progress*78.233)*43758.5453)-0.5)*glitchIntensityY;\n        tuv+=vec2(gx,gy);\n    }\n    float bandNoise=hash12(uv*res);\n    vec3 chromaColor=_ac_tex(tuv).rgb;\n    if(abs(uv.y-bandPos)<bandHeight){\n        float rs=bandNoise*bandChoppiness;\n        vhsColor+=vec3(rs)*staticAmount;\n        tuv.x+=sin(uv.y*res.y*10.0+rs)*warpFactor;\n        chromaColor=vec3(_ac_tex(tuv+vec2(chromaAmount*rs,0.0)).r,_ac_tex(tuv).g,_ac_tex(tuv-vec2(chromaAmount*rs,0.0)).b);\n        vhsColor=mix(vhsColor,chromaColor,bandIntensity*(1.0-rs));\n    }\n    vec3 originalColor=_ac_tex(tuv).rgb;\n    _ac_out=vec4(mix(originalColor,vhsColor,blendFactor),1.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

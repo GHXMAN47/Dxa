@@ -1,0 +1,68 @@
+{
+ "id": "spot-exposure",
+ "name": "Spot Exposure",
+ "description": "Adjusts exposure within a circular region",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "exposure",
+   "label": "Base Exposure",
+   "type": "float",
+   "default": 0.85,
+   "min": 0,
+   "max": 5,
+   "step": 0.01
+  },
+  {
+   "id": "spotBoost",
+   "label": "Spot Boost",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "step": 0.01
+  },
+  {
+   "id": "spotRadius",
+   "label": "Spot Radius",
+   "type": "float",
+   "default": 0.38,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "spotSoftness",
+   "label": "Spot Softness",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.001,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "centerX",
+   "label": "Center X",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "section": "Position"
+  },
+  {
+   "id": "centerY",
+   "label": "Center Y",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "section": "Position"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float exposure;\nuniform float spotBoost;\nuniform float spotRadius;\nuniform float spotSoftness;\nuniform float centerX;\nuniform float centerY;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    float aspect=acScreenSize.x/acScreenSize.y;\n    vec2 p=uv;\n    p.x*=aspect;\n    vec2 m=vec2(centerX,centerY);\n    m.x*=aspect;\n    float dist=length(p-m);\n    float spotMask=smoothstep(spotRadius+spotSoftness,spotRadius,dist);\n    vec4 texColor=_ac_tex(uv);\n    float currentExposure=exposure+(spotBoost*spotMask);\n    vec3 finalColor=texColor.rgb*currentExposure;\n    _ac_out=vec4(finalColor,texColor.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

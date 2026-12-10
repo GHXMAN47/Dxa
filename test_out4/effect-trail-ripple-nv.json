@@ -1,0 +1,102 @@
+{
+ "id": "effect-trail-ripple-nv",
+ "name": "Effect Trail Ripple (NV)",
+ "description": "NodeVideo effect 'NodeVideo/Effect_trail_ripple', decompiled do bundle .unity3d.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "_path_seg_count",
+   "label": "Path Seg Count",
+   "type": "float",
+   "default": 4,
+   "min": 1,
+   "max": 32,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_evolution",
+   "label": "Evolution",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_spread",
+   "label": "Spread",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_fade",
+   "label": "Fade",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_decay",
+   "label": "Decay",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_shape_center",
+   "label": "Shape Center",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "_shape_rotation",
+   "label": "Shape Rotation",
+   "type": "float",
+   "default": 0,
+   "min": -180,
+   "max": 180,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_shape_scale",
+   "label": "Shape Scale",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float _path_seg_count;\nuniform float _evolution;\nuniform float _spread;\nuniform float _radius;\nuniform float _fade;\nuniform float _decay;\nuniform float2 _shape_center;\nuniform float _shape_rotation;\nuniform float _shape_scale;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat _nova_uintBitsToFloat(int x) { return intBitsToFloat(x); }\nint _nova_floatBitsToUint(float x) { return floatBitsToInt(x); }\nfloat _nova_intBitsToFloat(int x) { return intBitsToFloat(x); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nbool u_xlatb2;\nbool u_xlatb4;\nbool u_xlatb10;\nbool u_xlatb15;\nbool u_xlatb16;\nbool u_xlatb25;\nbool u_xlatb28;\nvoid _ac_main (vec4 u_xlat0, vec4 u_xlat1, vec4 u_xlat2, vec4 u_xlat3, vec4 u_xlat4, vec4 u_xlat5, vec4 u_xlat6, int u_xlati6, vec2 u_xlat7, ivec2 u_xlati7, vec4 u_xlat8, vec2 u_xlat10, float u_xlat11, vec3 u_xlat14, vec2 u_xlat15, ivec2 u_xlati16, vec2 u_xlat17, float u_xlat19, int u_xlati21, vec2 u_xlat22, vec2 u_xlat24, vec2 u_xlat25, float u_xlat28, float u_xlat29, int u_xlati30, float u_xlat32, float u_xlat33, int u_xlati33, float u_xlat34){\n    u_xlat0=vec4(vec4(_spread,_spread,_spread,_spread))*vec4(13.8461542,0.0,32.3076935,0.0);\n    u_xlat1=_ac_tex(acScreenNorm.xy);\n    u_xlat1=u_xlat1*vec4(0.227027029,0.227027029,0.227027029,0.227027029);\n    u_xlat2=u_xlat0.yxwz/acTamanhoDaTela.xyxy;\n    u_xlat3=u_xlat2+acScreenNorm.xyxy;\n    u_xlat4=_ac_tex(u_xlat3.xy);\n    u_xlat4=u_xlat4*vec4(0.31621623,0.31621623,0.31621623,0.31621623)+u_xlat1;\n    u_xlat2=(-u_xlat2)+acScreenNorm.xyxy;\n    u_xlat5=_ac_tex(u_xlat2.xy);\n    u_xlat4=u_xlat5*vec4(0.31621623,0.31621623,0.31621623,0.31621623)+u_xlat4;\n    u_xlat3=_ac_tex(u_xlat3.zw);\n    u_xlat3=u_xlat3*vec4(0.0702702701,0.0702702701,0.0702702701,0.0702702701)+u_xlat4;\n    u_xlat2=_ac_tex(u_xlat2.zw);\n    u_xlat2=u_xlat2*vec4(0.0702702701,0.0702702701,0.0702702701,0.0702702701)+u_xlat3;\n    u_xlat0=u_xlat0/acTamanhoDaTela.xyxy;\n    u_xlat3=u_xlat0+acScreenNorm.xyxy;\n    u_xlat4=_ac_tex(u_xlat3.xy);\n    u_xlat1=u_xlat4*vec4(0.31621623,0.31621623,0.31621623,0.31621623)+u_xlat1;\n    u_xlat0=(-u_xlat0)+acScreenNorm.xyxy;\n    u_xlat4=_ac_tex(u_xlat0.xy);\n    u_xlat1=u_xlat4*vec4(0.31621623,0.31621623,0.31621623,0.31621623)+u_xlat1;\n    u_xlat3=_ac_tex(u_xlat3.zw);\n    u_xlat1=u_xlat3*vec4(0.0702702701,0.0702702701,0.0702702701,0.0702702701)+u_xlat1;\n    u_xlat0=_ac_tex(u_xlat0.zw);\n    u_xlat0=u_xlat0*vec4(0.0702702701,0.0702702701,0.0702702701,0.0702702701)+u_xlat1;\n    u_xlat0=u_xlat0+u_xlat2;\n    u_xlat1.x=(-_decay)+1.0;\n    u_xlat1.x=u_xlat1.x*0.00999999978+0.49000001;\n    u_xlatb10=_fade<0;\n    if(u_xlatb10){\n        u_xlat10.xy=acScreenNorm.xy+vec2(-0.5,-0.5);\n        u_xlat2.xy=vec2(_shape_center.x,_shape_center.y)+vec2(-0.5,-0.5);\n        u_xlat10.xy=u_xlat10.xy+(-u_xlat2.xy);\n        u_xlat10.xy=u_xlat10.xy*vec2(acProporcaoDoNode.x,acProporcaoDoNode.y);\n        u_xlat28=_shape_rotation*0.0174532924;\n        u_xlat2.x=sin(u_xlat28);\n        u_xlat3.x=cos(u_xlat28);\n        u_xlat4.x=sin((-u_xlat28));\n        u_xlat4.y=u_xlat3.x;\n        u_xlat4.z=u_xlat2.x;\n        u_xlat2.x=dot(u_xlat10.xy,u_xlat4.yz);\n        u_xlat2.y=dot(u_xlat10.xy,u_xlat4.xy);\n        u_xlat10.xy=u_xlat2.xy/vec2(vec2(_shape_scale,_shape_scale));\n        u_xlatb28=_evolution>=(-_evolution);\n        u_xlat2.x=fract(abs(_evolution));\n        u_xlat28=(u_xlatb28)?u_xlat2.x:(-u_xlat2.x);\n        u_xlatb2=u_xlat28<0.0;\n        u_xlat11=u_xlat28+1.0;\n        u_xlat28=(u_xlatb2)?u_xlat11:u_xlat28;\n        u_xlat2.z=0.0;\n        u_xlat29=0.0;\n        u_xlat3.x=float(0.0);\n        u_xlat3.y=float(0.0);\n        u_xlat3.z=float(_nova_intBitsToFloat(int(0x)));\n        u_xlati30=int(0);\n        {\n            for(int _ac_l2=0; _ac_l2<1024; _ac_l2++){\n                if(!(true))break;\n                {\n                    u_xlatb4=u_xlati30>=_path_seg_count;\n                    if(u_xlatb4){\n                        break;\n                    }\n                    u_xlat4.xy=(-_path_p0s[u_xlati30].xy)+_path_p0s[u_xlati30].zw;\n                    u_xlat22.xy=u_xlat4.xy*vec2(3.0,3.0);\n                    u_xlat5=(-_path_p0s[u_xlati30].zxwy)+_path_p1s[u_xlati30].zxwy;\n                    u_xlat5.xz=u_xlat5.xz*vec2(3.0,3.0)+(-u_xlat22.xy);\n                    u_xlat4.xy=(-u_xlat4.xy)*vec2(3.0,3.0)+u_xlat5.yw;\n                    u_xlat4.xy=(-u_xlat5.xz)+u_xlat4.xy;\n                    u_xlat2.xy=u_xlat3.xy;\n                    u_xlat14.x=u_xlat29;\n                    u_xlat32=u_xlat3.z;\n                    u_xlati6=0;\n                    {\n                        for(int _ac_l1=0; _ac_l1<1024; _ac_l1++){\n                            if(!(true))break;\n                            {\n                                u_xlatb15=u_xlati6>=50;\n                                if(u_xlatb15){\n                                    break;\n                                }\n                                u_xlat15.x=float(u_xlati6);\n                                u_xlat15.x=u_xlat15.x*0.0204081628;\n                                u_xlat24.x=u_xlat15.x*u_xlat15.x;\n                                u_xlat33=u_xlat15.x*u_xlat24.x;\n                                u_xlat7.xy=u_xlat5.xz*u_xlat24.xx;\n                                u_xlat24.xy=u_xlat4.xy*vec2(u_xlat33)+u_xlat7.xy;\n                                u_xlat15.xy=u_xlat22.xy*u_xlat15.xx+u_xlat24.xy;\n                                u_xlat15.xy=u_xlat15.xy+_path_p0s[u_xlati30].xy;\n                                if(int(_nova_floatBitsToUint(u_xlat32))!=int(0)){\n                                    u_xlati33=u_xlati6+1;\n                                    u_xlat32=0.0;\n                                    u_xlat2.xy=u_xlat15.xy;\n                                    u_xlati6=u_xlati33;\n                                    continue;\n                                }\n                                u_xlat7.xy=(-u_xlat2.xy)+u_xlat15.xy;\n                                u_xlat33=dot(u_xlat7.xy,u_xlat7.xy);\n                                u_xlat33=sqrt(u_xlat33);\n                                u_xlat14.x=u_xlat14.x+u_xlat33;\n                                u_xlat2.xy=u_xlat15.xy;\n                                u_xlati6=u_xlati6+1;\n                                u_xlat32=0.0;\n                            }\n                        }\n                    }\n                    u_xlat29=u_xlat14.x;\n                    u_xlati30=u_xlati30+1;\n                    u_xlat3.xyz=u_xlat2.xyz;\n                }\n            }\n        }\n        u_xlat28=u_xlat28*u_xlat29;\n        u_xlat2.x=float(0.0);\n        u_xlat2.y=float(0.0);\n        u_xlat2.z=float(0.0);\n        u_xlat2.w=float(_nova_intBitsToFloat(int(0x)));\n        u_xlat3.x=float(0.0);\n        u_xlat3.y=float(0.0);\n        u_xlati21=int(0);\n        u_xlati30=int(0);\n        {\n            for(int _ac_l4=0; _ac_l4<1024; _ac_l4++){\n                if(!(true))break;\n                {\n                    u_xlatb4=u_xlati21>=_path_seg_count;\n                    u_xlati30=0;\n                    if(u_xlatb4){\n                        break;\n                    }\n                    u_xlat4.xy=(-_path_p0s[u_xlati21].xy)+_path_p0s[u_xlati21].zw;\n                    u_xlat22.xy=u_xlat4.xy*vec2(3.0,3.0);\n                    u_xlat5=(-_path_p0s[u_xlati21].zxwy)+_path_p1s[u_xlati21].zxwy;\n                    u_xlat5.xz=u_xlat5.xz*vec2(3.0,3.0)+(-u_xlat22.xy);\n                    u_xlat4.xy=(-u_xlat4.xy)*vec2(3.0,3.0)+u_xlat5.yw;\n                    u_xlat4.xy=(-u_xlat5.xz)+u_xlat4.xy;\n                    u_xlat14.xz=u_xlat3.xy;\n                    u_xlat6=u_xlat2;\n                    u_xlati7.x=int(0);\n                    u_xlati16.x=int(0);\n                    {\n                        for(int _ac_l3=0; _ac_l3<1024; _ac_l3++){\n                            if(!(true))break;\n                            {\n                                u_xlatb25=u_xlati7.x>=50;\n                                u_xlati16.x=0;\n                                if(u_xlatb25){\n                                    break;\n                                }\n                                u_xlat25.x=float(u_xlati7.x);\n                                u_xlat25.x=u_xlat25.x*0.0204081628;\n                                u_xlat34=u_xlat25.x*u_xlat25.x;\n                                u_xlat8.x=u_xlat25.x*u_xlat34;\n                                u_xlat17.xy=u_xlat5.xz*vec2(u_xlat34);\n                                u_xlat8.xy=u_xlat4.xy*u_xlat8.xx+u_xlat17.xy;\n                                u_xlat25.xy=u_xlat22.xy*u_xlat25.xx+u_xlat8.xy;\n                                u_xlat8.yz=u_xlat25.xy+_path_p0s[u_xlati21].xy;\n                                if(int(_nova_floatBitsToUint(u_xlat6.w))!=int(0)){\n                                    u_xlati16.y=u_xlati7.x+1;\n                                    u_xlat8.x=u_xlat6.x;\n                                    u_xlat6.w=0.0;\n                                    u_xlati16.x=0;\n                                    u_xlat6.xyz=u_xlat8.xyz;\n                                    u_xlati7.xy=u_xlati16.yx;\n                                    continue;\n                                }\n                                u_xlat25.xy=(-u_xlat6.yz)+u_xlat8.yz;\n                                u_xlat25.x=dot(u_xlat25.xy,u_xlat25.xy);\n                                u_xlat25.x=sqrt(u_xlat25.x);\n                                u_xlat8.w=u_xlat6.x+u_xlat25.x;\n                                u_xlatb25=u_xlat8.w>=u_xlat28;\n                                if(u_xlatb25){\n                                    u_xlat6.xyz=u_xlat8.wyz;\n                                    u_xlat6.w=0.0;\n                                    u_xlati16.x=int(0x);\n                                    u_xlat14.xz=u_xlat8.yz;\n                                    break;\n                                }\n                                u_xlat6.xyz=u_xlat8.wyz;\n                                u_xlatb16=u_xlatb25;\n                                u_xlati7.x=u_xlati7.x+1;\n                                u_xlat6.w=0.0;\n                            }\n                        }\n                    }\n                    u_xlat2=u_xlat6;\n                    u_xlat3.xy=u_xlat14.xz;\n                    u_xlati30=u_xlati16.x;\n                    if(u_xlati16.x!=0){\n                        break;\n                    }\n                    u_xlati21=u_xlati21+1;\n                    u_xlat3.xy=u_xlat14.xz;\n                    u_xlati30=u_xlati16.x;\n                }\n            }\n        }\n        u_xlat2.xy=_nova_uintBitsToFloat(ivec2(int(_nova_floatBitsToUint(u_xlat3.x))&int(u_xlati30),int(_nova_floatBitsToUint(u_xlat3.y))&int(u_xlati30)));\n        u_xlat10.xy=u_xlat10.xy+(-u_xlat2.xy);\n        u_xlat10.x=dot(u_xlat10.xy,u_xlat10.xy);\n        u_xlat10.x=sqrt(u_xlat10.x);\n        u_xlat19=_radius*0.0399999991;\n        u_xlat10.x=_radius*0.100000001+(-u_xlat10.x);\n        u_xlat19=float(1.0)/u_xlat19;\n        u_xlat10.x=u_xlat19*u_xlat10.x;\n        u_xlat10.x=clamp(u_xlat10.x,0.0,1.0);\n        u_xlat19=u_xlat10.x*-2.0+3.0;\n        u_xlat10.x=u_xlat10.x*u_xlat10.x;\n        u_xlat10.x=(-u_xlat19)*u_xlat10.x+1.0;\n        u_xlat10.x=u_xlat10.x*1.60000002;\n    }\n    else {\n        u_xlat10.x=0.0;\n    }\n    fragColor=u_xlat0*u_xlat1.xxxx+u_xlat10.xxxx;\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float2 acTamanhoDaTela = size;\n    vec4 u_xlat0 = vec4(0);\n    vec4 u_xlat1 = vec4(0);\n    vec4 u_xlat2 = vec4(0);\n    vec4 u_xlat3 = vec4(0);\n    vec4 u_xlat4 = vec4(0);\n    vec4 u_xlat5 = vec4(0);\n    vec4 u_xlat6 = vec4(0);\n    int u_xlati6 = int(0);\n    vec2 u_xlat7 = vec2(0);\n    ivec2 u_xlati7 = ivec2(0);\n    vec4 u_xlat8 = vec4(0);\n    vec2 u_xlat10 = vec2(0);\n    float u_xlat11 = float(0);\n    vec3 u_xlat14 = vec3(0);\n    vec2 u_xlat15 = vec2(0);\n    ivec2 u_xlati16 = ivec2(0);\n    vec2 u_xlat17 = vec2(0);\n    float u_xlat19 = float(0);\n    int u_xlati21 = int(0);\n    vec2 u_xlat22 = vec2(0);\n    vec2 u_xlat24 = vec2(0);\n    vec2 u_xlat25 = vec2(0);\n    float u_xlat28 = float(0);\n    float u_xlat29 = float(0);\n    int u_xlati30 = int(0);\n    float u_xlat32 = float(0);\n    float u_xlat33 = float(0);\n    int u_xlati33 = int(0);\n    float u_xlat34 = float(0);\n    _ac_main(u_xlat0, u_xlat1, u_xlat2, u_xlat3, u_xlat4, u_xlat5, u_xlat6, u_xlati6, u_xlat7, u_xlati7, u_xlat8, u_xlat10, u_xlat11, u_xlat14, u_xlat15, u_xlati16, u_xlat17, u_xlat19, u_xlati21, u_xlat22, u_xlat24, u_xlat25, u_xlat28, u_xlat29, u_xlati30, u_xlat32, u_xlat33, u_xlati33, u_xlat34);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

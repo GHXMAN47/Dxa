@@ -1,0 +1,79 @@
+{
+ "id": "reflection-iphone-nv",
+ "name": "Reflection Iphone (NV)",
+ "description": "NodeVideo effect 'NodeVideo/Reflection_iPhone', decompiled do bundle .unity3d.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "_reflection",
+   "label": "Reflection",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_Color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "_panoramic_upside_down",
+   "label": "Panoramic Upside Down",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_material",
+   "label": "Material",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_reflection_mode",
+   "label": "Reflection Mode",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_light_direction_x",
+   "label": "Light Direction X",
+   "type": "float",
+   "default": 0,
+   "step": 1
+  },
+  {
+   "id": "_light_direction_y",
+   "label": "Light Direction Y",
+   "type": "float",
+   "default": 0,
+   "step": 1
+  },
+  {
+   "id": "_light_direction_z",
+   "label": "Light Direction Z",
+   "type": "float",
+   "default": 0,
+   "step": 1
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _reflection;\nlayout(color) uniform half4 _Color;\nuniform float _panoramic_upside_down;\nuniform float _material;\nuniform float _reflection_mode;\nuniform float _light_direction_x;\nuniform float _light_direction_y;\nuniform float _light_direction_z;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nbool u_xlatb0;\nbool u_xlatb1;\nbool u_xlatb5;\nbool u_xlatb12;\nbool u_xlatb14;\nvoid _ac_main (vec3 u_xlat0, vec3 u_xlat1, vec3 u_xlat2, vec3 u_xlat16_3, float u_xlat5, bvec2 u_xlatb6, float u_xlat12, float u_xlat13){\n    u_xlatb0=_material==1;\n    if(u_xlatb0){\n        u_xlat0.xyz=vs_TEXCOORD2.xyz+float3(_light_direction_x,_light_direction_y,_light_direction_z).xyz;\n        u_xlat0.xyz=_ac_tex(u_xlat0.xyz).xyz;\n    }\n    else {\n        u_xlatb12=_material==2;\n        if(u_xlatb12){\n            u_xlat1.xyz=vs_TEXCOORD2.yzx+float3(_light_direction_x,_light_direction_y,_light_direction_z).yzx;\n            u_xlat12=dot(u_xlat1.xyz,u_xlat1.xyz);\n            u_xlat12=inversesqrt(u_xlat12);\n            u_xlat1.xyz=vec3(u_xlat12)*u_xlat1.xyz;\n            u_xlat12=-abs(u_xlat1.x)+1.0;\n            u_xlat12=sqrt(u_xlat12);\n            u_xlat13=abs(u_xlat1.x)*-0.0187292993+0.0742610022;\n            u_xlat13=u_xlat13*abs(u_xlat1.x)+-0.212114394;\n            u_xlat13=u_xlat13*abs(u_xlat1.x)+1.57072878;\n            u_xlat2.x=u_xlat12*u_xlat13;\n            u_xlat2.x=u_xlat2.x*-2.0+3.14159274;\n            u_xlatb6.xy=lessThan(u_xlat1.xzxx,(-u_xlat1.xzxx)).xy;\n            u_xlat1.x=u_xlatb6.x?u_xlat2.x:float(0.0);\n            u_xlat2.y=u_xlat13*u_xlat12+u_xlat1.x;\n            u_xlat12=min(abs(u_xlat1.z),abs(u_xlat1.y));\n            u_xlat1.x=max(abs(u_xlat1.z),abs(u_xlat1.y));\n            u_xlat1.x=float(1.0)/u_xlat1.x;\n            u_xlat12=u_xlat12*u_xlat1.x;\n            u_xlat1.x=u_xlat12*u_xlat12;\n            u_xlat13=u_xlat1.x*0.0208350997+-0.0851330012;\n            u_xlat13=u_xlat1.x*u_xlat13+0.180141002;\n            u_xlat13=u_xlat1.x*u_xlat13+-0.330299497;\n            u_xlat1.x=u_xlat1.x*u_xlat13+0.999866009;\n            u_xlat13=u_xlat12*u_xlat1.x;\n            u_xlatb14=abs(u_xlat1.z)<abs(u_xlat1.y);\n            u_xlat13=u_xlat13*-2.0+1.57079637;\n            u_xlat13=u_xlatb14?u_xlat13:float(0.0);\n            u_xlat12=u_xlat12*u_xlat1.x+u_xlat13;\n            u_xlat1.x=u_xlatb6.y?-3.14159274:float(0.0);\n            u_xlat12=u_xlat12+u_xlat1.x;\n            u_xlat1.x=min(u_xlat1.z,u_xlat1.y);\n            u_xlat5=max(u_xlat1.z,u_xlat1.y);\n            u_xlatb1=u_xlat1.x<(-u_xlat1.x);\n            u_xlatb5=u_xlat5>=(-u_xlat5);\n            u_xlatb1=u_xlatb5&&u_xlatb1;\n            u_xlat2.x=(u_xlatb1)?(-u_xlat12):u_xlat12;\n            u_xlat1.xy=(-u_xlat2.xy)*vec2(0.159154937,0.318309873)+vec2(0.5,1.0);\n            u_xlatb12=1.0<u_xlat1.x;\n            if(u_xlatb12){\n                fragColor=vec4(0.0,0.0,0.0,1.0);\n                return;\n            }\n            u_xlatb12=u_xlat1.x>=(-u_xlat1.x);\n            u_xlat1.x=fract(abs(u_xlat1.x));\n            u_xlat2.x=(u_xlatb12)?u_xlat1.x:(-u_xlat1.x);\n            u_xlatb12=0<_panoramic_upside_down;\n            u_xlat1.x=(-u_xlat1.y)+1.0;\n            u_xlat2.y=(u_xlatb12)?u_xlat1.x:u_xlat1.y;\n            u_xlat0.xyz=_ac_tex(u_xlat2.xy).xyz;\n        }\n        else {\n            u_xlatb12=_material==3;\n            if(u_xlatb12){\n                u_xlat1.xyz=_ac_tex(vs_TEXCOORD1.xy).xyz;\n                u_xlat16_3.xyz=max(u_xlat1.xyz,vec3(0.0,0.0,0.0));\n                u_xlat1.xyz=log2(u_xlat16_3.xyz);\n                u_xlat1.xyz=u_xlat1.xyz*vec3(0.416666657,0.416666657,0.416666657);\n                u_xlat1.xyz=exp2(u_xlat1.xyz);\n                u_xlat1.xyz=u_xlat1.xyz*vec3(1.05499995,1.05499995,1.05499995)+vec3(-0.0549999997,-0.0549999997,-0.0549999997);\n                u_xlat0.xyz=max(u_xlat1.xyz,vec3(0.0,0.0,0.0));\n            }\n            else {\n                u_xlat0.x=float(0.0);\n                u_xlat0.y=float(0.0);\n                u_xlat0.z=float(0.0);\n            }\n        }\n    }\n    u_xlat1.xyz=_Color.xyz*vec3(0.305306017,0.305306017,0.305306017)+vec3(0.682171106,0.682171106,0.682171106);\n    u_xlat1.xyz=_Color.xyz*u_xlat1.xyz+vec3(0.0125228781,0.0125228781,0.0125228781);\n    u_xlat2.xyz=_ac_tex(acScreenNorm.xy).xyz;\n    u_xlat1.xyz=_Color.xyz*u_xlat1.xyz+u_xlat2.xyz;\n    u_xlat2.xyz=u_xlat0.xyz*u_xlat1.xyz;\n    u_xlat2.xyz=u_xlat2.xyz*vec3(_reflection);\n    u_xlat2.xyz=u_xlat2.xyz+u_xlat2.xyz;\n    u_xlat0.xyz=u_xlat0.xyz*vec3(_reflection)+u_xlat1.xyz;\n    fragColor.xyz=(int(_reflection_mode)!=0)?u_xlat0.xyz:u_xlat2.xyz;\n    fragColor.w=_Color.w;\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    vec3 u_xlat0 = vec3(0);\n    vec3 u_xlat1 = vec3(0);\n    vec3 u_xlat2 = vec3(0);\n    vec3 u_xlat16_3 = vec3(0);\n    float u_xlat5 = float(0);\n    bvec2 u_xlatb6 = bvec2(0);\n    float u_xlat12 = float(0);\n    float u_xlat13 = float(0);\n    _ac_main(u_xlat0, u_xlat1, u_xlat2, u_xlat16_3, u_xlat5, u_xlatb6, u_xlat12, u_xlat13);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

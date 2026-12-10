@@ -1,0 +1,42 @@
+{
+ "id": "slit-scan-capcut",
+ "name": "Slit Scan (CapCut)",
+ "description": "Aproximação por quadro do slit scan (deslocamento linear por coluna).",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "direction",
+   "label": "Direção",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "amount",
+   "label": "Amplitude",
+   "type": "float",
+   "default": 0.08,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "frequency",
+   "label": "Frequência",
+   "type": "float",
+   "default": 6,
+   "min": 1,
+   "max": 30,
+   "step": 0.5,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float direction;\nuniform float amount;\nuniform float frequency;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    if(direction<0.5){\n        uv.y+=sin(uv.x*frequency*6.2832)*amount;\n    }\n    else {\n        uv.x+=sin(uv.y*frequency*6.2832)*amount;\n    }\n    fragColor=_ac_tex(uv);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,38 @@
+{
+ "id": "optics-compensation-ae",
+ "name": "Optics Compensation (AE)",
+ "description": "O Optics Compensation do After Effects: põe ou tira distorção de lente pelo campo de visão (FOV).",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "fov",
+   "label": "Field Of View (FOV)",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 179,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "reverse_on",
+   "label": "Reverse Lens Distortion",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "viewCenter",
+   "label": "View Center",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float fov;\nuniform float reverse_on;\nuniform float2 viewCenter;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nivec2 _nova_textureSize(int texUnit, int level) { return ivec2(size); }\nivec2 _nova_textureSize(int texUnit) { return ivec2(size); }\nfloat4 _nova_texelFetch(int texUnit, ivec2 uv, int level) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nfloat4 _nova_texelFetch(int texUnit, ivec2 uv) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec4 ponto(ivec2 p,ivec2 T){\n    if(p.x<0||p.y<0||p.x>=T.x||p.y>=T.y)return vec4(0.0);\n    vec4 c=_nova_texelFetch(0,p,0);\n    return vec4(c.rgb*c.a,c.a);\n}\nvoid _ac_main(){\n    ivec2 T=_nova_textureSize(0,0);\n    vec2 tam=vec2(T);\n    vec2 pos=floor(min(acScreenNorm*tam,tam-1.0))+0.5;\n    vec2 centro=viewCenter*tam;\n    vec2 d=pos-centro;\n    vec2 lido=pos;\n    bool existe=true;\n    float a=radians(clamp(fov,0.0,179.99));\n    if(a>0.0){\n        float meia=fovOrientation==0?0.5*tam.x:(fovOrientation==1?0.5*tam.y:0.5*length(tam));\n        float f=meia/tan(0.5*a);\n        float u2=dot(d,d)/(f*f);\n        if((reverse_on>0.5))lido=centro+d/sqrt(1.0+u2);\n        else if(u2<1.0)lido=centro+d/sqrt(1.0-u2);\n        else existe=false;\n    }\n    if(!existe){\n        fragColor=vec4(0.0);\n        return;\n    }\n    vec2 q=lido-0.5;\n    ivec2 b=ivec2(floor(q));\n    vec2 t=q-vec2(b);\n    vec4 c=mix(mix(ponto(b,T),ponto(b+ivec2(1,0),T),t.x),mix(ponto(b+ivec2(0,1),T),ponto(b+ivec2(1,1),T),t.x),t.y);\n    fragColor=c.a>0.0?vec4(min(c.rgb/c.a,vec3(1.0)),c.a):vec4(0.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

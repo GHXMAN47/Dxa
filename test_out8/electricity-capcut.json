@@ -1,0 +1,38 @@
+{
+ "id": "electricity-capcut",
+ "name": "Electricity (CapCut)",
+ "description": "Arcos elétricos animados nas bordas.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 0.8,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 2,
+   "min": 0.1,
+   "max": 8,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "arcColor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#80d0ff"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float intensity;\nuniform float speed;\nlayout(color) uniform half4 arcColor;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat hash(vec2 p){\n    return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);\n}\nfloat noise(vec2 p){\n    vec2 i=floor(p);\n    vec2 f=fract(p);\n    f=f*f*(3.0-2.0*f);\n    return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);\n}\nvoid _ac_main(){\n    vec4 src=_ac_tex(acScreenNorm);\n    vec2 uv=acScreenNorm;\n    float t=acTime*speed;\n    float arc=0.0;\n    for(int i=0; i<3; i++){\n        float fi=float(i);\n        float y=noise(vec2(uv.x*8.0+t*1.5+fi*10.0,t*0.5));\n        float d=abs(uv.y-y);\n        arc+=smoothstep(0.02,0.0,d)*(0.7+0.3*fi);\n    }\n    arc*=intensity;\n    vec3 col=src.rgb+arcColor.rgb*arc;\n    fragColor=vec4(col,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

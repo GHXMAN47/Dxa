@@ -1,0 +1,59 @@
+{
+ "id": "starfield3",
+ "name": "Starfield3",
+ "description": "",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "offset",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "zoom",
+   "label": "Scale",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.01,
+   "max": 9,
+   "step": 0.01
+  },
+  {
+   "id": "moblur",
+   "label": "Motion Blur",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "brightness",
+   "label": "Brightness",
+   "type": "float",
+   "default": 0.0015,
+   "min": 0.0001,
+   "max": 0.3,
+   "step": 0.0001
+  },
+  {
+   "id": "darkmatter",
+   "label": "Darkmatter",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.001,
+   "max": 2,
+   "step": 0.001
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float2 offset;\nuniform float zoom;\nuniform float moblur;\nuniform float brightness;\nuniform float darkmatter;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat hash(vec2 p){\n    return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);\n}\nvoid _ac_main(){\n    vec4 texColor=_ac_tex(acScreenNorm);\n    if(texColor.a<=0.0001)discard;\n    vec2 fragCoord=_ac_fc.xy;\n    vec2 iResolution=acScreenSize;\n    float iTime=acTime;\n    vec2 iMouse=vec2(0.5,0.5);\n    vec2 uv=((vec2(acScreenNorm.x,1.0-acScreenNorm.y)*acScreenSize)-acLayerCenter)/acLayerSize;\n    uv.y*=acLayerSize.y/acLayerSize.x;\n    vec3 dir=vec3(uv*zoom,1.0);\n    float a1=0.5+iMouse.x/iResolution.x*2.0;\n    float a2=0.8+iMouse.y/iResolution.y*2.0;\n    float2x2 rot1=float2x2(cos(a1),sin(a1),-sin(a1),cos(a1));\n    float2x2 rot2=float2x2(cos(a2),sin(a2),-sin(a2),cos(a2));\n    dir.xz*=rot1;\n    dir.xy*=rot2;\n    vec3 from=vec3(1.0,0.5,0.5);\n    vec2 velocity=acVelocity*moblur/1000.0;\n    float jitter=hash(uv+iTime)-0.5;\n    vec2 blurOffset=-offset/1000.0+velocity*jitter;\n    from+=vec3(blurOffset,-2.0);\n    from.xz*=rot1;\n    from.xy*=rot2;\n    float s=0.1,fade=1.0;\n    vec3 v=vec3(0.0);\n    for(int r=0; r<16; r++){\n        vec3 p=from+s*dir*0.5;\n        p=abs(vec3(0.850)-mod(p,vec3(0.850*2.0)));\n        float pa,a=pa=0.0;\n        for(int i=0; i<14; i++){\n            p=abs(p)/dot(p,p)-0.53;\n            a+=abs(length(p)-pa);\n            pa=length(p);\n        }\n        float dm=max(0.0,darkmatter-a*a*0.001);\n        a*=a*a;\n        if(r>6)fade*=1.0-dm;\n        v+=fade;\n        v+=vec3(s,s*s,s*s*s*s)*a*brightness*fade;\n        fade*=0.730;\n        s+=0.1;\n    }\n    v=mix(vec3(0.0,v.g,length(v)),v,0.450);\n    _ac_out=vec4(v*0.01,1.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float4 _ac_fc = float4(_ac_p.x, size.y - _ac_p.y, 0.5, 1.0);\n    float acTime = time;\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float2 acLayerCenter = _ac_c.xy / _ac_c.z - visible.xy;\n    float2 acLayerPivot = acLayerCenter;\n    float2 acLayerCenterNorm = _ac_norm(acLayerCenter);\n    _ac_main(acScreenSize, acScreenNorm, _ac_fc, acTime, acLayerSize, acLayerCenter, acLayerPivot, acLayerCenterNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,106 @@
+{
+ "id": "yy-ramp",
+ "name": "YY_Ramp+",
+ "description": "O YY_Ramp+ do After Effects: rampa linear, radial, angular, refletida ou em diamante, com Midpoint, Scatter e os modos de mesclagem.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "startPoint",
+   "label": "Início da rampa",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "startColor",
+   "label": "Cor inicial",
+   "type": "color",
+   "default": "#000000"
+  },
+  {
+   "id": "startAlpha",
+   "label": "Alfa inicial",
+   "type": "float",
+   "default": 100,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "endPoint",
+   "label": "Fim da rampa",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "endColor",
+   "label": "Cor final",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "endAlpha",
+   "label": "Alfa final",
+   "type": "float",
+   "default": 100,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "midpoint",
+   "label": "Ponto médio",
+   "type": "float",
+   "default": 50,
+   "min": 5,
+   "max": 95,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "masterAlpha",
+   "label": "Alfa geral",
+   "type": "float",
+   "default": 100,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "invertPoints_on",
+   "label": "Inverter pontos",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "rampScatter",
+   "label": "Dispersão",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 512,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "clipRgb_on",
+   "label": "Recortar pelo alfa (Clip RGB)",
+   "type": "switch",
+   "default": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 startPoint;\nlayout(color) uniform half4 startColor;\nuniform float startAlpha;\nuniform float2 endPoint;\nlayout(color) uniform half4 endColor;\nuniform float endAlpha;\nuniform float midpoint;\nuniform float masterAlpha;\nuniform float invertPoints_on;\nuniform float rampScatter;\nuniform float clipRgb_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat2 _nova_textureSize(sampler2D sampler, int level) { return size; }\nfloat2 _nova_textureSize(sampler2D sampler) { return size; }\nfloat4 _nova_texelFetch(sampler2D sampler, ivec2 uv, int level) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nfloat4 _nova_texelFetch(sampler2D sampler, ivec2 uv) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst int NONE=0,NORMAL=1,MULTIPLY=2,ADD=3,SCREEN=4,OVERLAY=5,DARKEN=6,COLOR_BURN=7,LINEAR_BURN=8,DARKER_COLOR=9,LIGHTEN=10,COLOR_DODGE=11,LIGHTER_COLOR=12,SOFT_LIGHT=13,HARD_LIGHT=14,LINEAR_LIGHT=15,VIVID_LIGHT=16,PIN_LIGHT=17,HARD_MIX=18,DIFFERENCE=19,EXCLUSION=20,SUBTRACT=21,DIVIDE=22,HUE=23,SATURATION=24,COLOR=25,LUMINOSITY=26,BEHIND=27,STENCIL_ALPHA=28;\nconst vec3 LUMA=vec3(0.299,0.587,0.114);\nconst float PI=3.141592653589793;\nfloat ruido(ivec2 p,int semente){\n    int u=int(p.y)*int(p.y)+int(semente)+int(p.x);\n    u=((u>>16)^u)*0x45d9f3b;\n    u=((u>>16)^u)*0x45d9f3b;\n    u=(u>>16)^u;\n    int m=int(u&511);\n    if((u&0x80000000)!=0&&m!=0)m-=512;\n    return float(m-256);\n}\nfloat parametro(vec2 d,vec2 v,float l2,int forma){\n    if(forma==1)return sqrt(dot(d,d)/l2);\n    if(forma==2){\n        if(d.x==0.0&&d.y==0.0)return 1.0;\n        return mod((atan(d.y,d.x)-atan(v.y,v.x))/(2.0*PI)+1.0,1.0);\n    }\n    if(forma==3)return abs(dot(d,v))/l2;\n    if(forma==4)return (abs(v.y*d.x-v.x*d.y)+abs(dot(d,v)))/l2;\n    return dot(d,v)/l2;\n}\nfloat dodge(float b,float s){\n    return b<=0.0?0.0:(s>=1.0?1.0:min(1.0,b/(1.0-s)));\n}\nfloat burn(float b,float s){\n    return b>=1.0?1.0:(s<=0.0?0.0:1.0-min(1.0,(1.0-b)/s));\n}\nfloat dodgeC(float b,float s){\n    return s>=1.0?1.0:(b<=0.0?0.0:min(1.0,b/(1.0-s)));\n}\nfloat burnC(float b,float s){\n    return s<=0.0?0.0:(b>=1.0?1.0:1.0-min(1.0,(1.0-b)/s));\n}\nfloat macia(float b,float s){\n    if(s<=0.5)return b-(1.0-2.0*s)*b*(1.0-b);\n    float d=b<=0.25?((16.0*b-12.0)*b+4.0)*b:sqrt(b);\n    return b+(2.0*s-1.0)*(d-b);\n}\nfloat canal(int m,float b,float s){\n    if(m==MULTIPLY)return b*s;\n    if(m==SCREEN)return 1.0-(1.0-b)*(1.0-s);\n    if(m==OVERLAY)return b<=0.5?2.0*b*s:1.0-2.0*(1.0-b)*(1.0-s);\n    if(m==DARKEN)return min(b,s);\n    if(m==COLOR_BURN)return burn(b,s);\n    if(m==LINEAR_BURN)return max(b+s-1.0,0.0);\n    if(m==LIGHTEN)return max(b,s);\n    if(m==COLOR_DODGE)return dodge(b,s);\n    if(m==SOFT_LIGHT)return macia(b,s);\n    if(m==HARD_LIGHT)return s<=0.5?2.0*b*s:1.0-2.0*(1.0-b)*(1.0-s);\n    if(m==LINEAR_LIGHT)return clamp(b+2.0*s-1.0,0.0,1.0);\n    if(m==VIVID_LIGHT)return s<=0.5?burnC(b,2.0*s):dodgeC(b,2.0*s-1.0);\n    if(m==PIN_LIGHT)return s<=0.5?min(b,2.0*s):max(b,2.0*s-1.0);\n    if(m==HARD_MIX)return (s<0.5?b+s>=1.0-1e-6:b+s>1.0+1e-6)?1.0:0.0;\n    if(m==DIFFERENCE)return abs(b-s);\n    if(m==EXCLUSION)return b+s-2.0*b*s;\n    if(m==SUBTRACT)return clamp(b-s,0.0,1.0);\n    if(m==DIVIDE)return s>0.0?min(b/s,1.0):(b>0.0?1.0:0.0);\n    return s;\n}\nvec3 cortarCor(vec3 c){\n    float l=dot(c,LUMA),n=min(c.r,min(c.g,c.b)),x=max(c.r,max(c.g,c.b));\n    if(n<0.0)c=l+(c-l)*l/max(l-n,1e-12);\n    if(x>1.0)c=l+(c-l)*(1.0-l)/max(x-l,1e-12);\n    return c;\n}\nvec3 comLuma(vec3 c,float l){\n    return cortarCor(c+(l-dot(c,LUMA)));\n}\nfloat satDe(vec3 c){\n    return max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));\n}\nvec3 comSat(vec3 c,float s){\n    float n=min(c.r,min(c.g,c.b)),x=max(c.r,max(c.g,c.b));\n    return x>n?(c-n)*s/(x-n):vec3(0.0);\n}\nfloat luma8(vec3 c){\n    return floor(dot(c,LUMA)*255.0+0.5);\n}\nvec3 componente(int m,vec3 b,vec3 s){\n    if(m==HUE)return comLuma(comSat(s,satDe(b)),dot(b,LUMA));\n    if(m==SATURATION)return comLuma(comSat(b,satDe(s)),dot(b,LUMA));\n    if(m==COLOR)return comLuma(s,dot(b,LUMA));\n    if(m==LUMINOSITY)return comLuma(b,dot(s,LUMA));\n    if(m==LIGHTER_COLOR)return luma8(s)>luma8(b)?s:b;\n    return luma8(s)<luma8(b)?s:b;\n}\nvec4 compor(int m,vec3 cs,float as_,vec3 cb,float ab){\n    if(m==NONE)return vec4(cs,as_);\n    vec3 pb=cb*ab,ps=cs*as_;\n    float uni=ab+as_-ab*as_;\n    vec3 cor;\n    float a=uni;\n    if(m==STENCIL_ALPHA)return vec4(cb,ab*as_);\n    if(m==NORMAL)cor=ps+(1.0-as_)*pb;\n    else if(m==BEHIND)cor=pb+(1.0-ab)*ps;\n    else if(m==ADD)cor=min(pb+ps,vec3(uni));\n    else if(m==HUE||m==SATURATION||m==COLOR||m==LUMINOSITY||m==LIGHTER_COLOR||m==DARKER_COLOR){\n        vec3 bl=uni>0.0?(pb+(1.0-ab)*ps)/uni:vec3(0.0);\n        cor=uni*mix(bl,clamp(componente(m,bl,cs),0.0,1.0),as_);\n    }\n    else {\n        vec3 f=vec3(canal(m,cb.r,cs.r),canal(m,cb.g,cs.g),canal(m,cb.b,cs.b));\n        cor=(1.0-as_)*pb+(1.0-ab)*ps+ab*as_*clamp(f,0.0,1.0);\n    }\n    return vec4(a>0.0?clamp(cor/a,0.0,1.0):vec3(0.0),a);\n}\nvoid _ac_main(){\n    ivec2 T=_nova_textureSize(0);\n    ivec2 pi=ivec2(min(floor(acScreenNorm*vec2(T)),vec2(T)-1.0));\n    vec4 camada=floor(_nova_texelFetch(pi,0)*255.0+0.5)/255.0;\n    ivec2 q=acEntradaDePe==1?ivec2(pi.x,T.y-1-pi.y):pi;\n    vec2 lado=vec2(T)/acEscalaDePixel;\n    vec2 p=vec2(q)/acEscalaDePixel;\n    vec2 ini=startPoint*lado,fim=endPoint*lado;\n    if(acEntradaDePe==1){\n        ini.y=lado.y-ini.y;\n        fim.y=lado.y-fim.y;\n    }\n    vec4 c0=vec4(floor(startColor.rgb*255.0+0.5),floor(masterAlpha*startAlpha/10000.0*255.0+1e-4));\n    vec4 c1=vec4(floor(endColor.rgb*255.0+0.5),floor(endAlpha*masterAlpha/10000.0*255.0+1e-4));\n    if((invertPoints_on>0.5)){\n        vec4 t0=c0;\n        c0=c1;\n        c1=t0;\n    }\n    vec2 v=fim-ini;\n    float l2=dot(v,v);\n    vec4 g;\n    if(l2==0.0){\n        g=c1;\n    }\n    else {\n        vec2 d=p-ini;\n        float t=parametro(d,v,l2,rampShape);\n        float m=midpoint*0.01;\n        t=m<t?1.0-((1.0-t)*0.5)/(1.0-m):(t*0.5)/m;\n        if(rampScatter>0.0){\n            int semente=int(rampScatter*rampScatter*256.0);\n            t+=ruido(q,semente)*(rampScatter*0.001/sqrt(l2));\n        }\n        t=clamp(t,0.0,1.0);\n        if(interpolation==1)t=(1.0-cos(t*PI))*0.5;\n        g=floor((c1-c0)*t+c0);\n    }\n    g/=255.0;\n    vec4 r=compor(blendMode,g.rgb,g.a,camada.rgb,camada.a);\n    if((clipRgb_on>0.5))r.a*=camada.a;\n    fragColor=r.a>0.0?r:vec4(0.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

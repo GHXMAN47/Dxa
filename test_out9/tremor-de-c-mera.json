@@ -1,0 +1,72 @@
+{
+ "id": "tremor-de-c-mera",
+ "name": "Tremor de câmera",
+ "description": "Sacode a imagem inteira em X, Y e giro, com frequência própria.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "amountX",
+   "label": "Amplitude X",
+   "type": "float",
+   "default": 0.01,
+   "min": 0,
+   "max": 0.15,
+   "step": 0.002,
+   "slider": true
+  },
+  {
+   "id": "amountY",
+   "label": "Amplitude Y",
+   "type": "float",
+   "default": 0.01,
+   "min": 0,
+   "max": 0.15,
+   "step": 0.002,
+   "slider": true
+  },
+  {
+   "id": "rotateAmount",
+   "label": "Amplitude de giro (°)",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 15,
+   "step": 0.2,
+   "slider": true
+  },
+  {
+   "id": "frequency",
+   "label": "Frequência (Hz)",
+   "type": "float",
+   "default": 4,
+   "min": 0.5,
+   "max": 20,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "roughness",
+   "label": "Aspereza",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.02,
+   "slider": true
+  },
+  {
+   "id": "seed",
+   "label": "Semente",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 99,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float amountX;\nuniform float amountY;\nuniform float rotateAmount;\nuniform float frequency;\nuniform float roughness;\nuniform float seed;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat tremor1D(float t,float faseInicial){\n    float s=float(seed)*0.37+faseInicial;\n    float a=sin(t*1.0+s*1.7);\n    float b=sin(t*1.618+s*3.1)*0.6;\n    float c=sin(t*2.414+s*5.9)*0.4;\n    float aspero=sin(t*7.0+s*11.3)*roughness*0.3;\n    return (a+b+c+aspero)/2.3;\n}\nvoid _ac_main (float2 acScreenNorm, float acTime){\n    float t=acTime*frequency;\n    vec2 translacao=vec2(tremor1D(t,0.0)*amountX,tremor1D(t,13.7)*amountY);\n    float ang=radians(tremor1D(t,7.3)*rotateAmount);\n    float cosA=cos(ang);\n    float sinA=sin(ang);\n    vec2 centro=vec2(0.5,0.5);\n    vec2 relativo=acScreenNorm-centro;\n    vec2 girado=vec2(relativo.x*cosA-relativo.y*sinA,relativo.x*sinA+relativo.y*cosA);\n    vec2 uv=girado+centro+translacao;\n    fragColor=_ac_tex(uv);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

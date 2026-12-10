@@ -1,0 +1,48 @@
+{
+ "id": "cortina-linear",
+ "name": "Cortina linear",
+ "description": "Revela ou esconde a camada por uma linha reta em qualquer ângulo.",
+ "category": "opacity",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "completion",
+   "label": "Transição (%)",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "angle",
+   "label": "Ângulo",
+   "type": "angle",
+   "default": 90,
+   "min": -180,
+   "max": 180,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "feather",
+   "label": "Suavidade da borda",
+   "type": "float",
+   "default": 0.02,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "invertWipe_on",
+   "label": "Inverter",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float completion;\nuniform float angle;\nuniform float feather;\nuniform float invertWipe_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec4 color=_ac_tex(acScreenNorm);\n    float rad=radians(angle);\n    vec2 axis=vec2(cos(rad),sin(rad));\n    vec2 centred=(acScreenNorm-0.5)*vec2(acAspect,1.0);\n    float support=max(0.5*(acAspect*abs(axis.x)+abs(axis.y)),0.0001);\n    float position=(dot(centred,axis)+support)/(2.0*support);\n    float cut=completion*0.01;\n    float soft=max(feather,0.0005);\n    float mask=smoothstep(cut-soft,cut+soft,position);\n    if((invertWipe_on>0.5))mask=1.0-mask;\n    fragColor=vec4(color.rgb,color.a*mask);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

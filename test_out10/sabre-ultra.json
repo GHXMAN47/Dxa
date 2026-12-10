@@ -1,0 +1,54 @@
+{
+ "id": "sabre-ultra",
+ "name": "Sabre (Ultra)",
+ "description": "Glow neon ao longo das bordas luminosas da camada.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "color",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ff66ccff"
+  },
+  {
+   "id": "threshold",
+   "label": "Limiar",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "width",
+   "label": "Largura",
+   "type": "float",
+   "default": 12,
+   "min": 1,
+   "max": 60,
+   "step": 0.5
+  },
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 2.5,
+   "min": 0,
+   "max": 8,
+   "step": 0.05
+  },
+  {
+   "id": "softness",
+   "label": "Suavidade",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 color;\nuniform float threshold;\nuniform float width;\nuniform float intensity;\nuniform float softness;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat luma(vec3 c){\n    return dot(c,vec3(0.2126,0.7152,0.0722));\n}\nvoid _ac_main (float2 acScreenNorm){\n    vec2 uv=acScreenNorm;\n    vec4 base=_ac_tex(uv);\n    float cx=float2(1.0) / size.x;\n    float cy=float2(1.0) / size.y;\n    float L0=luma(base.rgb)*base.a;\n    float glow=0.0;\n    float r=width;\n    for(int i=-3; i<=3; i++){\n        for(int j=-3; j<=3; j++){\n            if(i==0&&j==0)continue;\n            vec2 o=vec2(float(i),float(j))*r/3.0;\n            vec4 s=_ac_tex(uv+vec2(o.x*cx,o.y*cy));\n            float ls=luma(s.rgb)*s.a;\n            float edge=max(0.0,ls-threshold);\n            float dist=length(o);\n            float w=exp(-dist*dist/(r*r*(0.2+softness)));\n            glow+=edge*w;\n        }\n    }\n    glow=clamp(glow*intensity/24.0,0.0,4.0);\n    vec3 outRgb=base.rgb+color.rgb*glow;\n    fragColor=vec4(outRgb,max(base.a,min(1.0,glow)));\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

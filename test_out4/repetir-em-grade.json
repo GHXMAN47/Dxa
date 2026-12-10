@@ -1,0 +1,72 @@
+{
+ "id": "repetir-em-grade",
+ "name": "Repetir em grade",
+ "description": "Duplica a camada numa grade N×M, com espaçamento e defasagem.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "columns",
+   "label": "Colunas",
+   "type": "float",
+   "default": 3,
+   "min": 1,
+   "max": 12,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "rows",
+   "label": "Linhas",
+   "type": "float",
+   "default": 3,
+   "min": 1,
+   "max": 12,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "cellScale",
+   "label": "Tamanho dentro da célula",
+   "type": "float",
+   "default": 0.9,
+   "min": 0.1,
+   "max": 1.2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "gap",
+   "label": "Espaço entre",
+   "type": "float",
+   "default": 0,
+   "min": -0.5,
+   "max": 0.5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "fade",
+   "label": "Esmaecer pelo canto",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "phase",
+   "label": "Defasagem no tempo (s)",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 2,
+   "step": 0.05,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float columns;\nuniform float rows;\nuniform float cellScale;\nuniform float gap;\nuniform float fade;\nuniform float phase;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main(){\n    float colsF=max(float(int(columns+0.5)),1.0);\n    float rowsF=max(float(int(rows+0.5)),1.0);\n    vec2 grade=vec2(colsF,rowsF);\n    vec2 escalado=acScreenNorm*grade;\n    vec2 celula=floor(escalado);\n    vec2 dentro=fract(escalado);\n    float margem=clamp(gap*0.5,-0.4,0.4);\n    vec2 util=(dentro-margem)/max(1.0-2.0*margem,1e-4);\n    if(any(lessThan(util,vec2(0.0)))||any(greaterThan(util,vec2(1.0)))){\n        fragColor=vec4(0.0);\n        return;\n    }\n    vec2 uvNaCamada=(util-0.5)/max(cellScale,1e-4)+0.5;\n    if(any(lessThan(uvNaCamada,vec2(0.0)))||any(greaterThan(uvNaCamada,vec2(1.0)))){\n        fragColor=vec4(0.0);\n        return;\n    }\n    float d=(celula.x+celula.y*colsF)/max(colsF*rowsF,1.0);\n    float fasador=0.5+0.5*cos(6.2831853*(acTime/max(phase,1e-3)-d));\n    float opacidadeDaFase=phase>1e-3?mix(0.4,1.0,fasador):1.0;\n    vec2 centroCelula=(celula+0.5)/grade-0.5;\n    float distanciaAoCentro=length(centroCelula)/0.7071;\n    float opacidadeDoFade=mix(1.0,1.0-clamp(distanciaAoCentro,0.0,1.0),fade);\n    vec4 c=_ac_tex(uvNaCamada);\n    c*=opacidadeDaFase*opacidadeDoFade;\n    fragColor=c;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

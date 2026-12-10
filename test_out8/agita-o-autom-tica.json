@@ -1,0 +1,75 @@
+{
+ "id": "agita-o-autom-tica",
+ "name": "Agitação automática",
+ "description": "Move a camada aleatoriamente ao longo do tempo, dentro dos parâmetros especificados (o Auto-Shake do Alight Motion).",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "mag",
+   "label": "Magnitude",
+   "type": "float",
+   "default": 50,
+   "min": 0,
+   "max": 2000,
+   "step": 1
+  },
+  {
+   "id": "freq",
+   "label": "Frequência",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 16,
+   "step": 0.01
+  },
+  {
+   "id": "evolution",
+   "label": "Evolução",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 2000,
+   "step": 0.01
+  },
+  {
+   "id": "seed",
+   "label": "Semente",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 5,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Ângulo",
+   "type": "angle",
+   "default": 45,
+   "min": 0,
+   "max": 3600,
+   "step": 0.5
+  },
+  {
+   "id": "slack",
+   "label": "Folga",
+   "type": "float",
+   "default": 0.25,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "zshake",
+   "label": "Agitação em Z",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 2000,
+   "step": 1
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float mag;\nuniform float freq;\nuniform float evolution;\nuniform float seed;\nuniform float angle;\nuniform float slack;\nuniform float zshake;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    fragColor=_ac_tex(acScreenNorm);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

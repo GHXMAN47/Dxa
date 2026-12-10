@@ -1,0 +1,48 @@
+{
+ "id": "linear-color-key",
+ "name": "Linear Color Key",
+ "description": "O Linear Color Key do AE: distancia YCbCr ate a cor-chave com tolerancia e suavidade linear. EXATO.",
+ "category": "key",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "keyColor",
+   "label": "Key Color",
+   "type": "color",
+   "default": "#00b050"
+  },
+  {
+   "id": "mode",
+   "label": "Mode (0=Key 1=Keep)",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "tolerance",
+   "label": "Matching Tolerance",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "softness",
+   "label": "Matching Softness",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.001,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 keyColor;\nuniform float mode;\nuniform float tolerance;\nuniform float softness;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec3 rgbToYCbCr(vec3 c){\n    float Y=dot(c,vec3(0.299,0.587,0.114));\n    float Cb=(c.b-Y)*0.564+0.5;\n    float Cr=(c.r-Y)*0.713+0.5;\n    return vec3(Y,Cb,Cr);\n}\nvoid _ac_main(){\n    vec4 src=_ac_tex(acScreenNorm);\n    vec3 pxYCC=rgbToYCbCr(src.rgb);\n    vec3 keyYCC=rgbToYCbCr(keyColor.rgb);\n    float d=length(vec3(pxYCC.x-keyYCC.x,(pxYCC.y-keyYCC.y)*2.0,(pxYCC.z-keyYCC.z)*2.0));\n    float t=clamp((d-tolerance)/max(softness,0.001),0.0,1.0);\n    float a=mix(t,1.0-t,step(0.5,mode));\n    fragColor=vec4(src.rgb,src.a*a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

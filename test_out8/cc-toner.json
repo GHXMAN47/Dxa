@@ -1,0 +1,52 @@
+{
+ "id": "cc-toner",
+ "name": "CC Toner",
+ "description": "Pinta a imagem pela luminância com duas, três ou cinco cores, ou uma só, igual ao CC Toner do After Effects.",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "highlights",
+   "label": "Highlights",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "brights",
+   "label": "Brights",
+   "type": "color",
+   "default": "#c0aa78"
+  },
+  {
+   "id": "midtones",
+   "label": "Midtones",
+   "type": "color",
+   "default": "#806446"
+  },
+  {
+   "id": "darktones",
+   "label": "Darktones",
+   "type": "color",
+   "default": "#40320a"
+  },
+  {
+   "id": "shadows",
+   "label": "Shadows",
+   "type": "color",
+   "default": "#000000"
+  },
+  {
+   "id": "blendOriginal",
+   "label": "Blend w. Original",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 highlights;\nlayout(color) uniform half4 brights;\nlayout(color) uniform half4 midtones;\nlayout(color) uniform half4 darktones;\nlayout(color) uniform half4 shadows;\nuniform float blendOriginal;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat _nova_uintBitsToFloat(int x) { return intBitsToFloat(x); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat mul (float a,float b, float um){\n    return (a*b)*um;\n}\nvec3 nivel(vec4 c){\n    return floor(clamp(c.rgb,0.0,1.0)*255.0+0.5);\n}\nvec3 misturar(vec3 a,vec3 b,float t){\n    return trunc(vec3(mul(b.r-a.r,t, um),mul(b.g-a.g,t, um),mul(b.b-a.b,t, um))+a);\n}\nvoid _ac_main (float um){\n    um=float(min(acIterationCount,1));\n    vec4 fonte=_ac_tex(acScreenNorm);\n    vec3 c=nivel(fonte);\n    float b=clamp(blendOriginal,0.0,1.0);\n    b=floor(b*65536.0+0.5)/65536.0;\n    if(b>=1.0){\n        fragColor=vec4(c/255.0,fonte.a);\n        return;\n    }\n    vec3 p0,p1,p2,p3,p4;\n    int n;\n    float escala;\n    if(tones==0){\n        n=2;\n        escala=_nova_uintBitsToFloat(0x3b808081);\n        p0=nivel(shadows);\n        p1=nivel(highlights);\n        p2=p1;\n        p3=p1;\n        p4=p1;\n    }\n    else if(tones==2){\n        n=5;\n        escala=_nova_uintBitsToFloat(0x3c808081);\n        p0=nivel(shadows);\n        p1=nivel(darktones);\n        p2=nivel(midtones);\n        p3=nivel(brights);\n        p4=nivel(highlights);\n    }\n    else if(tones==3){\n        n=1;\n        escala=0.0;\n        p0=nivel(midtones);\n        p1=p0;\n        p2=p0;\n        p3=p0;\n        p4=p0;\n    }\n    else {\n        n=3;\n        escala=_nova_uintBitsToFloat(0x3c008081);\n        p0=nivel(shadows);\n        p1=nivel(midtones);\n        p2=nivel(highlights);\n        p3=p2;\n        p4=p2;\n    }\n    float luma=(mul(c.r,_nova_uintBitsToFloat(0x3e991687), um)+mul(c.g,_nova_uintBitsToFloat(0x3f1645a2), um))+mul(c.b,_nova_uintBitsToFloat(0x3de978d5), um);\n    float f=mul(luma,escala, um);\n    int i=clamp(int(floor(f)),0,max(n-2,0));\n    float t=f-float(i);\n    vec3 a=i==0?p0:(i==1?p1:(i==2?p2:p3));\n    vec3 z=i==0?p1:(i==1?p2:(i==2?p3:p4));\n    vec3 cor=misturar(a,z,t);\n    if(b!=0.0)cor=misturar(cor,c,b);\n    fragColor=vec4(cor/255.0,fonte.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float um = float(0);\n    _ac_main(acScreenNorm, um);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

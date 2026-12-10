@@ -1,0 +1,32 @@
+{
+ "id": "effect-blur-gaussian-blur-nv",
+ "name": "Effect Blur Gaussian Blur (NV)",
+ "description": "NodeVideo effect 'NodeVideo/Effect_Blur_gaussian_blur', decompiled do bundle .unity3d.",
+ "category": "blur",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "_z",
+   "label": "Z",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_amount",
+   "label": "Amount",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float _z;\nuniform float _amount;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nbool u_xlatb12;\nvoid _ac_main (float2 acScreenNorm, float2 acTamanhoDaTela, vec4 u_xlat0, vec4 u_xlat1, ivec2 u_xlati2, vec4 u_xlat3, int u_xlati8, float u_xlat12){\n    u_xlat0.y=0.0;\n    u_xlat1.x=float(0.0);\n    u_xlat1.y=float(0.0);\n    u_xlat1.z=float(0.0);\n    u_xlat1.w=float(0.0);\n    u_xlati8=int(0xFFFFFFEC);\n    {\n        for(int _ac_l1=0; _ac_l1<1024; _ac_l1++){\n            if(!(true))break;\n            {\n                u_xlatb12=20<u_xlati8;\n                if(u_xlatb12){\n                    break;\n                }\n                u_xlati2.xy=ivec2(u_xlati8)+ivec2(20,1);\n                u_xlat12=float(u_xlati8);\n                u_xlat0.x=u_xlat12*_amount;\n                u_xlat0.xw=acScreenNorm.xy*acTamanhoDaTela.xy+u_xlat0.xy;\n                u_xlat0.xw=u_xlat0.xw/acTamanhoDaTela.xy;\n                u_xlat3=_ac_tex(u_xlat0.xw);\n                u_xlat1=vec4(_kernel[u_xlati2.x])*u_xlat3+u_xlat1;\n                u_xlati8=u_xlati2.y;\n            }\n        }\n    }\n    fragColor=u_xlat1/vec4(vec4(_z,_z,_z,_z));\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float2 acTamanhoDaTela = size;\n    vec4 u_xlat0 = vec4(0);\n    vec4 u_xlat1 = vec4(0);\n    ivec2 u_xlati2 = ivec2(0);\n    vec4 u_xlat3 = vec4(0);\n    int u_xlati8 = int(0);\n    float u_xlat12 = float(0);\n    _ac_main(acScreenNorm, acTamanhoDaTela, u_xlat0, u_xlat1, u_xlati2, u_xlat3, u_xlati8, u_xlat12);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

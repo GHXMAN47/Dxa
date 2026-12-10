@@ -1,0 +1,48 @@
+{
+ "id": "an-is-fractais-neon-ultra-motion",
+ "name": "Anéis Fractais Neon (Ultra Motion)",
+ "description": "Anéis fractais em neon — padrão kaleidoscópico vibrante.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "depth",
+   "label": "Profundidade",
+   "type": "float",
+   "default": 4,
+   "min": 1,
+   "max": 8,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "glow",
+   "label": "Brilho",
+   "type": "float",
+   "default": 1.2,
+   "min": 0,
+   "max": 3,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "hue",
+   "label": "Matiz",
+   "type": "color",
+   "default": "#ffff40ff"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float depth;\nuniform float speed;\nuniform float glow;\nlayout(color) uniform half4 hue;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec3 hsv2rgb(vec3 c){\n    vec4 K=vec4(1.0,2.0/3.0,1.0/3.0,3.0);\n    vec3 p=abs(fract(c.xxx+K.xyz)*6.0-K.www);\n    return c.z*mix(K.xxx,clamp(p-K.xxx,0.0,1.0),c.y);\n}\nvoid _ac_main (float2 acScreenNorm, float acTime){\n    vec2 uv=acScreenNorm-0.5;\n    vec4 src=_ac_tex(acScreenNorm);\n    float t=acTime*speed;\n    vec3 acc=vec3(0.0);\n    int d=int(depth);\n    for(int i=0; i<8; i++){\n        if(i>=d)break;\n        float fi=float(i+1);\n        float r=length(uv)*fi*4.0+t*fi;\n        float ring=abs(sin(r));\n        ring=pow(ring,32.0);\n        acc+=hsv2rgb(vec3(fract(r*0.1+t),0.9,1.0))*ring/fi;\n    }\n    vec3 col=src.rgb+acc*hue.rgb*hue.a*glow;\n    fragColor=vec4(col,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

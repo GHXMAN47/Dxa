@@ -1,0 +1,18 @@
+{
+ "id": "cor-de-preenchimento-node",
+ "name": "Cor de preenchimento (Node)",
+ "description": "Pinta a camada de uma cor, mantendo o recorte dela, ou multiplica e soma a cor (o Fill Color do Node Video).",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "fillColor",
+   "label": "Cor de preenchimento",
+   "type": "color",
+   "default": "#ffffff"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 fillColor;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nivec2 _nova_textureSize(int texUnit, int level) { return ivec2(size); }\nivec2 _nova_textureSize(int texUnit) { return ivec2(size); }\nfloat4 _nova_texelFetch(int texUnit, ivec2 uv, int level) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nfloat4 _nova_texelFetch(int texUnit, ivec2 uv) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nfloat _nova_uintBitsToFloat(int x) { return intBitsToFloat(x); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat oitoBits(float k){\n    int n=int(k);\n    if(n==0)return 0.0;\n    if(n==255)return 1.0;\n    int j=0;\n    for(int i=1; i<8; i++)if(n>=(1<<int(i)))j=i;\n    int e=31-j;\n    int q=((n<<int(e))+127)/255;\n    return _nova_uintBitsToFloat((int(150-e)<<23)+(q-0x800000));\n}\nvec3 oitoBits3(vec3 k){\n    return vec3(oitoBits(k.r),oitoBits(k.g),oitoBits(k.b));\n}\nvec3 linear(vec3 c){\n    return mix(c/12.92,pow((c+0.055)/1.055,vec3(2.4)),step(vec3(0.04045),c));\n}\nvec3 srgb(vec3 l){\n    l=clamp(l,0.0,1.0);\n    return mix(l*12.92,1.055*pow(l,vec3(1.0/2.4))-0.055,step(vec3(0.0031308),l));\n}\nvec3 bytesSrgb(vec3 l){\n    return floor(srgb(l)*255.0+0.5);\n}\nvoid _ac_main(){\n    ivec2 T=_nova_textureSize(0,0);\n    vec4 c=_nova_texelFetch(0,ivec2(min(floor(acScreenNorm*vec2(T)),vec2(T)-1.0)),0);\n    vec3 s=c.a>=1.0?linear(c.rgb):linear(oitoBits3(bytesSrgb(linear(c.rgb)*c.a)));\n    float sa=c.a;\n    vec3 f=fillColor.rgb*0.305306017+0.682171106;\n    f=fillColor.rgb*f+0.0125228781;\n    f=f*fillColor.rgb;\n    vec4 o;\n    if(fillBlend==1){\n        o=vec4(s*f,sa*fillColor.a);\n    }\n    else if(fillBlend==2){\n        o=vec4(s+f,sa*(sa+fillColor.a));\n    }\n    else {\n        o=vec4(f,sa*fillColor.a);\n    }\n    o=clamp(o,0.0,1.0);\n    vec3 kc=bytesSrgb(o.rgb*o.a);\n    float ka=floor(o.a*o.a*255.0+0.5);\n    if(ka<=0.0){\n        fragColor=vec4(0.0);\n        return;\n    }\n    if(ka>=255.0){\n        fragColor=vec4(oitoBits3(kc),1.0);\n        return;\n    }\n    float a=oitoBits(ka);\n    fragColor=vec4(srgb(min(linear(oitoBits3(kc))/a,vec3(1.0))),a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

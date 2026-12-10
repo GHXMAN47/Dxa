@@ -1,0 +1,88 @@
+{
+ "id": "ondas-de-r-dio",
+ "name": "Ondas de rádio",
+ "description": "Anéis concêntricos que nascem num ponto e se espalham para fora.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "centerAt",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "count",
+   "label": "Quantidade",
+   "type": "float",
+   "default": 5,
+   "min": 1,
+   "max": 12,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.6,
+   "min": 0.05,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "spacing",
+   "label": "Intervalo",
+   "type": "float",
+   "default": 0.6,
+   "min": 0.05,
+   "max": 3,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "thickness",
+   "label": "Espessura",
+   "type": "float",
+   "default": 0.004,
+   "min": 0.001,
+   "max": 0.05,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "ringColor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffb3e6ff"
+  },
+  {
+   "id": "glow",
+   "label": "Halo",
+   "type": "float",
+   "default": 1.2,
+   "min": 0,
+   "max": 4,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "fade",
+   "label": "Desvanecer",
+   "type": "float",
+   "default": 0.9,
+   "min": 0,
+   "max": 2,
+   "step": 0.05,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float2 centerAt;\nuniform float count;\nuniform float speed;\nuniform float spacing;\nuniform float thickness;\nlayout(color) uniform half4 ringColor;\nuniform float glow;\nuniform float fade;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst int MAXIMO_DE_ANEIS=12;\nvoid _ac_main(){\n    vec4 original=_ac_tex(acScreenNorm);\n    vec2 p=(acScreenNorm-centerAt)*vec2(acAspect,1.0);\n    float d=length(p);\n    float duracao=spacing*float(count);\n    int quantos=clamp(int(count+0.5),1,MAXIMO_DE_ANEIS);\n    float melhorMiolo=0.0;\n    float melhorHalo=0.0;\n    for(int k=0; k<MAXIMO_DE_ANEIS; k++){\n        if(k>=quantos)break;\n        float fase=acTime/max(duracao,1e-4)+float(k)/float(quantos);\n        float idade=fract(fase)*duracao;\n        float raio=idade*speed;\n        float velhice=idade/max(duracao,1e-4);\n        float opacidade=pow(1.0-clamp(velhice,0.0,1.0),max(fade,1e-4));\n        float esp=thickness*(1.0-0.4*velhice);\n        float distanciaAoAnel=abs(d-raio);\n        float miolo=(1.0-smoothstep(0.0,esp,distanciaAoAnel))*opacidade;\n        float halo=exp(-distanciaAoAnel/max(esp*7.0,1e-5))*glow*opacidade;\n        melhorMiolo=max(melhorMiolo,miolo);\n        melhorHalo=max(melhorHalo,halo);\n    }\n    vec3 cor=ringColor.rgb*(melhorMiolo+melhorHalo);\n    float alfa=clamp(max(melhorMiolo,melhorHalo*0.7),0.0,1.0)*ringColor.a;\n    vec4 desenhado=vec4(cor,alfa);\n    float saidaAlfa=desenhado.a+original.a*(1.0-desenhado.a);\n    vec3 saidaCor=saidaAlfa>0.0?(desenhado.rgb*desenhado.a+original.rgb*original.a*(1.0-desenhado.a))/saidaAlfa:vec3(0.0);\n    fragColor=vec4(saidaCor,saidaAlfa);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

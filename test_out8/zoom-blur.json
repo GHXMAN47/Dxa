@@ -1,0 +1,52 @@
+{
+ "id": "zoom-blur",
+ "name": "Zoom Blur",
+ "description": "Radial blur that samples outward from a centre point. Reads as a fast dolly or a punch-in.",
+ "category": "blur",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "centerX",
+   "label": "Centre X",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Zoom"
+  },
+  {
+   "id": "centerY",
+   "label": "Centre Y",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Zoom"
+  },
+  {
+   "id": "amount",
+   "label": "Amount",
+   "type": "float",
+   "default": 0.06,
+   "min": 0,
+   "max": 0.4,
+   "step": 0.001,
+   "section": "Zoom"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Zoom"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float centerX;\nuniform float centerY;\nuniform float amount;\nuniform float mixAmt;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nconst int TAPS=12;\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec2 c=vec2(centerX,centerY);\n    vec4 sum=vec4(0.0);\n    for(int i=0; i<TAPS; i++){\n        float t=float(i)/float(TAPS-1);\n        float sc=1.0-amount*t*mixAmt;\n        vec2 p=c+(uv-c)*sc;\n        sum+=_ac_tex(p);\n    }\n    _ac_out=sum/float(TAPS);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

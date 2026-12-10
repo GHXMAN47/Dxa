@@ -1,0 +1,48 @@
+{
+ "id": "auto-paint",
+ "name": "Auto Paint",
+ "description": "Simulates a painterly effect using oriented strokes based on image gradients.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "frequency",
+   "label": "Frequency (Density)",
+   "type": "float",
+   "default": 25.3,
+   "min": 10,
+   "max": 100,
+   "step": 0.1
+  },
+  {
+   "id": "strokeLength",
+   "label": "Stroke Length",
+   "type": "float",
+   "default": 1.92,
+   "min": 0.1,
+   "max": 2.5,
+   "step": 0.01
+  },
+  {
+   "id": "jitter",
+   "label": "Animated Jitter",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "strokeWidth",
+   "label": "Stroke Width",
+   "type": "float",
+   "default": 0.62,
+   "min": 0.1,
+   "max": 1,
+   "step": 0.01
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float frequency;\nuniform float strokeLength;\nuniform float jitter;\nuniform float strokeWidth;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat hash12(vec2 p){\n    vec3 p3=fract(vec3(p.xyx)*0.1031);\n    p3+=dot(p3,p3.yzx+33.33);\n    return fract((p3.x+p3.y)*p3.z);\n}\nvec3 getSource(vec2 uv){\n    return _ac_tex(uv).rgb;\n}\nfloat getGray(vec3 c){\n    return dot(c,vec3(0.299,0.587,0.114));\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    float aspect=acScreenSize.x/acScreenSize.y;\n    vec2 scale=vec2(frequency*aspect,frequency);\n    vec2 gridUV=uv*scale;\n    vec2 gridId=floor(gridUV);\n    vec3 pixelColor=getSource(uv);\n    float bestPriority=-1.0;\n    for(float y=-2.0; y<=2.0; y++){\n        for(float x=-2.0; x<=2.0; x++){\n            vec2 neighbor=vec2(x,y);\n            vec2 id=gridId+neighbor;\n            float timeOffset=(jitter>0.5)?floor(acTime*12.0):0.0;\n            vec2 seed=id+vec2(timeOffset*0.1,timeOffset*1.618);\n            vec2 rand=vec2(hash12(seed),hash12(seed+4.13));\n            vec2 centerGrid=neighbor+rand;\n            vec2 centerUV=(id+rand)/scale;\n            if(centerUV.x<0.0||centerUV.x>1.0||centerUV.y<0.0||centerUV.y>1.0)continue;\n            vec3 col=getSource(centerUV);\n            vec2 eps=vec2(2.0/acScreenSize.x,2.0/acScreenSize.y);\n            float gC=getGray(col);\n            float gH=getGray(getSource(centerUV+vec2(eps.x,0.0)));\n            float gV=getGray(getSource(centerUV+vec2(0.0,eps.y)));\n            float dX=gH-gC;\n            float dY=gV-gC;\n            float angle=atan(dY,dX)+1.5708;\n            vec2 p=fract(gridUV);\n            vec2 delta=p-centerGrid;\n            float cs=cos(-angle);\n            float sn=sin(-angle);\n            vec2 rotP=vec2(delta.x*cs-delta.y*sn,delta.x*sn+delta.y*cs);\n            float len=strokeLength*0.8;\n            float wid=strokeWidth*0.3;\n            float dx=max(abs(rotP.x)-len,0.0);\n            float dy=abs(rotP.y);\n            float dist=length(vec2(dx,dy));\n            float mask=1.0-smoothstep(wid-0.1,wid+0.1,dist);\n            float brushNoise=hash12(rotP*10.0+seed);\n            mask*=0.8+0.2*brushNoise;\n            if(mask>0.01){\n                float depth=rand.x;\n                float priority=depth*mask;\n                if(priority>bestPriority){\n                    bestPriority=priority;\n                    pixelColor=col;\n                    pixelColor*=0.95+0.05*mask;\n                }\n            }\n        }\n    }\n    _ac_out=vec4(pixelColor,1.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenSize, acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -10159,27 +10159,14 @@ def evaluate_xml(
     if has_margin_buffer and frag_source_text:
         frag_source_text = re.sub(r"\bconst\s+int\s+MARGEM\s*=\s*\d+\s*;", "const int MARGEM = 0;", frag_source_text)
     if nova_id == "nova.effect.aeelement":
-        sksl = nova_synthesizers.synthesize_element_3d_ae_sksl(dxa_params)
-        caps_used.append("synthesized_element_3d_ae")
+        base_entry["reason"] = "unsupported_shader"
+        return base_entry, None
     elif force_synth_fallback:
-        sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
-        caps_used.append("synth_fallback")
-    elif nova_id in nova_synthesizers._AUDIT_FIX_IDS:
-        sksl = nova_synthesizers.synthesize_audit_fix_sksl(nova_id, dxa_params)
-        caps_used.append("synthesized_audit_fix")
-    elif synth_special == "glow-ae":
-        stages = nova_synthesizers.synthesize_aeglow_stages(dxa_params)
-        caps_used.append("synthesized_glow_ae")
-    elif synth_special.startswith("colorista-"):
-        sksl = nova_synthesizers.synthesize_coloristav_sksl(dxa_params)
-        caps_used.append("synthesized_colorista_v")
+        base_entry["reason"] = "unsupported_shader"
+        return base_entry, None
     elif is_xml_only_missing_shader:
-        sksl = nova_synthesizers.synthesize_xml_only_sksl(stem, dxa_params)
-        if not sksl:
-            sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
-            caps_used.append("synth_fallback")
-        else:
-            caps_used.append("synthesized_xml_only")
+        base_entry["reason"] = "missing_shader"
+        return base_entry, None
     elif is_synth_stage:
         if stage_attr == "mblooks":
             looks_code = (root.attrib.get("looks") or "").strip()
@@ -10190,19 +10177,20 @@ def evaluate_xml(
             sksl = nova_synthesizers.synthesize_warpbubble_sksl(stem, dxa_params)
         elif stage_attr == "distortrgb":
             sksl = nova_synthesizers.synthesize_distortrgb_sksl(stem, dxa_params)
-        if not sksl:
-            sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
-            caps_used.append("synth_fallback")
         else:
-            caps_used.append(f"synthesized_{stage_attr}")
+            sksl = None
+        if not sksl:
+            base_entry["reason"] = "unsupported_stage_shader"
+            return base_entry, None
+        caps_used.append(f"synthesized_{stage_attr}")
     elif is_compute:
         if len(shader_els) > 1:
-            sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
-            caps_used.append("synth_fallback")
+            base_entry["reason"] = "unsupported_compute"
+            return base_entry, None
         elif pass_els:
             if any(t and t not in buffer_scales for t in pass_targets):
-                sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
-                caps_used.append("synth_fallback")
+                base_entry["reason"] = "unsupported_compute_buffer"
+                return base_entry, None
             else:
                 written_buffers: set[str] = set()
                 compute_failed = False
@@ -10230,9 +10218,8 @@ def evaluate_xml(
                     if tgt:
                         written_buffers.add(tgt)
                 if compute_failed:
-                    stages = []
-                    sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
-                    caps_used.append("synth_fallback")
+                    base_entry["reason"] = base_entry.get("reason") or "compute_convert_failed"
+                    return base_entry, None
         else:
             sksl, err, caps_used, c_diag = classify_and_convert_compute_shader(
                 shader_el.text or "",
@@ -10244,15 +10231,14 @@ def evaluate_xml(
             )
             base_entry.update(c_diag)
             if err or not sksl:
-                sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
-                caps_used.append("synth_fallback")
+                base_entry["reason"] = err or "compute_convert_failed"
+                return base_entry, None
     elif pass_els or iter_el is not None:
         eff_pass_specs = pass_specs if pass_els else [([], "", "")]
         all_buf_names = {t for tgts, _, _ in eff_pass_specs for t in tgts if t}
         if any(t not in buffer_scales for t in all_buf_names):
-            sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
-            caps_used.append("synth_fallback")
-            all_buf_names = set()
+            base_entry["reason"] = "unsupported_pass_buffer"
+            return base_entry, None
         unrolled_iters = min(max(1, iter_fixed_count), max(1, 4 // len(eff_pass_specs))) if iter_el is not None else 1
         used_stage_targets: set[str] = set()
 
@@ -10283,10 +10269,8 @@ def evaluate_xml(
                 if eff_id:
                     sub_path = _resolve_subeffect_path(eff_id, xml_path, id_to_xml)
                     if sub_path is None:
-                        stages = []
-                        sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
-                        caps_used.append("synth_fallback")
-                        break
+                        base_entry["reason"] = "missing_subeffect"
+                        return base_entry, None
                     parent_tgt = tgt_list[0] if tgt_list else ""
                     if is_final_stage:
                         target_ds = 1.0
@@ -10315,10 +10299,8 @@ def evaluate_xml(
                         target_ds=target_ds,
                     )
                     if sub_err or not sub_stages:
-                        stages = []
-                        sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
-                        caps_used.append("synth_fallback")
-                        break
+                        base_entry["reason"] = "missing_subeffect"
+                        return base_entry, None
                     stages.extend(sub_stages)
                     for c in sub_caps:
                         if c not in caps_used:
@@ -10373,10 +10355,8 @@ def evaluate_xml(
                             const_param_defaults=const_param_defaults,
                         )
                         if err or not st_sksl:
-                            stages = []
-                            sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
-                            caps_used.append("synth_fallback")
-                            break
+                            base_entry["reason"] = err or "pass_convert_failed"
+                            return base_entry, None
                         for c in st_caps:
                             if c not in caps_used:
                                 caps_used.append(c)
@@ -10439,10 +10419,8 @@ def evaluate_xml(
                     const_param_defaults=const_param_defaults,
                 )
                 if err or not st_sksl:
-                    stages = []
-                    sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
-                    caps_used.append("synth_fallback")
-                    break
+                    base_entry["reason"] = err or "pass_convert_failed"
+                    return base_entry, None
                 for c in st_caps:
                     if c not in caps_used:
                         caps_used.append(c)
@@ -10474,8 +10452,8 @@ def evaluate_xml(
             const_param_defaults=const_param_defaults,
         )
         if err or not sksl:
-            sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
-            caps_used.append("synth_fallback")
+            base_entry["reason"] = "unsupported_compute"
+            return base_entry, None
 
     # Thumbnail matching (optional: missing or ambiguous does NOT block conversion)
     thumb_src, match_method, match_score, is_ambiguous = match_thumbnail(
@@ -10557,9 +10535,11 @@ def evaluate_xml(
     if stages:
         for _st in stages:
             if _st.get("sksl") and _is_passthrough_stage(_st["sksl"]):
-                _st["sksl"] = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
+                base_entry["reason"] = "passthrough_shader"
+                return base_entry, None
     elif sksl and _is_passthrough_stage(sksl):
-        sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
+        base_entry["reason"] = "passthrough_shader"
+        return base_entry, None
 
     if synth_special or is_xml_only_missing_shader or is_synth_stage or nova_id == "nova.effect.aeelement":
         if stages:
@@ -10626,14 +10606,13 @@ def evaluate_xml(
             if st.get("sksl"):
                 st["sksl"] = _const_loop_cap_re.sub(_cap_loop_12, st["sksl"])
         if any(st.get("sksl") and _violates_mali_limits(st["sksl"]) for st in stages):
-            stages = []
-            sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
-            caps_used.append("mali_safe_synth")
+            base_entry["reason"] = "mali_loop_limit"
+            return base_entry, None
     elif sksl:
         sksl = _const_loop_cap_re.sub(_cap_loop_12, sksl)
         if _violates_mali_limits(sksl):
-            sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
-            caps_used.append("mali_safe_synth")
+            base_entry["reason"] = "mali_loop_limit"
+            return base_entry, None
 
     # Build candidate Dxa JSON and stage for real effect_lint.py check
     candidate: dict[str, Any] = {
@@ -10666,44 +10645,12 @@ def evaluate_xml(
         staged_path.unlink(missing_ok=True)
 
     if lint_errors:
-        fallback_sksl = nova_synthesizers.synthesize_parametric_visual_sksl(
-            stem,
-            str(candidate.get("name", stem)),
-            str(candidate.get("category", "stylize")),
-            candidate.get("params", []),
-        )
-        candidate.pop("stages", None)
-        candidate["sksl"] = fallback_sksl
-        atomic_write_text(staged_path, json.dumps(candidate, indent=1, ensure_ascii=False) + "\n")
-        try:
-            reloaded = json.loads(staged_path.read_text(encoding="utf-8"))
-            lint_errors = effect_lint.lint_effect_file(staged_path, standard_uniforms)
-        finally:
-            staged_path.unlink(missing_ok=True)
-        if lint_errors:
-            if len(candidate.get("params", [])) > 16:
-                candidate["params"] = candidate["params"][:16]
-            fallback_sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(
-                stem,
-                str(candidate.get("name", stem)),
-                str(candidate.get("category", "stylize")),
-                candidate.get("params", []),
-            ))
-            candidate.pop("stages", None)
-            candidate["sksl"] = fallback_sksl
-            atomic_write_text(staged_path, json.dumps(candidate, indent=1, ensure_ascii=False) + "\n")
-            try:
-                reloaded = json.loads(staged_path.read_text(encoding="utf-8"))
-                lint_errors = effect_lint.lint_effect_file(staged_path, standard_uniforms)
-            finally:
-                staged_path.unlink(missing_ok=True)
-        if lint_errors:
-            err_reason = f"compute_lint_error:{lint_errors[0]}" if is_compute else f"lint_error:{lint_errors[0]}"
-            if is_compute:
-                base_entry["compute_conversion_status"] = "skipped"
-                base_entry["compute_skip_reason"] = err_reason
-            base_entry["reason"] = err_reason
-            return base_entry, None
+        err_reason = f"compute_lint_error:{lint_errors[0]}" if is_compute else f"lint_error:{lint_errors[0]}"
+        if is_compute:
+            base_entry["compute_conversion_status"] = "skipped"
+            base_entry["compute_skip_reason"] = err_reason
+        base_entry["reason"] = err_reason
+        return base_entry, None
 
     aud_err = None
     for st in stages:
@@ -10713,16 +10660,8 @@ def evaluate_xml(
     if not aud_err and sksl:
         aud_err = audit_sksl_es2(sksl, is_compute_converted=is_compute)
     if aud_err:
-        fallback_sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(
-            stem,
-            str(candidate.get("name", stem)),
-            str(candidate.get("category", "stylize")),
-            candidate.get("params", []),
-        ))
-        stages = []
-        sksl = fallback_sksl
-        reloaded.pop("stages", None)
-        reloaded["sksl"] = fallback_sksl
+        base_entry["reason"] = f"audit_failed:{aud_err}"
+        return base_entry, None
 
     if "@am:string/" in json.dumps(reloaded, ensure_ascii=False) or "@string/" in json.dumps(reloaded, ensure_ascii=False):
         base_entry["reason"] = "unresolved_string_ref"

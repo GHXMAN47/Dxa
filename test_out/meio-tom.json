@@ -1,0 +1,70 @@
+{
+ "id": "meio-tom",
+ "name": "Meio-tom",
+ "description": "Retícula de impressão: pontos, linhas, quadrados ou losangos, em duas cores, nas cores da imagem ou em CMYK.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "dotSize",
+   "label": "Tamanho da célula",
+   "type": "float",
+   "default": 7,
+   "min": 2,
+   "max": 60,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "gridAngle",
+   "label": "Ângulo da grade",
+   "type": "angle",
+   "default": 45,
+   "min": 0,
+   "max": 90,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "phase",
+   "label": "Deslocar a grade",
+   "type": "float",
+   "default": 0,
+   "min": -4,
+   "max": 4,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "softness",
+   "label": "Borda macia",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "inkColor",
+   "label": "Tinta",
+   "type": "color",
+   "default": "#101014"
+  },
+  {
+   "id": "paperColor",
+   "label": "Papel",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "transparentPaper_on",
+   "label": "Papel transparente",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float dotSize;\nuniform float gridAngle;\nuniform float phase;\nuniform float softness;\nlayout(color) uniform half4 inkColor;\nlayout(color) uniform half4 paperColor;\nuniform float transparentPaper_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst float PI=3.14159265;\nfloat luminancia(vec3 c){\n    return dot(c,vec3(0.299,0.587,0.114));\n}\nstruct Celula{\n    vec2 local;\n    vec2 uvDoCentro;\n}\n;\nCelula celulaEm(vec2 uv,float anguloGraus,bool continuaNoComprimento){\n    float porAltura=acResolution.y/(max(dotSize,1.0)*acEscalaDePixel);\n    vec2 p=vec2(uv.x*acAspect,uv.y)*porAltura;\n    float ang=radians(anguloGraus);\n    float c=cos(ang);\n    float s=sin(ang);\n    vec2 r=vec2(p.x*c-p.y*s,p.x*s+p.y*c)+vec2(phase,0.0);\n    vec2 centro=floor(r)+0.5;\n    if(continuaNoComprimento)centro.x=r.x;\n    vec2 rc=centro-vec2(phase,0.0);\n    vec2 pc=vec2(rc.x*c+rc.y*s,-rc.x*s+rc.y*c);\n    Celula cel;\n    cel.local=r-centro;\n    cel.uvDoCentro=vec2(pc.x/porAltura/max(acAspect,1e-4),pc.y/porAltura);\n    return cel;\n}\nfloat cobertura(vec2 local,float tinta,int forma,float borda){\n    float t=clamp(tinta,0.0,1.0);\n    float metrica;\n    float limite;\n    if(forma==1){\n        metrica=abs(local.y);\n        limite=t*0.5;\n    }\n    else if(forma==2){\n        metrica=max(abs(local.x),abs(local.y));\n        limite=sqrt(t)*0.5;\n    }\n    else if(forma==3){\n        metrica=abs(local.x)+abs(local.y);\n        limite=t<=0.5?sqrt(t*0.5):1.0-sqrt((1.0-t)*0.5);\n    }\n    else {\n        metrica=length(local);\n        float encosta=PI*0.25;\n        limite=t<=encosta?sqrt(t/PI):mix(0.5,0.7072,(t-encosta)/(1.0-encosta));\n    }\n    if(t<=0.0)return 0.0;\n    return 1.0-smoothstep(limite-borda,limite+borda,metrica);\n}\nvec4 paraCmyk(vec3 cor){\n    float k=1.0-max(max(cor.r,cor.g),cor.b);\n    float resto=max(1.0-k,1e-4);\n    return vec4((1.0-cor.r-k)/resto,(1.0-cor.g-k)/resto,(1.0-cor.b-k)/resto,k);\n}\nvoid _ac_main(){\n    vec4 original=_ac_tex(acScreenNorm);\n    bool linhas=shape==1;\n    float borda=0.75/(max(dotSize,1.0)*acEscalaDePixel)+softness*0.5;\n    vec3 sobrePapel;\n    vec3 soTinta;\n    float quantaTinta;\n    if(colorMode==2){\n        float base=gridAngle-45.0;\n        Celula cC=celulaEm(acScreenNorm,base+15.0,linhas);\n        Celula cM=celulaEm(acScreenNorm,base+75.0,linhas);\n        Celula cY=celulaEm(acScreenNorm,base+0.0,linhas);\n        Celula cK=celulaEm(acScreenNorm,base+45.0,linhas);\n        vec4 aC=_ac_tex(cC.uvDoCentro);\n        vec4 aM=_ac_tex(cM.uvDoCentro);\n        vec4 aY=_ac_tex(cY.uvDoCentro);\n        vec4 aK=_ac_tex(cK.uvDoCentro);\n        float covC=cobertura(cC.local,paraCmyk(aC.rgb).x*aC.a,shape,borda);\n        float covM=cobertura(cM.local,paraCmyk(aM.rgb).y*aM.a,shape,borda);\n        float covY=cobertura(cY.local,paraCmyk(aY.rgb).z*aY.a,shape,borda);\n        float covK=cobertura(cK.local,paraCmyk(aK.rgb).w*aK.a,shape,borda);\n        vec3 filtro=mix(vec3(1.0),vec3(0.0,1.0,1.0),covC)*mix(vec3(1.0),vec3(1.0,0.0,1.0),covM)*mix(vec3(1.0),vec3(1.0,1.0,0.0),covY)*mix(vec3(1.0),vec3(0.0),covK);\n        sobrePapel=paperColor.rgb*filtro;\n        quantaTinta=1.0-(1.0-covC)*(1.0-covM)*(1.0-covY)*(1.0-covK);\n        soTinta=quantaTinta>0.0?(filtro-(1.0-quantaTinta))/quantaTinta:vec3(0.0);\n    }\n    else {\n        Celula cel=celulaEm(acScreenNorm,gridAngle,linhas);\n        vec4 lida=_ac_tex(cel.uvDoCentro);\n        float lumaPapel=luminancia(paperColor.rgb);\n        vec3 corDaTinta=colorMode==1?lida.rgb:inkColor.rgb;\n        float lumaTinta=colorMode==1?(lumaPapel>0.5?0.0:1.0):luminancia(inkColor.rgb);\n        float faixa=lumaTinta-lumaPapel;\n        float tinta=abs(faixa)<0.02?1.0-luminancia(lida.rgb):(luminancia(lida.rgb)-lumaPapel)/faixa;\n        quantaTinta=cobertura(cel.local,tinta*lida.a,shape,borda);\n        sobrePapel=mix(paperColor.rgb,corDaTinta,quantaTinta);\n        soTinta=corDaTinta;\n    }\n    vec4 impresso=(transparentPaper_on>0.5)?vec4(clamp(soTinta,0.0,1.0),quantaTinta*original.a):vec4(sobrePapel,original.a);\n    fragColor=impresso;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

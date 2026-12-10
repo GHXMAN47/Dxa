@@ -1,0 +1,78 @@
+{
+ "id": "change-color",
+ "name": "Change Color",
+ "description": "O Change Color do AE: ajusta H/L/S dos pixels proximos de uma cor-alvo. EXATO.",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "colorToChange",
+   "label": "Color To Change",
+   "type": "color",
+   "default": "#4080ff"
+  },
+  {
+   "id": "hueTransform",
+   "label": "Hue Transform (deg)",
+   "type": "float",
+   "default": 0,
+   "min": -180,
+   "max": 180,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "lightnessTransform",
+   "label": "Lightness Transform",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "saturationTransform",
+   "label": "Saturation Transform",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "matchTolerance",
+   "label": "Match Tolerance",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "matchSoftness",
+   "label": "Match Softness",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "viewMask",
+   "label": "View Correction Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 colorToChange;\nuniform float hueTransform;\nuniform float lightnessTransform;\nuniform float saturationTransform;\nuniform float matchTolerance;\nuniform float matchSoftness;\nuniform float viewMask;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec3 rgb2hsl(vec3 c){\n    float mx=max(max(c.r,c.g),c.b),mn=min(min(c.r,c.g),c.b);\n    float l=(mx+mn)*0.5;\n    float h=0.0,s=0.0,d=mx-mn;\n    if(d>1e-5){\n        s=(l<0.5)?d/(mx+mn):d/(2.0-mx-mn);\n        if(mx==c.r)h=(c.g-c.b)/d+(c.g<c.b?6.0:0.0);\n        else if(mx==c.g)h=(c.b-c.r)/d+2.0;\n        else h=(c.r-c.g)/d+4.0;\n        h/=6.0;\n    }\n    return vec3(h,s,l);\n}\nfloat hue2rgb(float p,float q,float t){\n    if(t<0.0)t+=1.0;\n    if(t>1.0)t-=1.0;\n    if(t<1.0/6.0)return p+(q-p)*6.0*t;\n    if(t<0.5)return q;\n    if(t<2.0/3.0)return p+(q-p)*(2.0/3.0-t)*6.0;\n    return p;\n}\nvec3 hsl2rgb(vec3 hsl){\n    float h=hsl.x,s=hsl.y,l=hsl.z;\n    if(s<1e-5)return vec3(l);\n    float q=(l<0.5)?l*(1.0+s):(l+s-l*s);\n    float p=2.0*l-q;\n    return vec3(hue2rgb(p,q,h+1.0/3.0),hue2rgb(p,q,h),hue2rgb(p,q,h-1.0/3.0));\n}\nvoid _ac_main(){\n    vec4 src=_ac_tex(acScreenNorm);\n    float dist=length(src.rgb-colorToChange.rgb);\n    float mask=1.0-smoothstep(matchTolerance,matchTolerance+max(matchSoftness,1e-5),dist);\n    if(viewMask>0.5){\n        fragColor=vec4(vec3(mask),src.a);\n        return;\n    }\n    vec3 hsl=rgb2hsl(src.rgb);\n    hsl.x=fract(hsl.x+hueTransform/360.0);\n    hsl.y=clamp(hsl.y+saturationTransform/100.0,0.0,1.0);\n    hsl.z=clamp(hsl.z+lightnessTransform/100.0,0.0,1.0);\n    vec3 shifted=hsl2rgb(hsl);\n    fragColor=vec4(mix(src.rgb,shifted,mask),src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,51 @@
+{
+ "id": "lumakey3",
+ "name": "Lumakey3",
+ "description": "",
+ "category": "opacity",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "lowThreshold",
+   "label": "Low",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.001
+  },
+  {
+   "id": "highThreshold",
+   "label": "High",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.001
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0.05,
+   "min": 0,
+   "max": 1,
+   "step": 0.001
+  },
+  {
+   "id": "invert_on",
+   "label": "Invert",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "weighted_on",
+   "label": "Weighted",
+   "type": "switch",
+   "default": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float lowThreshold;\nuniform float highThreshold;\nuniform float feather;\nuniform float invert_on;\nuniform float weighted_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nconst vec3 luminanceWeighting=vec3(0.2126,0.7152,0.0722);\nconst vec3 uniformWeighting=vec3(0.3333,0.3334,0.3333);\nvoid _ac_main (float2 acScreenNorm){\n    vec4 texColor=_ac_tex(acScreenNorm);\n    float luma=dot(texColor.rgb,(weighted_on>0.5)?luminanceWeighting:uniformWeighting);\n    float lowThresholdB=(lowThreshold*(1.0+feather))-0.001;\n    float lowThresholdA=lowThresholdB-max(feather,0.00001);\n    float highThresholdA=(highThreshold*(1.0+feather)-feather)+0.001;\n    float highThresholdB=highThresholdA+max(feather,0.00001);\n    float lowBlend=smoothstep(lowThresholdA,lowThresholdB,luma);\n    float highBlend=1.0-smoothstep(highThresholdA,highThresholdB,luma);\n    float alpha=min(lowBlend,highBlend);\n    if((invert_on>0.5))alpha=1.0-alpha;\n    _ac_out=texColor*alpha;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,32 @@
+{
+ "id": "looks-print-bleach-bypass",
+ "name": "Looks: Print Bleach Bypass",
+ "description": "A ferramenta Print Bleach Bypass do Magic Bullet Looks: o bleach bypass da cópia — a prata que fica multiplica a luma pela cor, com menos saturação e mais contraste.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "silverRetention",
+   "label": "Silver Retention",
+   "type": "float",
+   "default": 50,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "exposure",
+   "label": "Exposure Compensation",
+   "type": "float",
+   "default": 1,
+   "min": -5,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float silverRetention;\nuniform float exposure;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    fragColor=_ac_tex(acScreenNorm);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

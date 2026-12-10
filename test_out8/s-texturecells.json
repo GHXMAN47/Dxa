@@ -1,0 +1,74 @@
+{
+ "id": "s-texturecells",
+ "name": "S_TextureCells",
+ "description": "O Texture Cells do Sapphire: ruido celular (Voronoi) para pele de girafa, parede de concreto, membrana. APROXIMADO: ainda nao medido contra o After Effects.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 0.12,
+   "min": 0.01,
+   "max": 0.5,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "edgeWidth",
+   "label": "Edge Width",
+   "type": "float",
+   "default": 0.25,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "edgeFeather",
+   "label": "Edge Feather",
+   "type": "float",
+   "default": 0.08,
+   "min": 0,
+   "max": 0.3,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "colorCell",
+   "label": "Cell Color",
+   "type": "color",
+   "default": "#f0e5d0"
+  },
+  {
+   "id": "colorEdge",
+   "label": "Edge Color",
+   "type": "color",
+   "default": "#2b1f10"
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float scale;\nuniform float edgeWidth;\nuniform float edgeFeather;\nlayout(color) uniform half4 colorCell;\nlayout(color) uniform half4 colorEdge;\nuniform float seed;\nuniform float opacity;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec2 hash22(vec2 p,float s){\n    p=fract(p*vec2(123.34+s,456.21-s));\n    p+=dot(p,p+45.32);\n    return fract(p*vec2(23.14,14.73));\n}\nvoid _ac_main(){\n    vec4 src=_ac_tex(acScreenNorm);\n    float a=src.a;\n    vec3 reta=a>0.0?src.rgb/a:vec3(0.0);\n    vec2 uv=acScreenNorm*vec2(acAspect,1.0)/max(scale,0.0005);\n    vec2 iuv=floor(uv);\n    vec2 fuv=fract(uv);\n    float f1=10.0,f2=10.0;\n    for(int j=-1; j<=1; j++){\n        for(int i=-1; i<=1; i++){\n            vec2 offset=vec2(float(i),float(j));\n            vec2 ponto=offset+hash22(iuv+offset,seed);\n            float d=length(ponto-fuv);\n            if(d<f1){\n                f2=f1;\n                f1=d;\n            }\n            else if(d<f2){\n                f2=d;\n            }\n        }\n    }\n    float edge=f2-f1;\n    float t=smoothstep(edgeWidth-edgeFeather,edgeWidth+0.001,edge);\n    vec3 textura=mix(colorEdge.rgb,colorCell.rgb,t);\n    vec3 saida=mix(reta,textura,clamp(opacity,0.0,1.0));\n    fragColor=vec4(saida*a,a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

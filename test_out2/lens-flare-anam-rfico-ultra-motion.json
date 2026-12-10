@@ -1,0 +1,44 @@
+{
+ "id": "lens-flare-anam-rfico-ultra-motion",
+ "name": "Lens Flare Anamórfico (Ultra Motion)",
+ "description": "Flare horizontal azul tipo cinema anamórfico, puxado pelo ponto brilhante.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "source",
+   "label": "Fonte",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 0.001,
+   "min": 0,
+   "max": 1
+  },
+  {
+   "id": "reach",
+   "label": "Alcance",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 1.2,
+   "min": 0,
+   "max": 3,
+   "step": 0.05,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 source;\nuniform float reach;\nuniform float intensity;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    vec2 d=uv-source;\n    float vert=exp(-d.y*d.y*2000.0);\n    float horz=exp(-abs(d.x)/max(reach,0.001)*1.5);\n    float streak=vert*horz;\n    vec3 flare=vec3(0.4,0.6,1.0)*streak*intensity;\n    float core=exp(-dot(d,d)*200.0);\n    flare+=vec3(0.6,0.8,1.0)*core*intensity;\n    fragColor=vec4(src.rgb+flare,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

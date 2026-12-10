@@ -1,0 +1,59 @@
+{
+ "id": "retro-fade",
+ "name": "Retro Fade",
+ "description": "A faded 70s film look: lifted blacks, reduced saturation, warm tint and a soft vignette.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "fade",
+   "label": "Fade",
+   "type": "float",
+   "default": 0.25,
+   "min": 0,
+   "max": 0.6,
+   "step": 0.01,
+   "section": "Retro"
+  },
+  {
+   "id": "desat",
+   "label": "Desaturation",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Retro"
+  },
+  {
+   "id": "vignette",
+   "label": "Vignette",
+   "type": "float",
+   "default": 0.35,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Retro"
+  },
+  {
+   "id": "tint",
+   "label": "Tint",
+   "type": "color",
+   "default": "#ffffd9a0",
+   "section": "Retro"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float fade;\nuniform float desat;\nuniform float vignette;\nlayout(color) uniform half4 tint;\nuniform float mixAmt;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main (float2 acScreenNorm){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    float a=max(src.a,1e-4);\n    vec3 c=src.rgb/a;\n    vec3 g=mix(c,vec3(gmLum(c)),desat);\n    g=mix(g,tint.rgb,fade);\n    g*=mix(1.0,0.65,fade);\n    float d=length((uv-0.5)*vec2(1.4,1.0));\n    g*=1.0-vignette*smoothstep(0.3,0.85,d);\n    vec3 col=mix(c,g,mixAmt);\n    _ac_out=vec4(clamp(col,0.0,1.0)*a,a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

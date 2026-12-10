@@ -1,0 +1,5098 @@
+{
+ "3-color-gradient": {
+  "change": "progressa",
+  "changeValue": "1.25"
+ },
+ "360-floor-grid": {
+  "change": "progressa",
+  "changeValue": "50"
+ },
+ "360-reorient-sphere": {},
+ "3d-particles": {
+  "change": "angle_x",
+  "changeValue": "1800.25"
+ },
+ "3d-shake-capcut": {
+  "change": "amplitude",
+  "changeValue": "0.028"
+ },
+ "4-color-gradient-ae": {
+  "change": "jitter",
+  "changeValue": "250",
+  "generator": true
+ },
+ "a0-layer-norm-test": {
+  "change": "f1",
+  "changeValue": "0.5"
+ },
+ "aberra-o-crom-tica-forte": {
+  "change": "strength",
+  "changeValue": "0.1125"
+ },
+ "adi-o-de-ru-do-vegas": {
+  "change": "level",
+  "changeValue": "0.75"
+ },
+ "advanced-color-grading": {
+  "change": "EXPOSURE",
+  "changeValue": "1"
+ },
+ "agita-o-autom-tica": {
+  "change": "mag",
+  "changeValue": "1025"
+ },
+ "agitar-as-partes": {
+  "change": "magnitude",
+  "changeValue": "505"
+ },
+ "ajustar-capcut": {
+  "change": "brilho",
+  "changeValue": "25"
+ },
+ "ajuste-de-nitidez-vegas": {
+  "change": "amount",
+  "changeValue": "0.75",
+  "generator": true
+ },
+ "alpha-add": {},
+ "alpha-from-max-color": {
+  "change": "preserveRGB",
+  "changeValue": "0.5"
+ },
+ "alpha-levels": {
+  "change": "inputBlack",
+  "changeValue": "0.5"
+ },
+ "an-glifo-3d": {
+  "change": "shift",
+  "changeValue": "44"
+ },
+ "an-is-flutuantes-ultra-motion": {
+  "change": "count",
+  "changeValue": "24"
+ },
+ "an-is-fractais-neon-ultra-motion": {
+  "change": "depth",
+  "changeValue": "6"
+ },
+ "anaglyph-3d": {
+  "change": "depth",
+  "changeValue": "0.036"
+ },
+ "anamorphic-capcut": {
+  "change": "comprimento",
+  "changeValue": "0.325"
+ },
+ "anamorphic-streak": {
+  "change": "intensity",
+  "changeValue": "1.9"
+ },
+ "angle-control": {
+  "change": "angle",
+  "changeValue": "1",
+  "generator": true
+ },
+ "anime-lines-capcut": {
+  "change": "density",
+  "changeValue": "140"
+ },
+ "aparar-recorte": {
+  "change": "amount",
+  "changeValue": "19"
+ },
+ "arcade-capcut": {
+  "change": "pixels",
+  "changeValue": "140"
+ },
+ "arithmetic": {
+  "change": "op",
+  "changeValue": "6"
+ },
+ "arte-ascii": {
+  "change": "cellSize",
+  "changeValue": "21"
+ },
+ "ascii-capcut": {
+  "change": "size_",
+  "changeValue": "140"
+ },
+ "assist-ncia-de-escala": {
+  "change": "scale",
+  "changeValue": "500.5"
+ },
+ "aura-capcut": {
+  "change": "radius",
+  "changeValue": "1.25"
+ },
+ "aurora": {
+  "change": "scale",
+  "changeValue": "7.5"
+ },
+ "auto-paint": {
+  "change": "frequency",
+  "changeValue": "62.65"
+ },
+ "auxiliar-de-camada-pai": {
+  "change": "scaleWeight",
+  "changeValue": "500.5"
+ },
+ "avan-o-do-desenho": {
+  "change": "start",
+  "changeValue": "50"
+ },
+ "b-w-film-capcut": {
+  "change": "red",
+  "changeValue": "0.7"
+ },
+ "balan-o": {
+  "change": "freq",
+  "changeValue": "9"
+ },
+ "balan-o-antigo": {
+  "change": "freq",
+  "changeValue": "9"
+ },
+ "balan-o-de-cor": {
+  "change": "temperature",
+  "changeValue": "0.5"
+ },
+ "barcode-capcut": {
+  "change": "rows",
+  "changeValue": "200"
+ },
+ "bcc-blur-h": {
+  "change": "xWidth",
+  "changeValue": "250"
+ },
+ "bcc-blur-v": {
+  "change": "yWidth",
+  "changeValue": "250"
+ },
+ "bcc-chroma-fan-e-hoop": {
+  "change": "globalIntensity",
+  "changeValue": "194.145"
+ },
+ "bcc-clouds": {
+  "change": "scale",
+  "changeValue": "11.5"
+ },
+ "bcc-colorize": {
+  "change": "midPoint",
+  "changeValue": "0.725"
+ },
+ "bcc-dv-fixer": {
+  "change": "rangeFix",
+  "changeValue": "0.5"
+ },
+ "bcc-edge-grunge": {
+  "change": "size_",
+  "changeValue": "0.325"
+ },
+ "bcc-fast-lens-blur": {
+  "change": "radius",
+  "changeValue": "0.0625"
+ },
+ "bcc-film-damage": {
+  "change": "scratches",
+  "changeValue": "0.75"
+ },
+ "bcc-halftone": {
+  "change": "htScale",
+  "changeValue": "105"
+ },
+ "bcc-halftone-2": {
+  "change": "dotsFrequency",
+  "changeValue": "122.5"
+ },
+ "bcc-led": {
+  "change": "ledSizeX",
+  "changeValue": "290"
+ },
+ "bcc-lensblur": {
+  "change": "ITERATIONS",
+  "changeValue": "150"
+ },
+ "bcc-median": {
+  "change": "radius",
+  "changeValue": "4.5"
+ },
+ "bcc-pin-art-3d": {
+  "change": "density",
+  "changeValue": "180"
+ },
+ "bcc-prism": {
+  "change": "sampleCount",
+  "changeValue": "150"
+ },
+ "bcc-radial-blur": {
+  "change": "mode",
+  "changeValue": "0.5"
+ },
+ "bcc-rays-puffy": {
+  "change": "threshold",
+  "changeValue": "0.8"
+ },
+ "bcc-rays-ripply": {
+  "change": "threshold",
+  "changeValue": "0.775"
+ },
+ "bcc-ripple": {
+  "change": "radius",
+  "changeValue": "15100",
+  "generator": true
+ },
+ "bcc-ripple-2": {
+  "change": "strength",
+  "changeValue": "0.11"
+ },
+ "bcc-ripple-dissolve": {
+  "change": "percentDone",
+  "changeValue": "75",
+  "generator": true
+ },
+ "bcc-scanline": {
+  "change": "frequency",
+  "changeValue": "750"
+ },
+ "bcc-spiral-blur": {
+  "change": "radial",
+  "changeValue": "0.29"
+ },
+ "bcc-turbulence": {
+  "change": "scale",
+  "changeValue": "22"
+ },
+ "bcc-video-glitch": {
+  "change": "amount",
+  "changeValue": "0.75"
+ },
+ "bcc-weave": {
+  "change": "density",
+  "changeValue": "120"
+ },
+ "beam": {
+  "change": "startX",
+  "changeValue": "0.55"
+ },
+ "bendwarp": {
+  "change": "amount",
+  "changeValue": "90"
+ },
+ "bevel-alpha-ae": {
+  "change": "edgeThickness",
+  "changeValue": "51"
+ },
+ "bevel-light-sweep": {
+  "change": "directionDeg",
+  "changeValue": "75"
+ },
+ "bioesc-ner-ultra-motion": {
+  "change": "speed",
+  "changeValue": "1.7"
+ },
+ "bisel-com-varredura-ultra-motion": {
+  "change": "radius",
+  "changeValue": "0.025"
+ },
+ "bisel-e-sombra-interna": {
+  "change": "size_",
+  "changeValue": "0.085"
+ },
+ "bit-crush": {
+  "change": "levels",
+  "changeValue": "36"
+ },
+ "black-hole-circle": {
+  "change": "size_",
+  "changeValue": "5.375"
+ },
+ "blackbar-maker": {
+  "change": "start",
+  "changeValue": "60"
+ },
+ "bleach-bypass": {
+  "change": "desat",
+  "changeValue": "0.775"
+ },
+ "bleach-bypass-capcut": {
+  "change": "amount",
+  "changeValue": "0.9"
+ },
+ "blit-screen-magnifier-nv": {},
+ "blit-viewport-fit-nv": {},
+ "blit-watermark-nv": {},
+ "block-dissolve": {
+  "change": "completion",
+  "changeValue": "0.75"
+ },
+ "block-glitch": {
+  "change": "rows",
+  "changeValue": "72"
+ },
+ "block-glitch-capcut": {
+  "change": "cols",
+  "changeValue": "24"
+ },
+ "blocknoise": {
+  "change": "size_",
+  "changeValue": "509.5"
+ },
+ "blocknoise2": {
+  "change": "size_",
+  "changeValue": "509.5"
+ },
+ "blocos-de-glitch": {
+  "change": "amount",
+  "changeValue": "0.7"
+ },
+ "blocos-de-lego-blurrr": {
+  "change": "size_",
+  "changeValue": "124"
+ },
+ "bloom": {
+  "change": "threshold",
+  "changeValue": "0.825"
+ },
+ "bloom-capcut": {
+  "change": "threshold",
+  "changeValue": "0.825"
+ },
+ "bloom-com-limiar-ultra-motion": {
+  "change": "threshold",
+  "changeValue": "0.825"
+ },
+ "bloom-crom-tico": {
+  "change": "threshold",
+  "changeValue": "0.85"
+ },
+ "bokeh-blur": {
+  "change": "blurWidth",
+  "changeValue": "3"
+ },
+ "bokeh-capcut": {
+  "change": "radius",
+  "changeValue": "12"
+ },
+ "bokeh-crossphere": {
+  "change": "radius",
+  "changeValue": "0.0625"
+ },
+ "bokeh-em-disco-ultra-motion": {
+  "change": "radius",
+  "changeValue": "0.0325"
+ },
+ "bokeh-em-paralaxe-ultra-motion": {
+  "change": "count",
+  "changeValue": "40"
+ },
+ "bokeh-hearts-capcut": {
+  "change": "density",
+  "changeValue": "1.05"
+ },
+ "bokeh-parallax": {
+  "change": "progressa",
+  "changeValue": "50.5"
+ },
+ "bolas-de-vidro-ultra-motion": {
+  "change": "size_",
+  "changeValue": "95"
+ },
+ "bolhas-de-cor-ultra-motion": {
+  "change": "speed",
+  "changeValue": "1.75"
+ },
+ "bordas-internas": {
+  "change": "width",
+  "changeValue": "22"
+ },
+ "bordas-rasgadas": {
+  "change": "border",
+  "changeValue": "67"
+ },
+ "brightcont": {
+  "change": "brightness",
+  "changeValue": "0.5"
+ },
+ "brightcont2": {
+  "change": "brightness",
+  "changeValue": "0.5"
+ },
+ "brightness-contrast-ae": {
+  "change": "brightness",
+  "changeValue": "75"
+ },
+ "brilho-contraste-am": {
+  "change": "brightness",
+  "changeValue": "0.5"
+ },
+ "brilho-e-contraste": {
+  "change": "brightness",
+  "changeValue": "0.5"
+ },
+ "brilho-e-contraste-estilo-bcc": {
+  "change": "bccBrightness",
+  "changeValue": "50"
+ },
+ "brilho-e-contraste-vegas": {
+  "change": "brightness",
+  "changeValue": "0.5"
+ },
+ "brilho-interno": {
+  "change": "size_",
+  "changeValue": "0.18"
+ },
+ "brilho-on-rico-ultra-motion": {
+  "change": "radius",
+  "changeValue": "0.0525"
+ },
+ "brilho-profundo": {
+  "change": "threshold",
+  "changeValue": "0.8"
+ },
+ "broken-glass-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "bulge-ae": {
+  "change": "horizontalRadius",
+  "changeValue": "0.65"
+ },
+ "bulge-and-pinch": {
+  "change": "centerX",
+  "changeValue": "0.75"
+ },
+ "bulge-capcut": {
+  "change": "centerX",
+  "changeValue": "0.75"
+ },
+ "bump-map-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "bump-map-pro": {
+  "change": "heightScale",
+  "changeValue": "3"
+ },
+ "burn-texture": {
+  "change": "phase",
+  "changeValue": "5000"
+ },
+ "burning-texture-fade": {
+  "change": "progress",
+  "changeValue": "0.5"
+ },
+ "butterfly-capcut": {},
+ "c-digo-temporal": {
+  "change": "rel_on",
+  "changeValue": "true"
+ },
+ "c-lulas-voronoi": {
+  "change": "density",
+  "changeValue": "46"
+ },
+ "c-psula-ultra-motion": {
+  "change": "width",
+  "changeValue": "0.85"
+ },
+ "c-u-de-rel-mpagos-ultra-motion": {
+  "change": "intensity",
+  "changeValue": "2.15"
+ },
+ "c-usticas": {
+  "change": "scale",
+  "changeValue": "23"
+ },
+ "caleidosc-pio": {
+  "change": "sides",
+  "changeValue": "15"
+ },
+ "camera-custom-particle-nv": {},
+ "camera-motion-blur-nv": {
+  "change": "_VelocityScale",
+  "changeValue": "2"
+ },
+ "camera-quad-nv": {
+  "change": "_opacity",
+  "changeValue": "0.75"
+ },
+ "camera-quad-reflection-nv": {
+  "change": "_reflection",
+  "changeValue": "0.5"
+ },
+ "camera-render-depth-nv": {
+  "generator": true
+ },
+ "camera-render-motion-vector-nv": {
+  "generator": true
+ },
+ "camera-skybox-nv": {
+  "change": "_type",
+  "changeValue": "5"
+ },
+ "campo-de-pontos-ultra-motion": {
+  "change": "count",
+  "changeValue": "75"
+ },
+ "capa-ao-vento": {
+  "change": "ventoX",
+  "changeValue": "60"
+ },
+ "cartoon": {
+  "change": "strength",
+  "changeValue": "60"
+ },
+ "cartoon-outline": {
+  "change": "outlineWidth",
+  "changeValue": "6"
+ },
+ "cc-ball-action": {
+  "change": "scatter",
+  "changeValue": "512"
+ },
+ "cc-force-motion-blur": {
+  "change": "shutterAngle",
+  "changeValue": "225"
+ },
+ "cc-glow-ultra-motion": {
+  "change": "radius",
+  "changeValue": "0.065"
+ },
+ "cc-jaws": {
+  "change": "completion",
+  "changeValue": "50"
+ },
+ "cc-lens": {
+  "change": "size_",
+  "changeValue": "125"
+ },
+ "cc-light-burst-2-5": {
+  "change": "intensity",
+  "changeValue": "550",
+  "generator": true
+ },
+ "cc-particle-systems-ii": {
+  "change": "birthRate",
+  "changeValue": "502"
+ },
+ "cc-radial-fast-blur": {
+  "change": "amount",
+  "changeValue": "75"
+ },
+ "cc-radial-scale-wipe": {
+  "change": "completion",
+  "changeValue": "0.75"
+ },
+ "cc-scale-wipe": {
+  "change": "completion",
+  "changeValue": "0.75"
+ },
+ "cc-threshold": {
+  "change": "threshold",
+  "changeValue": "0.75"
+ },
+ "cc-threshold-rgb": {
+  "change": "redThreshold",
+  "changeValue": "0.75"
+ },
+ "cc-toner": {
+  "change": "blendOriginal",
+  "changeValue": "0.5"
+ },
+ "cc-vignette": {
+  "change": "amount",
+  "changeValue": "550",
+  "generator": true
+ },
+ "cc-wide-time": {
+  "change": "forwardSteps",
+  "changeValue": "17.5"
+ },
+ "cel-shade-anime": {
+  "change": "levels",
+  "changeValue": "7"
+ },
+ "cel-shade-capcut": {
+  "change": "steps",
+  "changeValue": "7"
+ },
+ "cell-pattern": {
+  "change": "cellType",
+  "changeValue": "1"
+ },
+ "chamas-de-calor-ultra-motion": {
+  "change": "height",
+  "changeValue": "0.75"
+ },
+ "change-color": {
+  "change": "hueTransform",
+  "changeValue": "90"
+ },
+ "change-to-color": {
+  "change": "tolH",
+  "changeValue": "0.55"
+ },
+ "channel-blur": {
+  "change": "redBlurriness",
+  "changeValue": "15"
+ },
+ "channel-mixer": {
+  "change": "rR",
+  "changeValue": "1.5"
+ },
+ "channelmap": {
+  "change": "red",
+  "changeValue": "1"
+ },
+ "channelmaphsv": {
+  "change": "hue_ix",
+  "changeValue": "1"
+ },
+ "chave-de-cor": {
+  "change": "colorTolerance",
+  "changeValue": "147.5"
+ },
+ "chave-de-cor-blurrr": {
+  "change": "tolerance",
+  "changeValue": "0.6"
+ },
+ "chave-por-lumin-ncia": {
+  "change": "cut",
+  "changeValue": "0.61"
+ },
+ "checkbox-control": {
+  "change": "checkbox_on",
+  "changeValue": "true",
+  "generator": true
+ },
+ "checker": {
+  "change": "amount",
+  "changeValue": "105"
+ },
+ "checker2": {
+  "change": "amount",
+  "changeValue": "105"
+ },
+ "checkerboard": {
+  "change": "sizeX",
+  "changeValue": "275"
+ },
+ "checkerdissolve": {
+  "change": "amount",
+  "changeValue": "0.875"
+ },
+ "checkerdissolve2": {
+  "change": "amount",
+  "changeValue": "0.875"
+ },
+ "chroma-key": {
+  "change": "tolerance",
+  "changeValue": "0.65"
+ },
+ "chromatic-aberration": {
+  "change": "amount",
+  "changeValue": "0.029"
+ },
+ "chromatic-aberration-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "chromatic-capcut": {
+  "change": "amount",
+  "changeValue": "0.0475"
+ },
+ "chromatic-displacement": {
+  "change": "beamWidth",
+  "changeValue": "0.65"
+ },
+ "chromatic-pulse-capcut": {
+  "change": "bpm",
+  "changeValue": "160"
+ },
+ "chromatic-vortexblur": {
+  "change": "strength",
+  "changeValue": "0.3"
+ },
+ "chromaticzoomblur": {
+  "change": "strength",
+  "changeValue": "1.075"
+ },
+ "chuva": {
+  "change": "density",
+  "changeValue": "190"
+ },
+ "cinema-bars-capcut": {
+  "change": "size_",
+  "changeValue": "0.21"
+ },
+ "cinematic-punch-pro": {
+  "change": "contrast",
+  "changeValue": "1.65"
+ },
+ "cinestill-800t-capcut": {
+  "change": "halation",
+  "changeValue": "1.35"
+ },
+ "cintila-o": {
+  "change": "freq",
+  "changeValue": "8.5"
+ },
+ "cintila-o-antiga": {
+  "change": "freq",
+  "changeValue": "8.5"
+ },
+ "circle": {
+  "change": "radius",
+  "changeValue": "300"
+ },
+ "circles-overlay-capcut": {
+  "change": "count",
+  "changeValue": "14"
+ },
+ "circularripple": {
+  "change": "frequency",
+  "changeValue": "60"
+ },
+ "circularripple2": {
+  "change": "frequency",
+  "changeValue": "60"
+ },
+ "clarity-capcut": {
+  "change": "amount",
+  "changeValue": "1.25"
+ },
+ "clean-capcut": {
+  "change": "intensity",
+  "changeValue": "0.5"
+ },
+ "clouds": {
+  "change": "offsx",
+  "changeValue": "2.5"
+ },
+ "clouds2": {
+  "change": "scale",
+  "changeValue": "25.5"
+ },
+ "clouds3": {
+  "change": "scale",
+  "changeValue": "25.5"
+ },
+ "code-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "cold-fade-capcut": {
+  "change": "fade",
+  "changeValue": "0.45"
+ },
+ "cold-steel": {
+  "change": "coolness",
+  "changeValue": "0.775"
+ },
+ "color-adjust": {
+  "change": "brightness",
+  "changeValue": "0.5"
+ },
+ "color-balance-hls": {
+  "change": "hue",
+  "changeValue": "90"
+ },
+ "color-control": {
+  "change": "color",
+  "changeValue": "#ff20e0a0",
+  "generator": true
+ },
+ "color-emboss": {
+  "change": "direction",
+  "changeValue": "202.5"
+ },
+ "color-grid": {
+  "change": "progressa",
+  "changeValue": "55"
+ },
+ "color-luma-key": {
+  "change": "tolerance",
+  "changeValue": "0.6"
+ },
+ "color-range": {
+  "change": "colorSpace",
+  "changeValue": "1.5"
+ },
+ "color-splash-capcut": {
+  "change": "hue",
+  "changeValue": "0.5"
+ },
+ "colorama": {
+  "change": "octaves",
+  "changeValue": "5.5"
+ },
+ "colorbalance": {
+  "change": "crLow",
+  "changeValue": "50"
+ },
+ "colorizar-moderno-ultra-motion": {
+  "change": "strength",
+  "changeValue": "1.25"
+ },
+ "colortemperature": {
+  "change": "temperature",
+  "changeValue": "23.25"
+ },
+ "comet": {
+  "change": "scale",
+  "changeValue": "25.5"
+ },
+ "comic-capcut": {
+  "change": "levels",
+  "changeValue": "7.5"
+ },
+ "comic-ink": {
+  "change": "steps",
+  "changeValue": "10.5"
+ },
+ "compress-o-jpeg-ultra-motion": {
+  "change": "blockSize",
+  "changeValue": "24"
+ },
+ "contorno": {
+  "change": "thickness",
+  "changeValue": "23"
+ },
+ "contorno-brilho-blurrr": {
+  "change": "radius",
+  "changeValue": "0.02"
+ },
+ "contorno-cartoon-ultra-motion": {
+  "change": "thickness",
+  "changeValue": "2"
+ },
+ "contorno-de-borda": {
+  "change": "threshold",
+  "changeValue": "0.575"
+ },
+ "contorno-neon": {
+  "change": "edgeStrength",
+  "changeValue": "5"
+ },
+ "contorno-pulsante-blurrr": {
+  "change": "radius",
+  "changeValue": "0.026"
+ },
+ "coordenadas-polares": {
+  "change": "amount",
+  "changeValue": "0.5"
+ },
+ "cor-de-preenchimento-node": {
+  "change": "fillColor",
+  "changeValue": "#ff20e0a0",
+  "generator": true
+ },
+ "cor-s-lida": {
+  "change": "alpha",
+  "changeValue": "0.5"
+ },
+ "cor-seletiva": {
+  "change": "hue",
+  "changeValue": "180"
+ },
+ "corner-pin": {
+  "change": "upperLeftX",
+  "changeValue": "1"
+ },
+ "corre-o-de-cor-estilo-bcc": {
+  "change": "ccBrightness",
+  "changeValue": "50"
+ },
+ "corrente-ultra-motion": {
+  "change": "scale",
+  "changeValue": "50"
+ },
+ "cortina-linear": {
+  "change": "completion",
+  "changeValue": "50"
+ },
+ "cortina-radial": {
+  "change": "completion",
+  "changeValue": "50"
+ },
+ "cosine-web-zozuar": {
+  "change": "TIME_SPEED",
+  "changeValue": "3",
+  "generator": true
+ },
+ "cosine-web-zozuar-2": {
+  "change": "TIME_SPEED",
+  "changeValue": "3",
+  "generator": true
+ },
+ "cosmic-nebula": {
+  "change": "SPEED",
+  "changeValue": "1.05",
+  "generator": true
+ },
+ "countdown-ring-capcut": {
+  "change": "radius",
+  "changeValue": "0.375"
+ },
+ "cristalizar": {
+  "change": "cellSize",
+  "changeValue": "115"
+ },
+ "cromado-3d-ultra-motion": {
+  "change": "strength",
+  "changeValue": "1.15"
+ },
+ "cross-process-capcut": {
+  "change": "intensity",
+  "changeValue": "0.5"
+ },
+ "cross-processing-ultra-motion": {
+  "change": "strength",
+  "changeValue": "1.1"
+ },
+ "cross-zoom-capcut": {
+  "change": "centerX",
+  "changeValue": "0.75"
+ },
+ "crossfade-noise-wipe": {
+  "change": "progress",
+  "changeValue": "0.5"
+ },
+ "crosshatch-capcut": {
+  "change": "scale",
+  "changeValue": "25"
+ },
+ "crt-capcut": {
+  "change": "scan",
+  "changeValue": "0.7"
+ },
+ "crt-screen": {
+  "change": "curvature",
+  "changeValue": "0.575"
+ },
+ "cube": {
+  "change": "width",
+  "changeValue": "5.5"
+ },
+ "curl": {
+  "change": "radius",
+  "changeValue": "25.5"
+ },
+ "cyberpunk-capcut": {
+  "change": "intensity",
+  "changeValue": "0.5"
+ },
+ "data-collapse-pro": {
+  "change": "rows",
+  "changeValue": "88"
+ },
+ "dblur": {
+  "change": "strength",
+  "changeValue": "0.575"
+ },
+ "deforma-o-fluida-ultra-motion": {
+  "change": "strength",
+  "changeValue": "0.09"
+ },
+ "denoise-nitidez-ultra-motion": {
+  "change": "denoise",
+  "changeValue": "0.006"
+ },
+ "depth-fog": {
+  "change": "density",
+  "changeValue": "1.35"
+ },
+ "desfoque-de-movimento": {
+  "change": "intensity",
+  "changeValue": "2.5"
+ },
+ "desfoque-direcional": {
+  "change": "angle",
+  "changeValue": "90"
+ },
+ "desfoque-linear-vegas": {
+  "change": "angle",
+  "changeValue": "180"
+ },
+ "desfoque-radial": {
+  "change": "strength",
+  "changeValue": "0.575"
+ },
+ "desfoque-radial-vegas": {
+  "change": "strength",
+  "changeValue": "0.5"
+ },
+ "deslocamento-turbulento-am": {
+  "change": "intensity",
+  "changeValue": "1.375"
+ },
+ "deslocamento-turbulento-am-vers-o-1": {
+  "change": "intensity",
+  "changeValue": "1.375"
+ },
+ "deslocamento-turbulento-am-vers-o-2": {
+  "change": "intensity",
+  "changeValue": "1.375"
+ },
+ "deslocar-matiz": {
+  "change": "hue",
+  "changeValue": "45"
+ },
+ "deslocar-offset": {
+  "change": "blendWithOriginal",
+  "changeValue": "0.5",
+  "generator": true
+ },
+ "deslocar-por-altura-ultra-motion": {
+  "change": "strength",
+  "changeValue": "0.12"
+ },
+ "desvanecer-bordas": {
+  "change": "fadeLeft",
+  "changeValue": "0.325"
+ },
+ "detectar-bordas": {
+  "change": "thickness",
+  "changeValue": "3.75"
+ },
+ "diagonal-stripes-capcut": {
+  "change": "frequency",
+  "changeValue": "80"
+ },
+ "digital-noise-capcut": {
+  "change": "amount",
+  "changeValue": "0.325"
+ },
+ "directional-blur": {
+  "change": "angle",
+  "changeValue": "90"
+ },
+ "directional-blur-olm": {
+  "change": "blurLength",
+  "changeValue": "0.23"
+ },
+ "directional-skew": {
+  "change": "skewScale",
+  "changeValue": "1.25"
+ },
+ "dissolve": {
+  "change": "amount",
+  "changeValue": "0.875"
+ },
+ "dissolve-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "dissolve2-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "dissolver-em-part-culas-ultra-motion": {
+  "change": "progress",
+  "changeValue": "0.7"
+ },
+ "dissolver-em-poeira": {
+  "change": "completion",
+  "changeValue": "50"
+ },
+ "dissolver-o-bloco": {
+  "change": "amount",
+  "changeValue": "0.875"
+ },
+ "dissolver-o-bloco-antigo": {
+  "change": "amount",
+  "changeValue": "0.875"
+ },
+ "distor-o-de-lente": {
+  "change": "strength",
+  "changeValue": "0.925"
+ },
+ "distor-o-lis-rgica-blurrr": {
+  "change": "amp",
+  "changeValue": "0.115"
+ },
+ "distort-rgb": {
+  "change": "distortion",
+  "changeValue": "0.25"
+ },
+ "dots": {
+  "change": "scale",
+  "changeValue": "108"
+ },
+ "dots2": {
+  "change": "scale",
+  "changeValue": "50.5"
+ },
+ "dream-blur-capcut": {
+  "change": "strength",
+  "changeValue": "0.19"
+ },
+ "dreamy-capcut": {
+  "change": "softness",
+  "changeValue": "0.75"
+ },
+ "drop-shadow-capcut": {
+  "change": "softness",
+  "changeValue": "12"
+ },
+ "duas-cores": {
+  "change": "blackPoint",
+  "changeValue": "0.45"
+ },
+ "duotone-mapper": {
+  "change": "contrast",
+  "changeValue": "2"
+ },
+ "duotone-pink-teal-capcut": {
+  "change": "intensity",
+  "changeValue": "0.5"
+ },
+ "duotone-red-cyan-capcut": {
+  "change": "intensity",
+  "changeValue": "0.5"
+ },
+ "dusk-capcut": {
+  "change": "intensity",
+  "changeValue": "0.5"
+ },
+ "dust-capcut": {
+  "change": "density",
+  "changeValue": "0.75"
+ },
+ "edge-colorize": {
+  "change": "edgeSmooth",
+  "changeValue": "6.25"
+ },
+ "edge-detect-capcut": {
+  "change": "strength",
+  "changeValue": "2.5"
+ },
+ "edge-glow-capcut": {
+  "change": "strength",
+  "changeValue": "2.1"
+ },
+ "edge-line": {
+  "change": "smoothing",
+  "changeValue": "5.5"
+ },
+ "effect-8bit-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-basic-color-correction-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-blob-tracer-nv": {
+  "change": "_color_threshold",
+  "changeValue": "0.75"
+ },
+ "effect-blur-bokeh-nv": {
+  "change": "_blur_radius",
+  "changeValue": "5.25"
+ },
+ "effect-blur-bubble-blur-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-blur-bubble-blur2-nv": {
+  "change": "_size",
+  "changeValue": "0.65"
+ },
+ "effect-blur-cross-blur-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-blur-directional-blur-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-blur-gaussian-blur-nv": {
+  "change": "_z",
+  "changeValue": "0.5"
+ },
+ "effect-blur-ray-blur-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-blur-spin-blur-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-blur-spot-blur-nv": {
+  "change": "_intensity",
+  "changeValue": "2"
+ },
+ "effect-channel-invert-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-channel-shift-channels-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-channel-soften-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-chroma-key-nv": {
+  "change": "_red_intensity",
+  "changeValue": "0.75"
+ },
+ "effect-depth-generator-nv": {
+  "change": "_black_point",
+  "changeValue": "1.25"
+ },
+ "effect-distort-bend-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-distort-displacement-map-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-distort-lens-distortion-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-distort-mirror-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-distort-pinch-bulge-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-distort-polar-coordinates-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-distort-scale-wipe-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-distort-skew-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-distort-skew2-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-distort-smear-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-distort-split-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-distort-squeeze-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-distort-twirl-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-distort-twist-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-distort-wave-warp-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-gaussian-blur-auto-nv": {},
+ "effect-jiggle-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-layer-mask-nv": {
+  "change": "_channel",
+  "changeValue": "2"
+ },
+ "effect-luma-key-nv": {
+  "change": "_intensity",
+  "changeValue": "5"
+ },
+ "effect-lut-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-noise-grain-denoise-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-noise-grain-grain-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-polytrace-extract-nv": {
+  "change": "_threshold",
+  "changeValue": "0.75"
+ },
+ "effect-radial-distortion-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-rgb-radial-nv": {
+  "change": "_spread",
+  "changeValue": "0.6"
+ },
+ "effect-shake-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-stylize-brick-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-stylize-circulate-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-stylize-emboss-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-stylize-fill-color-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-stylize-find-edges-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-stylize-glowold-nv": {
+  "change": "_BloomThreshold",
+  "changeValue": "#ff20e0a0"
+ },
+ "effect-stylize-halftone-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-stylize-hexagon-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-stylize-hexagon2-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-stylize-invert-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-stylize-led-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-stylize-led2-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-stylize-mosaic-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-stylize-motion-tile-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-stylize-vignette-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-tint-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "effect-trail-light-nv": {
+  "change": "_path_seg_count",
+  "changeValue": "18"
+ },
+ "effect-trail-ripple-nv": {
+  "change": "_path_seg_count",
+  "changeValue": "18"
+ },
+ "effect-vector-graphics-post-nv": {},
+ "electricity-capcut": {
+  "change": "intensity",
+  "changeValue": "1.4"
+ },
+ "ellipse": {
+  "change": "radiusX",
+  "changeValue": "310"
+ },
+ "emboss": {
+  "change": "depth",
+  "changeValue": "3"
+ },
+ "emboss-ae": {
+  "change": "direction",
+  "changeValue": "202.5"
+ },
+ "encode-fix-nv": {},
+ "encode-fix-ui-nv": {},
+ "end-of-reel-capcut": {
+  "change": "rate",
+  "changeValue": "1.15"
+ },
+ "energy-storm-pro": {
+  "change": "scale",
+  "changeValue": "15.5"
+ },
+ "energybeam": {
+  "change": "spread",
+  "changeValue": "45"
+ },
+ "engraving-capcut": {
+  "change": "density",
+  "changeValue": "270"
+ },
+ "equil-brio-de-cor": {
+  "change": "crLow",
+  "changeValue": "50"
+ },
+ "esbo-o-a-l-pis-ultra-motion": {
+  "change": "density",
+  "changeValue": "325"
+ },
+ "escrita-m-o": {
+  "change": "duration_",
+  "changeValue": "3.6"
+ },
+ "esfera": {
+  "change": "radius",
+  "changeValue": "0.675"
+ },
+ "esfera-3d-ultra-motion": {
+  "change": "radius",
+  "changeValue": "0.55"
+ },
+ "esferizar": {
+  "change": "radius",
+  "changeValue": "0.95"
+ },
+ "espelho-e-caleidosc-pio": {
+  "change": "slices",
+  "changeValue": "15"
+ },
+ "estilha-ar": {
+  "change": "repetitions",
+  "changeValue": "55"
+ },
+ "estourar-borda-blurrr": {
+  "change": "radius",
+  "changeValue": "0.025"
+ },
+ "estrelas-simples-ultra-motion": {
+  "change": "density",
+  "changeValue": "190"
+ },
+ "expandir-bordas": {
+  "change": "margem",
+  "changeValue": "0.375"
+ },
+ "explos-o-blurrr": {
+  "change": "power",
+  "changeValue": "0.625"
+ },
+ "explos-o-de-pixels-ultra-motion": {
+  "change": "size_",
+  "changeValue": "100"
+ },
+ "exposi-o": {
+  "change": "stops",
+  "changeValue": "2"
+ },
+ "exposi-o-gama": {
+  "change": "exposure",
+  "changeValue": "1"
+ },
+ "exposure": {
+  "change": "exposure",
+  "changeValue": "1"
+ },
+ "exposure-ae": {
+  "change": "exposureStops",
+  "changeValue": "3"
+ },
+ "extract": {
+  "change": "channel",
+  "changeValue": "2"
+ },
+ "extrair": {
+  "change": "blackPoint",
+  "changeValue": "0.5"
+ },
+ "extrus-o-2-5d": {
+  "change": "depth",
+  "changeValue": "330"
+ },
+ "extrus-o-3d": {
+  "change": "depth",
+  "changeValue": "440"
+ },
+ "fade-in-capcut": {
+  "change": "duration_",
+  "changeValue": "0.65"
+ },
+ "fade-in-out": {
+  "change": "inTime",
+  "changeValue": "5.25"
+ },
+ "fade-neural-ultra-motion": {
+  "change": "progress",
+  "changeValue": "0.7"
+ },
+ "fade-out-capcut": {
+  "change": "duration_",
+  "changeValue": "0.65"
+ },
+ "faded-matte": {
+  "change": "fade",
+  "changeValue": "0.36"
+ },
+ "fairytale-capcut": {
+  "change": "intensity",
+  "changeValue": "0.5"
+ },
+ "falha-digital": {
+  "change": "amount",
+  "changeValue": "1.75"
+ },
+ "fast-blur-legacy": {
+  "change": "blurriness",
+  "changeValue": "25"
+ },
+ "fast-box-blur": {
+  "change": "blurRadius",
+  "changeValue": "21"
+ },
+ "fbm-time-displace-fade": {
+  "change": "time_",
+  "changeValue": "5000"
+ },
+ "feixe-de-energia": {
+  "change": "thickness",
+  "changeValue": "2.3"
+ },
+ "fill": {
+  "change": "start",
+  "changeValue": "0.75"
+ },
+ "fill-4color-gradient-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "fill-ae": {
+  "change": "opacity",
+  "changeValue": "0.5",
+  "generator": true
+ },
+ "fill-assetstore-checker-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "fill-assetstore-dots-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "fill-assetstore-fluid-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "fill-assetstore-glowing-rays-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "fill-assetstore-grid-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "fill-assetstore-grid2-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "fill-assetstore-heart-spread-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "fill-assetstore-ice-caustics-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "fill-assetstore-radial-rays-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "fill-assetstore-smoke-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "fill-assetstore-speed-line-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "fill-assetstore-stripes-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "fill-assetstore-water-caustics-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "fill-assetstore-water-caustics2-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "fill-assetstore-water-caustics3-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "fill-audiovisualization-bar-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "fill-audiovisualization-energy-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "fill-audiovisualization-led-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "fill-fractalridges-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "fill-gradient-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "fill-lens-flare-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "fill-solid-color-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "film-burn-capcut": {
+  "change": "intensity",
+  "changeValue": "1.1"
+ },
+ "film-countdown-capcut": {
+  "change": "speed",
+  "changeValue": "2.5"
+ },
+ "film-cutting-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "film-damage-dots": {
+  "change": "dotSize",
+  "changeValue": "51"
+ },
+ "film-grain": {
+  "change": "amount",
+  "changeValue": "0.675"
+ },
+ "film-grain-capcut": {
+  "change": "amount",
+  "changeValue": "0.325"
+ },
+ "film-scratch-capcut": {
+  "change": "density",
+  "changeValue": "1"
+ },
+ "filme-antigo": {
+  "change": "grainStrength",
+  "changeValue": "0.625"
+ },
+ "filters": {
+  "change": "intensity",
+  "changeValue": "0.5"
+ },
+ "find-edges-ae": {
+  "change": "invert",
+  "changeValue": "0.5"
+ },
+ "findedges": {
+  "change": "smoothing",
+  "changeValue": "5.5"
+ },
+ "findedges-edgeglow": {
+  "change": "smoothing",
+  "changeValue": "5.5"
+ },
+ "fire-flies-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "fire-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "fire-overlay-capcut": {
+  "change": "height",
+  "changeValue": "0.675"
+ },
+ "firework-capcut": {
+  "change": "rate",
+  "changeValue": "1.75"
+ },
+ "firey-border": {
+  "change": "borderSize",
+  "changeValue": "0.325",
+  "generator": true
+ },
+ "fisheye": {
+  "change": "strength",
+  "changeValue": "0.675"
+ },
+ "fisheye-anti-fisheye": {
+  "change": "power",
+  "changeValue": "0.5"
+ },
+ "fisheye-capcut": {
+  "change": "strength",
+  "changeValue": "1.15"
+ },
+ "fixar-cantos": {
+  "change": "showOutside_on",
+  "changeValue": "true"
+ },
+ "flame": {
+  "change": "progress",
+  "changeValue": "50.5"
+ },
+ "flare": {
+  "change": "level",
+  "changeValue": "0.625"
+ },
+ "flash-blurrr": {
+  "change": "strength",
+  "changeValue": "1.4"
+ },
+ "flash-capcut": {
+  "change": "rate",
+  "changeValue": "6"
+ },
+ "flash-de-rel-mpago-ultra-motion": {
+  "change": "frequency",
+  "changeValue": "1.75"
+ },
+ "flicker-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "flicker-rgb-ultra-motion": {
+  "change": "brightness",
+  "changeValue": "0.65"
+ },
+ "flip": {
+  "change": "angle",
+  "changeValue": "45"
+ },
+ "flip2": {
+  "change": "angle",
+  "changeValue": "45"
+ },
+ "flip3": {
+  "change": "angle",
+  "changeValue": "45"
+ },
+ "fluxo-fragmentado-blurrr": {
+  "change": "size_",
+  "changeValue": "75"
+ },
+ "foco-de-aten-o": {
+  "change": "raio",
+  "changeValue": "0.54"
+ },
+ "fog-capcut": {
+  "change": "density",
+  "changeValue": "0.675"
+ },
+ "fogo": {
+  "change": "height",
+  "changeValue": "1.1"
+ },
+ "fogos-de-artif-cio-ultra-motion": {
+  "change": "bursts",
+  "changeValue": "10"
+ },
+ "forma": {
+  "change": "sizeX",
+  "changeValue": "0.95"
+ },
+ "fourcolorgradient": {
+  "change": "blend",
+  "changeValue": "1.5"
+ },
+ "fractal": {
+  "change": "fractalType",
+  "changeValue": "0.5"
+ },
+ "fractal-texture": {
+  "change": "scale",
+  "changeValue": "5.5"
+ },
+ "fractal-warp": {
+  "change": "GAIN",
+  "changeValue": "0.721"
+ },
+ "fractal-warp-2": {
+  "change": "mag",
+  "changeValue": "1.1"
+ },
+ "fractalwarp3": {
+  "change": "mag",
+  "changeValue": "2.6"
+ },
+ "fractalwarp4": {
+  "change": "mag",
+  "changeValue": "2.6"
+ },
+ "fracture-wipe": {
+  "change": "progress",
+  "changeValue": "5"
+ },
+ "fragmentar-blurrr": {
+  "change": "count",
+  "changeValue": "11"
+ },
+ "freeze-ice-capcut": {
+  "change": "intensity",
+  "changeValue": "1.15"
+ },
+ "frost-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "frost2-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "frosted": {
+  "change": "progressa",
+  "changeValue": "50.5"
+ },
+ "fuji-capcut": {
+  "change": "intensity",
+  "changeValue": "0.5"
+ },
+ "fuzzy-capcut": {
+  "change": "amount",
+  "changeValue": "1.3"
+ },
+ "gal-xia-ultra-motion": {
+  "change": "arms",
+  "changeValue": "5.5"
+ },
+ "gaussian-splatting": {
+  "change": "strength",
+  "changeValue": "0.5"
+ },
+ "gelatina-em-cubos-ultra-motion": {
+  "change": "size_",
+  "changeValue": "50"
+ },
+ "gema-ultra-motion": {
+  "change": "facets",
+  "changeValue": "14"
+ },
+ "ghost": {
+  "change": "zoomStrength",
+  "changeValue": "0.55"
+ },
+ "ghost-capcut": {
+  "change": "offset",
+  "changeValue": "0.0575"
+ },
+ "giro-cont-nuo": {
+  "change": "speed",
+  "changeValue": "10.5"
+ },
+ "glint-por-lumin-ncia-ultra-motion": {
+  "change": "threshold",
+  "changeValue": "0.875"
+ },
+ "glitch-arrastado-blurrr": {
+  "change": "intensity",
+  "changeValue": "0.75"
+ },
+ "glitch-block-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "glitch-de-varredura": {
+  "change": "intensity",
+  "changeValue": "0.7"
+ },
+ "glitch-em-faixas": {
+  "change": "bandCount",
+  "changeValue": "120"
+ },
+ "glitch-em-fatias-ultra-motion": {
+  "change": "slices",
+  "changeValue": "75"
+ },
+ "glitch-jump-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "glitch-line-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "glitch-noise-lines": {
+  "change": "SPEED",
+  "changeValue": "3.5"
+ },
+ "glitch-pixel": {
+  "change": "progressa",
+  "changeValue": "50.5"
+ },
+ "glitch-prism-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "glitch-slice-capcut": {
+  "change": "slices",
+  "changeValue": "65"
+ },
+ "glitch-universe": {
+  "change": "amount",
+  "changeValue": "0.7"
+ },
+ "glitch-vhs": {
+  "change": "progressa",
+  "changeValue": "50.5"
+ },
+ "glitch-wave-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "glitch-wind-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "glitch1-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "glitch2-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "god-rays": {
+  "change": "centerX",
+  "changeValue": "0.75"
+ },
+ "golden-hour-capcut": {
+  "change": "intensity",
+  "changeValue": "0.5"
+ },
+ "gpu-morta-ultra-motion": {
+  "change": "block",
+  "changeValue": "75"
+ },
+ "gr-o-de-filme-estilo-bcc": {
+  "change": "grainAmount",
+  "changeValue": "62.5"
+ },
+ "grade": {
+  "change": "cells",
+  "changeValue": "35"
+ },
+ "grade-de-ch-o-ultra-motion": {
+  "change": "horizon",
+  "changeValue": "0.75"
+ },
+ "grade-de-cor-ultra-motion": {
+  "change": "cells",
+  "changeValue": "75"
+ },
+ "grade-laser": {
+  "change": "horizon",
+  "changeValue": "0.7",
+  "generator": true
+ },
+ "grade-neon-ultra-motion": {
+  "change": "density",
+  "changeValue": "40"
+ },
+ "gradient-map": {
+  "change": "bright",
+  "changeValue": "2"
+ },
+ "gradient-map-capcut": {
+  "change": "gamma",
+  "changeValue": "2"
+ },
+ "gradient-overlay": {
+  "change": "angle",
+  "changeValue": "45"
+ },
+ "gradient-shadow": {
+  "change": "start",
+  "changeValue": "1.475"
+ },
+ "gradiente-de-4-cores": {
+  "change": "sharpness",
+  "changeValue": "0.65"
+ },
+ "gradiente-em-fluxo-ultra-motion": {
+  "change": "speed",
+  "changeValue": "1.7"
+ },
+ "gradiente-radial": {
+  "change": "innerRadius",
+  "changeValue": "0.55"
+ },
+ "gradientmap": {
+  "change": "color1",
+  "changeValue": "#ff20e0a0"
+ },
+ "gradientoverlay": {
+  "change": "angle",
+  "changeValue": "45"
+ },
+ "gradientoverlay2": {
+  "change": "angle",
+  "changeValue": "45"
+ },
+ "granula-o": {
+  "change": "amount",
+  "changeValue": "0.56"
+ },
+ "grid": {
+  "change": "sizeX",
+  "changeValue": "275"
+ },
+ "grid-2": {
+  "change": "spacing",
+  "changeValue": "1.05"
+ },
+ "grid-lines": {
+  "change": "cols",
+  "changeValue": "58"
+ },
+ "grid2": {
+  "change": "spacing",
+  "changeValue": "1.05"
+ },
+ "h-lice-dna-ultra-motion": {
+  "change": "freq",
+  "changeValue": "13"
+ },
+ "hachura": {
+  "change": "density",
+  "changeValue": "125"
+ },
+ "hala-o": {
+  "change": "threshold",
+  "changeValue": "0.875"
+ },
+ "halation": {
+  "change": "threshold",
+  "changeValue": "0.85"
+ },
+ "halftone": {
+  "change": "scale",
+  "changeValue": "245"
+ },
+ "halftone-capcut": {
+  "change": "density",
+  "changeValue": "140"
+ },
+ "halftone-pro": {
+  "change": "dotsFrequency",
+  "changeValue": "122.5"
+ },
+ "halftonedots": {
+  "change": "amount",
+  "changeValue": "300"
+ },
+ "halftonedotscmyk": {
+  "change": "amount",
+  "changeValue": "300"
+ },
+ "halftonelines": {
+  "change": "amount",
+  "changeValue": "300"
+ },
+ "hand-drawn": {
+  "change": "warpAmount",
+  "changeValue": "0.02"
+ },
+ "heartbeat-capcut": {
+  "change": "bpm",
+  "changeValue": "130"
+ },
+ "heat-haze-capcut": {
+  "change": "amount",
+  "changeValue": "0.019"
+ },
+ "heat-wave-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "height-relief": {
+  "change": "depth",
+  "changeValue": "3"
+ },
+ "hex-gonos": {
+  "change": "cellSize",
+  "changeValue": "120"
+ },
+ "hex-pixelate-capcut": {
+  "change": "size_",
+  "changeValue": "95"
+ },
+ "hexarray": {
+  "change": "size_",
+  "changeValue": "105"
+ },
+ "hexrotate": {
+  "change": "rotate",
+  "changeValue": "90"
+ },
+ "hexshift": {
+  "change": "strength",
+  "changeValue": "0.55"
+ },
+ "hextile": {
+  "change": "size_",
+  "changeValue": "115"
+ },
+ "highlightshadow": {
+  "change": "highlights",
+  "changeValue": "1.5"
+ },
+ "hiperespa-o-3d-ultra-motion": {
+  "change": "speed",
+  "changeValue": "6"
+ },
+ "histogram-nv": {
+  "change": "_ColorR",
+  "changeValue": "#ff20e0a0",
+  "generator": true
+ },
+ "holo-depth-pro": {
+  "change": "depth",
+  "changeValue": "0.058"
+ },
+ "hologram-capcut": {
+  "change": "tint",
+  "changeValue": "0.85"
+ },
+ "holograma": {
+  "change": "scanlineDensity",
+  "changeValue": "500"
+ },
+ "holomatrix-ii-ultra-motion": {
+  "change": "scanDensity",
+  "changeValue": "600"
+ },
+ "hong-kong-capcut": {
+  "change": "intensity",
+  "changeValue": "0.5"
+ },
+ "hueshift": {
+  "change": "hue",
+  "changeValue": "45"
+ },
+ "iceland-capcut": {
+  "change": "intensity",
+  "changeValue": "0.5"
+ },
+ "impress-o-digital-ultra-motion": {
+  "change": "density",
+  "changeValue": "80"
+ },
+ "infravermelho": {
+  "change": "contrast",
+  "changeValue": "2"
+ },
+ "ink-splash": {
+  "change": "expansion",
+  "changeValue": "3.35"
+ },
+ "inner-masking-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "inner-outer-key": {
+  "change": "cleanup",
+  "changeValue": "0.5"
+ },
+ "invert": {
+  "change": "invertRed_on",
+  "changeValue": "false"
+ },
+ "invert-ae": {
+  "change": "blendWithOriginal",
+  "changeValue": "50",
+  "generator": true
+ },
+ "invert-capcut": {
+  "change": "amount",
+  "changeValue": "0.5"
+ },
+ "inverter": {},
+ "inverter-am": {
+  "change": "invertRed_on",
+  "changeValue": "false"
+ },
+ "iridesc-ncia": {
+  "change": "strength",
+  "changeValue": "0.85"
+ },
+ "iridescence": {
+  "change": "GAIN",
+  "changeValue": "0.721"
+ },
+ "iris-wipe": {
+  "change": "completion",
+  "changeValue": "0.75"
+ },
+ "irridescence2": {
+  "change": "FREQ",
+  "changeValue": "3"
+ },
+ "isolar-uma-cor": {
+  "change": "tolerance",
+  "changeValue": "105"
+ },
+ "isoline": {
+  "change": "progressa",
+  "changeValue": "4.25"
+ },
+ "isolinhas-de-ru-do-ultra-motion": {
+  "change": "scale",
+  "changeValue": "12"
+ },
+ "jpeg-quality": {
+  "change": "quality",
+  "changeValue": "17"
+ },
+ "kaleidoscope": {
+  "change": "segments",
+  "changeValue": "15"
+ },
+ "kaleidoscope-2": {
+  "change": "rcount",
+  "changeValue": "15"
+ },
+ "kaleidoscope-8-capcut": {
+  "change": "speed",
+  "changeValue": "1.15"
+ },
+ "ko-bandfill": {
+  "change": "rotation",
+  "changeValue": "45"
+ },
+ "kodak-capcut": {
+  "change": "intensity",
+  "changeValue": "0.5"
+ },
+ "ladrilho-com-rota-o": {
+  "change": "countX",
+  "changeValue": "15"
+ },
+ "ladrilho-de-movimento": {
+  "change": "tileWidth",
+  "changeValue": "550",
+  "generator": true
+ },
+ "ladrilho-de-movimento-blurrr": {
+  "change": "tileX",
+  "changeValue": "7.5"
+ },
+ "leave-color": {
+  "change": "amountToDecolor",
+  "changeValue": "0.5"
+ },
+ "lens-blur": {
+  "change": "strength",
+  "changeValue": "0.575"
+ },
+ "lens-distort-capcut": {
+  "change": "distort",
+  "changeValue": "0.925"
+ },
+ "lens-flare-anam-rfico-ultra-motion": {
+  "change": "reach",
+  "changeValue": "0.7"
+ },
+ "lens-flare-capcut": {
+  "change": "centerX",
+  "changeValue": "0.65"
+ },
+ "lens-flare-crom-tico-ultra-motion": {
+  "change": "intensity",
+  "changeValue": "1.9"
+ },
+ "lensblur2": {
+  "change": "strength",
+  "changeValue": "0.575"
+ },
+ "lensflare": {
+  "change": "radius",
+  "changeValue": "3"
+ },
+ "levels-ae": {
+  "change": "inputBlack",
+  "changeValue": "1",
+  "generator": true
+ },
+ "light-leak-capcut": {
+  "change": "posX",
+  "changeValue": "0.55"
+ },
+ "light-particle": {
+  "change": "EVO",
+  "changeValue": "50.5"
+ },
+ "light-rays-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "light-streak": {
+  "change": "THRESH",
+  "changeValue": "0.5"
+ },
+ "light-sweep": {
+  "change": "width",
+  "changeValue": "0.59"
+ },
+ "lightning": {
+  "change": "evolution",
+  "changeValue": "499.5"
+ },
+ "lightning-capcut": {
+  "change": "rate",
+  "changeValue": "18"
+ },
+ "limpar-derrame": {
+  "change": "amount",
+  "changeValue": "0.5"
+ },
+ "linear-color-key": {
+  "change": "mode",
+  "changeValue": "0.5"
+ },
+ "linescape": {
+  "change": "AMOUNT",
+  "changeValue": "20"
+ },
+ "linhas-fluidas": {
+  "change": "lines",
+  "changeValue": "47"
+ },
+ "liquid-chrome-capcut": {
+  "change": "contrast",
+  "changeValue": "1.9"
+ },
+ "liquid-rupture-pro": {
+  "change": "amount",
+  "changeValue": "0.225"
+ },
+ "listras": {
+  "change": "amount",
+  "changeValue": "105"
+ },
+ "long-shadow": {
+  "change": "size_",
+  "changeValue": "0.525"
+ },
+ "longshadow": {
+  "change": "size_",
+  "changeValue": "0.575"
+ },
+ "longshadow2": {
+  "change": "size_",
+  "changeValue": "0.575"
+ },
+ "looks-2-strip-process": {
+  "change": "greenSensitivity",
+  "changeValue": "75"
+ },
+ "looks-4-way-color": {
+  "change": "exposure",
+  "changeValue": "5"
+ },
+ "looks-auto-shoulder": {
+  "change": "strength",
+  "changeValue": "50"
+ },
+ "looks-black-white": {
+  "change": "red",
+  "changeValue": "0.6063"
+ },
+ "looks-channel-mixer": {
+  "change": "normalizeAmount",
+  "changeValue": "50"
+ },
+ "looks-chromatic-aberration": {
+  "change": "redCyan",
+  "changeValue": "15"
+ },
+ "looks-color-blend": {
+  "change": "red",
+  "changeValue": "0.5"
+ },
+ "looks-contrast": {
+  "change": "contrast",
+  "changeValue": "0.5"
+ },
+ "looks-diffusion": {
+  "change": "size_",
+  "changeValue": "115"
+ },
+ "looks-duotone": {
+  "change": "highlightR",
+  "changeValue": "1.75"
+ },
+ "looks-edge-softness": {
+  "change": "blurSize",
+  "changeValue": "10"
+ },
+ "looks-exposure": {
+  "change": "stops",
+  "changeValue": "2.5"
+ },
+ "looks-film-negative": {
+  "change": "temperature",
+  "changeValue": "50"
+ },
+ "looks-film-print": {
+  "change": "temperature",
+  "changeValue": "50"
+ },
+ "looks-grad-exposure": {
+  "change": "stops",
+  "changeValue": "3"
+ },
+ "looks-gradient": {
+  "change": "x1",
+  "changeValue": "50"
+ },
+ "looks-haze-flare": {
+  "change": "spillage",
+  "changeValue": "65"
+ },
+ "looks-hsl-colors": {
+  "change": "masterHue",
+  "changeValue": "50"
+ },
+ "looks-hue-saturation": {
+  "change": "hue",
+  "changeValue": "90"
+ },
+ "looks-lens-distortion": {
+  "change": "distortion",
+  "changeValue": "50"
+ },
+ "looks-lens-vignette": {
+  "change": "vignette",
+  "changeValue": "75"
+ },
+ "looks-lift-gamma-gain": {
+  "change": "gammaSpace",
+  "changeValue": "3.6"
+ },
+ "looks-lightflex": {
+  "change": "boost",
+  "changeValue": "-3.5"
+ },
+ "looks-mojo-ii": {
+  "change": "mojo",
+  "changeValue": "62.5"
+ },
+ "looks-neg-bleach-bypass": {
+  "change": "silverRetention",
+  "changeValue": "85"
+ },
+ "looks-optical-diffusion": {
+  "change": "density",
+  "changeValue": "62.5"
+ },
+ "looks-pop": {
+  "change": "pop",
+  "changeValue": "50"
+ },
+ "looks-print-bleach-bypass": {
+  "change": "silverRetention",
+  "changeValue": "75"
+ },
+ "looks-ranged-saturation": {
+  "change": "shadowSat",
+  "changeValue": "164"
+ },
+ "looks-s-curve": {
+  "change": "contrast",
+  "changeValue": "2.5"
+ },
+ "looks-saturation": {
+  "change": "saturation",
+  "changeValue": "150"
+ },
+ "looks-spot-exposure": {
+  "change": "stops",
+  "changeValue": "5"
+ },
+ "looks-telecine-net": {
+  "change": "size_",
+  "changeValue": "52.5"
+ },
+ "looks-vignette": {
+  "change": "centerX",
+  "changeValue": "50"
+ },
+ "looks-warm-cool": {
+  "change": "warmCool",
+  "changeValue": "0.5"
+ },
+ "luma-curve": {
+  "change": "exposure",
+  "changeValue": "1"
+ },
+ "luma-fade-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "luma-key": {
+  "change": "mode",
+  "changeValue": "1.5"
+ },
+ "luma-stamper": {
+  "change": "clipLow",
+  "changeValue": "0.5"
+ },
+ "lumakey3": {
+  "change": "lowThreshold",
+  "changeValue": "0.5"
+ },
+ "lumastamper": {
+  "change": "clipLow",
+  "changeValue": "0.5"
+ },
+ "lupa": {
+  "change": "radius",
+  "changeValue": "0.51"
+ },
+ "luz-de-ris-blurrr": {
+  "change": "radius",
+  "changeValue": "0.925"
+ },
+ "luz-difusa-blurrr": {
+  "change": "radius",
+  "changeValue": "0.05"
+ },
+ "luzes-orbitais-ultra-motion": {
+  "change": "count",
+  "changeValue": "5.5"
+ },
+ "magic-bullet-looks": {
+  "change": "strength",
+  "changeValue": "50"
+ },
+ "magic-colortint": {
+  "change": "progressa",
+  "changeValue": "5.7"
+ },
+ "manga-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "mapa-de-gradiente": {
+  "change": "midPoint",
+  "changeValue": "0.725"
+ },
+ "mapa-de-gradiente-am": {
+  "change": "color1",
+  "changeValue": "#ff20e0a0"
+ },
+ "marble": {
+  "change": "scale",
+  "changeValue": "11.5"
+ },
+ "markr": {
+  "change": "thickness",
+  "changeValue": "30"
+ },
+ "matiz-e-satura-o": {
+  "change": "hue",
+  "changeValue": "90"
+ },
+ "matrix-rain-capcut": {
+  "change": "columns",
+  "changeValue": "80"
+ },
+ "matte-capcut": {
+  "change": "lift",
+  "changeValue": "0.19"
+ },
+ "matte-choker": {
+  "change": "geometricSoftness1",
+  "changeValue": "12"
+ },
+ "maximum": {
+  "change": "radius",
+  "changeValue": "5.5"
+ },
+ "median": {
+  "change": "radius",
+  "changeValue": "1.5"
+ },
+ "meio-tom": {
+  "change": "dotSize",
+  "changeValue": "33.5"
+ },
+ "meio-tom-2": {
+  "change": "cellSize",
+  "changeValue": "46"
+ },
+ "metal-balls": {
+  "change": "ballCount",
+  "changeValue": "104.5"
+ },
+ "meteor": {
+  "change": "PROGRESS",
+  "changeValue": "50.5"
+ },
+ "mi-angas-blurrr": {
+  "change": "size_",
+  "changeValue": "120"
+ },
+ "minimum": {
+  "change": "radius",
+  "changeValue": "5.5"
+ },
+ "mirror": {
+  "change": "alpha",
+  "changeValue": "0.5"
+ },
+ "mirror-ae": {
+  "change": "reflectionAngle",
+  "changeValue": "90"
+ },
+ "mirror-capcut": {
+  "change": "split",
+  "changeValue": "0.75"
+ },
+ "mirror-split": {
+  "change": "seam",
+  "changeValue": "0.75"
+ },
+ "misturador-de-canais": {
+  "change": "rr",
+  "changeValue": "1.5"
+ },
+ "model-back-nv": {},
+ "model-blingmesh-nv": {
+  "change": "_intensity",
+  "changeValue": "0.75"
+ },
+ "model-blit-audio-spectrum-nv": {
+  "generator": true
+ },
+ "model-blitmesh-nv": {
+  "change": "_color",
+  "changeValue": "#ff20e0a0"
+ },
+ "model-bottom-nv": {},
+ "model-break-window-light-nv": {
+  "change": "_Shininess",
+  "changeValue": "0.5"
+ },
+ "model-break-window-no-light-nv": {
+  "change": "_Shininess",
+  "changeValue": "0.5"
+ },
+ "model-common-cull-nv": {},
+ "model-common-model-zwrite-nv": {},
+ "model-common-nv": {},
+ "model-flag-nv": {},
+ "model-fracture-light-nv": {
+  "change": "_Shininess",
+  "changeValue": "0.5"
+ },
+ "model-fracture-no-light-nv": {
+  "change": "_opacity",
+  "changeValue": "0.75"
+ },
+ "model-front-nv": {},
+ "model-left-nv": {},
+ "model-mult-sub-nv": {
+  "change": "_tex_tiling0",
+  "changeValue": "#ff20e0a0"
+ },
+ "model-page-back-nv": {
+  "change": "_my_page",
+  "changeValue": "5"
+ },
+ "model-page-edge-nv": {
+  "change": "_edge_color",
+  "changeValue": "#ff20e0a0",
+  "generator": true
+ },
+ "model-page-front-nv": {
+  "change": "_my_page",
+  "changeValue": "5"
+ },
+ "model-page-spine-nv": {
+  "change": "_spine_color",
+  "changeValue": "#ff20e0a0",
+  "generator": true
+ },
+ "model-polytrace-nv": {},
+ "model-right-nv": {},
+ "model-top-nv": {},
+ "mojo": {
+  "change": "mojo",
+  "changeValue": "75"
+ },
+ "mola": {
+  "change": "amp",
+  "changeValue": "120"
+ },
+ "money-filter": {
+  "change": "amplitud",
+  "changeValue": "1.005"
+ },
+ "monitor-scene": {
+  "change": "zoom",
+  "changeValue": "2.65"
+ },
+ "mono-contrast": {
+  "change": "contrast",
+  "changeValue": "2.075"
+ },
+ "moody-capcut": {
+  "change": "intensity",
+  "changeValue": "0.5"
+ },
+ "mosaic": {
+  "change": "horizontalBlocks",
+  "changeValue": "155"
+ },
+ "mosaic-capcut": {
+  "change": "size_",
+  "changeValue": "0.09"
+ },
+ "mosaic-tiles": {
+  "change": "cells",
+  "changeValue": "72"
+ },
+ "motion-tile": {
+  "change": "tileWidth",
+  "changeValue": "1.5"
+ },
+ "motion-trail-capcut": {
+  "change": "comprimento",
+  "changeValue": "0.115"
+ },
+ "mover-ao-longo-do-caminho": {
+  "change": "progress",
+  "changeValue": "0.5"
+ },
+ "mover-ao-longo-do-caminho-antigo": {
+  "change": "progress",
+  "changeValue": "0.5"
+ },
+ "mover-ao-longo-do-caminho-antigo-2": {
+  "change": "progress",
+  "changeValue": "0.5"
+ },
+ "multigradient-map": {
+  "change": "progressa",
+  "changeValue": "0"
+ },
+ "mystery-book": {
+  "change": "openProgress",
+  "changeValue": "0.5"
+ },
+ "n-veis": {
+  "change": "inBlack",
+  "changeValue": "0.5"
+ },
+ "n-voa-por-lumin-ncia-ultra-motion": {
+  "change": "density",
+  "changeValue": "0.95"
+ },
+ "natural-capcut": {
+  "change": "intensity",
+  "changeValue": "0.5"
+ },
+ "neon-glow-capcut": {
+  "change": "radius",
+  "changeValue": "1.25"
+ },
+ "neon-outline-capcut": {
+  "change": "strength",
+  "changeValue": "3"
+ },
+ "neon-sign-capcut": {
+  "change": "glow",
+  "changeValue": "2.2"
+ },
+ "neve": {
+  "change": "density",
+  "changeValue": "120"
+ },
+ "new-colortemp": {
+  "change": "intensity",
+  "changeValue": "1"
+ },
+ "new-gradient": {
+  "change": "radius",
+  "changeValue": "1.15"
+ },
+ "new-lensflare": {
+  "change": "progressc",
+  "changeValue": "5.5"
+ },
+ "new-lensflare-2": {
+  "change": "progressc",
+  "changeValue": "5.5"
+ },
+ "night-vision-capcut": {
+  "change": "noise",
+  "changeValue": "0.325"
+ },
+ "nitidez": {
+  "change": "amount",
+  "changeValue": "12.8"
+ },
+ "noise": {
+  "change": "amount",
+  "changeValue": "0.75"
+ },
+ "noise-alpha": {
+  "change": "noiseType",
+  "changeValue": "1.5"
+ },
+ "noise-displace-capcut": {
+  "change": "amount",
+  "changeValue": "0.06"
+ },
+ "noise-field": {
+  "change": "scale",
+  "changeValue": "22.5"
+ },
+ "noise-hls": {
+  "change": "noiseHue",
+  "changeValue": "0.5"
+ },
+ "noise-tunnel-blue": {
+  "change": "SPEED",
+  "changeValue": "6",
+  "generator": true
+ },
+ "noise2": {
+  "change": "amount",
+  "changeValue": "0.625"
+ },
+ "noise3": {
+  "change": "amount",
+  "changeValue": "0.625"
+ },
+ "nuvens": {
+  "change": "coverage",
+  "changeValue": "0.75"
+ },
+ "nuvens-2d-ultra-motion": {
+  "change": "scale",
+  "changeValue": "7.5"
+ },
+ "ocean-capcut": {
+  "change": "intensity",
+  "changeValue": "0.5"
+ },
+ "oceano": {
+  "change": "linhaDagua",
+  "changeValue": "0.81"
+ },
+ "offset": {
+  "change": "feather",
+  "changeValue": "0.5"
+ },
+ "offset-ae": {
+  "change": "blendWithOriginal",
+  "changeValue": "0.5"
+ },
+ "oil-paint-capcut": {
+  "change": "radius",
+  "changeValue": "8"
+ },
+ "old-colorbalance": {
+  "change": "redValue",
+  "changeValue": "0.5"
+ },
+ "old-film-capcut": {
+  "change": "sepiaAmount",
+  "changeValue": "0.925"
+ },
+ "old-movie-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "old-movie2-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "olho-de-peixe": {
+  "change": "fov",
+  "changeValue": "149.5"
+ },
+ "olho-dividido-ultra-motion": {
+  "change": "gap",
+  "changeValue": "0.11"
+ },
+ "omino-diffusion": {
+  "change": "across",
+  "changeValue": "2.5"
+ },
+ "ominodiff": {
+  "change": "angle",
+  "changeValue": "45"
+ },
+ "onda": {
+  "change": "amplitude",
+  "changeValue": "106"
+ },
+ "onda-de-calor": {
+  "change": "forca",
+  "changeValue": "0.046"
+ },
+ "onda-de-choque": {
+  "change": "speed",
+  "changeValue": "1.8"
+ },
+ "onda-l-quida-ultra-motion": {
+  "change": "amp",
+  "changeValue": "0.06"
+ },
+ "ondas-de-r-dio": {
+  "change": "count",
+  "changeValue": "8.5"
+ },
+ "ondula-o": {
+  "change": "amplitude",
+  "changeValue": "4.5"
+ },
+ "opacidade-do-pulso": {
+  "change": "freq",
+  "changeValue": "9"
+ },
+ "opacidade-do-pulso-antiga": {
+  "change": "freq",
+  "changeValue": "9"
+ },
+ "optics-compensation-ae": {
+  "change": "fov",
+  "changeValue": "89.5",
+  "generator": true
+ },
+ "orange-teal-ultra-motion": {
+  "change": "strength",
+  "changeValue": "1.1"
+ },
+ "orbe-de-lente-ultra-motion": {
+  "change": "size_",
+  "changeValue": "0.525"
+ },
+ "ordered-dither": {
+  "change": "scale",
+  "changeValue": "7"
+ },
+ "organic-particles-up": {
+  "change": "particleCount",
+  "changeValue": "140"
+ },
+ "oscilar": {
+  "change": "angle",
+  "changeValue": "90"
+ },
+ "oscilar-antigo": {
+  "change": "angle",
+  "changeValue": "112.5"
+ },
+ "oscilar-antigo-2": {
+  "change": "angle",
+  "changeValue": "90"
+ },
+ "oscilar-nova-at-a-0-560": {
+  "change": "angle",
+  "changeValue": "90"
+ },
+ "p-ndulo": {
+  "change": "amp",
+  "changeValue": "195"
+ },
+ "page-curl-capcut": {
+  "change": "progress",
+  "changeValue": "0.65"
+ },
+ "page-curl-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "painel-de-led": {
+  "change": "ledSize",
+  "changeValue": "47"
+ },
+ "painel-de-led-ultra-motion": {
+  "change": "pixel_",
+  "changeValue": "190"
+ },
+ "paleta-8-bit": {
+  "change": "cellSize",
+  "changeValue": "12"
+ },
+ "palettemap": {
+  "change": "alpha",
+  "changeValue": "0.5"
+ },
+ "paper-capcut": {
+  "change": "strength",
+  "changeValue": "0.65"
+ },
+ "paralaxe-3d-ultra-motion": {
+  "change": "depth",
+  "changeValue": "0.115"
+ },
+ "parallax-depth": {
+  "change": "amountX",
+  "changeValue": "0.11"
+ },
+ "particle-rain-nv": {
+  "change": "_BumpAmt",
+  "changeValue": "0.5"
+ },
+ "particles-additive-always-nv": {},
+ "particles-dissolve": {
+  "change": "progress",
+  "changeValue": "1.15"
+ },
+ "particular": {
+  "change": "particlesPerSec",
+  "changeValue": "201"
+ },
+ "passada-de-luz": {
+  "change": "direction",
+  "changeValue": "75"
+ },
+ "pastel-capcut": {
+  "change": "intensity",
+  "changeValue": "0.5"
+ },
+ "pencil-sketch": {
+  "change": "detail",
+  "changeValue": "2.5"
+ },
+ "pencil-sketch-capcut": {
+  "change": "softness",
+  "changeValue": "1"
+ },
+ "perfect-slice": {
+  "change": "progress",
+  "changeValue": "0.5"
+ },
+ "persiana-blurrr": {
+  "change": "progress",
+  "changeValue": "0.75"
+ },
+ "perspective-warp": {
+  "change": "tiltX",
+  "changeValue": "0.625"
+ },
+ "pin-ar-sali-ncias": {
+  "change": "strength",
+  "changeValue": "0.05"
+ },
+ "pinceladas": {
+  "change": "strokeLength",
+  "changeValue": "25"
+ },
+ "pinch-capcut": {
+  "change": "amount",
+  "changeValue": "0.75"
+ },
+ "pinchbulge": {
+  "change": "strength",
+  "changeValue": "0.05"
+ },
+ "pinchbulge2": {
+  "change": "strength",
+  "changeValue": "0.05"
+ },
+ "pinchbulgeinside": {
+  "change": "strength",
+  "changeValue": "0.75"
+ },
+ "pintura-a-leo": {
+  "change": "radius",
+  "changeValue": "8"
+ },
+ "pintura-a-leo-ultra-motion": {
+  "change": "radius",
+  "changeValue": "6"
+ },
+ "piscada": {
+  "change": "freq",
+  "changeValue": "18"
+ },
+ "piscar": {
+  "change": "freq",
+  "changeValue": "9"
+ },
+ "piscar-antigo": {
+  "change": "freq",
+  "changeValue": "9"
+ },
+ "pixel-capcut": {
+  "change": "size_",
+  "changeValue": "130"
+ },
+ "pixel-sort-capcut": {
+  "change": "threshold",
+  "changeValue": "0.7"
+ },
+ "pixel-sort-glitch-ultra-motion": {
+  "change": "threshold",
+  "changeValue": "0.8"
+ },
+ "pixel-sorter": {
+  "change": "progressx",
+  "changeValue": "2"
+ },
+ "pixelate": {
+  "change": "size_",
+  "changeValue": "68"
+ },
+ "pixelate-2": {
+  "change": "size_",
+  "changeValue": "260"
+ },
+ "pixelate-edge": {
+  "change": "pixelSize",
+  "changeValue": "0.115"
+ },
+ "pixelate2": {
+  "change": "size_",
+  "changeValue": "260"
+ },
+ "pixelizar": {
+  "change": "size_",
+  "changeValue": "112"
+ },
+ "pixels-mortos-ultra-motion": {
+  "change": "density",
+  "changeValue": "1400"
+ },
+ "plasma": {
+  "change": "scale",
+  "changeValue": "23"
+ },
+ "plasma-capcut": {
+  "change": "speed",
+  "changeValue": "2.5"
+ },
+ "plasma-cosseno-ultra-motion": {
+  "change": "scale",
+  "changeValue": "10"
+ },
+ "plasma-field": {
+  "change": "scale",
+  "changeValue": "18"
+ },
+ "plasma-wave": {
+  "change": "AMOUNT",
+  "changeValue": "20"
+ },
+ "point-control": {
+  "generator": true
+ },
+ "polar": {
+  "change": "angle",
+  "changeValue": "45"
+ },
+ "polar-coordinates": {
+  "change": "interpolation",
+  "changeValue": "50"
+ },
+ "polaroid-capcut": {
+  "change": "border",
+  "changeValue": "0.08"
+ },
+ "polygon-tunnel-arrow": {
+  "change": "SPEED",
+  "changeValue": "2.75",
+  "generator": true
+ },
+ "polytrace-sampler": {
+  "change": "cellSize",
+  "changeValue": "80"
+ },
+ "pontilhismo": {
+  "change": "dotSize",
+  "changeValue": "25"
+ },
+ "pop-art-capcut": {},
+ "pop-capcut": {
+  "change": "rate",
+  "changeValue": "6"
+ },
+ "portrait-beauty-capcut": {
+  "change": "smoothness",
+  "changeValue": "0.75"
+ },
+ "poster-impact-pro": {
+  "change": "steps",
+  "changeValue": "8"
+ },
+ "posterizar": {
+  "change": "levels",
+  "changeValue": "19"
+ },
+ "posterizar-am": {
+  "change": "stepCount",
+  "changeValue": "132.5"
+ },
+ "posterizar-tempo": {
+  "change": "fps",
+  "changeValue": "36"
+ },
+ "posterize": {
+  "change": "steps",
+  "changeValue": "19"
+ },
+ "posterize-2": {
+  "change": "stepCount",
+  "changeValue": "132.5"
+ },
+ "posterize-ae": {
+  "change": "level",
+  "changeValue": "129.5"
+ },
+ "posterize-capcut": {
+  "change": "levels",
+  "changeValue": "11"
+ },
+ "precision-glitch": {
+  "change": "timeSpeed",
+  "changeValue": "3"
+ },
+ "preservar-cor-blurrr": {
+  "change": "tolerance",
+  "changeValue": "0.325"
+ },
+ "preto-e-branco-ae": {
+  "change": "reds",
+  "changeValue": "170"
+ },
+ "preto-e-branco-vegas": {
+  "change": "blend",
+  "changeValue": "0.5"
+ },
+ "prism-capcut": {
+  "change": "segments",
+  "changeValue": "15"
+ },
+ "prism-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "prism-refraction-capcut": {
+  "change": "strength",
+  "changeValue": "0.0475"
+ },
+ "prism1-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "pro-lens-flare": {
+  "change": "posX",
+  "changeValue": "0.63"
+ },
+ "procedural-fire": {
+  "change": "scale",
+  "changeValue": "12"
+ },
+ "procedural-plasma-isolines": {
+  "change": "alpha",
+  "changeValue": "0.5"
+ },
+ "pseudocolor": {
+  "change": "frequency",
+  "changeValue": "25.75"
+ },
+ "psykoblobs": {
+  "change": "noiseFreq",
+  "changeValue": "11.75"
+ },
+ "psykostripes": {
+  "change": "stripeDirDeg",
+  "changeValue": "60"
+ },
+ "puddle": {
+  "change": "EVO",
+  "changeValue": "50.5"
+ },
+ "pulsar": {
+  "change": "minsize",
+  "changeValue": "0.95"
+ },
+ "pulse-beat-capcut": {
+  "change": "bpm",
+  "changeValue": "160"
+ },
+ "pulse-wave-capcut": {
+  "change": "rate",
+  "changeValue": "2.5"
+ },
+ "quantiza-o-de-tempo": {
+  "change": "stepsPerSecond",
+  "changeValue": "62.5"
+ },
+ "queimadura-c-smica-ultra-motion": {
+  "change": "intensity",
+  "changeValue": "2.1"
+ },
+ "queimadura-de-filme": {
+  "change": "size_",
+  "changeValue": "0.525"
+ },
+ "radia-o-blurrr": {
+  "change": "strength",
+  "changeValue": "1.3"
+ },
+ "radial-blur-capcut": {
+  "change": "strength",
+  "changeValue": "0.19"
+ },
+ "radial-focus": {
+  "change": "focusRadius",
+  "changeValue": "0.625"
+ },
+ "radial-rush-pro": {
+  "change": "centerX",
+  "changeValue": "0.75"
+ },
+ "radial-wipe": {
+  "change": "completion",
+  "changeValue": "0.75"
+ },
+ "radialrays": {
+  "change": "pointCount",
+  "changeValue": "18.5"
+ },
+ "radialshadow": {
+  "change": "size_",
+  "changeValue": "0.575"
+ },
+ "radialshadow2": {
+  "change": "size_",
+  "changeValue": "0.625"
+ },
+ "radialwipe": {
+  "change": "progress",
+  "changeValue": "202.5"
+ },
+ "rain-capcut": {
+  "change": "density",
+  "changeValue": "1.05"
+ },
+ "rain-drop-pro-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "rain-drops-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "rainbow-capcut": {
+  "change": "angle",
+  "changeValue": "157.5"
+ },
+ "rainy-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "raios-na-borda-ultra-motion": {
+  "change": "reach",
+  "changeValue": "0.6"
+ },
+ "raios-radiais": {
+  "change": "pointCount",
+  "changeValue": "18.5"
+ },
+ "ramp-ae": {
+  "change": "shape",
+  "changeValue": "0.5"
+ },
+ "rampa-de-cor-blurrr": {
+  "change": "low",
+  "changeValue": "0.5"
+ },
+ "rampa-de-gradiente": {
+  "change": "rampCurve",
+  "changeValue": "3"
+ },
+ "random-shift-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "randomizador-de-texto": {
+  "change": "amount",
+  "changeValue": "0.5"
+ },
+ "rastro-de-cometa-ultra-motion": {
+  "change": "progress",
+  "changeValue": "0.75"
+ },
+ "rastro-horizontal-ultra-motion": {
+  "change": "comprimento",
+  "changeValue": "0.375"
+ },
+ "rastros": {
+  "change": "angle",
+  "changeValue": "45"
+ },
+ "rays": {
+  "change": "strength",
+  "changeValue": "2.075"
+ },
+ "rays-capcut": {
+  "change": "strength",
+  "changeValue": "1.4"
+ },
+ "rays-edge-detect": {
+  "change": "edgeThreshold",
+  "changeValue": "0.575"
+ },
+ "rays-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "rays2-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "raytracing-crystal-sphere-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "raytracing-cube-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "raytracing-cylinder-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "raytracing-diamond-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "raytracing-glass-cube-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "raytracing-heart-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "raytracing-octahedron-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "raytracing-ring-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "raytracing-sphere-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "raytracing-star-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "raytracing-tunnel-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "rbita": {
+  "change": "amp",
+  "changeValue": "2050"
+ },
+ "realces-e-sombras": {
+  "change": "highlights",
+  "changeValue": "1.5"
+ },
+ "recortar-capcut": {
+  "change": "x0",
+  "changeValue": "0.5"
+ },
+ "redemoinho": {
+  "change": "twist",
+  "changeValue": "225"
+ },
+ "reduce-interlace-flicker": {
+  "change": "softness",
+  "changeValue": "1.5"
+ },
+ "reflection-camera-nv": {
+  "change": "_reflection",
+  "changeValue": "0.5"
+ },
+ "reflection-capcut": {
+  "change": "line",
+  "changeValue": "0.75"
+ },
+ "reflection-iphone-nv": {
+  "change": "_reflection",
+  "changeValue": "0.5"
+ },
+ "reflexo-de-lente": {
+  "change": "brightness",
+  "changeValue": "2.5"
+ },
+ "relevo": {
+  "change": "angle",
+  "changeValue": "157.5"
+ },
+ "remove-color-matting": {
+  "change": "backgroundColor",
+  "changeValue": "#ff20e0a0"
+ },
+ "rendercommand-blend-add-nv": {},
+ "rendercommand-blend-mode-masking-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "rendercommand-blend-mode-nv": {
+  "change": "_blend_mode",
+  "changeValue": "0.5"
+ },
+ "rendercommand-blend-nv": {
+  "change": "_blend_mode",
+  "changeValue": "0.5"
+ },
+ "rendercommand-blend-trans-nv": {
+  "change": "_blend_alpha",
+  "changeValue": "0.75"
+ },
+ "rendercommand-clear-nv": {
+  "generator": true
+ },
+ "rendercommand-clipping-mask-nv": {
+  "change": "_clipping_channel",
+  "changeValue": "5"
+ },
+ "rendercommand-color-curve-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "rendercommand-color-grading-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "rendercommand-color-mask-nv": {
+  "change": "_invert",
+  "changeValue": "5"
+ },
+ "rendercommand-color-nv": {
+  "change": "_fill_type",
+  "changeValue": "5",
+  "generator": true
+ },
+ "rendercommand-custom-model-mask-nv": {
+  "change": "_reflection",
+  "changeValue": "0.5"
+ },
+ "rendercommand-custom-model-nv": {
+  "change": "_material",
+  "changeValue": "5"
+ },
+ "rendercommand-dilate-nv": {
+  "change": "_dilate",
+  "changeValue": "0.5"
+ },
+ "rendercommand-encoding-converter-nv": {},
+ "rendercommand-extrude-fracture-nv": {
+  "change": "_reflection",
+  "changeValue": "0.5"
+ },
+ "rendercommand-extrude-rt-nv": {
+  "change": "_edge",
+  "changeValue": "5"
+ },
+ "rendercommand-extrude-tex-nv": {
+  "change": "_edge",
+  "changeValue": "5"
+ },
+ "rendercommand-extrude-txt-3d-nv": {
+  "change": "_reflection",
+  "changeValue": "0.5"
+ },
+ "rendercommand-flow-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "rendercommand-hsl-adjust-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "rendercommand-hsl-curve-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "rendercommand-meshwarp-nv": {
+  "change": "_opacity",
+  "changeValue": "0.75"
+ },
+ "rendercommand-paint-nv": {},
+ "rendercommand-pathmirror-nv": {
+  "change": "_path_seg_count",
+  "changeValue": "18"
+ },
+ "rendercommand-puppet-rt-nv": {
+  "change": "_opacity",
+  "changeValue": "0.75"
+ },
+ "rendercommand-puppet-tex-nv": {
+  "change": "_opacity",
+  "changeValue": "0.75"
+ },
+ "rendercommand-refine-nv": {
+  "change": "_blur_amount",
+  "changeValue": "5.5"
+ },
+ "rendercommand-roto-brush-nv": {
+  "change": "_has_mask",
+  "changeValue": "5"
+ },
+ "rendercommand-shape-mask-nv": {
+  "change": "_show_inner_mask",
+  "changeValue": "0.5"
+ },
+ "rendercommand-skybox-nv": {
+  "change": "_Exposure",
+  "changeValue": "1.25"
+ },
+ "rendercommand-tex-source-flow-nv": {
+  "change": "_tex_rotation",
+  "changeValue": "90"
+ },
+ "rendercommand-tex-source-nv": {
+  "change": "_tex_rotation",
+  "changeValue": "90"
+ },
+ "rendercommand-tex-source-rot-nv": {},
+ "rendercommand-texture-transform-nv": {
+  "change": "_tex_angle",
+  "changeValue": "90"
+ },
+ "rendercommand-texture-transform-oldtv-nv": {
+  "change": "_tex_angle",
+  "changeValue": "90"
+ },
+ "rendercommand-texture-transform-phone-nv": {
+  "change": "_tex_angle",
+  "changeValue": "90"
+ },
+ "rendercommand-time-displacement-blit-arr": {
+  "change": "_src_idx",
+  "changeValue": "5"
+ },
+ "rendercommand-time-displacement-blit-nv": {},
+ "rendercommand-time-displacement-nv": {
+  "change": "_tex_array_count",
+  "changeValue": "18"
+ },
+ "rendercommand-time-echo-nv": {
+  "change": "_frame",
+  "changeValue": "5"
+ },
+ "rendercommand-transform2d-new-nv": {
+  "change": "_do_motion_warp",
+  "changeValue": "5"
+ },
+ "rendercommand-transform2d-nv": {
+  "change": "_do_motion_warp",
+  "changeValue": "5"
+ },
+ "rendercommand-transform2d-repe-tile-nv": {
+  "change": "_amount",
+  "changeValue": "5.5"
+ },
+ "rendercommand-twitch-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "rendercommand-uv2texspace-nv": {},
+ "renoiser-magic-bullet": {
+  "change": "shadows",
+  "changeValue": "0.6"
+ },
+ "repeti-o-dispersa-blurrr": {
+  "change": "count",
+  "changeValue": "16"
+ },
+ "repetir": {
+  "change": "countX",
+  "changeValue": "13.5"
+ },
+ "repetir-am": {
+  "change": "count",
+  "changeValue": "5004.5"
+ },
+ "repetir-em-grade": {
+  "change": "columns",
+  "changeValue": "7.5"
+ },
+ "repetir-em-volta": {
+  "change": "copies",
+  "changeValue": "11"
+ },
+ "retalhos-blurrr": {
+  "change": "strips",
+  "changeValue": "120"
+ },
+ "retro-fade": {
+  "change": "fade",
+  "changeValue": "0.425"
+ },
+ "retro-grid-capcut": {
+  "change": "horizon",
+  "changeValue": "0.725"
+ },
+ "rgb-blur-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "rgb-curves": {
+  "change": "redGamma",
+  "changeValue": "1.99"
+ },
+ "rgb-displacement-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "rgb-gamma": {
+  "change": "redGamma",
+  "changeValue": "5.495"
+ },
+ "rgb-glitch-capcut": {
+  "change": "intensity",
+  "changeValue": "1.4"
+ },
+ "rgb-mixer": {
+  "change": "gamma",
+  "changeValue": "5.495"
+ },
+ "rgb-separation": {
+  "change": "separation",
+  "changeValue": "0.055"
+ },
+ "rgb-split": {
+  "change": "amount",
+  "changeValue": "0.055"
+ },
+ "rgbsep": {
+  "change": "strength",
+  "changeValue": "4.075"
+ },
+ "ribbon": {
+  "change": "amplitude",
+  "changeValue": "0.6"
+ },
+ "ridges": {
+  "change": "evolution",
+  "changeValue": "25"
+ },
+ "ridges2": {
+  "change": "evolution",
+  "changeValue": "25"
+ },
+ "ring-distortion-fade": {
+  "change": "duration_",
+  "changeValue": "10.5"
+ },
+ "ripple": {
+  "change": "centerX",
+  "changeValue": "0.75"
+ },
+ "ripple-2": {
+  "change": "centerX",
+  "changeValue": "0.75"
+ },
+ "ripple-capcut": {
+  "change": "amount",
+  "changeValue": "0.0325"
+ },
+ "ripple-nv": {
+  "change": "_count",
+  "changeValue": "2",
+  "generator": true
+ },
+ "ripple-pro-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "risco-anam-rfico": {
+  "change": "threshold",
+  "changeValue": "0.875"
+ },
+ "rolling-shutter-capcut": {
+  "change": "skew",
+  "changeValue": "0.12"
+ },
+ "rota-o-3d-ultra-motion": {
+  "change": "angleY",
+  "changeValue": "0.95"
+ },
+ "rotate-spin-capcut": {
+  "change": "amount",
+  "changeValue": "0.85"
+ },
+ "rotating-tiled-boxes-glow": {
+  "change": "SCALE",
+  "changeValue": "110",
+  "generator": true
+ },
+ "roughen-edges": {
+  "change": "border",
+  "changeValue": "30"
+ },
+ "roughenedges": {
+  "change": "strength",
+  "changeValue": "1.35"
+ },
+ "rsmb": {
+  "change": "blurAmount",
+  "changeValue": "1.25"
+ },
+ "rsmb-pro": {
+  "change": "blurAmount",
+  "changeValue": "1.25"
+ },
+ "ru-do": {
+  "change": "amount",
+  "changeValue": "0.625"
+ },
+ "ru-do-fractal": {
+  "change": "size_",
+  "changeValue": "4.5"
+ },
+ "ru-do-perlin-hsv-ultra-motion": {
+  "change": "scale",
+  "changeValue": "12"
+ },
+ "ruido-ae": {
+  "change": "amountOfNoise",
+  "changeValue": "62.5",
+  "generator": true
+ },
+ "s-blurmocurves": {
+  "change": "zDist",
+  "changeValue": "5.5",
+  "generator": true
+ },
+ "s-cartoonpaint": {
+  "change": "levels",
+  "changeValue": "12.5"
+ },
+ "s-digitaldamage": {
+  "change": "blockSize",
+  "changeValue": "38"
+ },
+ "s-distort": {
+  "change": "amount",
+  "changeValue": "3"
+ },
+ "s-distortblur": {
+  "change": "blurAmount",
+  "changeValue": "5.5"
+ },
+ "s-distortrgb": {
+  "change": "amount",
+  "changeValue": "3"
+ },
+ "s-duotone": {
+  "change": "threshold",
+  "changeValue": "1"
+ },
+ "s-gradient": {
+  "change": "brightness",
+  "changeValue": "3",
+  "generator": true
+ },
+ "s-grunge": {
+  "change": "amount",
+  "changeValue": "0.8"
+ },
+ "s-huesatbright": {
+  "change": "hueShift",
+  "changeValue": "0.5"
+ },
+ "s-invert": {
+  "change": "scaleLights",
+  "changeValue": "2.5",
+  "generator": true
+ },
+ "s-jpegdamage": {
+  "change": "quality",
+  "changeValue": "0.55"
+ },
+ "s-parallaxstrips": {
+  "change": "manualAmount",
+  "changeValue": "5.5",
+  "generator": true
+ },
+ "s-pixelsort": {
+  "change": "threshold",
+  "changeValue": "0.775"
+ },
+ "s-quadtone": {
+  "change": "softness",
+  "changeValue": "3",
+  "generator": true
+ },
+ "s-showbadcolors": {
+  "change": "minimo",
+  "changeValue": "0.5"
+ },
+ "s-stretchframeedges": {
+  "change": "centerSqueeze",
+  "changeValue": "1.6665",
+  "generator": true
+ },
+ "s-texturecells": {
+  "change": "scale",
+  "changeValue": "0.31"
+ },
+ "s-texturemoire": {
+  "change": "frequency",
+  "changeValue": "110",
+  "generator": true
+ },
+ "s-timeslice": {
+  "change": "sliceDirection",
+  "changeValue": "-45"
+ },
+ "s-tint": {
+  "change": "sourceSaturation",
+  "changeValue": "4.5"
+ },
+ "s-tvdamage": {
+  "change": "scanlines",
+  "changeValue": "0.675"
+ },
+ "s-vignette": {
+  "change": "squareness",
+  "changeValue": "0.5",
+  "generator": true
+ },
+ "s-warpbubble": {
+  "change": "amplitude",
+  "changeValue": "5.125"
+ },
+ "s-warpcornerpin": {
+  "change": "bulgeX",
+  "changeValue": "0.5"
+ },
+ "s-warppuddle": {
+  "change": "amplitude",
+  "changeValue": "5.049996"
+ },
+ "s-warptransform": {
+  "change": "scaleX",
+  "changeValue": "10.5"
+ },
+ "s-warpwaves": {
+  "change": "amplitude",
+  "changeValue": "5.049996"
+ },
+ "sabre-ultra": {
+  "change": "threshold",
+  "changeValue": "0.75"
+ },
+ "salto": {
+  "change": "amp",
+  "changeValue": "2075"
+ },
+ "sanchezae-cc": {
+  "change": "contrast",
+  "changeValue": "1.6"
+ },
+ "satura-o-vibra-o": {
+  "change": "saturation",
+  "changeValue": "0.5"
+ },
+ "saturation-capcut": {
+  "change": "amount",
+  "changeValue": "1.15"
+ },
+ "satvib": {
+  "change": "saturation",
+  "changeValue": "0.5"
+ },
+ "scan-lines-capcut": {
+  "change": "density",
+  "changeValue": "570"
+ },
+ "scanlines": {
+  "change": "density",
+  "changeValue": "1200"
+ },
+ "sdf-nv": {},
+ "sele-o-por-faixa-hsl": {
+  "change": "hue",
+  "changeValue": "180"
+ },
+ "selective-saturation": {
+  "change": "amount",
+  "changeValue": "1.3"
+ },
+ "separa-o-rgb": {
+  "change": "amount",
+  "changeValue": "55"
+ },
+ "separa-o-rgb-2": {
+  "change": "amount",
+  "changeValue": "43"
+ },
+ "sepia-capcut": {
+  "change": "amount",
+  "changeValue": "0.5"
+ },
+ "sepia-tone": {
+  "change": "amount",
+  "changeValue": "0.9"
+ },
+ "shadow-play-capcut": {
+  "change": "threshold",
+  "changeValue": "0.7"
+ },
+ "shake-capcut": {
+  "change": "amplitude",
+  "changeValue": "0.046"
+ },
+ "shaking-capcut": {
+  "change": "amount",
+  "changeValue": "0.024"
+ },
+ "shapefield": {
+  "change": "density",
+  "changeValue": "0.65"
+ },
+ "sharpen": {
+  "change": "sharpenAmount",
+  "changeValue": "210"
+ },
+ "sharpen-2": {
+  "change": "sharpenAmp",
+  "changeValue": "500.15"
+ },
+ "sharpen-3": {
+  "change": "strength",
+  "changeValue": "10.5"
+ },
+ "sharpen-pro": {
+  "change": "noiseStrength",
+  "changeValue": "50.075"
+ },
+ "shatter-break": {
+  "change": "progress",
+  "changeValue": "0.5"
+ },
+ "shift-channels": {
+  "change": "takeRed",
+  "changeValue": "3"
+ },
+ "shine-trapcode": {
+  "change": "threshold",
+  "changeValue": "127.5"
+ },
+ "signal": {
+  "change": "freq",
+  "changeValue": "9"
+ },
+ "silver-capcut": {
+  "change": "intensity",
+  "changeValue": "0.5"
+ },
+ "simple-choker": {
+  "change": "chokeMatte",
+  "changeValue": "5"
+ },
+ "simplestars": {
+  "change": "starDepth",
+  "changeValue": "499.5"
+ },
+ "simplestars2": {
+  "change": "scale",
+  "changeValue": "25.5"
+ },
+ "sinal-ntsc-ultra-motion": {
+  "change": "bleed",
+  "changeValue": "0.0325"
+ },
+ "sinal-ruim-ultra-motion": {
+  "change": "noise",
+  "changeValue": "0.65"
+ },
+ "sketch-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "slider-control": {
+  "change": "slider",
+  "changeValue": "1",
+  "generator": true
+ },
+ "slit-scan-capcut": {
+  "change": "direction",
+  "changeValue": "0.5"
+ },
+ "slow-pulse-capcut": {
+  "change": "rate",
+  "changeValue": "1.2"
+ },
+ "smart-blur": {
+  "change": "radius",
+  "changeValue": "7.5"
+ },
+ "smoke-capcut": {
+  "change": "density",
+  "changeValue": "1.05"
+ },
+ "smoke-particle": {
+  "change": "progressa",
+  "changeValue": "500.5"
+ },
+ "snow-fall-capcut": {
+  "change": "density",
+  "changeValue": "1.1"
+ },
+ "snow-falling": {
+  "change": "LAYERS",
+  "changeValue": "37.5"
+ },
+ "snow-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "snowflake-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "sobre-o-pacote-toji": {},
+ "soft-focus": {
+  "change": "radius",
+  "changeValue": "0.031"
+ },
+ "soft-glow": {
+  "change": "intensity",
+  "changeValue": "1.275"
+ },
+ "soft-light-capcut": {
+  "change": "radius",
+  "changeValue": "1"
+ },
+ "solar-flare-pro": {
+  "change": "threshold",
+  "changeValue": "0.725"
+ },
+ "solarizar": {
+  "change": "level",
+  "changeValue": "0.75"
+ },
+ "solid-color": {
+  "change": "bright",
+  "changeValue": "2"
+ },
+ "solid-composite": {
+  "change": "sourceOpacity",
+  "changeValue": "0.5"
+ },
+ "solidcolor": {
+  "change": "alpha",
+  "changeValue": "0.5"
+ },
+ "solidmatte": {
+  "change": "alpha",
+  "changeValue": "0.5"
+ },
+ "sombra-longa": {
+  "change": "angle",
+  "changeValue": "112.5"
+ },
+ "sombras-e-luzes": {
+  "change": "shadows",
+  "changeValue": "0.65"
+ },
+ "soul-out-capcut": {
+  "change": "speed",
+  "changeValue": "2.6"
+ },
+ "sparkle-capcut": {
+  "change": "density",
+  "changeValue": "0.75"
+ },
+ "spectralmap": {
+  "change": "phase",
+  "changeValue": "49.5"
+ },
+ "spherize": {
+  "change": "repeatx",
+  "changeValue": "10.5"
+ },
+ "spherize-ae": {
+  "change": "radius",
+  "changeValue": "0.625"
+ },
+ "spill-suppressor": {
+  "change": "suppression",
+  "changeValue": "0.5"
+ },
+ "spin-blur": {
+  "change": "angle",
+  "changeValue": "32.5"
+ },
+ "spinblur2": {
+  "change": "angle",
+  "changeValue": "32.5"
+ },
+ "split": {
+  "change": "split",
+  "changeValue": "527"
+ },
+ "split-cubes-raymarch": {
+  "change": "BPM",
+  "changeValue": "240",
+  "generator": true
+ },
+ "spot-exposure": {
+  "change": "exposure",
+  "changeValue": "2.925"
+ },
+ "squeeze": {
+  "change": "strength",
+  "changeValue": "1"
+ },
+ "stained-glass": {
+  "change": "cells",
+  "changeValue": "49"
+ },
+ "star": {
+  "change": "radius",
+  "changeValue": "1.4"
+ },
+ "star-chain-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "star-glow": {
+  "change": "intensity",
+  "changeValue": "1.6"
+ },
+ "star-tunnel": {
+  "change": "camX",
+  "changeValue": "250",
+  "generator": true
+ },
+ "starfield": {
+  "change": "density",
+  "changeValue": "95"
+ },
+ "starfield-2": {
+  "change": "zoom",
+  "changeValue": "0.645"
+ },
+ "starfield2": {
+  "change": "zoom",
+  "changeValue": "4.65"
+ },
+ "starfield3": {
+  "change": "zoom",
+  "changeValue": "4.65"
+ },
+ "starglow-capcut": {
+  "change": "comprimento",
+  "changeValue": "0.2"
+ },
+ "starry-planes": {
+  "change": "speed",
+  "changeValue": "2.5"
+ },
+ "streak-blur": {
+  "change": "streakLength",
+  "changeValue": "0.29"
+ },
+ "streaks": {
+  "change": "strength",
+  "changeValue": "0.575"
+ },
+ "streaks-spin": {
+  "change": "angle",
+  "changeValue": "32.5"
+ },
+ "streaks-zoom": {
+  "change": "strength",
+  "changeValue": "0.575"
+ },
+ "streakstrips": {
+  "change": "amount",
+  "changeValue": "255"
+ },
+ "stretch": {
+  "change": "scale",
+  "changeValue": "25.5"
+ },
+ "stretch-segment-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "stretch2": {
+  "change": "scale",
+  "changeValue": "25.5"
+ },
+ "stretchsegment": {
+  "change": "angle",
+  "changeValue": "45"
+ },
+ "stripes": {
+  "change": "amount",
+  "changeValue": "105"
+ },
+ "strobe-capcut": {
+  "change": "rate",
+  "changeValue": "19"
+ },
+ "structure": {
+  "change": "sharpenAmp",
+  "changeValue": "2.5"
+ },
+ "substituir-cor": {
+  "change": "threshold",
+  "changeValue": "2.125"
+ },
+ "sunset-capcut": {
+  "change": "intensity",
+  "changeValue": "0.5"
+ },
+ "super-8": {
+  "change": "weave",
+  "changeValue": "0.012"
+ },
+ "sway": {
+  "change": "speed",
+  "changeValue": "2.2"
+ },
+ "swirl": {
+  "change": "strength",
+  "changeValue": "0.3"
+ },
+ "swirl-2": {
+  "change": "strength",
+  "changeValue": "0.3"
+ },
+ "swirl2": {
+  "change": "strength",
+  "changeValue": "0.3"
+ },
+ "swirl3": {
+  "change": "strength",
+  "changeValue": "0.3"
+ },
+ "swirl4": {
+  "change": "strength",
+  "changeValue": "0.3"
+ },
+ "synthwave-capcut": {
+  "change": "intensity",
+  "changeValue": "0.5"
+ },
+ "t-edge-blur": {
+  "change": "edgeThreshold",
+  "changeValue": "0.395"
+ },
+ "t-halftone": {
+  "change": "dotSize",
+  "changeValue": "112"
+ },
+ "t-nel": {
+  "change": "repeats",
+  "changeValue": "7.5"
+ },
+ "t-nel-am": {
+  "change": "phase",
+  "changeValue": "500"
+ },
+ "t-nel-colorido-ultra-motion": {
+  "change": "segments",
+  "changeValue": "60"
+ },
+ "t-nel-high-tech-ultra-motion": {
+  "change": "scale",
+  "changeValue": "19"
+ },
+ "tamanho-do-pulso": {
+  "change": "freq",
+  "changeValue": "9"
+ },
+ "tamanho-do-pulso-antigo": {
+  "change": "freq",
+  "changeValue": "9"
+ },
+ "tape-trauma-pro": {
+  "change": "wobble",
+  "changeValue": "0.037"
+ },
+ "teal-and-orange": {
+  "change": "strength",
+  "changeValue": "1.35"
+ },
+ "tela-antiga-crt": {
+  "change": "scanlines",
+  "changeValue": "570"
+ },
+ "tela-derretendo-ultra-motion": {
+  "change": "amount",
+  "changeValue": "0.6"
+ },
+ "temperatura-de-cor": {
+  "change": "temperature",
+  "changeValue": "0.5"
+ },
+ "temperatura-de-cor-am": {
+  "change": "temperature",
+  "changeValue": "23.25"
+ },
+ "temperature-capcut": {
+  "change": "temp",
+  "changeValue": "0.5"
+ },
+ "test-blur": {
+  "change": "strength",
+  "changeValue": "50.5"
+ },
+ "test3": {},
+ "text-ecto-universe": {
+  "change": "size_",
+  "changeValue": "0.12"
+ },
+ "textmeshpro-nv": {
+  "change": "_FaceUVSpeedX",
+  "changeValue": "3"
+ },
+ "textspacing": {
+  "change": "letterspacing",
+  "changeValue": "5"
+ },
+ "texttransform": {
+  "change": "start",
+  "changeValue": "0.5"
+ },
+ "textura-fluxo-ultra-motion": {
+  "change": "scale",
+  "changeValue": "10"
+ },
+ "textura-met-lica-ultra-motion": {
+  "change": "grain",
+  "changeValue": "650"
+ },
+ "texture": {
+  "change": "speed",
+  "changeValue": "2.5"
+ },
+ "thermal-capcut": {},
+ "threshold": {
+  "change": "level",
+  "changeValue": "0.75"
+ },
+ "threshold-2": {
+  "change": "level",
+  "changeValue": "0.75"
+ },
+ "threshold-3": {
+  "change": "threshold",
+  "changeValue": "0.7"
+ },
+ "threshold-capcut": {
+  "change": "level",
+  "changeValue": "0.75"
+ },
+ "tiktok-retro-capcut": {
+  "change": "split",
+  "changeValue": "0.026"
+ },
+ "tile": {
+  "change": "scale",
+  "changeValue": "10.5"
+ },
+ "tile-rotate-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "tile-scatter-capcut": {
+  "change": "size_",
+  "changeValue": "26"
+ },
+ "tile-shift-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "tilerotate": {
+  "change": "rotation",
+  "changeValue": "90"
+ },
+ "tilerotate2": {
+  "change": "rotation",
+  "changeValue": "90"
+ },
+ "tileshift": {
+  "change": "strength",
+  "changeValue": "0.55"
+ },
+ "tileshift2": {
+  "change": "strength",
+  "changeValue": "0.55"
+ },
+ "tilt-shift": {
+  "change": "center",
+  "changeValue": "0.75"
+ },
+ "tilt-shift-capcut": {
+  "change": "center",
+  "changeValue": "0.75"
+ },
+ "tilt-shift-miniatura": {
+  "change": "focus",
+  "changeValue": "0.75"
+ },
+ "tingir-sombras-e-luzes": {
+  "change": "shadowAmount",
+  "changeValue": "0.7"
+ },
+ "tint-ae": {
+  "change": "amountToTint",
+  "changeValue": "50"
+ },
+ "tint-highlights-shadows": {
+  "change": "balance",
+  "changeValue": "0.75"
+ },
+ "tint-luma-colorize": {
+  "change": "hue",
+  "changeValue": "90"
+ },
+ "tone-curve": {
+  "change": "highlights",
+  "changeValue": "0.5"
+ },
+ "toon-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "tracery-dragoy": {
+  "change": "thickness",
+  "changeValue": "0.75"
+ },
+ "tracking-vhs": {
+  "change": "bandHeight",
+  "changeValue": "0.24"
+ },
+ "transform": {
+  "change": "scale",
+  "changeValue": "25.5"
+ },
+ "transforma-o-de-perspectiva-nv": {
+  "generator": true
+ },
+ "transformar-transform": {
+  "change": "scaleHeight",
+  "changeValue": "3",
+  "generator": true
+ },
+ "transi-o-l-quida-ultra-motion": {
+  "change": "progress",
+  "changeValue": "0.75"
+ },
+ "transi-o-pixelada-ultra-motion": {
+  "change": "progress",
+  "changeValue": "0.75"
+ },
+ "transi-o-quebra-ultra-motion": {
+  "change": "progress",
+  "changeValue": "0.75"
+ },
+ "tremor-autom-tico-blurrr": {
+  "change": "amount",
+  "changeValue": "0.0475"
+ },
+ "tremor-de-c-mera": {
+  "change": "amountX",
+  "changeValue": "0.08"
+ },
+ "tremor-dissolvente-ultra-motion": {
+  "change": "amount",
+  "changeValue": "0.0475"
+ },
+ "triangula-o-low-poly-ultra-motion": {
+  "change": "scale",
+  "changeValue": "65"
+ },
+ "triple-echo-capcut": {
+  "change": "distancia",
+  "changeValue": "0.09"
+ },
+ "tritone": {
+  "change": "blend",
+  "changeValue": "0.5"
+ },
+ "tritone-ae": {
+  "change": "blendWithOriginal",
+  "changeValue": "50",
+  "generator": true
+ },
+ "tritone-estilo-bcc": {
+  "change": "midPoint",
+  "changeValue": "0.725"
+ },
+ "trocar-cor-blurrr": {
+  "change": "tolerance",
+  "changeValue": "0.325"
+ },
+ "trocar-uma-cor": {
+  "change": "tolerance",
+  "changeValue": "0.59"
+ },
+ "tunnel": {
+  "change": "phase",
+  "changeValue": "500"
+ },
+ "tunnel-vision-capcut": {
+  "change": "radius",
+  "changeValue": "0.675"
+ },
+ "turbulence": {
+  "change": "evolution",
+  "changeValue": "25"
+ },
+ "turbulence-displace": {
+  "change": "amount",
+  "changeValue": "0.165"
+ },
+ "turbulence2": {
+  "change": "evolution",
+  "changeValue": "25"
+ },
+ "turbulent-distortion-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "turbulentdisplace": {
+  "change": "intensity",
+  "changeValue": "1.375"
+ },
+ "turbulentdisplace2": {
+  "change": "intensity",
+  "changeValue": "1.375"
+ },
+ "turbulentdisplace3": {
+  "change": "intensity",
+  "changeValue": "1.375"
+ },
+ "tv-analogue": {
+  "change": "progressa",
+  "changeValue": "500.5"
+ },
+ "tv-damage-scanlines": {
+  "change": "scalinesOpt",
+  "changeValue": "0.5"
+ },
+ "tv-danificada-estilo-bcc": {
+  "change": "signalStrength",
+  "changeValue": "70"
+ },
+ "tv-static-capcut": {
+  "change": "amount",
+  "changeValue": "0.7"
+ },
+ "twinkle-stars-capcut": {
+  "change": "density",
+  "changeValue": "1.1"
+ },
+ "twirl": {
+  "change": "centerX",
+  "changeValue": "0.75"
+ },
+ "twirl-ae": {
+  "change": "angle",
+  "changeValue": "45"
+ },
+ "twirl-capcut": {
+  "change": "centerX",
+  "changeValue": "0.75"
+ },
+ "twixtor": {
+  "change": "frameNum",
+  "changeValue": "1500"
+ },
+ "twixtor-pro": {
+  "change": "frameNum",
+  "changeValue": "1500"
+ },
+ "ui-color-mask-range-bkg-nv": {
+  "change": "_center",
+  "changeValue": "1.25",
+  "generator": true
+ },
+ "ui-color-picker-hue-wheel-nv": {
+  "generator": true
+ },
+ "ui-color-picker-sb-nv": {
+  "change": "_color_picker_h",
+  "changeValue": "0.75",
+  "generator": true
+ },
+ "ui-color-picker-slider-bkg-nv": {
+  "change": "_type",
+  "changeValue": "5",
+  "generator": true
+ },
+ "ui-frame-overlap-nv": {
+  "change": "_x_scale",
+  "changeValue": "2",
+  "generator": true
+ },
+ "ui-gradient-bkg-nv": {
+  "change": "_point_count",
+  "changeValue": "18",
+  "generator": true
+ },
+ "ui-preview-cover-nv": {
+  "change": "_left",
+  "changeValue": "0.5",
+  "generator": true
+ },
+ "ui-prop-node-nv": {
+  "change": "_hasRT",
+  "changeValue": "5"
+ },
+ "ui-shapes-nv": {
+  "change": "_Radius",
+  "changeValue": "5.5",
+  "generator": true
+ },
+ "un-vhs": {
+  "change": "lumaShrink",
+  "changeValue": "0.75"
+ },
+ "underwater-capcut": {
+  "change": "depth",
+  "changeValue": "0.75"
+ },
+ "unmult": {
+  "change": "gain",
+  "changeValue": "2.5"
+ },
+ "unsharp-gaussian-h": {
+  "change": "radius",
+  "changeValue": "25.5"
+ },
+ "unsharp-gaussian-h-wide": {
+  "change": "wideRadius",
+  "changeValue": "53"
+ },
+ "unsharp-gaussian-v": {
+  "change": "radius",
+  "changeValue": "25.5"
+ },
+ "unsharp-gaussian-v-wide": {
+  "change": "wideRadius",
+  "changeValue": "53"
+ },
+ "unsharp-mask": {
+  "change": "amount",
+  "changeValue": "275"
+ },
+ "unsharp-mask-2": {
+  "change": "amount",
+  "changeValue": "2.4"
+ },
+ "vaporwave": {
+  "change": "amount",
+  "changeValue": "0.85"
+ },
+ "vazamento-de-luz": {
+  "change": "intensity",
+  "changeValue": "2"
+ },
+ "vc-color-vibrance": {
+  "change": "vibrance",
+  "changeValue": "1.25"
+ },
+ "vectorgraphics-nv": {
+  "generator": true
+ },
+ "venetian-blinds": {
+  "change": "completion",
+  "changeValue": "0.75"
+ },
+ "vhs-capcut": {
+  "change": "chroma",
+  "changeValue": "0.0185"
+ },
+ "vhs-retr": {
+  "change": "chroma",
+  "changeValue": "23"
+ },
+ "vhs-scanline": {
+  "change": "scanlineHeight",
+  "changeValue": "108.5"
+ },
+ "vhs-tape": {
+  "change": "wobble",
+  "changeValue": "0.027"
+ },
+ "vibra-o": {
+  "change": "vibranceF",
+  "changeValue": "1.2"
+ },
+ "vibrar": {
+  "change": "amp",
+  "changeValue": "1010"
+ },
+ "vignette": {
+  "change": "scale",
+  "changeValue": "1.475"
+ },
+ "vignette-capcut": {
+  "change": "amount",
+  "changeValue": "1.05"
+ },
+ "vignette-pro": {
+  "change": "size_",
+  "changeValue": "1.025"
+ },
+ "vinheta": {
+  "change": "radius",
+  "changeValue": "1.375"
+ },
+ "vintage-capcut": {
+  "change": "intensity",
+  "changeValue": "0.5"
+ },
+ "virar-compatibilidade": {
+  "change": "angle",
+  "changeValue": "45"
+ },
+ "virar-p-gina": {
+  "change": "completion",
+  "changeValue": "50"
+ },
+ "vis-o-noturna": {
+  "change": "gain",
+  "changeValue": "2.8"
+ },
+ "voronoi": {
+  "change": "scale",
+  "changeValue": "108"
+ },
+ "voronoi-capcut": {
+  "change": "density",
+  "changeValue": "52.5"
+ },
+ "voronoi-cells": {
+  "change": "cells",
+  "changeValue": "35"
+ },
+ "voronoi-distortion-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "vortex-blur": {
+  "change": "strength",
+  "changeValue": "0.3"
+ },
+ "vortex-capcut": {
+  "change": "strength",
+  "changeValue": "6.5"
+ },
+ "voxel-look": {
+  "change": "blocks",
+  "changeValue": "195"
+ },
+ "vr-combined": {
+  "change": "dist",
+  "changeValue": "3.5"
+ },
+ "vr-combined-2": {
+  "change": "dist",
+  "changeValue": "1.5"
+ },
+ "vrplayer": {
+  "change": "dist",
+  "changeValue": "1.5"
+ },
+ "vsync-tear-capcut": {
+  "change": "speed",
+  "changeValue": "1.7"
+ },
+ "warm-fade-capcut": {
+  "change": "fade",
+  "changeValue": "0.45"
+ },
+ "warm-film": {
+  "change": "warmth",
+  "changeValue": "0.725"
+ },
+ "warp-ae": {
+  "change": "bend",
+  "changeValue": "75"
+ },
+ "warpblur": {
+  "change": "intensity",
+  "changeValue": "1.375"
+ },
+ "warped-grid": {
+  "change": "gridSize",
+  "changeValue": "60",
+  "generator": true
+ },
+ "warped-noise-field": {
+  "change": "scale",
+  "changeValue": "20"
+ },
+ "water-droplets": {
+  "change": "dropletCount",
+  "changeValue": "37"
+ },
+ "water-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "water-reflection-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "watercolor": {
+  "change": "warp",
+  "changeValue": "0.036"
+ },
+ "watercolor-nv": {
+  "change": "_use_inner_mask",
+  "changeValue": "0.5"
+ },
+ "wave-capcut": {
+  "change": "amount",
+  "changeValue": "0.06"
+ },
+ "wave-warp": {
+  "change": "ampX",
+  "changeValue": "0.11"
+ },
+ "wave-warp-2": {
+  "change": "yspace",
+  "changeValue": "60"
+ },
+ "waveform-nv": {
+  "change": "_Params",
+  "changeValue": "#ff20e0a0",
+  "generator": true
+ },
+ "wavewarp2": {
+  "change": "phase",
+  "changeValue": "250"
+ },
+ "web-homebkg-nv": {
+  "generator": true
+ },
+ "wiggle-capcut": {
+  "change": "amount",
+  "changeValue": "0.0475"
+ },
+ "wind-blur-capcut": {
+  "change": "angle",
+  "changeValue": "90"
+ },
+ "wipe": {
+  "change": "start",
+  "changeValue": "75"
+ },
+ "wipe2": {
+  "change": "start",
+  "changeValue": "0.75"
+ },
+ "wobble-rail-streaks": {
+  "change": "SPEED",
+  "changeValue": "64",
+  "generator": true
+ },
+ "x-ray-capcut": {
+  "change": "intensity",
+  "changeValue": "0.5"
+ },
+ "xadrez": {
+  "change": "cells",
+  "changeValue": "46"
+ },
+ "yy-ramp": {
+  "change": "midpoint",
+  "changeValue": "72.5",
+  "generator": true
+ },
+ "yy-shockring": {
+  "change": "radius",
+  "changeValue": "1550"
+ },
+ "zigzag-capcut": {
+  "change": "amount",
+  "changeValue": "0.0475"
+ },
+ "zoom-blur": {
+  "change": "centerX",
+  "changeValue": "0.75"
+ },
+ "zoom-blur-2": {
+  "change": "strength",
+  "changeValue": "0.575"
+ },
+ "zoom-burst-capcut": {
+  "change": "strength",
+  "changeValue": "0.375"
+ },
+ "zoom-in-capcut": {
+  "change": "speed",
+  "changeValue": "0.175"
+ },
+ "zoom-out-capcut": {
+  "change": "speed",
+  "changeValue": "0.175"
+ },
+ "zoom-radial-blur": {
+  "change": "amount",
+  "changeValue": "0.575"
+ },
+ "zoomblur2": {
+  "change": "strength",
+  "changeValue": "0.575"
+ },
+ "zoomblur3": {
+  "change": "strength",
+  "changeValue": "0.575"
+ }
+}

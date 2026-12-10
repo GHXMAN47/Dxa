@@ -1,0 +1,102 @@
+{
+ "id": "looks-duotone",
+ "name": "Looks: Duotone",
+ "description": "A ferramenta Duotone do Magic Bullet Looks: uma cor nas altas e outra nas sombras, com a luminância do pixel.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "highlightR",
+   "label": "Highlight R",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 2.5,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "highlightG",
+   "label": "Highlight G",
+   "type": "float",
+   "default": 0.8,
+   "min": 0,
+   "max": 2.5,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "highlightB",
+   "label": "Highlight B",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 2.5,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "highlightTint",
+   "label": "Highlight Tint",
+   "type": "float",
+   "default": 10,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "shadowR",
+   "label": "Shadow R",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 2.5,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "shadowG",
+   "label": "Shadow G",
+   "type": "float",
+   "default": 0.7,
+   "min": 0,
+   "max": 2.5,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "shadowB",
+   "label": "Shadow B",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 2.5,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "shadowTint",
+   "label": "Shadow Tint",
+   "type": "float",
+   "default": 25,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "balance",
+   "label": "Balance",
+   "type": "float",
+   "default": 65,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float highlightR;\nuniform float highlightG;\nuniform float highlightB;\nuniform float highlightTint;\nuniform float shadowR;\nuniform float shadowG;\nuniform float shadowB;\nuniform float shadowTint;\nuniform float balance;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main (float2 acScreenNorm){\n    fragColor=_ac_tex(acScreenNorm);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

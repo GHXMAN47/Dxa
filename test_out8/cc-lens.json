@@ -1,0 +1,30 @@
+{
+ "id": "cc-lens",
+ "name": "CC Lens",
+ "description": "Creates a fish-eye lens or orb distortion effect.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "size_",
+   "label": "Size",
+   "type": "float",
+   "default": 50,
+   "min": 10,
+   "max": 200,
+   "step": 1
+  },
+  {
+   "id": "convergence",
+   "label": "Convergence",
+   "type": "float",
+   "default": 1,
+   "min": -2,
+   "max": 2,
+   "step": 0.1
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float size_;\nuniform float convergence;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nconst float PI=3.14159265359;\nvoid _ac_main(){\n    vec2 uv=acScreenNorm-0.5;\n    float aspect=acScreenSize.x/acScreenSize.y;\n    uv.x*=aspect;\n    float dist=length(uv);\n    float angle=atan(uv.y,uv.x);\n    float radius=size_/100.0;\n    if(dist>radius){\n        _ac_out=vec4(0.0);\n        return;\n    }\n    float normalizedDist=dist/radius;\n    float z=sqrt(1.0-normalizedDist*normalizedDist);\n    float r=atan(normalizedDist,z*convergence)/PI;\n    r*=2.0;\n    vec2 newUV;\n    newUV.x=r*cos(angle);\n    newUV.y=r*sin(angle);\n    newUV.x/=aspect;\n    newUV+=0.5;\n    _ac_out=_ac_tex(newUV);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenSize, acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

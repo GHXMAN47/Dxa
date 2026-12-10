@@ -1,0 +1,108 @@
+{
+ "id": "reflexo-de-lente",
+ "name": "Reflexo de lente",
+ "description": "Fonte de luz com estrela, halo e os fantasmas alinhados no eixo óptico.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "sourceAt",
+   "label": "Fonte da luz",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "brightness",
+   "label": "Brilho",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 4,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "flareColor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffefc2ff"
+  },
+  {
+   "id": "haloSize",
+   "label": "Tamanho do halo",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.02,
+   "max": 1.5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "starPoints",
+   "label": "Pontas",
+   "type": "float",
+   "default": 6,
+   "min": 2,
+   "max": 12,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "starLength",
+   "label": "Comprimento",
+   "type": "float",
+   "default": 0.8,
+   "min": 0,
+   "max": 2,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "starAngle",
+   "label": "Ângulo",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 360,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "ghostCount",
+   "label": "Quantidade",
+   "type": "float",
+   "default": 5,
+   "min": 0,
+   "max": 8,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "ghostSpread",
+   "label": "Dispersão",
+   "type": "float",
+   "default": 1,
+   "min": 0.1,
+   "max": 2.5,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "ghostSize",
+   "label": "Tamanho",
+   "type": "float",
+   "default": 0.06,
+   "min": 0.005,
+   "max": 0.3,
+   "step": 0.005,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 sourceAt;\nuniform float brightness;\nlayout(color) uniform half4 flareColor;\nuniform float haloSize;\nuniform float starPoints;\nuniform float starLength;\nuniform float starAngle;\nuniform float ghostCount;\nuniform float ghostSpread;\nuniform float ghostSize;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst int MAXIMO_DE_FANTASMAS=8;\nvec3 corDoFantasma(int k,vec3 base){\n    float h=fract(sin(float(k)*12.9898)*43758.5453);\n    vec3 roda=vec3(sin(h*6.2831+0.0),sin(h*6.2831+2.094),sin(h*6.2831+4.188))*0.5+0.5;\n    return mix(base,roda,0.55);\n}\nvoid _ac_main(){\n    vec4 original=_ac_tex(acScreenNorm);\n    vec2 centro=vec2(0.5*acAspect,0.5);\n    vec2 fonte=vec2(sourceAt.x*acAspect,sourceAt.y);\n    vec2 p=vec2(acScreenNorm.x*acAspect,acScreenNorm.y);\n    vec3 corAcumulada=vec3(0.0);\n    float alfaAcumulado=0.0;\n    float d=length(p-fonte);\n    float halo=exp(-d/max(haloSize*0.3,1e-4));\n    float miolo=1.0-smoothstep(0.0,haloSize*0.04,d);\n    corAcumulada+=flareColor.rgb*halo+vec3(1.0)*miolo;\n    alfaAcumulado=max(alfaAcumulado,max(miolo,halo*0.8));\n    if(starLength>0.0){\n        vec2 v=p-fonte;\n        float theta=atan(v.y,v.x)+radians(starAngle);\n        int pontas=clamp(int(starPoints+0.5),2,12);\n        float rosa=cos(float(pontas)*theta);\n        rosa=pow(max(rosa,0.0),32.0);\n        float queda=exp(-d/max(starLength*0.35,1e-4));\n        float raio=rosa*queda*1.5;\n        corAcumulada+=flareColor.rgb*raio;\n        alfaAcumulado=max(alfaAcumulado,raio);\n    }\n    int quantos=clamp(int(ghostCount+0.5),0,MAXIMO_DE_FANTASMAS);\n    for(int k=0; k<MAXIMO_DE_FANTASMAS; k++){\n        if(k>=quantos)break;\n        float offset=-ghostSpread*(float(k)+1.0)/float(max(quantos,1));\n        vec2 ponto=mix(centro,fonte,1.0-offset);\n        float dg=length(p-ponto);\n        float raio=ghostSize*(0.6+0.6*fract(sin(float(k)*7.31)*43758.5453));\n        float disco=1.0-smoothstep(raio*0.4,raio,dg);\n        float brilhoDoFantasma=disco*(0.6-0.5*float(k)/float(MAXIMO_DE_FANTASMAS));\n        corAcumulada+=corDoFantasma(k,flareColor.rgb)*brilhoDoFantasma;\n        alfaAcumulado=max(alfaAcumulado,brilhoDoFantasma*0.6);\n    }\n    corAcumulada*=brightness;\n    float alfa=clamp(alfaAcumulado*brightness,0.0,1.0)*flareColor.a;\n    vec4 desenhado=vec4(corAcumulada,alfa);\n    float saidaAlfa=desenhado.a+original.a*(1.0-desenhado.a);\n    vec3 saidaCor=saidaAlfa>0.0?(desenhado.rgb*desenhado.a+original.rgb*original.a*(1.0-desenhado.a))/saidaAlfa:vec3(0.0);\n    fragColor=vec4(saidaCor,saidaAlfa);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

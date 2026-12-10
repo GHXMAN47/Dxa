@@ -1,0 +1,108 @@
+{
+ "id": "esfera",
+ "name": "Esfera",
+ "description": "Enrola a camada numa esfera que gira — ou desenrola uma foto 360°.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "radius",
+   "label": "Tamanho",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.05,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "spin",
+   "label": "Girar",
+   "type": "angle",
+   "default": 0,
+   "min": -720,
+   "max": 720,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "tilt",
+   "label": "Inclinar",
+   "type": "angle",
+   "default": 0,
+   "min": -90,
+   "max": 90,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "autoSpin",
+   "label": "Girar sozinha (voltas/s)",
+   "type": "float",
+   "default": 0,
+   "min": -2,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "fov",
+   "label": "Campo de visão (360°)",
+   "type": "angle",
+   "default": 90,
+   "min": 20,
+   "max": 170,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "shading",
+   "label": "Sombreamento",
+   "type": "float",
+   "default": 0.7,
+   "min": 0,
+   "max": 1.5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "lightAngle",
+   "label": "Ângulo da luz",
+   "type": "angle",
+   "default": 135,
+   "min": 0,
+   "max": 360,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "rim",
+   "label": "Luz de contorno",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "keepLayer_on",
+   "label": "Manter a camada em volta",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float radius;\nuniform float spin;\nuniform float tilt;\nuniform float2 center;\nuniform float autoSpin;\nuniform float fov;\nuniform float shading;\nuniform float lightAngle;\nuniform float rim;\nuniform float keepLayer_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst float PI=3.14159265;\nvec3 girarY(vec3 v,float a){\n    float c=cos(a);\n    float s=sin(a);\n    return vec3(v.x*c+v.z*s,v.y,-v.x*s+v.z*c);\n}\nvec3 girarX(vec3 v,float a){\n    float c=cos(a);\n    float s=sin(a);\n    return vec3(v.x,v.y*c-v.z*s,v.y*s+v.z*c);\n}\nvec2 paraEquirretangular(vec3 dir){\n    float u=atan(dir.z,dir.x)/(2.0*PI)+0.5;\n    float v=acos(clamp(dir.y,-1.0,1.0))/PI;\n    return vec2(u,v);\n}\nvoid _ac_main(){\n    vec4 original=_ac_tex(acScreenNorm);\n    float volta=(spin/360.0+acTime*autoSpin)*2.0*PI;\n    float inclinacao=tilt*PI/180.0;\n    if(mode==1){\n        vec2 tela=(acScreenNorm-0.5)*vec2(acAspect,1.0)*2.0;\n        float f=tan(fov*PI/360.0);\n        vec3 raio=normalize(vec3(tela.x*f,-tela.y*f,1.0));\n        raio=girarX(raio,inclinacao);\n        raio=girarY(raio,volta);\n        fragColor=_ac_tex(paraEquirretangular(raio));\n        return;\n    }\n    vec2 p=(acScreenNorm-center)*vec2(acAspect,1.0);\n    float d=length(p)/max(radius,1e-4);\n    if(d>1.0){\n        fragColor=(keepLayer_on>0.5)?original:vec4(original.rgb,0.0);\n        return;\n    }\n    vec3 ponto=vec3(p/max(radius,1e-4),sqrt(max(1.0-d*d,0.0)));\n    vec3 naEsfera=girarX(ponto,inclinacao);\n    naEsfera=girarY(naEsfera,volta);\n    vec2 uv=paraEquirretangular(normalize(naEsfera));\n    vec3 cor=_ac_tex(uv).rgb;\n    float ang=lightAngle*PI/180.0;\n    vec3 luz=normalize(vec3(cos(ang),-sin(ang),0.75));\n    float difuso=max(dot(ponto,luz),0.0);\n    cor*=mix(1.0,0.25+0.75*difuso,shading);\n    float contorno=pow(1.0-ponto.z,3.0)*rim;\n    cor+=contorno;\n    float suave=1.0-smoothstep(1.0-1.5/max(size.y*radius,1.0),1.0,d);\n    float alfa=suave;\n    if((keepLayer_on>0.5)){\n        float saidaAlfa=alfa+original.a*(1.0-alfa);\n        vec3 saidaCor=saidaAlfa>0.0?(cor*alfa+original.rgb*original.a*(1.0-alfa))/saidaAlfa:vec3(0.0);\n        fragColor=vec4(saidaCor,saidaAlfa);\n    }\n    else {\n        fragColor=vec4(cor,alfa);\n    }\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

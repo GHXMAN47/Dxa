@@ -1,0 +1,60 @@
+{
+ "id": "painel-de-led",
+ "name": "Painel de LED",
+ "description": "Redesenha a imagem como uma matriz de LEDs com subpixels.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "ledSize",
+   "label": "Tamanho do LED",
+   "type": "float",
+   "default": 14,
+   "min": 3,
+   "max": 80,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "gap",
+   "label": "Vão entre LEDs",
+   "type": "float",
+   "default": 0.25,
+   "min": 0,
+   "max": 0.8,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "rgbSubpixels_on",
+   "label": "Subpixels RGB",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "roundLeds_on",
+   "label": "LED redondo",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "glowF",
+   "label": "Estouro do brilho",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "panelColor",
+   "label": "Cor do painel apagado",
+   "type": "color",
+   "default": "#07080c"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float ledSize;\nuniform float gap;\nuniform float rgbSubpixels_on;\nuniform float roundLeds_on;\nuniform float glowF;\nlayout(color) uniform half4 panelColor;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main(){\n    float size=max(ledSize,2.0);\n    vec2 grid=size/size;\n    vec2 cell=floor(acScreenNorm*grid);\n    vec2 local=fract(acScreenNorm*grid);\n    vec4 source=_ac_tex(clamp((cell+0.5)/grid,0.0,1.0));\n    vec3 emitted=source.rgb;\n    if((rgbSubpixels_on>0.5)){\n        float third=floor(local.x*3.0);\n        vec3 pick=vec3(third<0.5?1.0:0.0,(third>=0.5&&third<1.5)?1.0:0.0,third>=1.5?1.0:0.0);\n        emitted=source.rgb*pick*3.0;\n    }\n    vec2 fromCentre=abs(local-0.5)*2.0;\n    float distanceToEdge=(roundLeds_on>0.5)?length(fromCentre):max(fromCentre.x,fromCentre.y);\n    float lit=1.0-smoothstep(1.0-gap-0.08,1.0-gap,distanceToEdge);\n    float luma=dot(source.rgb,vec3(0.299,0.587,0.114));\n    lit=clamp(lit+luma*glowF*(1.0-lit),0.0,1.0);\n    vec3 result=mix(panelColor.rgb,clamp(emitted,0.0,1.0),lit);\n    fragColor=vec4(result,source.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

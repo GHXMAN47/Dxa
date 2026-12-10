@@ -1,0 +1,63 @@
+{
+ "id": "jpeg-quality",
+ "name": "jpeg quality",
+ "description": "Approx JPEG-like 8x8 DCT compression with split view (AM official style)",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "quality",
+   "label": "Quantization Scale",
+   "type": "float",
+   "default": 4,
+   "min": 0.5,
+   "max": 30,
+   "step": 0.1,
+   "section": "Controls"
+  },
+  {
+   "id": "detail",
+   "label": "Kept Frequencies",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Low (3)",
+    "Medium (6)",
+    "High (10)"
+   ],
+   "section": "Controls"
+  },
+  {
+   "id": "split",
+   "label": "Split View (0=Left Orig,1=Right Comp)",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "percent": true,
+   "section": "Controls"
+  },
+  {
+   "id": "showGrid_on",
+   "label": "Show 8x8 Grid",
+   "type": "switch",
+   "default": false,
+   "section": "Controls"
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float quality;\nuniform float detail;\nuniform float split;\nuniform float showGrid_on;\nuniform float alpha;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst float PI=3.141592653589793;\nvec3 rgb2ybr(vec3 rgb){\n    vec3 ybr=vec3(0.299,0.587,0.114)*rgb.r+vec3(0.0,0.0,0.0);\n    float y=dot(rgb,vec3(0.299,0.587,0.114));\n    float cb=(rgb.b-y)*0.564+0.5;\n    float cr=(rgb.r-y)*0.713+0.5;\n    return vec3(y,cb,cr);\n}\nvec3 ybr2rgb(vec3 ybr){\n    float y=ybr.x,cb=ybr.y-0.5,cr=ybr.z-0.5;\n    float r=y+1.403*cr;\n    float b=y+1.773*cb;\n    float g=(y-0.299*r-0.114*b)/max(0.587,1e-6);\n    return clamp(vec3(r,g,b),0.0,1.0);\n}\nfloat aScale(float k){\n    return (k==0.0)?1.0/sqrt(2.0):1.0;\n}\nfloat qLuma(int u,int v){\n    int idx=v*8+u;\n    int qv[64];\n    qv[0]=16;\n    qv[1]=11;\n    qv[2]=10;\n    qv[3]=16;\n    qv[4]=24;\n    qv[5]=40;\n    qv[6]=51;\n    qv[7]=61;\n    qv[8]=12;\n    qv[9]=12;\n    qv[10]=14;\n    qv[11]=19;\n    qv[12]=26;\n    qv[13]=58;\n    qv[14]=60;\n    qv[15]=55;\n    qv[16]=14;\n    qv[17]=13;\n    qv[18]=16;\n    qv[19]=24;\n    qv[20]=40;\n    qv[21]=57;\n    qv[22]=69;\n    qv[23]=56;\n    qv[24]=14;\n    qv[25]=17;\n    qv[26]=22;\n    qv[27]=29;\n    qv[28]=51;\n    qv[29]=87;\n    qv[30]=80;\n    qv[31]=62;\n    qv[32]=18;\n    qv[33]=22;\n    qv[34]=37;\n    qv[35]=56;\n    qv[36]=68;\n    qv[37]=109;\n    qv[38]=103;\n    qv[39]=77;\n    qv[40]=24;\n    qv[41]=35;\n    qv[42]=55;\n    qv[43]=64;\n    qv[44]=81;\n    qv[45]=104;\n    qv[46]=113;\n    qv[47]=92;\n    qv[48]=49;\n    qv[49]=64;\n    qv[50]=78;\n    qv[51]=87;\n    qv[52]=103;\n    qv[53]=121;\n    qv[54]=120;\n    qv[55]=101;\n    qv[56]=72;\n    qv[57]=92;\n    qv[58]=95;\n    qv[59]=98;\n    qv[60]=112;\n    qv[61]=100;\n    qv[62]=103;\n    qv[63]=99;\n    return float(qv[idx]);\n}\nbool keepCoeff(int u,int v,int mode){\n    if(mode==0){\n        return (u==0&&v==0)||(u==1&&v==0)||(u==0&&v==1);\n    }\n    else if(mode==1){\n        if((u==0&&v==0)||(u==1&&v==0)||(u==0&&v==1)||(u==1&&v==1)||(u==2&&v==0)||(u==0&&v==2))return true;\n        return false;\n    }\n    else {\n        int sum=u+v;\n        return (sum<=3)||(u==3&&v==0)||(u==0&&v==3);\n    }\n}\nvoid _ac_main (float2 acScreenSize, float2 acScreenNorm){\n    vec2 uv=acScreenNorm;\n    vec2 texel=vec2(1.0)/max(acScreenSize,vec2(1.0));\n    float splitPx=split*acScreenSize.x;\n    float xPx=uv.x*acScreenSize.x;\n    vec3 srcRGB=_ac_tex(uv).rgb;\n    if(xPx<splitPx){\n        _ac_out=vec4(srcRGB,1.0)*alpha;\n        return;\n    }\n    vec2 pPx=floor(uv*acScreenSize);\n    vec2 blockBase=floor(pPx/8.0)*8.0;\n    vec2 xy=pPx-blockBase;\n    vec3 S[64];\n    int k=0;\n    for(int j=0; j<8; j++){\n        for(int i=0; i<8; i++){\n            vec2 sp=(blockBase+vec2(float(i),float(j))+0.5)*texel;\n            vec3 ybr=rgb2ybr(_ac_tex(sp).rgb);\n            S[k]=(ybr-vec3(0.0,0.5,0.5))*256.0;\n            k++;\n        }\n    }\n    int mode=detail;\n    float qScale=quality;\n    vec3 recon=vec3(0.0);\n    for(int v=0; v<8; v++){\n        for(int u=0; u<8; u++){\n            if(!keepCoeff(u,v,mode))continue;\n            vec3 F=vec3(0.0);\n            int idx=0;\n            for(int yb=0; yb<8; yb++){\n                for(int xb=0; xb<8; xb++){\n                    float cx=cos(((2.0*float(xb)+1.0)*float(u)*PI)/16.0);\n                    float cy=cos(((2.0*float(yb)+1.0)*float(v)*PI)/16.0);\n                    F+=S[idx]*(cx*cy);\n                    idx++;\n                }\n            }\n            F*=0.25*aScale(float(u))*aScale(float(v));\n            float qv=qLuma(u,v)*qScale;\n            F=floor(F/qv+0.5)*qv;\n            float cxp=cos(((2.0*xy.x+1.0)*float(u)*PI)/16.0);\n            float cyp=cos(((2.0*xy.y+1.0)*float(v)*PI)/16.0);\n            recon+=F*(cxp*cyp)*0.25*aScale(float(u))*aScale(float(v));\n        }\n    }\n    vec3 ybrRec=recon/256.0+vec3(0.0,0.5,0.5);\n    vec3 rgbRec=ybr2rgb(ybrRec);\n    if((showGrid_on>0.5)){\n        vec2 g=fract(pPx/8.0);\n        float edge=step(g.x,0.02)+step(0.98,g.x)+step(g.y,0.02)+step(0.98,g.y);\n        rgbRec=mix(rgbRec,vec3(0.0),clamp(edge,0.0,1.0));\n    }\n    _ac_out=vec4(rgbRec,1.0)*alpha;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenSize, acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

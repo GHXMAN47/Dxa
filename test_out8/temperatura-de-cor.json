@@ -1,0 +1,38 @@
+{
+ "id": "temperatura-de-cor",
+ "name": "Temperatura de cor",
+ "description": "Esquenta ou esfria a imagem, com o eixo verde–magenta junto.",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "temperature",
+   "label": "Temperatura",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "tint",
+   "label": "Matiz (verde ↔ magenta)",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "keepLuma_on",
+   "label": "Manter o brilho",
+   "type": "switch",
+   "default": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float temperature;\nuniform float tint;\nuniform float keepLuma_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec3 paraLinear(vec3 c){\n    return mix(c/12.92,pow((c+0.055)/1.055,vec3(2.4)),step(0.04045,c));\n}\nvec3 paraSrgb(vec3 c){\n    return mix(c*12.92,1.055*pow(c,vec3(1.0/2.4))-0.055,step(0.0031308,c));\n}\nfloat luma(vec3 c){\n    return dot(c,vec3(0.2126,0.7152,0.0722));\n}\nvoid _ac_main(){\n    vec4 color=_ac_tex(acScreenNorm);\n    vec3 luz=paraLinear(clamp(color.rgb,0.0,1.0));\n    float t=clamp(temperature,-1.0,1.0)*1.4;\n    float m=clamp(tint,-1.0,1.0)*1.0;\n    vec3 ganho=vec3(1.0+t,1.0-m,1.0-t);\n    ganho.r+=m*0.5;\n    ganho.b+=m*0.5;\n    vec3 antes=luz;\n    luz*=max(ganho,vec3(0.0));\n    if((keepLuma_on>0.5)){\n        float l0=luma(antes);\n        float l1=luma(luz);\n        if(l1>0.0001)luz*=l0/l1;\n    }\n    fragColor=vec4(clamp(paraSrgb(max(luz,0.0)),0.0,1.0),color.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

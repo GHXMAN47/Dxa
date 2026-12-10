@@ -1,0 +1,74 @@
+{
+ "id": "markr",
+ "name": "MARKr",
+ "description": "Traços animados no texto, como o MARKr do After Effects: rabisco, risco, marca-texto, meia caixa e sublinhado.",
+ "category": "text",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffe62121"
+  },
+  {
+   "id": "thickness",
+   "label": "Thickness",
+   "type": "float",
+   "default": 10,
+   "min": 0,
+   "max": 50,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "xPadding",
+   "label": "X Padding",
+   "type": "float",
+   "default": 5,
+   "min": -20,
+   "max": 50,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "yOffset",
+   "label": "Y Offset",
+   "type": "float",
+   "default": 0,
+   "min": -50,
+   "max": 50,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "progress",
+   "label": "Progress",
+   "type": "float",
+   "default": 100,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "animate_on",
+   "label": "Animate",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "duration_",
+   "label": "Duration",
+   "type": "float",
+   "default": 0.4,
+   "min": 0.05,
+   "max": 5,
+   "step": 0.05,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nlayout(color) uniform half4 color;\nuniform float thickness;\nuniform float xPadding;\nuniform float yOffset;\nuniform float progress;\nuniform float animate_on;\nuniform float duration_;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat easeDoMarkr(float u){\n    if(u<=0.0)return 0.0;\n    if(u>=1.0)return 1.0;\n    float lo=0.0,hi=1.0,s=u;\n    for(int i=0; i<24; i++){\n        s=0.5*(lo+hi);\n        float r=1.0-s;\n        float x=3.0*r*r*s*0.8+3.0*r*s*s*0.67+s*s*s;\n        if(x<u)lo=s;\n        else hi=s;\n    }\n    float r=1.0-s;\n    return 3.0*r*s*s+s*s*s;\n}\nfloat caixa(vec2 p,vec2 a,vec2 b){\n    vec2 d=max(a-p,p-b);\n    return max(d.x,d.y);\n}\nfloat cobertura(float d){\n    return clamp(0.5-d,0.0,1.0);\n}\nfloat triangulo(vec2 p,vec2 p0,vec2 p1,vec2 p2){\n    vec2 e0=p1-p0,e1=p2-p1,e2=p0-p2;\n    vec2 v0=p-p0,v1=p-p1,v2=p-p2;\n    vec2 pq0=v0-e0*clamp(dot(v0,e0)/max(dot(e0,e0),1e-9),0.0,1.0);\n    vec2 pq1=v1-e1*clamp(dot(v1,e1)/max(dot(e1,e1),1e-9),0.0,1.0);\n    vec2 pq2=v2-e2*clamp(dot(v2,e2)/max(dot(e2,e2),1e-9),0.0,1.0);\n    float s=sign(e0.x*e2.y-e0.y*e2.x);\n    vec2 d=min(min(vec2(dot(pq0,pq0),s*(v0.x*e0.y-v0.y*e0.x)),vec2(dot(pq1,pq1),s*(v1.x*e1.y-v1.y*e1.x))),vec2(dot(pq2,pq2),s*(v2.x*e2.y-v2.y*e2.x)));\n    return -sqrt(d.x)*sign(d.y);\n}\nvec2 bez(vec2 a,vec2 c1,vec2 c2,vec2 b,float t){\n    float r=1.0-t;\n    return r*r*r*a+3.0*r*r*t*c1+3.0*r*t*t*c2+t*t*t*b;\n}\nconst int N_CURVA=24;\nvec2 pontoDoRabisco(int i,vec2 o,vec2 sz){\n    vec2 q;\n    if(i==0)q=vec2(0.0,0.0);\n    else if(i==1)q=vec2(1.0,0.0217);\n    else if(i<=N_CURVA+1){\n        float t=float(i-1)/float(N_CURVA);\n        q=bez(vec2(1.0,0.0217),vec2(0.3786,0.4752),vec2(0.4408,0.5218),vec2(0.4408,0.5218),t);\n    }\n    else q=vec2(0.9652,1.0);\n    return o+q*sz;\n}\nfloat rabisco(vec2 p,vec2 o,vec2 sz,float th,float prog){\n    const int N=N_CURVA+3;\n    float total=0.0;\n    vec2 a=pontoDoRabisco(0,o,sz);\n    for(int i=1; i<N; i++){\n        vec2 b=pontoDoRabisco(i,o,sz);\n        total+=length(b-a);\n        a=b;\n    }\n    float visivel=total*prog;\n    if(visivel<=0.0)return 1e6;\n    float d=1e6;\n    float acc=0.0;\n    vec2 dirAnterior=vec2(0.0);\n    a=pontoDoRabisco(0,o,sz);\n    for(int i=1; i<N; i++){\n        vec2 b=pontoDoRabisco(i,o,sz);\n        float len=length(b-a);\n        if(acc>=visivel)break;\n        float fim=min(len,visivel-acc);\n        if(len>1e-5){\n            vec2 dir=(b-a)/len;\n            vec2 nrm=vec2(-dir.y,dir.x);\n            float t=dot(p-a,dir);\n            float s=acc+clamp(t,0.0,fim);\n            float w=th*clamp((visivel-s)/(0.3*visivel),0.0,1.0);\n            bool retoAntes=i==1||i==2;\n            bool retoDepois=i==1;\n            float tc=clamp(t,0.0,fim);\n            float dd=length(p-(a+dir*tc))-0.5*w;\n            if((retoAntes&&t<0.0)||(retoDepois&&t>fim))dd=max(abs(dot(p-a,nrm))-0.5*w,max(-t,t-fim));\n            d=min(d,dd);\n            if(i==2){\n                float wj=th*clamp((visivel-acc)/(0.3*visivel),0.0,1.0);\n                vec2 na=vec2(-dirAnterior.y,dirAnterior.x)*0.5*wj;\n                vec2 nb=nrm*0.5*wj;\n                d=min(d,triangulo(p,a,a+na,a+nb));\n                d=min(d,triangulo(p,a,a-na,a-nb));\n            }\n            dirAnterior=dir;\n        }\n        acc+=len;\n        a=b;\n    }\n    return d;\n}\nvoid _ac_main(){\n    vec4 fonte=_ac_tex(acScreenNorm);\n    float fs=acTamanhoDoTexto;\n    if(fs<=0.0||acCaixaDoTexto.z<=0.0){\n        fragColor=fonte;\n        return;\n    }\n    vec2 res=size;\n    vec2 p=acScreenNorm*res;\n    float L=acCaixaDoTexto.x*res.x;\n    float T=acCaixaDoTexto.y*res.y;\n    float W=acCaixaDoTexto.z*res.x;\n    float H=acCaixaDoTexto.w*res.y;\n    float prog=clamp(progress/100.0,0.0,1.0);\n    if((animate_on>0.5))prog*=easeDoMarkr(acTime/max(duration_,1e-3));\n    float pad=xPadding/100.0*fs;\n    float th=thickness/100.0*fs;\n    float capH=0.7*fs;\n    float extra=yOffset/100.0*fs;\n    float d=1e6;\n    bool atras=style==2||style==3;\n    if(prog>0.0){\n        if(style==4||style==1){\n            float yL=style==4?T+capH+0.06*fs+extra:T+0.4*H+extra;\n            float xa=L-pad;\n            float xb=xa+(W+2.0*pad)*prog;\n            d=caixa(p,vec2(xa,yL-0.5*th),vec2(xb,yL+0.5*th));\n        }\n        else if(style==0){\n            vec2 o=vec2(L-pad,T+capH+0.06*fs+extra);\n            vec2 sz=vec2(W+2.0*pad,0.55*H);\n            d=rabisco(p,o,sz,th,prog);\n        }\n        else {\n            float yPad=(style==2?0.12*fs:0.0)+extra;\n            float x1=L-pad;\n            float x2=x1+(W+2.0*pad)*prog;\n            float y1=style==2?T-yPad:T+0.65*H-yPad;\n            float y2=style==2?T+H+yPad:T+H;\n            d=caixa(p,vec2(x1,y1),vec2(x2,y2));\n        }\n    }\n    float m=cobertura(d)*color.a;\n    vec3 c=color.rgb;\n    vec4 o;\n    if(atras){\n        float a=fonte.a+m*(1.0-fonte.a);\n        vec3 rgb=(fonte.rgb*fonte.a+c*m*(1.0-fonte.a))/max(a,1e-5);\n        o=vec4(rgb,a);\n    }\n    else {\n        float a=m+fonte.a*(1.0-m);\n        vec3 rgb=(c*m+fonte.rgb*fonte.a*(1.0-m))/max(a,1e-5);\n        o=vec4(rgb,a);\n    }\n    fragColor=o;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

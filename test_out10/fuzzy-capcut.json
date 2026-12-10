@@ -1,0 +1,22 @@
+{
+ "id": "fuzzy-capcut",
+ "name": "Fuzzy (CapCut)",
+ "description": "Borrão difuso com cromatismo leve.",
+ "category": "blur",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "amount",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float amount;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main (float2 acScreenNorm){\n    vec2 uv=acScreenNorm;\n    vec2 ts=acTexelSize*(amount*6.0);\n    vec4 acc=vec4(0.0);\n    acc+=_ac_tex(uv);\n    acc+=_ac_tex(uv+vec2(ts.x,0.0));\n    acc+=_ac_tex(uv+vec2(-ts.x,0.0));\n    acc+=_ac_tex(uv+vec2(0.0,ts.y));\n    acc+=_ac_tex(uv+vec2(0.0,-ts.y));\n    acc+=_ac_tex(uv+ts);\n    acc+=_ac_tex(uv-ts);\n    acc+=_ac_tex(uv+vec2(ts.x,-ts.y));\n    acc+=_ac_tex(uv+vec2(-ts.x,ts.y));\n    acc/=9.0;\n    float cs=amount*0.004;\n    acc.r=_ac_tex(uv+vec2(cs,0.0)).r*0.4+acc.r*0.6;\n    acc.b=_ac_tex(uv-vec2(cs,0.0)).b*0.4+acc.b*0.6;\n    fragColor=acc;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,168 @@
+{
+ "id": "looks-channel-mixer",
+ "name": "Looks: Channel Mixer",
+ "description": "A ferramenta Channel Mixer do Magic Bullet Looks: cada canal de saída é uma mistura do vermelho, verde e azul da imagem — ou tudo numa mistura só, em preto e branco.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "normalizeAmount",
+   "label": "Normalize",
+   "type": "float",
+   "default": 100,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 100,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "monochrome_on",
+   "label": "Monochrome",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "reserved",
+   "label": "Reserved 1",
+   "type": "float",
+   "default": 50,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "monoRed",
+   "label": "RGB Red",
+   "type": "float",
+   "default": 0.2126,
+   "min": -3,
+   "max": 3,
+   "step": 0.0001,
+   "slider": true
+  },
+  {
+   "id": "monoGreen",
+   "label": "RGB Green",
+   "type": "float",
+   "default": 0.7152,
+   "min": -3,
+   "max": 3,
+   "step": 0.0001,
+   "slider": true
+  },
+  {
+   "id": "monoBlue",
+   "label": "RGB Blue",
+   "type": "float",
+   "default": 0.0722,
+   "min": -3,
+   "max": 3,
+   "step": 0.0001,
+   "slider": true
+  },
+  {
+   "id": "redRed",
+   "label": "Red from Red",
+   "type": "float",
+   "default": 1,
+   "min": -3,
+   "max": 3,
+   "step": 0.0001,
+   "slider": true
+  },
+  {
+   "id": "redGreen",
+   "label": "Red from Green",
+   "type": "float",
+   "default": 0,
+   "min": -3,
+   "max": 3,
+   "step": 0.0001,
+   "slider": true
+  },
+  {
+   "id": "redBlue",
+   "label": "Red from Blue",
+   "type": "float",
+   "default": 0,
+   "min": -3,
+   "max": 3,
+   "step": 0.0001,
+   "slider": true
+  },
+  {
+   "id": "greenRed",
+   "label": "Green from Red",
+   "type": "float",
+   "default": 0,
+   "min": -3,
+   "max": 3,
+   "step": 0.0001,
+   "slider": true
+  },
+  {
+   "id": "greenGreen",
+   "label": "Green from Green",
+   "type": "float",
+   "default": 1,
+   "min": -3,
+   "max": 3,
+   "step": 0.0001,
+   "slider": true
+  },
+  {
+   "id": "greenBlue",
+   "label": "Green from Blue",
+   "type": "float",
+   "default": 0,
+   "min": -3,
+   "max": 3,
+   "step": 0.0001,
+   "slider": true
+  },
+  {
+   "id": "blueRed",
+   "label": "Blue from Red",
+   "type": "float",
+   "default": 0,
+   "min": -3,
+   "max": 3,
+   "step": 0.0001,
+   "slider": true
+  },
+  {
+   "id": "blueGreen",
+   "label": "Blue from Green",
+   "type": "float",
+   "default": 0,
+   "min": -3,
+   "max": 3,
+   "step": 0.0001,
+   "slider": true
+  },
+  {
+   "id": "blueBlue",
+   "label": "Blue from Blue",
+   "type": "float",
+   "default": 1,
+   "min": -3,
+   "max": 3,
+   "step": 0.0001,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float normalizeAmount;\nuniform float strength;\nuniform float monochrome_on;\nuniform float reserved;\nuniform float monoRed;\nuniform float monoGreen;\nuniform float monoBlue;\nuniform float redRed;\nuniform float redGreen;\nuniform float redBlue;\nuniform float greenRed;\nuniform float greenGreen;\nuniform float greenBlue;\nuniform float blueRed;\nuniform float blueGreen;\nuniform float blueBlue;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main (float2 acScreenNorm){\n    fragColor=_ac_tex(acScreenNorm);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

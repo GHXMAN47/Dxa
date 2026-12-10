@@ -1,0 +1,222 @@
+{
+ "id": "star-tunnel",
+ "name": "Star Tunnel ",
+ "description": "Star tunnel with camera pose (XYZ + Rot XYZ) and auto motion-blur based on speed",
+ "category": "3d",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "camX",
+   "label": "Pos X",
+   "type": "float",
+   "default": 0,
+   "min": -5,
+   "max": 500,
+   "step": 0.001,
+   "section": "Camera Pose"
+  },
+  {
+   "id": "camY",
+   "label": "Pos Y",
+   "type": "float",
+   "default": 0,
+   "min": -5,
+   "max": 500,
+   "step": 0.001,
+   "section": "Camera Pose"
+  },
+  {
+   "id": "camZ",
+   "label": "Pos Z",
+   "type": "float",
+   "default": 0,
+   "min": -50,
+   "max": 500,
+   "step": 0.01,
+   "section": "Camera Pose"
+  },
+  {
+   "id": "rotDeg_x",
+   "label": "Rotation (deg) X",
+   "type": "angle",
+   "default": 0,
+   "step": 1,
+   "section": "Camera Pose"
+  },
+  {
+   "id": "rotDeg_y",
+   "label": "Rotation (deg) Y",
+   "type": "angle",
+   "default": 0,
+   "step": 1,
+   "section": "Camera Pose"
+  },
+  {
+   "id": "rotDeg_z",
+   "label": "Rotation (deg) Z",
+   "type": "angle",
+   "default": 0,
+   "step": 1,
+   "section": "Camera Pose"
+  },
+  {
+   "id": "zSpeed",
+   "label": "Forward Speed",
+   "type": "float",
+   "default": 1,
+   "min": -10,
+   "max": 10,
+   "step": 0.01,
+   "section": "Motion"
+  },
+  {
+   "id": "autoBlur_on",
+   "label": "Auto Motion Blur",
+   "type": "switch",
+   "default": true,
+   "section": "Motion"
+  },
+  {
+   "id": "blurFactor",
+   "label": "Blur Factor",
+   "type": "float",
+   "default": 0.25,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "section": "Motion"
+  },
+  {
+   "id": "rotBlurSpeed",
+   "label": "Rot Blur Speed (deg/s)",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 3600,
+   "step": 0.1,
+   "section": "Motion"
+  },
+  {
+   "id": "manualTrail",
+   "label": "Manual Trail (if Auto off)",
+   "type": "float",
+   "default": 0.008,
+   "min": 0,
+   "max": 0.1,
+   "step": 0.0005,
+   "section": "Motion"
+  },
+  {
+   "id": "brightness",
+   "label": "Brightness",
+   "type": "float",
+   "default": 2.5,
+   "min": 0,
+   "max": 6,
+   "step": 0.01,
+   "section": "Look"
+  },
+  {
+   "id": "particleSize",
+   "label": "Particle Size",
+   "type": "float",
+   "default": 0.015,
+   "min": 0.001,
+   "max": 0.06,
+   "step": 0.001,
+   "section": "Look"
+  },
+  {
+   "id": "particleCount",
+   "label": "Pass Count",
+   "type": "float",
+   "default": 1,
+   "min": 1,
+   "max": 3,
+   "step": 1,
+   "section": "Look"
+  },
+  {
+   "id": "colorA",
+   "label": "Color A",
+   "type": "color",
+   "default": "#ffffffff",
+   "section": "Look"
+  },
+  {
+   "id": "colorB",
+   "label": "Color B",
+   "type": "color",
+   "default": "#ffcc0000",
+   "section": "Look"
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true,
+   "section": "Output"
+  },
+  {
+   "id": "sysRotDeg_x",
+   "label": "System Rotation (deg) X",
+   "type": "angle",
+   "default": 0,
+   "step": 1,
+   "section": "System Rotation"
+  },
+  {
+   "id": "sysRotDeg_y",
+   "label": "System Rotation (deg) Y",
+   "type": "angle",
+   "default": 0,
+   "step": 1,
+   "section": "System Rotation"
+  },
+  {
+   "id": "sysRotDeg_z",
+   "label": "System Rotation (deg) Z",
+   "type": "angle",
+   "default": 0,
+   "step": 1,
+   "section": "System Rotation"
+  },
+  {
+   "id": "sysRotSpeedX",
+   "label": "System Rot Speed X (deg/s)",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 3600,
+   "step": 0.1,
+   "section": "System Rotation"
+  },
+  {
+   "id": "sysRotSpeedY",
+   "label": "System Rot Speed Y (deg/s)",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 3600,
+   "step": 0.1,
+   "section": "System Rotation"
+  },
+  {
+   "id": "sysRotSpeedZ",
+   "label": "System Rot Speed Z (deg/s)",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 3600,
+   "step": 0.1,
+   "section": "System Rotation"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float camX;\nuniform float camY;\nuniform float camZ;\nuniform float rotDeg_x;\nuniform float rotDeg_y;\nuniform float rotDeg_z;\nuniform float zSpeed;\nuniform float autoBlur_on;\nuniform float blurFactor;\nuniform float rotBlurSpeed;\nuniform float manualTrail;\nuniform float brightness;\nuniform float particleSize;\nuniform float particleCount;\nlayout(color) uniform half4 colorA;\nlayout(color) uniform half4 colorB;\nuniform float alpha;\nuniform float sysRotDeg_x;\nuniform float sysRotDeg_y;\nuniform float sysRotDeg_z;\nuniform float sysRotSpeedX;\nuniform float sysRotSpeedY;\nuniform float sysRotSpeedZ;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat Random(float x){\n    return fract(sin(x*123.456)*23.4567+sin(x*345.678)*45.6789+sin(x*456.789)*56.789);\n}\nvec3 RotateX(vec3 v,float a){\n    float s=sin(a),c=cos(a);\n    return vec3(v.x,c*v.y+s*v.z,-s*v.y+c*v.z);\n}\nvec3 RotateY(vec3 v,float a){\n    float s=sin(a),c=cos(a);\n    return vec3(c*v.x+s*v.z,v.y,-s*v.x+c*v.z);\n}\nvec3 RotateZ(vec3 v,float a){\n    float s=sin(a),c=cos(a);\n    return vec3(c*v.x+s*v.y,-s*v.x+c*v.y,v.z);\n}\nconst float fSteps=121.0;\nconst float fMinDist=0.8;\nconst float fMaxDist=5.0;\nconst float fRepeatMin=1.0;\nconst float fRepeatMax=2.0;\nconst float fDepthFade=0.8;\nvec3 GetParticlePos(vec3 vRayDir,float fZPos,float fSeed){\n    float fAngle=atan(vRayDir.x,vRayDir.y);\n    float fAngleFraction=fract(fAngle/(6.28318530718));\n    float fSegment=floor(fAngleFraction*fSteps+fSeed)+0.5-fSeed;\n    float fParticleAngle=fSegment/fSteps*(6.28318530718);\n    float fSegmentPos=fSegment/fSteps;\n    float fRadius=fMinDist+Random(fSegmentPos+fSeed)*(fMaxDist-fMinDist);\n    float tunnelZ=vRayDir.z/length(vRayDir.xy/fRadius);\n    tunnelZ+=fZPos;\n    float fRepeat=fRepeatMin+Random(fSegmentPos+0.1+fSeed)*(fRepeatMax-fRepeatMin);\n    float fParticleZ=(ceil(tunnelZ/fRepeat)-0.5)*fRepeat-fZPos;\n    return vec3(sin(fParticleAngle)*fRadius,cos(fParticleAngle)*fRadius,fParticleZ);\n}\nvec3 GetParticleColour(vec3 vParticlePos,float fParticleSize,vec3 vRayDir,float particleLength,float brightness){\n    vec2 vNormDir=normalize(vRayDir.xy);\n    float d1=dot(vParticlePos.xy,vNormDir.xy)/max(length(vRayDir.xy),1e-5);\n    vec3 vClosest2d=vRayDir*d1;\n    vec3 vClampedPos=vParticlePos;\n    vClampedPos.z=clamp(vClosest2d.z,vParticlePos.z-particleLength,vParticlePos.z+particleLength);\n    float d=dot(vClampedPos,vRayDir);\n    vec3 vClosestPos=vRayDir*d;\n    vec3 vDeltaPos=vClampedPos-vClosestPos;\n    float fClosestDist=length(vDeltaPos)/max(fParticleSize,1e-5);\n    float fShade=clamp(1.0-fClosestDist,0.0,1.0);\n    fShade=fShade*exp2(-d*fDepthFade)*brightness;\n    return vec3(fShade);\n}\nvec4 GetParticleEx(vec3 vRayDir,float fZPos,float fSeed){\n    float fAngle=atan(vRayDir.x,vRayDir.y);\n    float fAngleFraction=fract(fAngle/(6.28318530718));\n    float fSegment=floor(fAngleFraction*fSteps+fSeed)+0.5-fSeed;\n    float fParticleAngle=fSegment/fSteps*(6.28318530718);\n    float fSegmentPos=fSegment/fSteps;\n    float fRadius=fMinDist+Random(fSegmentPos+fSeed)*(fMaxDist-fMinDist);\n    float tunnelZ=vRayDir.z/length(vRayDir.xy/fRadius);\n    tunnelZ+=fZPos;\n    float fRepeat=fRepeatMin+Random(fSegmentPos+0.1+fSeed)*(fRepeatMax-fRepeatMin);\n    float fRing=(ceil(tunnelZ/fRepeat)-0.5);\n    float fParticleZ=fRing*fRepeat-fZPos;\n    float id=floor(fSegment)+4096.0*floor(fRing);\n    vec3 pos=vec3(sin(fParticleAngle)*fRadius,cos(fParticleAngle)*fRadius,fParticleZ);\n    return vec4(pos,id);\n}\nvec3 Starfield(vec3 vRayDir,float fZPos,float fSeed,float fParticleSize,float particleLength,float brightness){\n    vec3 sysRad=radians(float3(sysRotDeg_x,sysRotDeg_y,sysRotDeg_z));\n    float ax=sysRad.x+radians(sysRotSpeedX)*acTime;\n    float ay=sysRad.y+radians(sysRotSpeedY)*acTime;\n    float az=sysRad.z+radians(sysRotSpeedZ)*acTime;\n    vec3 vRayObj=vRayDir;\n    vRayObj=RotateX(vRayObj,-ax);\n    vRayObj=RotateY(vRayObj,-ay);\n    vRayObj=RotateZ(vRayObj,-az);\n    vec4 P=GetParticleEx(vRayObj,fZPos,fSeed);\n    vec3 vParticlePos=P.xyz;\n    float pid=P.w;\n    vec3 shade=GetParticleColour(vParticlePos,fParticleSize,vRayObj,particleLength,brightness);\n    float h=fract(sin(pid*123.456+fSeed*7.123)*43758.5453);\n    vec3 c=(h<0.5)?colorA.rgb:colorB.rgb;\n    return shade*c;\n}\nvoid _ac_main (float2 acScreenSize, float2 acScreenNorm, float acTime){\n    vec2 vScreenUV=acScreenNorm;\n    vec2 vScreenPos=vScreenUV*2.0-1.0;\n    vScreenPos.x*=acScreenSize.x/max(acScreenSize.y,1.0);\n    vScreenPos+=vec2(camX,camY)*0.2;\n    vec3 vRayDir=normalize(vec3(vScreenPos,1.0));\n    vec3 rotRad=radians(float3(rotDeg_x,rotDeg_y,rotDeg_z));\n    float rx=rotRad.x;\n    float ry=rotRad.y;\n    float rz=rotRad.z;\n    vRayDir=RotateX(vRayDir,rx);\n    vRayDir=RotateY(vRayDir,ry);\n    vRayDir=RotateZ(vRayDir,rz);\n    float t=acTime;\n    float fZPos=camZ+t*zSpeed;\n    float fSpeed=abs(zSpeed);\n    float rotComponent=rotBlurSpeed*0.002;\n    float particleLength=(autoBlur_on>0.5)?(blurFactor*(fSpeed+rotComponent+0.001)):manualTrail;\n    vec3 vResult=vec3(0.0);\n    int passes=int(clamp(float(particleCount),1.0,3.0));\n    float fSeed=0.0;\n    for(int i=0; i<3; i++){\n        if(i>=passes)break;\n        vResult+=Starfield(vRayDir,fZPos,fSeed,particleSize,particleLength,brightness);\n        fSeed+=1.234;\n    }\n    vec3 col=sqrt(vResult);\n    float starIntensity=max(max(col.r,col.g),col.b);\n    float aOut=clamp(starIntensity,0.0,1.0)*alpha;\n    _ac_out=vec4(col,aOut);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenSize, acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

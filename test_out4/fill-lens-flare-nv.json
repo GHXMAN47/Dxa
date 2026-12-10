@@ -1,0 +1,144 @@
+{
+ "id": "fill-lens-flare-nv",
+ "name": "Fill Lens Flare (NV)",
+ "description": "NodeVideo effect 'NodeVideo/Fill_lens_flare', decompiled do bundle .unity3d.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "_use_inner_mask",
+   "label": "Use Inner Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_b_clip_mask",
+   "label": "B Clip Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_show_inner_mask",
+   "label": "Show Inner Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_sun_pos",
+   "label": "Sun Pos",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "_brightness",
+   "label": "Brightness",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_glow_radius",
+   "label": "Glow Radius",
+   "type": "float",
+   "default": 1.41,
+   "min": 0,
+   "max": 3,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_point_glow",
+   "label": "Point Glow",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 3,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_lens_dist",
+   "label": "Lens Dist",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_lens_opacity",
+   "label": "Lens Opacity",
+   "type": "float",
+   "default": 5,
+   "min": 0,
+   "max": 50,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_sun_size",
+   "label": "Sun Size",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_sun_shaft",
+   "label": "Sun Shaft",
+   "type": "float",
+   "default": 1,
+   "min": 0.1,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_lens_color",
+   "label": "Lens Color",
+   "type": "color",
+   "default": "#ff703d33"
+  },
+  {
+   "id": "_sun_color",
+   "label": "Sun Color",
+   "type": "color",
+   "default": "#ff33364d"
+  },
+  {
+   "id": "_blend_mode",
+   "label": "Blend Mode",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 2,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _use_inner_mask;\nuniform float _b_clip_mask;\nuniform float _show_inner_mask;\nuniform float2 _sun_pos;\nuniform float _brightness;\nuniform float _glow_radius;\nuniform float _point_glow;\nuniform float _lens_dist;\nuniform float _lens_opacity;\nuniform float _sun_size;\nuniform float _sun_shaft;\nlayout(color) uniform half4 _lens_color;\nlayout(color) uniform half4 _sun_color;\nuniform float _blend_mode;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nbool u_xlatb0;\nbool u_xlatb6;\nbool u_xlatb7;\nbool u_xlatb8;\nbool u_xlatb19;\nbool u_xlatb21;\nbool u_xlatb22;\nbool u_xlatb24;\nbool u_xlatb26;\nvoid _ac_main (vec4 u_xlat0, vec4 u_xlat1, bvec2 u_xlatb1, vec4 u_xlat2, vec4 u_xlat3, vec4 u_xlat4, vec4 u_xlat5, vec3 u_xlat6, float u_xlat7, vec3 u_xlat8, float u_xlat11, float u_xlat14, float u_xlat15, vec2 u_xlat18, float u_xlat19, float u_xlat21, float u_xlat22, float u_xlat24, float u_xlat25, float u_xlat26){\n    u_xlat0=acScreenNorm.yxxy+vec4(-0.5,-0.5,-0.5,-0.5);\n    u_xlat1.xy=u_xlat0.zw*vec2(acProporcaoDoNode.x,acProporcaoDoNode.y);\n    u_xlat2=_sun_pos.yxxy+vec4(-0.5,-0.5,-0.5,-0.5);\n    u_xlat2=u_xlat2*vec4(acProporcaoDoNode.y,acProporcaoDoNode.x,acProporcaoDoNode.x,acProporcaoDoNode.y);\n    u_xlat15=_point_glow*0.100000001;\n    u_xlat3.x=float(0.0);\n    u_xlat3.y=float(0.0);\n    u_xlat3.z=float(0.0);\n    u_xlat22=0.0;\n    {\n        for(int _ac_l1=0; _ac_l1<1024; _ac_l1++){\n            if(!(true))break;\n            {\n                u_xlatb24=u_xlat22>=10.0;\n                if(u_xlatb24){\n                    break;\n                }\n                u_xlat4.xy=vec2(u_xlat22)*vec2(2000.0,20.0);\n                u_xlat4.xy=sin(u_xlat4.xy);\n                u_xlat4.xy=u_xlat4.xy*vec2(1000.0,1000.0);\n                u_xlat4.xy=fract(u_xlat4.xy);\n                u_xlat24=u_xlat4.x*u_xlat4.x+_glow_radius;\n                u_xlat4.x=u_xlat4.y*3.0+_lens_dist;\n                u_xlat4.x=u_xlat4.x+-0.300000012;\n                u_xlat11=u_xlat4.x*4.0;\n                u_xlat18.xy=u_xlat2.zw*vec2(u_xlat11)+u_xlat1.xy;\n                u_xlat18.x=dot(u_xlat18.xy,u_xlat18.xy);\n                u_xlat18.x=sqrt(u_xlat18.x);\n                u_xlat25=u_xlat24*1.39999998;\n                u_xlat24=u_xlat24*0.5+u_xlat18.x;\n                u_xlat5=u_xlat2.zwzw*u_xlat4.xxxx;\n                u_xlat4.xz=u_xlat0.zw*vec2(acProporcaoDoNode.x,acProporcaoDoNode.y)+u_xlat5.zw;\n                u_xlat4.x=dot(u_xlat4.xz,u_xlat4.xz);\n                u_xlat4.x=sqrt(u_xlat4.x);\n                u_xlat4.x=log2(u_xlat4.x);\n                u_xlat4.x=u_xlat4.x*u_xlat25;\n                u_xlat4.x=exp2(u_xlat4.x);\n                u_xlat4.x=(-u_xlat4.x)+0.00999999978;\n                u_xlat4.x=max(u_xlat4.x,0.0);\n                u_xlat18.x=u_xlat24+-0.300000012;\n                u_xlat4.z=log2(abs(u_xlat18.x));\n                u_xlat4.xz=u_xlat4.xz*vec2(50.0,0.0250000004);\n                u_xlat18.x=exp2(u_xlat4.z);\n                u_xlat18.x=(-u_xlat18.x)+0.00100000005;\n                u_xlat24=u_xlat24*30.0;\n                u_xlat24=sin(u_xlat24);\n                u_xlat24=u_xlat24+u_xlat18.x;\n                u_xlat24=max(u_xlat24,0.0);\n                u_xlat24=u_xlat24*3.0;\n                u_xlat5=u_xlat5*vec4(0.5,0.5,5.0,5.0);\n                u_xlat18.xy=u_xlat0.zw*vec2(acProporcaoDoNode.x,acProporcaoDoNode.y)+(-u_xlat5.xy);\n                u_xlat18.x=dot(u_xlat18.xy,u_xlat18.xy);\n                u_xlat18.x=sqrt(u_xlat18.x);\n                u_xlat18.x=u_xlat15/u_xlat18.x;\n                u_xlat18.x=max(u_xlat18.x,0.0);\n                u_xlat18.x=u_xlat18.x*0.0500000007;\n                u_xlat5.xy=u_xlat1.xy*vec2(5.0,5.0)+u_xlat5.zw;\n                u_xlat5.xy=u_xlat5.xy+vec2(0.400000006,0.400000006);\n                u_xlat25=min(abs(u_xlat5.y),abs(u_xlat5.x));\n                u_xlat19=max(abs(u_xlat5.y),abs(u_xlat5.x));\n                u_xlat19=float(1.0)/u_xlat19;\n                u_xlat25=u_xlat25*u_xlat19;\n                u_xlat19=u_xlat25*u_xlat25;\n                u_xlat26=u_xlat19*0.0208350997+-0.0851330012;\n                u_xlat26=u_xlat19*u_xlat26+0.180141002;\n                u_xlat26=u_xlat19*u_xlat26+-0.330299497;\n                u_xlat19=u_xlat19*u_xlat26+0.999866009;\n                u_xlat26=u_xlat25*u_xlat19;\n                u_xlatb6=abs(u_xlat5.y)<abs(u_xlat5.x);\n                u_xlat26=u_xlat26*-2.0+1.57079637;\n                u_xlat26=u_xlatb6?u_xlat26:float(0.0);\n                u_xlat25=u_xlat25*u_xlat19+u_xlat26;\n                u_xlatb19=u_xlat5.y<(-u_xlat5.y);\n                u_xlat19=u_xlatb19?-3.14159274:float(0.0);\n                u_xlat25=u_xlat25+u_xlat19;\n                u_xlat19=min(u_xlat5.y,u_xlat5.x);\n                u_xlat26=max(u_xlat5.y,u_xlat5.x);\n                u_xlatb19=u_xlat19<(-u_xlat19);\n                u_xlatb26=u_xlat26>=(-u_xlat26);\n                u_xlatb19=u_xlatb26&&u_xlatb19;\n                u_xlat25=(u_xlatb19)?(-u_xlat25):u_xlat25;\n                u_xlat25=u_xlat25+0.200000003;\n                u_xlat19=u_xlat25*0.954928994+0.5;\n                u_xlat19=floor(u_xlat19);\n                u_xlat25=u_xlat19*1.0471983+(-u_xlat25);\n                u_xlat25=cos(u_xlat25);\n                u_xlat5.x=dot(u_xlat5.xy,u_xlat5.xy);\n                u_xlat5.x=sqrt(u_xlat5.x);\n                u_xlat25=u_xlat25*u_xlat5.x+-0.5;\n                u_xlat25=u_xlat25*100.000099;\n                u_xlat25=clamp(u_xlat25,0.0,1.0);\n                u_xlat5.x=u_xlat25*-2.0+3.0;\n                u_xlat25=u_xlat25*u_xlat25;\n                u_xlat25=(-u_xlat5.x)*u_xlat25+0.00999999978;\n                u_xlat25=max(u_xlat25,0.0);\n                u_xlat25=u_xlat25*_lens_opacity;\n                u_xlat5.xyz=_lens_color.xyz*vec3(8.0,8.0,8.0)+vec3(u_xlat11);\n                u_xlat5.xyz=cos(u_xlat5.xyz);\n                u_xlat5.xyz=u_xlat5.xyz*vec3(0.5,0.5,0.5)+vec3(0.5,0.5,0.5);\n                u_xlat6.xyz=vec3(u_xlat24)*u_xlat5.xyz;\n                u_xlat6.xyz=u_xlat4.xxx*u_xlat5.xyz+u_xlat6.xyz;\n                u_xlat4.xyz=u_xlat18.xxx*u_xlat5.xyz+u_xlat6.xyz;\n                u_xlat4.xyz=vec3(u_xlat25)*u_xlat5.xyz+u_xlat4.xyz;\n                u_xlat4.xyz=u_xlat3.xyz+u_xlat4.xyz;\n                u_xlat3.xyz=u_xlat4.xyz+vec3(-0.00999999978,-0.00999999978,-0.00999999978);\n                u_xlat22=u_xlat22+1.0;\n            }\n        }\n    }\n    u_xlat0=u_xlat0*vec4(acProporcaoDoNode.y,acProporcaoDoNode.x,acProporcaoDoNode.x,acProporcaoDoNode.y)+(-u_xlat2);\n    u_xlat1.x=min(abs(u_xlat0.y),abs(u_xlat0.x));\n    u_xlat8.x=max(abs(u_xlat0.y),abs(u_xlat0.x));\n    u_xlat8.x=float(1.0)/u_xlat8.x;\n    u_xlat1.x=u_xlat8.x*u_xlat1.x;\n    u_xlat8.x=u_xlat1.x*u_xlat1.x;\n    u_xlat15=u_xlat8.x*0.0208350997+-0.0851330012;\n    u_xlat15=u_xlat8.x*u_xlat15+0.180141002;\n    u_xlat15=u_xlat8.x*u_xlat15+-0.330299497;\n    u_xlat8.x=u_xlat8.x*u_xlat15+0.999866009;\n    u_xlat15=u_xlat8.x*u_xlat1.x;\n    u_xlatb22=abs(u_xlat0.y)<abs(u_xlat0.x);\n    u_xlat15=u_xlat15*-2.0+1.57079637;\n    u_xlat15=u_xlatb22?u_xlat15:float(0.0);\n    u_xlat1.x=u_xlat1.x*u_xlat8.x+u_xlat15;\n    u_xlatb8=u_xlat0.y<(-u_xlat0.y);\n    u_xlat8.x=u_xlatb8?-3.14159274:float(0.0);\n    u_xlat1.x=u_xlat8.x+u_xlat1.x;\n    u_xlat8.x=min(u_xlat0.y,u_xlat0.x);\n    u_xlat0.x=max(u_xlat0.y,u_xlat0.x);\n    u_xlatb7=u_xlat8.x<(-u_xlat8.x);\n    u_xlatb0=u_xlat0.x>=(-u_xlat0.x);\n    u_xlatb0=u_xlatb0&&u_xlatb7;\n    u_xlat0.x=(u_xlatb0)?(-u_xlat1.x):u_xlat1.x;\n    u_xlat7=dot(u_xlat0.zw,u_xlat0.zw);\n    u_xlat7=sqrt(u_xlat7);\n    u_xlat14=u_xlat7/_sun_size;\n    u_xlat21=u_xlat14*u_xlat14;\n    u_xlat21=u_xlat21*u_xlat21;\n    u_xlat14=u_xlat21*u_xlat14;\n    u_xlat14=0.100000001/u_xlat14;\n    u_xlat14=max(u_xlat14,0.0);\n    u_xlat21=u_xlat0.x*9.0;\n    u_xlat1.x=sin(u_xlat21);\n    u_xlat2.x=cos(u_xlat21);\n    u_xlat0.xw=u_xlat0.xx*vec2(5.0,3.0)+u_xlat2.xx;\n    u_xlat0.xw=sin(u_xlat0.xw);\n    u_xlat0.x=abs(u_xlat0.x)*u_xlat14;\n    u_xlat8.xyz=u_xlat0.xxx*vec3(0.0500000007,0.0500000007,0.0500000007)+u_xlat3.xyz;\n    u_xlat0.xz=vec2(u_xlat7)*vec2(10.0,4.0);\n    u_xlat0.x=log2(u_xlat0.x);\n    u_xlat0.x=u_xlat0.x*0.0500000007;\n    u_xlat0.x=exp2(u_xlat0.x);\n    u_xlat0.x=0.100000001/u_xlat0.x;\n    u_xlat21=abs(u_xlat0.w)*0.125;\n    u_xlat21=abs(u_xlat1.x)*u_xlat21;\n    u_xlat0.x=u_xlat21*_sun_shaft+u_xlat0.x;\n    u_xlat1.xyz=u_xlat0.xxx+u_xlat8.xyz;\n    u_xlat0.x=inversesqrt(u_xlat0.z);\n    u_xlat0.x=float(1.0)/u_xlat0.x;\n    u_xlat0.x=_brightness/u_xlat0.x;\n    u_xlat0.x=max(u_xlat0.x,0.0);\n    u_xlat0.x=u_xlat0.x*4.0;\n    u_xlat0.xzw=u_xlat0.xxx*_sun_color.xyz;\n    u_xlat0.xzw=u_xlat0.xzw*vec3(4.0,4.0,4.0)+u_xlat1.xyz;\n    u_xlat7=(-u_xlat7)+1.0;\n    u_xlat7=u_xlat7*1.44269502;\n    u_xlat7=exp2(u_xlat7);\n    u_xlat7=u_xlat7*0.200000003;\n    u_xlat0.xyz=vec3(u_xlat7)*u_xlat0.xzw;\n    u_xlat1.xyz=u_xlat0.xyz*vec3(0.305306017,0.305306017,0.305306017)+vec3(0.682171106,0.682171106,0.682171106);\n    u_xlat1.xyz=u_xlat0.xyz*u_xlat1.xyz+vec3(0.0125228781,0.0125228781,0.0125228781);\n    u_xlat2.xyz=u_xlat0.xyz*u_xlat1.xyz;\n    u_xlat3=_ac_tex(acScreenNorm.xy);\n    u_xlatb21=int(_blend_mode)==1;\n    u_xlat2.w=1.0;\n    u_xlat4=u_xlat2*u_xlat3;\n    u_xlat1.xyz=u_xlat0.xyz*u_xlat1.xyz+u_xlat3.xyz;\n    u_xlat1.w=u_xlat3.w;\n    u_xlat0=(bool(u_xlatb21))?u_xlat4:u_xlat1;\n    u_xlat1.xyz=u_xlat2.xyz;\n    u_xlat0=(int(_blend_mode)!=0)?u_xlat0:u_xlat1;\n    if(int(_use_inner_mask)!=0){\n        u_xlatb1.xy=equal(ivec4(int(_show_inner_mask),int(_b_clip_mask),int(_show_inner_mask),int(_show_inner_mask)),ivec4(1,1,0,0)).xy;\n        u_xlat2=(u_xlatb1.x)?vec4(1.0,0.0,1.0,1.0):u_xlat0;\n        u_xlat4=_ac_tex(acScreenNorm.xy);\n        u_xlat5=(-u_xlat4)+vec4(1.0,1.0,1.0,1.0);\n        u_xlat3=u_xlat3*u_xlat5;\n        u_xlat2=u_xlat2*u_xlat4+u_xlat3;\n        u_xlat1.x=u_xlat4.x*u_xlat2.w;\n        fragColor.w=(u_xlatb1.y)?u_xlat1.x:u_xlat2.w;\n        fragColor.xyz=u_xlat2.xyz;\n    }\n    else {\n        fragColor=u_xlat0;\n    }\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    vec4 u_xlat0 = vec4(0);\n    vec4 u_xlat1 = vec4(0);\n    bvec2 u_xlatb1 = bvec2(0);\n    vec4 u_xlat2 = vec4(0);\n    vec4 u_xlat3 = vec4(0);\n    vec4 u_xlat4 = vec4(0);\n    vec4 u_xlat5 = vec4(0);\n    vec3 u_xlat6 = vec3(0);\n    float u_xlat7 = float(0);\n    vec3 u_xlat8 = vec3(0);\n    float u_xlat11 = float(0);\n    float u_xlat14 = float(0);\n    float u_xlat15 = float(0);\n    vec2 u_xlat18 = vec2(0);\n    float u_xlat19 = float(0);\n    float u_xlat21 = float(0);\n    float u_xlat22 = float(0);\n    float u_xlat24 = float(0);\n    float u_xlat25 = float(0);\n    float u_xlat26 = float(0);\n    _ac_main(u_xlat0, u_xlat1, u_xlatb1, u_xlat2, u_xlat3, u_xlat4, u_xlat5, u_xlat6, u_xlat7, u_xlat8, u_xlat11, u_xlat14, u_xlat15, u_xlat18, u_xlat19, u_xlat21, u_xlat22, u_xlat24, u_xlat25, u_xlat26);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

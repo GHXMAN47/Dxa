@@ -1,0 +1,62 @@
+{
+ "id": "looks-hue-saturation",
+ "name": "Looks: Hue/Saturation",
+ "description": "A ferramenta Hue/Saturation do Magic Bullet Looks: gira o matiz de todas as cores e muda a saturação, com os pesos da luma ajustáveis.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "hue",
+   "label": "Hue",
+   "type": "float",
+   "default": 0,
+   "min": -180,
+   "max": 180,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "saturation",
+   "label": "Saturation",
+   "type": "float",
+   "default": 100,
+   "min": 0,
+   "max": 200,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "lumaRed",
+   "label": "Luma Red",
+   "type": "float",
+   "default": 0.2126,
+   "min": 0,
+   "max": 1,
+   "step": 0.0001,
+   "slider": true
+  },
+  {
+   "id": "lumaGreen",
+   "label": "Luma Green",
+   "type": "float",
+   "default": 0.7152,
+   "min": 0,
+   "max": 1,
+   "step": 0.0001,
+   "slider": true
+  },
+  {
+   "id": "lumaBlue",
+   "label": "Luma Blue",
+   "type": "float",
+   "default": 0.0722,
+   "min": 0,
+   "max": 1,
+   "step": 0.0001,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float hue;\nuniform float saturation;\nuniform float lumaRed;\nuniform float lumaGreen;\nuniform float lumaBlue;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    fragColor=_ac_tex(acScreenNorm);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

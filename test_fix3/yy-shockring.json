@@ -1,0 +1,92 @@
+{
+ "id": "yy-shockring",
+ "name": "YY ShockRing",
+ "description": "Um anel de onda de choque com degradê de duas cores, suave e com dispersão: impactos, pulsos e ondas.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "center",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": -1,
+   "max": 2
+  },
+  {
+   "id": "radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 100,
+   "min": 0,
+   "max": 3000,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 3,
+   "min": 0,
+   "max": 3000,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "expansion",
+   "label": "Expansion",
+   "type": "float",
+   "default": 50,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "type": "float",
+   "default": 100,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "scatter",
+   "label": "Scatter",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 512,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "color1",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "color2",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ff007fff"
+  },
+  {
+   "id": "suave_on",
+   "label": "Smooth",
+   "type": "switch",
+   "default": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 center;\nuniform float radius;\nuniform float feather;\nuniform float expansion;\nuniform float opacity;\nuniform float scatter;\nlayout(color) uniform half4 color1;\nlayout(color) uniform half4 color2;\nuniform float suave_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat ruido(int x,int y,float semente){\n    int s=int(int(semente));\n    int h=int(y)*int(y)+s+int(x);\n    h=((h>>16)^h)*0x45d9f3b;\n    h=((h>>16)^h)*0x45d9f3b;\n    h=(h>>16)^h;\n    bool negativo=(h>>31)!=0;\n    int modulo=(negativo?(~h+1):h)&511;\n    int r=negativo?-int(modulo):int(modulo);\n    return float(r-256);\n}\nvoid _ac_main(){\n    vec4 fonte=_ac_tex(acScreenNorm);\n    float esc=max(size,1e-4);\n    ivec2 p=ivec2(floor(acScreenNorm*size));\n    vec2 c=center*size;\n    float d=length(vec2(p)-c);\n    float R=radius*esc;\n    float F=feather*esc;\n    float ex=expansion/100.0;\n    float v=-2.0;\n    if(R>d){\n        if(ex>0.0)v=d/(ex*R)+1.0-1.0/ex;\n    }\n    else if(F>0.0){\n        v=1.0-(d-R)/F;\n    }\n    if(scatter>0.0){\n        v+=ruido(p.x,p.y,scatter*scatter*256.0)*scatter*1e-6;\n    }\n    v=clamp(v,0.0,1.0);\n    if((suave_on>0.5))v=(1.0-cos(v*3.14159265359))*0.5;\n    float m=v*(opacity/100.0);\n    vec3 cor=color2.rgb+(color1.rgb-color2.rgb)*m;\n    float A=fonte.a;\n    vec4 o;\n    if(blend==0){\n        o=vec4(cor,m);\n    }\n    else if(blend==1||blend==2){\n        float a=1.0-(1.0-m)*(1.0-A);\n        float k=a!=0.0?m/a:0.0;\n        vec3 rgb=blend==1?cor*k+fonte.rgb*(1.0-k):min(k*(cor+A*fonte.rgb)+(1.0-k)*fonte.rgb,vec3(1.0));\n        o=vec4(rgb,a);\n    }\n    else {\n        vec3 t=fonte.rgb*A*cor*m;\n        if(blend==3){\n            o=vec4(t,1.0);\n        }\n        else {\n            float a=max(t.r,max(t.g,t.b));\n            o=a>0.0?vec4(t/a,a):vec4(0.0);\n        }\n    }\n    fragColor=o;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,47 @@
+{
+ "id": "threshold-3",
+ "name": "Threshold",
+ "description": "",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "threshold",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "invert_on",
+   "label": "Invert",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "blendMode",
+   "label": "Blendmode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Normal",
+    "Multiply",
+    "Screen"
+   ]
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float threshold;\nuniform float feather;\nuniform float invert_on;\nuniform float blendMode;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nconst vec3 luminanceWeighting=vec3(0.2126,0.7152,0.0722);\nvoid _ac_main(){\n    vec4 texColor=_ac_tex(acScreenNorm);\n    float luminance=dot(texColor.rgb,luminanceWeighting);\n    float f=max(min((feather/4.0),abs(0.5-threshold)),0.00196);\n    float t=((threshold-0.5)*(1.003+f*2.0))+0.5;\n    float p=smoothstep(t-f,t+f,luminance);\n    if((invert_on>0.5))p=1.0-p;\n    vec3 rgb;\n    if(blendMode==1){\n        rgb=texColor.rgb*p;\n    }\n    else if(blendMode==2){\n        rgb=1.0-((1.0-texColor.rgb)*(1.0-p));\n    }\n    else {\n        rgb=vec3(p,p,p);\n    }\n    _ac_out=vec4(rgb,texColor.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

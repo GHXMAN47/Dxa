@@ -1,0 +1,72 @@
+{
+ "id": "effect-blur-spot-blur-nv",
+ "name": "Effect Blur Spot Blur (NV)",
+ "description": "NodeVideo effect 'NodeVideo/Effect_Blur_spot_blur', decompiled do bundle .unity3d.",
+ "category": "blur",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "_intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_highlight",
+   "label": "Highlight",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 6,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_quality",
+   "label": "Quality",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_enable",
+   "label": "Enable",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_amount",
+   "label": "Amount",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 4,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float _intensity;\nuniform float _highlight;\nuniform float _radius;\nuniform float _quality;\nuniform float _enable;\nuniform float _amount;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nbool u_xlatb28;\nvoid _ac_main (vec4 u_xlat0, vec4 u_xlat1, vec4 u_xlat2, vec4 u_xlat3, int u_xlati4, vec4 u_xlat5, vec4 u_xlat6, vec4 u_xlat7, float u_xlat8, float u_xlat12, float u_xlat16, float u_xlat20, float u_xlat24, float u_xlat28){\n    u_xlat0.x=_radius*50.0;\n    u_xlat1=_ac_tex(acScreenNorm.xy);\n    u_xlat1=u_xlat1*u_xlat1;\n    u_xlat8=_quality/_radius;\n    u_xlat8=u_xlat8*0.100000001;\n    u_xlat8=float(1.0)/u_xlat8;\n    u_xlat16=float(1.0)/_amount;\n    u_xlat24=_intensity+1.0;\n    u_xlat2=u_xlat1;\n    u_xlat3.x=float(1.0);\n    u_xlat3.y=float(1.0);\n    u_xlat3.z=float(1.0);\n    u_xlat3.w=float(1.0);\n    u_xlati4=int(_enable);\n    u_xlat12=u_xlat8;\n    u_xlat20=0.799987733;\n    {\n        for(int _ac_l1=0; _ac_l1<1024; _ac_l1++){\n            if(!(true))break;\n            {\n                u_xlatb28=u_xlat12>=u_xlat0.x;\n                if(u_xlatb28){\n                    break;\n                }\n                u_xlat5.x=sin(u_xlat20);\n                u_xlat6.x=cos(u_xlat20);\n                u_xlat6.y=u_xlat5.x;\n                u_xlat5.xy=u_xlat6.xy/acTamanhoDaTela.xy;\n                u_xlat5.xy=u_xlat5.xy*vec2(u_xlat12)+acScreenNorm.xy;\n                u_xlatb28=0<u_xlati4;\n                if(u_xlatb28){\n                    u_xlat6=_ac_tex(u_xlat5.xy);\n                }\n                else {\n                    u_xlat5=_ac_tex(u_xlat5.xy);\n                    u_xlat6=u_xlat5*u_xlat5;\n                }\n                u_xlat5=u_xlat6*vec4(vec4(_highlight,_highlight,_highlight,_highlight));\n                u_xlat6=log2(u_xlat5);\n                u_xlat6=vec4(u_xlat16)*u_xlat6;\n                u_xlat6=exp2(u_xlat6);\n                u_xlat6=u_xlat6*vec4(vec4(_radius,_radius,_radius,_radius));\n                u_xlat7=u_xlat5*u_xlat6;\n                u_xlat7=log2(u_xlat7);\n                u_xlat7=vec4(u_xlat24)*u_xlat7;\n                u_xlat7=exp2(u_xlat7);\n                u_xlat7=u_xlat2+u_xlat7;\n                u_xlat5=u_xlat5*u_xlat6+u_xlat2;\n                u_xlat2=(bool(u_xlatb28))?u_xlat7:u_xlat5;\n                u_xlat28=(u_xlatb28)?_radius:1.0;\n                u_xlat3=u_xlat6*vec4(u_xlat28)+u_xlat3;\n                u_xlat28=u_xlat8/u_xlat12;\n                u_xlat12=u_xlat28+u_xlat12;\n                u_xlat20=u_xlat20+2.39996314;\n            }\n        }\n    }\n    u_xlat0=u_xlat2/u_xlat3;\n    fragColor=sqrt(u_xlat0);\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float2 acTamanhoDaTela = size;\n    vec4 u_xlat0 = vec4(0);\n    vec4 u_xlat1 = vec4(0);\n    vec4 u_xlat2 = vec4(0);\n    vec4 u_xlat3 = vec4(0);\n    int u_xlati4 = int(0);\n    vec4 u_xlat5 = vec4(0);\n    vec4 u_xlat6 = vec4(0);\n    vec4 u_xlat7 = vec4(0);\n    float u_xlat8 = float(0);\n    float u_xlat12 = float(0);\n    float u_xlat16 = float(0);\n    float u_xlat20 = float(0);\n    float u_xlat24 = float(0);\n    float u_xlat28 = float(0);\n    _ac_main(u_xlat0, u_xlat1, u_xlat2, u_xlat3, u_xlati4, u_xlat5, u_xlat6, u_xlat7, u_xlat8, u_xlat12, u_xlat16, u_xlat20, u_xlat24, u_xlat28);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

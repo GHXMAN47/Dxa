@@ -1,0 +1,188 @@
+{
+ "id": "s-parallaxstrips",
+ "name": "S_ParallaxStrips",
+ "description": "O Parallax Strips do Sapphire: faixas da imagem que andam em velocidades diferentes, como no After Effects.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "manualAmount",
+   "label": "Manual Amount",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "nStrips",
+   "label": "N Strips",
+   "type": "float",
+   "default": 50,
+   "min": 1,
+   "max": 1000,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "size_",
+   "label": "Size",
+   "type": "float",
+   "default": 0.35,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "relHeight",
+   "label": "Rel Height",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.001,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "sizeVaryX",
+   "label": "Size Vary X",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "sizeVaryY",
+   "label": "Size Vary Y",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0,
+   "min": -360,
+   "max": 360,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "depth",
+   "label": "Depth",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 20,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "stripSpeed",
+   "label": "Strip Speed",
+   "type": "float",
+   "default": 0.4,
+   "min": -2,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "stripSpeedVary",
+   "label": "Strip Speed Vary",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "shiftAmount",
+   "label": "Shift Amount",
+   "type": "float",
+   "default": 0.6,
+   "min": -2,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "shiftVary",
+   "label": "Shift Vary",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "allShiftX",
+   "label": "All Strips Shift X",
+   "type": "float",
+   "default": 0,
+   "min": -2000,
+   "max": 2000,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "allShiftY",
+   "label": "All Strips Shift Y",
+   "type": "float",
+   "default": 0,
+   "min": -2000,
+   "max": 2000,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "zDist",
+   "label": "Z Dist",
+   "type": "float",
+   "default": 1,
+   "min": 0.2,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "slowFade",
+   "label": "Slow Fade",
+   "type": "float",
+   "default": 0.9,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "fullHeight_on",
+   "label": "Full Height",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0.123,
+   "min": 0,
+   "max": 100,
+   "step": 0.001,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float manualAmount;\nuniform float nStrips;\nuniform float size_;\nuniform float relHeight;\nuniform float sizeVaryX;\nuniform float sizeVaryY;\nuniform float angle;\nuniform float depth;\nuniform float stripSpeed;\nuniform float stripSpeedVary;\nuniform float shiftAmount;\nuniform float shiftVary;\nuniform float allShiftX;\nuniform float allShiftY;\nuniform float zDist;\nuniform float slowFade;\nuniform float fullHeight_on;\nuniform float seed;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nivec2 _nova_textureSize(int texUnit, int level) { return ivec2(size); }\nivec2 _nova_textureSize(int texUnit) { return ivec2(size); }\nfloat4 _nova_texelFetch(int texUnit, ivec2 uv, int level) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nfloat4 _nova_texelFetch(int texUnit, ivec2 uv) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nint _nova_floatBitsToUint(float x) { return floatBitsToInt(x); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nint _nova_mod_int(int a, int b) { return int(mod(float(a), float(b))); }\nfloat q16(float v){\n    return floor(v*65536.0+0.5)/65536.0;\n}\nbool gDePe;\nvoid preparar (ivec2 gT, ivec2 gN, ivec2 gInicio, float gEscala){\n    gT=_nova_textureSize(0,0);\n    gN=_nova_clamp_ivec2(ivec2(floor(max(acCamada,vec2(0.001))*vec2(gT)+0.5)),ivec2(1),gT);\n    gInicio=(gT-gN)/2;\n    gEscala=size>0.0?clamp(size,1e-3,1.0):1.0;\n    gDePe=acEntradaDePe==1;\n}\nvec4 texel (int x,int y, ivec2 gT, ivec2 gN, ivec2 gInicio, float gEscala){\n    int yb=gDePe?gN.y-1-y:y;\n    return _nova_texelFetch(0,gInicio+ivec2(x,yb),0);\n}\nint hA(int x){\n    x+=x<<12;\n    x^=x>>22;\n    x+=x<<4;\n    x^=x>>9;\n    x+=x<<10;\n    x^=x>>2;\n    x+=x<<7;\n    x^=x>>12;\n    return x;\n}\nint hB(int x){\n    x+=x<<16;\n    x^=x>>13;\n    x+=x<<4;\n    x^=x>>7;\n    x+=x<<10;\n    x^=x>>5;\n    x+=x<<8;\n    x^=x>>16;\n    return x;\n}\nfloat u01(int h){\n    return float(h)*2.3283064365386963e-10;\n}\nfloat dobra(float u,float n){\n    if(wrap==2){\n        u=u-2.0*n*floor(u/(2.0*n));\n        return u>n?2.0*n-u:u;\n    }\n    if(wrap==1)return u-n*floor(u/n);\n    return u;\n}\nvec4 pega (int x,int y,bool opaca, ivec2 gT, ivec2 gN, ivec2 gInicio, float gEscala){\n    if(wrap==0&&(x<0||y<0||x>=gN.x||y>=gN.y))return vec4(0.0);\n    vec4 s=texel(clamp(x,0,gN.x-1),clamp(y,0,gN.y-1), gT, gN, gInicio, gEscala);\n    return opaca?vec4(s.rgb,1.0):vec4(s.rgb*s.a,s.a);\n}\nvec4 amostra (vec2 P,bool opaca, ivec2 gT, ivec2 gN, ivec2 gInicio, float gEscala){\n    float W=float(gN.x),H=float(gN.y);\n    float px=dobra((P.x+1.0)*W*0.5-0.5,W);\n    float py=dobra((H/W-P.y)*W*0.5-0.5,H);\n    float fx0=floor(px),fy0=floor(py);\n    int x0=int(fx0),y0=int(fy0);\n    float fx=px-fx0,fy=py-fy0;\n    vec4 a=mix(pega(x0,y0,opaca, gT, gN, gInicio, gEscala),pega(x0+1,y0,opaca, gT, gN, gInicio, gEscala),fx);\n    vec4 b=mix(pega(x0,y0+1,opaca, gT, gN, gInicio, gEscala),pega(x0+1,y0+1,opaca, gT, gN, gInicio, gEscala),fx);\n    return mix(a,b,fy);\n}\nfloat quanto(){\n    if(mode==1)return 1.0-q16(manualAmount);\n    float dq=acFrameDuration>0.0?acFrameDuration:1.0/30.0;\n    int N=max(int(floor(acDuracaoDaCamada/dq+0.5)),1);\n    float f=floor(acTime/dq+0.5);\n    return N>1?f/float(N-1):0.0;\n}\nvoid _ac_main (ivec2 gT, ivec2 gN, ivec2 gInicio, float gEscala){\n    preparar(gT, gN, gInicio, gEscala);\n    ivec2 t=min(ivec2(floor(acScreenNorm*vec2(gT))),gT-ivec2(1));\n    ivec2 q=t-gInicio;\n    if(any(lessThan(q,ivec2(0)))||any(greaterThanEqual(q,gN))){\n        fragColor=_nova_texelFetch(0,t,0);\n        return;\n    }\n    if(gDePe)q.y=gN.y-1-q.y;\n    float W=float(gN.x);\n    float Wcheia=W/gEscala;\n    float a=float(gN.y)/W;\n    vec2 X=vec2(float(q.x)*2.0/W-1.0,a-float(q.y)*2.0/W);\n    int n=clamp(int(floor(q16(nStrips)+0.5)),1,1000);\n    bool fim=fade==1;\n    float speed=fim?-q16(stripSpeed):q16(stripSpeed);\n    float shift=fim?-q16(shiftAmount):q16(shiftAmount);\n    float speedv=q16(stripSpeedVary);\n    float sd=trunc(q16(seed)*4096.0)*(1.0/4096.0);\n    int sb=_nova_floatBitsToUint(sd);\n    float sd9=sd+0.9;\n    int sp=_nova_floatBitsToUint(sd9);\n    float amount=quanto();\n    float rt=fim?1.0-amount:amount;\n    float motion=rt;\n    float shp=pow(max(rt,0.0),1.0+q16(slowFade));\n    float th=q16(angle)/360.0*6.283185307179586;\n    float c=cos(th),s=sin(th);\n    vec2 Q=X-vec2(q16(allShiftX),q16(allShiftY))*2.0/Wcheia;\n    vec2 S=vec2(Q.x*c+Q.y*s,-Q.x*s+Q.y*c);\n    int perm[100];\n    for(int k=0; k<100; k++)perm[k]=k;\n    for(int r=99; r>=1; r--){\n        int h=hB(hA(_nova_floatBitsToUint(float(r+1)))+sp);\n        int j=_nova_mod_int(int(floor(float(h)*2.3283064e-05)), (r+1));\n        int tmp=perm[r];\n        perm[r]=perm[j];\n        perm[j]=tmp;\n    }\n    float e=abs(speed)+speedv;\n    vec2 lo=vec2(-1.1-(speed>=0.0?e:0.0),-1.1);\n    vec2 hi=vec2(1.1+(speed>=0.0?0.0:e),1.1);\n    vec2 cel=(hi-lo)/10.0;\n    float sz=q16(size_);\n    vec2 s2=vec2(2.0*sz,2.0*sz*q16(relHeight));\n    float vx=q16(sizeVaryX),vy=q16(sizeVaryY),dep=q16(depth),shv=q16(shiftVary);\n    float base=sqrt(1.0+dep);\n    int dono=-1;\n    float shDono=0.0;\n    {\n        int i=n-1;\n        for(int _ac_l1=0; _ac_l1<1024; _ac_l1++){\n            if(_ac_l1>0){\n                i--;\n            }\n            if(!(i>=0))break;\n            {\n                float z=n>1?float(i)/float(n-1):0.0;\n                float esc=pow(base,2.0*clamp(z,0.0,1.0)-1.0);\n                int u=hA(_nova_floatBitsToUint(float(i)));\n                float spI=(speed+speedv*(-1.0+2.0*u01(hB((u+0xf404fdac)^sb))))*esc;\n                vec2 tam=vec2((s2.x+s2.x*vx*(-1.0+2.0*u01(hB((u+0xc6bd3423)^sb))))*esc,(s2.y+s2.y*vy*(-1.0+2.0*u01(hB((u+0x4c2bab1d)^sb))))*esc);\n                if((fullHeight_on>0.5))tam.y=1000.0;\n                int k=perm[_nova_mod_int(i, 100)];\n                vec2 pos=lo+vec2(float(_nova_mod_int(k, 10)),float(k/10))*cel+cel*vec2(u01(hB((u+0x56afcf08)^sp)),u01(hB((u+0x36722e55)^sp)));\n                vec2 p0=vec2(pos.x+motion*spI-tam.x*0.5,pos.y-tam.y*0.5);\n                vec2 p1=p0+tam;\n                if(S.x>=p0.x&&S.x<p1.x&&S.y>=p0.y&&S.y<p1.y){\n                    dono=i;\n                    shDono=(shift+shv*(-1.0+2.0*u01(hB((u+0x6255b502)^sb))))*esc;\n                    break;\n                }\n            }\n        }\n    }\n    float zd=q16(zDist);\n    vec4 r;\n    if(dono>=0){\n        if(show!=0){\n            float g=float(dono+1)/float(n);\n            r=vec4(g,g,g,1.0);\n        }\n        else {\n            float off=-shDono*shp;\n            r=amostra((X+vec2(c,s)*off)*zd,true, gT, gN, gInicio, gEscala);\n        }\n    }\n    else if(show==2){\n        r=vec4(0.0,0.0,0.0,1.0);\n    }\n    else {\n        vec2 Xc=vec2((float(q.x)+0.5)*2.0/W-1.0,a-(float(q.y)+0.5)*2.0/W);\n        r=amostra(Xc*zd,false, gT, gN, gInicio, gEscala);\n    }\n    float al=clamp(r.a,0.0,1.0);\n    vec3 reta=al>0.0?clamp(r.rgb/al,0.0,1.0):vec3(0.0);\n    fragColor=vec4(reta,al);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    ivec2 gT = ivec2(0);\n    ivec2 gN = ivec2(0);\n    ivec2 gInicio = ivec2(0);\n    float gEscala = float(0);\n    _ac_main(acScreenNorm, acTime, gT, gN, gInicio, gEscala);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

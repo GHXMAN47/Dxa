@@ -1,0 +1,292 @@
+{
+ "id": "s-texturemoire",
+ "name": "S_TextureMoire",
+ "description": "O Texture Moire do Sapphire: dois conjuntos de anéis que se cruzam e formam o moiré colorido, igual ao After Effects.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "frequency",
+   "label": "Frequency",
+   "type": "float",
+   "default": 20,
+   "min": 0.5,
+   "max": 200,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "relFreqRed",
+   "label": "Rel Freq Red",
+   "type": "float",
+   "default": 1,
+   "min": 0.1,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "relFreqGreen",
+   "label": "Rel Freq Green",
+   "type": "float",
+   "default": 1,
+   "min": 0.1,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "relFreqBlue",
+   "label": "Rel Freq Blue",
+   "type": "float",
+   "default": 1,
+   "min": 0.1,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "doubleSpaceRings_on",
+   "label": "Double Space Rings",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "phaseStart",
+   "label": "Phase Start",
+   "type": "float",
+   "default": 0,
+   "min": -5,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "phaseSpeed",
+   "label": "Phase Speed",
+   "type": "float",
+   "default": 1,
+   "min": -10,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "phaseRed",
+   "label": "Phase Red",
+   "type": "float",
+   "default": 0.2,
+   "min": -5,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "phaseGreen",
+   "label": "Phase Green",
+   "type": "float",
+   "default": 0.1,
+   "min": -5,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "phaseBlue",
+   "label": "Phase Blue",
+   "type": "float",
+   "default": 0,
+   "min": -5,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "moirePhase",
+   "label": "Moire Phase",
+   "type": "float",
+   "default": 0,
+   "min": -5,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "moireSpeed",
+   "label": "Moire Speed",
+   "type": "float",
+   "default": 1,
+   "min": -10,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "aCenter",
+   "label": "A Center",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "aBrightness",
+   "label": "A Brightness",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "aColor",
+   "label": "A Color",
+   "type": "color",
+   "default": "#7f7f7f"
+  },
+  {
+   "id": "aRelFreq",
+   "label": "A Rel Freq",
+   "type": "float",
+   "default": 1,
+   "min": 0.1,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "aRelWidth",
+   "label": "A Rel Width",
+   "type": "float",
+   "default": 1,
+   "min": 0.2,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "aRotate",
+   "label": "A Rotate",
+   "type": "angle",
+   "default": 0,
+   "min": -360,
+   "max": 360,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "bCenter",
+   "label": "B Center",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "bBrightness",
+   "label": "B Brightness",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "bColor",
+   "label": "B Color",
+   "type": "color",
+   "default": "#7f7f7f"
+  },
+  {
+   "id": "bRelFreq",
+   "label": "B Rel Freq",
+   "type": "float",
+   "default": 1,
+   "min": 0.1,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "bRelWidth",
+   "label": "B Rel Width",
+   "type": "float",
+   "default": 1,
+   "min": 0.2,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "bRotate",
+   "label": "B Rotate",
+   "type": "angle",
+   "default": 0,
+   "min": -360,
+   "max": 360,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "brightness1",
+   "label": "Brightness1",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "color1",
+   "label": "Color1",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "color0",
+   "label": "Color0",
+   "type": "color",
+   "default": "#000000"
+  },
+  {
+   "id": "offset0",
+   "label": "Offset0",
+   "type": "float",
+   "default": 0,
+   "min": -8,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "saturation",
+   "label": "Saturation",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "bgBrightness",
+   "label": "Bg Brightness",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float frequency;\nuniform float relFreqRed;\nuniform float relFreqGreen;\nuniform float relFreqBlue;\nuniform float doubleSpaceRings_on;\nuniform float phaseStart;\nuniform float phaseSpeed;\nuniform float phaseRed;\nuniform float phaseGreen;\nuniform float phaseBlue;\nuniform float moirePhase;\nuniform float moireSpeed;\nuniform float2 aCenter;\nuniform float aBrightness;\nlayout(color) uniform half4 aColor;\nuniform float aRelFreq;\nuniform float aRelWidth;\nuniform float aRotate;\nuniform float2 bCenter;\nuniform float bBrightness;\nlayout(color) uniform half4 bColor;\nuniform float bRelFreq;\nuniform float bRelWidth;\nuniform float bRotate;\nuniform float brightness1;\nlayout(color) uniform half4 color1;\nlayout(color) uniform half4 color0;\nuniform float offset0;\nuniform float saturation;\nuniform float bgBrightness;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat2 _nova_textureSize(sampler2D sampler, int level) { return size; }\nfloat2 _nova_textureSize(sampler2D sampler) { return size; }\nfloat4 _nova_texelFetch(sampler2D sampler, ivec2 uv, int level) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nfloat4 _nova_texelFetch(sampler2D sampler, ivec2 uv) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst float DOIS_PI=6.283185307179586;\nfloat q16(float v){\n    return floor(v*65536.0+0.5)/65536.0;\n}\nvec3 cor8(vec4 c){\n    return floor(c.rgb*255.0+0.5)/255.0;\n}\nivec2 gT,gN,gIni;\nbool gDePe;\nvec2 xyDoPonto(vec2 p){\n    float W=float(gN.x);\n    vec2 cq=p*vec2(gT)-vec2(gIni);\n    if(gDePe)cq.y=float(gN.y)-cq.y;\n    return vec2(cq.x*2.0/W-1.0,float(gN.y)/W-cq.y*2.0/W);\n}\nfloat distancia(vec2 xy,vec2 c,float relW,float giro){\n    float th=q16(giro)/360.0*DOIS_PI;\n    vec2 d=xy-c;\n    vec2 r=vec2(d.x*cos(th)-d.y*sin(th),d.x*sin(th)+d.y*cos(th));\n    return length(r*vec2(1.0/max(q16(relW),1e-4),1.0));\n}\nvoid _ac_main(){\n    gT=_nova_textureSize(0);\n    gN=_nova_clamp_ivec2(ivec2(floor(max(acCamada,vec2(0.001))*vec2(gT)+0.5)),ivec2(1),gT);\n    gIni=(gT-gN)/2;\n    gDePe=acEntradaDePe==1;\n    ivec2 t=min(ivec2(floor(acScreenNorm*vec2(gT))),gT-ivec2(1));\n    vec4 src=_nova_texelFetch(t,0);\n    ivec2 q=t-gIni;\n    if(any(lessThan(q,ivec2(0)))||any(greaterThanEqual(q,gN))){\n        fragColor=src;\n        return;\n    }\n    if(gDePe)q.y=gN.y-1-q.y;\n    float W=float(gN.x);\n    vec2 xy=vec2((float(q.x)+0.5)*2.0/W-1.0,float(gN.y)/W-(float(q.y)+0.5)*2.0/W);\n    float dA=distancia(xy,xyDoPonto(aCenter),aRelWidth,aRotate);\n    float dB=distancia(xy,xyDoPonto(bCenter),bRelWidth,bRotate);\n    vec3 f=q16(frequency)*0.5*vec3(q16(relFreqRed),q16(relFreqGreen),q16(relFreqBlue));\n    float tempo=acTime;\n    vec3 fase=vec3(q16(phaseStart)+q16(phaseSpeed)*tempo)+vec3(q16(phaseRed),q16(phaseGreen),q16(phaseBlue));\n    float m=q16(moirePhase)+q16(moireSpeed)*tempo;\n    vec3 mo=sin(DOIS_PI*(dA*q16(aRelFreq)*f-(fase+m)))*cor8(aColor)*q16(aBrightness)+sin(DOIS_PI*(dB*q16(bRelFreq)*f-(fase-m)))*cor8(bColor)*q16(bBrightness);\n    vec3 k=(doubleSpaceRings_on>0.5)?mo:abs(mo);\n    vec3 c0=cor8(color0)+q16(offset0);\n    vec3 c1=cor8(color1)*q16(brightness1);\n    vec3 tex=c0+(c1-c0)*k;\n    float sat=q16(saturation);\n    if(sat!=1.0)tex=tex*sat+(1.0-sat)*dot(tex,vec3(0.3125,0.5,0.1875));\n    float A=src.a;\n    vec3 b=src.rgb*A*q16(bgBrightness);\n    vec3 rgb=tex;\n    if(combine==1)rgb=tex*b;\n    else if(combine==2)rgb=tex+b;\n    else if(combine==3)rgb=max(tex,max(b,tex+(1.0-tex)*b));\n    else if(combine==4)rgb=abs(tex-b);\n    else if(combine==5){\n        for(int i=0; i<3; i++){\n            float x=tex[i],y=b[i];\n            rgb[i]=(x>1.0||y>1.0)?max(x,y):(y<=0.5?2.0*x*y:1.0-2.0*(1.0-x)*(1.0-y));\n        }\n    }\n    fragColor=vec4(floor(clamp(rgb,0.0,1.0)*255.0+0.5)/255.0,A);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

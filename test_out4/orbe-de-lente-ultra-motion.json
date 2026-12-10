@@ -1,0 +1,50 @@
+{
+ "id": "orbe-de-lente-ultra-motion",
+ "name": "Orbe de Lente (Ultra Motion)",
+ "description": "Esfera de luz suave com halo e reflexos anelares.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "pos",
+   "label": "Posição",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 0.001,
+   "min": 0,
+   "max": 1
+  },
+  {
+   "id": "size_",
+   "label": "Tamanho",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.02,
+   "max": 0.8,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 1.4,
+   "min": 0,
+   "max": 4,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "color",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffffd4a0"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 pos;\nuniform float size_;\nuniform float intensity;\nlayout(color) uniform half4 color;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    float d=length(uv-pos);\n    float core=exp(-d*d/(size_*size_*0.08));\n    float halo=exp(-d*d/(size_*size_*0.5))*0.5;\n    float q=(d-size_*0.7)*20.0;\n    float ring=exp(-q*q)*0.6;\n    float orb=(core+halo+ring);\n    vec3 col=src.rgb+color.rgb*color.a*orb*intensity;\n    fragColor=vec4(col,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

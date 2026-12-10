@@ -1,0 +1,72 @@
+{
+ "id": "tela-antiga-crt",
+ "name": "Tela antiga (CRT)",
+ "description": "Linhas de varredura, curvatura de tubo e sangramento de cor.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "scanlines",
+   "label": "Linhas",
+   "type": "float",
+   "default": 240,
+   "min": 20,
+   "max": 900,
+   "step": 10,
+   "slider": true
+  },
+  {
+   "id": "scanDepth",
+   "label": "Força das linhas",
+   "type": "float",
+   "default": 0.35,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "curvature",
+   "label": "Curvatura",
+   "type": "float",
+   "default": 0.12,
+   "min": 0,
+   "max": 0.6,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "bleed",
+   "label": "Sangramento de cor",
+   "type": "float",
+   "default": 1.5,
+   "min": 0,
+   "max": 10,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "flicker",
+   "label": "Tremida",
+   "type": "float",
+   "default": 0.04,
+   "min": 0,
+   "max": 0.3,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "vignette",
+   "label": "Vinheta",
+   "type": "float",
+   "default": 0.35,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float scanlines;\nuniform float scanDepth;\nuniform float curvature;\nuniform float bleed;\nuniform float flicker;\nuniform float vignette;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    if(curvature>0.0){\n        vec2 centered=uv*2.0-1.0;\n        vec2 offset=centered.yx*centered.yx*centered*curvature;\n        uv=(centered+offset)*0.5+0.5;\n        if(uv.x<0.0||uv.x>1.0||uv.y<0.0||uv.y>1.0){\n            fragColor=vec4(0.0,0.0,0.0,1.0);\n            return;\n        }\n    }\n    vec2 shift=vec2(bleed*acEscalaDePixel,0.0)*acTexelSize;\n    vec4 base=_ac_tex(uv);\n    float r=_ac_tex(uv+shift).r;\n    float b=_ac_tex(uv-shift).b;\n    vec3 rgb=vec3(r,base.g,b);\n    float line=sin(uv.y*scanlines*3.14159265);\n    rgb*=1.0-scanDepth*(0.5+0.5*line)*0.5;\n    rgb*=1.0-flicker*(0.5+0.5*sin(acTime*47.0));\n    vec2 fromCenter=(uv-0.5)*2.0;\n    float dist=length(fromCenter*vec2(acAspect,1.0));\n    rgb*=1.0-vignette*smoothstep(0.6,1.6,dist);\n    fragColor=vec4(clamp(rgb,0.0,1.0),base.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,198 @@
+{
+ "id": "bevel-light-sweep",
+ "name": "Bevel + Light Sweep",
+ "description": "Static inner bevel from alpha with directional light sweep (official AM style)",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "center",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    960,
+    540
+   ],
+   "step": 1,
+   "section": "Sweep Placement"
+  },
+  {
+   "id": "directionDeg",
+   "label": "Direction (deg)",
+   "type": "float",
+   "default": -30,
+   "min": -180,
+   "max": 180,
+   "step": 0.1,
+   "section": "Sweep Placement"
+  },
+  {
+   "id": "shape",
+   "label": "Shape",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Sharp"
+   ],
+   "section": "Bevel"
+  },
+  {
+   "id": "edgeThickness",
+   "label": "Edge Thickness",
+   "type": "float",
+   "default": 4,
+   "min": 0,
+   "max": 2000,
+   "step": 0.1,
+   "section": "Bevel"
+  },
+  {
+   "id": "edgeIntensity",
+   "label": "Edge Intensity",
+   "type": "float",
+   "default": 50,
+   "min": 0,
+   "max": 2000,
+   "step": 0.5,
+   "section": "Bevel"
+  },
+  {
+   "id": "widthPx",
+   "label": "Width (px)",
+   "type": "float",
+   "default": 50,
+   "min": 1,
+   "max": 400,
+   "step": 1,
+   "section": "Sweep"
+  },
+  {
+   "id": "sweepIntensity",
+   "label": "Sweep Intensity",
+   "type": "float",
+   "default": 25,
+   "min": 0,
+   "max": 200,
+   "step": 0.5,
+   "section": "Sweep"
+  },
+  {
+   "id": "lightColor",
+   "label": "Light Color",
+   "type": "color",
+   "default": "#ffffffff",
+   "section": "Sweep"
+  },
+  {
+   "id": "lightReception",
+   "label": "Light Reception",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Add",
+    "Screen"
+   ],
+   "section": "Sweep"
+  },
+  {
+   "id": "rimWidthPx",
+   "label": "Rim Width (px)",
+   "type": "float",
+   "default": 6,
+   "min": 1,
+   "max": 100,
+   "step": 0.5,
+   "section": "Rim Light"
+  },
+  {
+   "id": "rimIntensity",
+   "label": "Rim Intensity",
+   "type": "float",
+   "default": 35,
+   "min": 0,
+   "max": 400,
+   "step": 0.5,
+   "section": "Rim Light"
+  },
+  {
+   "id": "rimColor",
+   "label": "Rim Color",
+   "type": "color",
+   "default": "#ffffffff",
+   "section": "Rim Light"
+  },
+  {
+   "id": "rimReception",
+   "label": "Rim Reception",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Add",
+    "Screen"
+   ],
+   "section": "Rim Light"
+  },
+  {
+   "id": "rimAngleDeg",
+   "label": "Rim Angle (deg)",
+   "type": "angle",
+   "default": 0,
+   "min": -180,
+   "max": 180,
+   "step": 0.5,
+   "section": "Rim Light"
+  },
+  {
+   "id": "innerWidthPx",
+   "label": "Inner Width (px)",
+   "type": "float",
+   "default": 20,
+   "min": 1,
+   "max": 400,
+   "step": 1,
+   "section": "Inner Light"
+  },
+  {
+   "id": "innerIntensity",
+   "label": "Inner Intensity",
+   "type": "float",
+   "default": 20,
+   "min": 0,
+   "max": 400,
+   "step": 0.5,
+   "section": "Inner Light"
+  },
+  {
+   "id": "innerColor",
+   "label": "Inner Color",
+   "type": "color",
+   "default": "#ffffffff",
+   "section": "Inner Light"
+  },
+  {
+   "id": "innerReception",
+   "label": "Inner Reception",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Add",
+    "Screen"
+   ],
+   "section": "Inner Light"
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 center;\nuniform float directionDeg;\nuniform int shape;\nuniform float edgeThickness;\nuniform float edgeIntensity;\nuniform float widthPx;\nuniform float sweepIntensity;\nlayout(color) uniform half4 lightColor;\nuniform int lightReception;\nuniform float rimWidthPx;\nuniform float rimIntensity;\nlayout(color) uniform half4 rimColor;\nuniform int rimReception;\nuniform float rimAngleDeg;\nuniform float innerWidthPx;\nuniform float innerIntensity;\nlayout(color) uniform half4 innerColor;\nuniform int innerReception;\nuniform float alpha;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst float PI=3.141592653589793;\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    vec2 texel=1.0/(acScreenSize);\n    float a_t=_ac_tex(uv+vec2(0.0,texel.y)).a;\n    float a_b=_ac_tex(uv+vec2(0.0,-texel.y)).a;\n    float a_r=_ac_tex(uv+vec2(texel.x,0.0)).a;\n    float a_l=_ac_tex(uv+vec2(-texel.x,0.0)).a;\n    vec2 grad=vec2(a_r-a_l,a_t-a_b);\n    float edgeStrength=length(grad);\n    float bevelAngle=radians(135.0);\n    vec2 lightDir=normalize(vec2(cos(bevelAngle),sin(bevelAngle)));\n    float lighting=dot(normalize(grad+1e-6),lightDir);\n    float thickness=edgeThickness*0.01;\n    float bevelMask=smoothstep(0.0,thickness+1e-6,edgeStrength);\n    float softness=0.5;\n    float powExp=1.0+(1.0-softness)*4.0;\n    float highlight=pow(max(0.0,lighting),powExp);\n    float shadow=pow(max(0.0,-lighting),powExp);\n    float edgeGain=edgeIntensity/100.0;\n    vec3 beveled=src.rgb;\n    beveled=mix(beveled,vec3(1.0),highlight*bevelMask*edgeGain);\n    beveled=mix(beveled,vec3(0.0),shadow*bevelMask*edgeGain);\n    vec2 centerPx=center;\n    vec2 centerUV=centerPx/acScreenSize;\n    vec2 p=uv-centerUV;\n    p.x*=acScreenSize.x/max(acScreenSize.y,1.0);\n    float ang=radians(directionDeg);\n    vec2 dir=vec2(cos(ang),sin(ang));\n    vec2 nrm=vec2(-dir.y,dir.x);\n    float width=widthPx/max(acScreenSize.y,1.0);\n    float d=abs(dot(p,nrm));\n    float beam=pow(1.0-smoothstep(0.0,width,d),8.0);\n    float glow=(1.0-smoothstep(0.0,width*5.0,d))*0.4;\n    float sweep=(beam+glow)*(sweepIntensity/25.0);\n    sweep+=bevelMask*beam*2.0;\n    vec3 sweepCol=lightColor.rgb*sweep;\n    vec3 outRGB;\n    if(int(lightReception)==0){\n        outRGB=beveled+sweepCol;\n    }\n    else {\n        outRGB=1.0-(1.0-beveled)*(1.0-sweepCol);\n    }\n    vec2 n=normalize(grad+1e-6);\n    float rimWidth=rimWidthPx/max(acScreenSize.y,1.0);\n    float rang=radians(rimAngleDeg);\n    vec2 rn=vec2(cos(rang)*n.x-sin(rang)*n.y,sin(rang)*n.x+cos(rang)*n.y);\n    float a_in_rim=_ac_tex(uv-rn*rimWidth).a;\n    float rimBand=clamp(src.a-a_in_rim,0.0,1.0);\n    rimBand=smoothstep(0.0,0.6,rimBand);\n    vec3 rimCol=rimColor.rgb*rimBand*(rimIntensity/100.0);\n    if(int(rimReception)==0){\n        outRGB+=rimCol;\n    }\n    else {\n        outRGB=1.0-(1.0-outRGB)*(1.0-rimCol);\n    }\n    float innerWidth=innerWidthPx/max(acScreenSize.y,1.0);\n    float a_in_inner=_ac_tex(uv-n*innerWidth).a;\n    float innerBand=clamp(src.a-a_in_inner,0.0,1.0);\n    innerBand=1.0-exp(-innerBand*3.0);\n    vec3 innerCol=innerColor.rgb*innerBand*(innerIntensity/100.0);\n    if(int(innerReception)==0){\n        outRGB+=innerCol;\n    }\n    else {\n        outRGB=1.0-(1.0-outRGB)*(1.0-innerCol);\n    }\n    float aOut=src.a*alpha;\n    _ac_out=vec4(outRGB,1.0)*aOut;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

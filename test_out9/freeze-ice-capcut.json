@@ -1,0 +1,22 @@
+{
+ "id": "freeze-ice-capcut",
+ "name": "Freeze Ice (CapCut)",
+ "description": "Gelo: tinge de azul, cristais nas bordas.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 0.8,
+   "min": 0,
+   "max": 1.5,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float intensity;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat hash(vec2 p){\n    return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);\n}\nvoid _ac_main (float2 acScreenNorm){\n    vec4 src=_ac_tex(acScreenNorm);\n    vec3 cold=src.rgb*vec3(0.75,0.95,1.15);\n    float y=dot(src.rgb,vec3(0.299,0.587,0.114));\n    cold+=vec3(0.0,0.05,0.12)*(1.0-y);\n    vec2 cell=floor(acScreenNorm*size/6.0);\n    float crystal=step(0.95,hash(cell))*0.6;\n    cold+=vec3(crystal);\n    fragColor=vec4(mix(src.rgb,cold,intensity),src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

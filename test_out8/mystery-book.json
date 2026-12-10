@@ -1,0 +1,39 @@
+{
+ "id": "mystery-book",
+ "name": "Mystery Book",
+ "description": "A 3D book on a wooden table with page textures.",
+ "category": "3d",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "openProgress",
+   "label": "Book Opening",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "zoom",
+   "label": "Camera Zoom",
+   "type": "float",
+   "default": 1,
+   "min": 0.5,
+   "max": 2.5,
+   "step": 0.01
+  },
+  {
+   "id": "camRot",
+   "label": "Camera Rotation",
+   "type": "float",
+   "default": 0,
+   "min": -3.14,
+   "max": 3.14,
+   "step": 0.01
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float openProgress;\nuniform float zoom;\nuniform float camRot;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat hash21(vec2 p){\n    vec3 p3=fract(vec3(p.xyx)*0.1031);\n    p3+=dot(p3,p3.yzx+33.33);\n    return fract((p3.x+p3.y)*p3.z);\n}\nfloat2x2 rot(float a){\n    float s=sin(a);\n    float c=cos(a);\n    return float2x2(c,-s,s,c);\n}\nfloat sdBox(vec3 p,vec3 b){\n    vec3 q=abs(p)-b;\n    return length(max(q,0.0))+min(max(q.x,max(q.y,q.z)),0.0);\n}\nfloat sdRoundBox(vec3 p,vec3 b,float r){\n    vec3 q=abs(p)-b;\n    return length(max(q,0.0))+min(max(q.x,max(q.y,q.z)),0.0)-r;\n}\nvec2 map(vec3 p){\n    vec2 res=vec2(100.0,0.0);\n    float dTable=p.y+0.05;\n    if(dTable<res.x)res=vec2(dTable,1.0);\n    vec3 dim=vec3(1.2,0.15,1.6);\n    float coverThick=0.02;\n    vec3 pb=p-vec3(0.0,0.05,0.0);\n    vec3 pSpine=pb;\n    pSpine.y-=dim.y*0.5;\n    float dSpine=sdRoundBox(pSpine,vec3(0.1,dim.y*0.6,dim.z),0.02);\n    if(dSpine<res.x)res=vec2(dSpine,5.0);\n    vec3 pR=pb;\n    vec3 localR=pR-vec3(dim.x+0.02,0.0,0.0);\n    float dRCover=sdBox(localR-vec3(0.0,-dim.y*0.5,0.0),vec3(dim.x,coverThick,dim.z));\n    float dRPages=sdBox(localR-vec3(0.0,coverThick,0.0),vec3(dim.x-0.05,dim.y*0.5-coverThick,dim.z-0.05));\n    if(dRCover<res.x)res=vec2(dRCover,2.0);\n    if(dRPages<res.x)res=vec2(dRPages,4.0);\n    float rotAng=(1.0-openProgress)*3.14159265;\n    vec3 pL_rot=pb;\n    pL_rot.xy*=rot(rotAng);\n    vec3 localL=pL_rot-vec3(-dim.x-0.02,0.0,0.0);\n    float dLCover=sdBox(localL-vec3(0.0,-dim.y*0.5,0.0),vec3(dim.x,coverThick,dim.z));\n    float dLPages=sdBox(localL-vec3(0.0,coverThick,0.0),vec3(dim.x-0.05,dim.y*0.5-coverThick,dim.z-0.05));\n    if(dLCover<res.x)res=vec2(dLCover,2.0);\n    if(dLPages<res.x)res=vec2(dLPages,3.0);\n    return res;\n}\nfloat rayMarch(vec3 ro,vec3 rd,out float m){\n    float dO=0.0;\n    m=0.0;\n    for(int i=0; i<100; i++){\n        vec3 p=ro+rd*dO;\n        vec2 dS=map(p);\n        dO+=dS.x;\n        m=dS.y;\n        if(dO>50.0||abs(dS.x)<0.001)break;\n    }\n    return dO;\n}\nvec3 getNormal(vec3 p){\n    float d=map(p).x;\n    vec2 e=vec2(0.001,0);\n    vec3 n=d-vec3(map(p-e.xyy).x,map(p-e.yxy).x,map(p-e.yyx).x);\n    return normalize(n);\n}\nvec3 getWood(vec2 uv){\n    float n=sin(uv.x*20.0+sin(uv.y*50.0)*2.0);\n    return vec3(0.3,0.15,0.05)*(0.8+0.2*n);\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm-0.5;\n    uv.x*=(acLayerSize.x/acLayerSize.y);\n    vec3 ro=vec3(0.0,3.5,-4.0)*zoom;\n    ro.xz*=rot(camRot);\n    vec3 lookAt=vec3(0.0,0.0,0.0);\n    vec3 f=normalize(lookAt-ro);\n    vec3 r=normalize(cross(vec3(0,1,0),f));\n    vec3 u=cross(f,r);\n    vec3 rd=normalize(f+uv.x*r+uv.y*u);\n    float m=0.0;\n    float d=rayMarch(ro,rd,m);\n    vec3 col=vec3(0.01,0.0,0.02);\n    if(d<50.0){\n        vec3 p=ro+rd*d;\n        vec3 n=getNormal(p);\n        vec3 lightPos=vec3(1.0,3.0,-1.0);\n        vec3 l=normalize(lightPos-p);\n        float dif=clamp(dot(n,l),0.0,1.0);\n        float amb=0.1;\n        vec3 albedo=vec3(0.5);\n        if(m==1.0){\n            albedo=getWood(p.xz);\n            float spec=pow(max(dot(reflect(-l,n),-rd),0.0),16.0);\n            albedo+=spec*0.1;\n        }\n        else if(m==2.0||m==5.0){\n            float grain=hash21(p.xz*10.0);\n            albedo=vec3(0.15,0.02,0.02)*(0.8+0.2*grain);\n            float spec=pow(max(dot(reflect(-l,n),-rd),0.0),8.0);\n            albedo+=spec*0.2;\n        }\n        else if(m==3.0||m==4.0){\n            albedo=vec3(0.9,0.85,0.75);\n            vec3 dim=vec3(1.2,0.15,1.6);\n            vec2 pageUV=vec2(0.0);\n            bool isTopFace=false;\n            if(m==4.0){\n                vec3 local=p-vec3(0.0,0.05,0.0)-vec3(dim.x+0.02,0.0,0.0);\n                if(n.y>0.5){\n                    isTopFace=true;\n                    pageUV.x=clamp((local.x+dim.x)/(2.0*dim.x),0.0,1.0);\n                    pageUV.y=clamp((local.z+dim.z)/(2.0*dim.z),0.0,1.0);\n                }\n            }\n            else {\n                vec3 pb=p-vec3(0.0,0.05,0.0);\n                float rotAng=(1.0-openProgress)*3.14159265;\n                vec3 pL_rot=pb;\n                pL_rot.xy*=rot(rotAng);\n                vec3 local=pL_rot-vec3(-dim.x-0.02,0.0,0.0);\n                if(n.y>-0.5){\n                    isTopFace=true;\n                    pageUV.x=clamp((local.x+dim.x)/(2.0*dim.x),0.0,1.0);\n                    pageUV.y=clamp((local.z+dim.z)/(2.0*dim.z),0.0,1.0);\n                    pageUV.x=1.0-pageUV.x;\n                }\n            }\n            if(isTopFace){\n                vec3 tex=_ac_tex(pageUV).rgb;\n                tex*=0.9+0.1*hash21(p.xz*50.0);\n                float vig=smoothstep(0.49,0.45,abs(pageUV.x-0.5))*smoothstep(0.49,0.45,abs(pageUV.y-0.5));\n                albedo=mix(albedo*0.5,tex,vig);\n            }\n            else {\n                float lines=sin(p.y*200.0);\n                albedo*=0.8+0.2*lines;\n            }\n        }\n        vec3 color=albedo*(amb+dif);\n        float sh=1.0;\n        float dS=0.02;\n        float shadowVal=1.0;\n        for(int i=0; i<20; i++){\n            float h=map(p+l*dS).x;\n            if(h<0.001){\n                shadowVal=0.1;\n                break;\n            }\n            shadowVal=min(shadowVal,10.0*h/dS);\n            dS+=h;\n            if(dS>2.0)break;\n        }\n        color*=mix(0.2,1.0,shadowVal);\n        color=mix(color,vec3(0.01,0.0,0.02),smoothstep(5.0,15.0,d));\n        col=color;\n    }\n    col=pow(col,vec3(0.4545));\n    col*=1.0-length(uv)*0.5;\n    _ac_out=vec4(col,1.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    _ac_main(acScreenNorm, acLayerSize);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

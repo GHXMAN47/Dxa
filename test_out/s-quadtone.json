@@ -1,0 +1,126 @@
+{
+ "id": "s-quadtone",
+ "name": "S_QuadTone",
+ "description": "O QuadTone do Sapphire: troca o brilho da imagem por quatro cores, cada uma num nível de brilho, com transições suaves.",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "color3",
+   "label": "Color3",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "color2",
+   "label": "Color2",
+   "type": "color",
+   "default": "#a8a8a8"
+  },
+  {
+   "id": "color1",
+   "label": "Color1",
+   "type": "color",
+   "default": "#545454"
+  },
+  {
+   "id": "color0",
+   "label": "Color0",
+   "type": "color",
+   "default": "#000000"
+  },
+  {
+   "id": "softness",
+   "label": "Softness",
+   "type": "float",
+   "default": 1,
+   "min": 0.001,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "softness23",
+   "label": "Softness 23",
+   "type": "float",
+   "default": 1,
+   "min": 0.001,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "softness12",
+   "label": "Softness 12",
+   "type": "float",
+   "default": 1,
+   "min": 0.001,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "softness01",
+   "label": "Softness 01",
+   "type": "float",
+   "default": 1,
+   "min": 0.001,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "color3AtBright",
+   "label": "Color3 At Bright",
+   "type": "float",
+   "default": 1,
+   "min": -1,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "color2AtBright",
+   "label": "Color2 At Bright",
+   "type": "float",
+   "default": 0.659988,
+   "min": -1,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "color1AtBright",
+   "label": "Color1 At Bright",
+   "type": "float",
+   "default": 0.329987,
+   "min": -1,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "color0AtBright",
+   "label": "Color0 At Bright",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "mixWithSource",
+   "label": "Mix With Source",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 color3;\nlayout(color) uniform half4 color2;\nlayout(color) uniform half4 color1;\nlayout(color) uniform half4 color0;\nuniform float softness;\nuniform float softness23;\nuniform float softness12;\nuniform float softness01;\nuniform float color3AtBright;\nuniform float color2AtBright;\nuniform float color1AtBright;\nuniform float color0AtBright;\nuniform float mixWithSource;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat2 _nova_textureSize() { return size; }\nfloat4 _nova_texelFetch(ivec2 uv, int level) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat fixo(float v){\n    return floor(v*65536.0+0.5)/65536.0;\n}\nfloat erroDoProduto(float a,float b,float p){\n    const float SPLIT=4097.0;\n    float ca=SPLIT*a,ah=ca-(ca-a),al=a-ah;\n    float cb=SPLIT*b,bh=cb-(cb-b),bl=b-bh;\n    return ((ah*bh-p)+ah*bl+al*bh)+al*bl;\n}\nfloat dividir(float x,float y){\n    float q=x/y;\n    float p=q*y;\n    return q+((x-p)-erroDoProduto(q,y,p))/y;\n}\nfloat r32(float x){\n    return max(x,-3.0e38);\n}\nvec3 r32(vec3 x){\n    return max(x,vec3(-3.0e38));\n}\nconst float UM_255=1.0/255.0;\nvec3 de8(vec3 c){\n    return r32(floor(c*255.0+0.5)*UM_255);\n}\nvec3 cor8(vec4 c){\n    vec3 k=floor(c.rgb*255.0+0.5);\n    return vec3(dividir(k.r,255.0),dividir(k.g,255.0),dividir(k.b,255.0));\n}\nfloat peso(float bw,float bi,float bj,float s){\n    float inv=dividir(1.0,max(bj-bi,0.01));\n    return clamp(r32(dividir(r32(r32(r32(bw-bi)*inv)-0.5),s))+0.5,0.0,1.0);\n}\nvec3 dissolve(vec3 a,vec3 b,float t){\n    return t<=0.0?a:(t>=1.0?b:a+r32(r32(b-a)*t));\n}\nvoid _ac_main(){\n    ivec2 T=_nova_textureSize(0);\n    vec4 f=_nova_texelFetch(ivec2(min(floor(acScreenNorm*vec2(T)),vec2(T)-1.0)),0);\n    vec3 src=de8(f.rgb);\n    float s=fixo(softness);\n    float s01=fixo(softness01)*s,s12=fixo(softness12)*s,s23=fixo(softness23)*s;\n    float c0b=fixo(color0AtBright),c1b=fixo(color1AtBright);\n    float c2b=fixo(color2AtBright),c3b=fixo(color3AtBright);\n    float b0=min(c0b,c1b),b1=c1b,b2=max(c2b,c1b),b3=max(c3b,b2);\n    float bw=r32(r32(0.3125*src.r)+r32(0.5*src.g))+r32(0.1875*src.b);\n    vec3 c;\n    if(bw>b2)c=dissolve(cor8(color2),cor8(color3),peso(bw,b2,b3,s23));\n    else if(bw>b1)c=dissolve(cor8(color1),cor8(color2),peso(bw,b1,b2,s12));\n    else c=dissolve(cor8(color0),cor8(color1),peso(bw,b0,b1,s01));\n    vec3 o=c+r32(r32(src-c)*fixo(mixWithSource));\n    fragColor=vec4(floor(clamp(o,0.0,1.0)*255.0+0.5)/255.0,f.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,72 @@
+{
+ "id": "extract",
+ "name": "Extract",
+ "description": "O Extract do AE: keyer por intervalo no canal (Luma/R/G/B/Alpha) com softness nas duas pontas. EXATO.",
+ "category": "key",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "channel",
+   "label": "Channel (0=Luma 1=R 2=G 3=B 4=Alpha)",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 4,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "blackPoint",
+   "label": "Black Point",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "whitePoint",
+   "label": "White Point",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "blackSoftness",
+   "label": "Black Softness",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "whiteSoftness",
+   "label": "White Softness",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "invert",
+   "label": "Invert",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float channel;\nuniform float blackPoint;\nuniform float whitePoint;\nuniform float blackSoftness;\nuniform float whiteSoftness;\nuniform float invert;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main(){\n    vec4 src=_ac_tex(acScreenNorm);\n    int ch=int(clamp(channel,0.0,4.0));\n    float v;\n    if(ch==0)v=dot(src.rgb,vec3(0.299,0.587,0.114));\n    else if(ch==1)v=src.r;\n    else if(ch==2)v=src.g;\n    else if(ch==3)v=src.b;\n    else v=src.a;\n    float bs=max(blackSoftness,0.0001);\n    float ws=max(whiteSoftness,0.0001);\n    float a=smoothstep(blackPoint,blackPoint+bs,v)*(1.0-smoothstep(whitePoint-ws,whitePoint,v));\n    if(invert>0.5)a=1.0-a;\n    fragColor=vec4(src.rgb,src.a*a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

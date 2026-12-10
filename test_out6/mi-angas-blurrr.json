@@ -1,0 +1,42 @@
+{
+ "id": "mi-angas-blurrr",
+ "name": "Miçangas (Blurrr)",
+ "description": "Reconstrói a imagem com esferas brilhantes.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "size_",
+   "label": "Tamanho",
+   "type": "float",
+   "default": 60,
+   "min": 8,
+   "max": 180,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "gloss",
+   "label": "Brilho",
+   "type": "float",
+   "default": 0.7,
+   "min": 0,
+   "max": 1.5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "shade",
+   "label": "Sombra",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float size_;\nuniform float gloss;\nuniform float shade;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec2 cell=floor(uv*size_)/size_;\n    vec2 center=cell+0.5/size_;\n    vec4 base=_ac_tex(center);\n    vec2 local=fract(uv*size_)-0.5;\n    float r=length(local);\n    float sphere=1.0-smoothstep(0.42,0.48,r);\n    vec3 n=vec3(local*2.0,sqrt(max(0.0,1.0-r*r*4.0)));\n    vec3 L=normalize(vec3(-0.5,0.6,0.6));\n    float ndl=max(dot(n,L),0.0);\n    vec3 H=normalize(L+vec3(0.0,0.0,1.0));\n    float spec=pow(max(dot(n,H),0.0),32.0)*gloss;\n    vec3 col=base.rgb*mix(1.0-shade,1.0,ndl)+spec;\n    col*=sphere;\n    fragColor=vec4(col,base.a*sphere);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

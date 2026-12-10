@@ -1,0 +1,42 @@
+{
+ "id": "painel-de-led-ultra-motion",
+ "name": "Painel de LED (Ultra Motion)",
+ "description": "Converte a imagem em painel LED — pixel + glow + lacuna.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "pixel_",
+   "label": "Pixels",
+   "type": "float",
+   "default": 80,
+   "min": 20,
+   "max": 300,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "gap",
+   "label": "Lacuna",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "glow",
+   "label": "Brilho",
+   "type": "float",
+   "default": 0.8,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel_;\nuniform float gap;\nuniform float glow;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec2 cell=floor(uv*pixel_)/pixel_;\n    vec2 center=cell+0.5/pixel_;\n    vec4 c=_ac_tex(center);\n    vec2 local=fract(uv*pixel_)-0.5;\n    float d=length(local);\n    float led=smoothstep(0.5-gap*0.5,0.5-gap,d);\n    float halo=smoothstep(0.7,0.0,d)*glow;\n    vec3 col=c.rgb*(led+halo*0.3);\n    fragColor=vec4(col,c.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

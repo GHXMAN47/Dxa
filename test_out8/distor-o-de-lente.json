@@ -1,0 +1,48 @@
+{
+ "id": "distor-o-de-lente",
+ "name": "Distorção de lente",
+ "description": "Curva a imagem como uma lente grande-angular.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "strength",
+   "label": "Curvatura",
+   "type": "float",
+   "default": 0.35,
+   "min": -1,
+   "max": 1.5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "fine",
+   "label": "Curvatura das quinas",
+   "type": "float",
+   "default": 0,
+   "min": -0.8,
+   "max": 0.8,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "zoom",
+   "label": "Aproximação",
+   "type": "float",
+   "default": 1,
+   "min": 0.5,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "edgeColor",
+   "label": "Fora da imagem",
+   "type": "color",
+   "default": "#00000000"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float strength;\nuniform float fine;\nuniform float zoom;\nlayout(color) uniform half4 edgeColor;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 offset=(acScreenNorm-0.5)*vec2(acAspect,1.0)/max(zoom,0.01);\n    float radius2=dot(offset,offset);\n    vec2 warped=offset*(1.0+strength*radius2+fine*radius2*radius2);\n    warped/=vec2(acAspect,1.0);\n    vec2 sampleUv=warped+0.5;\n    if(sampleUv.x<0.0||sampleUv.x>1.0||sampleUv.y<0.0||sampleUv.y>1.0){\n        fragColor=edgeColor;\n        return;\n    }\n    fragColor=_ac_tex(sampleUv);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,55 @@
+{
+ "id": "mirror-split",
+ "name": "Mirror Split",
+ "description": "Mirrors one half of the frame onto the other, horizontally, vertically or both.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "mode",
+   "label": "Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Left to Right",
+    "Right to Left",
+    "Top to Bottom",
+    "Bottom to Top"
+   ],
+   "section": "Mirror"
+  },
+  {
+   "id": "seam",
+   "label": "Seam Position",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Mirror"
+  },
+  {
+   "id": "feather",
+   "label": "Seam Feather",
+   "type": "float",
+   "default": 0.02,
+   "min": 0,
+   "max": 0.3,
+   "step": 0.005,
+   "section": "Mirror"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float mode;\nuniform float seam;\nuniform float feather;\nuniform float mixAmt;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main (float2 acScreenNorm){\n    vec2 uv=acScreenNorm;\n    vec2 m=uv;\n    if(mode<=0)m.x=mix(uv.x,seam-abs(uv.x-seam),step(seam,uv.x));\n    else if(mode<=1)m.x=mix(seam+abs(uv.x-seam),uv.x,step(seam,uv.x));\n    else if(mode<=2)m.y=mix(uv.y,seam-abs(uv.y-seam),step(seam,uv.y));\n    else m.y=mix(seam+abs(uv.y-seam),uv.y,step(seam,uv.y));\n    vec4 a=_ac_tex(uv);\n    vec4 b=_ac_tex(m);\n    float edge=smoothstep(0.0,feather+1e-5,abs((mode<=1?uv.x:uv.y)-seam));\n    _ac_out=mix(a,b,edge*mixAmt);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

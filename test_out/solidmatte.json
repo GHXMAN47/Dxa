@@ -1,0 +1,40 @@
+{
+ "id": "solidmatte",
+ "name": "Solidmatte",
+ "description": "",
+ "category": "opacity",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ff2d1ef6"
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "punchout_on",
+   "label": "Punchout",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "screenSpace_on",
+   "label": "Screenspace",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nlayout(color) uniform half4 color;\nuniform float alpha;\nuniform float punchout_on;\nuniform float screenSpace_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec4 frontColor=_ac_tex(acScreenNorm);\n    vec4 backColor=color*alpha;\n    if(!(screenSpace_on>0.5)){\n        float insideLayer=step(0.0,acLayerNorm.x)*step(acLayerNorm.x,1.0)*step(0.0,acLayerNorm.y)*step(acLayerNorm.y,1.0);\n        backColor*=insideLayer;\n    }\n    if((punchout_on>0.5)){\n        _ac_out=backColor*(1.0-frontColor.a);\n    }\n    else {\n        _ac_out=backColor*(1.0-frontColor.a)+frontColor;\n    }\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

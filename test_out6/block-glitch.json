@@ -1,0 +1,62 @@
+{
+ "id": "block-glitch",
+ "name": "Block Glitch",
+ "description": "Random horizontal slabs get shifted and tinted. Animate the seed for a stutter.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "rows",
+   "label": "Slabs",
+   "type": "float",
+   "default": 24,
+   "min": 4,
+   "max": 120,
+   "step": 1,
+   "section": "Glitch"
+  },
+  {
+   "id": "amount",
+   "label": "Shift Amount",
+   "type": "float",
+   "default": 0.05,
+   "min": 0,
+   "max": 0.4,
+   "step": 0.001,
+   "section": "Glitch"
+  },
+  {
+   "id": "chance",
+   "label": "Glitch Chance",
+   "type": "float",
+   "default": 0.25,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Glitch"
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 8,
+   "min": 0,
+   "max": 40,
+   "step": 0.5,
+   "section": "Glitch"
+  },
+  {
+   "id": "tint",
+   "label": "Tint Amount",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Glitch"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float rows;\nuniform float amount;\nuniform float chance;\nuniform float speed;\nuniform float tint;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat gmHash(vec2 p){\n    return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    float t=floor(acTime*speed);\n    float row=floor(uv.y*rows);\n    float r1=gmHash(vec2(row,t));\n    float r2=gmHash(vec2(row*3.7,t+5.1));\n    float active=step(1.0-chance,r1);\n    uv.x+=(r2-0.5)*2.0*amount*active;\n    vec4 src=_ac_tex(uv);\n    float a=src.a;\n    vec3 c=src.rgb/max(a,1e-4);\n    c=mix(c,c*vec3(1.4,0.8,1.2),active*tint);\n    _ac_out=vec4(clamp(c,0.0,1.0)*a,a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

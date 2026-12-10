@@ -1,0 +1,67 @@
+{
+ "id": "texture",
+ "name": "texture",
+ "description": "Port of Shadertoy UV cosine flow field",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 1,
+   "min": -4,
+   "max": 4,
+   "step": 0.01
+  },
+  {
+   "id": "amount",
+   "label": "Amount",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 2,
+   "step": 0.01
+  },
+  {
+   "id": "freqX",
+   "label": "Freq X",
+   "type": "float",
+   "default": 2.5,
+   "min": 0,
+   "max": 10,
+   "step": 0.05
+  },
+  {
+   "id": "freqY",
+   "label": "Freq Y",
+   "type": "float",
+   "default": 1.5,
+   "min": 0,
+   "max": 10,
+   "step": 0.05
+  },
+  {
+   "id": "base",
+   "label": "Base Brightness",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float speed;\nuniform float amount;\nuniform float freqX;\nuniform float freqY;\nuniform float base;\nuniform float opacity;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 fragCoord=acScreenNorm*acScreenSize;\n    vec2 iResolution=acScreenSize;\n    float iTime=acTime*speed;\n    vec2 uv=(2.0*fragCoord-iResolution.xy)/max(iResolution.x,iResolution.y);\n    for(float i=1.0; i<10.0; i+=1.0){\n        uv.x+=amount/i*cos(i*freqX*uv.y+iTime);\n        uv.y+=amount/i*cos(i*freqY*uv.x+iTime);\n    }\n    vec3 col=vec3(base)/max(abs(sin(iTime-uv.y-uv.x)),1e-4);\n    vec4 gen=vec4(col,1.0);\n    vec4 baseCol=_ac_tex(acScreenNorm);\n    vec4 outC=gen*opacity;\n    outC=baseCol*(1.0-outC.a)+outC;\n    _ac_out=outC;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenSize, acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

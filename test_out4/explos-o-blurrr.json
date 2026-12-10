@@ -1,0 +1,54 @@
+{
+ "id": "explos-o-blurrr",
+ "name": "Explosão (Blurrr)",
+ "description": "Zoom radial com clarão e tremor — impacto cinematográfico.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "power",
+   "label": "Força",
+   "type": "float",
+   "default": 0.25,
+   "min": 0,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "shake",
+   "label": "Tremor",
+   "type": "float",
+   "default": 0.02,
+   "min": 0,
+   "max": 0.1,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "flash",
+   "label": "Clarão",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 0.001,
+   "min": 0,
+   "max": 1
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float power;\nuniform float shake;\nuniform float flash;\nuniform float2 center;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat h12(vec2 p){\n    return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec2 jitter=(vec2(h12(vec2(acTime,1.1)),h12(vec2(acTime,2.3)))-0.5)*shake;\n    vec2 dir=uv-center;\n    const int N=8;\n    vec3 acc=vec3(0.0);\n    for(int i=0; i<N; i++){\n        float t=float(i)/float(N-1);\n        vec2 s=center+dir*(1.0-t*power);\n        acc+=_ac_tex(s+jitter).rgb;\n    }\n    acc/=float(N);\n    acc+=flash*(1.0-length(dir))*vec3(1.0,0.9,0.7);\n    fragColor=vec4(acc,_ac_tex(uv).a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

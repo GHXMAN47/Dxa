@@ -1,0 +1,48 @@
+{
+ "id": "brilho-interno",
+ "name": "Brilho interno",
+ "description": "Luz que entra a partir da borda do desenho, por dentro da silhueta.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "glowColor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#59e6ff"
+  },
+  {
+   "id": "size_",
+   "label": "Alcance",
+   "type": "float",
+   "default": 0.06,
+   "min": 0.002,
+   "max": 0.3,
+   "step": 0.002,
+   "slider": true
+  },
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "inset",
+   "label": "Afastar da borda",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 glowColor;\nuniform float size_;\nuniform float intensity;\nuniform float inset;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst int AMOSTRAS=12;\nconst float DOURADO=2.39996323;\nvoid _ac_main(){\n    vec4 color=_ac_tex(acScreenNorm);\n    if(color.a<=0.002){\n        fragColor=color;\n        return;\n    }\n    float raio=max(size_,0.001);\n    float somaAlfa=0.0;\n    for(int i=0; i<AMOSTRAS; i++){\n        float t=(float(i)+0.5)/float(AMOSTRAS);\n        float angulo=float(i)*DOURADO;\n        float r=raio*sqrt(t);\n        vec2 passo=vec2(cos(angulo),sin(angulo))*r;\n        passo.x/=max(acAspect,0.0001);\n        somaAlfa+=_ac_tex(acScreenNorm+passo).a;\n    }\n    float vizinhanca=somaAlfa/float(AMOSTRAS);\n    float perto=1.0-vizinhanca;\n    perto=clamp((perto-inset*0.5)/max(1.0-inset*0.5,0.001),0.0,1.0);\n    float luz=perto*perto*intensity*glowColor.a;\n    luz*=color.a;\n    vec3 rgb=color.rgb;\n    if(blend==0){\n        rgb+=glowColor.rgb*luz;\n    }\n    else if(blend==1){\n        rgb=mix(rgb,glowColor.rgb,clamp(luz,0.0,1.0));\n    }\n    else {\n        rgb*=mix(vec3(1.0),glowColor.rgb,clamp(luz,0.0,1.0));\n    }\n    fragColor=vec4(clamp(rgb,0.0,1.0),color.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

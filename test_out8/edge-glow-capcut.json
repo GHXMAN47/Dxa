@@ -1,0 +1,38 @@
+{
+ "id": "edge-glow-capcut",
+ "name": "Edge Glow (CapCut)",
+ "description": "Bordas detectadas e iluminadas em cor.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "edgeColor",
+   "label": "Cor da borda",
+   "type": "color",
+   "default": "#55f7ff"
+  },
+  {
+   "id": "strength",
+   "label": "Força",
+   "type": "float",
+   "default": 1.2,
+   "min": 0,
+   "max": 3,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "dim",
+   "label": "Escurecer original",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 edgeColor;\nuniform float strength;\nuniform float dim;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat luma(vec3 c){\n    return dot(c,vec3(0.299,0.587,0.114));\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    vec2 ts=acTexelSize;\n    float tl=luma(_ac_tex(uv+ts*vec2(-1,-1)).rgb);\n    float t=luma(_ac_tex(uv+ts*vec2(0,-1)).rgb);\n    float tr=luma(_ac_tex(uv+ts*vec2(1,-1)).rgb);\n    float l=luma(_ac_tex(uv+ts*vec2(-1,0)).rgb);\n    float r=luma(_ac_tex(uv+ts*vec2(1,0)).rgb);\n    float bl=luma(_ac_tex(uv+ts*vec2(-1,1)).rgb);\n    float bt=luma(_ac_tex(uv+ts*vec2(0,1)).rgb);\n    float br=luma(_ac_tex(uv+ts*vec2(1,1)).rgb);\n    float gx=-tl-2.0*l-bl+tr+2.0*r+br;\n    float gy=-tl-2.0*t-tr+bl+2.0*bt+br;\n    float g=sqrt(gx*gx+gy*gy)*strength;\n    vec3 base=src.rgb*(1.0-dim);\n    vec3 col=base+edgeColor.rgb*g;\n    fragColor=vec4(col,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

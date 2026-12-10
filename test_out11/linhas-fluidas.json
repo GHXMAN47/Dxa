@@ -1,0 +1,144 @@
+{
+ "id": "linhas-fluidas",
+ "name": "Linhas fluidas",
+ "description": "Feixes de linhas ondulantes com ruído, gradiente, afinamento nas pontas e brilho.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "lines",
+   "label": "Quantidade de linhas",
+   "type": "float",
+   "default": 14,
+   "min": 1,
+   "max": 80,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "thick",
+   "label": "Espessura",
+   "type": "float",
+   "default": 0.16,
+   "min": 0.01,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "amp",
+   "label": "Ondulação",
+   "type": "float",
+   "default": 0.22,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "freq",
+   "label": "Escala do ruído",
+   "type": "float",
+   "default": 1.6,
+   "min": 0.2,
+   "max": 8,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "spd",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.35,
+   "min": -4,
+   "max": 4,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "colA",
+   "label": "Cor inicial",
+   "type": "color",
+   "default": "#ff3d7bff"
+  },
+  {
+   "id": "colB",
+   "label": "Cor final",
+   "type": "color",
+   "default": "#ffff4fd8"
+  },
+  {
+   "id": "glowAmt",
+   "label": "Brilho",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 3,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "bgOpacity",
+   "label": "Opacidade do fundo",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "rot",
+   "label": "Rotação",
+   "type": "angle",
+   "default": 0,
+   "min": -180,
+   "max": 180,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "taper",
+   "label": "Afinar nas pontas",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "soft",
+   "label": "Suavidade da borda",
+   "type": "float",
+   "default": 0.08,
+   "min": 0.005,
+   "max": 0.5,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "varia",
+   "label": "Variação entre linhas",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "seed",
+   "label": "Semente",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float lines;\nuniform float thick;\nuniform float amp;\nuniform float freq;\nuniform float spd;\nlayout(color) uniform half4 colA;\nlayout(color) uniform half4 colB;\nuniform float glowAmt;\nuniform float bgOpacity;\nuniform float rot;\nuniform float taper;\nuniform float soft;\nuniform float varia;\nuniform float seed;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat fh(vec2 p){\n    return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);\n}\nfloat vnoise(vec2 p){\n    vec2 i=floor(p);\n    vec2 f=fract(p);\n    f=f*f*(3.0-2.0*f);\n    float a=fh(i);\n    float b=fh(i+vec2(1.0,0.0));\n    float c=fh(i+vec2(0.0,1.0));\n    float d=fh(i+vec2(1.0,1.0));\n    return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);\n}\nvoid _ac_main (float2 acScreenNorm, float acTime){\n    vec4 base=_ac_tex(acScreenNorm);\n    vec2 p=(acScreenNorm-0.5)*vec2(acAspect,1.0);\n    float ca=cos(radians(rot));\n    float sa=sin(radians(rot));\n    p=vec2(ca*p.x-sa*p.y,sa*p.x+ca*p.y);\n    float t=acTime*spd+seed*3.7;\n    int oct=(acRascunho==1)?2:3;\n    float disp=0.0;\n    float amplitude=0.5;\n    float f=freq;\n    float norm=0.0;\n    for(int i=0; i<3; i++){\n        if(i>=oct)break;\n        vec2 q=vec2(p.x*f+t*0.35,p.y*f*0.5+t*0.2+float(i)*7.3);\n        disp+=(vnoise(q)-0.5)*2.0*amplitude;\n        norm+=amplitude;\n        f*=2.0;\n        amplitude*=0.5;\n    }\n    disp=disp/max(norm,0.0001);\n    float y=p.y+disp*amp;\n    float n=max(lines,1.0);\n    float u=(y+0.5)*n;\n    float cell=floor(u);\n    float dist=abs(u-cell-0.5);\n    float xn=clamp(p.x/max(0.5*acAspect,0.0001),-1.0,1.0);\n    float env=mix(1.0,max(1.0-xn*xn,0.0),taper);\n    float rnd=fh(vec2(cell,seed+1.0));\n    float half_w=thick*0.5*env*(1.0-varia*0.7*rnd);\n    float sw=max(soft,0.001)*0.5;\n    float core=1.0-smoothstep(half_w-sw,half_w+sw,dist);\n    core*=step(0.0005,half_w);\n    float halo=glowAmt*exp(-max(dist-half_w,0.0)*9.0)*env*0.5;\n    float gLine=clamp(u/n,0.0,1.0);\n    float gAlong=clamp(xn*0.5+0.5,0.0,1.0);\n    float g=gLine;\n    if(gradDir==1)g=gAlong;\n    else if(gradDir==2)g=0.5*(gLine+gAlong);\n    vec3 lineCol=mix(colA.rgb,colB.rgb,g);\n    float la=clamp(core+halo*0.6,0.0,1.0);\n    vec3 lineRgb=lineCol*(core+halo);\n    float ba=base.a*bgOpacity;\n    float outA=la+ba*(1.0-la);\n    vec3 rgb=(min(lineRgb,vec3(1.5))*la+base.rgb*ba*(1.0-la))/max(outA,0.0001);\n    fragColor=vec4(rgb,outA);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

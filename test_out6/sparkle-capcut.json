@@ -1,0 +1,32 @@
+{
+ "id": "sparkle-capcut",
+ "name": "Sparkle (CapCut)",
+ "description": "Brilhos dourados nos destaques.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "density",
+   "label": "Densidade",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "size_",
+   "label": "Tamanho",
+   "type": "float",
+   "default": 1,
+   "min": 0.2,
+   "max": 3,
+   "step": 0.05,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float density;\nuniform float size_;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat hash(vec2 p){\n    return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);\n}\nvoid _ac_main(){\n    vec4 src=_ac_tex(acScreenNorm);\n    float y=dot(src.rgb,vec3(0.299,0.587,0.114));\n    vec2 cell=floor(acScreenNorm*40.0);\n    float r=hash(cell);\n    float twinkle=sin(acTime*(4.0+r*8.0)+r*20.0)*0.5+0.5;\n    float present=step(1.0-density*0.1,r);\n    float highlight=smoothstep(0.6,1.0,y);\n    vec2 inner=fract(acScreenNorm*40.0)-0.5;\n    float d=length(inner);\n    float spark=smoothstep(0.1*size_,0.0,d)*twinkle*present*highlight;\n    vec3 gold=vec3(1.0,0.85,0.4);\n    fragColor=vec4(src.rgb+gold*spark*1.5,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

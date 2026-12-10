@@ -1,0 +1,90 @@
+{
+ "id": "corre-o-de-cor-estilo-bcc",
+ "name": "Correção de cor (estilo BCC)",
+ "description": "Brilho, contraste, gamma, saturação e matiz, e uma cor para sombras, meios e luzes.",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "ccBrightness",
+   "label": "Brightness",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "ccContrast",
+   "label": "Contrast",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "ccGamma",
+   "label": "Gamma",
+   "type": "float",
+   "default": 1,
+   "min": 0.1,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "ccSaturation",
+   "label": "Saturation",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "ccHue",
+   "label": "Hue",
+   "type": "angle",
+   "default": 0,
+   "min": -180,
+   "max": 180,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "shadowsColor",
+   "label": "Shadows",
+   "type": "color",
+   "default": "#808080"
+  },
+  {
+   "id": "midtonesColor",
+   "label": "Midtones",
+   "type": "color",
+   "default": "#808080"
+  },
+  {
+   "id": "highlightsColor",
+   "label": "Highlights",
+   "type": "color",
+   "default": "#808080"
+  },
+  {
+   "id": "tonalStrength",
+   "label": "Strength",
+   "type": "float",
+   "default": 50,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float ccBrightness;\nuniform float ccContrast;\nuniform float ccGamma;\nuniform float ccSaturation;\nuniform float ccHue;\nlayout(color) uniform half4 shadowsColor;\nlayout(color) uniform half4 midtonesColor;\nlayout(color) uniform half4 highlightsColor;\nuniform float tonalStrength;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst vec3 CC_LUMA=vec3(0.2126,0.7152,0.0722);\nvec3 ccGirarMatiz(vec3 c,float graus){\n    float a=radians(graus);\n    vec3 k=vec3(0.57735026919);\n    float cs=cos(a);\n    return c*cs+cross(k,c)*sin(a)+k*dot(k,c)*(1.0-cs);\n}\nvoid _ac_main(){\n    vec4 c=_ac_tex(acScreenNorm);\n    vec3 rgb=c.rgb;\n    float y0=dot(rgb,CC_LUMA);\n    float wS=1.0-smoothstep(0.0,0.5,y0);\n    float wH=smoothstep(0.5,1.0,y0);\n    float wM=clamp(1.0-wS-wH,0.0,1.0);\n    float forcaTonal=clamp(tonalStrength,0.0,100.0)/100.0;\n    const float NEUTRO=128.0/255.0;\n    rgb+=((shadowsColor.rgb-NEUTRO)*wS+(midtonesColor.rgb-NEUTRO)*wM+(highlightsColor.rgb-NEUTRO)*wH)*forcaTonal;\n    rgb=(rgb-0.5)*(1.0+clamp(ccContrast,-100.0,100.0)/100.0)+0.5;\n    rgb+=clamp(ccBrightness,-100.0,100.0)/200.0;\n    rgb=pow(clamp(rgb,0.0,1.0),vec3(1.0/max(ccGamma,0.1)));\n    float y=dot(rgb,CC_LUMA);\n    rgb=mix(vec3(y),rgb,1.0+clamp(ccSaturation,-100.0,100.0)/100.0);\n    rgb=ccGirarMatiz(rgb,ccHue);\n    fragColor=vec4(clamp(rgb,0.0,1.0),c.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

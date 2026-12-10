@@ -1,0 +1,108 @@
+{
+ "id": "s-showbadcolors",
+ "name": "S_ShowBadColors",
+ "description": "Pinta os pixels fora dos limites de cor, brilho e saturação, igual ao S_ShowBadColors do Sapphire.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "minimo",
+   "label": "Min",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "maximo",
+   "label": "Max",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "minLuma",
+   "label": "Min Luma",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "maxLuma",
+   "label": "Max Luma",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "minChroma",
+   "label": "Min Chroma",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "maxChroma",
+   "label": "Max Chroma",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "minRgb",
+   "label": "Min RGB",
+   "type": "color",
+   "default": "#000000"
+  },
+  {
+   "id": "maxRgb",
+   "label": "Max RGB",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "highColor",
+   "label": "High Color",
+   "type": "color",
+   "default": "#ff0000"
+  },
+  {
+   "id": "lowColor",
+   "label": "Low Color",
+   "type": "color",
+   "default": "#0000ff"
+  },
+  {
+   "id": "outputMatte_on",
+   "label": "Output Matte",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "invertMatte_on",
+   "label": "Invert Matte",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float minimo;\nuniform float maximo;\nuniform float minLuma;\nuniform float maxLuma;\nuniform float minChroma;\nuniform float maxChroma;\nlayout(color) uniform half4 minRgb;\nlayout(color) uniform half4 maxRgb;\nlayout(color) uniform half4 highColor;\nlayout(color) uniform half4 lowColor;\nuniform float outputMatte_on;\nuniform float invertMatte_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat _nova_uintBitsToFloat(int x) { return intBitsToFloat(x); }\nint _nova_floatBitsToUint(float x) { return floatBitsToInt(x); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat fixa (float x, int zero){\n    return _nova_uintBitsToFloat(_nova_floatBitsToUint(x)^zero);\n}\nfloat mul(float a,float b){\n    return fixa(a*b, zero);\n}\nfloat fixo(float v){\n    float m=abs(v)*65536.0;\n    float i=floor(m);\n    float r=(i+(m-i>=0.5?1.0:0.0))/65536.0;\n    return v<0.0?-r:r;\n}\nconst float K_R=0.3125,K_G=0.5,K_B=0.1875;\nvec3 fonte8(vec4 c){\n    vec3 n=floor(clamp(c.rgb,0.0,1.0)*255.0+0.5);\n    float inv=_nova_uintBitsToFloat(0x3B808081);\n    return vec3(mul(n.r,inv),mul(n.g,inv),mul(n.b,inv));\n}\nfloat canal8(float v){\n    float n=floor(clamp(v,0.0,1.0)*255.0+0.5);\n    float q=mul(n,_nova_uintBitsToFloat(0x3B808081));\n    if(n>=3.0&&n<255.0&&(_nova_floatBitsToUint(n)&0x00400000)!=0)q=_nova_uintBitsToFloat(_nova_floatBitsToUint(q)-1);\n    return q;\n}\nvec3 cor8(vec4 c){\n    return vec3(canal8(c.r),canal8(c.g),canal8(c.b));\n}\nvoid _ac_main (float2 acScreenNorm, int zero){\n    zero=int(max(acIterationCount,1)-1);\n    vec4 fonte=_ac_tex(acScreenNorm);\n    vec3 c=fonte8(fonte);\n    vec3 mx3=min(vec3(fixo(maximo)),cor8(maxRgb));\n    vec3 mn3=max(vec3(fixo(minimo)),cor8(minRgb));\n    float lum=fixa(fixa(mul(c.r,K_R)+mul(c.g,K_G))+mul(c.b,K_B), zero);\n    float croma=fixa(max(max(c.r,c.g),c.b)-min(min(c.r,c.g),c.b), zero);\n    bool alto=any(greaterThan(c,mx3))||lum>fixo(maxLuma)||croma>fixo(maxChroma);\n    bool baixo=!alto&&(any(lessThan(c,mn3))||lum<fixo(minLuma)||croma<fixo(minChroma));\n    vec3 o;\n    if((outputMatte_on>0.5)){\n        float m=(alto||baixo)?1.0:0.0;\n        if((invertMatte_on>0.5))m=1.0-m;\n        o=vec3(m);\n    }\n    else {\n        o=alto?cor8(highColor):(baixo?cor8(lowColor):c);\n    }\n    vec3 q=clamp(floor(vec3(fixa(mul(o.r,255.0)+0.5, zero),fixa(mul(o.g,255.0)+0.5, zero),fixa(mul(o.b,255.0)+0.5, zero))),0.0,255.0);\n    fragColor=vec4(q/255.0,fonte.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    int zero = int(0);\n    _ac_main(acScreenNorm, zero);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

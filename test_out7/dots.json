@@ -1,0 +1,99 @@
+{
+ "id": "dots",
+ "name": "Dots",
+ "description": "",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 16,
+   "min": 1,
+   "max": 200,
+   "step": 0.25
+  },
+  {
+   "id": "phase",
+   "label": "Phase",
+   "type": "float",
+   "default": 0,
+   "min": -99,
+   "max": 99,
+   "step": 0.005
+  },
+  {
+   "id": "radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 1,
+   "step": 0.005
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 1,
+   "step": 0.005
+  },
+  {
+   "id": "color",
+   "label": "Color1",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "color2",
+   "label": "Color2",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "density",
+   "label": "Density",
+   "type": "float",
+   "default": 2,
+   "min": 1,
+   "max": 3,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "position",
+   "label": "Position",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "fill",
+   "label": "Fill",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.0025,
+   "percent": true
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 5,
+   "step": 0.01
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float scale;\nuniform float phase;\nuniform float radius;\nuniform float feather;\nlayout(color) uniform half4 color;\nlayout(color) uniform half4 color2;\nuniform float density;\nuniform float2 position;\nuniform float fill;\nuniform float seed;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat random(in vec2 st){\n    return fract(sin(dot(st.xy,vec2(12.9898,78.233)))*43758.5453123);\n}\nfloat noise(vec2 st){\n    vec2 i=floor(st);\n    vec2 f=fract(st);\n    float a=random(i);\n    float b=random(i+vec2(1.0,0.0));\n    float c=random(i+vec2(0.0,1.0));\n    float d=random(i+vec2(1.0,1.0));\n    vec2 u=f*f*(3.0-2.0*f);\n    return mix(a,b,u.x)+(c-a)*u.y*(1.0-u.x)+(d-b)*u.x*u.y;\n}\nfloat fbm(vec2 st,vec2 parallax,int octaveCount,float intens){\n    float value=0.0;\n    float amplitude=0.5;\n    float frequency=0.0;\n    {\n        int i=0;\n        for(int _ac_l1=0; _ac_l1<1024; _ac_l1++){\n            if(_ac_l1>0){\n                i++;\n            }\n            if(!(i<octaveCount))break;\n            {\n                value+=amplitude*noise(st);\n                st*=2.0;\n                st+=parallax;\n                amplitude*=intens;\n            }\n        }\n    }\n    return value;\n}\nvec2 rand2v(vec2 co){\n    return vec2(noise(co),noise(co+vec2(613.312,736.019)));\n}\nvoid _ac_main(){\n    vec4 texColor=_ac_tex(acScreenNorm);\n    vec2 st=acLayerNorm.st;\n    st.x*=acLayerSize.x/acLayerSize.y;\n    st-=vec2(0.5,0.5);\n    st-=(position/1200.0);\n    st*=scale;\n    vec2 tile=floor(st);\n    vec2 tpart=fract(st);\n    float maxDist=100.0;\n    vec2 nearestTile=vec2(0.0,0.0);\n    float nearest_k=0.0;\n    int densitySteps=int(density);\n    float actualPhase=phase*6.28318;\n    for(int i=-1; i<=1; i++){\n        for(int j=-1; j<=1; j++){\n            vec2 checkTileOffs=vec2(float(i),float(j));\n            {\n                int k=0;\n                for(int _ac_l2=0; _ac_l2<1024; _ac_l2++){\n                    if(_ac_l2>0){\n                        k++;\n                    }\n                    if(!(k<densitySteps))break;\n                    {\n                        vec2 p=rand2v(tile+vec2(523.135,621.265)*float(k)+checkTileOffs+vec2(123.215,272.055)*seed);\n                        p=0.5+0.5*sin(actualPhase+6.2831*p);\n                        float dist=length(checkTileOffs+p-tpart);\n                        if(dist<maxDist){\n                            maxDist=dist;\n                            nearest_k=float(k);\n                            nearestTile=checkTileOffs+tile;\n                        }\n                    }\n                }\n            }\n        }\n    }\n    float colorPct=random(nearestTile+vec2(nearest_k,-nearest_k)+vec2(721.117,433.215)*seed);\n    float intensity=smoothstep(1.0-radius,1.0-(radius*(1.0-feather)),1.0-maxDist);\n    vec4 over=texColor*fill;\n    vec4 result=mix(color,color2,colorPct)*intensity*texColor.a;\n    _ac_out=result+(over*(1.0-result.a));\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,84 @@
+{
+ "id": "preto-e-branco-ae",
+ "name": "Preto e branco (AE)",
+ "description": "Black and White do After Effects: 6 sliders de canal (vermelho, amarelo, verde, ciano, azul, magenta) controlando o cinza de cada cor. APROXIMADO.",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "reds",
+   "label": "Reds",
+   "type": "float",
+   "default": 40,
+   "min": -200,
+   "max": 300,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "yellows",
+   "label": "Yellows",
+   "type": "float",
+   "default": 60,
+   "min": -200,
+   "max": 300,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "greens",
+   "label": "Greens",
+   "type": "float",
+   "default": 40,
+   "min": -200,
+   "max": 300,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "cyans",
+   "label": "Cyans",
+   "type": "float",
+   "default": 60,
+   "min": -200,
+   "max": 300,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "blues",
+   "label": "Blues",
+   "type": "float",
+   "default": 20,
+   "min": -200,
+   "max": 300,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "magentas",
+   "label": "Magentas",
+   "type": "float",
+   "default": 80,
+   "min": -200,
+   "max": 300,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "tint_on",
+   "label": "Tint",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "tintColor",
+   "label": "Tint Color",
+   "type": "color",
+   "default": "#e9d5b0"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float reds;\nuniform float yellows;\nuniform float greens;\nuniform float cyans;\nuniform float blues;\nuniform float magentas;\nuniform float tint_on;\nlayout(color) uniform half4 tintColor;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec3 rgb2hsl(vec3 c){\n    float mx=max(max(c.r,c.g),c.b);\n    float mn=min(min(c.r,c.g),c.b);\n    float h=0.0,s=0.0;\n    float l=(mx+mn)*0.5;\n    float d=mx-mn;\n    if(d>0.0001){\n        s=l<0.5?d/(mx+mn):d/(2.0-mx-mn);\n        if(mx==c.r)h=(c.g-c.b)/d+(c.g<c.b?6.0:0.0);\n        else if(mx==c.g)h=(c.b-c.r)/d+2.0;\n        else h=(c.r-c.g)/d+4.0;\n        h*=60.0;\n    }\n    return vec3(h,s,l);\n}\nfloat pesoDoHue(float hueGraus){\n    float h=mod(hueGraus,360.0)/60.0;\n    int b=int(floor(h));\n    float t=fract(h);\n    float w0,w1;\n    if(b==0){\n        w0=reds;\n        w1=yellows;\n    }\n    else if(b==1){\n        w0=yellows;\n        w1=greens;\n    }\n    else if(b==2){\n        w0=greens;\n        w1=cyans;\n    }\n    else if(b==3){\n        w0=cyans;\n        w1=blues;\n    }\n    else if(b==4){\n        w0=blues;\n        w1=magentas;\n    }\n    else {\n        w0=magentas;\n        w1=reds;\n    }\n    return mix(w0,w1,t)*0.01;\n}\nvoid _ac_main(){\n    vec4 src=_ac_tex(acScreenNorm);\n    float a=src.a;\n    vec3 reta=a>0.0?src.rgb/a:vec3(0.0);\n    vec3 hsl=rgb2hsl(reta);\n    float lBase=hsl.z;\n    float peso=pesoDoHue(hsl.x);\n    float cinza=clamp(lBase+(peso-0.4)*hsl.y,0.0,1.0);\n    vec3 saida=(tint_on>0.5)?mix(vec3(cinza),tintColor.rgb*cinza*2.0,0.5):vec3(cinza);\n    fragColor=vec4(saida*a,a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

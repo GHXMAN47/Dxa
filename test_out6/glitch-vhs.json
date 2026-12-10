@@ -1,0 +1,42 @@
+{
+ "id": "glitch-vhs",
+ "name": "Glitch VHS",
+ "description": "Amazing New Extra FX from the Modder",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "progressa",
+   "label": "Evolution",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 100,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "AMOUNT",
+   "label": "Strength",
+   "type": "float",
+   "default": 10,
+   "min": 5,
+   "max": 50,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float progressa;\nuniform float AMOUNT;\nuniform float alpha;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat2 _ac_layerToNorm(float2 uv) { float3 a = fromLayer * float3(float2(uv.x, 1.0 - uv.y) * layer, 1.0); return _ac_norm(a.xy / a.z - visible.xy); }\nmat2 rot2m(float a){\n    float s=sin(a);\n    float c=cos(a);\n    return mat2(c,-s,s,c);\n}\nvec2 l2s(vec2 v){\n    return (vec4(v,0.0,1.0)*acLayerToScreen).xy;\n}\nfloat sat(float t){\n    return clamp(t,0.0,1.0);\n}\nvec2 sat(vec2 t){\n    return clamp(t,0.0,1.0);\n}\nfloat remap(float t,float a,float b){\n    return sat((t-a)/(b-a));\n}\nfloat linterp(float t){\n    return sat(1.0-abs(2.0*t-1.0));\n}\nvec3 spectrum_offset(float t){\n    float t0=3.0*t-1.5;\n    return clamp(vec3(-t0,1.0-abs(t0),t0),0.0,1.0);\n}\nfloat rand(vec2 n){\n    return fract(sin(dot(n.xy,vec2(12.9898,78.233)))*43758.5453);\n}\nfloat srand(vec2 n){\n    return rand(n)*2.0-1.0;\n}\nfloat mytrunc(float x,float num_levels){\n    return floor(x*num_levels)/num_levels;\n}\nvec2 mytrunc(vec2 x,float num_levels){\n    return floor(x*num_levels)/num_levels;\n}\nvoid _ac_main(){\n    vec4 texColor=_ac_tex(acScreenNorm);\n    vec4 texColorX=vec4(0.0,0.0,0.0,1.0)*texColor.a;\n    vec2 syamjaidtz;\n    syamjaidtz=acScreenNorm;\n    vec4 result;\n    float aspect=acScreenSize.x/acScreenSize.y;\n    vec2 uv=syamjaidtz;\n    float time_=mod(progressa,32.0);\n    float GLITCH=0.1+0.0/syamjaidtz.x;\n    float gnm=sat(GLITCH);\n    float rnd0=rand(mytrunc(vec2(time_,time_),6.0));\n    float r0=sat((1.0-gnm)*0.7+rnd0);\n    float rnd1=rand(vec2(mytrunc(uv.x,10.0*r0),time_));\n    float r1=0.5-0.5*gnm+rnd1;\n    r1=1.0-max(0.0,((r1<1.0)?r1:0.9999999));\n    float rnd2=rand(vec2(mytrunc(uv.y,40.0*r1),time_));\n    float r2=sat(rnd2);\n    float rnd3=rand(vec2(mytrunc(uv.y,10.0*r0),time_));\n    float r3=(1.0-sat(rnd3+0.8))-0.1;\n    float pxrnd=rand(uv+time_);\n    float ofs=0.05*r2*GLITCH*(rnd0>0.5?1.0:-1.0);\n    ofs+=0.5*pxrnd*ofs;\n    uv.y+=0.1*r3*GLITCH;\n    float RCP_NUM_SAMPLES_F=1.0/AMOUNT;\n    vec4 sum=vec4(0.0);\n    vec3 wsum=vec3(0.0);\n    {\n        int i=0;\n        for(int _ac_l1=0; _ac_l1<52; _ac_l1++){\n            if(_ac_l1>0){\n                ++i;\n            }\n            if(!(i<int(AMOUNT)))break;\n            {\n                float t=float(i)*RCP_NUM_SAMPLES_F;\n                uv.x=sat(uv.x+ofs*t);\n                vec4 samplecol=_ac_tex(uv);\n                vec3 s=spectrum_offset(t);\n                samplecol.rgb=samplecol.rgb*s;\n                sum+=samplecol;\n                wsum+=s;\n            }\n        }\n    }\n    sum.rgb/=wsum;\n    sum.a*=RCP_NUM_SAMPLES_F;\n    result.a=sum.a;\n    result.rgb=sum.rgb;\n    vec4 factor=mix(texColorX,result,1.0);\n    vec4 resultfinal=(factor*1.0)*texColor.a;\n    _ac_out=mix(texColor,resultfinal,alpha);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float2 _ac_o = _ac_layerToNorm(float2(0.0));\n    float2 _ac_ex = _ac_layerToNorm(float2(1.0, 0.0)) - _ac_o;\n    float2 _ac_ey = _ac_layerToNorm(float2(0.0, 1.0)) - _ac_o;\n    float4x4 acLayerToScreen = float4x4(_ac_ex.x, _ac_ey.x, 0.0, _ac_o.x, _ac_ex.y, _ac_ey.y, 0.0, _ac_o.y, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

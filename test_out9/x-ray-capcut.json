@@ -1,0 +1,22 @@
+{
+ "id": "x-ray-capcut",
+ "name": "X-Ray (CapCut)",
+ "description": "Negativo azul-ciano com brilho nas bordas.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float intensity;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat luma(vec3 c){\n    return dot(c,vec3(0.299,0.587,0.114));\n}\nvoid _ac_main (float2 acScreenNorm){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    vec2 ts=acTexelSize;\n    float c=luma(_ac_tex(uv).rgb);\n    float l=luma(_ac_tex(uv+ts*vec2(-1,0)).rgb);\n    float r=luma(_ac_tex(uv+ts*vec2(1,0)).rgb);\n    float t=luma(_ac_tex(uv+ts*vec2(0,-1)).rgb);\n    float b=luma(_ac_tex(uv+ts*vec2(0,1)).rgb);\n    float edge=abs(r-l)+abs(b-t);\n    float neg=1.0-c;\n    vec3 col=vec3(neg*0.3,neg*0.75,neg*1.1)+vec3(0.2,0.9,1.1)*edge*2.0;\n    fragColor=vec4(mix(src.rgb,col,intensity),src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

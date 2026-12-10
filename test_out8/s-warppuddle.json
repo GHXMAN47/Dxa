@@ -1,0 +1,138 @@
+{
+ "id": "s-warppuddle",
+ "name": "S_WarpPuddle",
+ "description": "O Warp Puddle do Sapphire: ondas circulares em volta de um centro, com raio interno e externo, igual ao After Effects.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "amplitude",
+   "label": "Amplitude",
+   "type": "float",
+   "default": 0.099991,
+   "min": -10,
+   "max": 10,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "frequency",
+   "label": "Frequency",
+   "type": "float",
+   "default": 8,
+   "min": 0.01,
+   "max": 200,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "center",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "relHeight",
+   "label": "Rel Height",
+   "type": "float",
+   "default": 0.75,
+   "min": 0.01,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "rotatePuddle",
+   "label": "Rotate Puddle",
+   "type": "angle",
+   "default": 0,
+   "min": -3600,
+   "max": 3600,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "phaseStart",
+   "label": "Phase Start",
+   "type": "float",
+   "default": 0,
+   "min": -1000,
+   "max": 1000,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "phaseSpeed",
+   "label": "Phase Speed",
+   "type": "float",
+   "default": 1,
+   "min": -100,
+   "max": 100,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "innerRadius",
+   "label": "Inner Radius",
+   "type": "float",
+   "default": 0,
+   "min": -4000,
+   "max": 4000,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "innerSoftness",
+   "label": "Inner Softness",
+   "type": "float",
+   "default": 96,
+   "min": 10.752,
+   "max": 4000,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "outerRadius",
+   "label": "Outer Radius",
+   "type": "float",
+   "default": 1344,
+   "min": 0,
+   "max": 8000,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "outerSoftness",
+   "label": "Outer Softness",
+   "type": "float",
+   "default": 403.2,
+   "min": 10.752,
+   "max": 4000,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "zDist",
+   "label": "Z Dist",
+   "type": "float",
+   "default": 1,
+   "min": 0.1,
+   "max": 20,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "useFilter_on",
+   "label": "Filter",
+   "type": "switch",
+   "default": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float amplitude;\nuniform float frequency;\nuniform float2 center;\nuniform float relHeight;\nuniform float rotatePuddle;\nuniform float phaseStart;\nuniform float phaseSpeed;\nuniform float innerRadius;\nuniform float innerSoftness;\nuniform float outerRadius;\nuniform float outerSoftness;\nuniform float zDist;\nuniform float useFilter_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    fragColor=_ac_tex(acScreenNorm);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,107 @@
+{
+ "id": "simplestars2",
+ "name": "Simplestars2",
+ "description": "",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "starParallax_x",
+   "label": "Position X",
+   "type": "float",
+   "default": 0,
+   "step": 1
+  },
+  {
+   "id": "starParallax_y",
+   "label": "Position Y",
+   "type": "float",
+   "default": 0,
+   "step": 1
+  },
+  {
+   "id": "starParallax_z",
+   "label": "Position Z",
+   "type": "float",
+   "default": 0,
+   "step": 1
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1,
+   "min": 0.01,
+   "max": 50,
+   "step": 0.01
+  },
+  {
+   "id": "starSize",
+   "label": "Size",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 5,
+   "step": 0.001
+  },
+  {
+   "id": "starFeather",
+   "label": "Feather",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 20,
+   "step": 0.1
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "starCount",
+   "label": "Amount",
+   "type": "float",
+   "default": 25,
+   "min": 1,
+   "max": 50,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "brightness",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 5,
+   "step": 0.005
+  },
+  {
+   "id": "blendMode",
+   "label": "Blendmode",
+   "type": "choice",
+   "default": 2,
+   "options": [
+    "Normal",
+    "Multiply",
+    "Screen",
+    "Punchout"
+   ]
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float starParallax_x;\nuniform float starParallax_y;\nuniform float starParallax_z;\nuniform float scale;\nuniform float starSize;\nuniform float starFeather;\nlayout(color) uniform half4 color;\nuniform float alpha;\nuniform float starCount;\nuniform float brightness;\nuniform int blendMode;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat2 _ac_layerToNorm(float2 uv) { float3 a = fromLayer * float3(float2(uv.x, 1.0 - uv.y) * layer, 1.0); return _ac_norm(a.xy / a.z - visible.xy); }\nvec2 l2s(vec2 v){\n    return (vec4(v,0.0,1.0)*acLayerToScreen).xy;\n}\nfloat rand(vec2 co){\n    return fract(sin(dot(co.xy,vec2(12.9898,78.233)))*43758.5453);\n}\nvec2 rand2(vec2 co){\n    return vec2(rand(co),rand(co+vec2(3.7321,9.2517)*vec2(7.1231,6.9377)));\n}\nfloat star(vec2 st,float size,float feather){\n    float adjFeather=size*feather;\n    return smoothstep(1.0-size-adjFeather,1.0-size,sin(st.x*20.0)*sin(st.y*20.0));\n}\nfloat stars(vec2 st,vec2 parallax,float depth,float size,float feather){\n    float p=0.0;\n    size*=0.001;\n    float f=fract(depth);\n    float layer_=floor(depth);\n    {\n        float i=1.0;\n        for(int _ac_l1=0; _ac_l1<51; _ac_l1++){\n            if(_ac_l1>0){\n                i+=1.0;\n            }\n            if(!(i<starCount))break;\n            {\n                vec2 uv=st;\n                uv*=(i-f)/9.0;\n                uv+=parallax;\n                p+=star(uv+rand2(vec2(i+layer_,2.904)),size,feather)*smoothstep(starCount,1.0,i-f);\n            }\n        }\n    }\n    return p;\n}\nvoid _ac_main(){\n    vec4 texColor=_ac_tex(acScreenNorm);\n    vec2 st=acLayerNorm;\n    st.y=1.0-st.y;\n    st-=0.5;\n    st.x*=acLayerSize.x/acLayerSize.y;\n    st/=scale;\n    float p=stars(st,-float3(starParallax_x,starParallax_y,starParallax_z).xy/1000.0,float3(starParallax_x,starParallax_y,starParallax_z).z/45.0,starSize,starFeather);\n    vec4 adjColor=clamp(vec4(mix(color.rgb+vec3(0.15,0.15,0.15),vec3(1.0),0.05)*p*brightness,1.0),0.0,1.0)*p;\n    vec4 result;\n    if(blendMode==1){\n        result=vec4((texColor.rgb/max(texColor.a,1e-5))*adjColor.rgb,1.0)*texColor.a;\n    }\n    else if(blendMode==2){\n        result=vec4(1.0-((1.0-(texColor.rgb/max(texColor.a,1e-5)))*(1.0-adjColor.rgb)),1.0)*texColor.a;\n    }\n    else if(blendMode==3){\n        result=texColor*(1.0-min(p,1.0));\n    }\n    else {\n        result=adjColor*texColor.a;\n        result=texColor*(1.0-result.a)+result;\n    }\n    _ac_out=mix(texColor,result,alpha);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    float2 _ac_o = _ac_layerToNorm(float2(0.0));\n    float2 _ac_ex = _ac_layerToNorm(float2(1.0, 0.0)) - _ac_o;\n    float2 _ac_ey = _ac_layerToNorm(float2(0.0, 1.0)) - _ac_o;\n    float4x4 acLayerToScreen = float4x4(_ac_ex.x, _ac_ey.x, 0.0, _ac_o.x, _ac_ex.y, _ac_ey.y, 0.0, _ac_o.y, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

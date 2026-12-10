@@ -1,0 +1,86 @@
+{
+ "id": "spherize",
+ "name": "Spherize",
+ "description": "",
+ "category": "3d",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "repeatx",
+   "label": "Repeat X",
+   "type": "float",
+   "default": 1,
+   "min": 0.01,
+   "max": 20,
+   "step": 0.01
+  },
+  {
+   "id": "repeaty",
+   "label": "Repeat Y",
+   "type": "float",
+   "default": 1,
+   "min": 0.01,
+   "max": 20,
+   "step": 0.01
+  },
+  {
+   "id": "mirror_on",
+   "label": "Mirror",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "zdist",
+   "label": "Distance",
+   "type": "float",
+   "default": 0,
+   "min": -10,
+   "max": 10,
+   "step": 0.01
+  },
+  {
+   "id": "enableLight_on",
+   "label": "Lighting Enable",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "lightIntensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 2,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "lightColor",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "lightDir",
+   "label": "Direction",
+   "type": "point",
+   "default": [
+    75,
+    -75
+   ],
+   "step": 1
+  },
+  {
+   "id": "lightDepth",
+   "label": "Elevation",
+   "type": "float",
+   "default": 200,
+   "min": -300,
+   "max": 300,
+   "step": 1
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float3x3 orient;\nuniform float repeatx;\nuniform float repeaty;\nuniform float mirror_on;\nuniform float zdist;\nuniform float enableLight_on;\nuniform float lightIntensity;\nlayout(color) uniform half4 lightColor;\nuniform float2 lightDir;\nuniform float lightDepth;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat2 _ac_layerToNorm(float2 uv) { float3 a = fromLayer * float3(float2(uv.x, 1.0 - uv.y) * layer, 1.0); return _ac_norm(a.xy / a.z - visible.xy); }\nvec2 l2s(vec2 v){\n    return (vec4(v,0.0,1.0)*acLayerToScreen).xy;\n}\nvoid _ac_main (float2 acLayerSize, float2 acLayerNorm, float4x4 acLayerToScreen, float4x4 _ac_orient){\n    float r=1.0;\n    vec2 st=acLayerNorm;\n    st-=0.5;\n    st*=2.0;\n    st.x*=acLayerSize.x/acLayerSize.y;\n    st=st*10.0/max(0.0001,zdist+10.0);\n    float dist=length(st)/r;\n    if(dist>1.0)discard;\n    float height=sqrt(1.0-dist*dist);\n    vec3 norm=normalize(vec3(st,height));\n    vec3 light=normalize(vec3(lightDir.x,-lightDir.y,lightDepth+zdist));\n    float lum=dot(norm,light);\n    norm=normalize((vec4(norm,1.0)*_ac_orient).xyz);\n    vec2 uv=vec2(0.5+atan(norm.z,norm.x)/6.2831853072,0.5+asin(norm.y)/3.14159);\n    uv.x*=repeatx;\n    uv.y*=repeaty;\n    if((mirror_on>0.5)){\n        uv.x=abs(mod(uv.x,2.0)-1.0);\n        uv.y=abs(mod(uv.y,2.0)-1.0);\n    }\n    else {\n        uv.x=mod(uv.x,1.0);\n        uv.y=mod(uv.y,1.0);\n    }\n    uv.x=1.0-uv.x;\n    float pix=1.0/min(acLayerSize.x,acLayerSize.y);\n    uv-=0.5;\n    uv*=1.0-(2.0*pix);\n    uv+=0.5;\n    vec4 texColor=_ac_tex(l2s(uv));\n    if((enableLight_on>0.5)){\n        texColor.rgb*=lum*lightIntensity*lightColor.rgb;\n    }\n    _ac_out=texColor;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    float2 _ac_o = _ac_layerToNorm(float2(0.0));\n    float2 _ac_ex = _ac_layerToNorm(float2(1.0, 0.0)) - _ac_o;\n    float2 _ac_ey = _ac_layerToNorm(float2(0.0, 1.0)) - _ac_o;\n    float4x4 acLayerToScreen = float4x4(_ac_ex.x, _ac_ey.x, 0.0, _ac_o.x, _ac_ex.y, _ac_ey.y, 0.0, _ac_o.y, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0);\n    float4x4 _ac_orient = float4x4(0);\n    _ac_orient = float4x4(float4(orient[0], 0.0), float4(orient[1], 0.0), float4(orient[2], 0.0), float4(0.0, 0.0, 0.0, 1.0));\n    _ac_main(acLayerSize, acLayerNorm, acLayerToScreen, _ac_orient);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,44 @@
+{
+ "id": "inner-outer-key",
+ "name": "Inner/Outer Key",
+ "description": "O Inner/Outer Key do AE: alpha pela razao de distancias ate a cor-fonte e a cor-fundo. EXATO.",
+ "category": "key",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "foregroundColor",
+   "label": "Foreground Color",
+   "type": "color",
+   "default": "#eee4c0"
+  },
+  {
+   "id": "backgroundColor",
+   "label": "Background Color",
+   "type": "color",
+   "default": "#2060c0"
+  },
+  {
+   "id": "cleanup",
+   "label": "Cleanup Foreground",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "edgeThin",
+   "label": "Edge Thin",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 foregroundColor;\nlayout(color) uniform half4 backgroundColor;\nuniform float cleanup;\nuniform float edgeThin;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main(){\n    vec4 src=_ac_tex(acScreenNorm);\n    float dFg=length(src.rgb-foregroundColor.rgb);\n    float dBg=length(src.rgb-backgroundColor.rgb);\n    float a=dBg/max(dBg+dFg,1e-5);\n    a=clamp(a+cleanup*0.3,0.0,1.0);\n    float gamma=edgeThin>=0.0?1.0+edgeThin*2.0:1.0/(1.0-edgeThin*2.0);\n    a=pow(a,gamma);\n    fragColor=vec4(src.rgb,src.a*a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,114 @@
+{
+ "id": "misturador-de-canais",
+ "name": "Misturador de canais",
+ "description": "Cada canal vira uma mistura dos três. Preto e branco com filtro, e looks.",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "rr",
+   "label": "do vermelho",
+   "type": "float",
+   "default": 1,
+   "min": -1,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "rg",
+   "label": "do verde",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "rb",
+   "label": "do azul",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "gr",
+   "label": "do vermelho",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "gg",
+   "label": "do verde",
+   "type": "float",
+   "default": 1,
+   "min": -1,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "gb",
+   "label": "do azul",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "br",
+   "label": "do vermelho",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "bg",
+   "label": "do verde",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "bb",
+   "label": "do azul",
+   "type": "float",
+   "default": 1,
+   "min": -1,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "monochrome_on",
+   "label": "Preto e branco",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "preserveLuma_on",
+   "label": "Preservar o brilho",
+   "type": "switch",
+   "default": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float rr;\nuniform float rg;\nuniform float rb;\nuniform float gr;\nuniform float gg;\nuniform float gb;\nuniform float br;\nuniform float bg;\nuniform float bb;\nuniform float monochrome_on;\nuniform float preserveLuma_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec3 normalizar(vec3 linha,bool ligado){\n    if(!ligado)return linha;\n    float soma=linha.r+linha.g+linha.b;\n    return soma>0.001?linha/soma:linha;\n}\nvoid _ac_main(){\n    vec4 color=_ac_tex(acScreenNorm);\n    vec3 c=clamp(color.rgb,0.0,1.0);\n    vec3 linhaR=normalizar(vec3(rr,rg,rb),(preserveLuma_on>0.5));\n    if((monochrome_on>0.5)){\n        float cinza=dot(c,linhaR);\n        fragColor=vec4(vec3(clamp(cinza,0.0,1.0)),color.a);\n        return;\n    }\n    vec3 linhaG=normalizar(vec3(gr,gg,gb),(preserveLuma_on>0.5));\n    vec3 linhaB=normalizar(vec3(br,bg,bb),(preserveLuma_on>0.5));\n    vec3 saida=vec3(dot(c,linhaR),dot(c,linhaG),dot(c,linhaB));\n    fragColor=vec4(clamp(saida,0.0,1.0),color.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

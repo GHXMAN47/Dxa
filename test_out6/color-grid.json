@@ -1,0 +1,73 @@
+{
+ "id": "color-grid",
+ "name": "Color Grid",
+ "description": "Amazing New Extra FX from the Modder",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "progressa",
+   "label": "Evolution",
+   "type": "float",
+   "default": 10,
+   "min": 0,
+   "max": 100,
+   "step": 0.05,
+   "percent": true
+  },
+  {
+   "id": "progressb",
+   "label": "Hue",
+   "type": "float",
+   "default": 2.5,
+   "min": 0,
+   "max": 100,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 10,
+   "min": 0,
+   "max": 20,
+   "step": 0.05,
+   "percent": true
+  },
+  {
+   "id": "bright",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1,
+   "min": 1,
+   "max": 3,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "blendMode",
+   "label": "Blendmode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "NORMAL",
+    "MULTIPLY",
+    "SCREEN"
+   ]
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float progressa;\nuniform float progressb;\nuniform float scale;\nuniform float bright;\nuniform float alpha;\nuniform int blendMode;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat2 _ac_layerToNorm(float2 uv) { float3 a = fromLayer * float3(float2(uv.x, 1.0 - uv.y) * layer, 1.0); return _ac_norm(a.xy / a.z - visible.xy); }\nmat2 rot2m(float a){\n    float s=sin(a);\n    float c=cos(a);\n    return mat2(c,-s,s,c);\n}\nvec2 l2s(vec2 v){\n    return (vec4(v,0.0,1.0)*acLayerToScreen).xy;\n}\nvoid _ac_main(){\n    vec4 texColor=_ac_tex(acScreenNorm);\n    vec4 texColorX=vec4(0.0,0.0,0.0,1.0)*texColor.a;\n    vec4 result;\n    vec2 px=4.0*(-acScreenNorm+scale*_ac_fc.xy)/acScreenSize.y;\n    float id=0.5+0.5*cos(progressa+sin(dot(floor(px+0.5),vec2(113.1,17.81)))*43758.545);\n    vec3 co=0.5+0.5*cos(progressb+2.0*id+vec3(0.0,1.0,2.0));\n    vec2 pa=smoothstep(0.0,0.2,id*(0.5+0.5*cos(6.2831*px)));\n    result=vec4(co*pa.x*pa.y,1.0);\n    vec4 factor=mix(texColorX,result,alpha);\n    vec4 resultfinal;\n    if(blendMode==0){\n        resultfinal=(factor*bright)*texColor.a;\n    }\n    else if(blendMode==1){\n        factor*=bright;\n        vec4 c=factor+vec4(1.0)*(1.0-factor.a);\n        resultfinal=vec4((texColor.rgb/max(texColor.a,1e-5))*c.rgb,1.0)*texColor.a;\n    }\n    else if(blendMode==2){\n        factor*=bright;\n        resultfinal=vec4(1.0-((1.0-(texColor.rgb/max(texColor.a,1e-5)))*(1.0-factor.rgb)),1.0)*texColor.a;\n    }\n    _ac_out=resultfinal;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float4 _ac_fc = float4(_ac_p.x, size.y - _ac_p.y, 0.5, 1.0);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float2 _ac_o = _ac_layerToNorm(float2(0.0));\n    float2 _ac_ex = _ac_layerToNorm(float2(1.0, 0.0)) - _ac_o;\n    float2 _ac_ey = _ac_layerToNorm(float2(0.0, 1.0)) - _ac_o;\n    float4x4 acLayerToScreen = float4x4(_ac_ex.x, _ac_ey.x, 0.0, _ac_o.x, _ac_ex.y, _ac_ey.y, 0.0, _ac_o.y, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

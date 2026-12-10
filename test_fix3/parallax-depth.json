@@ -1,0 +1,52 @@
+{
+ "id": "parallax-depth",
+ "name": "Parallax Depth",
+ "description": "Offsets the layer by luminance to fake depth. Bright areas push one way, dark the other.",
+ "category": "3d",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "amountX",
+   "label": "Horizontal",
+   "type": "float",
+   "default": 0.02,
+   "min": -0.2,
+   "max": 0.2,
+   "step": 0.001,
+   "section": "Parallax"
+  },
+  {
+   "id": "amountY",
+   "label": "Vertical",
+   "type": "float",
+   "default": 0,
+   "min": -0.2,
+   "max": 0.2,
+   "step": 0.001,
+   "section": "Parallax"
+  },
+  {
+   "id": "invert",
+   "label": "Invert Depth",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Parallax"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float amountX;\nuniform float amountY;\nuniform float invert;\nuniform float mixAmt;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    float a=max(src.a,1e-4);\n    float l=gmLum(src.rgb/a);\n    l=mix(l,1.0-l,invert);\n    vec2 o=vec2(amountX,amountY)*(l-0.5)*2.0*mixAmt;\n    _ac_out=_ac_tex(uv+o);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

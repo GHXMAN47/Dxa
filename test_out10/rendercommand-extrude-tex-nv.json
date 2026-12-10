@@ -1,0 +1,90 @@
+{
+ "id": "rendercommand-extrude-tex-nv",
+ "name": "Rendercommand Extrude Tex (NV)",
+ "description": "NodeVideo effect 'NodeVideo/RenderCommand_extrude_tex', decompiled do bundle .unity3d.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "_edge",
+   "label": "Edge",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_edge_color",
+   "label": "Edge Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "_is_text",
+   "label": "Is Text",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_text_color",
+   "label": "Text Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "_tint",
+   "label": "Tint",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "_material",
+   "label": "Material",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_reflection",
+   "label": "Reflection",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_panoramic_upside_down",
+   "label": "Panoramic Upside Down",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_reflection_mode",
+   "label": "Reflection Mode",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _edge;\nlayout(color) uniform half4 _edge_color;\nuniform float _is_text;\nlayout(color) uniform half4 _text_color;\nlayout(color) uniform half4 _tint;\nuniform float _material;\nuniform float _reflection;\nuniform float _panoramic_upside_down;\nuniform float _reflection_mode;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nbool u_xlatb7;\nbool u_xlatb12;\nbool u_xlatb17;\nvoid _ac_main (float2 acScreenNorm, vec4 u_xlat0, vec4 u_xlat1, vec3 u_xlat16_1, int u_xlati2, vec4 u_xlat3, bvec2 u_xlatb4, vec3 u_xlat7, float u_xlat8, float u_xlat12, float u_xlat13, float u_xlat17, float u_xlat18){\n    if(_material==0){\n        u_xlat0.xyz=_ac_tex(vs_TEXCOORD1.xy).xyz;\n        u_xlat16_1.xyz=max(u_xlat0.xyz,vec3(0.0,0.0,0.0));\n        u_xlat0.xyz=log2(u_xlat16_1.xyz);\n        u_xlat0.xyz=u_xlat0.xyz*vec3(0.416666657,0.416666657,0.416666657);\n        u_xlat0.xyz=exp2(u_xlat0.xyz);\n        u_xlat0.xyz=u_xlat0.xyz*vec3(1.05499995,1.05499995,1.05499995)+vec3(-0.0549999997,-0.0549999997,-0.0549999997);\n        u_xlat0.xyz=max(u_xlat0.xyz,vec3(0.0,0.0,0.0));\n        u_xlat0.w=1.0;\n        u_xlati2=0;\n    }\n    else {\n        u_xlatb7=_material==1;\n        if(u_xlatb7){\n            u_xlat0=_ac_tex(vs_TEXCOORD2.xyz);\n        }\n        else {\n            u_xlat7.x=dot(vs_TEXCOORD2.xyz,vs_TEXCOORD2.xyz);\n            u_xlat7.x=inversesqrt(u_xlat7.x);\n            u_xlat7.xyz=u_xlat7.xxx*vs_TEXCOORD2.yzx;\n            u_xlat3.x=-abs(u_xlat7.x)+1.0;\n            u_xlat3.x=sqrt(u_xlat3.x);\n            u_xlat8=abs(u_xlat7.x)*-0.0187292993+0.0742610022;\n            u_xlat8=u_xlat8*abs(u_xlat7.x)+-0.212114394;\n            u_xlat8=u_xlat8*abs(u_xlat7.x)+1.57072878;\n            u_xlat13=u_xlat3.x*u_xlat8;\n            u_xlat13=u_xlat13*-2.0+3.14159274;\n            u_xlatb4.xy=lessThan(u_xlat7.xzxx,(-u_xlat7.xzxx)).xy;\n            u_xlat7.x=u_xlatb4.x?u_xlat13:float(0.0);\n            u_xlat3.y=u_xlat8*u_xlat3.x+u_xlat7.x;\n            u_xlat7.x=min(abs(u_xlat7.z),abs(u_xlat7.y));\n            u_xlat13=max(abs(u_xlat7.z),abs(u_xlat7.y));\n            u_xlat13=float(1.0)/u_xlat13;\n            u_xlat7.x=u_xlat7.x*u_xlat13;\n            u_xlat13=u_xlat7.x*u_xlat7.x;\n            u_xlat18=u_xlat13*0.0208350997+-0.0851330012;\n            u_xlat18=u_xlat13*u_xlat18+0.180141002;\n            u_xlat18=u_xlat13*u_xlat18+-0.330299497;\n            u_xlat13=u_xlat13*u_xlat18+0.999866009;\n            u_xlat18=u_xlat7.x*u_xlat13;\n            u_xlatb4.x=abs(u_xlat7.z)<abs(u_xlat7.y);\n            u_xlat18=u_xlat18*-2.0+1.57079637;\n            u_xlat18=u_xlatb4.x?u_xlat18:float(0.0);\n            u_xlat7.x=u_xlat7.x*u_xlat13+u_xlat18;\n            u_xlat13=u_xlatb4.y?-3.14159274:float(0.0);\n            u_xlat7.x=u_xlat7.x+u_xlat13;\n            u_xlat13=min(u_xlat7.z,u_xlat7.y);\n            u_xlat12=max(u_xlat7.z,u_xlat7.y);\n            u_xlatb17=u_xlat13<(-u_xlat13);\n            u_xlatb12=u_xlat12>=(-u_xlat12);\n            u_xlatb12=u_xlatb12&&u_xlatb17;\n            u_xlat3.x=(u_xlatb12)?(-u_xlat7.x):u_xlat7.x;\n            u_xlat7.xy=(-u_xlat3.xy)*vec2(0.159154937,0.318309873)+vec2(0.5,1.0);\n            u_xlatb17=1.0<u_xlat7.x;\n            if(u_xlatb17){\n                fragColor=vec4(0.0,0.0,0.0,1.0);\n                return;\n            }\n            u_xlatb17=u_xlat7.x>=(-u_xlat7.x);\n            u_xlat7.x=fract(abs(u_xlat7.x));\n            u_xlat3.x=(u_xlatb17)?u_xlat7.x:(-u_xlat7.x);\n            u_xlatb7=0<_panoramic_upside_down;\n            u_xlat17=(-u_xlat7.y)+1.0;\n            u_xlat3.y=(u_xlatb7)?u_xlat17:u_xlat7.y;\n            u_xlat0=_ac_tex(u_xlat3.xy);\n        }\n        u_xlati2=_reflection_mode;\n    }\n    u_xlatb7=_edge!=0;\n    u_xlatb12=0.5<vs_COLOR0.w;\n    u_xlatb7=u_xlatb12&&u_xlatb7;\n    if(u_xlatb7){\n        u_xlat7.xyz=_edge_color.xyz*vec3(0.305306017,0.305306017,0.305306017)+vec3(0.682171106,0.682171106,0.682171106);\n        u_xlat7.xyz=_edge_color.xyz*u_xlat7.xyz+vec3(0.0125228781,0.0125228781,0.0125228781);\n        u_xlat1.xyz=u_xlat7.xyz*_edge_color.xyz;\n        u_xlat1.w=1.0;\n        u_xlat3=u_xlat0*u_xlat1;\n        u_xlat3=u_xlat3*vec4(vec4(_reflection,_reflection,_reflection,_reflection));\n        u_xlat7.xyz=u_xlat0.xyz*u_xlat0.xyz;\n        u_xlat1.xyz=u_xlat7.xyz*vec3(vec3(_reflection,_reflection,_reflection))+u_xlat1.xyz;\n        u_xlat1.w=1.0;\n        fragColor=(int(u_xlati2)!=0)?u_xlat1:u_xlat3;\n        return;\n    }\n    u_xlatb7=_is_text==1;\n    if(u_xlatb7){\n        if(u_xlati2==0){\n            u_xlat1=_text_color*_tint;\n            u_xlat1=u_xlat0*u_xlat1;\n            fragColor=u_xlat1*vec4(vec4(_reflection,_reflection,_reflection,_reflection));\n            return;\n        }\n        else {\n            u_xlat7.xyz=u_xlat0.xyz*u_xlat0.xyz;\n            u_xlat7.xyz=u_xlat7.xyz*_tint.xyz;\n            fragColor.xyz=u_xlat7.xyz*vec3(vec3(_reflection,_reflection,_reflection))+_text_color.xyz;\n            fragColor.w=_text_color.w;\n            return;\n        }\n    }\n    u_xlat7.xyz=_ac_tex(acScreenNorm.xy).xyz;\n    if(u_xlati2==0){\n        u_xlat3.xyz=u_xlat7.xyz*_tint.xyz;\n        u_xlat3.xyz=u_xlat0.xyz*u_xlat3.xyz;\n        fragColor.xyz=u_xlat3.xyz*vec3(vec3(_reflection,_reflection,_reflection));\n        fragColor.w=1.0;\n        return;\n    }\n    else {\n        u_xlat0.xyz=u_xlat0.xyz*u_xlat0.xyz;\n        u_xlat0.xyz=u_xlat0.xyz*_tint.xyz;\n        fragColor.xyz=u_xlat0.xyz*vec3(vec3(_reflection,_reflection,_reflection))+u_xlat7.xyz;\n        fragColor.w=1.0;\n        return;\n    }\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    vec4 u_xlat0 = vec4(0);\n    vec4 u_xlat1 = vec4(0);\n    vec3 u_xlat16_1 = vec3(0);\n    int u_xlati2 = int(0);\n    vec4 u_xlat3 = vec4(0);\n    bvec2 u_xlatb4 = bvec2(0);\n    vec3 u_xlat7 = vec3(0);\n    float u_xlat8 = float(0);\n    float u_xlat12 = float(0);\n    float u_xlat13 = float(0);\n    float u_xlat17 = float(0);\n    float u_xlat18 = float(0);\n    _ac_main(acScreenNorm, u_xlat0, u_xlat1, u_xlat16_1, u_xlati2, u_xlat3, u_xlatb4, u_xlat7, u_xlat8, u_xlat12, u_xlat13, u_xlat17, u_xlat18);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

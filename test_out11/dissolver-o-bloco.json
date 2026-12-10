@@ -1,0 +1,72 @@
+{
+ "id": "dissolver-o-bloco",
+ "name": "Dissolver o bloco",
+ "description": "Remove aleatoriamente pedaços retangulares da camada alinhados a uma grade, deixando-os transparentes. Anime a Intensidade para sumir com mais e mais blocos ao longo do tempo (o Block Dissolve do Alight Motion).",
+ "category": "opacity",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "amount",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 0.75,
+   "min": 0,
+   "max": 1,
+   "step": 0.005
+  },
+  {
+   "id": "size_",
+   "label": "Tamanho",
+   "type": "float",
+   "default": 10,
+   "min": 1,
+   "max": 500,
+   "step": 1
+  },
+  {
+   "id": "stretch",
+   "label": "Esticar",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 0.01,
+   "min": 0.01,
+   "max": 10
+  },
+  {
+   "id": "seed",
+   "label": "Semente",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 5,
+   "step": 0.01
+  },
+  {
+   "id": "fade",
+   "label": "Desaparecer",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "offset",
+   "label": "Deslocamento",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": -9999,
+   "max": 9999
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float amount;\nuniform float size_;\nuniform float2 stretch;\nuniform float seed;\nuniform float fade;\nuniform float2 offset;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat2 acTela(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat rand(vec2 co){\n    float a=719.310;\n    float b=178.233;\n    float c=33758.5453;\n    float dt=dot(co.xy,vec2(a,b));\n    float sn=mod(dt,3.14);\n    return fract(sin(sn)*c);\n}\nvec2 naTela(vec2 uv){\n    vec2 t=acEntradaDePe==1?uv:acTela(uv);\n    return vec2(t.x,1.0-t.y);\n}\nvoid _ac_main (float2 acScreenSize, float2 acScreenNorm, float2 acTamanhoDaTela, float2 acTamanhoDaCamada, float2 acLayerSize, float2 acLayerCenter, float2 acLayerPivot, float2 acLayerCenterNorm){\n    vec4 texColor=_ac_tex(acScreenNorm);\n    vec2 acScreenSize=acTamanhoDaTela;\n    vec2 acLayerCenter=acCentroDaCamadaPx;\n    vec2 acLayerSize=acTamanhoDaCamada;\n    vec2 st=floor((naTela(acScreenNorm)*acScreenSize)-acLayerCenter)/acLayerSize;\n    float t=seed*3197.3791;\n    t=mod(t,2.8)+2.7;\n    float tileSize=min(acLayerSize.x,acLayerSize.y)/size_;\n    st.x*=acLayerSize.x/acLayerSize.y;\n    st-=offset/1000.0;\n    st*=tileSize;\n    st.x/=stretch.x;\n    st.y/=stretch.y;\n    st=floor(st);\n    float r=rand(st*t);\n    float adjFade=max(fade,0.00001);\n    float adjAmount=amount;\n    adjAmount-=0.5;\n    adjAmount*=1.0+(adjFade*2.0);\n    adjAmount+=0.5;\n    r=smoothstep(adjAmount-adjFade,adjAmount+adjFade,r);\n    fragColor=vec4(texColor.rgb,texColor.a*r);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float2 acTamanhoDaTela = size;\n    float2 acTamanhoDaCamada = max(layer, float2(1e-6));\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float2 acLayerCenter = _ac_c.xy / _ac_c.z - visible.xy;\n    float2 acLayerPivot = acLayerCenter;\n    float2 acLayerCenterNorm = _ac_norm(acLayerCenter);\n    _ac_main(acScreenSize, acScreenNorm, acTamanhoDaTela, acTamanhoDaCamada, acLayerSize, acLayerCenter, acLayerPivot, acLayerCenterNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

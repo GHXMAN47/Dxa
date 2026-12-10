@@ -1,0 +1,22 @@
+{
+ "id": "procedural-plasma-isolines",
+ "name": "Procedural Plasma Isolines",
+ "description": "Glowing morphing isolines over evolving background (official AM style)",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float alpha;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat rand3(vec3 st){\n    return fract(sin(dot(st,vec3(12.9898,78.233,45.543)))*43758.5453123);\n}\nfloat noise3(vec3 st){\n    vec3 i=floor(st);\n    vec3 f=fract(st);\n    vec3 u=f*f*(3.0-2.0*f);\n    float a=rand3(i);\n    float b=rand3(i+vec3(1.0,0.0,0.0));\n    float c=rand3(i+vec3(0.0,1.0,0.0));\n    float d=rand3(i+vec3(1.0,1.0,0.0));\n    float e=rand3(i+vec3(0.0,0.0,1.0));\n    float f0=rand3(i+vec3(1.0,0.0,1.0));\n    float g=rand3(i+vec3(0.0,1.0,1.0));\n    float h=rand3(i+vec3(1.0,1.0,1.0));\n    float bottom=mix(mix(a,b,u.x),mix(c,d,u.x),u.y);\n    float top=mix(mix(e,f0,u.x),mix(g,h,u.x),u.y);\n    return mix(bottom,top,u.z);\n}\nfloat fbm6(vec3 st){\n    float v=0.0;\n    float amp=0.5;\n    v+=amp*noise3(st);\n    st*=2.0;\n    amp*=0.5;\n    v+=amp*noise3(st);\n    st*=2.0;\n    amp*=0.5;\n    v+=amp*noise3(st);\n    st*=2.0;\n    amp*=0.5;\n    v+=amp*noise3(st);\n    st*=2.0;\n    amp*=0.5;\n    v+=amp*noise3(st);\n    st*=2.0;\n    amp*=0.5;\n    v+=amp*noise3(st);\n    return v;\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    uv.x*=acScreenSize.x/max(acScreenSize.y,1.0);\n    float time_=acTime*0.25;\n    float bgN=fbm6(vec3(uv*0.8,time_));\n    vec3 col=vec3(0.05,0.10,0.20);\n    col=mix(col,vec3(0.10,0.35,0.40),smoothstep(0.4,0.6,bgN));\n    col=mix(col,vec3(0.70,0.50,0.40),smoothstep(0.65,0.8,bgN));\n    float lineN=fbm6(vec3(uv*1.4,time_*1.5));\n    float iso=fract(lineN*5.0);\n    float dline=min(iso,1.0-iso);\n    float line=smoothstep(0.03,0.02,dline);\n    line+=smoothstep(0.10,0.00,dline)*0.4;\n    vec3 finalRGB=col+line*vec3(1.0,0.95,0.90);\n    float a=_ac_tex(acScreenNorm).a*alpha;\n    _ac_out=vec4(finalRGB,1.0)*a;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenSize, acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

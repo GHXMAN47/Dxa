@@ -1,0 +1,107 @@
+{
+ "id": "hextile",
+ "name": "Hextile",
+ "description": "",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "position",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "size_",
+   "label": "Size",
+   "type": "float",
+   "default": 30,
+   "min": 0.5,
+   "max": 200,
+   "step": 0.1
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "float",
+   "default": 1,
+   "min": 0.01,
+   "max": 10,
+   "step": 0.01
+  },
+  {
+   "id": "lineWidth",
+   "label": "Line Width",
+   "type": "float",
+   "default": 0.05,
+   "min": 0,
+   "max": 1,
+   "step": 0.005
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0.05,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0,
+   "min": 0,
+   "max": 3600,
+   "step": 0.5
+  },
+  {
+   "id": "maskToLayer_on",
+   "label": "Masktolayer",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "texCrop",
+   "label": "Crop",
+   "type": "float",
+   "default": 1,
+   "min": 0.005,
+   "max": 4,
+   "step": 0.001
+  },
+  {
+   "id": "texTwirl",
+   "label": "Twirl",
+   "type": "angle",
+   "default": 0,
+   "min": -3600,
+   "max": 3600,
+   "step": 0.1
+  },
+  {
+   "id": "edges_ix",
+   "label": "Edges",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Edges Transparent",
+    "Edges Tile"
+   ]
+  },
+  {
+   "id": "screenSpace_on",
+   "label": "Screenspace",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float2 position;\nuniform float size_;\nuniform float stretch;\nuniform float lineWidth;\nuniform float feather;\nuniform float angle;\nuniform float maskToLayer_on;\nuniform float texCrop;\nuniform float texTwirl;\nuniform int edges_ix;\nint edges_v;\nint _ac_edges(int k) { if (k == 0) return 2; return 3; }\nuniform float screenSpace_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat2 _ac_layerToNorm(float2 uv) { float3 a = fromLayer * float3(float2(uv.x, 1.0 - uv.y) * layer, 1.0); return _ac_norm(a.xy / a.z - visible.xy); }\nconst float PI=3.14159;\nconst float ulp=PI/240.0;\nconst vec2 hexRatio=vec2(1.0,1.73);\nconst vec2 hexRatioNorm=normalize(hexRatio);\nfloat hexDist(vec2 p){\n    return max(dot(abs(p),hexRatioNorm),abs(p.x));\n}\nvoid hexTile(vec2 st,out vec2 uv,out vec2 huv,out vec2 id){\n    vec2 grid=mod(st,hexRatio)-hexRatio/2.0;\n    vec2 offsetGrid=mod(st-hexRatio/2.0,hexRatio)-hexRatio/2.0;\n    uv=length(grid)<length(offsetGrid)?grid:offsetGrid;\n    huv=vec2(atan(uv.x,uv.y),(0.5-hexDist(uv))*2.0);\n    id=vec2(st.x-uv.x,st.y-uv.y);\n}\nmat2 rot(float a){\n    float c=cos(a);\n    float s=sin(a);\n    return mat2(c,-s,s,c);\n}\nvec2 l2s(vec2 v,mat4 acLTS){\n    return (vec4(v,0.0,1.0)*acLTS).xy;\n}\nvoid _ac_main(){\n    vec2 st;\n    if((screenSpace_on>0.5)){\n        st=acScreenNorm;\n        st-=0.5;\n        st.x*=acScreenSize.x/acScreenSize.y;\n    }\n    else {\n        st=acLayerNorm;\n        st-=0.5;\n        st.x*=acLayerSize.x/acLayerSize.y;\n    }\n    vec2 scale=vec2(size_/100.0,size_/100.0*stretch);\n    vec2 pos=(position/500.0)*vec2(1.0,-1.0);\n    st/=scale;\n    st*=rot(angle*0.0174533);\n    pos*=rot(-angle*0.0174533);\n    vec2 modPos=mod(pos,hexRatio*2.0);\n    vec2 basePos=pos-modPos;\n    vec2 stepPos=basePos;\n    st-=modPos;\n    vec2 uv;\n    vec2 huv;\n    vec2 id;\n    hexTile(st,uv,huv,id);\n    id-=stepPos;\n    id+=1000.0;\n    float pp=lineWidth;\n    pp=((pp-0.5)*(1.0+feather))+0.5;\n    float p=smoothstep(pp-feather/2.0,pp+feather/2.0,huv.y);\n    vec4 color;\n    float texTwirlRad=texTwirl*0.0174533;\n    float texTwirlCos=cos(texTwirlRad);\n    float texTwirlSin=sin(texTwirlRad);\n    mat2 texTwirlRot=mat2(texTwirlCos,-texTwirlSin,texTwirlSin,texTwirlCos);\n    uv*=texCrop;\n    uv*=texTwirlRot;\n    uv.x/=acLayerSize.x/acLayerSize.y;\n    if(edges_v==3){\n        uv+=0.5;\n        uv=mod(uv,vec2(1.0));\n        uv-=0.5;\n        uv*=1.0-2.0/min(acLayerSize.x,acLayerSize.y);\n    }\n    uv+=0.5;\n    uv=l2s(uv,acLayerToScreen);\n    color=_ac_tex(uv);\n    if((maskToLayer_on>0.5)){\n        p*=_ac_tex(acScreenNorm).a;\n    }\n    color*=p;\n    _ac_out=color;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    float2 _ac_o = _ac_layerToNorm(float2(0.0));\n    float2 _ac_ex = _ac_layerToNorm(float2(1.0, 0.0)) - _ac_o;\n    float2 _ac_ey = _ac_layerToNorm(float2(0.0, 1.0)) - _ac_o;\n    float4x4 acLayerToScreen = float4x4(_ac_ex.x, _ac_ey.x, 0.0, _ac_o.x, _ac_ex.y, _ac_ey.y, 0.0, _ac_o.y, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0);\n    edges_v = _ac_edges(edges_ix);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

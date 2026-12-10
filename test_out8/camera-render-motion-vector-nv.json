@@ -1,0 +1,11 @@
+{
+ "id": "camera-render-motion-vector-nv",
+ "name": "Camera Render Motion Vector (NV)",
+ "description": "NodeVideo effect 'NodeVideo/Camera_render_motion_vector', decompiled do bundle .unity3d.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nvoid _ac_main (vec2 u_xlat0, vec2 u_xlat2){\n    u_xlat0.xy=vs_TEXCOORD1.xy/vs_TEXCOORD1.ww;\n    u_xlat0.xy=u_xlat0.xy+vec2(1.0,1.0);\n    u_xlat0.xy=u_xlat0.xy*vec2(0.5,0.5);\n    u_xlat2.xy=acScreenNorm.xy/acScreenNorm.ww;\n    u_xlat2.xy=u_xlat2.xy+vec2(1.0,1.0);\n    u_xlat0.xy=u_xlat2.xy*vec2(0.5,0.5)+(-u_xlat0.xy);\n    fragColor.xy=abs(u_xlat0.xy);\n    fragColor.zw=vec2(0.0,1.0);\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    vec2 u_xlat0 = vec2(0);\n    vec2 u_xlat2 = vec2(0);\n    _ac_main(acScreenNorm, u_xlat0, u_xlat2);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

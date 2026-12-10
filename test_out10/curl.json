@@ -1,0 +1,59 @@
+{
+ "id": "curl",
+ "name": "Curl",
+ "description": "",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "offset",
+   "label": "Offset",
+   "type": "float",
+   "default": 0.5,
+   "min": -0.5,
+   "max": 1.5,
+   "step": 0.001
+  },
+  {
+   "id": "radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 50,
+   "step": 0.001
+  },
+  {
+   "id": "curlFrom",
+   "label": "Curlfrom",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Left",
+    "Right"
+   ]
+  },
+  {
+   "id": "curlDirection",
+   "label": "Direction",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Up",
+    "Down"
+   ]
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "float",
+   "default": 1,
+   "min": 0.01,
+   "max": 50,
+   "step": 0.001
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float offset;\nuniform float radius;\nuniform float curlFrom;\nuniform float curlDirection;\nuniform float stretch;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat2 _ac_layerToNorm(float2 uv) { float3 a = fromLayer * float3(float2(uv.x, 1.0 - uv.y) * layer, 1.0); return _ac_norm(a.xy / a.z - visible.xy); }\nvec2 l2s(vec2 v){\n    return (vec4(v,0.0,1.0)*acLayerToScreen).xy;\n}\nvoid _ac_main (float2 acLayerSize, float2 acLayerNorm, float4x4 acLayerToScreen){\n    vec2 st=acLayerNorm;\n    vec2 adjCenter;\n    if(curlDirection==0){\n        adjCenter=vec2(offset,-radius);\n    }\n    else {\n        adjCenter=vec2(offset,1.0+radius);\n    }\n    adjCenter.y=1.0-adjCenter.y;\n    vec2 dd=st-adjCenter;\n    dd.x*=acLayerSize.x/acLayerSize.y;\n    float circ=2.0*3.1415926536*radius/(acLayerSize.x/acLayerSize.y)*stretch;\n    float a=0.5-(atan(dd.x,dd.y)/(2.0*3.1415926536));\n    float r=length(dd);\n    bool top=(curlDirection==1);\n    bool right=(curlFrom==0);\n    float cline=smoothstep(1.0-(float2(2.0) / acLayerSize.y),1.0,1.0-abs(radius-length(dd)));\n    if(top){\n        float topY=adjCenter.y+radius;\n        a=mod(a-0.500,1.0);\n        float arcDist=a*circ;\n        if(right){\n            vec2 v=vec2(adjCenter.x-(arcDist),topY+(r-radius));\n            if(st.x<adjCenter.x||st.y<topY){\n                st=v;\n            }\n        }\n        else {\n            vec2 v=vec2((circ-arcDist+adjCenter.x),topY+(r-radius));\n            if(st.x>adjCenter.x||st.y<topY){\n                st=v;\n            }\n        }\n    }\n    else {\n        float bottomY=adjCenter.y-radius;\n        float arcDist=a*circ;\n        if(right){\n            vec2 v=vec2(adjCenter.x-(circ-arcDist),bottomY-(r-radius));\n            if(st.x<adjCenter.x||st.y>bottomY){\n                st=v;\n            }\n        }\n        else {\n            vec2 v=vec2(arcDist+adjCenter.x,bottomY-(r-radius));\n            if(st.x>adjCenter.x||st.y>bottomY){\n                st=v;\n            }\n        }\n    }\n    float inside=step(0.0,st.x)*step(st.x,1.0)*step(0.0,st.y)*step(st.y,1.0)*step(radius,r);\n    vec4 result=_ac_tex(l2s(st))*inside;\n    vec4 circleColor=vec4(0.2,0.6,0.9,1.0);\n    float circleAlpha=acShowGuides?0.5:0.0;\n    _ac_out=mix(result,circleColor,cline*circleAlpha);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    float2 _ac_o = _ac_layerToNorm(float2(0.0));\n    float2 _ac_ex = _ac_layerToNorm(float2(1.0, 0.0)) - _ac_o;\n    float2 _ac_ey = _ac_layerToNorm(float2(0.0, 1.0)) - _ac_o;\n    float4x4 acLayerToScreen = float4x4(_ac_ex.x, _ac_ey.x, 0.0, _ac_o.x, _ac_ex.y, _ac_ey.y, 0.0, _ac_o.y, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0);\n    _ac_main(acLayerSize, acLayerNorm, acLayerToScreen);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,49 @@
+{
+ "id": "starry-planes",
+ "name": "Starry Planes",
+ "description": "Port of Shadertoy 'Starry planes' with tone mapping",
+ "category": "3d",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 1,
+   "min": -4,
+   "max": 4,
+   "step": 0.01
+  },
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 5,
+   "step": 0.01
+  },
+  {
+   "id": "exposure",
+   "label": "Exposure",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 4,
+   "step": 0.01
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float speed;\nuniform float intensity;\nuniform float exposure;\nuniform float opacity;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst float PI=3.14159265358979323846264;\nmat2 ROT(float a){\n    float c=cos(a),s=sin(a);\n    return mat2(c,s,-s,c);\n}\nvec3 aces_approx(vec3 v){\n    v=max(v,0.0);\n    v*=0.6;\n    float a=2.51;\n    float b=0.03;\n    float c=2.43;\n    float d=0.59;\n    float e=0.14;\n    return clamp((v*(a*v+b))/(v*(c*v+d)+e),0.0,1.0);\n}\nconst float planeDist=0.5;\nconst float furthest=16.0;\nconst float fadeFrom=8.0;\nconst vec2 pathA=vec2(0.31,0.41);\nconst vec2 pathB=vec2(1.0,0.7071067811865476);\nvec3 offsetf(float z){\n    return vec3(pathB*sin(pathA*z),z);\n}\nvec3 doffsetf(float z){\n    return vec3(pathA*pathB*cos(pathA*z),1.0);\n}\nvec3 ddoffsetf(float z){\n    return vec3(-pathA*pathA*pathB*sin(pathA*z),0.0);\n}\nvec4 alphaBlend(vec4 back,vec4 front){\n    float w=front.w+back.w*(1.0-front.w);\n    vec3 xyz=(front.xyz*front.w+back.xyz*back.w*(1.0-front.w))/max(w,1e-6);\n    return (w>0.0)?vec4(xyz,w):vec4(0.0);\n}\nfloat pmin(float a,float b,float k){\n    float h=clamp(0.5+0.5*(b-a)/k,0.0,1.0);\n    return mix(b,a,h)-k*h*(1.0-h);\n}\nfloat pabs(float a,float k){\n    return -pmin(a,-a,k);\n}\nfloat star5(vec2 p,float r,float rf,float sm){\n    p=-p;\n    const vec2 k1=vec2(0.809016994375,-0.587785252292);\n    const vec2 k2=vec2(-k1.x,k1.y);\n    p.x=abs(p.x);\n    p-=2.0*max(dot(k1,p),0.0)*k1;\n    p-=2.0*max(dot(k2,p),0.0)*k2;\n    p.x=pabs(p.x,sm);\n    p.y-=r;\n    vec2 ba=rf*vec2(-k1.y,k1.x)-vec2(0,1);\n    float h=clamp(dot(p,ba)/dot(ba,ba),0.0,r);\n    return length(p-ba*h)*sign(p.y*ba.x-p.x*ba.y);\n}\nvec3 palette(float n){\n    return 0.5+0.5*sin(vec3(0.0,1.0,2.0)+n);\n}\nvec4 plane(vec3 ro,vec3 rd,vec3 pp,vec3 npp,float pd,vec3 cp,vec3 off,float n){\n    float aa=3.0*pd*distance(pp.xy,npp.xy);\n    vec4 col=vec4(0.0);\n    vec2 p2=pp.xy;\n    p2-=offsetf(pp.z).xy;\n    vec2 doff=ddoffsetf(pp.z).xz;\n    vec2 ddoff=doffsetf(pp.z).xz;\n    float dd=dot(doff,ddoff);\n    p2=ROT(dd*PI*5.0)*p2;\n    float d0=star5(p2,0.45,1.6,0.2)-0.02;\n    float d1=d0-0.01;\n    float d2=length(p2);\n    const float colp=PI*100.0;\n    float colaa=aa*200.0;\n    col.xyz=palette(0.5*n+2.0*d2)*mix(0.5/(d2*d2),1.0,smoothstep(-0.5+colaa,0.5+colaa,sin(d2*colp)))/max(3.0*d2*d2,1e-1);\n    col.xyz=mix(col.xyz,vec3(2.0),smoothstep(aa,-aa,d1));\n    col.w=smoothstep(aa,-aa,-d0);\n    return col;\n}\nvec3 colorfn(vec3 ww,vec3 uu,vec3 vv,vec3 ro,vec2 p,vec2 iResolution){\n    vec2 np=p+1.0/iResolution.xy;\n    float rdd=1.75;\n    vec3 rd=normalize(p.x*uu+p.y*vv+rdd*ww);\n    vec3 nrd=normalize(np.x*uu+np.y*vv+rdd*ww);\n    float nz=floor(ro.z/planeDist);\n    vec4 acol=vec4(0.0);\n    vec3 aro=ro;\n    float apd=0.0;\n    for(float i=1.0; i<=furthest; i+=1.0){\n        if(acol.w>0.95)break;\n        float pz=planeDist*nz+planeDist*i;\n        float lpd=(pz-aro.z)/rd.z;\n        float npd=(pz-aro.z)/nrd.z;\n        float cpd=(pz-aro.z)/ww.z;\n        vec3 pp=aro+rd*lpd;\n        vec3 npp=aro+nrd*npd;\n        vec3 cp=aro+ww*cpd;\n        apd+=lpd;\n        vec3 off=offsetf(pp.z);\n        float dz=pp.z-ro.z;\n        float fadeIn=smoothstep(planeDist*furthest,planeDist*fadeFrom,dz);\n        float fadeOut=smoothstep(0.0,planeDist*0.1,dz);\n        float fadeOutRI=smoothstep(0.0,planeDist*1.0,dz);\n        float ri=mix(1.0,0.9,fadeOutRI*fadeIn);\n        vec4 pcol=plane(ro,rd,pp,npp,apd,cp,off,nz+i);\n        pcol.w*=fadeOut*fadeIn;\n        acol=alphaBlend(pcol,acol);\n        aro=pp;\n    }\n    return acol.xyz*acol.w;\n}\nvoid _ac_main(){\n    vec2 fragCoord=acScreenNorm*acScreenSize;\n    vec2 iResolution=acScreenSize;\n    float iTime=acTime*speed;\n    vec2 r=iResolution.xy;\n    vec2 q=fragCoord/r;\n    vec2 pp=-1.0+2.0*q;\n    vec2 p=pp;\n    p.x*=r.x/max(r.y,1.0);\n    float tm=planeDist*iTime;\n    vec3 ro=offsetf(tm);\n    vec3 dro=doffsetf(tm);\n    vec3 ddro=ddoffsetf(tm);\n    vec3 ww=normalize(dro);\n    vec3 uu=normalize(cross(vec3(0.0,1.0,0.0)+ddro,ww));\n    vec3 vv=cross(ww,uu);\n    vec3 col=colorfn(ww,uu,vv,ro,p,iResolution);\n    col=aces_approx(col*exposure)*intensity;\n    col=sqrt(max(col,0.0));\n    vec4 base=_ac_tex(acScreenNorm);\n    vec4 outC=vec4(col,1.0)*opacity;\n    outC=base*(1.0-outC.a)+outC;\n    _ac_out=outC;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

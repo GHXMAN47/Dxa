@@ -1,0 +1,32 @@
+{
+ "id": "twinkle-stars-capcut",
+ "name": "Twinkle Stars (CapCut)",
+ "description": "Estrelas piscando em três camadas.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "density",
+   "label": "Densidade",
+   "type": "float",
+   "default": 0.7,
+   "min": 0,
+   "max": 1.5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 1.5,
+   "min": 0,
+   "max": 5,
+   "step": 0.05,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float density;\nuniform float speed;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat hash(vec2 p){\n    return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);\n}\nfloat stars(vec2 uv,float scale,float seed){\n    uv*=scale;\n    vec2 i=floor(uv);\n    vec2 f=fract(uv)-0.5;\n    float r=hash(i+seed);\n    float t=sin(acTime*speed*(1.0+r*3.0)+r*20.0)*0.5+0.5;\n    float d=length(f);\n    return smoothstep(0.08,0.0,d)*step(0.92,r)*t;\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm*vec2(acAspect,1.0);\n    vec4 src=_ac_tex(acScreenNorm);\n    float s=stars(uv,40.0,1.0)+stars(uv,60.0,2.0)*0.8+stars(uv,90.0,3.0)*0.6;\n    s*=density;\n    vec3 col=src.rgb+vec3(1.0,1.0,0.95)*s;\n    fragColor=vec4(col,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

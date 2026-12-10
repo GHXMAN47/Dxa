@@ -1,0 +1,88 @@
+{
+ "id": "s-warpwaves",
+ "name": "S_WarpWaves",
+ "description": "O Warp Waves do Sapphire: a camada ondula em ondas retas, com direção, deslocamento e fase animável, igual ao After Effects.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "amplitude",
+   "label": "Amplitude",
+   "type": "float",
+   "default": 0.099991,
+   "min": -10,
+   "max": 10,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "frequency",
+   "label": "Frequency",
+   "type": "float",
+   "default": 8,
+   "min": 0.1,
+   "max": 200,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": -45,
+   "min": -3600,
+   "max": 3600,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "displaceAngle",
+   "label": "Displace Angle",
+   "type": "angle",
+   "default": -90,
+   "min": -3600,
+   "max": 3600,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "phaseStart",
+   "label": "Phase Start",
+   "type": "float",
+   "default": 0,
+   "min": -1000,
+   "max": 1000,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "phaseSpeed",
+   "label": "Phase Speed",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "zDist",
+   "label": "Z Dist",
+   "type": "float",
+   "default": 1,
+   "min": 0.001,
+   "max": 20,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "useFilter_on",
+   "label": "Filter",
+   "type": "switch",
+   "default": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float amplitude;\nuniform float frequency;\nuniform float angle;\nuniform float displaceAngle;\nuniform float phaseStart;\nuniform float phaseSpeed;\nuniform float zDist;\nuniform float useFilter_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    fragColor=_ac_tex(acScreenNorm);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

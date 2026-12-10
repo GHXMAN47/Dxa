@@ -1,0 +1,143 @@
+{
+ "id": "ominodiff",
+ "name": "Ominodiff",
+ "description": "",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0,
+   "min": 0,
+   "max": 3600,
+   "step": 0.5
+  },
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0.01,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "steps",
+   "label": "Steps",
+   "type": "float",
+   "default": 35,
+   "min": 1,
+   "max": 200,
+   "step": 1
+  },
+  {
+   "id": "errorWeight",
+   "label": "Error Weight",
+   "type": "float",
+   "default": 0.75,
+   "min": 0,
+   "max": 10,
+   "step": 0.001
+  },
+  {
+   "id": "errorFalloff",
+   "label": "Weight Falloff",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "palette_ix",
+   "label": "Palette",
+   "type": "choice",
+   "default": 2,
+   "options": [
+    "Black White",
+    "Rgb Posterize 2 Levels",
+    "Rgb Posterize 3 Levels",
+    "Rgb Posterize 4 Levels",
+    "Gray 3 Levels",
+    "Gray 4 Levels",
+    "Cga Green Red Yellow",
+    "Cga Cyan Magenta White",
+    "Cga Blue Cyan Magenta White",
+    "Saturate And Posterize",
+    "Custom 2Color",
+    "Custom 3Color",
+    "Custom 4Color",
+    "Custom 5Color",
+    "Custom 6Color"
+   ]
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "blendMode",
+   "label": "Blendmode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Normal",
+    "Multiply",
+    "Screen"
+   ]
+  },
+  {
+   "id": "color1",
+   "label": "Color1",
+   "type": "color",
+   "default": "#ff000000",
+   "section": "Custom Palette"
+  },
+  {
+   "id": "color2",
+   "label": "Color2",
+   "type": "color",
+   "default": "#ff5555ff",
+   "section": "Custom Palette"
+  },
+  {
+   "id": "color3",
+   "label": "Color3",
+   "type": "color",
+   "default": "#ff55ff55",
+   "section": "Custom Palette"
+  },
+  {
+   "id": "color4",
+   "label": "Color4",
+   "type": "color",
+   "default": "#ff55ffff",
+   "section": "Custom Palette"
+  },
+  {
+   "id": "color5",
+   "label": "Color5",
+   "type": "color",
+   "default": "#ffff5555",
+   "section": "Custom Palette"
+  },
+  {
+   "id": "color6",
+   "label": "Color6",
+   "type": "color",
+   "default": "#ffff55ff",
+   "section": "Custom Palette"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float angle;\nuniform float strength;\nuniform float steps;\nuniform float errorWeight;\nuniform float errorFalloff;\nuniform float palette_ix;\nint _ac_palette(int k) { if (k == 0) return 0; if (k == 1) return 1; if (k == 2) return 2; if (k == 3) return 3; if (k == 4) return 4; if (k == 5) return 5; if (k == 6) return 6; if (k == 7) return 7; if (k == 8) return 8; if (k == 9) return 9; if (k == 10) return 12; if (k == 11) return 13; if (k == 12) return 14; if (k == 13) return 15; return 16; }\nuniform float alpha;\nuniform float blendMode;\nlayout(color) uniform half4 color1;\nlayout(color) uniform half4 color2;\nlayout(color) uniform half4 color3;\nlayout(color) uniform half4 color4;\nlayout(color) uniform half4 color5;\nlayout(color) uniform half4 color6;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat2x2 rot2(float a){\n    float s=sin(a);\n    float c=cos(a);\n    return float2x2(c,-s,s,c);\n}\nconst vec3 luminanceWeighting=vec3(0.2126,0.7152,0.0722);\nfloat colorDiff(vec3 a,vec3 b){\n    vec3 d=abs(a-b);\n    return d.r+d.g+d.b;\n}\nfloat3x3 rgb2yuv=float3x3(0.299,0.587,0.114,-0.14713,-0.28886,0.436,0.615,-0.51499,-0.10001);\nfloat3x3 yuv2rgb=float3x3(1.0,0.0,1.13983,1.0,-0.39465,-0.58060,1.0,2.03211,0.0);\nvoid _ac_main (float2 acScreenNorm, int palette_v){\n    vec2 v=vec2(1.0,0.0)*rot2((180.0-angle)*0.0174533);\n    vec2 dv=v*strength/steps;\n    vec3 accumErr=vec3(0.0);\n    vec4 outColor=vec4(0.0);\n    {\n        float i=steps;\n        for(int _ac_l1=0; _ac_l1<1024; _ac_l1++){\n            if(_ac_l1>0){\n                i-=1.0;\n            }\n            if(!(i>=0.0))break;\n            {\n                float pct=i/steps;\n                vec4 texColor=_ac_tex(acScreenNorm.st+dv*i);\n                vec3 baseColor=saturate((texColor.a<0.001?vec3(0.0):texColor.rgb/texColor.a)+accumErr);\n                vec3 matchColor;\n                if(palette_v==0){\n                    float luminance=dot(baseColor,luminanceWeighting);\n                    matchColor=luminance<0.5?vec3(0.0):vec3(1.0);\n                }\n                else if(palette_v==1){\n                    matchColor=floor(baseColor*2.0);\n                }\n                else if(palette_v==2){\n                    matchColor=floor((baseColor+0.25)*2.0)/2.0;\n                }\n                else if(palette_v==3){\n                    matchColor=floor((baseColor+0.1666667)*3.0)/3.0;\n                }\n                else if(palette_v==4){\n                    float luminance=dot(baseColor,luminanceWeighting);\n                    float adjLum=floor((luminance+0.25)*2.0)/2.0;\n                    matchColor=vec3(adjLum);\n                }\n                else if(palette_v==5){\n                    float luminance=dot(baseColor,luminanceWeighting);\n                    float adjLum=floor((luminance+0.1666667)*3.0)/3.0;\n                    matchColor=vec3(adjLum);\n                }\n                else if(palette_v==6){\n                    matchColor=floor(baseColor*2.0);\n                    matchColor.b=0.0;\n                }\n                else if(palette_v==7){\n                    matchColor=floor(baseColor*2.0);\n                    matchColor.b=matchColor.r>0.1||matchColor.g>0.1?1.0:0.0;\n                }\n                else if(palette_v==8){\n                    matchColor=floor(baseColor*2.0);\n                    matchColor.b=1.0;\n                }\n                else if(palette_v==9){\n                    vec3 yuv=baseColor*rgb2yuv;\n                    yuv.gb=(yuv.gb-0.5)*2.0+0.5;\n                    yuv.r=floor((yuv.r+0.166667)*3.0)/3.0;\n                    matchColor=vec3(yuv*yuv2rgb);\n                }\n                else if(palette_v==11){\n                    matchColor=color1.rgb;\n                }\n                else if(palette_v==12){\n                    float d1=colorDiff(baseColor,color1.rgb);\n                    float d2=colorDiff(baseColor,color2.rgb);\n                    float dmin=min(d1,d2);\n                    matchColor=dmin==d1?color1.rgb:color2.rgb;\n                }\n                else if(palette_v==13){\n                    float d1=colorDiff(baseColor,color1.rgb);\n                    float d2=colorDiff(baseColor,color2.rgb);\n                    float d3=colorDiff(baseColor,color3.rgb);\n                    float dmin=min(min(d1,d2),d3);\n                    matchColor=dmin==d1?color1.rgb:dmin==d2?color2.rgb:color3.rgb;\n                }\n                else if(palette_v==14){\n                    float d1=colorDiff(baseColor,color1.rgb);\n                    float d2=colorDiff(baseColor,color2.rgb);\n                    float d3=colorDiff(baseColor,color3.rgb);\n                    float d4=colorDiff(baseColor,color4.rgb);\n                    float dmin=min(min(d1,d2),min(d3,d4));\n                    matchColor=dmin==d1?color1.rgb:dmin==d2?color2.rgb:dmin==d3?color3.rgb:color4.rgb;\n                }\n                else if(palette_v==15){\n                    float d1=colorDiff(baseColor,color1.rgb);\n                    float d2=colorDiff(baseColor,color2.rgb);\n                    float d3=colorDiff(baseColor,color3.rgb);\n                    float d4=colorDiff(baseColor,color4.rgb);\n                    float d5=colorDiff(baseColor,color5.rgb);\n                    float dmin=min(min(min(d1,d2),min(d3,d4)),d5);\n                    matchColor=dmin==d1?color1.rgb:dmin==d2?color2.rgb:dmin==d3?color3.rgb:dmin==d4?color4.rgb:color5.rgb;\n                }\n                else if(palette_v==16){\n                    float d1=colorDiff(baseColor,color1.rgb);\n                    float d2=colorDiff(baseColor,color2.rgb);\n                    float d3=colorDiff(baseColor,color3.rgb);\n                    float d4=colorDiff(baseColor,color4.rgb);\n                    float d5=colorDiff(baseColor,color5.rgb);\n                    float d6=colorDiff(baseColor,color6.rgb);\n                    float dmin=min(min(min(d1,d2),min(d3,d4)),min(d5,d6));\n                    matchColor=dmin==d1?color1.rgb:dmin==d2?color2.rgb:dmin==d3?color3.rgb:dmin==d4?color4.rgb:dmin==d5?color5.rgb:color6.rgb;\n                }\n                outColor=vec4(matchColor,1.0)*texColor.a;\n                vec3 err=baseColor-matchColor;\n                accumErr=err*errorWeight*mix(1.0,pct*pct,errorFalloff);\n            }\n        }\n    }\n    vec4 origColor=_ac_tex(acScreenNorm.st);\n    vec4 result;\n    if(blendMode==1){\n        vec3 a=origColor.rgb/max(origColor.a,0.00001);\n        vec3 b=outColor.rgb/max(outColor.a,0.00001);\n        result=vec4(a*b,1.0)*origColor.a;\n    }\n    else if(blendMode==2){\n        vec3 a=origColor.rgb/max(origColor.a,0.00001);\n        vec3 b=outColor.rgb/max(outColor.a,0.00001);\n        result=vec4(1.0-((1.0-a)*(1.0-b)),1.0)*origColor.a;\n    }\n    else {\n        result=outColor;\n    }\n    _ac_out=mix(origColor,result,alpha);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    int palette_v = int(0);\n    palette_v = _ac_palette(int(palette_ix));\n    _ac_main(acScreenNorm, palette_v);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

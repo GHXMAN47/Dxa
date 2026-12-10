@@ -1,0 +1,72 @@
+{
+ "id": "rendercommand-pathmirror-nv",
+ "name": "Rendercommand Pathmirror (NV)",
+ "description": "NodeVideo effect 'NodeVideo/RenderCommand_pathmirror', decompiled do bundle .unity3d.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "_path_seg_count",
+   "label": "Path Seg Count",
+   "type": "float",
+   "default": 4,
+   "min": 1,
+   "max": 32,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_shape_center",
+   "label": "Shape Center",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "_shape_rotation",
+   "label": "Shape Rotation",
+   "type": "float",
+   "default": 0,
+   "min": -180,
+   "max": 180,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_shape_scale",
+   "label": "Shape Scale",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_quality",
+   "label": "Quality",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _path_seg_count;\nuniform float2 _shape_center;\nuniform float _shape_rotation;\nuniform float _shape_scale;\nuniform float _strength;\nuniform float _quality;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nbool u_xlatb2;\nbool u_xlatb3;\nbool u_xlatb15;\nbool u_xlatb24;\nvoid _ac_main (float2 acScreenNorm, vec4 u_xlat0, vec4 u_xlat1, vec3 u_xlat2, vec3 u_xlat3, vec4 u_xlat4, vec3 u_xlat5, vec2 u_xlat6, vec2 u_xlat7, vec3 u_xlat8, vec3 u_xlat13, vec3 u_xlat15, vec2 u_xlat18, vec2 u_xlat21, vec2 u_xlat24, float u_xlat25, float u_xlat27, int u_xlati29, int u_xlati32, float u_xlat34){\n    u_xlat0.xy=acScreenNorm.xy+vec2(-0.5,-0.5);\n    u_xlat18.xy=_shape_center.xy+vec2(-0.5,-0.5);\n    u_xlat0.xy=(-u_xlat18.xy)+u_xlat0.xy;\n    u_xlat0.xy=u_xlat0.xy*vec2(acProporcaoDoNode.x,acProporcaoDoNode.y);\n    u_xlat18.x=_shape_rotation*0.0174532924;\n    u_xlat1.x=sin(u_xlat18.x);\n    u_xlat2.x=cos(u_xlat18.x);\n    u_xlat3.x=sin((-u_xlat18.x));\n    u_xlat3.y=u_xlat2.x;\n    u_xlat3.z=u_xlat1.x;\n    u_xlat1.x=dot(u_xlat0.xy,u_xlat3.yz);\n    u_xlat1.y=dot(u_xlat0.xy,u_xlat3.xy);\n    u_xlat0.xy=u_xlat1.xy/vec2(vec2(_shape_scale,_shape_scale));\n    u_xlat1=_ac_tex(acScreenNorm.xy);\n    u_xlat18.x=_quality*100.0;\n    u_xlat27=_quality*100.0+-1.0;\n    u_xlat2.x=float(0.0);\n    u_xlat2.y=float(0.0);\n    u_xlat2.z=float(1e+10);\n    {\n        int u_xlati_loop_1=int(0);\n        for(int _ac_l2=0; _ac_l2<34; _ac_l2++){\n            if(_ac_l2>0){\n                u_xlati_loop_1++;\n            }\n            if(!(u_xlati_loop_1<_path_seg_count))break;\n            {\n                u_xlat3.xy=(-_path_p0s[u_xlati_loop_1].xy)+_path_p0s[u_xlati_loop_1].zw;\n                u_xlat21.xy=u_xlat3.xy*vec2(3.0,3.0);\n                u_xlat4=(-_path_p0s[u_xlati_loop_1].zxwy)+_path_p1s[u_xlati_loop_1].zxwy;\n                u_xlat4.xz=u_xlat4.xz*vec2(3.0,3.0)+(-u_xlat21.xy);\n                u_xlat3.xy=(-u_xlat3.xy)*vec2(3.0,3.0)+u_xlat4.yw;\n                u_xlat3.xy=(-u_xlat4.xz)+u_xlat3.xy;\n                u_xlat13.xz=_path_p0s[u_xlati_loop_1].xy;\n                u_xlat5.x=float(0.0);\n                u_xlat5.y=float(0.0);\n                u_xlat5.z=float(1e+10);\n                u_xlati32=int(1);\n                {\n                    for(int _ac_l1=0; _ac_l1<1024; _ac_l1++){\n                        if(!(true))break;\n                        {\n                            u_xlat6.x=float(u_xlati32);\n                            u_xlatb15=u_xlat6.x>=u_xlat18.x;\n                            if(u_xlatb15){\n                                break;\n                            }\n                            u_xlat6.x=u_xlat6.x/u_xlat27;\n                            u_xlat15.x=u_xlat6.x*u_xlat6.x;\n                            u_xlat24.x=u_xlat6.x*u_xlat15.x;\n                            u_xlat15.xz=u_xlat4.xz*u_xlat15.xx;\n                            u_xlat15.xy=u_xlat3.xy*u_xlat24.xx+u_xlat15.xz;\n                            u_xlat6.xy=u_xlat21.xy*u_xlat6.xx+u_xlat15.xy;\n                            u_xlat6.xy=u_xlat6.xy+_path_p0s[u_xlati_loop_1].xy;\n                            u_xlat24.xy=u_xlat0.xy+(-u_xlat13.xz);\n                            u_xlat7.xy=(-u_xlat13.xz)+u_xlat6.xy;\n                            u_xlat25=dot(u_xlat24.xy,u_xlat7.xy);\n                            u_xlat34=dot(u_xlat7.xy,u_xlat7.xy);\n                            u_xlat25=u_xlat25/u_xlat34;\n                            u_xlat25=clamp(u_xlat25,0.0,1.0);\n                            u_xlat8.xy=u_xlat7.xy*vec2(u_xlat25)+u_xlat13.xz;\n                            u_xlat24.xy=(-u_xlat7.xy)*vec2(u_xlat25)+u_xlat24.xy;\n                            u_xlat24.x=dot(u_xlat24.xy,u_xlat24.xy);\n                            u_xlat8.z=sqrt(u_xlat24.x);\n                            u_xlatb24=u_xlat8.z<u_xlat5.z;\n                            u_xlat5.xyz=(bool(u_xlatb24))?u_xlat8.xyz:u_xlat5.xyz;\n                            u_xlati32=u_xlati32+1;\n                            u_xlat13.xz=u_xlat6.xy;\n                        }\n                    }\n                }\n                u_xlatb3=u_xlat5.z<u_xlat2.z;\n                u_xlat2.xyz=(bool(u_xlatb3))?u_xlat5.xyz:u_xlat2.xyz;\n            }\n        }\n    }\n    u_xlat0.xy=u_xlat0.xy+(-u_xlat2.xy);\n    u_xlat0.xy=u_xlat0.xy*vec2(vec2(_shape_scale,_shape_scale));\n    u_xlat0.xy=u_xlat0.xy*vec2(_strength);\n    u_xlat0.xy=(-u_xlat0.xy)*vec2(2.0,2.0)+acScreenNorm.xy;\n    u_xlat0=_ac_tex(u_xlat0.xy);\n    u_xlatb2=_path_seg_count<1;\n    fragColor=(bool(u_xlatb2))?u_xlat1:u_xlat0;\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    vec4 u_xlat0 = vec4(0);\n    vec4 u_xlat1 = vec4(0);\n    vec3 u_xlat2 = vec3(0);\n    vec3 u_xlat3 = vec3(0);\n    vec4 u_xlat4 = vec4(0);\n    vec3 u_xlat5 = vec3(0);\n    vec2 u_xlat6 = vec2(0);\n    vec2 u_xlat7 = vec2(0);\n    vec3 u_xlat8 = vec3(0);\n    vec3 u_xlat13 = vec3(0);\n    vec3 u_xlat15 = vec3(0);\n    vec2 u_xlat18 = vec2(0);\n    vec2 u_xlat21 = vec2(0);\n    vec2 u_xlat24 = vec2(0);\n    float u_xlat25 = float(0);\n    float u_xlat27 = float(0);\n    int u_xlati29 = int(0);\n    int u_xlati32 = int(0);\n    float u_xlat34 = float(0);\n    _ac_main(acScreenNorm, u_xlat0, u_xlat1, u_xlat2, u_xlat3, u_xlat4, u_xlat5, u_xlat6, u_xlat7, u_xlat8, u_xlat13, u_xlat15, u_xlat18, u_xlat21, u_xlat24, u_xlat25, u_xlat27, u_xlati29, u_xlati32, u_xlat34);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

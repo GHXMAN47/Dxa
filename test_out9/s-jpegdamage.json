@@ -1,0 +1,212 @@
+{
+ "id": "s-jpegdamage",
+ "name": "S_JpegDamage",
+ "description": "O JPEG Damage do Sapphire: a imagem comprimida como um JPEG ruim, com blocos, frequências estouradas e erros de bloco, igual ao After Effects.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "quality",
+   "label": "Quality",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.01,
+   "max": 1,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "resFactor",
+   "label": "Res Factor",
+   "type": "float",
+   "default": 1,
+   "min": 1,
+   "max": 32,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "resRelX",
+   "label": "Res Rel X",
+   "type": "float",
+   "default": 1,
+   "min": 0.01,
+   "max": 32,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "allFreqScale",
+   "label": "All Freq Scale",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 100,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "xFreqScale",
+   "label": "X Freq Scale",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 100,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "yFreqScale",
+   "label": "Y Freq Scale",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 100,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "lowFreqScale",
+   "label": "Low Freq Scale",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 100,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "midFreqScale",
+   "label": "Mid Freq Scale",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 100,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "highFreqScale",
+   "label": "High Freq Scale",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 100,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "affectLuma",
+   "label": "Affect Luma",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 100,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "affectChroma",
+   "label": "Affect Chroma",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 100,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "errorRate",
+   "label": "Error Rate",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "errBlockDensity",
+   "label": "Err Block Density",
+   "type": "float",
+   "default": 0.75,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "errorAmp",
+   "label": "Error Amp",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 100,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "errorCoherence",
+   "label": "Error Coherence",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 100,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "jitterFrames",
+   "label": "Jitter Frames",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1000,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "randSeed",
+   "label": "Rand Seed",
+   "type": "float",
+   "default": 0.123,
+   "min": 0,
+   "max": 1000,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "scaleLights",
+   "label": "Scale Lights",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "offsetDarks",
+   "label": "Offset Darks",
+   "type": "float",
+   "default": 0,
+   "min": -8,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "saturation",
+   "label": "Saturation",
+   "type": "float",
+   "default": 1,
+   "min": -2,
+   "max": 8,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float quality;\nuniform float resFactor;\nuniform float resRelX;\nuniform float allFreqScale;\nuniform float xFreqScale;\nuniform float yFreqScale;\nuniform float lowFreqScale;\nuniform float midFreqScale;\nuniform float highFreqScale;\nuniform float affectLuma;\nuniform float affectChroma;\nuniform float errorRate;\nuniform float errBlockDensity;\nuniform float errorAmp;\nuniform float errorCoherence;\nuniform float jitterFrames;\nuniform float randSeed;\nuniform float scaleLights;\nuniform float offsetDarks;\nuniform float saturation;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main (float2 acScreenNorm){\n    fragColor=_ac_tex(acScreenNorm);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

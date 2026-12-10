@@ -1,0 +1,62 @@
+{
+ "id": "comic-ink",
+ "name": "Comic Ink",
+ "description": "Posterised colour with a black ink outline drawn from a luminance edge detect.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "steps",
+   "label": "Colour Steps",
+   "type": "float",
+   "default": 5,
+   "min": 2,
+   "max": 16,
+   "step": 1,
+   "section": "Colour"
+  },
+  {
+   "id": "saturation",
+   "label": "Saturation",
+   "type": "float",
+   "default": 1.3,
+   "min": 0,
+   "max": 3,
+   "step": 0.01,
+   "section": "Colour"
+  },
+  {
+   "id": "inkThickness",
+   "label": "Ink Thickness",
+   "type": "float",
+   "default": 1,
+   "min": 0.2,
+   "max": 4,
+   "step": 0.05,
+   "section": "Ink"
+  },
+  {
+   "id": "inkThreshold",
+   "label": "Ink Threshold",
+   "type": "float",
+   "default": 0.25,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Ink"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float steps;\nuniform float saturation;\nuniform float inkThickness;\nuniform float inkThreshold;\nuniform float mixAmt;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main (float2 acScreenSize, float2 acScreenNorm){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    float a=max(src.a,1e-4);\n    vec3 c=src.rgb/a;\n    float l=gmLum(c);\n    vec3 sat=mix(vec3(l),c,saturation);\n    float n=max(steps,2.0)-1.0;\n    vec3=floor(sat*n+0.5)/n;\n    float px=inkThickness/max(acScreenSize.y,1.0);\n    float lx=gmLum(_ac_tex(uv+vec2(px,0.0)).rgb/max(_ac_tex(uv+vec2(px,0.0)).a,1e-4));\n    float ly=gmLum(_ac_tex(uv+vec2(0.0,px)).rgb/max(_ac_tex(uv+vec2(0.0,px)).a,1e-4));\n    float edge=abs(l-lx)+abs(l-ly);\n    float ink=smoothstep(inkThreshold*0.5,inkThreshold,edge*6.0);\n    vec3 col=mix(,vec3(0.0),ink);\n    col=mix(c,col,mixAmt);\n    _ac_out=vec4(col*a,a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenSize, acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

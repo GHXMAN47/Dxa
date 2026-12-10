@@ -1,0 +1,126 @@
+{
+ "id": "gradient-overlay",
+ "name": "[X] Gradient Overlay+",
+ "description": "Lays a color gradient over the layer.",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "color1",
+   "label": "Color1",
+   "type": "color",
+   "default": "#ffee5533"
+  },
+  {
+   "id": "color2",
+   "label": "Color2",
+   "type": "color",
+   "default": "#ffffee88"
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0,
+   "min": 0,
+   "max": 3600,
+   "step": 0.5
+  },
+  {
+   "id": "offset",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1,
+   "min": 0.1,
+   "max": 10,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 0.75,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "gradType",
+   "label": "Grad Type",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Grad Linear",
+    "Grad Radial",
+    "Grad Sweep"
+   ]
+  },
+  {
+   "id": "bright",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1,
+   "min": 1,
+   "max": 3,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "blendMode_ix",
+   "label": "Blendmode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "NORMAL",
+    "MULTIPLY",
+    "SCREEN",
+    "OVERLAY",
+    "COLOR",
+    "LIGHTEN",
+    "LIGHTEN COLOR",
+    "COLOR DODGE",
+    "COLOR BURN",
+    "LINEAR DODGE",
+    "LINEAR BURN",
+    "LINEAR LIGHT",
+    "DARKEN",
+    "DARKEN COLOR",
+    "SOFT LIGHT",
+    "SOFT OVERLAY",
+    "HARD LIGHT",
+    "VIVID LIGHT",
+    "PIN LIGHT",
+    "HUE",
+    "DIFFERENT",
+    "LUMINANCE",
+    "SATURATION",
+    "DIVIDE",
+    "SUBSTRACT"
+   ]
+  },
+  {
+   "id": "alphab",
+   "label": "Alpha Blend",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nlayout(color) uniform half4 color1;\nlayout(color) uniform half4 color2;\nuniform float angle;\nuniform float2 offset;\nuniform float scale;\nuniform float alpha;\nuniform int gradType;\nuniform float bright;\nuniform int blendMode_ix;\nint blendMode_v;\nint _ac_blendMode(int k) { if (k == 0) return 0; if (k == 1) return 1; if (k == 2) return 2; if (k == 3) return 3; if (k == 4) return 4; if (k == 5) return 5; if (k == 6) return 13; if (k == 7) return 6; if (k == 8) return 7; if (k == 9) return 8; if (k == 10) return 9; if (k == 11) return 10; if (k == 12) return 11; if (k == 13) return 12; if (k == 14) return 14; if (k == 15) return 15; if (k == 16) return 16; if (k == 17) return 21; if (k == 18) return 22; if (k == 19) return 17; if (k == 20) return 18; if (k == 21) return 19; if (k == 22) return 20; if (k == 23) return 23; return 24; }\nuniform float alphab;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst vec3 luminanceWeighting=vec3(0.2126,0.7152,0.0722);\nvec3 hsv2rgb(vec3 c){\n    vec4 K=vec4(1.0,2.0/3.0,1.0/3.0,3.0);\n    vec3 p=abs(fract(c.xxx+K.xyz)*6.0-K.www);\n    return c.z*mix(K.xxx,clamp(p-K.xxx,0.0,1.0),c.y);\n}\nvec3 rgb2hsv(vec3 c){\n    vec4 K=vec4(0.0,-1.0/3.0,2.0/3.0,-1.0);\n    vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));\n    vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));\n    float d=q.x-min(q.w,q.y);\n    float e=1.0e-10;\n    return vec3(abs(q.z+(q.w-q.y)/(6.0*d+e)),d/(q.x+e),q.x);\n}\nvoid _ac_main (mat3 rgb2yuv, mat3 yuv2rgb){\n    vec4 texColor=_ac_tex(acScreenNorm);\n    float a=angle*0.0174533;\n    vec2 st=acLayerNorm;\n    st-=0.5;\n    st-=(offset*vec2(1,-1))/500.0;\n    st/=scale;\n    st*=mat2(sin(a),-cos(a),cos(a),sin(a));\n    st+=0.5;\n    float t;\n    if(gradType==0){\n        t=st.x;\n    }\n    else if(gradType==1){\n        t=length(st-0.5)*2.0;\n    }\n    else if(gradType==2){\n        vec2 xy=st-0.5;\n        vec2 zw=vec2(0,1.0);\n        float a=atan(xy.x,xy.y);\n        float b=atan(zw.x,zw.y);\n        t=mod(((a-b)+6.28),6.28)/6.28;\n    }\n    else {\n        t=st.x;\n    }\n    t=clamp(t,0.0,1.0);\n    vec4 color=mix(color1,color2,t);\n    vec4 result;\n    if(blendMode_v==1){\n        result=vec4((texColor.rgb/max(texColor.a,1e-5))*color.rgb,1.0)*texColor.a;\n    }\n    else if(blendMode_v==2){\n        result=vec4(1.0-((1.0-(texColor.rgb/max(texColor.a,1e-5)))*(1.0-color.rgb)),1.0)*texColor.a;\n    }\n    else {\n        result=vec4(color.rgb,1.0)*texColor.a;\n    }\n    vec4 fragColor=mix(texColor,result,alpha*color.a);\n    vec4 texColorX=vec4(0.0,0.0,0.0,1.0)*texColor.a;\n    vec4 factor=mix(texColorX,fragColor,1.0);\n    vec4 resultfinal;\n    if(blendMode_v==0){\n        resultfinal=(factor*bright)*texColor.a;\n    }\n    else if(blendMode_v==1){\n        factor*=bright;\n        vec4 c=factor+vec4(1.0)*(1.0-factor.a);\n        resultfinal=vec4((texColor.rgb/max(texColor.a,1e-5))*c.rgb,1.0)*texColor.a;\n    }\n    else if(blendMode_v==2){\n        factor*=bright;\n        resultfinal=vec4(1.0-((1.0-(texColor.rgb/max(texColor.a,1e-5)))*(1.0-factor.rgb)),1.0)*texColor.a;\n    }\n    else if(blendMode_v==3){\n        factor*=bright;\n        vec3 t=step(0.5,texColor.rgb);\n        vec3 result=t*(1.0-(1.0-2.0*(texColor.rgb-0.5))*(1.0-factor.rgb))+(1.0-t)*((2.0*texColor.rgb)*factor.rgb);\n        resultfinal=vec4(result,texColor.a)*texColor.a;\n    }\n    else if(blendMode_v==4){\n        vec3 colorBlend=vec3((texColor.rgb*rgb2yuv).r,(factor.rgb*rgb2yuv).gb)*yuv2rgb;\n        resultfinal=vec4(colorBlend,texColor.a)*texColor.a;\n    }\n    else if(blendMode_v==5){\n        factor*=bright;\n        resultfinal=max(factor,texColor)*texColor.a;\n    }\n    else if(blendMode_v==6){\n        factor*=bright;\n        resultfinal=texColor/max(1.0-factor,vec4(1e-4))*texColor.a;\n    }\n    else if(blendMode_v==7){\n        factor*=bright;\n        resultfinal=(1.0-(1.0-texColor)/max(factor,vec4(1e-4)))*texColor.a;\n    }\n    else if(blendMode_v==8){\n        factor*=bright;\n        resultfinal=(texColor+factor)*texColor.a;\n    }\n    else if(blendMode_v==9){\n        factor*=bright;\n        resultfinal=(texColor+factor-1.0)*texColor.a;\n    }\n    else if(blendMode_v==10){\n        vec3 t=step(0.5,factor.rgb);\n        vec3 linearLight=t*(texColor.rgb+2.0*(factor.rgb-0.5))+(1.0-t)*(texColor.rgb+2.0*factor.rgb-1.0);\n        resultfinal=vec4(linearLight,texColor.a)*texColor.a;\n    }\n    else if(blendMode_v==11){\n        factor*=bright;\n        resultfinal=min(factor,texColor)*texColor.a;\n    }\n    else if(blendMode_v==12){\n        factor*=bright;\n        vec3 darkenColor=length(luminanceWeighting*factor.rgb)>length(luminanceWeighting*texColor.rgb)?texColor.rgb:factor.rgb;\n        resultfinal=vec4(darkenColor,texColor.a)*texColor.a;\n    }\n    else if(blendMode_v==13){\n        factor*=bright;\n        vec3 lightenColor=length(luminanceWeighting*factor.rgb)>length(luminanceWeighting*texColor.rgb)?factor.rgb:texColor.rgb;\n        resultfinal=vec4(lightenColor,texColor.a)*texColor.a;\n    }\n    else if(blendMode_v==14){\n        factor*=bright;\n        vec3 t=step(0.5,factor.rgb);\n        vec3 softLight=t*(1.0-(1.0-texColor.rgb)*(1.0-(factor.rgb-0.5)))+(1.0-t)*(texColor.rgb*(factor.rgb+0.5));\n        resultfinal=vec4(softLight,texColor.a)*texColor.a;\n    }\n    else if(blendMode_v==15){\n        factor*=bright;\n        vec3 t=step(0.5,texColor.rgb);\n        vec3 softOver=t*(1.0-(1.0-texColor.rgb)*(1.0-(factor.rgb-0.5)))+(1.0-t)*(texColor.rgb*(factor.rgb+0.5));\n        resultfinal=vec4(softOver,texColor.a)*texColor.a;\n    }\n    else if(blendMode_v==16){\n        factor*=bright;\n        vec3 t=step(0.5,factor.rgb);\n        vec3 hardLight=t*(1.0-(1.0-texColor.rgb)*(1.0-2.0*(factor.rgb-0.5)))+(1.0-t)*(texColor.rgb*(2.0*factor.rgb));\n        resultfinal=vec4(hardLight,texColor.a)*texColor.a;\n    }\n    else if(blendMode_v==17){\n        factor*=bright;\n        vec3 hueB=hsv2rgb(vec3(rgb2hsv(factor.rgb).r,rgb2hsv(texColor.rgb).gb));\n        resultfinal=vec4(hueB,texColor.a)*texColor.a;\n    }\n    else if(blendMode_v==18){\n        factor*=bright;\n        resultfinal=vec4(abs(texColor.rgb*texColor.a-factor.rgb),texColor.a);\n    }\n    else if(blendMode_v==19){\n        factor*=bright;\n        vec3 lumin=vec3((factor.rgb*rgb2yuv).r,(texColor.rgb*rgb2yuv).gb)*yuv2rgb;\n        resultfinal=vec4(lumin,texColor.a)*texColor.a;\n    }\n    else if(blendMode_v==20){\n        factor*=bright;\n        vec3 bot_hsv=rgb2hsv(texColor.rgb);\n        vec3 satBlend=hsv2rgb(vec3(bot_hsv.r,rgb2hsv(factor.rgb).g,bot_hsv.b));\n        resultfinal=vec4(satBlend,texColor.a)*texColor.a;\n    }\n    else if(blendMode_v==21){\n        factor*=bright;\n        vec3 t=step(0.5,factor.rgb);\n        vec3 vividLight=t*(1.0-(1.0-texColor.rgb)*(2.0*(factor.rgb-0.5)))+(1.0-t)*(texColor.rgb*(1.0-2.0*factor.rgb));\n        resultfinal=vec4(vividLight,texColor.a)*texColor.a;\n    }\n    else if(blendMode_v==22){\n        factor*=bright;\n        vec3 t=step(0.5,factor.rgb);\n        vec3 pinLight=t*(max(texColor.rgb,2.0*(factor.rgb-0.5)))+(1.0-t)*(min(texColor.rgb,2.0*factor.rgb));\n        resultfinal=vec4(pinLight,texColor.a)*texColor.a;\n    }\n    else if(blendMode_v==23){\n        factor*=bright;\n        resultfinal=(texColor/max(factor,vec4(1e-4)))*texColor.a;\n    }\n    else if(blendMode_v==24){\n        factor*=bright;\n        resultfinal=(texColor-factor)*texColor.a;\n    }\n    _ac_out=mix(fragColor,resultfinal,alphab)*texColor.a;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    blendMode_v = _ac_blendMode(blendMode_ix);\n    mat3 rgb2yuv = mat3(0.299,0.587,0.114,-0.14713,-0.28886,0.436,0.615,-0.51499,-0.10001);\n    mat3 yuv2rgb = mat3(1.0,0.0,1.13983,1.0,-0.39465,-0.58060,1.0,2.03211,0.0);\n    _ac_main(rgb2yuv, yuv2rgb);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

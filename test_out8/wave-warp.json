@@ -1,0 +1,72 @@
+{
+ "id": "wave-warp",
+ "name": "Wave Warp",
+ "description": "Horizontal and vertical sine displacement with independent amplitude and frequency.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "ampX",
+   "label": "Horizontal Amplitude",
+   "type": "float",
+   "default": 0.02,
+   "min": 0,
+   "max": 0.2,
+   "step": 0.001,
+   "section": "Wave"
+  },
+  {
+   "id": "ampY",
+   "label": "Vertical Amplitude",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 0.2,
+   "step": 0.001,
+   "section": "Wave"
+  },
+  {
+   "id": "freqX",
+   "label": "Horizontal Frequency",
+   "type": "float",
+   "default": 12,
+   "min": 0.5,
+   "max": 100,
+   "step": 0.5,
+   "section": "Wave"
+  },
+  {
+   "id": "freqY",
+   "label": "Vertical Frequency",
+   "type": "float",
+   "default": 12,
+   "min": 0.5,
+   "max": 100,
+   "step": 0.5,
+   "section": "Wave"
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "step": 0.05,
+   "section": "Wave"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float ampX;\nuniform float ampY;\nuniform float freqX;\nuniform float freqY;\nuniform float speed;\nuniform float mixAmt;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    float t=acTime*speed*6.2831853;\n    vec2 o;\n    o.x=sin(uv.y*freqY+t)*ampX;\n    o.y=sin(uv.x*freqX+t)*ampY;\n    uv+=o*mixAmt;\n    _ac_out=_ac_tex(uv);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

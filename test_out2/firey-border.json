@@ -1,0 +1,72 @@
+{
+ "id": "firey-border",
+ "name": "Firey Border",
+ "description": "Animated fire border effect",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "borderSize",
+   "label": "Border Size",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "fireIntensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 2.2,
+   "min": 0,
+   "max": 5,
+   "step": 0.1
+  },
+  {
+   "id": "fireSpeed",
+   "label": "Speed",
+   "type": "float",
+   "default": 0.8,
+   "min": 0,
+   "max": 5,
+   "step": 0.1
+  },
+  {
+   "id": "flameDetail",
+   "label": "Detail",
+   "type": "float",
+   "default": 7,
+   "min": 1,
+   "max": 20,
+   "step": 0.1
+  },
+  {
+   "id": "fireTint",
+   "label": "Tint",
+   "type": "color",
+   "default": "#ff8033"
+  },
+  {
+   "id": "distortionStrength",
+   "label": "Distortion Amp",
+   "type": "float",
+   "default": 0.11,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "distortionScale",
+   "label": "Distortion Freq",
+   "type": "float",
+   "default": 6,
+   "min": 1,
+   "max": 20,
+   "step": 0.1
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float borderSize;\nuniform float fireIntensity;\nuniform float fireSpeed;\nuniform float flameDetail;\nlayout(color) uniform half4 fireTint;\nuniform float distortionStrength;\nuniform float distortionScale;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat hash(vec2 p){\n    p=fract(p*vec2(123.34,456.21));\n    p+=dot(p,p+45.32);\n    return fract(p.x*p.y);\n}\nfloat noise(vec2 p){\n    vec2 i=floor(p);\n    vec2 f=fract(p);\n    f=f*f*f*(f*(f*6.0-15.0)+10.0);\n    float a=hash(i);\n    float b=hash(i+vec2(1.0,0.0));\n    float c=hash(i+vec2(0.0,1.0));\n    float d=hash(i+vec2(1.0,1.0));\n    return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);\n}\nfloat fbm(vec2 p){\n    float f=0.0;\n    float amp=0.5;\n    for(int i=0; i<4; i++){\n        f+=amp*noise(p);\n        p*=2.0;\n        amp*=0.5;\n    }\n    return f;\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec2 noise_uv=uv;\n    noise_uv.x*=acScreenSize.x/acScreenSize.y;\n    float t=acTime*fireSpeed;\n    vec2 flow=vec2(fbm(noise_uv*flameDetail+vec2(0.0,t)),fbm(noise_uv*flameDetail+vec2(t*1.3,0.0)));\n    float dist_x=min(uv.x,1.0-uv.x);\n    float dist_y=min(uv.y,1.0-uv.y);\n    float dist_to_edge=min(dist_x,dist_y);\n    float wave=fbm(noise_uv*distortionScale-t*2.0+flow);\n    float border_shape=dist_to_edge+(wave*distortionStrength);\n    float heat=1.0-smoothstep(0.0,borderSize,border_shape);\n    vec3 col=vec3(0.0);\n    if(heat>0.0){\n        col+=vec3(1.0,1.0,0.8)*pow(heat,6.0);\n        col+=vec3(1.0,0.5,0.0)*pow(heat,3.0)*1.5;\n        col+=vec3(0.5,0.0,0.0)*heat;\n    }\n    col*=fireIntensity;\n    col*=step(0.0,heat);\n    float alpha=smoothstep(0.0,0.1,heat);\n    _ac_out=vec4(col,alpha);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

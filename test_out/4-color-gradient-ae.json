@@ -1,0 +1,106 @@
+{
+ "id": "4-color-gradient-ae",
+ "name": "4-Color Gradient (AE)",
+ "description": "O 4-Color Gradient do After Effects: quatro pontos de cor, com Blend em px, Opacity e Blending Mode.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "point1",
+   "label": "Point 1",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "color1",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ffff00"
+  },
+  {
+   "id": "point2",
+   "label": "Point 2",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "color2",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#00ff00"
+  },
+  {
+   "id": "point3",
+   "label": "Point 3",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "color3",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#ff00ff"
+  },
+  {
+   "id": "point4",
+   "label": "Point 4",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "color4",
+   "label": "Color 4",
+   "type": "color",
+   "default": "#0000ff"
+  },
+  {
+   "id": "blend",
+   "label": "Blend",
+   "type": "float",
+   "default": 100,
+   "min": 5,
+   "max": 2000,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "jitter",
+   "label": "Jitter",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 500,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "type": "float",
+   "default": 100,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 point1;\nlayout(color) uniform half4 color1;\nuniform float2 point2;\nlayout(color) uniform half4 color2;\nuniform float2 point3;\nlayout(color) uniform half4 color3;\nuniform float2 point4;\nlayout(color) uniform half4 color4;\nuniform float blend;\nuniform float jitter;\nuniform float opacity;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat2 _nova_textureSize() { return size; }\nfloat4 _nova_texelFetch(ivec2 uv, int level) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat lum(vec3 c){\n    return dot(c,vec3(0.299,0.587,0.114));\n}\nvec3 prenderCor(vec3 c){\n    float l=lum(c),n=min(c.r,min(c.g,c.b)),x=max(c.r,max(c.g,c.b));\n    if(n<0.0)c=l+(c-l)*l/max(l-n,1e-9);\n    if(x>1.0)c=l+(c-l)*(1.0-l)/max(x-l,1e-9);\n    return c;\n}\nvec3 comLum(vec3 c,float l){\n    return prenderCor(c+(l-lum(c)));\n}\nfloat sat(vec3 c){\n    return max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));\n}\nvec3 comSat(vec3 c,float s){\n    float n=min(c.r,min(c.g,c.b)),x=max(c.r,max(c.g,c.b));\n    return x>n?(c-n)*s/(x-n):vec3(0.0);\n}\nvec3 luzSuave(vec3 b,vec3 s){\n    vec3 d=mix(sqrt(b),((16.0*b-12.0)*b+4.0)*b,vec3(lessThanEqual(b,vec3(0.25))));\n    return mix(b+(2.0*s-1.0)*(d-b),b-(1.0-2.0*s)*b*(1.0-b),vec3(lessThanEqual(s,vec3(0.5))));\n}\nvec3 subexpor(vec3 b,vec3 s){\n    return mix(min(vec3(1.0),b/max(1.0-s,vec3(1e-9))),vec3(1.0),vec3(greaterThanEqual(s,vec3(1.0))));\n}\nvec3 superexpor(vec3 b,vec3 s){\n    return mix(1.0-min(vec3(1.0),(1.0-b)/max(s,vec3(1e-9))),vec3(0.0),vec3(lessThanEqual(s,vec3(0.0))));\n}\nvec3 misturar(int m,vec3 b,vec3 s){\n    if(m==3)return b*s;\n    if(m==4)return 1.0-(1.0-b)*(1.0-s);\n    if(m==5)return mix(1.0-2.0*(1.0-b)*(1.0-s),2.0*b*s,vec3(lessThan(b,vec3(0.5))));\n    if(m==6)return luzSuave(b,s);\n    if(m==7)return mix(1.0-2.0*(1.0-b)*(1.0-s),2.0*b*s,vec3(lessThan(s,vec3(0.5))));\n    if(m==10)return min(b,s);\n    if(m==11)return max(b,s);\n    if(m==13)return b+s-2.0*b*s;\n    if(m==14)return comLum(comSat(s,sat(b)),lum(b));\n    if(m==15)return comLum(comSat(b,sat(s)),lum(b));\n    if(m==16)return comLum(s,lum(b));\n    if(m==17)return comLum(b,lum(s));\n    return s;\n}\nfloat sorteio(vec2 p,float k){\n    vec3 q=fract(vec3(p.xyx)*vec3(0.1031,0.1030,0.0973)+k);\n    q+=dot(q,q.yzx+33.33);\n    return fract((q.x+q.y)*q.z);\n}\nvoid _ac_main(){\n    ivec2 T=_nova_textureSize(0);\n    ivec2 pi=ivec2(min(floor(acScreenNorm*vec2(T)),vec2(T)-1.0));\n    vec4 fonte=_nova_texelFetch(pi,0);\n    vec2 p=vec2(pi)/acEscalaDePixel;\n    vec2 lado=vec2(T)/acEscalaDePixel;\n    float b2=blend*blend;\n    vec2 d1=p-point1*lado,d2=p-point2*lado,d3=p-point3*lado,d4=p-point4*lado;\n    float w1=1.0/(dot(d1,d1)+b2),w2=1.0/(dot(d2,d2)+b2),w3=1.0/(dot(d3,d3)+b2),w4=1.0/(dot(d4,d4)+b2);\n    vec3 g=(color1.rgb*w1+color2.rgb*w2+color3.rgb*w3+color4.rgb*w4)/(w1+w2+w3+w4);\n    if(jitter>0.0){\n        vec3 r=vec3(sorteio(vec2(pi),0.11),sorteio(vec2(pi),0.37),sorteio(vec2(pi),0.73))*2.0-1.0;\n        g=clamp(g+r*(jitter/100.0)/255.0,0.0,1.0);\n    }\n    float q=floor(clamp(opacity,0.0,100.0)*2.56+1e-4)/256.0;\n    float ab=fonte.a,ag=ab*q;\n    vec3 cb=fonte.rgb,pb=cb*ab,ps=g*ag;\n    float uni=ab+ag-ab*ag;\n    int m=blendingMode;\n    vec3 cor;\n    float alfa=uni;\n    if(m==0){\n        cor=ps;\n        alfa=ag;\n    }\n    else if(m==2)cor=min(pb+ps,vec3(uni));\n    else if(m==8)cor=min(subexpor(pb,ps),vec3(uni));\n    else if(m==12)cor=abs(pb-ps);\n    else if(m==9)cor=ab*superexpor(cb,1.0-(1.0-g)*q)+(1.0-ab)*ps;\n    else cor=(1.0-ag)*pb+(1.0-ab)*ps+ab*ag*clamp(misturar(m,cb,g),0.0,1.0);\n    fragColor=alfa>0.0?vec4(clamp(cor/alfa,0.0,1.0),alfa):vec4(0.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,207 @@
+{
+ "id": "psykostripes",
+ "name": "Psykostripes",
+ "description": "Psychedelic undulating stripe patterns",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "stripeDirDeg",
+   "label": "Stripe Dir",
+   "type": "angle",
+   "default": 15,
+   "min": -360,
+   "max": 360,
+   "step": 0.5,
+   "section": "Stripes"
+  },
+  {
+   "id": "stripeMag",
+   "label": "Stripe Mag",
+   "type": "float",
+   "default": 2.32,
+   "min": 0,
+   "max": 20,
+   "step": 0.01,
+   "section": "Stripes"
+  },
+  {
+   "id": "phaseStart",
+   "label": "Phase Start",
+   "type": "float",
+   "default": 0.5,
+   "min": -10,
+   "max": 10,
+   "step": 0.001,
+   "section": "Stripes"
+  },
+  {
+   "id": "phaseSpeed",
+   "label": "Phase Speed",
+   "type": "float",
+   "default": 1,
+   "min": -10,
+   "max": 10,
+   "step": 0.001,
+   "section": "Stripes"
+  },
+  {
+   "id": "offset",
+   "label": "Offset",
+   "type": "float",
+   "default": 0,
+   "min": -10,
+   "max": 10,
+   "step": 0.001,
+   "section": "Stripes"
+  },
+  {
+   "id": "freqColors",
+   "label": "Freq Colors",
+   "type": "float",
+   "default": 1.9,
+   "min": 0,
+   "max": 20,
+   "step": 0.01,
+   "section": "Color"
+  },
+  {
+   "id": "freqRed",
+   "label": "Freq Red",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "section": "Color"
+  },
+  {
+   "id": "freqGreen",
+   "label": "Freq Green",
+   "type": "float",
+   "default": 1.1,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "section": "Color"
+  },
+  {
+   "id": "freqBlue",
+   "label": "Freq Blue",
+   "type": "float",
+   "default": 1.2,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "section": "Color"
+  },
+  {
+   "id": "phaseRed",
+   "label": "Phase Red",
+   "type": "float",
+   "default": 0,
+   "min": -6.2832,
+   "max": 6.2832,
+   "step": 0.001,
+   "section": "Color"
+  },
+  {
+   "id": "phaseGreen",
+   "label": "Phase Green",
+   "type": "float",
+   "default": 0,
+   "min": -6.2832,
+   "max": 6.2832,
+   "step": 0.001,
+   "section": "Color"
+  },
+  {
+   "id": "phaseBlue",
+   "label": "Phase Blue",
+   "type": "float",
+   "default": 0,
+   "min": -6.2832,
+   "max": 6.2832,
+   "step": 0.001,
+   "section": "Color"
+  },
+  {
+   "id": "brightness",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.01,
+   "section": "Color"
+  },
+  {
+   "id": "tintColor",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffffffff",
+   "section": "Color"
+  },
+  {
+   "id": "saturation",
+   "label": "Saturation",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "section": "Color"
+  },
+  {
+   "id": "edgeAmt",
+   "label": "Edge Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "step": 0.01,
+   "section": "Edge Detection"
+  },
+  {
+   "id": "edgeWarp",
+   "label": "Edge Warp",
+   "type": "float",
+   "default": 0.5,
+   "min": -5,
+   "max": 5,
+   "step": 0.01,
+   "section": "Edge Detection"
+  },
+  {
+   "id": "edgeWidth",
+   "label": "Edge Width",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "step": 0.1,
+   "section": "Edge Detection"
+  },
+  {
+   "id": "edgeInvert_on",
+   "label": "Invert Edges",
+   "type": "switch",
+   "default": false,
+   "section": "Edge Detection"
+  },
+  {
+   "id": "mixWithSource",
+   "label": "Mix With Source",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true,
+   "section": "Blend"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float stripeDirDeg;\nuniform float stripeMag;\nuniform float phaseStart;\nuniform float phaseSpeed;\nuniform float offset;\nuniform float freqColors;\nuniform float freqRed;\nuniform float freqGreen;\nuniform float freqBlue;\nuniform float phaseRed;\nuniform float phaseGreen;\nuniform float phaseBlue;\nuniform float brightness;\nlayout(color) uniform half4 tintColor;\nuniform float saturation;\nuniform float edgeAmt;\nuniform float edgeWarp;\nuniform float edgeWidth;\nuniform float edgeInvert_on;\nuniform float mixWithSource;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec2 getResolution(){\n    vec2 s=(acScreenSize);\n    if(s.x<=0.0||s.y<=0.0)s=vec2(1920.0,1080.0);\n    return s;\n}\nfloat gray(vec4 c){\n    return dot(c.rgb,vec3(0.299,0.587,0.114));\n}\nfloat2x2 rot2(float a){\n    float c=cos(a),s=sin(a);\n    return float2x2(c,-s,s,c);\n}\nfloat getLuma(vec2 uv){\n    return gray(_ac_tex(uv));\n}\nfloat sobel(vec2 uv,vec2 pixel,float w){\n    vec2 p=pixel*w;\n    float t00=getLuma(uv+p*vec2(-1,-1));\n    float t10=getLuma(uv+p*vec2(0,-1));\n    float t20=getLuma(uv+p*vec2(1,-1));\n    float t01=getLuma(uv+p*vec2(-1,0));\n    float t21=getLuma(uv+p*vec2(1,0));\n    float t02=getLuma(uv+p*vec2(-1,1));\n    float t12=getLuma(uv+p*vec2(0,1));\n    float t22=getLuma(uv+p*vec2(1,1));\n    float gx=t00+2.0*t01+t02-(t20+2.0*t21+t22);\n    float gy=t00+2.0*t10+t20-(t02+2.0*t12+t22);\n    return length(vec2(gx,gy));\n}\nvoid _ac_main (float2 acScreenSize, float2 acScreenNorm, float acTime){\n    vec2 res=getResolution();\n    vec2 uv=acScreenNorm;\n    vec2 pixel=1.0/res;\n    float ang=radians(stripeDirDeg);\n    vec2 dir=rot2(ang)*vec2(1.0,0.0);\n    float edge=sobel(uv,pixel,edgeWidth)*edgeAmt;\n    float maskEdge=clamp(edge,0.0,1.0);\n    if((edgeInvert_on>0.5))maskEdge=1.0-maskEdge;\n    vec4 s0=_ac_tex(uv);\n    float amp=gray(s0);\n    float basePhase=phaseStart+acTime*phaseSpeed+offset;\n    float mag=stripeMag;\n    float wave=dot(uv-0.5,dir)*mag+basePhase;\n    wave+=edge*edgeWarp;\n    wave+=amp*edgeWarp*0.5;\n    float fBase=freqColors;\n    float rC=0.5+0.5*sin(wave*fBase*freqRed+phaseRed);\n    float gC=0.5+0.5*sin(wave*fBase*freqGreen+phaseGreen);\n    float bC=0.5+0.5*sin(wave*fBase*freqBlue+phaseBlue);\n    vec3 colS=vec3(rC,gC,bC);\n    vec3 tint=tintColor.rgb;\n    vec3 colT=colS*tint;\n    if(!(edgeInvert_on>0.5)){\n        colT*=(1.0-maskEdge*0.8);\n    }\n    else {\n        colT+=maskEdge*0.5;\n    }\n    float g=dot(colT,vec3(0.299,0.587,0.114));\n    vec3 colSat=mix(vec3(g),colT,clamp(saturation,0.0,2.0));\n    colSat*=brightness;\n    vec3 srcCol=s0.rgb;\n    float aIn=s0.a;\n    vec3 stripeBlend=mix(colSat,srcCol,mixWithSource);\n    vec3 outCol=mix(srcCol,stripeBlend,aIn);\n    _ac_out=vec4(outCol,aIn);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenSize, acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,118 @@
+{
+ "id": "fill-assetstore-glowing-rays-nv",
+ "name": "Fill Assetstore Glowing Rays (NV)",
+ "description": "NodeVideo effect 'NodeVideo/Fill_AssetStore_glowing_rays', decompiled do bundle .unity3d.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "_use_inner_mask",
+   "label": "Use Inner Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_b_clip_mask",
+   "label": "B Clip Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_show_inner_mask",
+   "label": "Show Inner Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ff4c72eb"
+  },
+  {
+   "id": "_speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_frequency",
+   "label": "Frequency",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_threshold",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0.9,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_pattern",
+   "label": "Pattern",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_iteration",
+   "label": "Iteration",
+   "type": "float",
+   "default": 60,
+   "min": 0,
+   "max": 60,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_blend_mode",
+   "label": "Blend Mode",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 2,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float _use_inner_mask;\nuniform float _b_clip_mask;\nuniform float _show_inner_mask;\nlayout(color) uniform half4 _color;\nuniform float _speed;\nuniform float _frequency;\nuniform float _intensity;\nuniform float _threshold;\nuniform float _pattern;\nuniform float _iteration;\nuniform float _blend_mode;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nivec2 _nova_textureSize(int texUnit, int level) { return ivec2(size); }\nivec2 _nova_textureSize(int texUnit) { return ivec2(size); }\nbool u_xlatb9;\nbool u_xlatb20;\nvoid _ac_main (vec4 u_xlat0, vec4 u_xlat1, bvec2 u_xlatb1, vec4 u_xlat2, vec4 u_xlat3, vec4 u_xlat4, vec4 u_xlat5, float u_xlat8, float u_xlat9, vec2 u_xlat13, bvec2 u_xlatb13, float u_xlat14, float u_xlat18, float u_xlat20){\n    u_xlat0.xyz=_color.xyz*vec3(0.305306017,0.305306017,0.305306017)+vec3(0.682171106,0.682171106,0.682171106);\n    u_xlat0.xyz=_color.xyz*u_xlat0.xyz+vec3(0.0125228781,0.0125228781,0.0125228781);\n    u_xlat0.xyz=u_xlat0.xyz*_color.xyz;\n    u_xlat1.xyw=acScreenNorm.xyy+vec3(-0.5,-0.5,-0.5);\n    u_xlat1.xy=u_xlat1.xy/(1.0/vec2(_nova_textureSize(0,0))).xy;\n    u_xlat18=acTamanhoDaTela.x/acTamanhoDaTela.y;\n    u_xlat2.x=u_xlat18*0.5;\n    u_xlat1.z=acScreenNorm.x*u_xlat18+(-u_xlat2.x);\n    u_xlat18=dot(u_xlat1.zw,u_xlat1.zw);\n    u_xlat2.x=inversesqrt(u_xlat18);\n    u_xlat13.xy=u_xlat1.zw*u_xlat2.xx;\n    u_xlat2.x=float(int(_iteration));\n    u_xlat18=_intensity/u_xlat18;\n    u_xlat8=float(0.0);\n    u_xlat14=float(1.0);\n    {\n        for(int _ac_l1=0; _ac_l1<1024; _ac_l1++){\n            if(!(true))break;\n            {\n                u_xlatb20=u_xlat14>=u_xlat2.x;\n                if(u_xlatb20){\n                    break;\n                }\n                u_xlat20=u_xlat14*acTime;\n                u_xlat20=u_xlat20*_frequency;\n                u_xlat20=u_xlat20*0.300000012;\n                u_xlat20=sin(u_xlat20);\n                u_xlat20=u_xlat20*0.5+0.5;\n                u_xlat20=u_xlat18*u_xlat20;\n                u_xlat3.x=u_xlat14*10.0;\n                u_xlat3.x=acTime*_speed+(-u_xlat3.x);\n                u_xlat3.x=u_xlat3.x*0.25;\n                u_xlat4.x=cos(u_xlat3.x);\n                u_xlat3.x=sin(u_xlat3.x);\n                u_xlat4.y=u_xlat3.x;\n                u_xlat3.x=dot(u_xlat4.xy,u_xlat13.xy);\n                u_xlat3.x=abs(u_xlat3.x)*abs(u_xlat3.x);\n                u_xlat3.x=u_xlat3.x*u_xlat3.x;\n                u_xlatb9=_threshold<u_xlat3.x;\n                u_xlat9=u_xlatb9?1.0:float(0.0);\n                u_xlat3.x=u_xlat9*u_xlat3.x;\n                u_xlat20=u_xlat20*u_xlat3.x;\n                u_xlat20=u_xlat20*0.925000012;\n                u_xlat20=u_xlat20/u_xlat14;\n                u_xlat8=u_xlat20+u_xlat8;\n                u_xlat14=u_xlat14+1.0;\n            }\n        }\n    }\n    u_xlatb13.xy=equal(ivec4(int(_pattern),int(_blend_mode),int(_pattern),int(_blend_mode)),ivec4(1,1,1,1)).xy;\n    u_xlat18=u_xlat1.x*u_xlat1.y;\n    u_xlat18=u_xlat18*0.666666687;\n    u_xlatb1.x=u_xlat18>=(-u_xlat18);\n    u_xlat18=fract(abs(u_xlat18));\n    u_xlat18=(u_xlatb1.x)?u_xlat18:(-u_xlat18);\n    u_xlat18=u_xlat18*15.0;\n    u_xlat18=sin(u_xlat18);\n    u_xlat18=abs(u_xlat18)+1.0;\n    u_xlat18=(u_xlatb13.x)?u_xlat18:1.0;\n    u_xlat18=u_xlat8*u_xlat18;\n    u_xlat2.xyz=u_xlat0.xyz*vec3(u_xlat18);\n    u_xlat2.w=u_xlat18*_color.w;\n    u_xlat3=_ac_tex(acScreenNorm.xy);\n    u_xlat4=u_xlat2*u_xlat3;\n    u_xlat0.xyz=vec3(u_xlat18)*u_xlat0.xyz+u_xlat3.xyz;\n    u_xlat0.w=u_xlat3.w;\n    u_xlat0=(u_xlatb13.y)?u_xlat4:u_xlat0;\n    u_xlat4.xyz=u_xlat2.xyz;\n    u_xlat0=(int(_blend_mode)!=0)?u_xlat0:u_xlat4;\n    if(int(_use_inner_mask)!=0){\n        u_xlatb1.xy=equal(ivec4(int(_show_inner_mask),int(_b_clip_mask),int(_show_inner_mask),int(_show_inner_mask)),ivec4(1,1,0,0)).xy;\n        u_xlat2=(u_xlatb1.x)?vec4(1.0,0.0,1.0,1.0):u_xlat0;\n        u_xlat4=_ac_tex(acScreenNorm.xy);\n        u_xlat5=(-u_xlat4)+vec4(1.0,1.0,1.0,1.0);\n        u_xlat3=u_xlat3*u_xlat5;\n        u_xlat2=u_xlat2*u_xlat4+u_xlat3;\n        u_xlat1.x=u_xlat4.x*u_xlat2.w;\n        fragColor.w=(u_xlatb1.y)?u_xlat1.x:u_xlat2.w;\n        fragColor.xyz=u_xlat2.xyz;\n    }\n    else {\n        fragColor=u_xlat0;\n    }\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    float2 acTamanhoDaTela = size;\n    vec4 u_xlat0 = vec4(0);\n    vec4 u_xlat1 = vec4(0);\n    bvec2 u_xlatb1 = bvec2(0);\n    vec4 u_xlat2 = vec4(0);\n    vec4 u_xlat3 = vec4(0);\n    vec4 u_xlat4 = vec4(0);\n    vec4 u_xlat5 = vec4(0);\n    float u_xlat8 = float(0);\n    float u_xlat9 = float(0);\n    vec2 u_xlat13 = vec2(0);\n    bvec2 u_xlatb13 = bvec2(0);\n    float u_xlat14 = float(0);\n    float u_xlat18 = float(0);\n    float u_xlat20 = float(0);\n    _ac_main(u_xlat0, u_xlat1, u_xlatb1, u_xlat2, u_xlat3, u_xlat4, u_xlat5, u_xlat8, u_xlat9, u_xlat13, u_xlatb13, u_xlat14, u_xlat18, u_xlat20);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

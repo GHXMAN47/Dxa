@@ -1,0 +1,249 @@
+{
+ "id": "bcc-halftone",
+ "name": "BCC Halftone",
+ "description": "Meio-tom no estilo BCC: pontos, quadrados ou linhas em P&B, RGB, CMY ou CMYK, como a impressão.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "htScale",
+   "label": "HT Scale",
+   "type": "float",
+   "default": 10,
+   "min": 1,
+   "max": 200,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "htAspect",
+   "label": "HT Aspect",
+   "type": "float",
+   "default": 1,
+   "min": 0.1,
+   "max": 4,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "htSmoothing",
+   "label": "HT Smoothing",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 4,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "preBlur",
+   "label": "Pre Blur",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 4,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "lowLimit",
+   "label": "Low Limit",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "percent": true,
+   "slider": true
+  },
+  {
+   "id": "highLimit",
+   "label": "High Limit",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "percent": true,
+   "slider": true
+  },
+  {
+   "id": "brightness",
+   "label": "Brightness",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "contrast",
+   "label": "Contrast",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 3,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "xPoint",
+   "label": "X Point",
+   "type": "float",
+   "default": 0,
+   "min": -1000,
+   "max": 1000,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "yPoint",
+   "label": "Y Point",
+   "type": "float",
+   "default": 0,
+   "min": -1000,
+   "max": 1000,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "paperColor",
+   "label": "Paper Color",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "preserveAlpha_on",
+   "label": "Preserve Alpha",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "blackColor",
+   "label": "Black Color",
+   "type": "color",
+   "default": "#000000"
+  },
+  {
+   "id": "redColor",
+   "label": "Red Color",
+   "type": "color",
+   "default": "#ff0000"
+  },
+  {
+   "id": "greenColor",
+   "label": "Green Color",
+   "type": "color",
+   "default": "#00ff00"
+  },
+  {
+   "id": "blueColor",
+   "label": "Blue Color",
+   "type": "color",
+   "default": "#0000ff"
+  },
+  {
+   "id": "cyanColor",
+   "label": "Cyan Color",
+   "type": "color",
+   "default": "#00ffff"
+  },
+  {
+   "id": "magentaColor",
+   "label": "Magenta Color",
+   "type": "color",
+   "default": "#ff00ff"
+  },
+  {
+   "id": "yellowColor",
+   "label": "Yellow Color",
+   "type": "color",
+   "default": "#ffff00"
+  },
+  {
+   "id": "redAngle",
+   "label": "Red Angle",
+   "type": "angle",
+   "default": 15,
+   "min": -360,
+   "max": 360,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "greenAngle",
+   "label": "Green Angle",
+   "type": "angle",
+   "default": 75,
+   "min": -360,
+   "max": 360,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "blueAngle",
+   "label": "Blue Angle",
+   "type": "angle",
+   "default": 0,
+   "min": -360,
+   "max": 360,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "cyanAngle",
+   "label": "Cyan Angle",
+   "type": "angle",
+   "default": 15,
+   "min": -360,
+   "max": 360,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "magentaAngle",
+   "label": "Magenta Angle",
+   "type": "angle",
+   "default": 75,
+   "min": -360,
+   "max": 360,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "yellowAngle",
+   "label": "Yellow Angle",
+   "type": "angle",
+   "default": 0,
+   "min": -360,
+   "max": 360,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "blackAngle",
+   "label": "Black Angle",
+   "type": "angle",
+   "default": 45,
+   "min": -360,
+   "max": 360,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "mixWithOriginal",
+   "label": "Mix with Original",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "percent": true,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float htScale;\nuniform float htAspect;\nuniform float htSmoothing;\nuniform float preBlur;\nuniform float lowLimit;\nuniform float highLimit;\nuniform float brightness;\nuniform float contrast;\nuniform float xPoint;\nuniform float yPoint;\nlayout(color) uniform half4 paperColor;\nuniform float preserveAlpha_on;\nlayout(color) uniform half4 blackColor;\nlayout(color) uniform half4 redColor;\nlayout(color) uniform half4 greenColor;\nlayout(color) uniform half4 blueColor;\nlayout(color) uniform half4 cyanColor;\nlayout(color) uniform half4 magentaColor;\nlayout(color) uniform half4 yellowColor;\nuniform float redAngle;\nuniform float greenAngle;\nuniform float blueAngle;\nuniform float cyanAngle;\nuniform float magentaAngle;\nuniform float yellowAngle;\nuniform float blackAngle;\nuniform float mixWithOriginal;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nivec2 _nova_textureSize(int texUnit, int level) { return ivec2(size); }\nivec2 _nova_textureSize(int texUnit) { return ivec2(size); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst float PI_=3.14159265358979;\nvec2 gira(vec2 p,float t){\n    float c=cos(t),s=sin(t);\n    return vec2(p.x*c-p.y*s,p.x*s+p.y*c);\n}\nvec3 cena (vec2 centro,vec2 celula,float2x2 volta, vec2 gT, float gEsc){\n    float k=0.25*(1.0+preBlur*2.0);\n    vec2 d=celula*k;\n    vec2 o0=volta*vec2(-d.x,-d.y);\n    vec2 o1=volta*vec2(d.x,-d.y);\n    vec2 o2=volta*vec2(-d.x,d.y);\n    vec2 o3=volta*vec2(d.x,d.y);\n    vec3 s=vec3(0.0);\n    vec4 a;\n    a=_ac_tex((centro)/gT);\n    s+=a.rgb*a.a;\n    a=_ac_tex((centro+o0)/gT);\n    s+=a.rgb*a.a;\n    a=_ac_tex((centro+o1)/gT);\n    s+=a.rgb*a.a;\n    a=_ac_tex((centro+o2)/gT);\n    s+=a.rgb*a.a;\n    a=_ac_tex((centro+o3)/gT);\n    s+=a.rgb*a.a;\n    s/=5.0;\n    s=(s-0.5)*(1.0+contrast)+0.5+brightness;\n    return clamp(s,0.0,1.0);\n}\nfloat ponto (vec2 pix,float graus,out vec3 corLida,int tinta, vec2 gT, float gEsc){\n    float t=radians(graus);\n    vec2 celula=vec2(htScale*gEsc,htScale*gEsc*htAspect);\n    vec2 origem=vec2(xPoint,yPoint)*gEsc;\n    vec2 p=gira(pix-origem,-t)/celula;\n    vec2 idx=floor(p);\n    vec2 local=p-idx-0.5;\n    vec2 centroRodado=(idx+0.5)*celula;\n    float2x2 volta=float2x2(cos(t),sin(t),-sin(t),cos(t));\n    vec2 centro=gira(centroRodado,t)+origem;\n    vec3 c=cena(centro,celula,volta, gT, gEsc);\n    corLida=c;\n    float v;\n    if(colorScheme==0){\n        float canal=bwChannel==0?dot(c,vec3(0.3125,0.5,0.1875)):(bwChannel==1?c.r:(bwChannel==2?c.g:c.b));\n        v=1.0-canal;\n    }\n    else if(colorScheme==1){\n        v=tinta==0?c.r:(tinta==1?c.g:c.b);\n    }\n    else {\n        float k=1.0-max(c.r,max(c.g,c.b));\n        float kk=colorScheme==3?k:0.0;\n        float d=max(1.0-kk,0.0001);\n        if(tinta==0)v=(1.0-c.r-kk)/d;\n        else if(tinta==1)v=(1.0-c.g-kk)/d;\n        else if(tinta==2)v=(1.0-c.b-kk)/d;\n        else v=k;\n    }\n    float cob=mix(lowLimit,highLimit,clamp(v,0.0,1.0));\n    float dist;\n    if(shape==0)dist=max(abs(local.x),abs(local.y))-0.5*sqrt(cob);\n    else if(shape==1)dist=length(local)-0.7071*sqrt(cob);\n    else dist=abs(local.y)-0.5*cob;\n    float borda=max(1.0/(htScale*gEsc),0.0005)*(0.5+htSmoothing);\n    return 1.0-smoothstep(-borda,borda,dist);\n}\nvoid _ac_main (vec2 gT, float gEsc){\n    gT=vec2(_nova_textureSize(0,0));\n    gEsc=size>0.0?size:1.0;\n    vec2 pix=acScreenNorm*gT;\n    vec4 fonte=_ac_tex(acScreenNorm);\n    vec3 papel=paperMode==1?paperColor.rgb:(paperMode==3?fonte.rgb:(colorScheme==1?vec3(0.0):vec3(1.0)));\n    if(paperMode==2)papel=colorScheme==1?vec3(0.0):vec3(1.0);\n    vec3 cor=papel;\n    float uniao=0.0;\n    vec3 lida;\n    if(colorScheme==0){\n        float c=ponto(pix,blackAngle,lida,0, gT, gEsc);\n        cor=mix(papel,blackColor.rgb,c);\n        uniao=c;\n    }\n    else if(colorScheme==1){\n        float r=ponto(pix,redAngle,lida,0, gT, gEsc);\n        float g=ponto(pix,greenAngle,lida,1, gT, gEsc);\n        float b=ponto(pix,blueAngle,lida,2, gT, gEsc);\n        cor=papel+redColor.rgb*r+greenColor.rgb*g+blueColor.rgb*b;\n        uniao=1.0-(1.0-r)*(1.0-g)*(1.0-b);\n    }\n    else {\n        float c=ponto(pix,cyanAngle,lida,0, gT, gEsc);\n        float m=ponto(pix,magentaAngle,lida,1, gT, gEsc);\n        float y=ponto(pix,yellowAngle,lida,2, gT, gEsc);\n        cor=papel*mix(vec3(1.0),cyanColor.rgb,c)*mix(vec3(1.0),magentaColor.rgb,m)*mix(vec3(1.0),yellowColor.rgb,y);\n        uniao=1.0-(1.0-c)*(1.0-m)*(1.0-y);\n        if(colorScheme==3){\n            float k=ponto(pix,blackAngle,lida,3, gT, gEsc);\n            cor*=mix(vec3(1.0),blackColor.rgb,k);\n            uniao=1.0-(1.0-uniao)*(1.0-k);\n        }\n    }\n    cor=clamp(cor,0.0,1.0);\n    vec4 saida=vec4(cor,(preserveAlpha_on>0.5)?fonte.a:1.0);\n    if(paperMode==2){\n        float a=clamp(uniao,0.0,1.0);\n        vec3 reta=a>0.001?(cor-papel*(1.0-a))/a:cor;\n        saida=vec4(clamp(reta,0.0,1.0),a*((preserveAlpha_on>0.5)?fonte.a:1.0));\n    }\n    fragColor=mix(fonte,saida,clamp(1.0-mixWithOriginal,0.0,1.0));\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    vec2 gT = vec2(0);\n    float gEsc = float(0);\n    _ac_main(acScreenNorm, gT, gEsc);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

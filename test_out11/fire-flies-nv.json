@@ -1,0 +1,162 @@
+{
+ "id": "fire-flies-nv",
+ "name": "Fire Flies (NV)",
+ "description": "NodeVideo Asset Store effect 'fire_flies', decompiled do bundle .unity3d.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "_use_inner_mask",
+   "label": "Use Inner Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_b_clip_mask",
+   "label": "B Clip Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_show_inner_mask",
+   "label": "Show Inner Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_amount",
+   "label": "Amount",
+   "type": "float",
+   "default": 20,
+   "min": 1,
+   "max": 30,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_glow",
+   "label": "Glow",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 1.8,
+   "min": 0,
+   "max": 3,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_size",
+   "label": "Size",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 4,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_scale",
+   "label": "Scale",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": 0,
+   "max": 4
+  },
+  {
+   "id": "_offset",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": 0,
+   "max": 4
+  },
+  {
+   "id": "_color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "_amplitude",
+   "label": "Amplitude",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_frequency",
+   "label": "Frequency",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_flash",
+   "label": "Flash",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_size_randomness",
+   "label": "Size Randomness",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float _use_inner_mask;\nuniform float _b_clip_mask;\nuniform float _show_inner_mask;\nuniform float _amount;\nuniform float _glow;\nuniform float _speed;\nuniform float _size;\nuniform float2 _scale;\nuniform float2 _offset;\nlayout(color) uniform half4 _color;\nuniform float _amplitude;\nuniform float _frequency;\nuniform float _flash;\nuniform float _seed;\nuniform float _size_randomness;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nbool u_xlatb19;\nbool u_xlatb20;\nvoid _ac_main (float2 acScreenNorm, float acTime, float2 acTamanhoDaTela, vec4 u_xlat0, vec4 u_xlat1, float u_xlat2, bvec2 u_xlatb2, vec4 u_xlat3, vec4 u_xlat4, bvec2 u_xlatb4, vec4 u_xlat5, float u_xlat6, float u_xlat7, float u_xlat8, float u_xlat12, float u_xlat14, vec2 u_xlat15, float u_xlat18, float u_xlat19, float u_xlat20){\n    u_xlat0.xy=acScreenNorm.xy*acTamanhoDaTela.xy;\n    u_xlat12=acTamanhoDaTela.y/acTamanhoDaTela.x;\n    u_xlat0.xy=u_xlat0.xy*vec2(2.0,2.0)+(-acTamanhoDaTela.xy);\n    u_xlat0.xy=u_xlat0.xy/acTamanhoDaTela.xy;\n    u_xlat1.xy=u_xlat0.xy/vec2(_scale.x,_scale.y);\n    u_xlat0.xy=max(abs(u_xlat1.xy),vec2(0.800000012,0.800000012));\n    u_xlat0.xy=min(u_xlat0.xy,vec2(1.0,1.0));\n    u_xlat0.xy=u_xlat0.xy+vec2(-0.800000012,-0.800000012);\n    u_xlat0.xy=u_xlat0.xy*vec2(5.0,5.0);\n    u_xlat0.x=max(u_xlat0.y,u_xlat0.x);\n    u_xlat0.x=(-u_xlat0.x)+1.0;\n    u_xlat0.x=u_xlat0.x*_size;\n    u_xlat1.z=u_xlat12*u_xlat1.y;\n    u_xlat6=_amount*10.0;\n    u_xlat12=_seed+43758.5469;\n    u_xlat0.x=u_xlat0.x*0.000500000024;\n    u_xlat18=acTime*_frequency;\n    u_xlat7=float(1.0)/_glow;\n    u_xlat19=float(int(_flash));\n    u_xlatb19=0.0<u_xlat19;\n    u_xlat2=(-_size_randomness)+1.0;\n    u_xlat8=float(0.0);\n    u_xlat14=float(0.0);\n    {\n        for(int _ac_l1=0; _ac_l1<1024; _ac_l1++){\n            if(!(true))break;\n            {\n                u_xlatb20=u_xlat14>=u_xlat6;\n                if(u_xlatb20){\n                    break;\n                }\n                u_xlat20=sin(u_xlat14);\n                u_xlat20=u_xlat12*u_xlat20;\n                u_xlat20=fract(u_xlat20);\n                u_xlat3.xy=vec2(u_xlat14)*vec2(1.29999995,4.0);\n                u_xlat3.xy=sin(u_xlat3.xy);\n                u_xlat3.xy=vec2(u_xlat12)*u_xlat3.xy;\n                u_xlat3.xy=fract(u_xlat3.xy);\n                u_xlat15.x=u_xlat20*acTime;\n                u_xlat15.x=u_xlat15.x*_speed+u_xlat20;\n                u_xlat15.x=cos(u_xlat15.x);\n                u_xlat15.x=u_xlat15.x*_amplitude;\n                u_xlat20=u_xlat20*13.0+u_xlat15.x;\n                u_xlat15.x=u_xlat14*0.100000001+5.0;\n                u_xlat15.x=floor(u_xlat15.x);\n                u_xlat15.xy=(-_offset.xy)/u_xlat15.xx;\n                u_xlat4.x=(-u_xlat15.x)*2.0+u_xlat20;\n                u_xlat20=u_xlat3.x*acTime;\n                u_xlat20=u_xlat20*_speed+u_xlat3.x;\n                u_xlat20=sin(u_xlat20);\n                u_xlat20=u_xlat20*_amplitude;\n                u_xlat20=u_xlat3.x*13.0+u_xlat20;\n                u_xlat4.y=(-u_xlat15.y)*2.0+u_xlat20;\n                u_xlat3.xz=u_xlat4.xy*vec2(0.5,0.5);\n                u_xlatb4.xy=greaterThanEqual(u_xlat3.xzxx,(-u_xlat3.xzxx)).xy;\n                u_xlat3.xz=fract(abs(u_xlat3.xz));\n                {\n                    vec4 hlslcc_movcTemp=u_xlat3;\n                    hlslcc_movcTemp.x=(u_xlatb4.x)?u_xlat3.x:(-u_xlat3.x);\n                    hlslcc_movcTemp.z=(u_xlatb4.y)?u_xlat3.z:(-u_xlat3.z);\n                    u_xlat3=hlslcc_movcTemp;\n                }\n                u_xlat3.xz=u_xlat3.xz*vec2(2.0,2.0)+vec2(-1.0,-1.0);\n                u_xlat3.xz=u_xlat1.xz+(-u_xlat3.xz);\n                u_xlat20=dot(u_xlat3.xz,u_xlat3.xz);\n                u_xlat20=sqrt(u_xlat20);\n                u_xlat20=u_xlat0.x/u_xlat20;\n                u_xlat3.x=u_xlat18*10.0+u_xlat14;\n                u_xlat3.x=sin(u_xlat3.x);\n                u_xlat3.x=u_xlat3.x+1.0;\n                u_xlat20=u_xlat20*u_xlat3.x;\n                u_xlat20=log2(u_xlat20);\n                u_xlat20=u_xlat7*u_xlat20;\n                u_xlat20=exp2(u_xlat20);\n                u_xlat3.x=u_xlat14+acTime;\n                u_xlat3.x=u_xlat3.x*0.103100002;\n                u_xlat3.x=fract(u_xlat3.x);\n                u_xlat15.x=u_xlat3.x+33.3300018;\n                u_xlat3.x=u_xlat15.x*u_xlat3.x;\n                u_xlat15.x=u_xlat3.x+u_xlat3.x;\n                u_xlat3.x=u_xlat15.x*u_xlat3.x;\n                u_xlat3.x=fract(u_xlat3.x);\n                u_xlat3.x=(u_xlatb19)?u_xlat3.x:1.0;\n                u_xlat20=u_xlat20*u_xlat3.x;\n                u_xlat3.x=max(u_xlat2,u_xlat3.y);\n                u_xlat3.x=min(u_xlat3.x,1.0);\n                u_xlat8=u_xlat20*u_xlat3.x+u_xlat8;\n                u_xlat14=u_xlat14+1.0;\n            }\n        }\n    }\n    u_xlat0.xyz=_color.xyz*vec3(0.305306017,0.305306017,0.305306017)+vec3(0.682171106,0.682171106,0.682171106);\n    u_xlat0.xyz=_color.xyz*u_xlat0.xyz+vec3(0.0125228781,0.0125228781,0.0125228781);\n    u_xlat0.xyz=u_xlat0.xyz*_color.xyz;\n    u_xlat0.w=1.0;\n    u_xlat1=_ac_tex(acScreenNorm.xy);\n    u_xlat0=vec4(u_xlat8)*u_xlat0+u_xlat1;\n    if(int(_use_inner_mask)!=0){\n        u_xlatb2.xy=equal(ivec4(int(_show_inner_mask),int(_b_clip_mask),int(_show_inner_mask),int(_show_inner_mask)),ivec4(1,1,0,0)).xy;\n        u_xlat3=(u_xlatb2.x)?vec4(1.0,0.0,1.0,1.0):u_xlat0;\n        u_xlat4=_ac_tex(acScreenNorm.xy);\n        u_xlat5=(-u_xlat4)+vec4(1.0,1.0,1.0,1.0);\n        u_xlat1=u_xlat1*u_xlat5;\n        u_xlat1=u_xlat3*u_xlat4+u_xlat1;\n        u_xlat2=u_xlat4.x*u_xlat1.w;\n        fragColor.w=(u_xlatb2.y)?u_xlat2:u_xlat1.w;\n        fragColor.xyz=u_xlat1.xyz;\n    }\n    else {\n        fragColor=u_xlat0;\n    }\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    float2 acTamanhoDaTela = size;\n    vec4 u_xlat0 = vec4(0);\n    vec4 u_xlat1 = vec4(0);\n    float u_xlat2 = float(0);\n    bvec2 u_xlatb2 = bvec2(0);\n    vec4 u_xlat3 = vec4(0);\n    vec4 u_xlat4 = vec4(0);\n    bvec2 u_xlatb4 = bvec2(0);\n    vec4 u_xlat5 = vec4(0);\n    float u_xlat6 = float(0);\n    float u_xlat7 = float(0);\n    float u_xlat8 = float(0);\n    float u_xlat12 = float(0);\n    float u_xlat14 = float(0);\n    vec2 u_xlat15 = vec2(0);\n    float u_xlat18 = float(0);\n    float u_xlat19 = float(0);\n    float u_xlat20 = float(0);\n    _ac_main(acScreenNorm, acTime, acTamanhoDaTela, u_xlat0, u_xlat1, u_xlat2, u_xlatb2, u_xlat3, u_xlat4, u_xlatb4, u_xlat5, u_xlat6, u_xlat7, u_xlat8, u_xlat12, u_xlat14, u_xlat15, u_xlat18, u_xlat19, u_xlat20);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

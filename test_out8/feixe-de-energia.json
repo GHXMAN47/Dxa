@@ -1,0 +1,118 @@
+{
+ "id": "feixe-de-energia",
+ "name": "Feixe de energia",
+ "description": "Laser ou sabre de luz entre dois pontos, com núcleo, halo e pulso.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "fromAt",
+   "label": "De onde sai",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "toAt",
+   "label": "Onde chega",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "thickness",
+   "label": "Espessura",
+   "type": "float",
+   "default": 0.6,
+   "min": 0.05,
+   "max": 4,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "beamColor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ff4fc3f7"
+  },
+  {
+   "id": "glow",
+   "label": "Halo",
+   "type": "float",
+   "default": 1.2,
+   "min": 0,
+   "max": 5,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "core",
+   "label": "Núcleo branco",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "tipGlow",
+   "label": "Brilho nas pontas",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 4,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "pulse",
+   "label": "Pulso",
+   "type": "float",
+   "default": 0.35,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "pulseSpeed",
+   "label": "Velocidade do pulso",
+   "type": "float",
+   "default": 3,
+   "min": 0,
+   "max": 20,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "wobble",
+   "label": "Ondulação",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "grow",
+   "label": "Quanto já saiu",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float2 fromAt;\nuniform float2 toAt;\nuniform float thickness;\nlayout(color) uniform half4 beamColor;\nuniform float glow;\nuniform float core;\nuniform float tipGlow;\nuniform float pulse;\nuniform float pulseSpeed;\nuniform float wobble;\nuniform float grow;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst float PI=3.14159265;\nvoid _ac_main(){\n    vec4 original=_ac_tex(acScreenNorm);\n    vec2 p=vec2(acScreenNorm.x*acAspect,acScreenNorm.y);\n    vec2 origem=vec2(fromAt.x*acAspect,fromAt.y);\n    vec2 destinoTotal=vec2(toAt.x*acAspect,toAt.y);\n    vec2 destino=mix(origem,destinoTotal,clamp(grow,0.0,1.0));\n    vec2 eixo=destino-origem;\n    float comprimento=length(eixo);\n    if(comprimento<1e-4){\n        fragColor=original;\n        return;\n    }\n    vec2 direcao=eixo/comprimento;\n    vec2 perpendicular=vec2(-direcao.y,direcao.x);\n    vec2 rel=p-origem;\n    float ao=dot(rel,direcao);\n    float t=clamp(ao/comprimento,0.0,1.0);\n    float trav=dot(rel,perpendicular);\n    trav-=sin(t*14.0-acTime*pulseSpeed*1.7)*wobble*0.02;\n    float fora=max(max(-ao,ao-comprimento),0.0);\n    float d=length(vec2(fora,trav));\n    float esp=thickness*0.006;\n    float nucleo=(1.0-smoothstep(0.0,esp*0.55,d))*core;\n    float corpo=1.0-smoothstep(0.0,esp,d);\n    float halo=exp(-d/max(esp*6.0,1e-5))*glow;\n    float naPonta=exp(-length(p-origem)/max(esp*4.0,1e-5))+exp(-length(p-destino)/max(esp*4.0,1e-5));\n    float pontas=naPonta*tipGlow;\n    float onda=1.0+pulse*0.6*sin(t*12.0-acTime*pulseSpeed*PI);\n    vec3 cor=beamColor.rgb*(corpo+halo+pontas)*onda+vec3(1.0)*nucleo;\n    float alfa=clamp(max(max(nucleo,corpo),max(halo,pontas)*0.7),0.0,1.0)*beamColor.a*clamp(onda,0.0,2.0);\n    vec4 desenhado=vec4(cor,clamp(alfa,0.0,1.0));\n    float saidaAlfa=desenhado.a+original.a*(1.0-desenhado.a);\n    vec3 saidaCor=saidaAlfa>0.0?(desenhado.rgb*desenhado.a+original.rgb*original.a*(1.0-desenhado.a))/saidaAlfa:vec3(0.0);\n    fragColor=vec4(saidaCor,saidaAlfa);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

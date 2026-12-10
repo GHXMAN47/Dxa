@@ -1,0 +1,66 @@
+{
+ "id": "vr-combined-2",
+ "name": "VR Combined",
+ "description": "",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "rotate_x",
+   "label": "Rotation X",
+   "type": "angle",
+   "default": 0,
+   "step": 1
+  },
+  {
+   "id": "rotate_y",
+   "label": "Rotation Y",
+   "type": "angle",
+   "default": 0,
+   "step": 1
+  },
+  {
+   "id": "rotate_z",
+   "label": "Rotation Z",
+   "type": "angle",
+   "default": 0,
+   "step": 1
+  },
+  {
+   "id": "flatten_on",
+   "label": "Flatten",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "dist",
+   "label": "Distance",
+   "type": "float",
+   "default": 1,
+   "min": 0.2,
+   "max": 2,
+   "step": 0.01
+  },
+  {
+   "id": "w",
+   "label": "Width",
+   "type": "float",
+   "default": 16,
+   "min": 1,
+   "max": 32,
+   "step": 1
+  },
+  {
+   "id": "h",
+   "label": "Height",
+   "type": "float",
+   "default": 9,
+   "min": 1,
+   "max": 32,
+   "step": 1
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float3x3 orient;\nuniform float rotate_x;\nuniform float rotate_y;\nuniform float rotate_z;\nuniform float flatten_on;\nuniform float dist;\nuniform float w;\nuniform float h;\nfloat4x4 transpose4(float4x4 m) { return float4x4(m[0][0], m[1][0], m[2][0], m[3][0], m[0][1], m[1][1], m[2][1], m[3][1], m[0][2], m[1][2], m[2][2], m[3][2], m[0][3], m[1][3], m[2][3], m[3][3]); }\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat2 _ac_layerToNorm(float2 uv) { float3 a = fromLayer * float3(float2(uv.x, 1.0 - uv.y) * layer, 1.0); return _ac_norm(a.xy / a.z - visible.xy); }\nfloat4x4 rotationAxisAngle(vec3 v,float angle){\n    float s=sin(angle);\n    float c=cos(angle);\n    float ic=1.0-c;\n    return float4x4(v.x*v.x*ic+c,v.y*v.x*ic-s*v.z,v.z*v.x*ic+s*v.y,0.0,v.x*v.y*ic+s*v.z,v.y*v.y*ic+c,v.z*v.y*ic-s*v.x,0.0,v.x*v.z*ic-s*v.y,v.y*v.z*ic+s*v.x,v.z*v.z*ic+c,0.0,0.0,0.0,0.0,1.0);\n}\nvec2 l2s(vec2 v){\n    return (vec4(v,0.0,1.0)*acLayerToScreen).xy;\n}\nvoid _ac_main (float2 acScreenSize, float2 acLayerSize, float2 acLayerNorm, float4x4 acLayerToScreen, float4x4 _ac_orient, float hfovDegrees, float vfovDegrees){\n    vec2 st=acLayerNorm;\n    if((flatten_on>0.5)==false){\n        float lon=st.x*3.14159265358979323846*2.0;\n        float lat=asin((st.y-0.5)*2.0);\n        vec3 xyz=vec3(cos(lon)*cos(lat),sin(lon)*cos(lat),sin(lat));\n        vec3 r=float3(rotate_x,rotate_y,rotate_z)*0.0174533;\n        float4x4 rx=rotationAxisAngle(vec3(1.0,0.0,0.0),r.x);\n        float4x4 ry=rotationAxisAngle(vec3(0.0,1.0,0.0),r.y);\n        float4x4 rz=rotationAxisAngle(vec3(0.0,0.0,1.0),r.z);\n        xyz=(vec4(xyz,0.0)*_ac_orient*rz*rx*ry).xyz;\n        lat=asin(xyz.z);\n        lon=atan(xyz.y,xyz.x);\n        if(lon<0.0)lon+=(2.0*3.14159265358979323846);\n        vec2 conv_uv=vec2(lon/(3.14159265358979323846*2.0),sin(lat)/2.0+0.5);\n        float inside=step(0.0,st.x)*step(st.x,1.0)*step(0.0,st.y)*step(st.y,1.0);\n        _ac_out=_ac_tex(l2s(conv_uv))*inside;\n    }\n    else {\n        vec2 uv=st.xy*2.0-1.0;\n        vec3 camDir=normalize(vec3(uv.xy*vec2(tan(0.5*hfovDegrees*0.01745329251994329576923690768489),tan(0.5*vfovDegrees*0.01745329251994329576923690768489)),1.0/dist));\n        vec3 r=float3(rotate_x,rotate_y,rotate_z)*0.0174533;\n        float4x4 rx=rotationAxisAngle(vec3(1.0,0.0,0.0),r.x);\n        float4x4 ry=rotationAxisAngle(vec3(0.0,1.0,0.0),r.y);\n        float4x4 rz=rotationAxisAngle(vec3(0.0,0.0,1.0),r.z);\n        vec3 rd=(vec4(camDir,0.0)*_ac_orient*rz*rx*ry).xyz;\n        vec2 cutting=vec2(0.0,0.0);\n        vec2 imgSize=(acScreenSize);\n        float asp_i=imgSize.y/imgSize.x;\n        float asp_o=h/w;\n        if(asp_i>asp_o){\n            cutting.x=0.0;\n            cutting.y=0.5*(1.0-asp_o/asp_i);\n        }\n        else {\n            cutting.y=0.0;\n            cutting.x=0.5*(1.0-(asp_i/asp_o));\n        }\n        vec2 conv_uv=vec2(atan(rd.z,rd.x)+3.14159265358979323846,acos(-rd.y))/vec2(2.0*3.14159265358979323846,3.14159265358979323846);\n        float inside=step(cutting.x,st.x)*step(st.x,1.0-cutting.x)*step(cutting.y,st.y)*step(st.y,1.0-cutting.y);\n        _ac_out=_ac_tex(l2s(conv_uv))*inside;\n    }\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    float2 _ac_o = _ac_layerToNorm(float2(0.0));\n    float2 _ac_ex = _ac_layerToNorm(float2(1.0, 0.0)) - _ac_o;\n    float2 _ac_ey = _ac_layerToNorm(float2(0.0, 1.0)) - _ac_o;\n    float4x4 acLayerToScreen = float4x4(_ac_ex.x, _ac_ey.x, 0.0, _ac_o.x, _ac_ex.y, _ac_ey.y, 0.0, _ac_o.y, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0);\n    float4x4 _ac_orient = float4x4(0);\n    float hfovDegrees = 120.0;\n    float vfovDegrees = 60.0;\n    _ac_orient = float4x4(float4(orient[0], 0.0), float4(orient[1], 0.0), float4(orient[2], 0.0), float4(0.0, 0.0, 0.0, 1.0));\n    _ac_orient = transpose4(_ac_orient);\n    _ac_main(acScreenSize, acLayerSize, acLayerNorm, acLayerToScreen, _ac_orient, hfovDegrees, vfovDegrees);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

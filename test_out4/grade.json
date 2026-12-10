@@ -1,0 +1,74 @@
+{
+ "id": "grade",
+ "name": "Grade",
+ "description": "Gera linhas de grade com espessura e cor ajustáveis.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "gridOnly_on",
+   "label": "Só a grade (esconde a camada)",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "origin",
+   "label": "Origem",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "cells",
+   "label": "Divisões na largura",
+   "type": "float",
+   "default": 10,
+   "min": 1,
+   "max": 60,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "thickness",
+   "label": "Espessura",
+   "type": "float",
+   "default": 2,
+   "min": 0.5,
+   "max": 20,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "subdivisions",
+   "label": "Subdivisões",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 8,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "subOpacity",
+   "label": "Opacidade das subdivisões",
+   "type": "float",
+   "default": 0.35,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "lineColor",
+   "label": "Cor da linha",
+   "type": "color",
+   "default": "#7aa2f7"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float gridOnly_on;\nuniform float2 origin;\nuniform float cells;\nuniform float thickness;\nuniform float subdivisions;\nuniform float subOpacity;\nlayout(color) uniform half4 lineColor;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat gridLines(vec2 uv,float divisions,float width){\n    vec2 scaled=uv*divisions;\n    vec2 distanceToLine=abs(fract(scaled)-0.5)/max(fwidth(scaled),0.0001);\n    float nearest=min(distanceToLine.x,distanceToLine.y);\n    return 1.0-smoothstep(0.0,width,nearest);\n}\nvoid _ac_main(){\n    vec4 original=_ac_tex(acScreenNorm);\n    vec2 uv=(acScreenNorm-origin)*vec2(acAspect,1.0);\n    float divisions=max(cells,1.0);\n    float major=gridLines(uv,divisions,thickness);\n    float minor=0.0;\n    int subs=clamp(int(subdivisions+0.5),0,8);\n    if(subs>0){\n        minor=gridLines(uv,divisions*float(subs+1),thickness*0.6)*subOpacity;\n    }\n    float coverage=max(major,minor)*lineColor.a;\n    vec4 drawn=vec4(lineColor.rgb,coverage);\n    vec4 under=(gridOnly_on>0.5)?vec4(0.0):original;\n    float outAlpha=drawn.a+under.a*(1.0-drawn.a);\n    vec3 outColor=outAlpha>0.0?(drawn.rgb*drawn.a+under.rgb*under.a*(1.0-drawn.a))/outAlpha:vec3(0.0);\n    fragColor=vec4(outColor,outAlpha);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

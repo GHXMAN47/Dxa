@@ -1,0 +1,140 @@
+{
+ "id": "bcc-led",
+ "name": "BCC LED",
+ "description": "LED grid stylizer with shape, tint, flicker, and glow",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "ledSizeX",
+   "label": "LED Size X (columns)",
+   "type": "float",
+   "default": 80,
+   "min": 4,
+   "max": 500,
+   "step": 1,
+   "section": "Grid"
+  },
+  {
+   "id": "ledSizeY",
+   "label": "LED Size Y (rows)",
+   "type": "float",
+   "default": 45,
+   "min": 4,
+   "max": 500,
+   "step": 1,
+   "section": "Grid"
+  },
+  {
+   "id": "dotSize",
+   "label": "Dot Size",
+   "type": "float",
+   "default": 0.43,
+   "min": 0.05,
+   "max": 0.8,
+   "step": 0.001,
+   "section": "Grid"
+  },
+  {
+   "id": "antialias",
+   "label": "Antialias",
+   "type": "float",
+   "default": 0.02,
+   "min": 0,
+   "max": 0.1,
+   "step": 0.0005,
+   "section": "Grid"
+  },
+  {
+   "id": "ledShape",
+   "label": "LED Shape",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Circle",
+    "Square"
+   ],
+   "section": "Grid"
+  },
+  {
+   "id": "tintColor",
+   "label": "Tint Color",
+   "type": "color",
+   "default": "#ffffffff",
+   "section": "Tint"
+  },
+  {
+   "id": "tintAmount",
+   "label": "Tint Amount",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Tint"
+  },
+  {
+   "id": "flickerSpeed",
+   "label": "Flicker Speed (Hz)",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 60,
+   "step": 0.01,
+   "section": "Flicker"
+  },
+  {
+   "id": "flickerAmount",
+   "label": "Flicker Amount",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Flicker"
+  },
+  {
+   "id": "glowAlpha",
+   "label": "Glow Alpha",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Glow"
+  },
+  {
+   "id": "glowSize",
+   "label": "Glow Size",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.001,
+   "section": "Glow"
+  },
+  {
+   "id": "glowBrightness",
+   "label": "Glow Brightness",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 3,
+   "step": 0.01,
+   "section": "Glow"
+  },
+  {
+   "id": "brightness",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.01,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float ledSizeX;\nuniform float ledSizeY;\nuniform float dotSize;\nuniform float antialias;\nuniform float ledShape;\nlayout(color) uniform half4 tintColor;\nuniform float tintAmount;\nuniform float flickerSpeed;\nuniform float flickerAmount;\nuniform float glowAlpha;\nuniform float glowSize;\nuniform float glowBrightness;\nuniform float brightness;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvec2 getResolution(){\n    vec2 s=(acScreenSize);\n    if(s.x<=0.0||s.y<=0.0)s=vec2(1920.0,1080.0);\n    return s;\n}\nfloat rand(vec2 co){\n    return fract(sin(dot(co.xy,vec2(12.9898,78.233)))*43758.5453);\n}\nvoid _ac_main(){\n    vec2 res=getResolution();\n    vec2 fragCoord=acScreenNorm*res;\n    vec2 uv=acScreenNorm;\n    float cellW=res.x/max(ledSizeX,1.0);\n    float cellH=res.y/max(ledSizeY,1.0);\n    vec2 cellSize=vec2(cellW,cellH);\n    vec2 cellIndex=floor(fragCoord/cellSize);\n    vec2 cellCenterPos=(cellIndex+0.5)*cellSize;\n    vec2 cellUVn=(fragCoord-cellCenterPos)/cellSize;\n    vec2 textureUV=cellCenterPos/res;\n    vec3 baseCol=_ac_tex(textureUV).rgb;\n    baseCol=mix(baseCol,tintColor.rgb,tintAmount);\n    float tBlock=floor(acTime*max(flickerSpeed,0.0));\n    float flickerRnd=rand(cellIndex+vec2(tBlock,tBlock*0.37));\n    float flicker=mix(1.0-flickerAmount,1.0,flickerRnd);\n    float dMask;\n    if(int(ledShape)==0){\n        float dist=length(cellUVn);\n        dMask=smoothstep(dotSize,dotSize-antialias,dist);\n    }\n    else {\n        float m=max(abs(cellUVn.x),abs(cellUVn.y));\n        dMask=smoothstep(dotSize,dotSize-antialias,m);\n    }\n    float glowMask;\n    if(int(ledShape)==0){\n        float dist=length(cellUVn);\n        glowMask=smoothstep(dotSize+glowSize,dotSize+glowSize-antialias,dist);\n    }\n    else {\n        float m=max(abs(cellUVn.x),abs(cellUVn.y));\n        glowMask=smoothstep(dotSize+glowSize,dotSize+glowSize-antialias,m);\n    }\n    vec3 col=baseCol*dMask*flicker;\n    col+=baseCol*glowBrightness*glowMask*glowAlpha;\n    col*=brightness;\n    float outA=max(dMask,glowAlpha*glowMask);\n    _ac_out=vec4(col,outA);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenSize, acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

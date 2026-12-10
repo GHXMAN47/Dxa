@@ -1,0 +1,58 @@
+{
+ "id": "repetir",
+ "name": "Repetir",
+ "description": "Repete a camada em grade, com espelhamento e deslocamento opcionais.",
+ "category": "repeat",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "countX",
+   "label": "Colunas",
+   "type": "float",
+   "default": 3,
+   "min": 1,
+   "max": 24,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "countY",
+   "label": "Linhas",
+   "type": "float",
+   "default": 3,
+   "min": 1,
+   "max": 24,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "mirrored_on",
+   "label": "Espelhar alternado",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "offsetX",
+   "label": "Deslocar linhas ímpares",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "scroll",
+   "label": "Rolagem",
+   "type": "float",
+   "default": 0,
+   "min": -4,
+   "max": 4,
+   "step": 0.05,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float countX;\nuniform float countY;\nuniform float mirrored_on;\nuniform float offsetX;\nuniform float scroll;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main (float2 acScreenNorm, float acTime){\n    vec2 counts=vec2(max(countX,1.0),max(countY,1.0));\n    vec2 grid=acScreenNorm*counts;\n    grid.x+=acTime*scroll;\n    vec2 cell=floor(grid);\n    if(mod(cell.y,2.0)>0.5){\n        grid.x+=offsetX;\n        cell=floor(grid);\n    }\n    vec2 uv=fract(grid);\n    if((mirrored_on>0.5)){\n        if(mod(cell.x,2.0)>0.5)uv.x=1.0-uv.x;\n        if(mod(cell.y,2.0)>0.5)uv.y=1.0-uv.y;\n    }\n    fragColor=_ac_tex(uv);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

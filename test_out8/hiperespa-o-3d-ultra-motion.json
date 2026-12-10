@@ -1,0 +1,42 @@
+{
+ "id": "hiperespa-o-3d-ultra-motion",
+ "name": "Hiperespaço 3D (Ultra Motion)",
+ "description": "Estrelas correndo em direção ao espectador — salto no hiperespaço.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 10,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "density",
+   "label": "Densidade",
+   "type": "float",
+   "default": 200,
+   "min": 50,
+   "max": 800,
+   "step": 10,
+   "slider": true
+  },
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 1.3,
+   "min": 0,
+   "max": 3,
+   "step": 0.05,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float speed;\nuniform float density;\nuniform float intensity;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat h12(vec2 p){\n    return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm-0.5;\n    vec4 src=_ac_tex(acScreenNorm);\n    float r=length(uv);\n    float a=atan(uv.y,uv.x);\n    float t=acTime*speed;\n    float acc=0.0;\n    for(int i=0; i<6; i++){\n        float fi=float(i);\n        float z=fract(fi*0.17+t*0.1+fi);\n        float radius=z*1.2;\n        vec2 streak=vec2(cos(a),sin(a))*radius;\n        float sang=h12(vec2(floor(a*density*0.1),fi));\n        float trail=exp(-(radius-r)*30.0*(1.0-z+0.1))*step(0.5,sang);\n        acc+=trail*(1.0-z);\n    }\n    vec3 col=src.rgb+vec3(acc)*intensity;\n    fragColor=vec4(col,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

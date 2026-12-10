@@ -1,0 +1,62 @@
+{
+ "id": "matte-choker",
+ "name": "Matte Choker",
+ "description": "O Matte Choker do AE: erode/dilate + softness + choke no alfa, em dois passos. EXATO.",
+ "category": "key",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "geometricSoftness1",
+   "label": "Geometric Softness 1",
+   "type": "float",
+   "default": 4,
+   "min": 0,
+   "max": 20,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "chokeAmount1",
+   "label": "Choke 1 (%)",
+   "type": "float",
+   "default": 50,
+   "min": -127,
+   "max": 127,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "graySoftness1",
+   "label": "Gray Softness 1",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "geometricSoftness2",
+   "label": "Geometric Softness 2",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 20,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "chokeAmount2",
+   "label": "Choke 2 (%)",
+   "type": "float",
+   "default": 0,
+   "min": -127,
+   "max": 127,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float geometricSoftness1;\nuniform float chokeAmount1;\nuniform float graySoftness1;\nuniform float geometricSoftness2;\nuniform float chokeAmount2;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat lerAlfa(vec2 uv,float R,vec2 px){\n    int Ri=int(clamp(R,0.0,10.0));\n    if(Ri==0)return _ac_tex(uv).a;\n    float minA=1.0,maxA=0.0;\n    for(int y=-10; y<=10; y++){\n        if(y<-Ri||y>Ri)continue;\n        for(int x=-10; x<=10; x++){\n            if(x<-Ri||x>Ri)continue;\n            float a=_ac_tex(clamp(uv+vec2(float(x),float(y))*px,0.0,1.0)).a;\n            minA=min(minA,a);\n            maxA=max(maxA,a);\n        }\n    }\n    return minA;\n}\nfloat passo(float a,float geo,float choke,float gray,vec2 uv,vec2 px){\n    float base=(geo>0.0)?lerAlfa(uv,geo,px):a;\n    float k=clamp(choke,-127.0,127.0)/127.0;\n    float out1=clamp((base-0.5)*(1.0+k)+0.5,0.0,1.0);\n    if(gray>0.0)out1=mix(base,out1,clamp(gray/100.0,0.0,1.0));\n    return out1;\n}\nvoid _ac_main(){\n    vec4 src=_ac_tex(acScreenNorm);\n    vec2 px=1.0/max(size,vec2(1.0));\n    float a=passo(src.a,geometricSoftness1,chokeAmount1,graySoftness1,acScreenNorm,px);\n    a=passo(a,geometricSoftness2,chokeAmount2,0.0,acScreenNorm,px);\n    fragColor=vec4(src.rgb,a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

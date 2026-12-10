@@ -1,0 +1,48 @@
+{
+ "id": "desfoque-direcional",
+ "name": "Desfoque direcional",
+ "description": "Borra a imagem numa direção só, como um objeto em movimento.",
+ "category": "blur",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "angle",
+   "label": "Direção",
+   "type": "angle",
+   "default": 0,
+   "min": -180,
+   "max": 180,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "reach",
+   "label": "Comprimento",
+   "type": "float",
+   "default": 40,
+   "min": 0,
+   "max": 400,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "quality",
+   "label": "Amostras",
+   "type": "float",
+   "default": 48,
+   "min": 2,
+   "max": 48,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "trail_on",
+   "label": "Rastro para um lado só",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float angle;\nuniform float reach;\nuniform float quality;\nuniform float trail_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst int MAX_TAPS=48;\nvoid _ac_main(){\n    float rad=radians(angle);\n    vec2 stride=vec2(cos(rad),sin(rad))*(reach*size)*acTexelSize;\n    int taps=clamp(int(quality+0.5),1,MAX_TAPS);\n    if(taps==1||reach<=0.0){\n        fragColor=_ac_tex(acScreenNorm);\n        return;\n    }\n    vec4 total=vec4(0.0);\n    for(int i=0; i<MAX_TAPS; i++){\n        if(i>=taps)break;\n        float t=float(i)/float(taps-1);\n        float offset=(trail_on>0.5)?-t:(t-0.5);\n        total+=_ac_tex(clamp(acScreenNorm+stride*offset,0.0,1.0));\n    }\n    fragColor=total/float(taps);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

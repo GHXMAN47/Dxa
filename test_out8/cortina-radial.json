@@ -1,0 +1,52 @@
+{
+ "id": "cortina-radial",
+ "name": "Cortina radial",
+ "description": "Revela a camada girando em torno de um ponto, como um ponteiro.",
+ "category": "opacity",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "completion",
+   "label": "Transição (%)",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "startAngle",
+   "label": "Começar em",
+   "type": "angle",
+   "default": 0,
+   "min": -180,
+   "max": 180,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "feather",
+   "label": "Suavidade da borda",
+   "type": "float",
+   "default": 0.01,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.005,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float completion;\nuniform float2 center;\nuniform float startAngle;\nuniform float feather;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nconst float TAU=6.28318530718;\nvoid _ac_main(){\n    vec4 color=_ac_tex(acScreenNorm);\n    vec2 offset=(acScreenNorm-center)*vec2(acAspect,1.0);\n    float angle=atan(offset.y,offset.x)-radians(startAngle)+TAU*0.25;\n    float position=fract(angle/TAU);\n    if(direction==1){\n        position=1.0-position;\n    }\n    else if(direction==2){\n        position=abs(position*2.0-1.0);\n    }\n    float cut=completion*0.01;\n    float soft=max(feather,0.0005);\n    float mask=smoothstep(cut-soft,cut+soft,position);\n    fragColor=vec4(color.rgb,color.a*mask);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

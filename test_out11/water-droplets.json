@@ -1,0 +1,148 @@
+{
+ "id": "water-droplets",
+ "name": "Water Droplets",
+ "description": "Procedural water droplet ripples with normal-map sampling (Shadertoy port)",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "dropletCount",
+   "label": "Droplet Count",
+   "type": "float",
+   "default": 10,
+   "min": 1,
+   "max": 64,
+   "step": 1,
+   "slider": true,
+   "section": "Droplets"
+  },
+  {
+   "id": "expandSpeed",
+   "label": "Expand Speed",
+   "type": "float",
+   "default": 1.5,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "section": "Droplets"
+  },
+  {
+   "id": "heightFactor",
+   "label": "Height Factor",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "section": "Droplets"
+  },
+  {
+   "id": "rippleFreq",
+   "label": "Ripple Frequency",
+   "type": "float",
+   "default": 80,
+   "min": 0,
+   "max": 200,
+   "step": 0.5,
+   "section": "Droplets"
+  },
+  {
+   "id": "timeSpeed",
+   "label": "Time Speed",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "section": "Droplets"
+  },
+  {
+   "id": "seed",
+   "label": "Random Seed",
+   "type": "float",
+   "default": 1245.6789,
+   "min": 0,
+   "max": 99999,
+   "step": 0.1,
+   "section": "Droplets"
+  },
+  {
+   "id": "normalOffset",
+   "label": "Normal Sample Offset",
+   "type": "float",
+   "default": 0.007812,
+   "min": 0.001,
+   "max": 0.05,
+   "step": 0.0005,
+   "section": "Normals"
+  },
+  {
+   "id": "normalStrength",
+   "label": "Normal Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 4,
+   "step": 0.01,
+   "section": "Normals"
+  },
+  {
+   "id": "blend",
+   "label": "Additive Blend with Source",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Composite"
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true,
+   "section": "Composite"
+  },
+  {
+   "id": "dropletsOnly_on",
+   "label": "Show Only Droplets",
+   "type": "switch",
+   "default": true,
+   "section": "Composite"
+  },
+  {
+   "id": "shockwave_on",
+   "label": "Shockwave Distort (affects clip)",
+   "type": "switch",
+   "default": false,
+   "section": "Shockwave"
+  },
+  {
+   "id": "shockStrength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.02,
+   "min": 0,
+   "max": 0.2,
+   "step": 0.001,
+   "section": "Shockwave"
+  },
+  {
+   "id": "shockWidth",
+   "label": "Edge Sharpness",
+   "type": "float",
+   "default": 8,
+   "min": 1,
+   "max": 40,
+   "step": 0.5,
+   "section": "Shockwave"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float dropletCount;\nuniform float expandSpeed;\nuniform float heightFactor;\nuniform float rippleFreq;\nuniform float timeSpeed;\nuniform float seed;\nuniform float normalOffset;\nuniform float normalStrength;\nuniform float blend;\nuniform float alpha;\nuniform float dropletsOnly_on;\nuniform float shockwave_on;\nuniform float shockStrength;\nuniform float shockWidth;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst float PI=3.141592653589793;\nfloat hash11(float p){\n    p=fract(p*0.1031);\n    p*=p+33.33;\n    p*=p+p;\n    return fract(p);\n}\nfloat hash21(vec2 p){\n    vec3 p3=fract(vec3(p.xyx)*0.1031);\n    p3+=dot(p3,p3.yzx+33.33);\n    return fract((p3.x+p3.y)*p3.z);\n}\nvec2 hash22(vec2 p){\n    float n=hash21(p);\n    float m=hash21(p+17.17);\n    return vec2(n,m);\n}\nfloat getDropletHeight(vec2 uv){\n    float timeVal=(acTime+seed)*timeSpeed;\n    float height=0.0;\n    int N=int(clamp(float(dropletCount),1.0,64.0));\n    for(int i=0; i<64; ++i){\n        if(i>=N)break;\n        float fi=float(i);\n        float decayRate=0.323+2.0*hash11(fi*1.123+0.237);\n        float dropletStrength=hash11(fi*0.713+0.001);\n        float dropletStrengthBias=0.1+0.2*hash11(fi*2.371+0.345);\n        float dropFractionFull=timeVal/decayRate;\n        float dropIndex=floor(dropFractionFull);\n        float dropFraction=fract(dropFractionFull);\n        vec2 rnd=hash22(vec2(fi*0.731+dropIndex*0.1,dropIndex*1.123));\n        vec2 dropletPosition=rnd*2.0-1.0;\n        float ringRadius=expandSpeed*dropFraction*dropletStrength-dropletStrengthBias;\n        ringRadius=max(ringRadius,0.0001);\n        float distToDroplet=distance(uv,dropletPosition);\n        float within=distToDroplet>ringRadius?0.0:1.0;\n        float edgeDist=max(0.0,ringRadius-distToDroplet)/ringRadius;\n        float h=within>0.5?distToDroplet:0.0;\n        h=cos(PI+(h-ringRadius)*rippleFreq*dropletStrength)*0.5+0.5;\n        h*=1.0-dropFraction;\n        h*=within>0.5?distToDroplet/ringRadius:0.0;\n        float shaped=(1.0-(cos(h*PI)+1.0)*0.5);\n        height+=shaped*heightFactor;\n    }\n    return height;\n}\nvec3 getDropletNormal(vec2 uv){\n    float off=normalOffset;\n    vec3 ofs=vec3(-off,0.0,off);\n    float s11=getDropletHeight(uv);\n    float s01=getDropletHeight(uv+ofs.xy);\n    float s21=getDropletHeight(uv+ofs.zy);\n    float s10=getDropletHeight(uv+ofs.yx);\n    float s12=getDropletHeight(uv+ofs.yz);\n    vec3 va=normalize(vec3(ofs.z,0.0,s21-s11));\n    vec3 vb=normalize(vec3(0.0,ofs.z,s12-s11));\n    vec3 n=normalize(cross(va,vb));\n    n.xy*=s11*normalStrength;\n    return normalize(n);\n}\nvoid _ac_main (float2 acScreenSize, float2 acScreenNorm, float acTime){\n    vec2 aspect=vec2(acScreenSize.x/acScreenSize.y,1.0);\n    vec2 uv=(acScreenNorm-0.5)*2.0;\n    uv.x*=aspect.x;\n    vec3 normal=getDropletNormal(uv);\n    float h=getDropletHeight(uv);\n    float mask=clamp(h*8.0,0.0,1.0);\n    vec2 envUV=normal.xy*0.5+0.5;\n    vec3 envColor=_ac_tex(envUV).rgb;\n    vec2 srcUV=acScreenNorm;\n    if((shockwave_on>0.5)&&!(dropletsOnly_on>0.5)){\n        float eps=max(0.001,normalOffset);\n        float hx=getDropletHeight(uv+vec2(eps,0.0))-getDropletHeight(uv-vec2(eps,0.0));\n        float hy=getDropletHeight(uv+vec2(0.0,eps))-getDropletHeight(uv-vec2(0.0,eps));\n        vec2 grad=vec2(hx,hy)/(2.0*eps);\n        float edge=clamp(length(grad)*shockWidth,0.0,1.0);\n        vec2 dir=normalize(grad+1e-6);\n        vec2 offset=dir*edge*shockStrength;\n        vec2 offsetScreen=vec2(offset.x/aspect.x,offset.y)*0.5;\n        srcUV+=offsetScreen*mask;\n    }\n    vec4 src=_ac_tex(srcUV);\n    if((dropletsOnly_on>0.5)){\n        vec3 col=envColor*mask;\n        float a=mask*alpha;\n        _ac_out=vec4(col,1.0)*a;\n    }\n    else {\n        vec3 outRGB=mix(src.rgb,src.rgb+envColor*mask,clamp(blend,0.0,1.0));\n        float a=src.a*alpha;\n        _ac_out=vec4(outRGB,1.0)*a;\n    }\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenSize, acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

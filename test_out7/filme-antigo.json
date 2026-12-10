@@ -1,0 +1,72 @@
+{
+ "id": "filme-antigo",
+ "name": "Filme antigo",
+ "description": "Sépia, grão, cintilação e arranhões no mesmo passe.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "sepiaMix",
+   "label": "Sépia",
+   "type": "float",
+   "default": 0.85,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "grainStrength",
+   "label": "Grão",
+   "type": "float",
+   "default": 0.25,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "flickerStrength",
+   "label": "Cintilação",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 0.6,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "scratchCount",
+   "label": "Arranhões",
+   "type": "float",
+   "default": 4,
+   "min": 0,
+   "max": 12,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "scratchFreq",
+   "label": "Troca de arranhão (Hz)",
+   "type": "float",
+   "default": 8,
+   "min": 1,
+   "max": 30,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "seed",
+   "label": "Semente",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 99,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float sepiaMix;\nuniform float grainStrength;\nuniform float flickerStrength;\nuniform float scratchCount;\nuniform float scratchFreq;\nuniform float seed;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst int MAXIMO_DE_ARRANHOES=12;\nfloat hash1(float x){\n    return fract(sin(x*127.1+float(seed)*13.7)*43758.5453);\n}\nfloat hash2(vec2 c){\n    return fract(sin(dot(c,vec2(127.1,311.7))+float(seed)*13.7)*43758.5453);\n}\nvec3 sepia(vec3 c){\n    float r=dot(c,vec3(0.393,0.769,0.189));\n    float g=dot(c,vec3(0.349,0.686,0.168));\n    float b=dot(c,vec3(0.272,0.534,0.131));\n    return vec3(r,g,b);\n}\nvoid _ac_main(){\n    vec4 original=_ac_tex(acScreenNorm);\n    vec3 cor=mix(original.rgb,sepia(original.rgb),sepiaMix);\n    float grao=hash2(acScreenNorm*1000.0+vec2(acTime*60.0))-0.5;\n    cor+=vec3(grao)*grainStrength;\n    float bruxuleio=1.0+(hash1(floor(acTime*12.0))-0.5)*flickerStrength*2.0;\n    cor*=bruxuleio;\n    int n=clamp(int(scratchCount+0.5),0,MAXIMO_DE_ARRANHOES);\n    float quadro=floor(acTime*scratchFreq);\n    float traco=0.0;\n    for(int k=0; k<MAXIMO_DE_ARRANHOES; k++){\n        if(k>=n)break;\n        float x=hash1(quadro*97.0+float(k)*13.1);\n        float largura=0.0005+0.0015*hash1(quadro*7.0+float(k)*3.3);\n        float distancia=abs(acScreenNorm.x-x);\n        traco=max(traco,1.0-smoothstep(0.0,largura,distancia));\n    }\n    cor=mix(cor,vec3(1.0),traco*0.7);\n    cor=clamp(cor,0.0,1.0);\n    fragColor=vec4(cor,original.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

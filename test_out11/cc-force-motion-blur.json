@@ -1,0 +1,32 @@
+{
+ "id": "cc-force-motion-blur",
+ "name": "CC Force Motion Blur",
+ "description": "Força o desfoque de movimento: mistura a camada em vários instantes dentro do obturador.",
+ "category": "blur",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "shutterAngle",
+   "label": "Shutter Angle",
+   "type": "angle",
+   "default": 180,
+   "min": 0,
+   "max": 720,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "motionBlurSamples",
+   "label": "Motion Blur Samples",
+   "type": "float",
+   "default": 16,
+   "min": 2,
+   "max": 25,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float shutterAngle;\nuniform float motionBlurSamples;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main (float2 acScreenNorm){\n    fragColor=_ac_tex(acScreenNorm);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

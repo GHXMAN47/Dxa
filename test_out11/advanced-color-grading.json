@@ -1,0 +1,159 @@
+{
+ "id": "advanced-color-grading",
+ "name": "Advanced Color Grading",
+ "description": "Professional color grading with shadows, midtones, and highlights control",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "EXPOSURE",
+   "label": "Exposure",
+   "type": "float",
+   "default": 0,
+   "min": -2,
+   "max": 2,
+   "step": 0.1,
+   "section": "BASIC ADJUSTMENTS"
+  },
+  {
+   "id": "CONTRAST",
+   "label": "Contrast",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 2,
+   "step": 0.1,
+   "section": "BASIC ADJUSTMENTS"
+  },
+  {
+   "id": "SATURATION",
+   "label": "Saturation",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 2,
+   "step": 0.1,
+   "section": "BASIC ADJUSTMENTS"
+  },
+  {
+   "id": "VIBRANCE",
+   "label": "Vibrance",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.1,
+   "section": "BASIC ADJUSTMENTS"
+  },
+  {
+   "id": "SHADOWS_COLOR",
+   "label": "Shadows Tint",
+   "type": "color",
+   "default": "#203060",
+   "section": "COLOR WHEELS"
+  },
+  {
+   "id": "SHADOWS_STRENGTH",
+   "label": "Shadows Strength",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true,
+   "section": "COLOR WHEELS"
+  },
+  {
+   "id": "MIDTONES_COLOR",
+   "label": "Midtones Tint",
+   "type": "color",
+   "default": "#cca080",
+   "section": "COLOR WHEELS"
+  },
+  {
+   "id": "MIDTONES_STRENGTH",
+   "label": "Midtones Strength",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true,
+   "section": "COLOR WHEELS"
+  },
+  {
+   "id": "HIGHLIGHTS_COLOR",
+   "label": "Highlights Tint",
+   "type": "color",
+   "default": "#fff8e0",
+   "section": "COLOR WHEELS"
+  },
+  {
+   "id": "HIGHLIGHTS_STRENGTH",
+   "label": "Highlights Strength",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true,
+   "section": "COLOR WHEELS"
+  },
+  {
+   "id": "TEMPERATURE",
+   "label": "Temperature",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.1,
+   "section": "WHITE BALANCE"
+  },
+  {
+   "id": "TINT",
+   "label": "Tint",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.1,
+   "section": "WHITE BALANCE"
+  },
+  {
+   "id": "GRAIN",
+   "label": "Film Grain",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01,
+   "percent": true,
+   "section": "FILM LOOK"
+  },
+  {
+   "id": "VIGNETTE",
+   "label": "Vignette",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true,
+   "section": "FILM LOOK"
+  },
+  {
+   "id": "FADE",
+   "label": "Fade",
+   "type": "float",
+   "default": 0.05,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01,
+   "percent": true,
+   "section": "FILM LOOK"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float EXPOSURE;\nuniform float CONTRAST;\nuniform float SATURATION;\nuniform float VIBRANCE;\nlayout(color) uniform half4 SHADOWS_COLOR;\nuniform float SHADOWS_STRENGTH;\nlayout(color) uniform half4 MIDTONES_COLOR;\nuniform float MIDTONES_STRENGTH;\nlayout(color) uniform half4 HIGHLIGHTS_COLOR;\nuniform float HIGHLIGHTS_STRENGTH;\nuniform float TEMPERATURE;\nuniform float TINT;\nuniform float GRAIN;\nuniform float VIGNETTE;\nuniform float FADE;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec3 rgb2hsv(vec3 c){\n    vec4 K=vec4(0.0,-1.0/3.0,2.0/3.0,-1.0);\n    vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));\n    vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));\n    float d=q.x-min(q.w,q.y);\n    float e=1.0e-10;\n    return vec3(abs(q.z+(q.w-q.y)/(6.0*d+e)),d/(q.x+e),q.x);\n}\nvec3 hsv2rgb(vec3 c){\n    vec4 K=vec4(1.0,2.0/3.0,1.0/3.0,3.0);\n    vec3 p=abs(fract(c.xxx+K.xyz)*6.0-K.www);\n    return c.z*mix(K.xxx,clamp(p-K.xxx,0.0,1.0),c.y);\n}\nfloat random(vec2 st){\n    return fract(sin(dot(st.xy,vec2(12.9898,78.233)))*43758.5453123);\n}\nvoid _ac_main (float2 acScreenNorm, float acTime){\n    vec2 uv=acScreenNorm;\n    vec4 color=_ac_tex(uv);\n    vec3 rgb=color.rgb;\n    if(TEMPERATURE!=0.0){\n        float t=TEMPERATURE*0.05;\n        rgb.r+=t;\n        rgb.b-=t;\n    }\n    if(TINT!=0.0){\n        float t=TINT*0.05;\n        rgb.g+=t;\n    }\n    rgb*=pow(2.0,EXPOSURE);\n    float luminance=dot(rgb,vec3(0.299,0.587,0.114));\n    float shadowsMask=1.0-smoothstep(0.0,0.5,luminance);\n    float highlightsMask=smoothstep(0.5,1.0,luminance);\n    float midtonesMask=1.0-shadowsMask-highlightsMask;\n    vec3 shadowsColor=mix(vec3(1.0),SHADOWS_COLOR.rgb,SHADOWS_STRENGTH);\n    vec3 midtonesColor=mix(vec3(1.0),MIDTONES_COLOR.rgb,MIDTONES_STRENGTH);\n    vec3 highlightsColor=mix(vec3(1.0),HIGHLIGHTS_COLOR.rgb,HIGHLIGHTS_STRENGTH);\n    rgb=rgb*shadowsColor*shadowsMask+rgb*midtonesColor*midtonesMask+rgb*highlightsColor*highlightsMask;\n    rgb=mix(vec3(0.5),rgb,CONTRAST);\n    vec3 hsv=rgb2hsv(rgb);\n    hsv.y*=SATURATION;\n    if(VIBRANCE!=0.0){\n        float sat=hsv.y;\n        hsv.y=mix(sat,pow(sat,0.25),VIBRANCE);\n    }\n    rgb=hsv2rgb(hsv);\n    if(GRAIN>0.0){\n        float grain=random(uv*acTime)*2.0-1.0;\n        rgb+=grain*GRAIN;\n    }\n    if(VIGNETTE>0.0){\n        vec2 center=uv-0.5;\n        float vignette=1.0-dot(center,center)*1.5*VIGNETTE;\n        rgb*=clamp(vignette,0.0,1.0);\n    }\n    if(FADE>0.0){\n        rgb=mix(rgb,vec3(0.5,0.5,0.5),FADE);\n    }\n    _ac_out=vec4(rgb,color.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

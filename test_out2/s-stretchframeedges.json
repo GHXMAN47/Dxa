@@ -1,0 +1,62 @@
+{
+ "id": "s-stretchframeedges",
+ "name": "S_StretchFrameEdges",
+ "description": "O Stretch Frame Edges do Sapphire: aperta o miolo e estica as bordas do quadro na horizontal, igual ao After Effects.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "centerSqueeze",
+   "label": "Center Squeeze",
+   "type": "float",
+   "default": 1.333,
+   "min": 0,
+   "max": 2,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "centerWidth",
+   "label": "Center Width",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 0.99,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "borderWidth",
+   "label": "Border Width",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "shiftX",
+   "label": "Shift X",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "smoothAmount",
+   "label": "Smooth",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float centerSqueeze;\nuniform float centerWidth;\nuniform float borderWidth;\nuniform float shiftX;\nuniform float smoothAmount;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat2 _nova_textureSize(sampler2D sampler, int level) { return size; }\nfloat2 _nova_textureSize(sampler2D sampler) { return size; }\nfloat4 _nova_texelFetch(sampler2D sampler, ivec2 uv, int level) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nfloat4 _nova_texelFetch(sampler2D sampler, ivec2 uv) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid preparar (ivec2 gT, ivec2 gN, ivec2 gInicio){\n    gT=_nova_textureSize(0);\n    gN=_nova_clamp_ivec2(ivec2(floor(max(acCamada,vec2(0.001))*vec2(gT)+0.5)),ivec2(1),gT);\n    gInicio=(gT-gN)/2;\n}\nvec4 coluna (int i,int linha, ivec2 gT, ivec2 gN, ivec2 gInicio){\n    int n=gN.x;\n    if(i<0||i>=n){\n        if(wrap==0)return vec4(0.0);\n        i=wrap==1?(i<0?n-1:0):(i<0?0:n-1);\n    }\n    return _nova_texelFetch(ivec2(gInicio.x+i,linha),0);\n}\nfloat envolve (float f, ivec2 gT, ivec2 gN, ivec2 gInicio){\n    float n=float(gN.x);\n    if(wrap==0)return clamp(f,-1.0,n);\n    float m=mod(f,n);\n    if(wrap==1)return m;\n    float per=trunc(trunc(f)/n);\n    bool impar=mod(abs(per),2.0)==1.0;\n    bool refl=f<0.0?!impar:impar;\n    return refl?n-m:m;\n}\nvec3 parabola(float x0,float y0,float x1,float y1,float m){\n    float d2=(x1-x0)*(x1-x0);\n    float a=(m*(x1-x0)-(y1-y0))/d2;\n    float b=(m*(x0*x0-x1*x1)+2.0*(x1*(y1-y0)))/d2;\n    float c=(m*(x0*(x1*x1)-x1*(x0*x0))+((x0*x0)*y1+(-2.0*(x0*(x1*y1))+(x1*x1)*y0)))/d2;\n    return vec3(a,b,c);\n}\nfloat origemX(float x){\n    float d0=borderWidth-1.0,d1=-centerWidth,d2=centerWidth,d3=1.0-borderWidth;\n    float s0=-1.0-shiftX;\n    float s1=max(d1*centerSqueeze,-0.99)-shiftX;\n    float s2=min(d2*centerSqueeze,0.99)-shiftX;\n    float s3=1.0-shiftX;\n    float m=(s2-s1)/(d2-d1);\n    if(x>d2){\n        float lin=s2+(s3-s2)/(d3-d2)*(x-d2);\n        vec3 p=parabola(d3,s3,d2,s2,m);\n        return lin+(x*x*p.x+(x*p.y+p.z)-lin)*smoothAmount;\n    }\n    if(x>d1)return s1+m*(x-d1);\n    float lin=s0+(s1-s0)/(d1-d0)*(x-d0);\n    vec3 p=parabola(d0,s0,d1,s1,m);\n    return lin+(x*x*p.x+(x*p.y+p.z)-lin)*smoothAmount;\n}\nvoid _ac_main (ivec2 gT, ivec2 gN, ivec2 gInicio){\n    preparar(gT, gN, gInicio);\n    ivec2 t=min(ivec2(floor(acScreenNorm*vec2(gT))),gT-ivec2(1));\n    ivec2 q=t-gInicio;\n    bool fora=any(lessThan(q,ivec2(0)))||any(greaterThanEqual(q,gN));\n    if(fora){\n        fragColor=_nova_texelFetch(t,0);\n        return;\n    }\n    float W=float(gN.x);\n    float x=(float(q.x)+0.5)*2.0/W-1.0;\n    float fx=envolve((origemX(x)+1.0)*0.5*W-0.5, gT, gN, gInicio);\n    float i0=floor(fx);\n    float tx=fx-i0;\n    vec4 c=coluna(int(i0),t.y, gT, gN, gInicio)*(1.0-tx)+coluna(int(i0)+1,t.y, gT, gN, gInicio)*tx;\n    fragColor=floor(clamp(c,0.0,1.0)*255.0+0.5)/255.0;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    ivec2 gT = ivec2(0);\n    ivec2 gN = ivec2(0);\n    ivec2 gInicio = ivec2(0);\n    _ac_main(gT, gN, gInicio);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,246 @@
+{
+ "id": "bcc-ripple-dissolve",
+ "name": "BCC Ripple Dissolve",
+ "description": "A transição de onda do Boris Continuum: anéis de água que distorcem e iluminam a camada enquanto ela some.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "percentDone",
+   "label": "Porcentagem",
+   "type": "float",
+   "default": 50,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": 0,
+   "max": 1
+  },
+  {
+   "id": "radiusPeak",
+   "label": "Raio máximo",
+   "type": "float",
+   "default": 500,
+   "min": 0,
+   "max": 30000,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "height",
+   "label": "Altura",
+   "type": "float",
+   "default": 30,
+   "min": 0,
+   "max": 300,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "perpHeight",
+   "label": "Altura perpendicular",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 300,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "waveWidth",
+   "label": "Largura da onda",
+   "type": "float",
+   "default": 50,
+   "min": 2,
+   "max": 10000,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "widthIncrease",
+   "label": "Aumento da largura (%)",
+   "type": "float",
+   "default": 300,
+   "min": -400,
+   "max": 400,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 20,
+   "min": -200,
+   "max": 200,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "speedDecel",
+   "label": "Desaceleração",
+   "type": "float",
+   "default": 100,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "phase",
+   "label": "Fase",
+   "type": "angle",
+   "default": 0,
+   "min": -3600,
+   "max": 3600,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "insideRadius",
+   "label": "Raio interno",
+   "type": "float",
+   "default": 400,
+   "min": 0,
+   "max": 30000,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "fallOff",
+   "label": "Queda",
+   "type": "float",
+   "default": 50,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "pinWidth",
+   "label": "Prender as bordas",
+   "type": "float",
+   "default": 8,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "lightLevel",
+   "label": "Nível da luz",
+   "type": "float",
+   "default": 75,
+   "min": 0,
+   "max": 400,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "lightColor",
+   "label": "Cor da luz",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "lightWidth",
+   "label": "Largura da luz",
+   "type": "float",
+   "default": 50,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "lightFocus",
+   "label": "Foco da luz",
+   "type": "float",
+   "default": -90,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "lightAngle",
+   "label": "Ângulo da luz",
+   "type": "angle",
+   "default": 55,
+   "min": -3600,
+   "max": 3600,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "lightElevation",
+   "label": "Elevação da luz",
+   "type": "float",
+   "default": 75,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "dissolver_on",
+   "label": "Dissolver no fim",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "dissolveDuration",
+   "label": "Duração da dissolução",
+   "type": "float",
+   "default": 60,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "heightScale",
+   "label": "Escala da altura",
+   "type": "float",
+   "default": 100,
+   "min": 0,
+   "max": 1000,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "widthScale",
+   "label": "Escala da largura",
+   "type": "float",
+   "default": 100,
+   "min": 0,
+   "max": 1000,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "speedScale",
+   "label": "Escala da velocidade",
+   "type": "float",
+   "default": 100,
+   "min": 0,
+   "max": 1000,
+   "step": 0.1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float percentDone;\nuniform float2 center;\nuniform float radiusPeak;\nuniform float height;\nuniform float perpHeight;\nuniform float waveWidth;\nuniform float widthIncrease;\nuniform float speed;\nuniform float speedDecel;\nuniform float phase;\nuniform float insideRadius;\nuniform float fallOff;\nuniform float pinWidth;\nuniform float lightLevel;\nlayout(color) uniform half4 lightColor;\nuniform float lightWidth;\nuniform float lightFocus;\nuniform float lightAngle;\nuniform float lightElevation;\nuniform float dissolver_on;\nuniform float dissolveDuration;\nuniform float heightScale;\nuniform float widthScale;\nuniform float speedScale;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nivec2 _nova_textureSize(int texUnit, int level) { return ivec2(size); }\nivec2 _nova_textureSize(int texUnit) { return ivec2(size); }\nfloat4 _nova_texelFetch(int texUnit, ivec2 uv, int level) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nfloat4 _nova_texelFetch(int texUnit, ivec2 uv) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst float GRAU=0.017453292519943295;\nint W,H;\nivec2 gBuf,gInicio;\nbool dePe;\nvoid preparar(){\n    gBuf=_nova_textureSize(0,0);\n    ivec2 tam=_nova_clamp_ivec2(ivec2(floor(acCamada*vec2(gBuf)+0.5)),ivec2(1),gBuf);\n    gInicio=(gBuf-tam)/2;\n    W=tam.x;\n    H=tam.y;\n    dePe=acEntradaDePe==1;\n}\nivec2 noBuffer(int x,int y){\n    return gInicio+ivec2(x,dePe?H-1-y:y);\n}\nvec4 pixel(int x,int y){\n    int cx=_nova_clamp_int(x,0,W-1),cy=_nova_clamp_int(y,0,H-1);\n    vec4 c=_nova_texelFetch(0,noBuffer(cx,cy),0);\n    if(cx!=x||cy!=y)c.a=0.0;\n    return c;\n}\nvec4 bilinear(vec2 p){\n    vec2 b=floor(p),f=p-b;\n    int x=int(b.x),y=int(b.y);\n    if(x<-1||y<-1||x>=W||y>=H)return vec4(0.0);\n    return mix(mix(pixel(x,y),pixel(x+1,y),f.x),mix(pixel(x,y+1),pixel(x+1,y+1),f.x),f.y);\n}\nfloat mod360(float a){\n    return a-360.0*floor(a/360.0);\n}\nfloat pesoDoPino(float d,float L){\n    if(d>=max(L,1.0))return 1.0;\n    float k=0.8*L,a=L-k;\n    float f=d<k?d*2.0/(2.0*k+a):1.0-(L-d)*(L-d)/(2.0*a*k+a*a);\n    return clamp(f,0.0,1.0);\n}\nfloat envelope(float r,float Ir,float R,out float alcance){\n    alcance=(rdQueda*0.9+2.0)*R;\n    float r0=(0.5-rdQueda*0.45)*Ir;\n    if(r<r0||r0>alcance)return 0.0;\n    if(r<Ir)return max((r-r0)/max(Ir-r0,1e-6),0.0);\n    if(r>R)return max((alcance-r)/max(alcance-R,1e-6),0.0);\n    return 1.0;\n}\nfloat lobo(float y){\n    y=mod360(y);\n    if(y>=rdLobo.y||y<=rdLobo.x)return 0.0;\n    float u;\n    if(y<180.0)u=(y-rdLobo.x)/rdLobo.z;\n    else if(y>180.0)u=(rdLobo.y-y)/rdLobo.w;\n    else return float(rdNivel);\n    float c=clamp(u*(u*rdFoco.x+rdFoco.y),0.0,1.0);\n    return floor(float(rdNivel)*c);\n}\nvec2 loboCru(float i){\n    float x=i+rdFase;\n    float sv=sin(x*GRAU),sv2=sin((x-0.1)*GRAU);\n    float ac=acos(clamp(sv,-1.0,1.0))/GRAU;\n    if(sv>sv2)ac=-ac;\n    return vec2(lobo(ac+rdElev),lobo(ac-rdElev));\n}\nvec2 loboSuave(float i){\n    vec2 s3=loboCru(i-1.0)+loboCru(i)+loboCru(i+1.0);\n    vec2 s2=loboCru(i-2.0)+loboCru(i+2.0);\n    return floor(s2*0.1+s3*0.26666668);\n}\nvec2 direcao(float j){\n    float a=j+lightAngle;\n    a=a-360.0*floor((a+180.0)/360.0);\n    a*=GRAU;\n    float v=0.48780487804878*cos(2.0*a)+0.51219512195122;\n    if(cos(a)>0.0)return vec2(pow(v,rdEf),1.0);\n    return vec2(pow(abs(v),rdEt)*rdM,0.0);\n}\nvoid _ac_main(){\n    preparar();\n    ivec2 t=min(ivec2(floor(acScreenNorm*vec2(gBuf))),gBuf-ivec2(1));\n    ivec2 q=t-gInicio;\n    vec4 src=_nova_texelFetch(0,t,0);\n    if(any(lessThan(q,ivec2(0)))||any(greaterThanEqual(q,ivec2(W,H)))){\n        fragColor=src;\n        return;\n    }\n    int x=q.x,y=dePe?H-1-q.y:q.y;\n    float esc=float(H)/720.0;\n    float meia=max(rdMeia*esc,1.0),altura=rdAltura*esc,perp=rdPerp*esc;\n    float Ir=rdInterno*esc,R=rdRaio*esc;\n    vec2 c=acPontoNoBuffer(center)*vec2(gBuf)-vec2(gInicio);\n    if(dePe)c.y=float(H)-c.y;\n    c=vec2(clamp(c.x,0.0,float(W)),clamp(c.y,0.0,float(H)));\n    float dx=float(x)-c.x,dy=c.y-float(y);\n    float r=length(vec2(dx,dy));\n    float alcance;\n    float env=envelope(r,Ir,R,alcance);\n    vec4 cor=src;\n    if(r<alcance){\n        float gp=180.0/meia;\n        float s=sin((r*gp+rdFase)*GRAU);\n        float D=s*altura*env;\n        float P=r>0.1?-s*perp*env/r:0.0;\n        float a=atan(dy,dx)+P;\n        vec2 org=c+(r+D)*vec2(cos(a),-sin(a));\n        if(height!=0.0||perpHeight!=0.0){\n            float pino=0.01*max(perpHeight*0.25,max(pinWidth,height*0.25));\n            float px=float(x)+0.5,py=float(y)+0.5;\n            float w=pesoDoPino(min(px,float(W)-px),float(W)*pino*0.5)*pesoDoPino(min(py,float(H)-py),float(H)*pino*0.5);\n            org=vec2(float(x),float(y))+(org-vec2(float(x),float(y)))*w;\n        }\n        cor=bilinear(org);\n        if(rdNivel!=0){\n            float ang=mod360(r*gp);\n            float i=floor(ang),f=ang-i;\n            vec2 lab=mix(loboSuave(i),loboSuave(i+1.0),f)*env;\n            float L=lab.x;\n            if(rdLuzAtiva){\n                float th=mod360(degrees(atan(dy,dx)));\n                float j=floor(th),g=th-j;\n                vec2 d0=direcao(j),d1=direcao(j+1.0);\n                float l0=mix(floor(d0.x*65536.0+0.5),floor(d1.x*65536.0+0.5),g)/65536.0;\n                L=l0*(d0.y>0.5?lab.x:lab.y);\n            }\n            float w=min(L,255.0)/256.0;\n            vec3 novo=applyMode==1?min(cor.rgb+lightColor.rgb,1.0):lightColor.rgb;\n            cor.rgb+=(novo-cor.rgb)*w;\n        }\n    }\n    if(rdK8<255){\n        int a8=int(floor(cor.a*255.0+0.5));\n        cor.a=float((a8*rdK8)>>8)/255.0;\n    }\n    fragColor=clamp(cor,0.0,1.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

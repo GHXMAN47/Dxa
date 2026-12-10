@@ -1,0 +1,58 @@
+{
+ "id": "contorno-neon",
+ "name": "Contorno neon",
+ "description": "Edge-detect virando letreiro colorido com halo e fundo escurecido.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "tubeColor",
+   "label": "Cor do neon",
+   "type": "color",
+   "default": "#ff55ddff"
+  },
+  {
+   "id": "edgeStrength",
+   "label": "Força da borda",
+   "type": "float",
+   "default": 2,
+   "min": 0.1,
+   "max": 8,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "haloRadius",
+   "label": "Raio do halo (px)",
+   "type": "float",
+   "default": 8,
+   "min": 0,
+   "max": 40,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "haloStrength",
+   "label": "Intensidade do halo",
+   "type": "float",
+   "default": 1.5,
+   "min": 0,
+   "max": 4,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "darken",
+   "label": "Escurecer o fundo",
+   "type": "float",
+   "default": 0.7,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 tubeColor;\nuniform float edgeStrength;\nuniform float haloRadius;\nuniform float haloStrength;\nuniform float darken;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat2 _nova_textureSize(sampler2D sampler, int level) { return size; }\nfloat2 _nova_textureSize(sampler2D sampler) { return size; }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst float TAU=6.2831853;\nfloat luma(vec3 c){\n    return dot(c,vec3(0.2126,0.7152,0.0722));\n}\nfloat sobelAqui(vec2 uv){\n    vec2 px=1.0/vec2(_nova_textureSize(0));\n    float tl=luma(_ac_tex(uv+vec2(-px.x,px.y)).rgb);\n    float t=luma(_ac_tex(uv+vec2(0.0,px.y)).rgb);\n    float tr=luma(_ac_tex(uv+vec2(px.x,px.y)).rgb);\n    float l=luma(_ac_tex(uv+vec2(-px.x,0.0)).rgb);\n    float r=luma(_ac_tex(uv+vec2(px.x,0.0)).rgb);\n    float bl=luma(_ac_tex(uv+vec2(-px.x,-px.y)).rgb);\n    float b=luma(_ac_tex(uv+vec2(0.0,-px.y)).rgb);\n    float br=luma(_ac_tex(uv+vec2(px.x,-px.y)).rgb);\n    float gx=-tl-2.0*l-bl+tr+2.0*r+br;\n    float gy=-tl-2.0*t-tr+bl+2.0*b+br;\n    return length(vec2(gx,gy));\n}\nvoid _ac_main(){\n    vec4 original=_ac_tex(acScreenNorm);\n    float borda=sobelAqui(acScreenNorm)*edgeStrength;\n    borda=clamp(borda,0.0,1.0);\n    float halo=0.0;\n    vec2 px=1.0/vec2(_nova_textureSize(0));\n    for(int i=0; i<8; i++){\n        float a=TAU*float(i)/8.0;\n        vec2 d=vec2(cos(a),sin(a))*haloRadius*px;\n        halo+=sobelAqui(acScreenNorm+d)*edgeStrength;\n    }\n    halo=clamp(halo/8.0,0.0,1.0)*haloStrength;\n    vec3 fundo=mix(original.rgb,vec3(0.0),darken);\n    vec3 cor=fundo+tubeColor.rgb*(borda+halo);\n    cor=clamp(cor,0.0,1.0);\n    fragColor=vec4(cor,original.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

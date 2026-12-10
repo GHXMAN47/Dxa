@@ -1,0 +1,42 @@
+{
+ "id": "effect-rgb-radial-nv",
+ "name": "Effect Rgb Radial (NV)",
+ "description": "NodeVideo effect 'NodeVideo/Effect_rgb_radial', decompiled do bundle .unity3d.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "_center",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "_spread",
+   "label": "Spread",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_blend",
+   "label": "Blend",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 _center;\nuniform float _spread;\nuniform float _blend;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main (vec4 u_xlat0, vec4 u_xlat1, vec2 u_xlat2){\n    u_xlat0.x=_spread*_spread;\n    u_xlat0.x=u_xlat0.x*_blend;\n    u_xlat0.x=(-u_xlat0.x)*0.5+1.0;\n    u_xlat2.xy=acScreenNorm.xy+(-_center.xy);\n    u_xlat0.xy=u_xlat2.xy*u_xlat0.xx+_center.xy;\n    u_xlat1=_ac_tex(u_xlat0.xy);\n    u_xlat0=_ac_tex(u_xlat0.xy);\n    u_xlat1=(-u_xlat0)+u_xlat1;\n    fragColor=u_xlat1*vec4(0.949999988,0.949999988,0.949999988,0.949999988)+u_xlat0;\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    vec4 u_xlat0 = vec4(0);\n    vec4 u_xlat1 = vec4(0);\n    vec2 u_xlat2 = vec2(0);\n    _ac_main(u_xlat0, u_xlat1, u_xlat2);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

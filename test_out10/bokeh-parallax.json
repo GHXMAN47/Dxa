@@ -1,0 +1,96 @@
+{
+ "id": "bokeh-parallax",
+ "name": "Bokeh Parallax",
+ "description": "Amazing New Extra FX from the Modder",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "progressa",
+   "label": "Evolution",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 100,
+   "step": 0.025,
+   "percent": true
+  },
+  {
+   "id": "progressb",
+   "label": "Scale",
+   "type": "float",
+   "default": 15,
+   "min": 1,
+   "max": 20,
+   "step": 0.025,
+   "percent": true
+  },
+  {
+   "id": "bright",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1,
+   "min": 1,
+   "max": 3,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "angle",
+   "label": "Rotate",
+   "type": "angle",
+   "default": 0,
+   "min": -3600,
+   "max": 3600,
+   "step": 0.5
+  },
+  {
+   "id": "color1",
+   "label": "FG Color 1",
+   "type": "color",
+   "default": "#ff661933"
+  },
+  {
+   "id": "color2",
+   "label": "FG Color 2",
+   "type": "color",
+   "default": "#ff330066"
+  },
+  {
+   "id": "color3",
+   "label": "BG Color 1",
+   "type": "color",
+   "default": "#ff4c194c"
+  },
+  {
+   "id": "color4",
+   "label": "BG Color 2",
+   "type": "color",
+   "default": "#ff196680"
+  },
+  {
+   "id": "blendMode",
+   "label": "Blendmode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "NORMAL",
+    "MULTIPLY",
+    "SCREEN"
+   ]
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float progressa;\nuniform float progressb;\nuniform float bright;\nuniform float alpha;\nuniform float angle;\nlayout(color) uniform half4 color1;\nlayout(color) uniform half4 color2;\nlayout(color) uniform half4 color3;\nlayout(color) uniform half4 color4;\nuniform float blendMode;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat2 _ac_layerToNorm(float2 uv) { float3 a = fromLayer * float3(float2(uv.x, 1.0 - uv.y) * layer, 1.0); return _ac_norm(a.xy / a.z - visible.xy); }\nfloat2x2 rot2m(float a){\n    float s=sin(a);\n    float c=cos(a);\n    return float2x2(c,-s,s,c);\n}\nvec2 l2s(vec2 v){\n    return (vec4(v,0.0,1.0)*acLayerToScreen).xy;\n}\nconst float MATH_PI=float(3.14159265359);\nvoid Rotate(inout vec2 p,float a){\n    p=cos(a)*p+sin(a)*vec2(p.y,-p.x);\n}\nfloat Circle(vec2 p,float r){\n    return (length(p/r)-1.0)*r;\n}\nfloat Rand(vec2 c){\n    return fract(sin(dot(c.xy,vec2(12.9898,78.233)))*43758.5453);\n}\nfloat saturate_(float x){\n    return clamp(x,0.0,1.0);\n}\nvoid BokehLayer(inout vec3 color,vec2 p,vec3 c){\n    float wrap=450.0;\n    if(mod(floor(p.y/wrap+0.5),2.0)==0.0){\n        p.x+=wrap*0.5;\n    }\n    vec2 p2=mod(p+0.5*wrap,wrap)-0.5*wrap;\n    vec2 cell=floor(p/wrap+0.5);\n    float cellR=Rand(cell);\n    c*=fract(cellR*3.33+3.33);\n    float radius=mix(30.0,70.0,fract(cellR*7.77+7.77));\n    p2.x*=mix(0.9,1.1,fract(cellR*11.13+11.13));\n    p2.y*=mix(0.9,1.1,fract(cellR*17.17+17.17));\n    float sdf=Circle(p2,radius);\n    float circle=1.0-smoothstep(0.0,1.0,sdf*0.04);\n    float glow=exp(-sdf*0.025)*0.3*(1.0-circle);\n    color+=c*(circle+glow);\n}\nvoid _ac_main (float2 acScreenSize, float2 acScreenNorm, float4 _ac_fc, float2 acLayerSize, float4x4 acLayerToScreen){\n    vec4 texColor=_ac_tex(acScreenNorm);\n    vec4 texColorX=vec4(0.0,0.0,0.0,1.0)*texColor.a;\n    vec2 syamjaidtz;\n    syamjaidtz=acScreenNorm;\n    syamjaidtz*=rot2m((0.0+angle)*0.0174533);\n    vec4 fragColor;\n    vec2 uv=syamjaidtz;\n    vec2 p=(2.0*_ac_fc.xy-syamjaidtz)/acScreenSize.x*(progressb*100.0);\n    vec3 color=mix(vec3(color3.rgb),vec3(color4.rgb),dot(uv,vec2(0.2,0.7)));\n    float time_=progressa-15.0;\n    Rotate(p,0.2+time_*0.03);\n    BokehLayer(color,p+vec2(-50.0*time_+0.0,0.0),3.0*vec3(color1.rgb));\n    Rotate(p,0.3-time_*0.05);\n    BokehLayer(color,p+vec2(-70.0*time_+33.0,-33.0),3.5*vec3(0.6,0.4,0.2));\n    Rotate(p,0.5+time_*0.07);\n    BokehLayer(color,p+vec2(-60.0*time_+55.0,55.0),3.0*vec3(0.4,0.3,0.2));\n    Rotate(p,0.9-time_*0.03);\n    BokehLayer(color,p+vec2(-25.0*time_+77.0,77.0),3.0*vec3(0.4,0.2,0.1));\n    Rotate(p,0.0+time_*0.05);\n    BokehLayer(color,p+vec2(-15.0*time_+99.0,99.0),3.0*vec3(color2.rgb));\n    fragColor=vec4(color,1.0);\n    vec4 factor=mix(texColorX,fragColor,alpha);\n    vec4 resultfinal;\n    if(blendMode==0){\n        resultfinal=(factor*bright)*texColor.a;\n    }\n    else if(blendMode==1){\n        factor*=bright;\n        vec4 c=factor+vec4(1.0)*(1.0-factor.a);\n        resultfinal=vec4((texColor.rgb/max(texColor.a,1e-5))*c.rgb,1.0)*texColor.a;\n    }\n    else if(blendMode==2){\n        factor*=bright;\n        resultfinal=vec4(1.0-((1.0-(texColor.rgb/max(texColor.a,1e-5)))*(1.0-factor.rgb)),1.0)*texColor.a;\n    }\n    _ac_out=resultfinal;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float4 _ac_fc = float4(_ac_p.x, size.y - _ac_p.y, 0.5, 1.0);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float2 _ac_o = _ac_layerToNorm(float2(0.0));\n    float2 _ac_ex = _ac_layerToNorm(float2(1.0, 0.0)) - _ac_o;\n    float2 _ac_ey = _ac_layerToNorm(float2(0.0, 1.0)) - _ac_o;\n    float4x4 acLayerToScreen = float4x4(_ac_ex.x, _ac_ey.x, 0.0, _ac_o.x, _ac_ex.y, _ac_ey.y, 0.0, _ac_o.y, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0);\n    _ac_main(acScreenSize, acScreenNorm, _ac_fc, acLayerSize, acLayerToScreen);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

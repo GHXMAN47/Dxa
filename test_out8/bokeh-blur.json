@@ -1,0 +1,83 @@
+{
+ "id": "bokeh-blur",
+ "name": "Bokeh Blur",
+ "description": "High-quality bokeh blur with golden angle sampling and highlight gain.",
+ "category": "blur",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "blurShape_ix",
+   "label": "Bokeh Shape",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Circle",
+    "Triangle",
+    "Square",
+    "Hexagon"
+   ]
+  },
+  {
+   "id": "blurWidth",
+   "label": "Blur Width",
+   "type": "float",
+   "default": 1,
+   "min": 0.1,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "blurHeight",
+   "label": "Blur Height",
+   "type": "float",
+   "default": 1,
+   "min": 0.1,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "blurRadius",
+   "label": "Blur Radius",
+   "type": "float",
+   "default": 0.02,
+   "min": 0,
+   "max": 0.1,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "highlightThreshold",
+   "label": "Highlight Threshold",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "highlightGain",
+   "label": "Highlight Intensity",
+   "type": "float",
+   "default": 4,
+   "min": 0,
+   "max": 10,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "quality",
+   "label": "Quality (Iterations)",
+   "type": "float",
+   "default": 48,
+   "min": 8,
+   "max": 128,
+   "step": 8
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float blurShape_ix;\nint _ac_blurShape(int k) { if (k == 0) return 0; if (k == 1) return 3; if (k == 2) return 4; return 6; }\nuniform float blurWidth;\nuniform float blurHeight;\nuniform float blurRadius;\nuniform float highlightThreshold;\nuniform float highlightGain;\nuniform float quality;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nconst float GOLDEN_ANGLE=2.39996323;\nconst float PI=3.14159265;\nvoid _ac_main (int blurShape_v){\n    vec2 uv=acScreenNorm;\n    float aspect=acScreenSize.x/acScreenSize.y;\n    float r=blurRadius;\n    float iterations=float(quality);\n    vec3 acc=vec3(0.0);\n    float tot=0.0;\n    float sides=float(blurShape_v);\n    for(int i=0; i<128; i++){\n        if(float(i)>=iterations)break;\n        float fi=float(i);\n        float theta=fi*GOLDEN_ANGLE;\n        float rad=sqrt(fi)/sqrt(iterations);\n        if(sides>2.5){\n            float deg=2.0*PI/sides;\n            rad*=1.0/cos(mod(theta,deg)-deg*0.5);\n        }\n        vec2 off=vec2(cos(theta),sin(theta));\n        vec2 offset=off*rad*r;\n        offset.x*=blurWidth/aspect;\n        offset.y*=blurHeight;\n        vec3 col=_ac_tex(uv+offset).rgb;\n        float lum=dot(col,vec3(0.299,0.587,0.114));\n        float weight=pow(max(0.0,(lum-highlightThreshold)/(1.0-min(0.99,highlightThreshold))),highlightGain)+0.01;\n        acc+=col*weight;\n        tot+=weight;\n    }\n    vec3 finalCol=acc/tot;\n    _ac_out=vec4(finalCol,1.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    int blurShape_v = int(0);\n    blurShape_v = _ac_blurShape(int(blurShape_ix));\n    _ac_main(acScreenSize, acScreenNorm, blurShape_v);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

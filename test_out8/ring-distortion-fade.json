@@ -1,0 +1,90 @@
+{
+ "id": "ring-distortion-fade",
+ "name": "Ring Distortion Fade",
+ "description": "Animated radial band that distorts pixels toward the center; fades strength over time.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "autoTime_on",
+   "label": "Auto Time (use clip time)",
+   "type": "switch",
+   "default": true,
+   "section": "Timing"
+  },
+  {
+   "id": "duration_",
+   "label": "Effect Duration (s)",
+   "type": "float",
+   "default": 1,
+   "min": 0.05,
+   "max": 20,
+   "step": 0.01,
+   "section": "Timing"
+  },
+  {
+   "id": "progress",
+   "label": "Progress (manual when Auto Time off)",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "slider": true,
+   "section": "Timing"
+  },
+  {
+   "id": "effectWidth",
+   "label": "Band Width",
+   "type": "float",
+   "default": 0.4,
+   "min": 0.01,
+   "max": 1,
+   "step": 0.001,
+   "section": "Band"
+  },
+  {
+   "id": "fadeInTimeFactor",
+   "label": "Fade-In Time Factor",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "section": "Band"
+  },
+  {
+   "id": "maxTexelOffset",
+   "label": "Max Texel Offset",
+   "type": "float",
+   "default": 20,
+   "min": 0,
+   "max": 200,
+   "step": 0.1,
+   "section": "Band"
+  },
+  {
+   "id": "centerX",
+   "label": "Center X",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "section": "Center"
+  },
+  {
+   "id": "centerY",
+   "label": "Center Y",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "section": "Center"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float autoTime_on;\nuniform float duration_;\nuniform float progress;\nuniform float effectWidth;\nuniform float fadeInTimeFactor;\nuniform float maxTexelOffset;\nuniform float centerX;\nuniform float centerY;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main(){\n    vec2 res=acScreenSize;\n    vec2 uv=acScreenNorm;\n    float pr=(autoTime_on>0.5)?mod(acTime,duration_)/max(0.0001,duration_):clamp(progress,0.0,1.0);\n    vec2 center=vec2(centerX,centerY);\n    float minDim=min(res.x,res.y);\n    vec2 offsetFromCenter=(uv-center)*res/max(1.0,minDim);\n    float lenO=length(offsetFromCenter);\n    vec2 offsetDir=lenO>1e-6?normalize(-offsetFromCenter):vec2(0.0);\n    float halfWidth=effectWidth*0.5;\n    float lower=1.0-smoothstep(pr-halfWidth,pr,lenO);\n    float upper=smoothstep(pr,pr+halfWidth,lenO);\n    float band=1.0-(upper+lower);\n    float strength=1.0-pr;\n    float fadeStrength=smoothstep(0.0,fadeInTimeFactor,pr);\n    float distortion=band*strength*fadeStrength;\n    vec2 texelSize=1.0/(acScreenSize);\n    vec2 uvOff=uv+texelSize*(offsetDir*maxTexelOffset*distortion);\n    vec2 halfTex=texelSize*0.5;\n    uvOff=clamp(uvOff,halfTex,1.0-halfTex);\n    vec4 col=_ac_tex(uvOff);\n    _ac_out=col;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenSize, acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

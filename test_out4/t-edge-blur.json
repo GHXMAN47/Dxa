@@ -1,0 +1,39 @@
+{
+ "id": "t-edge-blur",
+ "name": "T_Edge Blur",
+ "description": "Blurs only the edges of the image",
+ "category": "blur",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "edgeThreshold",
+   "label": "Edge Threshold",
+   "type": "float",
+   "default": 0.29,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "edgeGain",
+   "label": "Edge Intensity",
+   "type": "float",
+   "default": 4.8,
+   "min": 1,
+   "max": 20,
+   "step": 0.1
+  },
+  {
+   "id": "blurRadius",
+   "label": "Blur Amount",
+   "type": "float",
+   "default": 4.7,
+   "min": 0,
+   "max": 10,
+   "step": 0.1
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float edgeThreshold;\nuniform float edgeGain;\nuniform float blurRadius;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec2 texel=vec2(1.0)/(acScreenSize);\n    float gx=0.0;\n    float gy=0.0;\n    for(int i=-1; i<=1; i++){\n        for(int j=-1; j<=1; j++){\n            vec3 s=_ac_tex(uv+vec2(float(i),float(j))*texel).rgb;\n            float intensity=dot(s,vec3(0.299,0.587,0.114));\n            if(i!=0)gx+=intensity*float(i)*((j==0)?2.0:1.0);\n            if(j!=0)gy+=intensity*float(j)*((i==0)?2.0:1.0);\n        }\n    }\n    float edge=sqrt(gx*gx+gy*gy);\n    float mask=smoothstep(edgeThreshold,edgeThreshold+0.1,edge*edgeGain);\n    mask=clamp(mask,0.0,1.0);\n    vec3 blurCol=vec3(0.0);\n    float total=0.0;\n    const int R=4;\n    vec2 blurStep=texel*(blurRadius/float(R));\n    for(int x=-R; x<=R; x++){\n        for(int y=-R; y<=R; y++){\n            blurCol+=_ac_tex(uv+vec2(float(x),float(y))*blurStep).rgb;\n            total+=1.0;\n        }\n    }\n    blurCol/=total;\n    vec4 original=_ac_tex(uv);\n    vec3 col=mix(original.rgb,blurCol,mask);\n    _ac_out=vec4(col,original.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

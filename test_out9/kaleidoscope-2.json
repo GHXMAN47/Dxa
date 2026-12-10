@@ -1,0 +1,47 @@
+{
+ "id": "kaleidoscope-2",
+ "name": "Kaleidoscope",
+ "description": "",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "rcount",
+   "label": "Reflections",
+   "type": "float",
+   "default": 6,
+   "min": 1,
+   "max": 24,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "centerPoint",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "offsetAngle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0,
+   "min": 0,
+   "max": 3600,
+   "step": 0.5
+  },
+  {
+   "id": "mirror_on",
+   "label": "Mirror",
+   "type": "switch",
+   "default": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float rcount;\nuniform float2 centerPoint;\nuniform float offsetAngle;\nuniform float mirror_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat2 _ac_layerToNorm(float2 uv) { float3 a = fromLayer * float3(float2(uv.x, 1.0 - uv.y) * layer, 1.0); return _ac_norm(a.xy / a.z - visible.xy); }\nvoid _ac_main (float2 acLayerSize, float2 acLayerNorm, float4x4 acLayerToScreen){\n    float segmentAngle=360.0/rcount;\n    float rad=segmentAngle*0.0174533;\n    float offsetRad=offsetAngle*0.0174533;\n    vec2 origin=(centerPoint*vec2(1.0,-1.0))/1000.0+0.5;\n    vec2 pos=acLayerNorm-origin;\n    pos.x*=acLayerSize.x/acLayerSize.y;\n    float r=length(pos);\n    float a=atan(pos.y,pos.x);\n    float sampleAngle=mod(a,rad);\n    if((mirror_on>0.5)){\n        sampleAngle=abs(sampleAngle-rad/2.0);\n    }\n    sampleAngle+=offsetRad;\n    float2x2 rmat=float2x2(cos(sampleAngle),-sin(sampleAngle),sin(sampleAngle),cos(sampleAngle));\n    vec2 sampleCoord=vec2(r,0.0)*rmat;\n    sampleCoord.x/=acLayerSize.x/acLayerSize.y;\n    sampleCoord+=origin;\n    sampleCoord=(vec4(sampleCoord,0.0,1.0)*acLayerToScreen).xy;\n    _ac_out=_ac_tex(sampleCoord);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    float2 _ac_o = _ac_layerToNorm(float2(0.0));\n    float2 _ac_ex = _ac_layerToNorm(float2(1.0, 0.0)) - _ac_o;\n    float2 _ac_ey = _ac_layerToNorm(float2(0.0, 1.0)) - _ac_o;\n    float4x4 acLayerToScreen = float4x4(_ac_ex.x, _ac_ey.x, 0.0, _ac_o.x, _ac_ex.y, _ac_ey.y, 0.0, _ac_o.y, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0);\n    _ac_main(acLayerSize, acLayerNorm, acLayerToScreen);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

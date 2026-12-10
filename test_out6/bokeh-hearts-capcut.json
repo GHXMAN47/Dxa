@@ -1,0 +1,38 @@
+{
+ "id": "bokeh-hearts-capcut",
+ "name": "Bokeh Hearts (CapCut)",
+ "description": "Bokeh em forma de coração.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "density",
+   "label": "Densidade",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 1.5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 2,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "heartColor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ff5599"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float density;\nuniform float speed;\nlayout(color) uniform half4 heartColor;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat hash(vec2 p){\n    return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);\n}\nfloat heart(vec2 p){\n    p.y+=0.1;\n    p.y=-p.y;\n    float a=atan(p.x,p.y)/3.141;\n    float r=length(p);\n    float h=abs(a);\n    float d=(13.0*h-22.0*h*h+10.0*h*h*h)/(6.0-5.0*h);\n    return r-d*0.1;\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm*vec2(acAspect,1.0);\n    vec4 src=_ac_tex(acScreenNorm);\n    vec3 col=src.rgb;\n    for(int i=0; i<8; i++){\n        float fi=float(i);\n        vec2 pos=vec2(hash(vec2(fi,1.0)),fract(hash(vec2(fi,2.0))-acTime*speed*(0.5+fi*0.08)));\n        pos.x*=acAspect;\n        float d=heart((uv-pos)*12.0);\n        col+=heartColor.rgb*smoothstep(0.08,0.0,d)*density;\n    }\n    fragColor=vec4(col,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

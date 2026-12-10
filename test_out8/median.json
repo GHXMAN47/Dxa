@@ -1,0 +1,22 @@
+{
+ "id": "median",
+ "name": "Median",
+ "description": "O Median do AE: cada canal recebe a mediana da vizinhanca — tira sal e pimenta sem borrar bordas. EXATO.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "radius",
+   "label": "Radius (px)",
+   "type": "float",
+   "default": 1,
+   "min": 1,
+   "max": 2,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float radius;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat mediana9(float v[9]){\n    for(int i=0; i<9; i++){\n        {\n            int j=i+1;\n            for(int _ac_l1=0; _ac_l1<1024; _ac_l1++){\n                if(_ac_l1>0){\n                    j++;\n                }\n                if(!(j<9))break;\n                {\n                    if(v[j]<v[i]){\n                        float t=v[i];\n                        v[i]=v[j];\n                        v[j]=t;\n                    }\n                }\n            }\n        }\n    }\n    return v[4];\n}\nfloat mediana25(float v[25]){\n    for(int i=0; i<25; i++){\n        {\n            int j=i+1;\n            for(int _ac_l2=0; _ac_l2<1024; _ac_l2++){\n                if(_ac_l2>0){\n                    j++;\n                }\n                if(!(j<25))break;\n                {\n                    if(v[j]<v[i]){\n                        float t=v[i];\n                        v[i]=v[j];\n                        v[j]=t;\n                    }\n                }\n            }\n        }\n    }\n    return v[12];\n}\nvoid _ac_main(){\n    vec4 src=_ac_tex(acScreenNorm);\n    vec2 px=1.0/max(size,vec2(1.0));\n    int R=int(clamp(radius,1.0,2.0));\n    if(R==1){\n        float r9[9];\n        float g9[9];\n        float b9[9];\n        int k=0;\n        for(int y=-1; y<=1; y++){\n            for(int x=-1; x<=1; x++){\n                vec4 c=_ac_tex(clamp(acScreenNorm+vec2(float(x),float(y))*px,0.0,1.0));\n                r9[k]=c.r;\n                g9[k]=c.g;\n                b9[k]=c.b;\n                k++;\n            }\n        }\n        fragColor=vec4(mediana9(r9),mediana9(g9),mediana9(b9),src.a);\n    }\n    else {\n        float r25[25];\n        float g25[25];\n        float b25[25];\n        int k=0;\n        for(int y=-2; y<=2; y++){\n            for(int x=-2; x<=2; x++){\n                vec4 c=_ac_tex(clamp(acScreenNorm+vec2(float(x),float(y))*px,0.0,1.0));\n                r25[k]=c.r;\n                g25[k]=c.g;\n                b25[k]=c.b;\n                k++;\n            }\n        }\n        fragColor=vec4(mediana25(r25),mediana25(g25),mediana25(b25),src.a);\n    }\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

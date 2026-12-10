@@ -1,0 +1,37 @@
+{
+ "id": "offset",
+ "name": "Offset",
+ "description": "",
+ "category": "move",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "offset",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.001
+  },
+  {
+   "id": "mask_on",
+   "label": "Masktolayer",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float2 offset;\nuniform float feather;\nuniform float mask_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat2 _ac_layerToNorm(float2 uv) { float3 a = fromLayer * float3(float2(uv.x, 1.0 - uv.y) * layer, 1.0); return _ac_norm(a.xy / a.z - visible.xy); }\nvoid _ac_main (float2 acScreenNorm, float2 acLayerSize, float2 acLayerNorm, float4x4 acLayerToScreen){\n    vec2 sampleCoord=mod(acLayerNorm+(offset*vec2(-1.0,1.0))/1000.0,1.0);\n    vec2 featherDist=(0.5-abs(mod(offset/1000.0,1.0)-0.5))*2.0*feather;\n    vec2 featherAmount=feather<0.0001?vec2(1.0,1.0):smoothstep(vec2(0.0,0.0),featherDist,min(sampleCoord,vec2(1.0,1.0)-sampleCoord));\n    sampleCoord=(vec4(sampleCoord,0.0,1.0)*acLayerToScreen).xy;\n    vec4 texColor=_ac_tex(acScreenNorm);\n    float maskFactor;\n    if((mask_on>0.5)){\n        maskFactor=texColor.a;\n    }\n    else {\n        vec2 s=step(vec2(0.0,0.0),acLayerNorm)-step(vec2(1.0,1.0),acLayerNorm);\n        maskFactor=s.x*s.y;\n    }\n    vec4 overColor=texColor*(1.0-(featherAmount.x*featherAmount.y));\n    _ac_out=overColor+(_ac_tex(sampleCoord)*maskFactor*(1.0-overColor.a));\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    float2 _ac_o = _ac_layerToNorm(float2(0.0));\n    float2 _ac_ex = _ac_layerToNorm(float2(1.0, 0.0)) - _ac_o;\n    float2 _ac_ey = _ac_layerToNorm(float2(0.0, 1.0)) - _ac_o;\n    float4x4 acLayerToScreen = float4x4(_ac_ex.x, _ac_ey.x, 0.0, _ac_o.x, _ac_ex.y, _ac_ey.y, 0.0, _ac_o.y, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0);\n    _ac_main(acScreenNorm, acLayerSize, acLayerNorm, acLayerToScreen);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

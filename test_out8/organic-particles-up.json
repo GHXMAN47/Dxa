@@ -1,0 +1,101 @@
+{
+ "id": "organic-particles-up",
+ "name": "Organic Particles Up",
+ "description": "Procedural upward organic particles (Shadertoy Buffer A port)",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "particleCount",
+   "label": "Particle Count",
+   "type": "float",
+   "default": 80,
+   "min": 1,
+   "max": 200,
+   "step": 1,
+   "slider": true,
+   "section": "Particles"
+  },
+  {
+   "id": "speedScale",
+   "label": "Speed Scale",
+   "type": "float",
+   "default": 1,
+   "min": 0.1,
+   "max": 3,
+   "step": 0.01,
+   "section": "Particles"
+  },
+  {
+   "id": "sizeScale",
+   "label": "Size Scale",
+   "type": "float",
+   "default": 1,
+   "min": 0.5,
+   "max": 3,
+   "step": 0.01,
+   "section": "Particles"
+  },
+  {
+   "id": "tailFreqScale",
+   "label": "Tail Freq Scale",
+   "type": "float",
+   "default": 1,
+   "min": 0.2,
+   "max": 2,
+   "step": 0.01,
+   "section": "Particles"
+  },
+  {
+   "id": "seedOffset",
+   "label": "Random Seed Offset",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1000,
+   "step": 1,
+   "section": "Particles"
+  },
+  {
+   "id": "tint",
+   "label": "Tint",
+   "type": "color",
+   "default": "#ffff3300",
+   "section": "Look"
+  },
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.01,
+   "section": "Look"
+  },
+  {
+   "id": "blend",
+   "label": "Additive Blend with Source",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Composite"
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true,
+   "section": "Composite"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float particleCount;\nuniform float speedScale;\nuniform float sizeScale;\nuniform float tailFreqScale;\nuniform float seedOffset;\nlayout(color) uniform half4 tint;\nuniform float intensity;\nuniform float blend;\nuniform float alpha;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat rand(vec2 co){\n    return fract(sin(dot(co.xy,vec2(12.9898,78.233)))*43758.5453);\n}\nfloat organicWave(float y,float id){\n    float freq1=rand(vec2(id+seedOffset,5.0))*3.0+2.0;\n    float amp1=rand(vec2(id+seedOffset,6.0))*0.04;\n    float freq2=rand(vec2(id+seedOffset,7.0))*10.0+8.0;\n    float amp2=rand(vec2(id+seedOffset,8.0))*0.02;\n    float drift=sin(acTime*(rand(vec2(id+seedOffset,1.1))*0.3+0.1));\n    return sin(y*freq1+id)*amp1+sin(y*freq2+id)*amp2+drift*0.02;\n}\nvec3 createParticle(vec2 uv,float id,float aspect){\n    float initial_x=rand(vec2(id+seedOffset,1.0));\n    float speed=mix(0.04,0.12,rand(vec2(id+seedOffset,2.0)))*speedScale;\n    float phase=rand(vec2(id+seedOffset,3.0))*200.0;\n    float size=mix(0.6,1.3,rand(vec2(id+seedOffset,4.0)))*sizeScale;\n    float tail_dot_freq=(mix(150.0,200.0,rand(vec2(id+seedOffset,9.0)))*tailFreqScale);\n    float y_pos=fract((acTime+phase)*speed);\n    float x_pos=initial_x+organicWave(y_pos,id);\n    vec2 pos=vec2(x_pos,y_pos);\n    vec2 uv_aspect=uv;\n    uv_aspect.x*=aspect;\n    pos.x*=aspect;\n    vec2 p_head=uv_aspect-pos;\n    float head_dist=length(p_head)-p_head.y*0.4;\n    float head_size=0.009*size;\n    float head=smoothstep(head_size,head_size*0.3,head_dist);\n    float tail=0.0;\n    if(uv.y<pos.y){\n        float y_dist_from_head=(pos.y-uv.y);\n        float tail_x_center=(initial_x+organicWave(uv.y,id))*aspect;\n        float x_dist_from_center=uv_aspect.x-tail_x_center;\n        float dots=smoothstep(0.7,0.8,sin(y_dist_from_head*-tail_dot_freq));\n        float falloff=exp(-y_dist_from_head*18.0);\n        float dot_size=0.005*falloff*size;\n        tail=smoothstep(dot_size,0.0,abs(x_dist_from_center))*falloff*dots;\n    }\n    float intensityLocal=head+tail*1.5;\n    if(intensityLocal<0.01)return vec3(0.0);\n    vec3 base=pow(intensityLocal,2.0)*tint.rgb;\n    vec3 glow=pow(intensityLocal,4.0)*mix(vec3(1.0,0.2,0.1),tint.rgb,0.5);\n    return (base+glow)*intensity;\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    float aspect=acScreenSize.x/acScreenSize.y;\n    vec3 final_color=vec3(0.0);\n    int count=int(clamp(float(particleCount),1.0,200.0));\n    for(int i=0; i<200; i++){\n        if(i>=count)break;\n        final_color+=createParticle(uv,float(i),aspect);\n    }\n    vec4 src=_ac_tex(uv);\n    vec3 outRGB=mix(src.rgb,src.rgb+final_color,clamp(blend,0.0,1.0));\n    float a=src.a*alpha;\n    _ac_out=vec4(outRGB,1.0)*a;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenSize, acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

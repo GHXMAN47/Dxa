@@ -1,0 +1,18 @@
+{
+ "id": "waveform-nv",
+ "name": "Waveform (NV)",
+ "description": "NodeVideo effect 'NodeVideo/Waveform', decompiled do bundle .unity3d.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "_Params",
+   "label": "Params",
+   "type": "color",
+   "default": "#ffffffff"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 _Params;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nstruct _WaveformBuffer_type{\n    int[4]value;\n}\n;\nlayout(std430,binding=0)readonly buffer _WaveformBuffer{\n    _WaveformBuffer_type _WaveformBuffer_buf[];\n}\n;\nbool u_xlatb3;\nbool u_xlatb6;\nvoid _ac_main (vec4 u_xlat0, ivec3 u_xlatu0, vec3 u_xlat1, vec3 u_xlat2, float u_xlat3, float u_xlat6, int u_xlatu6, float u_xlat9){\n    vec4 hlslcc_FragCoord=vec4(_ac_fc.xyz,1.0/_ac_fc.w);\n    u_xlatu0.xy=ivec2(hlslcc_FragCoord.xy);\n    u_xlat3=float(u_xlatu0.y);\n    u_xlat6=_Params.y+-1.0;\n    u_xlatb6=u_xlat6<u_xlat3;\n    if(u_xlatb6){\n        fragColor=vec4(0.0,0.0,0.0,0.0);\n        return;\n    }\n    u_xlat0.x=float(u_xlatu0.x);\n    u_xlat0.x=u_xlat0.x*_Params.y+u_xlat3;\n    u_xlatu0.x=int(u_xlat0.x);\n    u_xlat3=float(u_xlatu0.x);\n    u_xlat6=_Params.x*_Params.y+-1.0;\n    u_xlatb3=u_xlat6<u_xlat3;\n    u_xlatu6=int(u_xlat6);\n    u_xlatu0.x=(u_xlatb3)?u_xlatu6:u_xlatu0.x;\n    u_xlatu0.xyz=ivec3(_WaveformBuffer_buf[u_xlatu0.x].value[(0>>2)+0],_WaveformBuffer_buf[u_xlatu0.x].value[(0>>2)+1],_WaveformBuffer_buf[u_xlatu0.x].value[(0>>2)+2]);\n    u_xlat0.xyz=vec3(u_xlatu0.xyz);\n    u_xlat1.xyz=u_xlat0.yyy*vec3(0.0199999996,1.10000002,0.0500000007);\n    u_xlat0.xyw=u_xlat0.xxx*vec3(1.39999998,0.0299999993,0.0199999996)+u_xlat1.xyz;\n    u_xlat0.xyz=u_xlat0.zzz*vec3(0.0,0.25,1.5)+u_xlat0.xyw;\n    u_xlat0.xyz=u_xlat0.xyz*_Params.zzz+vec3(-0.00400000019,-0.00400000019,-0.00400000019);\n    u_xlat0.xyz=max(u_xlat0.xyz,vec3(0.0,0.0,0.0));\n    u_xlat1.xyz=u_xlat0.xyz*vec3(6.19999981,6.19999981,6.19999981)+vec3(0.5,0.5,0.5);\n    u_xlat1.xyz=u_xlat0.xyz*u_xlat1.xyz;\n    u_xlat2.xyz=u_xlat0.xyz*vec3(6.19999981,6.19999981,6.19999981)+vec3(1.70000005,1.70000005,1.70000005);\n    u_xlat0.xyz=u_xlat0.xyz*u_xlat2.xyz+vec3(0.0599999987,0.0599999987,0.0599999987);\n    u_xlat0.xyz=u_xlat1.xyz/u_xlat0.xyz;\n    u_xlat0.xyz=u_xlat0.xyz*u_xlat0.xyz;\n    u_xlat9=max(u_xlat0.z,u_xlat0.y);\n    fragColor.w=max(u_xlat9,u_xlat0.x);\n    fragColor.xyz=min(u_xlat0.xyz,vec3(1.0,1.0,1.0));\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float4 _ac_fc = float4(_ac_p.x, size.y - _ac_p.y, 0.5, 1.0);\n    vec4 u_xlat0 = vec4(0);\n    ivec3 u_xlatu0 = ivec3(0);\n    vec3 u_xlat1 = vec3(0);\n    vec3 u_xlat2 = vec3(0);\n    float u_xlat3 = float(0);\n    float u_xlat6 = float(0);\n    int u_xlatu6 = int(0);\n    float u_xlat9 = float(0);\n    _ac_main(u_xlat0, u_xlatu0, u_xlat1, u_xlat2, u_xlat3, u_xlat6, u_xlatu6, u_xlat9);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

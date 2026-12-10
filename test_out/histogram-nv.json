@@ -1,0 +1,46 @@
+{
+ "id": "histogram-nv",
+ "name": "Histogram (NV)",
+ "description": "NodeVideo effect 'NodeVideo/Histogram', decompiled do bundle .unity3d.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "_Size",
+   "label": "Size",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "_ColorR",
+   "label": "Colorr",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "_ColorG",
+   "label": "Colorg",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "_ColorB",
+   "label": "Colorb",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "_ColorL",
+   "label": "Colorl",
+   "type": "color",
+   "default": "#ffffffff"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 _Size;\nlayout(color) uniform half4 _ColorR;\nlayout(color) uniform half4 _ColorG;\nlayout(color) uniform half4 _ColorB;\nlayout(color) uniform half4 _ColorL;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nvec4 ImmCB_0[4];\nstruct _Histogram_type{\n    int[4]value;\n}\n;\nlayout(std430,binding=0)readonly buffer _Histogram{\n    _Histogram_type _Histogram_buf[];\n}\n;\nbool u_xlatb0;\nvoid _ac_main (vec4 u_xlat0, ivec2 u_xlatu0, vec3 u_xlat16_1, vec4 u_xlat2, int u_xlatu3, float u_xlat16_4, int u_xlati6, float u_xlat16_7){\n    ImmCB_0[0]=vec4(1.0,0.0,0.0,0.0);\n    ImmCB_0[1]=vec4(0.0,1.0,0.0,0.0);\n    ImmCB_0[2]=vec4(0.0,0.0,1.0,0.0);\n    ImmCB_0[3]=vec4(0.0,0.0,0.0,1.0);\n    u_xlat0.x=acScreenNorm.x*255.0;\n    u_xlat16_1.x=floor(u_xlat0.x);\n    u_xlat16_4=fract(u_xlat0.x);\n    u_xlatu0.x=int(u_xlat16_1.x);\n    u_xlatu3=u_xlatu0.x+1;\n    u_xlatu3=min(u_xlatu3,255);\n    u_xlati6=int(int(_Channel)<<(2&int(0x1)));\n    u_xlatu0.y=_Histogram_buf[u_xlatu3].value[(u_xlati6>>2)+0];\n    u_xlatu0.x=_Histogram_buf[u_xlatu0.x].value[(u_xlati6>>2)+0];\n    u_xlat16_1.xz=vec2(u_xlatu0.xy);\n    u_xlat16_7=u_xlat16_4*u_xlat16_1.z;\n    u_xlat16_4=(-u_xlat16_4)+1.0;\n    u_xlat16_1.x=u_xlat16_1.x*u_xlat16_4+u_xlat16_7;\n    u_xlat0.x=acScreenNorm.y*_Size.y;\n    u_xlat0.x=roundEven(u_xlat0.x);\n    u_xlatu0.x=int(u_xlat0.x);\n    u_xlat16_4=float(u_xlatu0.x);\n    u_xlatb0=u_xlat16_1.x>=u_xlat16_4;\n    u_xlat16_1.x=(u_xlatb0)?1.0:0.0;\n    u_xlatu0.x=_Channel;\n    u_xlat2=_ColorR*ImmCB_0[int(u_xlatu0.x)].xxxx;\n    u_xlat2=ImmCB_0[int(u_xlatu0.x)].yyyy*_ColorG+u_xlat2;\n    u_xlat2=ImmCB_0[int(u_xlatu0.x)].zzzz*_ColorB+u_xlat2;\n    u_xlat0=ImmCB_0[int(u_xlatu0.x)].wwww*_ColorL+u_xlat2;\n    fragColor=u_xlat0*u_xlat16_1.xxxx;\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    vec4 u_xlat0 = vec4(0);\n    ivec2 u_xlatu0 = ivec2(0);\n    vec3 u_xlat16_1 = vec3(0);\n    vec4 u_xlat2 = vec4(0);\n    int u_xlatu3 = int(0);\n    float u_xlat16_4 = float(0);\n    int u_xlati6 = int(0);\n    float u_xlat16_7 = float(0);\n    _ac_main(u_xlat0, u_xlatu0, u_xlat16_1, u_xlat2, u_xlatu3, u_xlat16_4, u_xlati6, u_xlat16_7);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

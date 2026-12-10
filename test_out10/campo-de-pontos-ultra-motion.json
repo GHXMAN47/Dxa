@@ -1,0 +1,58 @@
+{
+ "id": "campo-de-pontos-ultra-motion",
+ "name": "Campo de Pontos (Ultra Motion)",
+ "description": "Grade de pontos animada por onda radial.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "count",
+   "label": "Contagem",
+   "type": "float",
+   "default": 30,
+   "min": 4,
+   "max": 120,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "size_",
+   "label": "Tamanho",
+   "type": "float",
+   "default": 0.4,
+   "min": 0.1,
+   "max": 0.9,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "wave",
+   "label": "Onda",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 8,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "color",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffffffff"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float count;\nuniform float size_;\nuniform float wave;\nuniform float speed;\nlayout(color) uniform half4 color;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main (float2 acScreenNorm, float acTime){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    vec2 p=fract(uv*count)-0.5;\n    float r=length(p);\n    float phase=length(uv-0.5)*8.0-acTime*speed;\n    float pulse=mix(1.0,0.5+0.5*sin(phase),wave);\n    float dot_=smoothstep(size_*0.5,size_*0.5-0.05,r)*pulse;\n    vec3 col=src.rgb+color.rgb*color.a*dot_*0.6;\n    fragColor=vec4(col,max(src.a,dot_));\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

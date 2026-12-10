@@ -1,0 +1,160 @@
+{
+ "id": "ko-bandfill",
+ "name": "KO BandFill",
+ "description": "Faixas lineares, elípticas, retangulares, poligonais ou angulares que se preenchem: transições, máscaras e padrões.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "center",
+   "label": "Band Center",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": -1,
+   "max": 2
+  },
+  {
+   "id": "rotation",
+   "label": "Band Rotation",
+   "type": "angle",
+   "default": 0,
+   "min": -360,
+   "max": 360,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "size_",
+   "label": "Band Size",
+   "type": "float",
+   "default": 500,
+   "min": 1,
+   "max": 3000,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "divisions",
+   "label": "Band Divisions",
+   "type": "float",
+   "default": 8,
+   "min": 1,
+   "max": 128,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "offset",
+   "label": "Band Offset",
+   "type": "float",
+   "default": 0,
+   "min": -20,
+   "max": 20,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Band Speed",
+   "type": "float",
+   "default": 0,
+   "min": -20,
+   "max": 20,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "aspect",
+   "label": "Form Aspect Ratio",
+   "type": "float",
+   "default": 100,
+   "min": 5,
+   "max": 1000,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "points",
+   "label": "Form Points",
+   "type": "float",
+   "default": 5,
+   "min": 3,
+   "max": 64,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "progress",
+   "label": "Fill Progress",
+   "type": "float",
+   "default": 50,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "startLine",
+   "label": "Fill Start Line",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "fillColor",
+   "label": "Fill Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "opacity",
+   "label": "Fill Opacity",
+   "type": "float",
+   "default": 100,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "rangeStart",
+   "label": "Range Start Index",
+   "type": "float",
+   "default": 0,
+   "min": -512,
+   "max": 512,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "rangeEnd",
+   "label": "Range End Index",
+   "type": "float",
+   "default": 0,
+   "min": -512,
+   "max": 512,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "feather",
+   "label": "Feather Distance",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float2 center;\nuniform float rotation;\nuniform float size_;\nuniform float divisions;\nuniform float offset;\nuniform float speed;\nuniform float aspect;\nuniform float points;\nuniform float progress;\nuniform float startLine;\nlayout(color) uniform half4 fillColor;\nuniform float opacity;\nuniform float rangeStart;\nuniform float rangeEnd;\nuniform float feather;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst float PI=3.14159265;\nfloat coordenada(vec2 d,float tam){\n    float th=radians(rotation);\n    float c=cos(th);\n    float s=sin(th);\n    vec2 u=vec2(d.x*c+d.y*s,-d.x*s+d.y*c);\n    float a=aspect/100.0;\n    vec2 e=vec2(u.x,u.y/a);\n    if(geometry==0)return -u.y/tam+0.5;\n    if(geometry==1)return length(e)/tam;\n    if(geometry==2)return max(abs(e.x),abs(e.y))/tam;\n    if(geometry==3){\n        float n=max(points,3.0);\n        float setor=2.0*PI/n;\n        float ang=atan(u.x,-u.y);\n        float m=mod(ang,setor)-0.5*setor;\n        return length(u)*cos(m)/cos(PI/n)/tam;\n    }\n    float ang=mod(atan(u.x,-u.y),2.0*PI);\n    return ang/(2.0*PI)*divisions;\n}\nfloat degrau(float d,float largura,float aa){\n    float w=max(largura,aa);\n    return clamp(d/w+0.5,0.0,1.0);\n}\nvoid _ac_main(){\n    vec4 fonte=_ac_tex(acScreenNorm);\n    vec2 res=size;\n    float esc=max(size,1e-4);\n    vec2 d=acScreenNorm*res-center*res;\n    float tam=max(size_,1.0)*esc;\n    float v=coordenada(d,tam);\n    if(field==1)v=-v;\n    v-=offset+speed*acTime;\n    float aa=fwidth(v);\n    if(geometry==4){\n        float th=radians(rotation);\n        vec2 u=vec2(d.x*cos(th)+d.y*sin(th),-d.x*sin(th)+d.y*cos(th));\n        float outro=atan(u.x,-u.y)/(2.0*PI)*divisions;\n        aa=min(aa,fwidth(outro));\n    }\n    aa=max(aa,1e-5);\n    float k=floor(v);\n    float f=v-k;\n    float s=startLine/100.0;\n    float p=progress/100.0;\n    float F=feather/100.0;\n    float pl=F>0.0?p*(1.0+F)-0.5*F:p;\n    float e0=s*(1.0-pl);\n    float e1=e0+pl;\n    float m=0.0;\n    if(p>0.0){\n        m=min(degrau(f-e0,s*F,aa),degrau(e1-f,(1.0-s)*F,aa));\n        if(e0<=aa&&e1>=1.0-aa)m=1.0;\n        if(rangeMode==1&&(k<rangeStart-0.5||k>rangeEnd+0.5))m=0.0;\n    }\n    m*=opacity/100.0;\n    if(blend==0){\n        fragColor=vec4(fillColor.rgb,m*fonte.a);\n    }\n    else if(blend==1){\n        fragColor=vec4(mix(fonte.rgb,fillColor.rgb,m),fonte.a);\n    }\n    else if(blend==2){\n        fragColor=vec4(fonte.rgb,fonte.a*m);\n    }\n    else {\n        fragColor=vec4(fonte.rgb,fonte.a*(1.0-m));\n    }\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,88 @@
+{
+ "id": "chuva",
+ "name": "Chuva",
+ "description": "Traços diagonais de chuva caindo, com vento e intensidade.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "density",
+   "label": "Densidade",
+   "type": "float",
+   "default": 80,
+   "min": 10,
+   "max": 300,
+   "step": 2,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 1.2,
+   "min": 0.1,
+   "max": 5,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "streakLength",
+   "label": "Comprimento do traço",
+   "type": "float",
+   "default": 0.08,
+   "min": 0.01,
+   "max": 0.4,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "wind",
+   "label": "Vento (°)",
+   "type": "float",
+   "default": 15,
+   "min": -45,
+   "max": 45,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "thickness",
+   "label": "Espessura",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.1,
+   "max": 2,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "rainColor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ccdde8ff"
+  },
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 2,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "seed",
+   "label": "Semente",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 99,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float density;\nuniform float speed;\nuniform float streakLength;\nuniform float wind;\nuniform float thickness;\nlayout(color) uniform half4 rainColor;\nuniform float intensity;\nuniform float seed;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat hash2(vec2 c){\n    c+=vec2(float(seed)*13.7);\n    return fract(sin(dot(c,vec2(127.1,311.7)))*43758.5453);\n}\nfloat distanciaAoSegmento(vec2 p,vec2 a,vec2 b){\n    vec2 pa=p-a;\n    vec2 ba=b-a;\n    float h=clamp(dot(pa,ba)/max(dot(ba,ba),1e-8),0.0,1.0);\n    return length(pa-ba*h);\n}\nfloat gotaDaCelula(vec2 celula,vec2 uvDaTela,float t){\n    float xDaGota=hash2(celula+0.1);\n    float yFase=hash2(celula+0.3);\n    float tamanho=mix(0.5,1.2,hash2(celula+0.7));\n    float y=fract(yFase+t);\n    vec2 topoDaGota=vec2(xDaGota,1.0-y);\n    vec2 baseDaGota=topoDaGota-vec2(0.0,streakLength);\n    float a=radians(wind);\n    vec2 d=baseDaGota-topoDaGota;\n    d=vec2(d.x*cos(a)-d.y*sin(a),d.x*sin(a)+d.y*cos(a));\n    baseDaGota=topoDaGota+d;\n    float dist=distanciaAoSegmento(uvDaTela,topoDaGota,baseDaGota);\n    float largura=0.0015*thickness*tamanho;\n    return (1.0-smoothstep(0.0,largura,dist))*tamanho;\n}\nvoid _ac_main(){\n    vec4 original=_ac_tex(acScreenNorm);\n    vec2 grade=vec2(density*0.1,density*0.3);\n    vec2 escalado=acScreenNorm*grade;\n    vec2 i=floor(escalado);\n    vec2 f=fract(escalado);\n    float t=acTime*speed;\n    float melhor=0.0;\n    for(int dy=0; dy<=2; dy++){\n        vec2 celula=i+vec2(0.0,float(dy));\n        melhor=max(melhor,gotaDaCelula(celula,f-vec2(0.0,float(dy)),t));\n    }\n    float alfa=clamp(melhor*intensity,0.0,1.0)*rainColor.a;\n    vec3 cor=mix(original.rgb,rainColor.rgb,alfa);\n    float alfaFinal=max(original.a,alfa);\n    fragColor=vec4(cor,alfaFinal);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

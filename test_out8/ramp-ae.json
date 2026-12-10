@@ -1,0 +1,74 @@
+{
+ "id": "ramp-ae",
+ "name": "Ramp (AE)",
+ "description": "O Ramp do AE: gradiente linear ou radial com dois pontos e duas cores. EXATO.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "startPt",
+   "label": "Start of Ramp",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "endPt",
+   "label": "End of Ramp",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "startColor",
+   "label": "Start Color",
+   "type": "color",
+   "default": "#000000"
+  },
+  {
+   "id": "endColor",
+   "label": "End Color",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "shape",
+   "label": "Ramp Shape (0=Linear 1=Radial)",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "scatter",
+   "label": "Ramp Scatter",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "blend",
+   "label": "Blend With Original",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 startPt;\nuniform float2 endPt;\nlayout(color) uniform half4 startColor;\nlayout(color) uniform half4 endColor;\nuniform float shape;\nuniform float scatter;\nuniform float blend;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat hash21(vec2 p){\n    p=fract(p*vec2(123.34,456.21));\n    p+=dot(p,p+45.32);\n    return fract(p.x*p.y);\n}\nvoid _ac_main(){\n    vec4 src=_ac_tex(acScreenNorm);\n    vec2 d=endPt-startPt;\n    float t;\n    if(shape<0.5){\n        float L=max(dot(d,d),1e-6);\n        t=dot(acScreenNorm-startPt,d)/L;\n    }\n    else {\n        t=length(acScreenNorm-startPt)/max(length(d),1e-6);\n    }\n    t+=(hash21(acScreenNorm*size)-0.5)*scatter*0.1;\n    t=clamp(t,0.0,1.0);\n    vec3 cor=mix(startColor.rgb,endColor.rgb,t);\n    vec3 saida=mix(cor,src.rgb,clamp(blend,0.0,1.0));\n    fragColor=vec4(saida,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

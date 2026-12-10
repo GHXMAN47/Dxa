@@ -1,0 +1,32 @@
+{
+ "id": "gema-ultra-motion",
+ "name": "Gema (Ultra Motion)",
+ "description": "Facetas poligonais com reflexos — estilo joia.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "facets",
+   "label": "Facetas",
+   "type": "float",
+   "default": 8,
+   "min": 3,
+   "max": 20,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "sheen",
+   "label": "Brilho",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 2,
+   "step": 0.05,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float facets;\nuniform float sheen;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main (float2 acScreenNorm){\n    vec2 uv=acScreenNorm-0.5;\n    vec4 src=_ac_tex(acScreenNorm);\n    float a=atan(uv.y,uv.x);\n    float seg=floor(a/6.28318530718*facets);\n    float mid=(seg+0.5)*6.28318530718/facets;\n    vec2 face=vec2(cos(mid),sin(mid));\n    float proj=dot(uv,face);\n    vec2 amostra=face*proj+0.5;\n    vec4 c=_ac_tex(clamp(amostra,0.0,1.0));\n    float ridge=smoothstep(0.02,0.0,abs(a-mid*fract(seg/facets+0.5)));\n    vec3 col=c.rgb+vec3(sheen)*ridge*0.3;\n    fragColor=vec4(col,c.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,86 @@
+{
+ "id": "ladrilho-de-movimento",
+ "name": "Ladrilho de movimento",
+ "description": "Repete a camada em ladrilhos que continuam para fora da borda.",
+ "category": "repeat",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "tileCenter",
+   "label": "Tile Center",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": -1,
+   "max": 2
+  },
+  {
+   "id": "tileWidth",
+   "label": "Tile Width",
+   "type": "float",
+   "default": 100,
+   "min": 1,
+   "max": 1000,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "tileHeight",
+   "label": "Tile Height",
+   "type": "float",
+   "default": 100,
+   "min": 1,
+   "max": 1000,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "outputWidth",
+   "label": "Output Width",
+   "type": "float",
+   "default": 100,
+   "min": 1,
+   "max": 5000,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "outputHeight",
+   "label": "Output Height",
+   "type": "float",
+   "default": 100,
+   "min": 1,
+   "max": 5000,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "mirrorEdges_on",
+   "label": "Mirror Edges",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "phase",
+   "label": "Phase",
+   "type": "angle",
+   "default": 0,
+   "min": -360,
+   "max": 360,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "horizontalPhase_on",
+   "label": "Horizontal Phase Shift",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 tileCenter;\nuniform float tileWidth;\nuniform float tileHeight;\nuniform float outputWidth;\nuniform float outputHeight;\nuniform float mirrorEdges_on;\nuniform float phase;\nuniform float horizontalPhase_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat2 _nova_textureSize() { return size; }\nfloat4 _nova_texelFetch(ivec2 uv, int level) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nint divBaixo(int a,int b){\n    return a>=0?a/b:-((-a-1)/b)-1;\n}\nint dobrar(int g,int n,out int ladrilho){\n    ladrilho=divBaixo(g,n);\n    int q=g-ladrilho*n;\n    if((mirrorEdges_on>0.5)&&(ladrilho&1)!=0)q=n-1-q;\n    return q;\n}\nvec4 texel (int qx,int qy, ivec2 inicioDaCamada){\n    vec4 c=_nova_texelFetch(inicioDaCamada+ivec2(qx,qy),0);\n    return vec4(c.rgb*c.a,c.a);\n}\nvoid _ac_main (ivec2 inicioDaCamada){\n    ivec2 T=_nova_textureSize(0);\n    ivec2 N=_nova_clamp_ivec2(ivec2(floor(max(acCamada,vec2(0.001))*vec2(T)+0.5)),ivec2(1),T);\n    inicioDaCamada=(T-N)/2;\n    vec2 Nf=vec2(N);\n    vec2 xL=acScreenNorm*vec2(T)-vec2(inicioDaCamada);\n    vec2 saida=vec2(outputWidth,outputHeight)*0.01;\n    if(any(greaterThan(abs(xL/Nf-0.5),saida*0.5))){\n        fragColor=vec4(0.0);\n        return;\n    }\n    vec2 tam=max(vec2(tileWidth,tileHeight)*0.01*Nf,vec2(1e-3));\n    vec2 pxR=tam/Nf;\n    vec2 org=tileCenter*Nf-tam*0.5;\n    float fase=phase/360.0;\n    vec4 c=vec4(0.0);\n    if(!(horizontalPhase_on>0.5)){\n        float ux=(xL.x-org.x)/pxR.x-0.5;\n        float gx=floor(ux);\n        float fx=ux-gx;\n        for(int a=0; a<2; a++){\n            int kx;\n            int qx=dobrar(int(gx)+a,N.x,kx);\n            float wx=a==0?1.0-fx:fx;\n            float desloc=(kx&1)!=0?fase*tam.y:0.0;\n            float vy=(xL.y-org.y-desloc)/pxR.y-0.5;\n            float gy=floor(vy);\n            float fy=vy-gy;\n            int k0;\n            int k1;\n            int q0=dobrar(int(gy),N.y,k0);\n            int q1=dobrar(int(gy)+1,N.y,k1);\n            c+=wx*((1.0-fy)*texel(qx,q0, inicioDaCamada)+fy*texel(qx,q1, inicioDaCamada));\n        }\n    }\n    else {\n        float vy=(xL.y-org.y)/pxR.y-0.5;\n        float gy=floor(vy);\n        float fy=vy-gy;\n        for(int b=0; b<2; b++){\n            int ky;\n            int qy=dobrar(int(gy)+b,N.y,ky);\n            float wy=b==0?1.0-fy:fy;\n            float desloc=(ky&1)!=0?fase*tam.x:0.0;\n            float ux=(xL.x-org.x-desloc)/pxR.x-0.5;\n            float gx=floor(ux);\n            float fx=ux-gx;\n            int k0;\n            int k1;\n            int q0=dobrar(int(gx),N.x,k0);\n            int q1=dobrar(int(gx)+1,N.x,k1);\n            c+=wy*((1.0-fx)*texel(q0,qy, inicioDaCamada)+fx*texel(q1,qy, inicioDaCamada));\n        }\n    }\n    fragColor=c.a>0.0?vec4(c.rgb/c.a,c.a):vec4(0.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    ivec2 inicioDaCamada = ivec2(0);\n    _ac_main(inicioDaCamada);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

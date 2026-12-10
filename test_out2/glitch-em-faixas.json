@@ -1,0 +1,72 @@
+{
+ "id": "glitch-em-faixas",
+ "name": "Glitch em faixas",
+ "description": "Faixas horizontais pulando lateralmente com separação de canais.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "bandCount",
+   "label": "Número de faixas",
+   "type": "float",
+   "default": 40,
+   "min": 4,
+   "max": 200,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "jumpAmount",
+   "label": "Tamanho do pulo",
+   "type": "float",
+   "default": 0.03,
+   "min": 0,
+   "max": 0.3,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "chance",
+   "label": "Chance de glitch (0-1)",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "rgbSplit",
+   "label": "Separação RGB",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 2,
+   "step": 0.02,
+   "slider": true
+  },
+  {
+   "id": "rate",
+   "label": "Taxa (Hz)",
+   "type": "float",
+   "default": 15,
+   "min": 1,
+   "max": 60,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "seed",
+   "label": "Semente",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 99,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float bandCount;\nuniform float jumpAmount;\nuniform float chance;\nuniform float rgbSplit;\nuniform float rate;\nuniform float seed;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat hash2(vec2 c){\n    c+=vec2(float(seed)*13.7);\n    return fract(sin(dot(c,vec2(127.1,311.7)))*43758.5453);\n}\nvoid _ac_main(){\n    float quadro=floor(acTime*rate);\n    float n=max(float(int(bandCount+0.5)),1.0);\n    float faixa=floor(acScreenNorm.y*n);\n    float sorteia=hash2(vec2(faixa,quadro));\n    float deslocamento=0.0;\n    if(sorteia<chance){\n        float quanto=(hash2(vec2(faixa,quadro+7.0))*2.0-1.0)*jumpAmount;\n        deslocamento=quanto;\n    }\n    vec2 uv=acScreenNorm+vec2(deslocamento,0.0);\n    float sep=rgbSplit*0.003*abs(deslocamento)*20.0;\n    float r=_ac_tex(uv+vec2(sep,0.0)).r;\n    float g=_ac_tex(uv).g;\n    float b=_ac_tex(uv-vec2(sep,0.0)).b;\n    float a=_ac_tex(uv).a;\n    fragColor=vec4(r,g,b,a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

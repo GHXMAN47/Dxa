@@ -1,0 +1,42 @@
+{
+ "id": "shake-capcut",
+ "name": "Shake (CapCut)",
+ "description": "Tremor rítmico com separação RGB nos picos.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "amplitude",
+   "label": "Força",
+   "type": "float",
+   "default": 0.012,
+   "min": 0,
+   "max": 0.08,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "frequency",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 6.5,
+   "min": 0.5,
+   "max": 30,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "chroma",
+   "label": "Separação RGB",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float amplitude;\nuniform float frequency;\nuniform float chroma;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat hash(float n){\n    return fract(sin(n*12.9898)*43758.5453);\n}\nvoid _ac_main(){\n    float t=acTime*frequency;\n    float phase=floor(t);\n    float frac=t-phase;\n    vec2 dir=vec2(hash(phase*1.731)-0.5,hash(phase*2.953)-0.5)*2.0;\n    float envelope=pow(1.0-frac,1.5);\n    vec2 offset=dir*amplitude*envelope;\n    vec2 uv=acScreenNorm+offset;\n    float split=chroma*0.008*envelope;\n    vec4 col;\n    col.r=_ac_tex(uv+vec2(split,0.0)).r;\n    col.g=_ac_tex(uv).g;\n    col.b=_ac_tex(uv-vec2(split,0.0)).b;\n    col.a=_ac_tex(uv).a;\n    fragColor=col;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

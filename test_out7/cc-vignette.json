@@ -1,0 +1,52 @@
+{
+ "id": "cc-vignette",
+ "name": "CC Vignette",
+ "description": "O CC Vignette do After Effects: escurece as bordas como uma lente (lei do cos⁴), com o mesmo resultado do AE.",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "amount",
+   "label": "Amount",
+   "type": "float",
+   "default": 100,
+   "min": -1000,
+   "max": 1000,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "angleOfView",
+   "label": "Angle of View",
+   "type": "float",
+   "default": 45,
+   "min": 0,
+   "max": 120,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "center",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "pinHighlights",
+   "label": "Pin Highlights",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float amount;\nuniform float angleOfView;\nuniform float2 center;\nuniform float pinHighlights;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nivec2 _nova_textureSize(int texUnit, int level) { return ivec2(size); }\nivec2 _nova_textureSize(int texUnit) { return ivec2(size); }\nfloat4 _nova_texelFetch(int texUnit, ivec2 uv, int level) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nfloat4 _nova_texelFetch(int texUnit, ivec2 uv) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main(){\n    ivec2 T=_nova_textureSize(0,0);\n    ivec2 N=_nova_clamp_ivec2(ivec2(floor(max(acCamada,vec2(0.001))*vec2(T)+0.5)),ivec2(1),T);\n    ivec2 ini=(T-N)/2;\n    bool dePe=acEntradaDePe==1;\n    ivec2 t=min(ivec2(floor(acScreenNorm*vec2(T))),T-ivec2(1));\n    vec4 src=_nova_texelFetch(0,t,0);\n    ivec2 q=t-ini;\n    if(any(lessThan(q,ivec2(0)))||any(greaterThanEqual(q,N))){\n        fragColor=src;\n        return;\n    }\n    if(dePe)q.y=N.y-1-q.y;\n    vec2 c=center*vec2(T)-vec2(ini);\n    if(dePe)c.y=float(N.y)-c.y;\n    float tt=length(vec2(q)+0.5-c)/(0.5*float(N.x))*tan(radians(angleOfView)*0.5);\n    float queda=1.0/((1.0+tt*tt)*(1.0+tt*tt));\n    float a=amount/100.0;\n    float f=a>=0.0?1.0-a*(1.0-queda):1.0-a*(1.0/queda-1.0);\n    vec3 cor=src.rgb;\n    float m=(cor.r+cor.g+cor.b)/3.0;\n    float w=pinHighlights>0.0?pow(pinHighlights/100.0,0.75)*m*m*m:0.0;\n    vec3 o=cor*(f+(1.0-f)*w);\n    fragColor=vec4(floor(clamp(o,0.0,1.0)*255.0+1e-4)/255.0,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

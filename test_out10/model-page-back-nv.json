@@ -1,0 +1,22 @@
+{
+ "id": "model-page-back-nv",
+ "name": "Model Page Back (NV)",
+ "description": "NodeVideo effect 'NodeVideo/Model_page_back', decompiled do bundle .unity3d.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "_my_page",
+   "label": "My Page",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _my_page;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nbool u_xlatb0;\nvoid _ac_main (float2 acScreenNorm){\n    if(int(_my_page)==0){\n        fragColor=_ac_tex(acScreenNorm.xy);\n    }\n    else {\n        u_xlatb0=int(_my_page)==1;\n        if(u_xlatb0){\n            fragColor=_ac_tex(acScreenNorm.xy);\n        }\n        else {\n            u_xlatb0=int(_my_page)==2;\n            if(u_xlatb0){\n                fragColor=_ac_tex(acScreenNorm.xy);\n            }\n            else {\n                u_xlatb0=int(_my_page)==3;\n                if(u_xlatb0){\n                    fragColor=_ac_tex(acScreenNorm.xy);\n                }\n                else {\n                    u_xlatb0=int(_my_page)==4;\n                    if(u_xlatb0){\n                        fragColor=_ac_tex(acScreenNorm.xy);\n                    }\n                    else {\n                        u_xlatb0=int(_my_page)==5;\n                        if(u_xlatb0){\n                            fragColor=_ac_tex(acScreenNorm.xy);\n                        }\n                        else {\n                            u_xlatb0=int(_my_page)==6;\n                            if(u_xlatb0){\n                                fragColor=_ac_tex(acScreenNorm.xy);\n                            }\n                            else {\n                                fragColor=vec4(0.0,0.0,0.0,0.0);\n                            }\n                        }\n                    }\n                }\n            }\n        }\n    }\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

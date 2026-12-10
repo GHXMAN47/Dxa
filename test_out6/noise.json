@@ -1,0 +1,70 @@
+{
+ "id": "noise",
+ "name": "Noise",
+ "description": "Random noise that combines with existing layer content. Includes color and monochrome modes. Changes with every frame by default, but includes a \"Freeze\" option to keep the same noise pattern for every frame.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "amount",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "overshoot",
+   "label": "Overshoot",
+   "type": "float",
+   "default": 1,
+   "min": 0.5,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "mono_on",
+   "label": "Monochrome",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "freeze_on",
+   "label": "Freeze",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "extremes_on",
+   "label": "Extremes",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "offsetx",
+   "label": "X Offset",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 4000,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "offsety",
+   "label": "Y Offset",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 4000,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float amount;\nuniform float overshoot;\nuniform float mono_on;\nuniform float freeze_on;\nuniform float extremes_on;\nuniform float offsetx;\nuniform float offsety;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat rand(vec2 co){\n    float a=719.310;\n    float b=178.233;\n    float c=33758.5453;\n    float dt=dot(co.xy,vec2(a,b));\n    float sn=mod(dt,3.14);\n    return fract(sin(sn)*c);\n}\nvoid _ac_main(){\n    vec4 texColor=_ac_tex(acScreenNorm);\n    vec2 st=floor((vec2(acScreenNorm.x,1.0-acScreenNorm.y)*acScreenSize)-acLayerCenter+vec2(offsetx,offsety))/acLayerSize;\n    float c=overshoot;\n    float t=(freeze_on>0.5)?1.0:acTime;\n    if((mono_on>0.5)){\n        float t=mod(t,2.8)+2.7;\n        float r=rand(st*t);\n        if((extremes_on>0.5))r=step(0.5,r);\n        r=(r*amount*c)+1.0-amount;\n        _ac_out=vec4(vec3(r),1.0)*texColor;\n    }\n    else {\n        float tr=mod(t,4.7)+2.87;\n        float tg=mod(t,2.8)+1.55;\n        float tb=mod(t,3.25)+6.271;\n        float r=rand(st*tr);\n        float g=rand(st*tg);\n        float b=rand(st*tb);\n        if((extremes_on>0.5))r=step(0.5,r);\n        if((extremes_on>0.5))g=step(0.5,g);\n        if((extremes_on>0.5))b=step(0.5,b);\n        r=(r*amount*c)+1.0-amount;\n        g=(g*amount*c)+1.0-amount;\n        b=(b*amount*c)+1.0-amount;\n        _ac_out=vec4(vec3(r,g,b),1.0)*texColor;\n    }\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float2 acLayerCenter = _ac_c.xy / _ac_c.z - visible.xy;\n    float2 acLayerPivot = acLayerCenter;\n    float2 acLayerCenterNorm = _ac_norm(acLayerCenter);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

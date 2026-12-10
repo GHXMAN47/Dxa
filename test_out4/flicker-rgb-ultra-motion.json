@@ -1,0 +1,52 @@
+{
+ "id": "flicker-rgb-ultra-motion",
+ "name": "Flicker RGB (Ultra Motion)",
+ "description": "Flicker aleatório no brilho + ruído de cor nos canais R/G/B.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "brightness",
+   "label": "Brilho",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "chroma",
+   "label": "Croma",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 12,
+   "min": 0,
+   "max": 40,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "seed",
+   "label": "Semente",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 100,
+   "step": 0.5,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float brightness;\nuniform float chroma;\nuniform float speed;\nuniform float seed;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat h11(float x){\n    return fract(sin(x*523.713)*17345.133);\n}\nvoid _ac_main(){\n    vec4 src=_ac_tex(acScreenNorm);\n    float ti=floor(acTime*speed+seed);\n    float bFlick=1.0+(h11(ti)-0.5)*brightness;\n    float rN=(h11(ti+1.0)-0.5)*chroma*0.3;\n    float gN=(h11(ti+2.0)-0.5)*chroma*0.3;\n    float bN=(h11(ti+3.0)-0.5)*chroma*0.3;\n    vec3 col=src.rgb*bFlick+vec3(rN,gN,bN);\n    fragColor=vec4(col,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,58 @@
+{
+ "id": "hala-o",
+ "name": "Halação",
+ "description": "Brilho quente em volta das luzes, assinatura de filme analógico.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "haloColor",
+   "label": "Cor da halação",
+   "type": "color",
+   "default": "#ff5522ff"
+  },
+  {
+   "id": "threshold",
+   "label": "Limiar (luz)",
+   "type": "float",
+   "default": 0.75,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "softness",
+   "label": "Suavidade do limiar",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "radius",
+   "label": "Raio (px)",
+   "type": "float",
+   "default": 12,
+   "min": 1,
+   "max": 60,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 1.2,
+   "min": 0,
+   "max": 4,
+   "step": 0.05,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 haloColor;\nuniform float threshold;\nuniform float softness;\nuniform float radius;\nuniform float intensity;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat2 _nova_textureSize() { return size; }\nconst int AMOSTRAS=16;\nconst float TAU=6.2831853;\nfloat luma(vec3 c){\n    return dot(c,vec3(0.2126,0.7152,0.0722));\n}\nfloat apenasAsLuzes(vec3 c){\n    float l=luma(c);\n    return smoothstep(threshold,threshold+max(softness,1e-4),l);\n}\nvoid _ac_main(){\n    vec4 original=_ac_tex(acScreenNorm);\n    vec2 tam=vec2(_nova_textureSize(0));\n    vec2 passo=radius/tam;\n    float acumulado=apenasAsLuzes(original.rgb)*0.5;\n    float peso=0.5;\n    for(int i=0; i<AMOSTRAS; i++){\n        float ang=TAU*(float(i)+0.5)/float(AMOSTRAS);\n        vec2 d=vec2(cos(ang),sin(ang))*passo;\n        vec3 cor=_ac_tex(acScreenNorm+d).rgb;\n        acumulado+=apenasAsLuzes(cor);\n        peso+=1.0;\n    }\n    float brilhoBorrado=acumulado/peso;\n    vec3 halo=haloColor.rgb*brilhoBorrado*intensity*haloColor.a;\n    vec3 cor=1.0-(1.0-original.rgb)*(1.0-halo);\n    fragColor=vec4(cor,original.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

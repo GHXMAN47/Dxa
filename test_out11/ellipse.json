@@ -1,0 +1,78 @@
+{
+ "id": "ellipse",
+ "name": "Ellipse",
+ "description": "O Ellipse do AE: elipse Rx x Ry com feather, variante do Circle. EXATO.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "ellipseColor",
+   "label": "Ellipse Color",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "radiusX",
+   "label": "Radius X (px)",
+   "type": "float",
+   "default": 120,
+   "min": 1,
+   "max": 500,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "radiusY",
+   "label": "Radius Y (px)",
+   "type": "float",
+   "default": 80,
+   "min": 1,
+   "max": 500,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "thickness",
+   "label": "Thickness (0=disc)",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 200,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "feather",
+   "label": "Feather (px)",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 50,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "centerX",
+   "label": "Center X",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "centerY",
+   "label": "Center Y",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 ellipseColor;\nuniform float radiusX;\nuniform float radiusY;\nuniform float thickness;\nuniform float feather;\nuniform float centerX;\nuniform float centerY;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main (float2 acScreenNorm){\n    vec4 src=_ac_tex(acScreenNorm);\n    vec2 pxPos=acScreenNorm*size;\n    vec2 centroPx=vec2(centerX,centerY)*size;\n    vec2 d=pxPos-centroPx;\n    vec2 R=vec2(max(radiusX,1.0),max(radiusY,1.0));\n    float dist=length(d/R);\n    float f=max(feather,0.0)/min(R.x,R.y);\n    float alfa;\n    if(thickness<0.5){\n        alfa=(f>0.0)?smoothstep(1.0+f,1.0-f,dist):step(dist,1.0);\n    }\n    else {\n        float rI=1.0-thickness/min(R.x,R.y);\n        float outer=(f>0.0)?smoothstep(1.0+f,1.0-f,dist):step(dist,1.0);\n        float inner=(f>0.0)?smoothstep(rI+f,rI-f,dist):step(dist,rI);\n        alfa=outer-inner;\n    }\n    fragColor=vec4(mix(src.rgb,ellipseColor.rgb,alfa),max(src.a,alfa));\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

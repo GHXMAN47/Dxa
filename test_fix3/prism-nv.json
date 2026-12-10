@@ -1,0 +1,105 @@
+{
+ "id": "prism-nv",
+ "name": "Prism (NV)",
+ "description": "NodeVideo Asset Store effect 'prism', decompiled do bundle .unity3d.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "_use_inner_mask",
+   "label": "Use Inner Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_b_clip_mask",
+   "label": "B Clip Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_show_inner_mask",
+   "label": "Show Inner Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_samples",
+   "label": "Samples",
+   "type": "float",
+   "default": 50,
+   "min": 1,
+   "max": 256,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_blur",
+   "label": "Blur",
+   "type": "float",
+   "default": 0.25,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_falloff",
+   "label": "Falloff",
+   "type": "float",
+   "default": 3,
+   "min": 0,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_center",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": 0,
+   "max": 64
+  },
+  {
+   "id": "_rgb_shift_x",
+   "label": "Rgb Shift X",
+   "type": "float",
+   "default": 0,
+   "step": 1
+  },
+  {
+   "id": "_rgb_shift_y",
+   "label": "Rgb Shift Y",
+   "type": "float",
+   "default": 0,
+   "step": 1
+  },
+  {
+   "id": "_rgb_shift_z",
+   "label": "Rgb Shift Z",
+   "type": "float",
+   "default": 0,
+   "step": 1
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _use_inner_mask;\nuniform float _b_clip_mask;\nuniform float _show_inner_mask;\nuniform float _samples;\nuniform float _blur;\nuniform float _falloff;\nuniform float2 _center;\nuniform float _rgb_shift_x;\nuniform float _rgb_shift_y;\nuniform float _rgb_shift_z;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nbool u_xlatb22;\nvoid _ac_main (vec4 u_xlat0, vec4 u_xlat1, vec4 u_xlat2, bvec2 u_xlatb2, vec4 u_xlat3, vec4 u_xlat4, vec4 u_xlat5, vec4 u_xlat6, vec2 u_xlat14, int u_xlati15, vec2 u_xlat19, float u_xlat21, float u_xlat22){\n    u_xlat0.xy=acScreenNorm.xy+(-_center.xy);\n    u_xlat14.x=dot(u_xlat0.xy,u_xlat0.xy);\n    u_xlat14.x=inversesqrt(u_xlat14.x);\n    u_xlat0.xy=u_xlat14.xx*u_xlat0.xy;\n    u_xlat0.xy=u_xlat0.xy*vec2(vec2(_blur,_blur));\n    u_xlat14.xy=acScreenNorm.xy+vec2(-0.5,-0.5);\n    u_xlat14.x=dot(u_xlat14.xy,u_xlat14.xy);\n    u_xlat14.x=sqrt(u_xlat14.x);\n    u_xlat14.x=log2(u_xlat14.x);\n    u_xlat14.x=u_xlat14.x*_falloff;\n    u_xlat14.x=exp2(u_xlat14.x);\n    u_xlat0.xy=u_xlat14.xx*u_xlat0.xy;\n    u_xlat14.x=float(int(_samples));\n    u_xlat21=float(1.0)/u_xlat14.x;\n    u_xlat1=u_xlat0.xyxy*float3(_rgb_shift_x,_rgb_shift_y,_rgb_shift_z).xxyy;\n    u_xlat2.xy=vec2(u_xlat21)*u_xlat1.zw;\n    u_xlat0.xy=u_xlat0.xy*float3(_rgb_shift_x,_rgb_shift_y,_rgb_shift_z).zz;\n    u_xlat2.zw=vec2(u_xlat21)*u_xlat0.xy;\n    u_xlat3.x=float(0.0);\n    u_xlat3.y=float(0.0);\n    u_xlat3.z=float(0.0);\n    u_xlat3.w=float(0.0);\n    u_xlat0.x=float(0.0);\n    u_xlat0.y=float(0.0);\n    u_xlat4.x=float(0.0);\n    u_xlat4.y=float(0.0);\n    u_xlat4.z=float(0.0);\n    u_xlat4.w=float(0.0);\n    {\n        int u_xlati_loop_1=0;\n        for(int _ac_l1=0; _ac_l1<258; _ac_l1++){\n            if(_ac_l1>0){\n                u_xlati_loop_1++;\n            }\n            if(!(u_xlati_loop_1<int(_samples)))break;\n            {\n                u_xlat5.xy=u_xlat0.xy+acScreenNorm.xy;\n                u_xlat5.xy=_ac_tex(u_xlat5.xy).xw;\n                u_xlat19.xy=u_xlat4.xy+acScreenNorm.xy;\n                u_xlat5.zw=_ac_tex(u_xlat19.xy).yw;\n                u_xlat6.xy=u_xlat4.zw+acScreenNorm.xy;\n                u_xlat6.zw=_ac_tex(u_xlat6.xy).zw;\n                u_xlat22=u_xlat5.w+u_xlat5.y;\n                u_xlat22=u_xlat6.w+u_xlat22;\n                u_xlat6.w=u_xlat22*0.333333343;\n                u_xlat6.xy=u_xlat5.xz;\n                u_xlat3=u_xlat3+u_xlat6;\n                u_xlat0.xy=(-u_xlat1.xy)*vec2(u_xlat21)+u_xlat0.xy;\n                u_xlat4=(-u_xlat2)+u_xlat4;\n            }\n        }\n    }\n    u_xlat0=u_xlat3/u_xlat14.xxxx;\n    if(int(_use_inner_mask)!=0){\n        u_xlat1=_ac_tex(acScreenNorm.xy);\n        u_xlatb2.xy=equal(ivec4(int(_show_inner_mask),int(_b_clip_mask),int(_show_inner_mask),int(_show_inner_mask)),ivec4(1,1,0,0)).xy;\n        u_xlat3=(u_xlatb2.x)?vec4(1.0,0.0,1.0,1.0):u_xlat0;\n        u_xlat4=_ac_tex(acScreenNorm.xy);\n        u_xlat5=(-u_xlat4)+vec4(1.0,1.0,1.0,1.0);\n        u_xlat1=u_xlat1*u_xlat5;\n        u_xlat1=u_xlat3*u_xlat4+u_xlat1;\n        u_xlat2.x=u_xlat4.x*u_xlat1.w;\n        fragColor.w=(u_xlatb2.y)?u_xlat2.x:u_xlat1.w;\n        fragColor.xyz=u_xlat1.xyz;\n    }\n    else {\n        fragColor=u_xlat0;\n    }\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    vec4 u_xlat0 = vec4(0);\n    vec4 u_xlat1 = vec4(0);\n    vec4 u_xlat2 = vec4(0);\n    bvec2 u_xlatb2 = bvec2(0);\n    vec4 u_xlat3 = vec4(0);\n    vec4 u_xlat4 = vec4(0);\n    vec4 u_xlat5 = vec4(0);\n    vec4 u_xlat6 = vec4(0);\n    vec2 u_xlat14 = vec2(0);\n    int u_xlati15 = int(0);\n    vec2 u_xlat19 = vec2(0);\n    float u_xlat21 = float(0);\n    float u_xlat22 = float(0);\n    _ac_main(u_xlat0, u_xlat1, u_xlat2, u_xlatb2, u_xlat3, u_xlat4, u_xlat5, u_xlat6, u_xlat14, u_xlati15, u_xlat19, u_xlat21, u_xlat22);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

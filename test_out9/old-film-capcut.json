@@ -1,0 +1,42 @@
+{
+ "id": "old-film-capcut",
+ "name": "Old Film (CapCut)",
+ "description": "Câmera antiga: sépia, granulado e vinheta pesada.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "sepiaAmount",
+   "label": "Sépia",
+   "type": "float",
+   "default": 0.85,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "grainAmount",
+   "label": "Grão",
+   "type": "float",
+   "default": 0.18,
+   "min": 0,
+   "max": 0.6,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "vignetteAmount",
+   "label": "Vinheta",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 1.5,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float sepiaAmount;\nuniform float grainAmount;\nuniform float vignetteAmount;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nivec2 _nova_textureSize(int texUnit, int level) { return ivec2(size); }\nivec2 _nova_textureSize(int texUnit) { return ivec2(size); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat hash12(vec2 p){\n    p=fract(p*vec2(443.897,441.423));\n    p+=dot(p,p+19.19);\n    return fract(p.x*p.y);\n}\nvoid _ac_main (float2 acScreenNorm){\n    vec2 uv=acScreenNorm;\n    vec4 c=_ac_tex(uv);\n    float g=dot(c.rgb,vec3(0.299,0.587,0.114));\n    vec3 sepia=vec3(g)*vec3(1.07,0.74,0.43);\n    vec3 col=mix(c.rgb,sepia,sepiaAmount);\n    float n=hash12(uv*vec2(_nova_textureSize(0,0)))-0.5;\n    col+=n*grainAmount;\n    vec2 d=uv-0.5;\n    float vign=1.0-dot(d,d)*vignetteAmount*2.5;\n    col*=clamp(vign,0.0,1.0);\n    fragColor=vec4(col,c.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

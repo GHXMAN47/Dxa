@@ -1,0 +1,57 @@
+{
+ "id": "pixelate-edge",
+ "name": "Pixelate Edge",
+ "description": "Pixelated edge detection with 3-color gradient mapping. Adjustable pixel size and colors.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "pixelSize",
+   "label": "Pixel Size",
+   "type": "float",
+   "default": 0.03,
+   "min": 0.005,
+   "max": 0.2,
+   "step": 0.001
+  },
+  {
+   "id": "color1",
+   "label": "Edge Color 1",
+   "type": "color",
+   "default": "#000000"
+  },
+  {
+   "id": "color2",
+   "label": "Edge Color 2",
+   "type": "color",
+   "default": "#ff0000"
+  },
+  {
+   "id": "color3",
+   "label": "Edge Color 3",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "edgeThresh",
+   "label": "Edge Threshold",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.01,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "gradientBias",
+   "label": "Gradient Bias",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixelSize;\nlayout(color) uniform half4 color1;\nlayout(color) uniform half4 color2;\nlayout(color) uniform half4 color3;\nuniform float edgeThresh;\nuniform float gradientBias;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvec3 rgb2gray(vec3 c){\n    return vec3(dot(c,vec3(0.299,0.587,0.114)));\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    float p=pixelSize;\n    vec2 pixUV=floor(uv/p)*p+0.5*p;\n    vec4 pixCol=_ac_tex(pixUV);\n    float s=p*1.0;\n    float gx=0.0;\n    float gy=0.0;\n    float k[9];\n    k[0]=-1.0;\n    k[1]=0.0;\n    k[2]=1.0;\n    k[3]=-2.0;\n    k[4]=0.0;\n    k[5]=2.0;\n    k[6]=-1.0;\n    k[7]=0.0;\n    k[8]=1.0;\n    float l[9];\n    l[0]=-1.0;\n    l[1]=-2.0;\n    l[2]=-1.0;\n    l[3]=0.0;\n    l[4]=0.0;\n    l[5]=0.0;\n    l[6]=1.0;\n    l[7]=2.0;\n    l[8]=1.0;\n    int idx=0;\n    for(int y=-1; y<=1; ++y){\n        for(int x=-1; x<=1; ++x){\n            vec2 o=vec2(float(x),float(y))*s;\n            float gray=rgb2gray(_ac_tex(pixUV+o).rgb).r;\n            gx+=gray*k[idx];\n            gy+=gray*l[idx];\n            idx++;\n        }\n    }\n    float edge=sqrt(gx*gx+gy*gy);\n    edge=smoothstep(edgeThresh,1.0,edge);\n    float gradBias=gradientBias;\n    vec3 gradCol=mix(color1.rgb,color2.rgb,smoothstep(0.0,gradBias,edge));\n    gradCol=mix(gradCol,color3.rgb,smoothstep(gradBias,1.0,edge));\n    _ac_out=vec4(gradCol,1.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

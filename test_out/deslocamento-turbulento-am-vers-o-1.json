@@ -1,0 +1,106 @@
+{
+ "id": "deslocamento-turbulento-am-vers-o-1",
+ "name": "Deslocamento turbulento (AM, versão 1)",
+ "description": "O Deslocamento turbulento antigo do Alight Motion, dos projetos feitos antes da versão atual dele.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "parr",
+   "label": "Paralaxe",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": -9999,
+   "max": 9999
+  },
+  {
+   "id": "position",
+   "label": "Deslocamento",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": -9999,
+   "max": 9999
+  },
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 0.25,
+   "min": 0,
+   "max": 2.5,
+   "step": 0.001
+  },
+  {
+   "id": "evolution",
+   "label": "Evolução",
+   "type": "float",
+   "default": 0,
+   "min": -50,
+   "max": 50,
+   "step": 0.01
+  },
+  {
+   "id": "scale",
+   "label": "Escala",
+   "type": "float",
+   "default": 1,
+   "min": 0.01,
+   "max": 50,
+   "step": 0.01
+  },
+  {
+   "id": "stretch",
+   "label": "Esticar",
+   "type": "float",
+   "default": 0,
+   "min": -50,
+   "max": 50,
+   "step": 0.01
+  },
+  {
+   "id": "seed",
+   "label": "Semente",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 5,
+   "step": 0.01
+  },
+  {
+   "id": "screenSpace_on",
+   "label": "Espaço na tela",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "octaves",
+   "label": "Oitavas",
+   "type": "float",
+   "default": 6,
+   "min": 1,
+   "max": 9,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "offs",
+   "label": "Deslocamento",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.001
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float2 parr;\nuniform float2 position;\nuniform float intensity;\nuniform float evolution;\nuniform float scale;\nuniform float stretch;\nuniform float seed;\nuniform float screenSpace_on;\nuniform float octaves;\nuniform float offs;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat2 acTela(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nbool _nova_isinf(float x) { return isinf(x); }\nbool _nova_isnan(float x) { return isnan(x); }\nfloat2 _nova_textureSize() { return size; }\nfloat4 _nova_texelFetch(ivec2 uv, int level) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec3 mod289(vec3 x){\n    return x-floor(x*(1.0/289.0))*289.0;\n}\nvec4 mod289(vec4 x){\n    return x-floor(x*(1.0/289.0))*289.0;\n}\nvec4 permute(vec4 x){\n    return mod289(((x*34.0)+1.0)*x);\n}\nvec4 taylorInvSqrt(vec4 r){\n    return 1.79284291400159-0.85373472095314*r;\n}\nfloat snoise(vec3 v){\n    const vec2 C=vec2(1.0/6.0,1.0/3.0);\n    const vec4 D=vec4(0.0,0.5,1.0,2.0);\n    vec3 i=floor(v+dot(v,C.yyy));\n    vec3 x0=v-i+dot(i,C.xxx);\n    vec3 g=step(x0.yzx,x0.xyz);\n    vec3 l=1.0-g;\n    vec3 i1=min(g.xyz,l.zxy);\n    vec3 i2=max(g.xyz,l.zxy);\n    vec3 x1=x0-i1+C.xxx;\n    vec3 x2=x0-i2+C.yyy;\n    vec3 x3=x0-D.yyy;\n    i=mod289(i);\n    vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));\n    float n_=0.142857142857;\n    vec3 ns=n_*D.wyz-D.xzx;\n    vec4 j=p-49.0*floor(p*ns.z*ns.z);\n    vec4 x_=floor(j*ns.z);\n    vec4 y_=floor(j-7.0*x_);\n    vec4 x=x_*ns.x+ns.yyyy;\n    vec4 y=y_*ns.x+ns.yyyy;\n    vec4 h=1.0-abs(x)-abs(y);\n    vec4 b0=vec4(x.xy,y.xy);\n    vec4 b1=vec4(x.zw,y.zw);\n    vec4 s0=floor(b0)*2.0+1.0;\n    vec4 s1=floor(b1)*2.0+1.0;\n    vec4 sh=-step(h,vec4(0.0));\n    vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;\n    vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;\n    vec3 p0=vec3(a0.xy,h.x);\n    vec3 p1=vec3(a0.zw,h.y);\n    vec3 p2=vec3(a1.xy,h.z);\n    vec3 p3=vec3(a1.zw,h.w);\n    vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));\n    p0*=norm.x;\n    p1*=norm.y;\n    p2*=norm.z;\n    p3*=norm.w;\n    vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0);\n    m=m*m;\n    return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));\n}\nfloat turbulence(vec2 st,int OCTAVES,vec2 parallax,float evolution){\n    float value=0.0;\n    float amplitude=0.5;\n    {\n        int i=0;\n        for(int _ac_l1=0; _ac_l1<1024; _ac_l1++){\n            if(_ac_l1>0){\n                i++;\n            }\n            if(!(i<OCTAVES))break;\n            {\n                value+=amplitude*abs(snoise(vec3(st,evolution)));\n                st*=2.0;\n                st+=parallax;\n                amplitude*=0.5;\n            }\n        }\n    }\n    return value;\n}\nvec4 preMultiplicada(vec4 c){\n    return vec4(c.rgb*c.a,c.a);\n}\nvec4 camadaNoPonto(vec2 uv){\n    ivec2 T=_nova_textureSize(0);\n    vec2 p=uv*vec2(T)-0.5;\n    vec2 i=floor(p);\n    vec2 f=p-i;\n    ivec2 a=ivec2(i);\n    ivec2 m=T-1;\n    vec4 c00=preMultiplicada(_nova_texelFetch(_nova_clamp_int(a,ivec2(0),m),0));\n    vec4 c10=preMultiplicada(_nova_texelFetch(_nova_clamp_int(a+ivec2(1,0),ivec2(0),m),0));\n    vec4 c01=preMultiplicada(_nova_texelFetch(_nova_clamp_int(a+ivec2(0,1),ivec2(0),m),0));\n    vec4 c11=preMultiplicada(_nova_texelFetch(_nova_clamp_int(a+ivec2(1,1),ivec2(0),m),0));\n    return mix(mix(c00,c10,f.x),mix(c01,c11,f.x),f.y);\n}\nvec2 naCamada(vec2 t){\n    vec3 c=_nova_inverse_mat3(acCamadaParaTela)*vec3(t,1.0);\n    return c.xy/c.z;\n}\nvoid _ac_main(){\n    vec2 acScreenSize=acTamanhoDaTela;\n    vec2 acLayerSize=max(acTamanhoDaCamada,vec2(1e-6));\n    vec2 tela=acTela(acScreenNorm);\n    vec2 camada=0.5+(naCamada(tela)-0.5)*acScreenSize/acLayerSize;\n    camada.y=1.0-camada.y;\n    vec2 st;\n    if((screenSpace_on>0.5)){\n        st=tela;\n        st.x*=acScreenSize.x/acScreenSize.y;\n    }\n    else {\n        st=camada;\n        st.x*=acLayerSize.x/acLayerSize.y;\n    }\n    st+=position*vec2(-1.0,1.0)/500.0;\n    vec2 parallax=parr*vec2(-1.0,1.0)/100.0;\n    vec2 scaleVec;\n    if(stretch<0.0){\n        scaleVec=vec2(scale-stretch,scale);\n    }\n    else {\n        scaleVec=vec2(scale,scale+stretch);\n    }\n    float p=turbulence((st-0.5)*scaleVec+0.5,int(octaves),parallax,evolution+7391.935*seed);\n    p+=(offs-0.25);\n    p*=intensity*2.0;\n    vec2 uv=(screenSpace_on>0.5)?tela:camada;\n    if(direction==0){\n        uv.x+=p;\n    }\n    else if(direction==1){\n        uv.y+=p;\n    }\n    else if(direction==2){\n        float q=turbulence((st-0.5)*scaleVec+0.5,int(octaves),parallax,evolution+3937.7249*(seed+6.3379));\n        q+=(offs-0.25);\n        q*=intensity*2.0;\n        uv.x+=p;\n        uv.y+=q;\n    }\n    else {\n        uv+=normalize(uv-0.5)*p;\n    }\n    bool naTela=acParaTela==mat3(1.0);\n    vec2 b=uv;\n    if(!(screenSpace_on>0.5)){\n        b=0.5+(vec2(uv.x,1.0-uv.y)-0.5)*acLayerSize/acScreenSize;\n        if(naTela){\n            vec3 c=acCamadaParaTela*vec3(b,1.0);\n            bool afim=acCamadaParaTela[0].z==0.0&&acCamadaParaTela[1].z==0.0&&acCamadaParaTela[2].z==1.0;\n            b=afim?c.xy:c.xy/c.z;\n        }\n    }\n    else if(!naTela){\n        b=naCamada(uv);\n    }\n    bool foraDaConta=any(_nova_isinf(b))||any(_nova_isnan(b));\n    vec4 c=foraDaConta?preMultiplicada(_ac_tex(b)):camadaNoPonto(b);\n    fragColor=c.a>0.0?vec4(min(c.rgb/c.a,vec3(1.0)),c.a):vec4(0.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float2 acTamanhoDaTela = size;\n    float2 acTamanhoDaCamada = max(layer, float2(1e-6));\n    float3x3 acCamadaParaTela = fromLayer;\n    float3x3 acParaTela = fromLayer;\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

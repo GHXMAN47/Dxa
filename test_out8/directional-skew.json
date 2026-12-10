@@ -1,0 +1,30 @@
+{
+ "id": "directional-skew",
+ "name": "Directional Skew",
+ "description": "Applies a directional shear/skew effect based on a scale and angle.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "skewScale",
+   "label": "Skew Scale",
+   "type": "float",
+   "default": 0.5,
+   "min": -2,
+   "max": 2,
+   "step": 0.01
+  },
+  {
+   "id": "skewAngle",
+   "label": "Skew Angle",
+   "type": "float",
+   "default": 0,
+   "min": -180,
+   "max": 180,
+   "step": 1
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float skewScale;\nuniform float skewAngle;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat2 acTela(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nvec2 naEntrada(vec2 t){\n    if(acParaTela==float3x3(1.0))return t;\n    vec3 c=_nova_inverse_mat3(acParaTela)*vec3(t,1.0);\n    float w=abs(c.z)<1e-6?1e-6:c.z;\n    return c.xy/w;\n}\nvoid _ac_main(){\n    vec2 naTela=acTela(acScreenNorm);\n    vec2 uv=vec2(naTela.x,1.0-naTela.y);\n    vec2 centered=uv-acCentroDaCamadaNorm;\n    float rad=radians(skewAngle);\n    float c=cos(rad);\n    float s=sin(rad);\n    float2x2 toSkewAxis=float2x2(c,-s,s,c);\n    float2x2 fromSkewAxis=float2x2(c,s,-s,c);\n    vec2 temp=centered*toSkewAxis;\n    temp.x+=temp.y*skewScale;\n    centered=temp*fromSkewAxis;\n    uv=centered+acCentroDaCamadaNorm;\n    vec2 b=naEntrada(vec2(uv.x,1.0-uv.y));\n    vec2 alem=max(acEntradaAlemDaTela,vec2(1.0));\n    bool comFolga=alem.x>1.0||alem.y>1.0;\n    vec2 p=0.5+(b-0.5)/alem;\n    if(comFolga&&(any(lessThan(p,vec2(0.0)))||any(greaterThan(p,vec2(1.0))))){\n        fragColor=vec4(0.0);\n        return;\n    }\n    fragColor=_ac_tex(p);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3x3 acParaTela = fromLayer;\n    _ac_main(acScreenNorm, acParaTela);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,40 @@
+{
+ "id": "vortex-blur",
+ "name": "Vortex Blur",
+ "description": "A vortex-like deformation. Strength, radius, and center can be adjusted.",
+ "category": "blur",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "centerPoint",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.1,
+   "min": -0.5,
+   "max": 0.5,
+   "step": 0.001
+  },
+  {
+   "id": "radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 0.8,
+   "step": 0.01
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float2 centerPoint;\nuniform float strength;\nuniform float radius;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main(){\n    vec2 texelSize=1.0/(acScreenSize);\n    float Radius=radius;\n    float T=strength;\n    vec2 UV=acScreenNorm;\n    vec2 CENTER=centerPoint*vec2(-1,-1);\n    vec2 diff1=acLayerCenter-CENTER;\n    diff1.y=acScreenSize.y-diff1.y;\n    vec2 diff=diff1/acScreenSize;\n    UV-=diff;\n    vec2 convRate=vec2(1,1);\n    if(acScreenSize.y>acScreenSize.x)convRate.y=(acScreenSize.y/acScreenSize.x);\n    else convRate.x=(acScreenSize.x/acScreenSize.y);\n    UV*=convRate;\n    float Dist=length(UV);\n    vec4 color=vec4(0.0);\n    if(Dist<Radius){\n        float speed=0.0;\n        float localPower=(Radius-Dist)/Radius;\n        {\n            float A=(T<=0.5)?mix(0.0,1.0,T/0.5):mix(1.0,0.0,(T-0.5)/0.5);\n            float Theta=localPower*localPower*A*8.0*3.14159;\n            float l=Dist*Theta;\n            speed=abs(l/texelSize.x*10.0);\n        }\n        float nSamples=float(clamp(speed,1.01,2000.01));\n        vec2 v=UV/nSamples;\n        vec2 c=vec2(0.0);\n        float count=0.0;\n        {\n            float d=max(Radius-abs(strength)*localPower,Dist);\n            for(int _ac_l1=0; _ac_l1<1024; _ac_l1++){\n                if(_ac_l1>0){\n                    d+=1.0/nSamples;\n                }\n                if(!(d<=Radius))break;\n                {\n                    float Percent=(Radius-d)/Radius;\n                    vec2 cc=UV-c;\n                    c+=v;\n                    float A=(T<=0.5)?mix(0.0,1.0,T/0.5):mix(1.0,0.0,(T-0.5)/0.5);\n                    float Theta=Percent*Percent*A*8.0*3.14159;\n                    float S=sin(Theta);\n                    float C=cos(Theta);\n                    vec2 res=vec2(dot(cc,vec2(C,-S)),dot(cc,vec2(S,C)));\n                    res/=convRate;\n                    res+=diff;\n                    color+=_ac_tex(res);\n                    count+=1.0;\n                }\n            }\n        }\n        color/=count;\n    }\n    else {\n        UV/=convRate;\n        UV+=diff;\n        color=_ac_tex(UV);\n    }\n    _ac_out=color;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float2 acLayerCenter = _ac_c.xy / _ac_c.z - visible.xy;\n    float2 acLayerPivot = acLayerCenter;\n    float2 acLayerCenterNorm = _ac_norm(acLayerCenter);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

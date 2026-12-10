@@ -1,0 +1,96 @@
+{
+ "id": "twixtor",
+ "name": "Twixtor",
+ "description": "Câmera lenta lisa: cria os quadros do meio pelo movimento (Pixels) ou pelo Optical Flow, que junta o Pixels e uma rede neural. Velocidade %, qualidade dos vetores, warping e motion blur opcional, como o Twixtor.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "frameNum",
+   "label": "Número do quadro",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 3000,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "inputFrameRate",
+   "label": "Taxa de entrada (fps)",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 120,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade %",
+   "type": "float",
+   "default": 100,
+   "min": -1000,
+   "max": 2000,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "sensitivity",
+   "label": "Sensibilidade do movimento",
+   "type": "float",
+   "default": 50,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "errorLimit",
+   "label": "Limite de erro",
+   "type": "float",
+   "default": 50,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "smartBlend_on",
+   "label": "Borda inteligente",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "weightedBlend_on",
+   "label": "Mistura ponderada",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "useDepth_on",
+   "label": "Usar profundidade (mais lento)",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "separateByMatte_on",
+   "label": "Separar pela máscara",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "motionBlurComp",
+   "label": "Compensação de motion blur",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 2,
+   "step": 0.05,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float frameNum;\nuniform float inputFrameRate;\nuniform float speed;\nuniform float sensitivity;\nuniform float errorLimit;\nuniform float smartBlend_on;\nuniform float weightedBlend_on;\nuniform float useDepth_on;\nuniform float separateByMatte_on;\nuniform float motionBlurComp;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    fragColor=_ac_tex(acScreenNorm);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

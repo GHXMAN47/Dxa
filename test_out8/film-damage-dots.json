@@ -1,0 +1,113 @@
+{
+ "id": "film-damage-dots",
+ "name": "Film Damage Dots",
+ "description": "Procedural film dust/damage dots with size, color, and frequency controls",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "dotColor",
+   "label": "Dot Color",
+   "type": "color",
+   "default": "#d0c7b0",
+   "section": "Dots"
+  },
+  {
+   "id": "dotSize",
+   "label": "Dot Size (px)",
+   "type": "float",
+   "default": 2,
+   "min": 0.5,
+   "max": 100,
+   "step": 0.1,
+   "section": "Dots"
+  },
+  {
+   "id": "softness",
+   "label": "Softness",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Dots"
+  },
+  {
+   "id": "density",
+   "label": "Density (per 1000x1000)",
+   "type": "float",
+   "default": 40,
+   "min": 0,
+   "max": 800,
+   "step": 1,
+   "section": "Dots"
+  },
+  {
+   "id": "opacity",
+   "label": "Dot Opacity",
+   "type": "float",
+   "default": 0.8,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Dots"
+  },
+  {
+   "id": "speed",
+   "label": "Drift Speed",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "section": "Animation"
+  },
+  {
+   "id": "flicker",
+   "label": "Flicker",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Animation"
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0,
+   "min": -1000,
+   "max": 1000,
+   "step": 1,
+   "section": "Animation"
+  },
+  {
+   "id": "blendMode_ix",
+   "label": "Blend Mode",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Normal",
+    "Add",
+    "Screen",
+    "Multiply"
+   ],
+   "section": "Blend"
+  },
+  {
+   "id": "mixAmount",
+   "label": "Mix",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true,
+   "section": "Blend"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nlayout(color) uniform half4 dotColor;\nuniform float dotSize;\nuniform float softness;\nuniform float density;\nuniform float opacity;\nuniform float speed;\nuniform float flicker;\nuniform float seed;\nuniform float blendMode_ix;\nint _ac_blendMode(int k) { if (k == 0) return 1; if (k == 1) return 2; if (k == 2) return 3; return 4; }\nuniform float mixAmount;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec4 src(vec2 uv){\n    return _ac_tex(uv);\n}\nfloat hash11(float n){\n    return fract(sin(n)*43758.5453123);\n}\nfloat hash12(vec2 p){\n    return fract(sin(dot(p,vec2(127.1,311.7))+seed)*43758.5453);\n}\nvec2 hash22(vec2 p){\n    float n=sin(dot(p,vec2(12.9898,78.233))+seed);\n    return fract(vec2(262144.0,32768.0)*n);\n}\nvoid _ac_main (int blendMode_v){\n    vec2 uv=acScreenNorm;\n    vec2 px=uv*acScreenSize;\n    float D=max(density,1e-3);\n    float area=acScreenSize.x*acScreenSize.y;\n    float cells=D*(area/1000000.0);\n    float cellSize=sqrt(max(area/max(cells,1.0),1.0));\n    vec2 cell=floor(px/cellSize);\n    vec2 cellOrigin=cell*cellSize;\n    vec2 rnd=hash22(cell);\n    float t=acTime*speed;\n    vec2 drift=0.35*(rnd-0.5)*cellSize*t;\n    vec2 center=cellOrigin+(rnd*cellSize)+drift;\n    float r=max(dotSize,0.0);\n    float d=length(px-center);\n    float feather=mix(0.001,0.8,clamp(softness,0.0,1.0));\n    float m=1.0-smoothstep(r,r*(1.0+feather),d);\n    float f=mix(1.0,hash12(cell+floor(t*7.0)),flicker);\n    m*=f;\n    vec4 base=src(uv);\n    vec3 dotRGB=dotColor.rgb*opacity*m;\n    int bm=int(blendMode_v);\n    vec3 outRGB;\n    if(bm==1){\n        vec3 mixed=mix(base.rgb,dotRGB,clamp(mixAmount,0.0,1.0));\n        outRGB=mixed;\n    }\n    else if(bm==2){\n        outRGB=base.rgb+dotRGB*clamp(mixAmount,0.0,1.0);\n    }\n    else if(bm==3){\n        vec3 scr=1.0-(1.0-base.rgb)*(1.0-clamp(dotRGB,0.0,100.0));\n        outRGB=mix(base.rgb,scr,clamp(mixAmount,0.0,1.0));\n    }\n    else {\n        vec3 mul=base.rgb*(1.0-m+dotRGB);\n        outRGB=mix(base.rgb,mul,clamp(mixAmount,0.0,1.0));\n    }\n    _ac_out=vec4(outRGB,base.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    int blendMode_v = int(0);\n    blendMode_v = _ac_blendMode(int(blendMode_ix));\n    _ac_main(acScreenSize, acScreenNorm, acTime, blendMode_v);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,22 @@
+{
+ "id": "ui-shapes-nv",
+ "name": "Ui Shapes (NV)",
+ "description": "NodeVideo effect 'NodeVideo/UI_shapes', decompiled do bundle .unity3d.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "_Radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _Radius;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main (vec4 u_xlat0, vec2 u_xlat16_0, float u_xlat1, float u_xlat3, float u_xlat5){\n    u_xlat16_0.xy=acScreenNorm.xy+vec2(-0.5,-0.5);\n    u_xlat16_0.xy=u_xlat16_0.xy+u_xlat16_0.xy;\n    u_xlat1=dot(u_xlat16_0.xy,u_xlat16_0.xy);\n    u_xlat1=sqrt(u_xlat1);\n    u_xlat1=u_xlat1+(-_Radius);\n    u_xlat3=dFdx(u_xlat1);\n    u_xlat5=dFdy(u_xlat1);\n    u_xlat3=abs(u_xlat5)+abs(u_xlat3);\n    u_xlat1=(-u_xlat3)*0.5+u_xlat1;\n    u_xlat3=float(1.0)/(-u_xlat3);\n    u_xlat1=u_xlat3*u_xlat1;\n    u_xlat1=clamp(u_xlat1,0.0,1.0);\n    u_xlat3=u_xlat1*-2.0+3.0;\n    u_xlat1=u_xlat1*u_xlat1;\n    u_xlat0.w=u_xlat1*u_xlat3;\n    u_xlat0.x=float(1.0);\n    u_xlat0.y=float(1.0);\n    u_xlat0.z=float(1.0);\n    fragColor=u_xlat0*vs_COLOR0;\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    vec4 u_xlat0 = vec4(0);\n    vec2 u_xlat16_0 = vec2(0);\n    float u_xlat1 = float(0);\n    float u_xlat3 = float(0);\n    float u_xlat5 = float(0);\n    _ac_main(u_xlat0, u_xlat16_0, u_xlat1, u_xlat3, u_xlat5);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

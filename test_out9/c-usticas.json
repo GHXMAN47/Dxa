@@ -1,0 +1,58 @@
+{
+ "id": "c-usticas",
+ "name": "Cáusticas",
+ "description": "Padrões de luz subaquática dançando sobre a imagem.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "scale",
+   "label": "Escala",
+   "type": "float",
+   "default": 6,
+   "min": 1,
+   "max": 40,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 3,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "detail",
+   "label": "Camadas",
+   "type": "float",
+   "default": 4,
+   "min": 1,
+   "max": 8,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "lightColor",
+   "label": "Cor da luz",
+   "type": "color",
+   "default": "#dff4ffff"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float scale;\nuniform float speed;\nuniform float intensity;\nuniform float detail;\nlayout(color) uniform half4 lightColor;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst int MAXIMO_DE_CAMADAS=8;\nconst float TAU=6.2831853;\nfloat causticas(vec2 uv,float t,int camadas){\n    vec2 p=uv;\n    float soma=0.0;\n    float amplitude=1.0;\n    float peso=0.0;\n    for(int i=0; i<MAXIMO_DE_CAMADAS; i++){\n        if(i>=camadas)break;\n        float fi=float(i);\n        float ang=TAU*fi/float(max(camadas,1));\n        vec2 centro=0.5+vec2(cos(ang+t),sin(ang+t))*0.3;\n        vec2 d=p-centro;\n        float linha=abs(cos(length(d)*15.0-t*2.0));\n        linha=1.0-linha;\n        soma+=linha*amplitude;\n        peso+=amplitude;\n        amplitude*=0.75;\n    }\n    return soma/max(peso,1e-4);\n}\nvoid _ac_main (float2 acScreenNorm, float acTime){\n    vec4 original=_ac_tex(acScreenNorm);\n    vec2 p=vec2(acScreenNorm.x*acAspect,acScreenNorm.y)*scale*0.2;\n    float t=acTime*speed;\n    int n=clamp(int(detail+0.5),1,MAXIMO_DE_CAMADAS);\n    float linhas=causticas(p,t,n);\n    linhas=pow(linhas,3.0)*intensity;\n    vec3 luz=lightColor.rgb*linhas;\n    vec3 cor=1.0-(1.0-original.rgb)*(1.0-luz);\n    fragColor=vec4(cor,original.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

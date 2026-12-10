@@ -1,0 +1,58 @@
+{
+ "id": "leave-color",
+ "name": "Leave Color",
+ "description": "O Leave Color do AE: mantem a cor-alvo e desatura o resto por amount, com tolerancia. EXATO.",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "colorToLeave",
+   "label": "Color to Leave",
+   "type": "color",
+   "default": "#c04020"
+  },
+  {
+   "id": "amountToDecolor",
+   "label": "Amount to Decolor",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "tolerance",
+   "label": "Tolerance",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "softness",
+   "label": "Edge Softness",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.001,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "match",
+   "label": "Match Colors (0=RGB 1=HLS)",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 colorToLeave;\nuniform float amountToDecolor;\nuniform float tolerance;\nuniform float softness;\nuniform float match;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvec3 rgbToHSL(vec3 c){\n    float mx=max(max(c.r,c.g),c.b);\n    float mn=min(min(c.r,c.g),c.b);\n    float L=(mx+mn)*0.5;\n    float d=mx-mn;\n    float S=d<0.0001?0.0:d/(1.0-abs(2.0*L-1.0));\n    float H=0.0;\n    if(d>0.0001){\n        if(mx==c.r)H=mod((c.g-c.b)/d,6.0);\n        else if(mx==c.g)H=(c.b-c.r)/d+2.0;\n        else H=(c.r-c.g)/d+4.0;\n        H/=6.0;\n    }\n    return vec3(H,S,L);\n}\nvoid _ac_main(){\n    vec4 src=_ac_tex(acScreenNorm);\n    float d;\n    if(match<0.5){\n        d=length(src.rgb-colorToLeave.rgb);\n    }\n    else {\n        vec3 hs=rgbToHSL(src.rgb);\n        vec3 ht=rgbToHSL(colorToLeave.rgb);\n        float dh=abs(hs.x-ht.x);\n        dh=min(dh,1.0-dh);\n        d=length(vec3(dh,hs.y-ht.y,hs.z-ht.z));\n    }\n    float dist=smoothstep(tolerance,tolerance+softness,d);\n    float cinza=dot(src.rgb,vec3(0.299,0.587,0.114));\n    vec3 saida=mix(src.rgb,vec3(cinza),dist*amountToDecolor);\n    fragColor=vec4(saida,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

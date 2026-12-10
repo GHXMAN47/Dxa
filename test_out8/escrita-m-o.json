@@ -1,0 +1,110 @@
+{
+ "id": "escrita-m-o",
+ "name": "Escrita à mão",
+ "description": "Revela a camada como se estivesse sendo escrita à mão, com uma ponta de caneta acompanhando o traço.",
+ "category": "text",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "duration_",
+   "label": "Duração da escrita",
+   "type": "float",
+   "default": 1.2,
+   "min": 0.1,
+   "max": 6,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "startDelay",
+   "label": "Começar depois de",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 5,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "angle",
+   "label": "Direção da escrita",
+   "type": "angle",
+   "default": 0,
+   "min": -180,
+   "max": 180,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "invert_on",
+   "label": "Apagar em vez de escrever",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "feather",
+   "label": "Suavidade da borda",
+   "type": "float",
+   "default": 0.03,
+   "min": 0,
+   "max": 0.3,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "wobble",
+   "label": "Irregularidade do traço",
+   "type": "float",
+   "default": 0.05,
+   "min": 0,
+   "max": 0.25,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "wobbleFreq",
+   "label": "Frequência da irregularidade",
+   "type": "float",
+   "default": 8,
+   "min": 1,
+   "max": 30,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "showTip_on",
+   "label": "Mostrar a ponta",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "tipColor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "tipSize",
+   "label": "Tamanho",
+   "type": "float",
+   "default": 0.035,
+   "min": 0,
+   "max": 0.15,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "tipIntensity",
+   "label": "Brilho",
+   "type": "float",
+   "default": 1.5,
+   "min": 0,
+   "max": 5,
+   "step": 0.05,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float duration_;\nuniform float startDelay;\nuniform float angle;\nuniform float invert_on;\nuniform float feather;\nuniform float wobble;\nuniform float wobbleFreq;\nuniform float showTip_on;\nlayout(color) uniform half4 tipColor;\nuniform float tipSize;\nuniform float tipIntensity;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat hash21(vec2 p){\n    p=fract(p*vec2(127.1,311.7));\n    p+=dot(p,p+34.23);\n    return fract(p.x*p.y);\n}\nfloat valueNoise(vec2 p){\n    vec2 cell=floor(p);\n    vec2 f=fract(p);\n    vec2 w=f*f*(3.0-2.0*f);\n    float a=hash21(cell);\n    float b=hash21(cell+vec2(1.0,0.0));\n    float c=hash21(cell+vec2(0.0,1.0));\n    float d=hash21(cell+vec2(1.0,1.0));\n    return mix(mix(a,b,w.x),mix(c,d,w.x),w.y);\n}\nfloat fbm(vec2 p){\n    float soma=0.0;\n    float amplitude=0.5;\n    for(int i=0; i<3; i++){\n        soma+=amplitude*valueNoise(p);\n        p*=2.07;\n        amplitude*=0.5;\n    }\n    return soma;\n}\nvoid _ac_main(){\n    vec4 source=_ac_tex(acScreenNorm);\n    float rad=radians(angle);\n    vec2 axis=vec2(cos(rad),sin(rad));\n    vec2 perp=vec2(-axis.y,axis.x);\n    vec2 centred=(acScreenNorm-0.5)*vec2(acAspect,1.0);\n    float support=max(0.5*(acAspect*abs(axis.x)+abs(axis.y)),0.0001);\n    float progress=clamp((acTime-startDelay)/max(duration_,0.001),0.0,1.0);\n    if((invert_on>0.5))progress=1.0-progress;\n    float perpCoord=dot(centred,perp);\n    float ruido=fbm(vec2(perpCoord*wobbleFreq,progress*2.2))*2.0-1.0;\n    float along=dot(centred,axis)+ruido*wobble;\n    float position=(along+support)/(2.0*support);\n    float grao=(hash21(acScreenNorm*size/size*0.5)-0.5)*feather*0.8;\n    float soft=max(feather,0.0005);\n    float mask=smoothstep(position-soft,position+soft,progress+grao);\n    vec3 rgb=source.rgb;\n    float alpha=source.a*mask;\n    if((showTip_on>0.5)){\n        float tipAlong=support*(2.0*progress-1.0);\n        vec2 tip=axis*tipAlong;\n        vec2 delta=centred-tip;\n        float dist=length(delta);\n        float glow=exp(-dist*dist/max(tipSize*tipSize,0.0001));\n        float fadeIn=smoothstep(0.0,0.04,progress);\n        float fadeOut=1.0-smoothstep(0.94,1.0,progress);\n        float tipVisible=fadeIn*fadeOut*tipColor.a;\n        rgb+=tipColor.rgb*glow*tipVisible*tipIntensity;\n        alpha=max(alpha,glow*tipVisible);\n    }\n    fragColor=vec4(rgb,alpha);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

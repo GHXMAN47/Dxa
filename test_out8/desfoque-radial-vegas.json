@@ -1,0 +1,32 @@
+{
+ "id": "desfoque-radial-vegas",
+ "name": "Desfoque radial (VEGAS)",
+ "description": "O Desfoque radial do VEGAS Pro (Proporcional, Raio fixo e Gaussiano), medido no próprio VEGAS.",
+ "category": "blur",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "strength",
+   "label": "Força",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 center;\nuniform float strength;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst float Z[48];\nZ[0]=0.013056;\nZ[1]=0.039176;\nZ[2]=0.065323;\nZ[3]=0.091515;\nZ[4]=0.117770;\nZ[5]=0.144106;\nZ[6]=0.170543;\nZ[7]=0.197099;\nZ[8]=0.223795;\nZ[9]=0.250652;\nZ[10]=0.277690;\nZ[11]=0.304934;\nZ[12]=0.332405;\nZ[13]=0.360130;\nZ[14]=0.388134;\nZ[15]=0.416446;\nZ[16]=0.445097;\nZ[17]=0.474117;\nZ[18]=0.503542;\nZ[19]=0.533410;\nZ[20]=0.563761;\nZ[21]=0.594641;\nZ[22]=0.626099;\nZ[23]=0.658189;\nZ[24]=0.690972;\nZ[25]=0.724514;\nZ[26]=0.758893;\nZ[27]=0.794193;\nZ[28]=0.830511;\nZ[29]=0.867959;\nZ[30]=0.906666;\nZ[31]=0.946782;\nZ[32]=0.988482;\nZ[33]=1.031976;\nZ[34]=1.077516;\nZ[35]=1.125407;\nZ[36]=1.176029;\nZ[37]=1.229859;\nZ[38]=1.287510;\nZ[39]=1.349790;\nZ[40]=1.417797;\nZ[41]=1.493078;\nZ[42]=1.577923;\nZ[43]=1.675940;\nZ[44]=1.793352;\nZ[45]=1.942444;\nZ[46]=2.153875;\nZ[47]=2.561682;\nconst float RS[16];\nRS[0]=0.41;\nRS[1]=0.42;\nRS[2]=0.44;\nRS[3]=0.47;\nRS[4]=0.50;\nRS[5]=0.55;\nRS[6]=0.60;\nRS[7]=0.65;\nRS[8]=0.70;\nRS[9]=0.75;\nRS[10]=0.80;\nRS[11]=0.85;\nRS[12]=0.90;\nRS[13]=0.95;\nRS[14]=0.99;\nRS[15]=1.00;\nconst float RR[16];\nRR[0]=0.500;\nRR[1]=0.483;\nRR[2]=0.450;\nRR[3]=0.410;\nRR[4]=0.372;\nRR[5]=0.322;\nRR[6]=0.281;\nRR[7]=0.249;\nRR[8]=0.222;\nRR[9]=0.202;\nRR[10]=0.182;\nRR[11]=0.167;\nRR[12]=0.155;\nRR[13]=0.139;\nRR[14]=0.131;\nRR[15]=0.129;\nfloat raioIntacto(float s){\n    if(s<=0.405)return 10.0;\n    for(int i=1; i<16; i++){\n        if(s<=RS[i])return mix(RR[i-1],RR[i],(s-RS[i-1])/(RS[i]-RS[i-1]));\n    }\n    return RR[15];\n}\nvec4 ler(vec2 uv){\n    return _ac_tex(clamp(uv,0.5*acTexelSize,1.0-0.5*acTexelSize));\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    int t=tipo;\n    float s=clamp(strength,0.0,1.0);\n    vec2 d=uv-center;\n    float dist=length(d);\n    if(s<=0.0||dist<1e-6){\n        fragColor=ler(uv);\n        return;\n    }\n    vec2 dir=d/dist;\n    if(t==2){\n        float sigma=28.3*s;\n        vec2 passo=dir*sigma/size.y;\n        vec4 soma=vec4(0.0);\n        for(int i=0; i<48; i++)soma+=ler(uv+Z[i]*passo)+ler(uv-Z[i]*passo);\n        fragColor=soma/96.0;\n        return;\n    }\n    float limite=dist;\n    if(t==0){\n        float r=raioIntacto(s);\n        if(dist<=r){\n            fragColor=ler(uv);\n            return;\n        }\n        limite=dist-r;\n    }\n    float mu=(0.0145+0.006*s)/max(log(1.0/min(s,0.999999)),1e-6);\n    const int N=96;\n    vec4 soma=vec4(0.0);\n    for(int i=0; i<N; i++){\n        float D=min(-mu*log(1.0-(float(i)+0.5)/float(N)),limite);\n        soma+=ler(uv-D*dir);\n    }\n    fragColor=soma/float(N);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

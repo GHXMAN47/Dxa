@@ -1,0 +1,134 @@
+{
+ "id": "extrus-o-3d",
+ "name": "Extrusão 3D",
+ "description": "Dá espessura de verdade ao texto e às imagens: um sólido que gira com a camada, com lados, luz e câmera.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "depth",
+   "label": "Profundidade",
+   "type": "float",
+   "default": 80,
+   "min": 0,
+   "max": 800,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "sideColor",
+   "label": "Cor sólida (e do verso)",
+   "type": "color",
+   "default": "#5b6cff"
+  },
+  {
+   "id": "faceLight",
+   "label": "Luz na frente",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "lightAngle",
+   "label": "De onde vem a luz",
+   "type": "angle",
+   "default": 135,
+   "min": 0,
+   "max": 360,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "ambient",
+   "label": "Luz de ambiente",
+   "type": "float",
+   "default": 0.35,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "shine",
+   "label": "Brilho do reflexo",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "rim",
+   "label": "Contorno de luz",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "reflection",
+   "label": "Reflexo do ambiente",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "metal",
+   "label": "Metal",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "ao_on",
+   "label": "Oclusão de ambiente",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "aoIntensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "aoRadius",
+   "label": "Raio",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.05,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "aoContact",
+   "label": "AO de contato",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float depth;\nlayout(color) uniform half4 sideColor;\nuniform float faceLight;\nuniform float lightAngle;\nuniform float ambient;\nuniform float shine;\nuniform float rim;\nuniform float reflection;\nuniform float metal;\nuniform float ao_on;\nuniform float aoIntensity;\nuniform float aoRadius;\nuniform float aoContact;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    fragColor=_ac_tex(acScreenNorm);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

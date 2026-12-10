@@ -1,0 +1,48 @@
+{
+ "id": "glitch-de-varredura",
+ "name": "Glitch de Varredura",
+ "description": "Bandas horizontais deslocadas aleatoriamente, estilo glitch de sinal.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "intensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "bandCount",
+   "label": "Bandas",
+   "type": "float",
+   "default": 60,
+   "min": 10,
+   "max": 300,
+   "step": 1
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "step": 0.1
+  },
+  {
+   "id": "rgbShift",
+   "label": "Separação RGB",
+   "type": "float",
+   "default": 4,
+   "min": 0,
+   "max": 40,
+   "step": 0.5
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float intensity;\nuniform float bandCount;\nuniform float speed;\nuniform float rgbShift;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat hash(float x){\n    return fract(sin(x*91.3458)*47453.5453);\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    float band=floor(uv.y*bandCount);\n    float seed=band+floor(acTime*speed*bandCount*0.1);\n    float r=hash(seed);\n    float ativo=step(1.0-intensity,r);\n    float shift=(hash(seed+7.0)-0.5)*intensity*0.2*ativo;\n    vec2 uvS=vec2(uv.x+shift,uv.y);\n    float rshift=rgbShift*ativo/size.x;\n    float cr=_ac_tex(uvS+vec2(rshift,0.0)).r;\n    vec4 cg=_ac_tex(uvS);\n    float cb=_ac_tex(uvS-vec2(rshift,0.0)).b;\n    fragColor=vec4(cr,cg.g,cb,cg.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

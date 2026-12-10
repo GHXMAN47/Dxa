@@ -1,0 +1,96 @@
+{
+ "id": "gradiente-de-4-cores",
+ "name": "Gradiente de 4 cores",
+ "description": "Gera um gradiente entre quatro pontos coloridos, arrastáveis pela tela.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "point1",
+   "label": "Ponto 1",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "color1",
+   "label": "Cor 1",
+   "type": "color",
+   "default": "#ff6b6b"
+  },
+  {
+   "id": "point2",
+   "label": "Ponto 2",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "color2",
+   "label": "Cor 2",
+   "type": "color",
+   "default": "#4ecdc4"
+  },
+  {
+   "id": "point3",
+   "label": "Ponto 3",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "color3",
+   "label": "Cor 3",
+   "type": "color",
+   "default": "#ffd93d"
+  },
+  {
+   "id": "point4",
+   "label": "Ponto 4",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "color4",
+   "label": "Cor 4",
+   "type": "color",
+   "default": "#6c5ce7"
+  },
+  {
+   "id": "sharpness",
+   "label": "Nitidez da mistura",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "scatter",
+   "label": "Espalhamento",
+   "type": "float",
+   "default": 0.02,
+   "min": 0,
+   "max": 0.3,
+   "step": 0.005,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 point1;\nlayout(color) uniform half4 color1;\nuniform float2 point2;\nlayout(color) uniform half4 color2;\nuniform float2 point3;\nlayout(color) uniform half4 color3;\nuniform float2 point4;\nlayout(color) uniform half4 color4;\nuniform float sharpness;\nuniform float scatter;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat hash21(vec2 p){\n    p=fract(p*vec2(127.1,311.7));\n    p+=dot(p,p+34.23);\n    return fract(p.x*p.y);\n}\nvoid _ac_main(){\n    vec4 original=_ac_tex(acScreenNorm);\n    vec2 uv=acScreenNorm*vec2(acAspect,1.0);\n    vec2 p1=point1*vec2(acAspect,1.0);\n    vec2 p2=point2*vec2(acAspect,1.0);\n    vec2 p3=point3*vec2(acAspect,1.0);\n    vec2 p4=point4*vec2(acAspect,1.0);\n    float power=mix(1.0,8.0,sharpness);\n    float w1=1.0/pow(max(distance(uv,p1),0.0001),power);\n    float w2=1.0/pow(max(distance(uv,p2),0.0001),power);\n    float w3=1.0/pow(max(distance(uv,p3),0.0001),power);\n    float w4=1.0/pow(max(distance(uv,p4),0.0001),power);\n    float total=w1+w2+w3+w4;\n    vec3 mixed=(color1.rgb*w1+color2.rgb*w2+color3.rgb*w3+color4.rgb*w4)/total;\n    if(scatter>0.0){\n        mixed+=(hash21(acScreenNorm*acResolution)-0.5)*scatter;\n    }\n    mixed=clamp(mixed,0.0,1.0);\n    fragColor=vec4(mixed,original.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

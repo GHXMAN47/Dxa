@@ -1,0 +1,103 @@
+{
+ "id": "ribbon",
+ "name": "Ribbon",
+ "description": "",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "amplitude",
+   "label": "Magnitude",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 1,
+   "step": 0.001
+  },
+  {
+   "id": "frequency",
+   "label": "Freq",
+   "type": "float",
+   "default": 3,
+   "min": 0.1,
+   "max": 20,
+   "step": 0.01
+  },
+  {
+   "id": "width",
+   "label": "Width",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 5,
+   "step": 0.001
+  },
+  {
+   "id": "phase",
+   "label": "Phase",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1000,
+   "step": 0.01
+  },
+  {
+   "id": "offset",
+   "label": "Offset",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.001
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ff2d1ef6"
+  },
+  {
+   "id": "punchout_on",
+   "label": "Punchout",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "smoothing",
+   "label": "Smoothing",
+   "type": "float",
+   "default": 0.01,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "tintColor",
+   "label": "Tint",
+   "type": "color",
+   "default": "#ff88ccff"
+  },
+  {
+   "id": "tint",
+   "label": "Tintcolor",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0,
+   "min": 0,
+   "max": 3600,
+   "step": 0.5
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float amplitude;\nuniform float frequency;\nuniform float width;\nuniform float phase;\nuniform float offset;\nlayout(color) uniform half4 color;\nuniform float punchout_on;\nuniform float smoothing;\nlayout(color) uniform half4 tintColor;\nuniform float tint;\nuniform float angle;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec4 texColor=_ac_tex(acScreenNorm);\n    vec2 st=acLayerNorm.st;\n    float a=angle*0.0174533;\n    st-=0.5;\n    st*=float2x2(cos(a),-sin(a),sin(a),cos(a));\n    st+=0.5;\n    float x=st.x;\n    float y;\n    float t;\n    y=sin(x*frequency);\n    t=0.01*(-phase*130.0);\n    y+=sin(x*frequency*2.1+t)*4.5;\n    y+=sin(x*frequency*1.72+t*1.121)*4.0;\n    y+=sin(x*frequency*2.221+t*0.437)*5.0;\n    y+=sin(x*frequency*3.1122+t*4.269)*2.5;\n    y*=amplitude*0.03;\n    y+=0.5+offset;\n    float y1=y;\n    y=sin(x*frequency);\n    t=0.01*(-phase*130.0)+width;\n    y+=sin(x*frequency*2.1+t)*4.5;\n    y+=sin(x*frequency*1.72+t*1.121)*4.0;\n    y+=sin(x*frequency*2.221+t*0.437)*5.0;\n    y+=sin(x*frequency*3.1122+t*4.269)*2.5;\n    y*=amplitude*0.03;\n    y+=0.5+offset;\n    float y2=y;\n    float lowy=min(y1,y2);\n    float highy=max(y1,y2);\n    float b=smoothing/20.0;\n    float p=min(smoothstep(lowy-b/2.0,lowy+b/2.0,st.y),1.0-smoothstep(highy-b/2.0,highy+b/2.0,st.y));\n    vec4 mixedColor=mix(color,tintColor,smoothstep(y1,y2,st.y)*tint);\n    vec4 c=mixedColor*p;\n    if((punchout_on>0.5)){\n        _ac_out=texColor*(1.0-p);\n    }\n    else {\n        c*=texColor.a;\n        _ac_out=c+(texColor*(1.0-c.a));\n    }\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    _ac_main(acScreenNorm, acLayerSize, acLayerNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

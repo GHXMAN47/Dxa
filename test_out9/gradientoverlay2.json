@@ -1,0 +1,84 @@
+{
+ "id": "gradientoverlay2",
+ "name": "Gradientoverlay2",
+ "description": "Lays a color gradient over the layer.",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "color1",
+   "label": "Color1",
+   "type": "color",
+   "default": "#ffee5533"
+  },
+  {
+   "id": "color2",
+   "label": "Color2",
+   "type": "color",
+   "default": "#ffffee88"
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0,
+   "min": 0,
+   "max": 3600,
+   "step": 0.5
+  },
+  {
+   "id": "offset",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1,
+   "min": 0.1,
+   "max": 10,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 0.75,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "gradType",
+   "label": "Grad Type",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Grad Linear",
+    "Grad Radial",
+    "Grad Sweep"
+   ]
+  },
+  {
+   "id": "blendMode",
+   "label": "Blendmode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Normal",
+    "Multiply",
+    "Screen"
+   ]
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nlayout(color) uniform half4 color1;\nlayout(color) uniform half4 color2;\nuniform float angle;\nuniform float2 offset;\nuniform float scale;\nuniform float alpha;\nuniform float gradType;\nuniform float blendMode;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main (float2 acScreenNorm, float2 acLayerSize, float2 acLayerNorm){\n    vec4 texColor=_ac_tex(acScreenNorm);\n    float a=angle*0.0174533;\n    vec2 st=acLayerNorm;\n    st-=0.5;\n    st-=(offset*vec2(1,-1))/500.0;\n    st/=scale;\n    st*=float2x2(sin(a),-cos(a),cos(a),sin(a));\n    st+=0.5;\n    float t;\n    if(gradType==0){\n        t=st.x;\n    }\n    else if(gradType==1){\n        t=length(st-0.5)*2.0;\n    }\n    else if(gradType==2){\n        vec2 xy=st-0.5;\n        vec2 zw=vec2(0,1.0);\n        float a=atan(xy.x,xy.y);\n        float b=atan(zw.x,zw.y);\n        t=mod(((a-b)+6.28),6.28)/6.28;\n    }\n    else {\n        t=st.x;\n    }\n    t=clamp(t,0.0,1.0);\n    vec4 color=mix(color1,color2,t);\n    vec4 result;\n    if(blendMode==1){\n        result=vec4((texColor.rgb/max(texColor.a,1e-5))*color.rgb,1.0)*texColor.a;\n    }\n    else if(blendMode==2){\n        result=vec4(1.0-((1.0-(texColor.rgb/max(texColor.a,1e-5)))*(1.0-color.rgb)),1.0)*texColor.a;\n    }\n    else {\n        result=vec4(color.rgb,1.0)*texColor.a;\n    }\n    _ac_out=mix(texColor,result,alpha*color.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    _ac_main(acScreenNorm, acLayerSize, acLayerNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

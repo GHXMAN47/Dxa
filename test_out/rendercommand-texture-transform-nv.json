@@ -1,0 +1,42 @@
+{
+ "id": "rendercommand-texture-transform-nv",
+ "name": "Rendercommand Texture Transform (NV)",
+ "description": "NodeVideo effect 'NodeVideo/RenderCommand_texture_transform', decompiled do bundle .unity3d.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "_tex_offset",
+   "label": "Tex Offset",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "_tex_angle",
+   "label": "Tex Angle",
+   "type": "float",
+   "default": 0,
+   "min": -180,
+   "max": 180,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_tex_scale",
+   "label": "Tex Scale",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 _tex_offset;\nuniform float _tex_angle;\nuniform float2 _tex_scale;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main (vec4 u_xlat0, bvec4 u_xlatb0, vec4 u_xlat1, vec3 u_xlat2){\n    u_xlat0.x=_tex_angle*0.0174532998;\n    u_xlat1.x=cos(u_xlat0.x);\n    u_xlat0.x=sin(u_xlat0.x);\n    u_xlat2.z=u_xlat0.x;\n    u_xlat2.y=u_xlat1.x;\n    u_xlat2.x=(-u_xlat0.x);\n    u_xlat0.y=dot(acScreenNorm.xy,u_xlat2.xy);\n    u_xlat0.x=dot(acScreenNorm.xy,u_xlat2.yz);\n    u_xlat0.xy=u_xlat0.xy+vec2(-0.5,-0.5);\n    u_xlat0.xy=u_xlat0.xy*_tex_scale.xy+vec2(0.5,0.5);\n    u_xlat0.xy=u_xlat0.xy+(-_tex_offset.xy);\n    u_xlat1=_ac_tex(u_xlat0.xy);\n    u_xlatb0.zw=greaterThanEqual(u_xlat0.xxxy,vec4(0.0,0.0,0.0,0.0)).zw;\n    u_xlat0.xy=(-u_xlat0.xy)+vec2(1.0,1.0);\n    u_xlatb0.xy=greaterThanEqual(u_xlat0.xyxx,vec4(0.0,0.0,0.0,0.0)).xy;\n    u_xlat0.x=u_xlatb0.x?float(1.0):0.0;\n    u_xlat0.y=u_xlatb0.y?float(1.0):0.0;\n    u_xlat0.z=u_xlatb0.z?float(1.0):0.0;\n    u_xlat0.w=u_xlatb0.w?float(1.0):0.0;\n    ;\n    u_xlat1=u_xlat0.zzzz*u_xlat1;\n    u_xlat1=u_xlat0.xxxx*u_xlat1;\n    u_xlat1=u_xlat0.wwww*u_xlat1;\n    fragColor=u_xlat0.yyyy*u_xlat1;\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    vec4 u_xlat0 = vec4(0);\n    bvec4 u_xlatb0 = bvec4(0);\n    vec4 u_xlat1 = vec4(0);\n    vec3 u_xlat2 = vec3(0);\n    _ac_main(u_xlat0, u_xlatb0, u_xlat1, u_xlat2);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

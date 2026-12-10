@@ -1,0 +1,62 @@
+{
+ "id": "tilt-shift-miniatura",
+ "name": "Tilt-shift (miniatura)",
+ "description": "Faixa nítida com o resto borrando: o efeito de miniatura.",
+ "category": "blur",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "focus",
+   "label": "Centro da faixa",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "band",
+   "label": "Largura da faixa nítida",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.02,
+   "max": 0.9,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "softness",
+   "label": "Transição",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "maxBlur",
+   "label": "Desfoque máximo (px)",
+   "type": "float",
+   "default": 10,
+   "min": 0.5,
+   "max": 40,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "angleDeg",
+   "label": "Ângulo (°)",
+   "type": "float",
+   "default": 0,
+   "min": -90,
+   "max": 90,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float focus;\nuniform float band;\nuniform float softness;\nuniform float maxBlur;\nuniform float angleDeg;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nivec2 _nova_textureSize(int texUnit, int level) { return ivec2(size); }\nivec2 _nova_textureSize(int texUnit) { return ivec2(size); }\nfloat distanciaAoFoco(vec2 uv){\n    vec2 centro=vec2(0.5,focus);\n    vec2 d=uv-centro;\n    float a=radians(angleDeg);\n    vec2 normal=vec2(-sin(a),cos(a));\n    return abs(dot(d,normal));\n}\nvec4 borrar(vec2 uv,float raioPx){\n    vec2 tam=vec2(_nova_textureSize(0,0));\n    vec2 passo=raioPx/tam;\n    vec4 soma=vec4(0.0);\n    soma+=_ac_tex(uv+vec2(-passo.x,0.0));\n    soma+=_ac_tex(uv+vec2(passo.x,0.0));\n    soma+=_ac_tex(uv+vec2(-passo.x*0.5,0.0));\n    soma+=_ac_tex(uv+vec2(passo.x*0.5,0.0));\n    soma+=_ac_tex(uv+vec2(0.0,-passo.y));\n    soma+=_ac_tex(uv+vec2(0.0,passo.y));\n    soma+=_ac_tex(uv+vec2(0.0,-passo.y*0.5));\n    soma+=_ac_tex(uv+vec2(0.0,passo.y*0.5));\n    soma+=_ac_tex(uv)*2.0;\n    return soma/10.0;\n}\nvoid _ac_main(){\n    float distancia=distanciaAoFoco(acScreenNorm);\n    float inicioDaFalta=band*0.5;\n    float fimDaTransicao=inicioDaFalta+max(softness,1e-4);\n    float t=smoothstep(inicioDaFalta,fimDaTransicao,distancia);\n    float raio=t*maxBlur;\n    vec4 cor=raio<0.01?_ac_tex(acScreenNorm):borrar(acScreenNorm,raio);\n    fragColor=cor;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

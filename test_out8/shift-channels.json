@@ -1,0 +1,52 @@
+{
+ "id": "shift-channels",
+ "name": "Shift Channels",
+ "description": "O Shift Channels do AE: cada canal de saida (R/G/B/A) vira um canal fonte escolhido. EXATO.",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "takeRed",
+   "label": "Take Red From   (0=R 1=G 2=B 3=A 4=Luma 5=On 6=Off)",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 6,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "takeGreen",
+   "label": "Take Green From (0=R 1=G 2=B 3=A 4=Luma 5=On 6=Off)",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 6,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "takeBlue",
+   "label": "Take Blue From  (0=R 1=G 2=B 3=A 4=Luma 5=On 6=Off)",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 6,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "takeAlpha",
+   "label": "Take Alpha From (0=R 1=G 2=B 3=A 4=Luma 5=On 6=Off)",
+   "type": "float",
+   "default": 3,
+   "min": 0,
+   "max": 6,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float takeRed;\nuniform float takeGreen;\nuniform float takeBlue;\nuniform float takeAlpha;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat pegar(int fonte,vec4 c,float luma){\n    if(fonte==0)return c.r;\n    if(fonte==1)return c.g;\n    if(fonte==2)return c.b;\n    if(fonte==3)return c.a;\n    if(fonte==4)return luma;\n    if(fonte==5)return 1.0;\n    return 0.0;\n}\nvoid _ac_main(){\n    vec4 src=_ac_tex(acScreenNorm);\n    float l=dot(src.rgb,vec3(0.299,0.587,0.114));\n    fragColor=vec4(pegar(int(takeRed),src,l),pegar(int(takeGreen),src,l),pegar(int(takeBlue),src,l),pegar(int(takeAlpha),src,l));\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,58 @@
+{
+ "id": "mover-ao-longo-do-caminho-antigo-2",
+ "name": "Mover ao longo do caminho (antigo 2)",
+ "description": "O Mover ao longo do caminho antigo do Alight Motion, dos projetos feitos antes da versão atual dele.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "progress",
+   "label": "Progresso",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "angle",
+   "label": "Orientação",
+   "type": "angle",
+   "default": 0,
+   "min": -1800,
+   "max": 1800,
+   "step": 1
+  },
+  {
+   "id": "tangent_on",
+   "label": "Tangente",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "inset",
+   "label": "Inserção/Desvio",
+   "type": "float",
+   "default": 0,
+   "min": -500,
+   "max": 500,
+   "step": 1
+  },
+  {
+   "id": "offset",
+   "label": "Deslocamento",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": -9999,
+   "max": 9999
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float progress;\nuniform float angle;\nuniform float tangent_on;\nuniform float inset;\nuniform float2 offset;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    fragColor=_ac_tex(acScreenNorm);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

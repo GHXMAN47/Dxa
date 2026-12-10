@@ -1,0 +1,64 @@
+{
+ "id": "cc-jaws",
+ "name": "CC Jaws",
+ "description": "Abre a camada como uma boca dentada: dentes, mandíbula robô, blocos ou ondas, em qualquer direção.",
+ "category": "opacity",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "completion",
+   "label": "Transição (%)",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": -1,
+   "max": 2
+  },
+  {
+   "id": "direction",
+   "label": "Direção",
+   "type": "angle",
+   "default": 0,
+   "min": -180,
+   "max": 180,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "height",
+   "label": "Altura (%)",
+   "type": "float",
+   "default": 10,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "width",
+   "label": "Largura",
+   "type": "float",
+   "default": 10,
+   "min": 2,
+   "max": 25,
+   "step": 0.1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float completion;\nuniform float2 center;\nuniform float direction;\nuniform float height;\nuniform float width;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst float PI=3.14159265;\nvoid _ac_main(){\n    vec4 cor=_ac_tex(acScreenNorm);\n    float c=completion*0.01;\n    if(c<=0.0){\n        fragColor=cor;\n        return;\n    }\n    vec2 res=acResolution;\n    vec2 centro=center*res;\n    vec2 p=acScreenNorm*res-0.5-centro;\n    float th=radians(direction);\n    vec2 t=vec2(cos(th),sin(th));\n    vec2 n=vec2(-t.y,t.x);\n    float W=res.x;\n    float per=max(width/50.0*W,1e-3);\n    float A=height*0.01*W;\n    vec2 a=-centro;\n    vec2 b=res-centro;\n    float alcance=max(max(abs(dot(a,n)),abs(dot(vec2(b.x,a.y),n))),max(abs(dot(vec2(a.x,b.y),n)),abs(dot(b,n))));\n    float base=alcance+0.5*A;\n    float st=dot(p,t);\n    float v=dot(p,n);\n    float u=st/per;\n    float d=abs(u-floor(u+0.5));\n    float dT;\n    float dB;\n    if(shape==3){\n        float incl=PI*A/per;\n        float e=0.5*(1.0+incl);\n        float G=-1.11246*e+c*1.00013*(base+1.08721*e);\n        float f=0.5*A*cos(2.0*PI*u);\n        float den=1.0+0.98438*incl*abs(sin(2.0*PI*u));\n        dT=(f-G-v)/den-0.01222;\n        dB=(v-G-f)/den-0.01222;\n    }\n    else {\n        float G=base*(1.00225*c-0.00067);\n        if(shape==0){\n            float f=A*(2.0*d-0.5);\n            float k=1.0/sqrt(1.0+(2.0*A/per)*(2.0*A/per));\n            dT=(f-G-v)*k+0.35;\n            dB=(v-G-f)*k+0.35;\n        }\n        else if(shape==1){\n            float f=A*(clamp((d-1.0/6.0)*6.0,0.0,1.0)-0.5);\n            bool rampa=d>1.0/6.0&&d<1.0/3.0;\n            float k=rampa?1.0/sqrt(1.0+(6.12*A/per)*(6.12*A/per)):0.665;\n            float o=rampa?0.036:0.352;\n            dT=(f-G-v)*k+o;\n            dB=(v-G-f)*k+o;\n        }\n        else {\n            float w=mod(st-0.75,per);\n            float h=w<=0.5*per?min(w,0.5*per-w):-min(w-0.5*per,per-w);\n            dT=max((-G-0.5*A-v)*0.672+0.355,min((-G+0.5*A-v)*0.672+0.355,h*0.668+0.5));\n            dB=max((v-G-0.5*A)*0.672+0.355,min((v-G+0.5*A)*0.672+0.355,-h*0.668+0.5));\n        }\n    }\n    float visivel=min(clamp(dT,0.0,1.0)+clamp(dB,0.0,1.0),1.0);\n    fragColor=vec4(cor.rgb,cor.a*visivel);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

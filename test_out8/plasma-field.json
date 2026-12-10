@@ -1,0 +1,66 @@
+{
+ "id": "plasma-field",
+ "name": "Plasma Field",
+ "description": "Classic animated plasma blended over the layer. Speed and scale are live.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 6,
+   "min": 0.5,
+   "max": 30,
+   "step": 0.1,
+   "section": "Plasma"
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 5,
+   "step": 0.05,
+   "section": "Plasma"
+  },
+  {
+   "id": "colorA",
+   "label": "Colour A",
+   "type": "color",
+   "default": "#ff2b0b5e",
+   "section": "Plasma"
+  },
+  {
+   "id": "colorB",
+   "label": "Colour B",
+   "type": "color",
+   "default": "#ff0be0c8",
+   "section": "Plasma"
+  },
+  {
+   "id": "amount",
+   "label": "Amount",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Plasma"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float scale;\nuniform float speed;\nlayout(color) uniform half4 colorA;\nlayout(color) uniform half4 colorB;\nuniform float amount;\nuniform float mixAmt;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    float a=max(src.a,1e-4);\n    vec3 c=src.rgb/a;\n    float t=acTime*speed;\n    vec2 p=uv*scale;\n    float v=sin(p.x+t)+sin(p.y*1.3-t*0.8)+sin((p.x+p.y)*0.7+t*1.2)+sin(length(p-scale*0.5)*2.0-t*2.0);\n    v=v*0.125+0.5;\n    vec3 pl=mix(colorA.rgb,colorB.rgb,clamp(v,0.0,1.0));\n    vec3 col=mix(c,pl,amount*mixAmt);\n    _ac_out=vec4(col*a,a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

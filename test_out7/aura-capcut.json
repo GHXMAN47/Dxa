@@ -1,0 +1,38 @@
+{
+ "id": "aura-capcut",
+ "name": "Aura (CapCut)",
+ "description": "Aura colorida nas luzes, pulsando.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "auraColor",
+   "label": "Cor da aura",
+   "type": "color",
+   "default": "#4a7bff"
+  },
+  {
+   "id": "radius",
+   "label": "Alcance",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "pulseSpeed",
+   "label": "Velocidade do pulso",
+   "type": "float",
+   "default": 1.2,
+   "min": 0,
+   "max": 4,
+   "step": 0.05,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nlayout(color) uniform half4 auraColor;\nuniform float radius;\nuniform float pulseSpeed;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    vec2 ts=acTexelSize*(radius*8.0);\n    float edgeAcc=0.0;\n    for(int i=0; i<8; i++){\n        float ang=float(i)*0.785398;\n        vec2 o=vec2(cos(ang),sin(ang))*ts;\n        vec4 s=_ac_tex(uv+o);\n        float y=dot(s.rgb,vec3(0.299,0.587,0.114));\n        edgeAcc+=smoothstep(0.55,1.0,y);\n    }\n    edgeAcc/=8.0;\n    float pulse=sin(acTime*pulseSpeed*6.283)*0.3+0.7;\n    vec3 aura=auraColor.rgb*edgeAcc*pulse*1.5;\n    fragColor=vec4(src.rgb+aura,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

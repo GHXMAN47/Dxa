@@ -1,0 +1,90 @@
+{
+ "id": "bisel-e-sombra-interna",
+ "name": "Bisel e sombra interna",
+ "description": "Chanfro iluminado na borda do alfa, com sombra e brilho por dentro.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "size_",
+   "label": "Tamanho do chanfro",
+   "type": "float",
+   "default": 0.02,
+   "min": 0.002,
+   "max": 0.15,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "depth",
+   "label": "Profundidade",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "lightAngle",
+   "label": "Ângulo da luz",
+   "type": "angle",
+   "default": 135,
+   "min": 0,
+   "max": 360,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "lightColor",
+   "label": "Cor da luz",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "darkColor",
+   "label": "Cor da sombra",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "innerShadow",
+   "label": "Força",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "innerSize",
+   "label": "Distância",
+   "type": "float",
+   "default": 0.025,
+   "min": 0.002,
+   "max": 0.2,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "innerGlow",
+   "label": "Brilho interno",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "glowColor",
+   "label": "Cor do brilho",
+   "type": "color",
+   "default": "#ffffe08a"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float size_;\nuniform float depth;\nuniform float lightAngle;\nlayout(color) uniform half4 lightColor;\nlayout(color) uniform half4 darkColor;\nuniform float innerShadow;\nuniform float innerSize;\nuniform float innerGlow;\nlayout(color) uniform half4 glowColor;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst float PI=3.14159265;\nvec2 paraUv(vec2 v){\n    return vec2(v.x/max(acAspect,1e-4),v.y);\n}\nvec3 bordaEm(vec2 ph,float raio){\n    float media=_ac_tex(paraUv(ph)).a*0.2;\n    vec2 soma=vec2(0.0);\n    for(int i=0; i<8; i++){\n        float ang=float(i)*0.78539816;\n        vec2 dir=vec2(cos(ang),sin(ang));\n        float a=_ac_tex(paraUv(ph+dir*raio)).a;\n        media+=a*0.1;\n        soma-=dir*a;\n    }\n    float comp=length(soma);\n    return vec3(media,comp>1e-5?soma/comp:vec2(0.0));\n}\nvoid _ac_main (float2 acScreenNorm){\n    vec4 original=_ac_tex(acScreenNorm);\n    if(original.a<=0.0){\n        fragColor=original;\n        return;\n    }\n    vec2 ph=vec2(acScreenNorm.x*acAspect,acScreenNorm.y);\n    vec3 borda=bordaEm(ph,max(size_,0.001));\n    float rampa=clamp(borda.x,0.0,1.0);\n    vec2 normal=borda.yz;\n    float perfil;\n    if(shape==1){\n        perfil=rampa;\n    }\n    else if(shape==2){\n        perfil=sqrt(clamp(rampa,0.0,1.0));\n    }\n    else {\n        perfil=0.5-0.5*cos(clamp(rampa,0.0,1.0)*PI);\n    }\n    float inclinacao=(1.0-abs(rampa*2.0-1.0))*depth;\n    float ang=lightAngle*PI/180.0;\n    vec2 luz=vec2(cos(ang),-sin(ang));\n    float voltadoParaLuz=dot(normal,luz);\n    float claro=max(voltadoParaLuz,0.0)*inclinacao;\n    float escuro=max(-voltadoParaLuz,0.0)*inclinacao;\n    vec3 cor=original.rgb;\n    cor=mix(cor,lightColor.rgb,clamp(claro*lightColor.a,0.0,1.0));\n    cor=mix(cor,darkColor.rgb,clamp(escuro*darkColor.a,0.0,1.0));\n    if(innerShadow>0.0){\n        float aDeslocado=_ac_tex(paraUv(ph+luz*innerSize)).a;\n        float dentroDaSombra=clamp(1.0-aDeslocado,0.0,1.0)*innerShadow;\n        cor=mix(cor,darkColor.rgb,dentroDaSombra*darkColor.a*original.a);\n    }\n    if(innerGlow>0.0){\n        float perto=1.0-clamp(rampa,0.0,1.0);\n        cor=mix(cor,glowColor.rgb,perto*innerGlow*glowColor.a);\n    }\n    fragColor=vec4(cor,original.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

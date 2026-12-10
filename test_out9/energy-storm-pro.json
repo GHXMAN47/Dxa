@@ -1,0 +1,66 @@
+{
+ "id": "energy-storm-pro",
+ "name": "Energy Storm Pro",
+ "description": "Animated electric plasma with bright vein structures, pulsing bands and a violent two-colour screen blend.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "scale",
+   "label": "Energy Scale",
+   "type": "float",
+   "default": 7,
+   "min": 1,
+   "max": 24,
+   "step": 0.1,
+   "section": "Energy Storm"
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 1.2,
+   "min": 0,
+   "max": 6,
+   "step": 0.05,
+   "section": "Energy Storm"
+  },
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1.5,
+   "min": 0,
+   "max": 3,
+   "step": 0.01,
+   "section": "Energy Storm"
+  },
+  {
+   "id": "colorA",
+   "label": "Electric Blue",
+   "type": "color",
+   "default": "#ff00d9ff",
+   "section": "Energy Storm"
+  },
+  {
+   "id": "colorB",
+   "label": "Plasma Pink",
+   "type": "color",
+   "default": "#ffff3bd1",
+   "section": "Energy Storm"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float scale;\nuniform float speed;\nuniform float intensity;\nlayout(color) uniform half4 colorA;\nlayout(color) uniform half4 colorB;\nuniform float mixAmt;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat gmHash(vec2 p){\n    return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);\n}\nfloat gmNoise(vec2 p){\n    vec2 i=floor(p),f=fract(p);\n    vec2 u=f*f*(3.0-2.0*f);\n    return mix(mix(gmHash(i),gmHash(i+vec2(1.0,0.0)),u.x),mix(gmHash(i+vec2(0.0,1.0)),gmHash(i+vec2(1.0,1.0)),u.x),u.y);\n}\nfloat gmFbm(vec2 p){\n    float total=0.0,amp=0.5;\n    for(int i=0; i<5; i++){\n        total+=amp*gmNoise(p);\n        p=p*2.11+7.7;\n        amp*=0.5;\n    }\n    return total;\n}\nvoid _ac_main (float2 acScreenNorm, float acTime){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    float a=max(src.a,1e-4);\n    vec3 c=src.rgb/a;\n    vec2 p=uv*scale+vec2(acTime*speed*0.7,-acTime*speed);\n    float n=gmFbm(p);\n    float veins=1.0-abs(n*2.0-1.0);\n    veins=pow(smoothstep(0.34,1.0,veins),3.0);\n    float pulse=0.5+0.5*sin(uv.y*34.0-acTime*speed*5.0+n*7.0);\n    float energy=clamp((veins*0.92+pulse*0.22)*intensity,0.0,1.6);\n    vec3 storm=mix(colorA.rgb,colorB.rgb,clamp(pulse*0.7+n,0.0,1.0))*energy;\n    vec3 screen_=1.0-(1.0-c)*(1.0-clamp(storm,0.0,1.0));\n    vec3 col=mix(c,screen_,mixAmt);\n    _ac_out=vec4(clamp(col,0.0,1.0)*src.a,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,102 @@
+{
+ "id": "pro-lens-flare",
+ "name": "Pro Lens Flare",
+ "description": "High-quality procedural lens flare with customizable streaks, ghosts, and starbursts.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "posX",
+   "label": "Light X",
+   "type": "float",
+   "default": 0.26,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Light Source"
+  },
+  {
+   "id": "posY",
+   "label": "Light Y",
+   "type": "float",
+   "default": 0.79,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Light Source"
+  },
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1.55,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "section": "Light Source"
+  },
+  {
+   "id": "flareHue",
+   "label": "Color Hue",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Light Source"
+  },
+  {
+   "id": "flareType",
+   "label": "Flare Type",
+   "type": "float",
+   "default": 3,
+   "min": 0,
+   "max": 3,
+   "step": 1,
+   "section": "Components"
+  },
+  {
+   "id": "glowSize",
+   "label": "Glow Size",
+   "type": "float",
+   "default": 1.81,
+   "min": 0.1,
+   "max": 5,
+   "step": 0.01,
+   "section": "Components"
+  },
+  {
+   "id": "ghostStr",
+   "label": "Ghost Strength",
+   "type": "float",
+   "default": 0.72,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "section": "Components"
+  },
+  {
+   "id": "streakStr",
+   "label": "Streak Strength",
+   "type": "float",
+   "default": 0.78,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "section": "Components"
+  },
+  {
+   "id": "starburstStr",
+   "label": "Starburst Strength",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "section": "Components"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float posX;\nuniform float posY;\nuniform float intensity;\nuniform float flareHue;\nuniform float flareType;\nuniform float glowSize;\nuniform float ghostStr;\nuniform float streakStr;\nuniform float starburstStr;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec3 hueShift(vec3 col,float shift){\n    vec3 P=vec3(0.55735)*dot(vec3(0.55735),col);\n    vec3 U=col-P;\n    vec3 V=cross(vec3(0.55735),U);\n    col=U*cos(shift*6.2832)+V*sin(shift*6.2832)+P;\n    return max(vec3(0.0),col);\n}\nfloat hash(float n){\n    return fract(sin(n)*43758.5453123);\n}\nvec3 lensFlare(vec2 uv,vec2 pos){\n    vec2 _ac_main=uv-pos;\n    float dist=length(_ac_main);\n    float ang=atan(_ac_main.y,_ac_main.x);\n    vec3 f=vec3(0.0);\n    vec3 colCore=hueShift(vec3(1.0,0.9,0.8),flareHue);\n    vec3 colStreak=hueShift(vec3(0.8,0.5,0.2),flareHue);\n    vec3 colGhost=hueShift(vec3(0.9,0.8,1.0),flareHue);\n    int type=int(floor(flareType+0.5));\n    float activeStreak=0.0;\n    float activeStar=0.0;\n    float activeGhosts=0.0;\n    if(type==0){\n        activeStreak=0.0;\n        activeStar=0.0;\n        activeGhosts=0.0;\n    }\n    else if(type==1){\n        activeStreak=1.0;\n        activeStar=0.0;\n        activeGhosts=0.2;\n    }\n    else if(type==2){\n        activeStreak=0.0;\n        activeStar=1.0;\n        activeGhosts=0.1;\n    }\n    else {\n        activeStreak=0.3;\n        activeStar=0.2;\n        activeGhosts=1.0;\n    }\n    float sStr=streakStr*activeStreak;\n    float stStr=starburstStr*activeStar;\n    float gStr=ghostStr*activeGhosts;\n    float core=1.0/(dist*(20.0/glowSize)+0.5);\n    core=pow(core,2.0);\n    f+=colCore*core*2.0;\n    if(stStr>0.01){\n        float rays=abs(cos(ang*3.0))*0.5+abs(cos(ang*12.0))*0.2;\n        rays+=smoothstep(0.0,1.0,abs(sin(ang*100.0)))*0.1;\n        rays*=0.2/(dist+0.1);\n        f+=colCore*rays*stStr;\n    }\n    if(sStr>0.01){\n        float vDist=abs(_ac_main.y);\n        float streak=exp(-vDist*40.0);\n        streak*=smoothstep(1.5,0.1,abs(_ac_main.x));\n        f+=colStreak*streak*sStr;\n    }\n    if(gStr>0.01){\n        vec2 ghostVec=-pos*0.5;\n        for(float i=0.0; i<5.0; i++){\n            float t=fract(i*0.35+0.3);\n            vec2 gPos=pos+ghostVec*(t*4.0);\n            float size=0.05+0.15*hash(i*12.3);\n            float chr=0.02*dist;\n            vec3 ghostCol=vec3(0.0);\n            float d=length(uv-gPos);\n            ghostCol.r=smoothstep(size+chr,size-0.01+chr,d);\n            ghostCol.g=smoothstep(size,size-0.01,d);\n            ghostCol.b=smoothstep(size-chr,size-0.01-chr,d);\n            float hollow=smoothstep(0.0,size*0.8,d);\n            ghostCol*=0.5+0.5*hollow;\n            float alpha=0.1*gStr*(1.0-t*0.5);\n            f+=ghostCol*alpha*colGhost;\n        }\n    }\n    return f*intensity;\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec2 aspectVec=vec2(acLayerSize.x/acLayerSize.y,1.0);\n    vec2 cUV=(uv-0.5)*aspectVec;\n    vec2 lightPos=(vec2(posX,1.0-posY)-0.5)*aspectVec;\n    vec3 col=_ac_tex(uv).rgb;\n    vec3 flare=lensFlare(cUV,lightPos);\n    col+=flare;\n    col=col*0.8;\n    const float a=2.51;\n    const float b=0.03;\n    const float c=2.43;\n    const float d=0.59;\n    const float e=0.14;\n    col=clamp((col*(a*col+b))/(col*(c*col+d)+e),0.0,1.0);\n    col=pow(col,vec3(1.0/2.2));\n    _ac_out=vec4(col,1.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    _ac_main(acScreenNorm, acLayerSize);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

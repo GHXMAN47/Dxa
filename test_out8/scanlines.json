@@ -1,0 +1,52 @@
+{
+ "id": "scanlines",
+ "name": "Scanlines",
+ "description": "Darkens alternating rows with adjustable density and strength. Optional roll for a live CRT feel.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "density",
+   "label": "Density",
+   "type": "float",
+   "default": 400,
+   "min": 50,
+   "max": 2000,
+   "step": 10,
+   "section": "Scanlines"
+  },
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.35,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Scanlines"
+  },
+  {
+   "id": "roll",
+   "label": "Roll Speed",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 20,
+   "step": 0.05,
+   "section": "Scanlines"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float density;\nuniform float strength;\nuniform float roll;\nuniform float mixAmt;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    float a=max(src.a,1e-4);\n    vec3 c=src.rgb/a;\n    float y=uv.y*density+acTime*roll;\n    float s=0.5+0.5*sin(y*6.2831853);\n    float m=mix(1.0-strength,1.0,s);\n    c*=mix(1.0,m,mixAmt);\n    _ac_out=vec4(c*src.a,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

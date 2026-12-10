@@ -1,0 +1,282 @@
+{
+ "id": "looks-hsl-colors",
+ "name": "Looks: HSL Colors",
+ "description": "A ferramenta HSL Colors do Magic Bullet Looks: muda o matiz, a saturação e a luminância de cada uma das 8 cores (vermelho a magenta) separadamente.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "masterHue",
+   "label": "Master Hue",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "masterSat",
+   "label": "Master Sat",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "masterLum",
+   "label": "Master Lum",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "hueRed",
+   "label": "Red Hue",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "hueOrange",
+   "label": "Orange Hue",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "hueYellow",
+   "label": "Yellow Hue",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "hueGreen",
+   "label": "Green Hue",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "hueCyan",
+   "label": "Cyan Hue",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "hueBlue",
+   "label": "Blue Hue",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "huePurple",
+   "label": "Purple Hue",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "hueMagenta",
+   "label": "Magenta Hue",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "satRed",
+   "label": "Red Saturation",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "satOrange",
+   "label": "Orange Saturation",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "satYellow",
+   "label": "Yellow Saturation",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "satGreen",
+   "label": "Green Saturation",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "satCyan",
+   "label": "Cyan Saturation",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "satBlue",
+   "label": "Blue Saturation",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "satPurple",
+   "label": "Purple Saturation",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "satMagenta",
+   "label": "Magenta Saturation",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "lumRed",
+   "label": "Red Luminance",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "lumOrange",
+   "label": "Orange Luminance",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "lumYellow",
+   "label": "Yellow Luminance",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "lumGreen",
+   "label": "Green Luminance",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "lumCyan",
+   "label": "Cyan Luminance",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "lumBlue",
+   "label": "Blue Luminance",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "lumPurple",
+   "label": "Purple Luminance",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "lumMagenta",
+   "label": "Magenta Luminance",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float masterHue;\nuniform float masterSat;\nuniform float masterLum;\nuniform float hueRed;\nuniform float hueOrange;\nuniform float hueYellow;\nuniform float hueGreen;\nuniform float hueCyan;\nuniform float hueBlue;\nuniform float huePurple;\nuniform float hueMagenta;\nuniform float satRed;\nuniform float satOrange;\nuniform float satYellow;\nuniform float satGreen;\nuniform float satCyan;\nuniform float satBlue;\nuniform float satPurple;\nuniform float satMagenta;\nuniform float lumRed;\nuniform float lumOrange;\nuniform float lumYellow;\nuniform float lumGreen;\nuniform float lumCyan;\nuniform float lumBlue;\nuniform float lumPurple;\nuniform float lumMagenta;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    fragColor=_ac_tex(acScreenNorm);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

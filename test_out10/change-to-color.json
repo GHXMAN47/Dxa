@@ -1,0 +1,64 @@
+{
+ "id": "change-to-color",
+ "name": "Change to Color",
+ "description": "O Change to Color do AE: troca cor-alvo por outra com tolerancia H/L/S. EXATO.",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "fromColor",
+   "label": "From",
+   "type": "color",
+   "default": "#2080c0"
+  },
+  {
+   "id": "toColor",
+   "label": "To",
+   "type": "color",
+   "default": "#c04020"
+  },
+  {
+   "id": "tolH",
+   "label": "Hue Tolerance",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "tolL",
+   "label": "Lightness Tolerance",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "tolS",
+   "label": "Saturation Tolerance",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "softness",
+   "label": "Softness",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.001,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 fromColor;\nlayout(color) uniform half4 toColor;\nuniform float tolH;\nuniform float tolL;\nuniform float tolS;\nuniform float softness;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec3 rgbToHSL(vec3 c){\n    float mx=max(max(c.r,c.g),c.b);\n    float mn=min(min(c.r,c.g),c.b);\n    float L=(mx+mn)*0.5;\n    float d=mx-mn;\n    float S=d<0.0001?0.0:d/(1.0-abs(2.0*L-1.0));\n    float H=0.0;\n    if(d>0.0001){\n        if(mx==c.r)H=mod((c.g-c.b)/d,6.0);\n        else if(mx==c.g)H=(c.b-c.r)/d+2.0;\n        else H=(c.r-c.g)/d+4.0;\n        H/=6.0;\n    }\n    return vec3(H,S,L);\n}\nfloat distH(float a,float b){\n    float d=abs(a-b);\n    return min(d,1.0-d);\n}\nvoid _ac_main (float2 acScreenNorm){\n    vec4 src=_ac_tex(acScreenNorm);\n    vec3 from=rgbToHSL(fromColor.rgb);\n    vec3 cur=rgbToHSL(src.rgb);\n    float dH=distH(from.x,cur.x)/max(tolH,0.001);\n    float dS=abs(from.y-cur.y)/max(tolS,0.001);\n    float dL=abs(from.z-cur.z)/max(tolL,0.001);\n    float d=max(max(dH,dS),dL);\n    float t=1.0-clamp((d-1.0)/max(softness,0.001),0.0,1.0);\n    t=clamp(t,0.0,1.0);\n    vec3 saida=mix(src.rgb,toColor.rgb,t);\n    fragColor=vec4(saida,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

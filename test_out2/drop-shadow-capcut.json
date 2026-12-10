@@ -1,0 +1,58 @@
+{
+ "id": "drop-shadow-capcut",
+ "name": "Drop Shadow (CapCut)",
+ "description": "Sombra atrás com alfa.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "offsetX",
+   "label": "X",
+   "type": "float",
+   "default": 0.01,
+   "min": -0.1,
+   "max": 0.1,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "offsetY",
+   "label": "Y",
+   "type": "float",
+   "default": 0.01,
+   "min": -0.1,
+   "max": 0.1,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "softness",
+   "label": "Suavidade",
+   "type": "float",
+   "default": 4,
+   "min": 0,
+   "max": 20,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "shadowColor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#000000"
+  },
+  {
+   "id": "opacity",
+   "label": "Opacidade",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float offsetX;\nuniform float offsetY;\nuniform float softness;\nlayout(color) uniform half4 shadowColor;\nuniform float opacity;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    vec2 sampleUv=uv-vec2(offsetX,offsetY);\n    vec2 ts=acTexelSize*softness;\n    float a=0.0;\n    for(int x=-2; x<=2; x++){\n        for(int y=-2; y<=2; y++){\n            a+=_ac_tex(clamp(sampleUv+vec2(float(x),float(y))*ts,0.0,1.0)).a;\n        }\n    }\n    a/=25.0;\n    a*=opacity;\n    vec3 col=src.rgb+shadowColor.rgb*a*(1.0-src.a);\n    float alpha=clamp(src.a+a*(1.0-src.a),0.0,1.0);\n    fragColor=vec4(col,alpha);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

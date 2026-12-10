@@ -1,0 +1,48 @@
+{
+ "id": "textura-met-lica-ultra-motion",
+ "name": "Textura Metálica (Ultra Motion)",
+ "description": "Brilho escovado em alumínio sobre a camada.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "grain",
+   "label": "Grão",
+   "type": "float",
+   "default": 300,
+   "min": 50,
+   "max": 1000,
+   "step": 5,
+   "slider": true
+  },
+  {
+   "id": "sheen",
+   "label": "Lustre",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "darken",
+   "label": "Sombra",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "tint",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffdadada"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float grain;\nuniform float sheen;\nuniform float darken;\nlayout(color) uniform half4 tint;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat h11(float x){\n    return fract(sin(x*437.113)*23421.631);\n}\nvoid _ac_main (float2 acScreenNorm){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    float row=floor(uv.y*grain);\n    float stripe=h11(row)*sheen;\n    float sheenBand=pow(1.0-abs(uv.x-0.5)*2.0,2.0)*sheen;\n    vec3 brushed=tint.rgb*tint.a;\n    vec3 col=mix(src.rgb,brushed,0.35)+stripe*0.1+sheenBand*0.4;\n    col-=darken*(1.0-stripe);\n    fragColor=vec4(col,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

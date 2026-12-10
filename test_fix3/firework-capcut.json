@@ -1,0 +1,32 @@
+{
+ "id": "firework-capcut",
+ "name": "Firework (CapCut)",
+ "description": "Explosões radiais coloridas.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "rate",
+   "label": "Explosões/seg",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.1,
+   "max": 3,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "size_",
+   "label": "Tamanho",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.1,
+   "max": 0.8,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float rate;\nuniform float size_;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat hash(vec2 p){\n    return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm*vec2(acAspect,1.0);\n    vec4 src=_ac_tex(acScreenNorm);\n    vec3 col=src.rgb;\n    for(int i=0; i<3; i++){\n        float fi=float(i);\n        float tseg=fract(acTime*rate+fi*0.33);\n        float id=floor(acTime*rate+fi*0.33);\n        vec2 center=vec2(hash(vec2(id,fi)),hash(vec2(id,fi+7.0)))*vec2(acAspect,1.0);\n        float age=tseg;\n        vec3 fire=vec3(hash(vec2(id,11.0+fi)),hash(vec2(id,23.0+fi)),hash(vec2(id,31.0+fi)))*0.7+0.3;\n        for(int p=0; p<24; p++){\n            float a=float(p)/24.0*6.283+hash(vec2(id,float(p)))*0.3;\n            float r=age*size_;\n            vec2 pos=center+vec2(cos(a),sin(a))*r;\n            pos.y-=age*age*0.4;\n            float d=distance(uv,pos);\n            col+=fire*smoothstep(0.012,0.0,d)*(1.0-age)*1.5;\n        }\n    }\n    fragColor=vec4(col,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

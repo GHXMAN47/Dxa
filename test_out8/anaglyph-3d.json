@@ -1,0 +1,39 @@
+{
+ "id": "anaglyph-3d",
+ "name": "Anaglyph 3D",
+ "description": "Red and cyan channel offsets for classic red-cyan glasses. Depth from luminance.",
+ "category": "3d",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "depth",
+   "label": "Depth",
+   "type": "float",
+   "default": 0.012,
+   "min": 0,
+   "max": 0.06,
+   "step": 0.0005,
+   "section": "Anaglyph"
+  },
+  {
+   "id": "swap_on",
+   "label": "Swap Eyes",
+   "type": "switch",
+   "default": false,
+   "section": "Anaglyph"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float depth;\nuniform float swap_on;\nuniform float mixAmt;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    float a=src.a;\n    float l=gmLum(src.rgb/max(a,1e-4));\n    float o=depth*(l-0.5)*2.0*mixAmt;\n    if((swap_on>0.5))o=-o;\n    float r=_ac_tex(uv+vec2(o,0.0)).r;\n    float gb=_ac_tex(uv-vec2(o,0.0)).g;\n    float bb=_ac_tex(uv-vec2(o,0.0)).b;\n    _ac_out=vec4(r,gb,bb,a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

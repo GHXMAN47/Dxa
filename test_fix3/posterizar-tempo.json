@@ -1,0 +1,32 @@
+{
+ "id": "posterizar-tempo",
+ "name": "Posterizar tempo",
+ "description": "Faz a camada andar numa taxa de quadros menor: 12 fps de animação, 8 de stop-motion.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "fps",
+   "label": "Quadros por segundo",
+   "type": "float",
+   "default": 12,
+   "min": 1,
+   "max": 60,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "origem",
+   "label": "Início da grade (s)",
+   "type": "float",
+   "default": 0,
+   "min": -36000,
+   "max": 36000,
+   "step": 0.001,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float fps;\nuniform float origem;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    fragColor=_ac_tex(acScreenNorm);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

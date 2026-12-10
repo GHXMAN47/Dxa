@@ -1,0 +1,88 @@
+{
+ "id": "holograma",
+ "name": "Holograma",
+ "description": "Projeção holográfica com scanlines, flicker, interferência e borda viva.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "hologramColor",
+   "label": "Cor do holograma",
+   "type": "color",
+   "default": "#66ddffff"
+  },
+  {
+   "id": "scanlineDensity",
+   "label": "Densidade das scanlines",
+   "type": "float",
+   "default": 200,
+   "min": 20,
+   "max": 800,
+   "step": 5,
+   "slider": true
+  },
+  {
+   "id": "scanlineStrength",
+   "label": "Intensidade das scanlines",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 1,
+   "step": 0.02,
+   "slider": true
+  },
+  {
+   "id": "flickerStrength",
+   "label": "Flicker",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 0.6,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "interferenceSpeed",
+   "label": "Velocidade da interferência",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 3,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "edgeStrength",
+   "label": "Força da borda",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 6,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "darken",
+   "label": "Escurecer o original",
+   "type": "float",
+   "default": 0.7,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "seed",
+   "label": "Semente",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 99,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nlayout(color) uniform half4 hologramColor;\nuniform float scanlineDensity;\nuniform float scanlineStrength;\nuniform float flickerStrength;\nuniform float interferenceSpeed;\nuniform float edgeStrength;\nuniform float darken;\nuniform float seed;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nivec2 _nova_textureSize(int texUnit, int level) { return ivec2(size); }\nivec2 _nova_textureSize(int texUnit) { return ivec2(size); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat hash1(float x){\n    return fract(sin(x*127.1+float(seed)*13.7)*43758.5453);\n}\nfloat luma(vec3 c){\n    return dot(c,vec3(0.2126,0.7152,0.0722));\n}\nfloat sobelAqui(vec2 uv){\n    vec2 px=1.0/vec2(_nova_textureSize(0,0));\n    float tl=luma(_ac_tex(uv+vec2(-px.x,px.y)).rgb);\n    float t=luma(_ac_tex(uv+vec2(0.0,px.y)).rgb);\n    float tr=luma(_ac_tex(uv+vec2(px.x,px.y)).rgb);\n    float l=luma(_ac_tex(uv+vec2(-px.x,0.0)).rgb);\n    float r=luma(_ac_tex(uv+vec2(px.x,0.0)).rgb);\n    float bl=luma(_ac_tex(uv+vec2(-px.x,-px.y)).rgb);\n    float b=luma(_ac_tex(uv+vec2(0.0,-px.y)).rgb);\n    float br=luma(_ac_tex(uv+vec2(px.x,-px.y)).rgb);\n    float gx=-tl-2.0*l-bl+tr+2.0*r+br;\n    float gy=-tl-2.0*t-tr+bl+2.0*b+br;\n    return length(vec2(gx,gy));\n}\nvoid _ac_main (float2 acScreenNorm, float acTime){\n    vec4 original=_ac_tex(acScreenNorm);\n    float L=luma(original.rgb);\n    vec3 monocromado=hologramColor.rgb*L;\n    float scanline=0.5+0.5*sin(acScreenNorm.y*scanlineDensity);\n    scanline=mix(1.0,scanline,scanlineStrength);\n    monocromado*=scanline;\n    float quadro=floor(acTime*15.0);\n    float pisca=1.0+(hash1(quadro)-0.5)*flickerStrength*2.0;\n    monocromado*=pisca;\n    float faixa=sin(acScreenNorm.y*8.0-acTime*interferenceSpeed*6.0);\n    float peso=smoothstep(0.7,1.0,faixa);\n    monocromado*=mix(1.0,1.4,peso);\n    float borda=sobelAqui(acScreenNorm)*edgeStrength;\n    monocromado+=hologramColor.rgb*borda;\n    vec3 fundo=mix(original.rgb,vec3(0.0),darken);\n    vec3 cor=fundo+monocromado*hologramColor.a;\n    cor=clamp(cor,0.0,1.0);\n    fragColor=vec4(cor,original.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

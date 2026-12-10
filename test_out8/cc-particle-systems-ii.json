@@ -1,0 +1,192 @@
+{
+ "id": "cc-particle-systems-ii",
+ "name": "CC Particle Systems II",
+ "description": "Sistema de partículas em 2D do After Effects (CycoreFX): chafariz, explosão, fogo, redemoinho, 21 tipos de partícula, com o mesmo resultado do AE.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "birthRate",
+   "label": "Birth Rate",
+   "type": "float",
+   "default": 4,
+   "min": 0,
+   "max": 1000,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "longevity",
+   "label": "Longevity (sec)",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 3000,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "position",
+   "label": "Position",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": -10,
+   "max": 10
+  },
+  {
+   "id": "radiusX",
+   "label": "Radius X",
+   "type": "float",
+   "default": 3,
+   "min": 0,
+   "max": 1000,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "radiusY",
+   "label": "Radius Y",
+   "type": "float",
+   "default": 3,
+   "min": 0,
+   "max": 1000,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "velocity",
+   "label": "Velocity",
+   "type": "float",
+   "default": 1,
+   "min": -1000,
+   "max": 1000,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "inheritVelocity",
+   "label": "Inherit Velocity %",
+   "type": "float",
+   "default": 0,
+   "min": -10000,
+   "max": 10000,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "gravity",
+   "label": "Gravity",
+   "type": "float",
+   "default": 1,
+   "min": -100,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "resistance",
+   "label": "Resistance",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 200,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "direction",
+   "label": "Direction",
+   "type": "angle",
+   "default": 360,
+   "min": -36000,
+   "max": 36000,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "extra",
+   "label": "Extra",
+   "type": "float",
+   "default": 1,
+   "min": -1000,
+   "max": 1000,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "birthSize",
+   "label": "Birth Size",
+   "type": "float",
+   "default": 0.149994,
+   "min": 0,
+   "max": 100,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "deathSize",
+   "label": "Death Size",
+   "type": "float",
+   "default": 0.75,
+   "min": 0,
+   "max": 100,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "sizeVariation",
+   "label": "Size Variation",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "maxOpacity",
+   "label": "Max Opacity",
+   "type": "float",
+   "default": 0.75,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "sourceAlphaInheritance_on",
+   "label": "Source Alpha Inheritance",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "birthColor",
+   "label": "Birth Color",
+   "type": "color",
+   "default": "#fafa20"
+  },
+  {
+   "id": "deathColor",
+   "label": "Death Color",
+   "type": "color",
+   "default": "#c81010"
+  },
+  {
+   "id": "randomSeed",
+   "label": "Random Seed",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 10000,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float birthRate;\nuniform float longevity;\nuniform float2 position;\nuniform float radiusX;\nuniform float radiusY;\nuniform float velocity;\nuniform float inheritVelocity;\nuniform float gravity;\nuniform float resistance;\nuniform float direction;\nuniform float extra;\nuniform float birthSize;\nuniform float deathSize;\nuniform float sizeVariation;\nuniform float maxOpacity;\nuniform float sourceAlphaInheritance_on;\nlayout(color) uniform half4 birthColor;\nlayout(color) uniform half4 deathColor;\nuniform float randomSeed;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    fragColor=_ac_tex(acScreenNorm);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

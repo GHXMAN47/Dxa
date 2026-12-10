@@ -1,0 +1,42 @@
+{
+ "id": "zoom-burst-capcut",
+ "name": "Zoom Burst (CapCut)",
+ "description": "Blur radial tipo zoom explosivo.",
+ "category": "blur",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "strength",
+   "label": "Força",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 0.6,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "samples",
+   "label": "Qualidade",
+   "type": "float",
+   "default": 20,
+   "min": 4,
+   "max": 48,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 center;\nuniform float strength;\nuniform float samples;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec2 d=uv-center;\n    int n=int(samples);\n    vec4 acc=vec4(0.0);\n    for(int i=0; i<48; i++){\n        if(i>=n)break;\n        float t=float(i)/float(n);\n        float s=1.0-strength*t;\n        acc+=_ac_tex(center+d*s);\n    }\n    fragColor=acc/float(n);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

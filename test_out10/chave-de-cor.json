@@ -1,0 +1,54 @@
+{
+ "id": "chave-de-cor",
+ "name": "Chave de cor",
+ "description": "Tira uma cor da imagem — inclusive branco, preto ou cinza —, como o Color Key do After Effects.",
+ "category": "opacity",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "keyColor",
+   "label": "Cor a tirar",
+   "type": "color",
+   "default": "#00ff00"
+  },
+  {
+   "id": "colorTolerance",
+   "label": "Tolerância",
+   "type": "float",
+   "default": 40,
+   "min": 0,
+   "max": 255,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "edgeThin",
+   "label": "Afinar borda (Edge Thin)",
+   "type": "float",
+   "default": 0,
+   "min": -5,
+   "max": 5,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "edgeFeather",
+   "label": "Suavizar borda (Edge Feather)",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 50,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "showMatte_on",
+   "label": "Ver o recorte",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 keyColor;\nuniform float colorTolerance;\nuniform float edgeThin;\nuniform float edgeFeather;\nuniform float showMatte_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst int MAX_AMOSTRAS=64;\nconst float PI=3.14159265359;\nfloat fica(vec2 uv){\n    vec3 c=_ac_tex(clamp(uv,0.0,1.0)).rgb;\n    vec3 d=abs(c-keyColor.rgb)*255.0;\n    float dif=max(d.r,max(d.g,d.b));\n    return smoothstep(colorTolerance-0.5,colorTolerance+0.5,dif);\n}\nfloat fracaoNoDisco(float d,float r){\n    float x=clamp(d/r,-1.0,1.0);\n    return 0.5+(x*sqrt(1.0-x*x)+asin(x))/PI;\n}\nvoid _ac_main (float2 acScreenNorm){\n    vec4 color=_ac_tex(acScreenNorm);\n    float afinar=edgeThin*size;\n    float rampa=max(edgeFeather*size,0.0);\n    float raio=abs(afinar)+rampa;\n    float alpha;\n    if(raio<0.5){\n        alpha=fica(acScreenNorm);\n    }\n    else {\n        int n=clamp(int(raio*raio*0.8),12,MAX_AMOSTRAS);\n        float soma=0.0;\n        for(int i=0; i<MAX_AMOSTRAS; i++){\n            if(i>=n)break;\n            float t=(float(i)+0.5)/float(n);\n            float r=sqrt(t)*raio;\n            float a=float(i)*2.39996323;\n            soma+=fica(acScreenNorm+vec2(cos(a),sin(a))*r*acTexelSize);\n        }\n        float fracao=soma/float(n);\n        float meia=max(rampa,1.0)*0.5;\n        float de=fracaoNoDisco(afinar-meia,raio);\n        float ate=fracaoNoDisco(afinar+meia,raio);\n        alpha=smoothstep(de,max(ate,de+0.001),fracao);\n    }\n    if((showMatte_on>0.5)){\n        fragColor=vec4(vec3(alpha),1.0);\n        return;\n    }\n    fragColor=vec4(color.rgb,color.a*alpha);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,114 @@
+{
+ "id": "nuvens",
+ "name": "Nuvens",
+ "description": "Nuvem, fumaça e névoa a partir de ruído em camadas, com luz e vento.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "coverage",
+   "label": "Cobertura",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "scale",
+   "label": "Tamanho",
+   "type": "float",
+   "default": 2.5,
+   "min": 0.3,
+   "max": 12,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Vento",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "layers",
+   "label": "Camadas de detalhe",
+   "type": "float",
+   "default": 5,
+   "min": 1,
+   "max": 7,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "softness",
+   "label": "Maciez da borda",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.01,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "windAngle",
+   "label": "Direção do vento",
+   "type": "angle",
+   "default": 0,
+   "min": 0,
+   "max": 360,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "drift",
+   "label": "Deformação",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "cloudColor",
+   "label": "Cor da nuvem",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "skyColor",
+   "label": "Cor do fundo",
+   "type": "color",
+   "default": "#00202a3a"
+  },
+  {
+   "id": "lightAngle",
+   "label": "Ângulo da luz",
+   "type": "angle",
+   "default": 135,
+   "min": 0,
+   "max": 360,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "relief",
+   "label": "Volume",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float coverage;\nuniform float scale;\nuniform float speed;\nuniform float layers;\nuniform float softness;\nuniform float windAngle;\nuniform float drift;\nlayout(color) uniform half4 cloudColor;\nlayout(color) uniform half4 skyColor;\nuniform float lightAngle;\nuniform float relief;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst float PI=3.14159265;\nfloat hash(vec2 p){\n    return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);\n}\nfloat ruido(vec2 p){\n    vec2 i=floor(p);\n    vec2 f=fract(p);\n    vec2 s=f*f*(3.0-2.0*f);\n    float a=hash(i);\n    float b=hash(i+vec2(1.0,0.0));\n    float c=hash(i+vec2(0.0,1.0));\n    float d=hash(i+vec2(1.0,1.0));\n    return mix(mix(a,b,s.x),mix(c,d,s.x),s.y);\n}\nfloat nuvem(vec2 p,vec2 vento,int quantas){\n    float soma=0.0;\n    float peso=0.0;\n    float amplitude=1.0;\n    float frequencia=1.0;\n    for(int i=0; i<7; i++){\n        if(i>=quantas)break;\n        vec2 deslocada=p*frequencia+vento*(1.0+float(i)*0.37*drift);\n        soma+=ruido(deslocada)*amplitude;\n        peso+=amplitude;\n        amplitude*=0.5;\n        frequencia*=2.0;\n    }\n    return soma/max(peso,1e-4);\n}\nvoid _ac_main(){\n    vec4 original=_ac_tex(acScreenNorm);\n    vec2 p=vec2(acScreenNorm.x*acAspect,acScreenNorm.y)*scale;\n    float anguloVento=windAngle*PI/180.0;\n    vec2 vento=vec2(cos(anguloVento),sin(anguloVento))*acTime*speed;\n    int quantas=clamp(int(layers+0.5),1,7);\n    float n=nuvem(p,vento,quantas);\n    float corte=1.0-coverage;\n    float densidade=smoothstep(corte,corte+softness,n);\n    float passo=0.02*scale;\n    float dx=nuvem(p+vec2(passo,0.0),vento,quantas)-n;\n    float dy=nuvem(p+vec2(0.0,passo),vento,quantas)-n;\n    float anguloLuz=lightAngle*PI/180.0;\n    vec2 luz=vec2(cos(anguloLuz),-sin(anguloLuz));\n    float claro=dot(normalize(vec2(dx,dy)+1e-5),luz)*relief;\n    vec3 cor=clamp(cloudColor.rgb*(1.0+claro),0.0,2.0);\n    float alfa=densidade*cloudColor.a;\n    vec3 comFundo=mix(skyColor.rgb,cor,alfa);\n    float alfaFinal=max(alfa,skyColor.a);\n    vec4 desenhado=vec4(comFundo,alfaFinal);\n    float saidaAlfa=desenhado.a+original.a*(1.0-desenhado.a);\n    vec3 saidaCor=saidaAlfa>0.0?(desenhado.rgb*desenhado.a+original.rgb*original.a*(1.0-desenhado.a))/saidaAlfa:vec3(0.0);\n    fragColor=vec4(saidaCor,saidaAlfa);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

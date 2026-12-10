@@ -1,0 +1,58 @@
+{
+ "id": "olho-de-peixe",
+ "name": "Olho de peixe",
+ "description": "Lente ultragrande angular de verdade, com campo de visão em graus — e o caminho de volta.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "fov",
+   "label": "Campo de visão",
+   "type": "angle",
+   "default": 120,
+   "min": 20,
+   "max": 179,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "zoom",
+   "label": "Aproximação",
+   "type": "float",
+   "default": 1,
+   "min": 0.3,
+   "max": 3,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "center",
+   "label": "Centro da lente",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "circular_on",
+   "label": "Recortar em círculo",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "squeeze",
+   "label": "Achatar",
+   "type": "float",
+   "default": 0,
+   "min": -0.8,
+   "max": 0.8,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float fov;\nuniform float zoom;\nuniform float2 center;\nuniform float circular_on;\nuniform float squeeze;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst float PI=3.14159265;\nvoid _ac_main(){\n    vec2 p=(acScreenNorm-center)*vec2(acAspect,1.0)*2.0/max(zoom,1e-3);\n    p.x*=1.0+squeeze;\n    p.y*=1.0-squeeze;\n    float raio=length(p);\n    float meioCampo=radians(fov)*0.5;\n    float tanMeio=tan(min(meioCampo,radians(89.0)));\n    float fator;\n    if(mode==1){\n        float theta;\n        if(projection==1){\n            theta=2.0*atan(raio*tan(meioCampo*0.5));\n        }\n        else if(projection==2){\n            theta=asin(clamp(raio*sin(meioCampo),-1.0,1.0));\n        }\n        else {\n            theta=raio*meioCampo;\n        }\n        fator=(raio>1e-5)?(tan(min(theta,radians(89.0)))/tanMeio)/raio:1.0;\n    }\n    else {\n        float theta=atan(raio*tanMeio);\n        float rProjetado;\n        if(projection==1){\n            rProjetado=2.0*tan(theta*0.5)/(2.0*tan(meioCampo*0.5));\n        }\n        else if(projection==2){\n            rProjetado=sin(theta)/sin(meioCampo);\n        }\n        else {\n            rProjetado=theta/meioCampo;\n        }\n        fator=(rProjetado>1e-5)?(raio/rProjetado):1.0;\n    }\n    vec2 fonte=center+(p*fator)/(2.0*vec2(acAspect,1.0));\n    vec4 cor;\n    bool fora=fonte.x<0.0||fonte.x>1.0||fonte.y<0.0||fonte.y>1.0;\n    if(!fora){\n        cor=_ac_tex(fonte);\n    }\n    else if(edge==1){\n        cor=_ac_tex(clamp(fonte,0.0,1.0));\n    }\n    else if(edge==2){\n        vec2 espelhada=abs(fract(fonte*0.5)*2.0-1.0);\n        cor=_ac_tex(espelhada);\n    }\n    else {\n        cor=vec4(0.0);\n    }\n    if((circular_on>0.5)){\n        float suave=1.5/max(size.y,1.0)*2.0;\n        float dentro=1.0-smoothstep(1.0-suave,1.0,raio);\n        cor*=dentro;\n    }\n    fragColor=cor;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

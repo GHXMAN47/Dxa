@@ -1,0 +1,62 @@
+{
+ "id": "balan-o-de-cor",
+ "name": "Balanço de cor",
+ "description": "Temperatura, matiz e correção por faixa de brilho.",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "temperature",
+   "label": "Temperatura",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "tint",
+   "label": "Matiz",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "lift",
+   "label": "Sombras",
+   "type": "float",
+   "default": 0,
+   "min": -0.5,
+   "max": 0.5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "gammaValue",
+   "label": "Médios",
+   "type": "float",
+   "default": 1,
+   "min": 0.2,
+   "max": 3,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "gain",
+   "label": "Luzes",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float temperature;\nuniform float tint;\nuniform float lift;\nuniform float gammaValue;\nuniform float gain;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main (float2 acScreenNorm){\n    vec4 color=_ac_tex(acScreenNorm);\n    vec3 col=color.rgb;\n    col.r+=temperature*0.5;\n    col.b-=temperature*0.5;\n    col.g+=tint*0.4;\n    col=col+lift*0.2*(1.0-col);\n    col=pow(max(col,0.0),vec3(1.0/max(gammaValue,0.05)));\n    col=col*gain;\n    fragColor=vec4(clamp(col,0.0,1.0),color.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

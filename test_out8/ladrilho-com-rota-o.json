@@ -1,0 +1,72 @@
+{
+ "id": "ladrilho-com-rota-o",
+ "name": "Ladrilho com rotação",
+ "description": "Quebra a imagem numa grade onde cada célula gira e desloca por conta própria.",
+ "category": "repeat",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "countX",
+   "label": "Colunas",
+   "type": "float",
+   "default": 6,
+   "min": 1,
+   "max": 24,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "countY",
+   "label": "Linhas",
+   "type": "float",
+   "default": 6,
+   "min": 1,
+   "max": 24,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "rotationAmount",
+   "label": "Rotação aleatória",
+   "type": "angle",
+   "default": 25,
+   "min": 0,
+   "max": 180,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "offsetAmount",
+   "label": "Deslocamento aleatório",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "scaleAmount",
+   "label": "Variação de escala",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "seed",
+   "label": "Semente",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float countX;\nuniform float countY;\nuniform float rotationAmount;\nuniform float offsetAmount;\nuniform float scaleAmount;\nuniform float seed;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat hash(vec2 p,float semente){\n    return fract(sin(dot(p,vec2(127.1,311.7))+semente*43.71)*43758.5453);\n}\nvoid _ac_main(){\n    vec2 counts=vec2(max(countX,1.0),max(countY,1.0));\n    vec2 grid=acScreenNorm*counts;\n    vec2 cell=floor(grid);\n    vec2 local=fract(grid)-0.5;\n    float anguloAleatorio=(hash(cell,seed)-0.5)*2.0*radians(rotationAmount);\n    vec2 deslocAleatorio=vec2(hash(cell+vec2(17.0,0.0),seed)-0.5,hash(cell+vec2(0.0,29.0),seed)-0.5)*offsetAmount;\n    float escalaAleatoria=1.0+(hash(cell+vec2(41.0,5.0),seed)-0.5)*2.0*scaleAmount;\n    float c=cos(-anguloAleatorio);\n    float s=sin(-anguloAleatorio);\n    vec2 local2=float2x2(c,-s,s,c)*(local/max(escalaAleatoria,0.05))-deslocAleatorio;\n    vec2 uv=(cell+local2+0.5)/counts;\n    if(uv.x<0.0||uv.x>1.0||uv.y<0.0||uv.y>1.0){\n        fragColor=vec4(0.0);\n        return;\n    }\n    fragColor=_ac_tex(uv);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

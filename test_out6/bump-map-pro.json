@@ -1,0 +1,170 @@
+{
+ "id": "bump-map-pro",
+ "name": "Bump Map pro",
+ "description": "Realtime bump mapping for any layer type with adjustable lighting and performance controls",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "heightSource",
+   "label": "Height Source",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Input Luminance",
+    "Separate Height Map"
+   ],
+   "section": "Height Source"
+  },
+  {
+   "id": "heightScale",
+   "label": "Height Scale",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 5,
+   "step": 0.05,
+   "section": "Height Source"
+  },
+  {
+   "id": "bumpIntensity",
+   "label": "Bump Intensity",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 5,
+   "step": 0.05,
+   "section": "Bump"
+  },
+  {
+   "id": "normalRes",
+   "label": "Normal Sample Radius (px)",
+   "type": "float",
+   "default": 1,
+   "min": 0.1,
+   "max": 10,
+   "step": 0.1,
+   "section": "Bump"
+  },
+  {
+   "id": "quality",
+   "label": "Normal Quality",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Standard (4 taps)",
+    "High (Sobel 8 taps)"
+   ],
+   "section": "Bump"
+  },
+  {
+   "id": "lightType",
+   "label": "Light Type",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Directional",
+    "Point"
+   ],
+   "section": "Lighting"
+  },
+  {
+   "id": "lightDir",
+   "label": "Light Direction/Position (X,Y)",
+   "type": "point",
+   "default": [
+    75,
+    -75
+   ],
+   "step": 1,
+   "section": "Lighting"
+  },
+  {
+   "id": "lightDepth",
+   "label": "Light Depth (Z)",
+   "type": "float",
+   "default": 100,
+   "min": -1000,
+   "max": 1000,
+   "step": 1,
+   "section": "Lighting"
+  },
+  {
+   "id": "lightIntensity",
+   "label": "Light Intensity",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 4,
+   "step": 0.05,
+   "percent": true,
+   "section": "Lighting"
+  },
+  {
+   "id": "ambient",
+   "label": "Ambient (Environment)",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true,
+   "section": "Lighting"
+  },
+  {
+   "id": "roughness",
+   "label": "Surface Roughness",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true,
+   "section": "Lighting"
+  },
+  {
+   "id": "specularIntensity",
+   "label": "Specular Intensity",
+   "type": "float",
+   "default": 0.75,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "section": "Lighting"
+  },
+  {
+   "id": "specularTint",
+   "label": "Specular Tint",
+   "type": "color",
+   "default": "#ffffffff",
+   "section": "Lighting"
+  },
+  {
+   "id": "preserveAlpha_on",
+   "label": "Preserve Source Alpha",
+   "type": "switch",
+   "default": true,
+   "section": "Output"
+  },
+  {
+   "id": "unpremultBeforeShade_on",
+   "label": "Unpremultiply Before Shading",
+   "type": "switch",
+   "default": false,
+   "section": "Output"
+  },
+  {
+   "id": "exposure",
+   "label": "Exposure",
+   "type": "float",
+   "default": 1,
+   "min": 0.25,
+   "max": 4,
+   "step": 0.01,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform int heightSource;\nuniform float heightScale;\nuniform float bumpIntensity;\nuniform float normalRes;\nuniform int quality;\nuniform int lightType;\nuniform float2 lightDir;\nuniform float lightDepth;\nuniform float lightIntensity;\nuniform float ambient;\nuniform float roughness;\nuniform float specularIntensity;\nlayout(color) uniform half4 specularTint;\nuniform float preserveAlpha_on;\nuniform float unpremultBeforeShade_on;\nuniform float exposure;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst vec3 W=vec3(0.2126,0.7152,0.0722);\nfloat luma(vec3 c){\n    return dot(c,W);\n}\nfloat heightAt(vec2 uv){\n    if(heightSource==1){\n        vec4 h=_ac_tex(uv);\n        return luma(h.rgb)*heightScale;\n    }\n    vec4 s=_ac_tex(uv);\n    return luma(s.rgb)*heightScale;\n}\nvec3 computeNormal(vec2 uv,vec2 texel,float radius){\n    float r=radius;\n    if(quality==1){\n        float tl=heightAt(uv+vec2(-texel.x,texel.y)*r);\n        float tc=heightAt(uv+vec2(0.0,texel.y)*r);\n        float tr=heightAt(uv+vec2(texel.x,texel.y)*r);\n        float ml=heightAt(uv+vec2(-texel.x,0.0)*r);\n        float mr=heightAt(uv+vec2(texel.x,0.0)*r);\n        float bl=heightAt(uv+vec2(-texel.x,-texel.y)*r);\n        float bc=heightAt(uv+vec2(0.0,-texel.y)*r);\n        float br=heightAt(uv+vec2(texel.x,-texel.y)*r);\n        float dx=(tr+2.0*mr+br)-(tl+2.0*ml+bl);\n        float dy=(tl+2.0*tc+tr)-(bl+2.0*bc+br);\n        return normalize(vec3(-dx*bumpIntensity,-dy*bumpIntensity,1.0));\n    }\n    else {\n        float hR=heightAt(uv+vec2(texel.x*r,0.0));\n        float hL=heightAt(uv-vec2(texel.x*r,0.0));\n        float hU=heightAt(uv+vec2(0.0,texel.y*r));\n        float hD=heightAt(uv-vec2(0.0,texel.y*r));\n        float dx=(hR-hL);\n        float dy=(hU-hD);\n        return normalize(vec3(-dx*bumpIntensity,-dy*bumpIntensity,1.0));\n    }\n}\nfloat shininessFromRoughness(float r){\n    return mix(256.0,8.0,clamp(r,0.0,1.0));\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec2 texel=1.0/acScreenSize;\n    vec4 base=_ac_tex(uv);\n    vec4 src=base;\n    if((unpremultBeforeShade_on>0.5)&&src.a>0.0)src.rgb/=src.a;\n    vec3 n=computeNormal(uv,texel,normalRes);\n    vec3 V=vec3(0.0,0.0,1.0);\n    vec3 L;\n    if(lightType==1){\n        vec3 lightPos=vec3(lightDir.x/2.0,-lightDir.y/2.0,-lightDepth*0.02);\n        vec3 p=vec3(uv*2.0-1.0,0.0);\n        L=normalize(lightPos-p);\n    }\n    else {\n        L=normalize(vec3(lightDir.x,-lightDir.y,lightDepth));\n    }\n    float diff=max(dot(n,L),0.0)*lightIntensity;\n    vec3 H=normalize(L+V);\n    float specPow=shininessFromRoughness(roughness);\n    float spec=pow(max(dot(n,H),0.0),specPow)*specularIntensity;\n    float amb=ambient;\n    vec3 lit=src.rgb*(amb+diff*(1.0-amb));\n    lit+=specularTint.rgb*spec;\n    lit*=exposure;\n    vec4 outC=vec4(lit,src.a);\n    if((unpremultBeforeShade_on>0.5)&&src.a>0.0)outC.rgb*=src.a;\n    if((preserveAlpha_on>0.5))outC.a=base.a;\n    _ac_out=outC;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,80 @@
+{
+ "id": "listras",
+ "name": "Listras",
+ "description": "Desenha um padrão de listras nas partes opacas da camada (o Stripes do Alight Motion).",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "amount",
+   "label": "Contagem",
+   "type": "float",
+   "default": 10,
+   "min": 0.5,
+   "max": 200,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "width",
+   "label": "Largura",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "angle",
+   "label": "Ângulo",
+   "type": "angle",
+   "default": 45,
+   "min": 0,
+   "max": 3600,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "phase",
+   "label": "Fase",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1000,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "color",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ff2d1ef6"
+  },
+  {
+   "id": "punchout_on",
+   "label": "Expandir",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "smoothing",
+   "label": "Suavização",
+   "type": "float",
+   "default": 0.01,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "screenSpace_on",
+   "label": "Espaço na tela",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float amount;\nuniform float width;\nuniform float angle;\nuniform float phase;\nlayout(color) uniform half4 color;\nuniform float punchout_on;\nuniform float smoothing;\nuniform float screenSpace_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat2 acTela(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat degrau(float e0,float e1,float x){\n    if(e1==e0)return x>e0?1.0:0.0;\n    float t=clamp((x-e0)/(e1-e0),0.0,1.0);\n    return t*t*(3.0-2.0*t);\n}\nvec2 naTela(vec2 uv){\n    vec2 t=acEntradaDePe==1?uv:acTela(uv);\n    return vec2(t.x,1.0-t.y);\n}\nvoid _ac_main(){\n    vec4 base=_ac_tex(acScreenNorm);\n    vec2 tela=naTela(acScreenNorm);\n    vec2 st;\n    if((screenSpace_on>0.5)){\n        st=tela;\n        st-=0.5;\n        st.x*=acTamanhoDaTela.x/acTamanhoDaTela.y;\n    }\n    else {\n        st=((tela*acTamanhoDaTela)-naTela(acCentroDaCamada)*acTamanhoDaTela)/length(acTamanhoDaCamada);\n    }\n    float a=angle*0.0174533;\n    st*=float2x2(sin(a),-cos(a),cos(a),sin(a));\n    float p=mod(st.x*amount+phase,1.0);\n    p=degrau(width,width-smoothing,p)*degrau(0.0,smoothing,p);\n    vec4 camada=vec4(base.rgb*base.a,base.a);\n    vec4 saida;\n    if((punchout_on>0.5)){\n        saida=camada*(1.0-p);\n    }\n    else {\n        vec4 c=vec4(color.rgb*color.a,color.a)*(p*base.a);\n        saida=c+camada*(1.0-c.a);\n    }\n    fragColor=saida.a>0.0?vec4(saida.rgb/saida.a,saida.a):vec4(0.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float2 acTamanhoDaTela = size;\n    float2 acTamanhoDaCamada = max(layer, float2(1e-6));\n    _ac_main(acScreenNorm, acTamanhoDaTela, acTamanhoDaCamada);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

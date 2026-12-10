@@ -1,0 +1,22 @@
+{
+ "id": "ascii-capcut",
+ "name": "ASCII (CapCut)",
+ "description": "Arte ASCII procedural.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "size_",
+   "label": "Tamanho",
+   "type": "float",
+   "default": 80,
+   "min": 20,
+   "max": 200,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float size_;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 grid=vec2(size_,size_*size.y/size.x);\n    vec2 cell=floor(acScreenNorm*grid);\n    vec2 inner=fract(acScreenNorm*grid);\n    vec4 avg=_ac_tex((cell+0.5)/grid);\n    float y=dot(avg.rgb,vec3(0.299,0.587,0.114));\n    float v=0.0;\n    if(y>0.2)v=smoothstep(0.4,0.3,distance(inner,vec2(0.5)));\n    if(y>0.4)v=max(v,step(0.4,1.0-abs(inner.y-0.5)*2.0)*step(0.1,inner.x)*step(inner.x,0.9));\n    if(y>0.6)v=max(v,step(0.1,1.0-abs(inner.x-inner.y)-0.1)+step(0.1,1.0-abs(1.0-inner.x-inner.y)-0.1));\n    if(y>0.8)v=1.0;\n    fragColor=vec4(vec3(v),avg.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

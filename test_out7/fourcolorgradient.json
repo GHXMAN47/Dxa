@@ -1,0 +1,108 @@
+{
+ "id": "fourcolorgradient",
+ "name": "Fourcolorgradient",
+ "description": "",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "color1",
+   "label": "Color1",
+   "type": "color",
+   "default": "#ffff0000"
+  },
+  {
+   "id": "offset1",
+   "label": "Position1",
+   "type": "point",
+   "default": [
+    0,
+    -500
+   ],
+   "step": 1
+  },
+  {
+   "id": "color2",
+   "label": "Color2",
+   "type": "color",
+   "default": "#ff00ff00"
+  },
+  {
+   "id": "offset2",
+   "label": "Position2",
+   "type": "point",
+   "default": [
+    500,
+    -500
+   ],
+   "step": 1
+  },
+  {
+   "id": "color3",
+   "label": "Color3",
+   "type": "color",
+   "default": "#ff0000ff"
+  },
+  {
+   "id": "offset3",
+   "label": "Position3",
+   "type": "point",
+   "default": [
+    500,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "color4",
+   "label": "Color4",
+   "type": "color",
+   "default": "#ffff00ff"
+  },
+  {
+   "id": "offset4",
+   "label": "Position4",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "blend",
+   "label": "Blend",
+   "type": "float",
+   "default": 1,
+   "min": 0.25,
+   "max": 2,
+   "step": 0.001,
+   "percent": true,
+   "slider": true
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 0.75,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "blendMode",
+   "label": "Blendmode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Normal",
+    "Multiply",
+    "Screen"
+   ]
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nlayout(color) uniform half4 color1;\nuniform float2 offset1;\nlayout(color) uniform half4 color2;\nuniform float2 offset2;\nlayout(color) uniform half4 color3;\nuniform float2 offset3;\nlayout(color) uniform half4 color4;\nuniform float2 offset4;\nuniform float blend;\nuniform float alpha;\nuniform int blendMode;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat gradientNoise(in vec2 uv){\n    const vec3 magic=vec3(0.06711056,0.00583715,52.9829189);\n    return fract(magic.z*fract(dot(uv,magic.xy)));\n}\nvoid _ac_main(){\n    vec4 texColor=_ac_tex(acScreenNorm);\n    vec2 st=acLayerNorm;\n    vec2 pos=(offset1*vec2(1,-1))/500.0;\n    float t1=length(st-pos);\n    pos=(offset2*vec2(1,-1))/500.0;\n    float t2=length(st-pos);\n    pos=(offset3*vec2(1,-1))/500.0;\n    float t3=length(st-pos);\n    pos=(offset4*vec2(1,-1))/500.0;\n    float t4=length(st-pos);\n    vec4 color=vec4(0.0,0.0,0.0,0.0);\n    float sw_t1=smoothstep(0.0,1.0,clamp((1.0-t1),0.0,1.0));\n    float sw_t2=smoothstep(0.0,1.0,clamp((1.0-t2),0.0,1.0));\n    float sw_t3=smoothstep(0.0,1.0,clamp((1.0-t3),0.0,1.0));\n    float sw_t4=smoothstep(0.0,1.0,clamp((1.0-t4),0.0,1.0));\n    color+=color1*pow(sw_t1,1.0/blend);\n    color+=color2*pow(sw_t2,1.0/blend);\n    color+=color3*pow(sw_t3,1.0/blend);\n    color+=color4*pow(sw_t4,1.0/blend);\n    float somaPesos=sw_t1+sw_t2+sw_t3+sw_t4;\n    if(somaPesos>1e-4){\n        color/=somaPesos;\n    }\n    else {\n        color=(color1+color2+color3+color4)*0.25;\n    }\n    color.a=1.0;\n    color+=(1.0/255.0)*gradientNoise(st)-(0.5/255.0);\n    vec4 result;\n    if(blendMode==1){\n        result=vec4((texColor.rgb/max(texColor.a,1e-5))*color.rgb,1.0)*texColor.a;\n    }\n    else if(blendMode==2){\n        result=vec4(1.0-((1.0-(texColor.rgb/max(texColor.a,1e-5)))*(1.0-color.rgb)),1.0)*texColor.a;\n    }\n    else {\n        result=vec4(color.rgb,1.0)*texColor.a;\n    }\n    _ac_out=mix(texColor,result,alpha);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

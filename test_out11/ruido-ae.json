@@ -1,0 +1,34 @@
+{
+ "id": "ruido-ae",
+ "name": "Ruido (AE)",
+ "description": "O Noise do After Effects: o mesmo ruído, pixel a pixel e quadro a quadro, com quantidade, cor e corte.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "amountOfNoise",
+   "label": "Amount of Noise",
+   "type": "float",
+   "default": 25,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "useColorNoise_on",
+   "label": "Use Color Noise",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "clipResult_on",
+   "label": "Clip Result Values",
+   "type": "switch",
+   "default": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float amountOfNoise;\nuniform float useColorNoise_on;\nuniform float clipResult_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _nova_texelFetch(int texUnit, ivec2 uv, int level) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nfloat4 _nova_texelFetch(int texUnit, ivec2 uv) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nint _nova_mod_int(int a, int b) { return int(mod(float(a), float(b))); }\nconst int BASE=0x221bc8b1,PASSO=0x15d289b1;\nint misturar(int x){\n    x=(x>>22^x)*0x11;\n    x=(x>>9^x)*0x401;\n    return (x>>2^x)*0x81;\n}\nint tabela (int i,int j, int semente, int amt){\n    int l=misturar(BASE+int(i)*PASSO);\n    int c=misturar(BASE+int(j)*PASSO);\n    int v=((l>>12^semente^l)*0x41c64e6d+0x3039^(c>>12^c))*PASSO+BASE;\n    v=misturar(v);\n    return int((((v>>12^v)>>16)*int(amt))>>16);\n}\nint canal(int entrada,int v){\n    int o=entrada+v;\n    return (clipResult_on>0.5)?_nova_clamp_int(o,0,255):(o&255);\n}\nvoid _ac_main (float2 acScreenNorm, float acTime, int semente, int amt){\n    ivec2 buf=ivec2(size+0.5);\n    ivec2 aqui=ivec2(floor(acScreenNorm*size));\n    vec4 fonte=_nova_texelFetch(0,aqui,0);\n    int p16=int(floor(amountOfNoise*65536.0+0.5));\n    int q=(p16/100)*255;\n    amt=q>>16;\n    int desloc=-(q>>17);\n    ivec2 tam=_nova_clamp_ivec2(ivec2(floor(acCamada*vec2(buf)+0.5)),ivec2(1),buf);\n    ivec2 local=aqui-(buf-tam)/2;\n    if(amt==0||any(lessThan(local,ivec2(0)))||any(greaterThanEqual(local,tam))){\n        fragColor=fonte;\n        return;\n    }\n    ivec2 pix=ivec2(local.x,acEntradaDePe==1?tam.y-1-local.y:local.y);\n    float dq=acFrameDuration>0.0?acFrameDuration:1.0/30.0;\n    int quadro=int(floor(max(acTime,0.0)/dq+0.001));\n    semente=int(quadro)*1024;\n    int a=pix.x/257,b=_nova_mod_int(pix.x, 257),c=pix.y/257,d=_nova_mod_int(pix.y, 257);\n    int s=_nova_mod_int(((tabela(a,b, semente, amt)+1)*d), 257);\n    int l=_nova_mod_int(((tabela(c,d, semente, amt)+1)*b), 257);\n    int v1=tabela(l,s, semente, amt)+desloc;\n    int v2=v1,v3=v1;\n    if((useColorNoise_on>0.5)){\n        int s2=_nova_mod_int((s+1), 257);\n        v2=tabela(s2,l, semente, amt)+desloc;\n        v3=tabela(_nova_mod_int((s2+2), 257),l, semente, amt)+desloc;\n    }\n    ivec3 n=ivec3(floor(clamp(fonte.rgb,0.0,1.0)*255.0+0.5));\n    fragColor=vec4(vec3(canal(n.r,v1),canal(n.g,v2),canal(n.b,v3))/255.0,fonte.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    int semente = int(0);\n    int amt = int(0);\n    _ac_main(acScreenNorm, acTime, semente, amt);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,39 @@
+{
+ "id": "bit-crush",
+ "name": "Bit Crush",
+ "description": "Quantises each channel to N levels and optionally posterises the alpha. Digital degradation with control.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "levels",
+   "label": "Levels",
+   "type": "float",
+   "default": 8,
+   "min": 2,
+   "max": 64,
+   "step": 1,
+   "section": "Bit Crush"
+  },
+  {
+   "id": "mono_on",
+   "label": "Crush Luma Only",
+   "type": "switch",
+   "default": false,
+   "section": "Bit Crush"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float levels;\nuniform float mono_on;\nuniform float mixAmt;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    float a=max(src.a,1e-4);\n    vec3 c=src.rgb/a;\n    float n=max(levels,2.0)-1.0;\n    vec3 q;\n    if((mono_on>0.5)){\n        float l=floor(gmLum(c)*n+0.5)/n;\n        q=vec3(l);\n    }\n    else {\n        q=floor(c*n+0.5)/n;\n    }\n    vec3 col=mix(c,q,mixAmt);\n    _ac_out=vec4(col*a,a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

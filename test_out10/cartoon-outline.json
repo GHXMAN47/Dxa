@@ -1,0 +1,60 @@
+{
+ "id": "cartoon-outline",
+ "name": "Cartoon Outline",
+ "description": "Creates a black outline around edges with customizable width and intensity",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "outlineWidth",
+   "label": "Width",
+   "type": "float",
+   "default": 2,
+   "min": 0.5,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "outlineIntensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1,
+   "min": 0.1,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "outlineColor",
+   "label": "Color",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "edgeThreshold",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.01,
+   "max": 0.5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "smoothEdges_on",
+   "label": "Smooth",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "preserveOriginal_on",
+   "label": "Preserve Original",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float outlineWidth;\nuniform float outlineIntensity;\nlayout(color) uniform half4 outlineColor;\nuniform float edgeThreshold;\nuniform float smoothEdges_on;\nuniform float preserveOriginal_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvec3 rgb2gray(vec3 c){\n    return vec3(dot(c,vec3(0.299,0.587,0.114)));\n}\nfloat sobelEdge(vec2 uv,float threshold){\n    float s=outlineWidth*0.001;\n    float gx=0.0;\n    float gy=0.0;\n    float tl=rgb2gray(_ac_tex(uv+vec2(-s,-s)).rgb).r;\n    float tm=rgb2gray(_ac_tex(uv+vec2(0.0,-s)).rgb).r;\n    float tr=rgb2gray(_ac_tex(uv+vec2(s,-s)).rgb).r;\n    float ml=rgb2gray(_ac_tex(uv+vec2(-s,0.0)).rgb).r;\n    float mr=rgb2gray(_ac_tex(uv+vec2(s,0.0)).rgb).r;\n    float bl=rgb2gray(_ac_tex(uv+vec2(-s,s)).rgb).r;\n    float bm=rgb2gray(_ac_tex(uv+vec2(0.0,s)).rgb).r;\n    float br=rgb2gray(_ac_tex(uv+vec2(s,s)).rgb).r;\n    gx=-tl-2.0*ml-bl+tr+2.0*mr+br;\n    gy=-tl-2.0*tm-tr+bl+2.0*bm+br;\n    float edge=sqrt(gx*gx+gy*gy);\n    return smoothstep(threshold,threshold*2.0,edge);\n}\nfloat advancedEdge(vec2 uv,float threshold){\n    float edge1=sobelEdge(uv,threshold);\n    float s2=outlineWidth*0.002;\n    float center=rgb2gray(_ac_tex(uv).rgb).r;\n    float edge2=0.0;\n    for(int i=0; i<8; i++){\n        float angle=float(i)*3.14159/4.0;\n        vec2 offset=vec2(cos(angle),sin(angle))*s2;\n        float sample_=rgb2gray(_ac_tex(uv+offset).rgb).r;\n        edge2+=abs(center-sample_);\n    }\n    edge2/=8.0;\n    return max(edge1,smoothstep(threshold*0.5,threshold,edge2));\n}\nvoid _ac_main (float2 acScreenNorm){\n    vec2 uv=acScreenNorm;\n    vec4 originalColor=_ac_tex(uv);\n    float edge=advancedEdge(uv,edgeThreshold);\n    if((smoothEdges_on>0.5)){\n        edge=smoothstep(0.0,1.0,edge*outlineIntensity);\n    }\n    else {\n        edge=step(0.1,edge*outlineIntensity);\n    }\n    vec4 outline=vec4(outlineColor.rgb,outlineColor.a*edge);\n    vec4 result;\n    if((preserveOriginal_on>0.5)){\n        result=mix(originalColor,outline,outline.a);\n    }\n    else {\n        result=mix(originalColor,outline,edge);\n    }\n    result.a=originalColor.a;\n    _ac_out=result;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

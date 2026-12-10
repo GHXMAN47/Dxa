@@ -1,0 +1,57 @@
+{
+ "id": "particles-dissolve",
+ "name": "particles Dissolve",
+ "description": "Granular particle dissolve with 3D travel",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "progress",
+   "label": "Dissolve Progress",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 2,
+   "step": 0.01
+  },
+  {
+   "id": "density",
+   "label": "Particle Density",
+   "type": "float",
+   "default": 400,
+   "min": 20,
+   "max": 400,
+   "step": 1
+  },
+  {
+   "id": "size_",
+   "label": "Particle Size",
+   "type": "float",
+   "default": 1.35,
+   "min": 0.5,
+   "max": 10,
+   "step": 0.05
+  },
+  {
+   "id": "zDist",
+   "label": "Z Travel Distance",
+   "type": "float",
+   "default": 1.4,
+   "min": -5,
+   "max": 5,
+   "step": 0.05
+  },
+  {
+   "id": "scatter",
+   "label": "Scatter Amount",
+   "type": "float",
+   "default": 5,
+   "min": 0,
+   "max": 5,
+   "step": 0.05
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float progress;\nuniform float density;\nuniform float size_;\nuniform float zDist;\nuniform float scatter;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvec3 hash3(vec2 p){\n    vec3 q=vec3(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)),dot(p,vec2(419.2,371.9)));\n    return fract(sin(q)*43758.5453);\n}\nfloat gradientNoise(vec2 p){\n    vec2 i=floor(p);\n    vec2 f=fract(p);\n    vec2 u=f*f*(3.0-2.0*f);\n    float n=mix(mix(dot(-1.0+2.0*hash3(i).xy,f-vec2(0.0,0.0)),dot(-1.0+2.0*hash3(i+vec2(1.0,0.0)).xy,f-vec2(1.0,0.0)),u.x),mix(dot(-1.0+2.0*hash3(i+vec2(0.0,1.0)).xy,f-vec2(0.0,1.0)),dot(-1.0+2.0*hash3(i+vec2(1.0,1.0)).xy,f-vec2(1.0,1.0)),u.x),u.y);\n    return 0.5+0.5*n;\n}\nfloat fbm(vec2 p){\n    float v=0.0;\n    float amp=0.5;\n    float freq=1.0;\n    for(int i=0; i<4; i++){\n        v+=amp*gradientNoise(p*freq);\n        freq*=2.0;\n        amp*=0.5;\n    }\n    return v;\n}\nvoid _ac_main(){\n    vec2 iResolution=acScreenSize;\n    vec2 fragCoord=acScreenNorm*iResolution;\n    vec2 uv=fragCoord/iResolution;\n    float aspect=iResolution.x/iResolution.y;\n    float noiseScale=3.0;\n    float dissolveMap=fbm(uv*vec2(aspect,1.0)*noiseScale+10.0);\n    float t=progress*1.6;\n    float solidAlpha=smoothstep(t-0.05,t+0.05,dissolveMap);\n    vec3 finalColor=vec3(0.0);\n    if(solidAlpha>0.001){\n        vec3 imgCol=_ac_tex(uv).rgb;\n        finalColor=imgCol*solidAlpha;\n    }\n    float gridDim=density;\n    vec2 dims=vec2(gridDim*aspect,gridDim);\n    vec2 cellSize=1.0/dims;\n    vec2 id=floor(uv*dims);\n    int range=2;\n    for(int y=-2; y<=2; y++){\n        {\n            int x=-2;\n            for(int _ac_l1=0; _ac_l1<6; _ac_l1++){\n                if(_ac_l1>0){\n                    x++;\n                }\n                if(!(x<=2))break;\n                {\n                    vec2 offset=vec2(float(x),float(y));\n                    vec2 neighborID=id+offset;\n                    vec2 origin=(neighborID+0.5)*cellSize;\n                    vec3 rnd=hash3(neighborID);\n                    float pThreshold=fbm(origin*vec2(aspect,1.0)*noiseScale+10.0);\n                    if(t<pThreshold){\n                        continue;\n                    }\n                    float age=t-pThreshold;\n                    float z=1.0+(age*zDist);\n                    if(z<0.05){\n                        continue;\n                    }\n                    if(z>1.0&&solidAlpha>0.5){\n                        continue;\n                    }\n                    vec2 flow=vec2(gradientNoise(neighborID*0.1+age),gradientNoise(neighborID*0.1+age+100.0))-0.5;\n                    vec2 jitter=rnd.xy-0.5;\n                    vec2 posOffset=(flow*0.8+jitter*0.2)*scatter*age;\n                    vec2 worldPos=(origin-0.5)*aspect;\n                    worldPos+=posOffset;\n                    vec2 projectedPos=worldPos/z;\n                    projectedPos.x/=aspect;\n                    vec2 screenPos=projectedPos+0.5;\n                    vec2 diff=uv-screenPos;\n                    diff.x*=aspect;\n                    float dist=length(diff);\n                    float pSize=size_*(0.8+0.4*rnd.z);\n                    float radius=(0.5*pSize)/density/z;\n                    float alpha=1.0-smoothstep(radius*0.5,radius,dist);\n                    if(alpha>0.0){\n                        vec3 pCol=_ac_tex(origin).rgb;\n                        float distFade=1.0;\n                        if(z>1.0){\n                            distFade=1.0/(1.0+age*2.0);\n                        }\n                        else {\n                            distFade=smoothstep(0.05,0.3,z);\n                        }\n                        alpha*=distFade;\n                        finalColor=mix(finalColor,pCol,alpha);\n                    }\n                }\n            }\n        }\n    }\n    _ac_out=vec4(finalColor,1.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenSize, acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

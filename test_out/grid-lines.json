@@ -1,0 +1,69 @@
+{
+ "id": "grid-lines",
+ "name": "Grid Lines",
+ "description": "A clean technical grid with independent line counts, thickness and colour. Add a scroll for a HUD.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "cols",
+   "label": "Columns",
+   "type": "float",
+   "default": 16,
+   "min": 2,
+   "max": 100,
+   "step": 1,
+   "section": "Grid"
+  },
+  {
+   "id": "rows",
+   "label": "Rows",
+   "type": "float",
+   "default": 9,
+   "min": 2,
+   "max": 100,
+   "step": 1,
+   "section": "Grid"
+  },
+  {
+   "id": "thickness",
+   "label": "Thickness",
+   "type": "float",
+   "default": 0.02,
+   "min": 0.002,
+   "max": 0.2,
+   "step": 0.002,
+   "section": "Grid"
+  },
+  {
+   "id": "lineColor",
+   "label": "Line Colour",
+   "type": "color",
+   "default": "#ff35e0c0",
+   "section": "Grid"
+  },
+  {
+   "id": "scroll",
+   "label": "Scroll Speed",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 10,
+   "step": 0.05,
+   "section": "Grid"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float cols;\nuniform float rows;\nuniform float thickness;\nlayout(color) uniform half4 lineColor;\nuniform float scroll;\nuniform float mixAmt;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    float a=max(src.a,1e-4);\n    vec3 c=src.rgb/a;\n    vec2 p=uv*vec2(cols,rows)+vec2(0.0,acTime*scroll);\n    vec2 g=abs(fract(p)-0.5);\n    vec2 l=smoothstep(0.5-thickness,0.5,g);\n    float line=max(l.x,l.y);\n    vec3 col=mix(c,lineColor.rgb,line*mixAmt);\n    _ac_out=vec4(clamp(col,0.0,1.0)*a,a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

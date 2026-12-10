@@ -1,0 +1,112 @@
+{
+ "id": "old-movie2-nv",
+ "name": "Old Movie2 (NV)",
+ "description": "NodeVideo Asset Store effect 'old_movie2', decompiled do bundle .unity3d.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "_use_inner_mask",
+   "label": "Use Inner Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_b_clip_mask",
+   "label": "B Clip Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_show_inner_mask",
+   "label": "Show Inner Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_black_white",
+   "label": "Black White",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_lines_flicker",
+   "label": "Lines Flicker",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_grain",
+   "label": "Grain",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_brightness",
+   "label": "Brightness",
+   "type": "float",
+   "default": 2,
+   "min": -1,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_vignetting",
+   "label": "Vignetting",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_amount",
+   "label": "Amount",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 4,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_blend",
+   "label": "Blend",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float _use_inner_mask;\nuniform float _b_clip_mask;\nuniform float _show_inner_mask;\nuniform float _black_white;\nuniform float _lines_flicker;\nuniform float _grain;\nuniform float _brightness;\nuniform float _vignetting;\nuniform float _amount;\nuniform float _blend;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nbool u_xlatb1;\nvoid _ac_main (float2 acScreenNorm, float acTime, vec4 u_xlat0, vec4 u_xlat1, vec4 u_xlat2, bvec2 u_xlatb2, vec4 u_xlat3, vec4 u_xlat4, vec4 u_xlat5, float u_xlat7, bvec2 u_xlatb7, vec2 u_xlat8, vec2 u_xlat9, vec2 u_xlat13, vec2 u_xlat14, bvec2 u_xlatb14, float u_xlat15, float u_xlat19){\n    u_xlat0=_ac_tex(acScreenNorm.xy);\n    u_xlatb1=int(_black_white)==1;\n    if(u_xlatb1){\n        u_xlat1.x=dot(vec3(0.212599993,0.715200007,0.0722000003),u_xlat0.xyz);\n        u_xlat7=u_xlat0.y+u_xlat0.x;\n        u_xlat7=u_xlat0.z+u_xlat7;\n        u_xlat2.y=u_xlat7*0.333299994;\n        u_xlatb7.xy=equal(ivec4(int(_lines_flicker),int(_grain),int(_lines_flicker),int(_lines_flicker)),ivec4(1,1,0,0)).xy;\n        u_xlat14.xy=vec2(vec2(acTime,acTime))*vec2(9.99999975e-06,0.100000001);\n        u_xlat19=sin(u_xlat14.x);\n        u_xlat19=u_xlat19*2.42000008;\n        u_xlat19=fract(u_xlat19);\n        u_xlat3.x=u_xlat19+acScreenNorm.x;\n        u_xlat19=u_xlat3.x*21.5+10.2399998;\n        u_xlat4.x=u_xlat19*72.2040024;\n        u_xlat4.y=168.84906;\n        u_xlat3.y=0.5;\n        u_xlat19=dot(u_xlat3.xy,u_xlat4.xy);\n        u_xlat19=u_xlat19*1.53199995;\n        u_xlat19=sin(u_xlat19);\n        u_xlat19=u_xlat19*412.240997;\n        u_xlat19=fract(u_xlat19);\n        u_xlat19=(-u_xlat19)+u_xlat3.x;\n        u_xlat14.x=_amount+1.0;\n        u_xlat14.x=200.0/u_xlat14.x;\n        u_xlat19=abs(u_xlat19)*u_xlat14.x;\n        u_xlat19=clamp(u_xlat19,0.0,1.0);\n        u_xlat3.z=u_xlat19*u_xlat2.y;\n        u_xlat2.x=acScreenNorm.x;\n        u_xlat2.xy=(u_xlatb7.x)?u_xlat3.xz:u_xlat2.xy;\n        u_xlat7=fract(u_xlat14.y);\n        u_xlat2.z=u_xlat7+acScreenNorm.y;\n        u_xlat7=u_xlat2.y*0.800000012;\n        u_xlat3.xy=u_xlat2.xz*vec2(21.5,1.83000004)+vec2(10.2399998,1.42349994);\n        u_xlat3.xy=u_xlat3.xy*vec2(72.2040024,72.2040024);\n        u_xlat19=dot(u_xlat2.xz,u_xlat3.xy);\n        u_xlat19=u_xlat19*1.53199995;\n        u_xlat19=sin(u_xlat19);\n        u_xlat19=u_xlat19*412.240997;\n        u_xlat19=fract(u_xlat19);\n        u_xlat7=u_xlat19*0.200000003+u_xlat7;\n        u_xlat7=(u_xlatb7.y)?u_xlat7:u_xlat2.y;\n        u_xlat13.xy=log2(acScreenNorm.xy);\n        u_xlat13.xy=u_xlat13.xy*vec2(20.0,20.0);\n        u_xlat13.xy=exp2(u_xlat13.xy);\n        u_xlat13.xy=min(u_xlat13.xy,vec2(1.0,1.0));\n        u_xlat2.xy=(-acScreenNorm.xy)+vec2(1.0,1.0);\n        u_xlat2.xy=log2(u_xlat2.xy);\n        u_xlat2.xy=u_xlat2.xy*vec2(20.0,20.0);\n        u_xlat2.xy=exp2(u_xlat2.xy);\n        u_xlat2.xy=min(u_xlat2.xy,vec2(1.0,1.0));\n        u_xlat13.xy=u_xlat13.xy+u_xlat2.xy;\n        u_xlat7=(-u_xlat13.x)*_vignetting+u_xlat7;\n        u_xlat7=(-u_xlat13.y)*_vignetting+u_xlat7;\n        u_xlat1.x=u_xlat1.x*u_xlat7;\n        u_xlat1.xyz=u_xlat1.xxx*vec3(vec3(_brightness,_brightness,_brightness));\n    }\n    else {\n        u_xlat2.x=u_xlat0.y+u_xlat0.x;\n        u_xlat2.x=u_xlat0.z+u_xlat2.x;\n        u_xlat2.y=u_xlat2.x*0.333299994;\n        u_xlatb14.xy=equal(ivec4(int(_lines_flicker),int(_grain),int(_lines_flicker),int(_grain)),ivec4(1,1,1,1)).xy;\n        u_xlat3.xy=vec2(vec2(acTime,acTime))*vec2(9.99999975e-06,0.100000001);\n        u_xlat3.x=sin(u_xlat3.x);\n        u_xlat3.x=u_xlat3.x*2.42000008;\n        u_xlat3.x=fract(u_xlat3.x);\n        u_xlat4.x=u_xlat3.x+acScreenNorm.x;\n        u_xlat3.x=u_xlat4.x*21.5+10.2399998;\n        u_xlat5.x=u_xlat3.x*72.2040024;\n        u_xlat5.y=168.84906;\n        u_xlat4.y=0.5;\n        u_xlat3.x=dot(u_xlat4.xy,u_xlat5.xy);\n        u_xlat3.x=u_xlat3.x*1.53199995;\n        u_xlat3.x=sin(u_xlat3.x);\n        u_xlat3.x=u_xlat3.x*412.240997;\n        u_xlat3.x=fract(u_xlat3.x);\n        u_xlat3.x=(-u_xlat3.x)+u_xlat4.x;\n        u_xlat15=_amount+1.0;\n        u_xlat15=200.0/u_xlat15;\n        u_xlat3.x=u_xlat15*abs(u_xlat3.x);\n        u_xlat3.x=clamp(u_xlat3.x,0.0,1.0);\n        u_xlat4.z=u_xlat2.y*u_xlat3.x;\n        u_xlat2.x=acScreenNorm.x;\n        u_xlat2.xy=(u_xlatb14.x)?u_xlat4.xz:u_xlat2.xy;\n        u_xlat3.x=fract(u_xlat3.y);\n        u_xlat2.z=u_xlat3.x+acScreenNorm.y;\n        u_xlat3.x=u_xlat2.y*0.800000012;\n        u_xlat9.xy=u_xlat2.xz*vec2(21.5,1.83000004)+vec2(10.2399998,1.42349994);\n        u_xlat9.xy=u_xlat9.xy*vec2(72.2040024,72.2040024);\n        u_xlat2.x=dot(u_xlat2.xz,u_xlat9.xy);\n        u_xlat2.x=u_xlat2.x*1.53199995;\n        u_xlat2.x=sin(u_xlat2.x);\n        u_xlat2.x=u_xlat2.x*412.240997;\n        u_xlat2.x=fract(u_xlat2.x);\n        u_xlat2.x=u_xlat2.x*0.200000003+u_xlat3.x;\n        u_xlat2.x=(u_xlatb14.y)?u_xlat2.x:u_xlat2.y;\n        u_xlat8.xy=log2(acScreenNorm.xy);\n        u_xlat8.xy=u_xlat8.xy*vec2(20.0,20.0);\n        u_xlat8.xy=exp2(u_xlat8.xy);\n        u_xlat8.xy=min(u_xlat8.xy,vec2(1.0,1.0));\n        u_xlat3.xy=(-acScreenNorm.xy)+vec2(1.0,1.0);\n        u_xlat3.xy=log2(u_xlat3.xy);\n        u_xlat3.xy=u_xlat3.xy*vec2(20.0,20.0);\n        u_xlat3.xy=exp2(u_xlat3.xy);\n        u_xlat3.xy=min(u_xlat3.xy,vec2(1.0,1.0));\n        u_xlat8.xy=u_xlat8.xy+u_xlat3.xy;\n        u_xlat2.x=(-u_xlat8.x)*_vignetting+u_xlat2.x;\n        u_xlat2.x=(-u_xlat8.y)*_vignetting+u_xlat2.x;\n        u_xlat2.xyz=u_xlat0.xyz*u_xlat2.xxx;\n        u_xlat1.xyz=u_xlat2.xyz*vec3(vec3(_brightness,_brightness,_brightness));\n    }\n    u_xlat1.w=u_xlat0.w;\n    u_xlat2=u_xlat0+(-u_xlat1);\n    u_xlat1=vec4(vec4(_blend,_blend,_blend,_blend))*u_xlat2+u_xlat1;\n    if(int(_use_inner_mask)!=0){\n        u_xlatb2.xy=equal(ivec4(int(_show_inner_mask),int(_b_clip_mask),int(_show_inner_mask),int(_show_inner_mask)),ivec4(1,1,0,0)).xy;\n        u_xlat3=(u_xlatb2.x)?vec4(1.0,0.0,1.0,1.0):u_xlat1;\n        u_xlat4=_ac_tex(acScreenNorm.xy);\n        u_xlat5=(-u_xlat4)+vec4(1.0,1.0,1.0,1.0);\n        u_xlat0=u_xlat0*u_xlat5;\n        u_xlat0=u_xlat3*u_xlat4+u_xlat0;\n        u_xlat2.x=u_xlat4.x*u_xlat0.w;\n        fragColor.w=(u_xlatb2.y)?u_xlat2.x:u_xlat0.w;\n        fragColor.xyz=u_xlat0.xyz;\n    }\n    else {\n        fragColor=u_xlat1;\n    }\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    vec4 u_xlat0 = vec4(0);\n    vec4 u_xlat1 = vec4(0);\n    vec4 u_xlat2 = vec4(0);\n    bvec2 u_xlatb2 = bvec2(0);\n    vec4 u_xlat3 = vec4(0);\n    vec4 u_xlat4 = vec4(0);\n    vec4 u_xlat5 = vec4(0);\n    float u_xlat7 = float(0);\n    bvec2 u_xlatb7 = bvec2(0);\n    vec2 u_xlat8 = vec2(0);\n    vec2 u_xlat9 = vec2(0);\n    vec2 u_xlat13 = vec2(0);\n    vec2 u_xlat14 = vec2(0);\n    bvec2 u_xlatb14 = bvec2(0);\n    float u_xlat15 = float(0);\n    float u_xlat19 = float(0);\n    _ac_main(acScreenNorm, acTime, u_xlat0, u_xlat1, u_xlat2, u_xlatb2, u_xlat3, u_xlat4, u_xlat5, u_xlat7, u_xlatb7, u_xlat8, u_xlat9, u_xlat13, u_xlat14, u_xlatb14, u_xlat15, u_xlat19);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

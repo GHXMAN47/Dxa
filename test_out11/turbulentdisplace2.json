@@ -1,0 +1,122 @@
+{
+ "id": "turbulentdisplace2",
+ "name": "Turbulentdisplace2",
+ "description": "",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "parr",
+   "label": "Parallax",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "position",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "intensity",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.25,
+   "min": 0,
+   "max": 2.5,
+   "step": 0.001
+  },
+  {
+   "id": "evolution",
+   "label": "Evolution",
+   "type": "float",
+   "default": 0,
+   "min": -50,
+   "max": 50,
+   "step": 0.01
+  },
+  {
+   "id": "direction_ix",
+   "label": "Direction",
+   "type": "choice",
+   "default": 2,
+   "options": [
+    "φ",
+    "r",
+    "φr",
+    "X",
+    "Y",
+    "XY"
+   ]
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1,
+   "min": 0.01,
+   "max": 50,
+   "step": 0.01
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "float",
+   "default": 0,
+   "min": -50,
+   "max": 50,
+   "step": 0.01
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 5,
+   "step": 0.01
+  },
+  {
+   "id": "singleAxis_on",
+   "label": "Constrain Sample",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "screenSpace_on",
+   "label": "Screenspace",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "octaves",
+   "label": "Octaves",
+   "type": "float",
+   "default": 6,
+   "min": 1,
+   "max": 9,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "offs",
+   "label": "Offset",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.001
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float2 parr;\nuniform float2 position;\nuniform float intensity;\nuniform float evolution;\nuniform float direction_ix;\nint _ac_direction(int k) { if (k == 0) return 5; if (k == 1) return 3; if (k == 2) return 4; if (k == 3) return 0; if (k == 4) return 1; return 2; }\nuniform float scale;\nuniform float stretch;\nuniform float seed;\nuniform float singleAxis_on;\nuniform float screenSpace_on;\nuniform float octaves;\nuniform float offs;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat2 _ac_layerToNorm(float2 uv) { float3 a = fromLayer * float3(float2(uv.x, 1.0 - uv.y) * layer, 1.0); return _ac_norm(a.xy / a.z - visible.xy); }\nvec3 mod289(vec3 x){\n    return x-floor(x*(1.0/289.0))*289.0;\n}\nvec2 mod289(vec2 x){\n    return x-floor(x*(1.0/289.0))*289.0;\n}\nvec4 mod289(vec4 x){\n    return x-floor(x*(1.0/289.0))*289.0;\n}\nvec3 permute(vec3 x){\n    return mod289(((x*34.0)+1.0)*x);\n}\nvec4 permute(vec4 x){\n    return mod289(((x*34.0)+1.0)*x);\n}\nvec4 taylorInvSqrt(vec4 r){\n    return 1.79284291400159-0.85373472095314*r;\n}\nfloat snoise(vec3 v){\n    const vec2 C=vec2(1.0/6.0,1.0/3.0);\n    const vec4 D=vec4(0.0,0.5,1.0,2.0);\n    vec3 i=floor(v+dot(v,C.yyy));\n    vec3 x0=v-i+dot(i,C.xxx);\n    vec3 g=step(x0.yzx,x0.xyz);\n    vec3 l=1.0-g;\n    vec3 i1=min(g.xyz,l.zxy);\n    vec3 i2=max(g.xyz,l.zxy);\n    vec3 x1=x0-i1+C.xxx;\n    vec3 x2=x0-i2+C.yyy;\n    vec3 x3=x0-D.yyy;\n    i=mod289(i);\n    vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));\n    float n_=0.142857142857;\n    vec3 ns=n_*D.wyz-D.xzx;\n    vec4 j=p-49.0*floor(p*ns.z*ns.z);\n    vec4 x_=floor(j*ns.z);\n    vec4 y_=floor(j-7.0*x_);\n    vec4 x=x_*ns.x+ns.yyyy;\n    vec4 y=y_*ns.x+ns.yyyy;\n    vec4 h=1.0-abs(x)-abs(y);\n    vec4 b0=vec4(x.xy,y.xy);\n    vec4 b1=vec4(x.zw,y.zw);\n    vec4 s0=floor(b0)*2.0+1.0;\n    vec4 s1=floor(b1)*2.0+1.0;\n    vec4 sh=-step(h,vec4(0.0));\n    vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;\n    vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;\n    vec3 p0=vec3(a0.xy,h.x);\n    vec3 p1=vec3(a0.zw,h.y);\n    vec3 p2=vec3(a1.xy,h.z);\n    vec3 p3=vec3(a1.zw,h.w);\n    vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));\n    p0*=norm.x;\n    p1*=norm.y;\n    p2*=norm.z;\n    p3*=norm.w;\n    vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0);\n    m=m*m;\n    return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));\n}\nfloat snoise(vec2 v){\n    const vec4 C=vec4(0.211324865405187,0.366025403784439,-0.577350269189626,0.024390243902439);\n    vec2 i=floor(v+dot(v,C.yy));\n    vec2 x0=v-i+dot(i,C.xx);\n    vec2 i1=vec2(0.0);\n    i1=(x0.x>x0.y)?vec2(1.0,0.0):vec2(0.0,1.0);\n    vec2 x1=x0.xy+C.xx-i1;\n    vec2 x2=x0.xy+C.zz;\n    i=mod289(i);\n    vec3 p=permute(permute(i.y+vec3(0.0,i1.y,1.0))+i.x+vec3(0.0,i1.x,1.0));\n    vec3 m=max(0.5-vec3(dot(x0,x0),dot(x1,x1),dot(x2,x2)),0.0);\n    m=m*m;\n    m=m*m;\n    vec3 x=2.0*fract(p*C.www)-1.0;\n    vec3 h=abs(x)-0.5;\n    vec3 ox=floor(x+0.5);\n    vec3 a0=x-ox;\n    m*=1.79284291400159-0.85373472095314*(a0*a0+h*h);\n    vec3 g=vec3(0.0);\n    g.x=a0.x*x0.x+h.x*x0.y;\n    g.yz=a0.yz*vec2(x1.x,x2.x)+h.yz*vec2(x1.y,x2.y);\n    return 130.0*dot(m,g);\n}\nfloat turbulence(in vec2 st,in int OCTAVES,in vec2 parallax,in float evolution){\n    float value=0.0;\n    float amplitude=0.5;\n    float frequency=0.0;\n    {\n        int i=0;\n        for(int _ac_l1=0; _ac_l1<1024; _ac_l1++){\n            if(_ac_l1>0){\n                i++;\n            }\n            if(!(i<OCTAVES))break;\n            {\n                value+=amplitude*abs(snoise(vec3(st,evolution)));\n                st*=2.0;\n                st+=parallax;\n                amplitude*=0.5;\n            }\n        }\n    }\n    return value;\n}\nvec2 l2s(vec2 v){\n    return (vec4(v,0.0,1.0)*acLayerToScreen).xy;\n}\nvoid _ac_main (float2 acScreenSize, float2 acScreenNorm, float2 acLayerSize, float2 acLayerNorm, float4x4 acLayerToScreen, int direction_v){\n    vec2 st;\n    if((screenSpace_on>0.5)){\n        st=acScreenNorm;\n        st.x*=acScreenSize.x/acScreenSize.y;\n    }\n    else {\n        st=acLayerNorm;\n        st.x*=acLayerSize.x/acLayerSize.y;\n    }\n    st+=position*vec2(-1.0,1.0)/500.0;\n    vec2 parallax=parr*vec2(-1.0,1.0)/100.0;\n    vec2 scaleVec;\n    if(stretch<0.0){\n        scaleVec=vec2(scale-stretch,scale);\n    }\n    else {\n        scaleVec=vec2(scale,scale+stretch);\n    }\n    vec2 sampleCoord;\n    if((singleAxis_on>0.5)){\n        if(direction_v==0){\n            sampleCoord=vec2(0.0,st.y-0.5);\n        }\n        else if(direction_v==1){\n            sampleCoord=vec2(st.x-0.5,0.0);\n        }\n        else if(direction_v==2){\n            sampleCoord=st-0.5;\n        }\n        else if(direction_v==4){\n            sampleCoord=st-0.5;\n        }\n        else if(direction_v==5){\n            sampleCoord=vec2(0.0,length(st-0.5));\n        }\n        else {\n            float tt=abs(atan(st.x-0.5,st.y-0.5)/6.28318)*2.0;\n            sampleCoord=vec2(tt,0.0);\n        }\n    }\n    else {\n        sampleCoord=st-0.5;\n    }\n    float p=turbulence((sampleCoord-0.5)*scaleVec+0.5,int(octaves),parallax,evolution+7391.935*seed);\n    p+=(offs-0.25);\n    p*=intensity*2.0;\n    vec2 uv=(screenSpace_on>0.5)?acScreenNorm:acLayerNorm;\n    if(direction_v==0){\n        uv.x+=p;\n    }\n    else if(direction_v==1){\n        uv.y+=p;\n    }\n    else if(direction_v==2){\n        float q=turbulence((sampleCoord)*scaleVec+0.5,int(octaves),parallax,evolution+3937.7249*(seed+6.3379));\n        q+=(offs-0.25);\n        q*=intensity*2.0;\n        uv.x+=p;\n        uv.y+=q;\n    }\n    else if(direction_v==4){\n        float q=turbulence((sampleCoord)*scaleVec+0.5,int(octaves),parallax,evolution+3937.7249*(seed+6.3379));\n        q+=(offs-0.25);\n        q*=intensity*2.0;\n        float cq=cos(q);\n        float sq=sin(q);\n        uv+=normalize(uv-0.5)*p;\n        uv*=float2x2(cq,sq,-sq,cq);\n    }\n    else if(direction_v==5){\n        float cq=cos(p);\n        float sq=sin(p);\n        uv*=float2x2(cq,sq,-sq,cq);\n    }\n    else {\n        uv+=normalize(uv-0.5)*p;\n    }\n    if(!(screenSpace_on>0.5)){\n        uv=l2s(uv);\n    }\n    _ac_out=_ac_tex(uv);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    float2 _ac_o = _ac_layerToNorm(float2(0.0));\n    float2 _ac_ex = _ac_layerToNorm(float2(1.0, 0.0)) - _ac_o;\n    float2 _ac_ey = _ac_layerToNorm(float2(0.0, 1.0)) - _ac_o;\n    float4x4 acLayerToScreen = float4x4(_ac_ex.x, _ac_ey.x, 0.0, _ac_o.x, _ac_ex.y, _ac_ey.y, 0.0, _ac_o.y, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0);\n    int direction_v = int(0);\n    direction_v = _ac_direction(int(direction_ix));\n    _ac_main(acScreenSize, acScreenNorm, acLayerSize, acLayerNorm, acLayerToScreen, direction_v);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

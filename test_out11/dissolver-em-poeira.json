@@ -1,0 +1,166 @@
+{
+ "id": "dissolver-em-poeira",
+ "name": "Dissolver em poeira",
+ "description": "A camada se rasga em veios orgânicos de poeira — não um gradiente, não uma grade de blocos.",
+ "category": "opacity",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "completion",
+   "label": "Transição (%)",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "angle",
+   "label": "Direção da varredura",
+   "type": "angle",
+   "default": 90,
+   "min": -180,
+   "max": 180,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "invert_on",
+   "label": "Inverter",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "dustScale",
+   "label": "Escala do veio",
+   "type": "float",
+   "default": 6,
+   "min": 1,
+   "max": 24,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "turbulence",
+   "label": "Ramificação",
+   "type": "float",
+   "default": 0.65,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "grainSpread",
+   "label": "Largura da poeira",
+   "type": "float",
+   "default": 0.22,
+   "min": 0,
+   "max": 0.6,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "grainDensity",
+   "label": "Densidade dos grãos",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "driftAngle",
+   "label": "Direção do vento",
+   "type": "angle",
+   "default": -90,
+   "min": -180,
+   "max": 180,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "driftStrength",
+   "label": "Força do vento",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "gravityStrength",
+   "label": "Gravidade",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "distortionSpeed",
+   "label": "Ondulação viva",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "glowColor",
+   "label": "Cor na borda",
+   "type": "color",
+   "default": "#ff7a33"
+  },
+  {
+   "id": "colorFar",
+   "label": "Cor além da borda",
+   "type": "color",
+   "default": "#ffe9a8"
+  },
+  {
+   "id": "glowAmount",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "shineAmount",
+   "label": "Faíscas",
+   "type": "float",
+   "default": 0.25,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "shineDensity",
+   "label": "Densidade das faíscas",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "showMask_on",
+   "label": "Ver a máscara",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float completion;\nuniform float angle;\nuniform float invert_on;\nuniform float dustScale;\nuniform float turbulence;\nuniform float grainSpread;\nuniform float grainDensity;\nuniform float driftAngle;\nuniform float driftStrength;\nuniform float gravityStrength;\nuniform float distortionSpeed;\nlayout(color) uniform half4 glowColor;\nlayout(color) uniform half4 colorFar;\nuniform float glowAmount;\nuniform float shineAmount;\nuniform float shineDensity;\nuniform float showMask_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat hash21(vec2 p){\n    p=fract(p*vec2(127.1,311.7));\n    p+=dot(p,p+34.23);\n    return fract(p.x*p.y);\n}\nfloat valueNoise(vec2 p){\n    vec2 cell=floor(p);\n    vec2 f=fract(p);\n    vec2 w=f*f*(3.0-2.0*f);\n    float a=hash21(cell);\n    float b=hash21(cell+vec2(1.0,0.0));\n    float c=hash21(cell+vec2(0.0,1.0));\n    float d=hash21(cell+vec2(1.0,1.0));\n    return mix(mix(a,b,w.x),mix(c,d,w.x),w.y);\n}\nconst int OITAVAS=3;\nconst float ALCANCE_DO_VOO=0.06;\nconst float TETO_DO_FBM=0.875;\nconst float GRAO_POR_TELA=340.0;\nfloat fbm(vec2 p){\n    float soma=0.0;\n    float amplitude=0.5;\n    for(int i=0; i<OITAVAS; i++){\n        soma+=amplitude*valueNoise(p);\n        p*=2.03;\n        amplitude*=0.5;\n    }\n    return soma;\n}\nfloat ruidoOrganico(vec2 p,float forca){\n    vec2 q=vec2(fbm(p),fbm(p+vec2(5.2,1.3)));\n    vec2 r=vec2(fbm(p+forca*q+vec2(1.7,9.2)),fbm(p+forca*q+vec2(8.3,2.8)));\n    return fbm(p+forca*r);\n}\nvoid _ac_main (float2 acScreenNorm, float acTime){\n    vec4 cor=_ac_tex(acScreenNorm);\n    float rad=radians(angle);\n    vec2 eixo=vec2(cos(rad),sin(rad));\n    vec2 centrado=(acScreenNorm-0.5)*vec2(acAspect,1.0);\n    float alcance=max(0.5*(acAspect*abs(eixo.x)+abs(eixo.y)),0.0001);\n    float posicaoBase=(dot(centrado,eixo)+alcance)/(2.0*alcance);\n    float progresso=clamp(completion*0.01,0.0,1.0);\n    float radVento=radians(driftAngle);\n    vec2 eixoVento=vec2(cos(radVento),sin(radVento));\n    vec2 deslocVento=eixoVento*driftStrength*progresso*0.6;\n    vec2 deslocGravidade=vec2(0.0,gravityStrength)*progresso*0.6;\n    vec2 deslocMovimento=deslocVento+deslocGravidade;\n    vec2 deslocTempo=vec2(1.0,0.7)*acTime*distortionSpeed*0.05;\n    vec2 uvRuido=acScreenNorm*dustScale+deslocMovimento+deslocTempo;\n    float forcaWarp=mix(0.4,3.5,turbulence);\n    float ruido=ruidoOrganico(uvRuido,forcaWarp)/TETO_DO_FBM;\n    float campo=mix(posicaoBase,ruido,0.7);\n    float larguraDaZona=max(grainSpread,0.0001);\n    float progressoEfetivo=progresso*(1.0+larguraDaZona*0.5);\n    float distanciaDaBorda=campo-progressoEfetivo;\n    float posicaoNaZona=clamp(distanciaDaBorda/larguraDaZona+0.5,0.0,1.0);\n    float curvaDaZona=mix(2.2,0.5,clamp(grainDensity,0.0,1.0));\n    float probabilidade=pow(posicaoNaZona,curvaDaZona);\n    vec2 idPixel=floor(acScreenNorm*vec2(acAspect,1.0)*GRAO_POR_TELA);\n    float ruidoDoPixel=hash21(idPixel);\n    float mascara=step(ruidoDoPixel,probabilidade);\n    vec3 corDaPoeiraVoando=vec3(0.0);\n    float alfaDaPoeiraVoando=0.0;\n    float idadeVoando=clamp(-distanciaDaBorda,0.0,ALCANCE_DO_VOO);\n    vec2 direcaoDoVoo=eixoVento*driftStrength+vec2(0.0,gravityStrength);\n    float forcaDoVoo=length(direcaoDoVoo);\n    if(idadeVoando>0.0&&forcaDoVoo>0.0001){\n        vec2 uvVoo=acScreenNorm-(direcaoDoVoo/forcaDoVoo)*idadeVoando*3.0;\n        vec4 amostraVoo=_ac_tex(clamp(uvVoo,0.0,1.0));\n        corDaPoeiraVoando=amostraVoo.rgb;\n        alfaDaPoeiraVoando=amostraVoo.a*(1.0-idadeVoando/ALCANCE_DO_VOO)*0.6;\n    }\n    mascara=max(mascara,alfaDaPoeiraVoando);\n    if((invert_on>0.5))mascara=1.0-mascara;\n    if((showMask_on>0.5)){\n        fragColor=vec4(vec3(mascara),1.0);\n        return;\n    }\n    vec3 corSaida=cor.rgb;\n    if(alfaDaPoeiraVoando>0.0){\n        corSaida=corDaPoeiraVoando;\n    }\n    float proximidadeDaBorda=pow(clamp(1.0-abs(mascara*2.0-1.0),0.0,1.0),3.0);\n    if(glowAmount>0.0){\n        float t=smoothstep(0.0,max(grainSpread,0.0001)*2.0,-distanciaDaBorda);\n        vec3 corDaBorda=mix(glowColor.rgb,colorFar.rgb,clamp(t,0.0,1.0));\n        corSaida=mix(corSaida,corDaBorda,proximidadeDaBorda*glowAmount);\n    }\n    if(shineAmount>0.0){\n        float quadroDaFaisca=floor(acTime*6.0);\n        vec2 celulaDaFaisca=floor(acScreenNorm*size/size*0.12);\n        float sorteio=hash21(celulaDaFaisca+quadroDaFaisca*17.0);\n        float achou=step(1.0-shineDensity*0.06,sorteio);\n        corSaida+=achou*proximidadeDaBorda*shineAmount;\n    }\n    fragColor=vec4(corSaida,cor.a*mascara);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

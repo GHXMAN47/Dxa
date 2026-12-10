@@ -1,0 +1,32 @@
+{
+ "id": "portrait-beauty-capcut",
+ "name": "Portrait Beauty (CapCut)",
+ "description": "Suavização de pele com brilho leve.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "smoothness",
+   "label": "Suavização",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "brightness",
+   "label": "Brilho",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 0.4,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float smoothness;\nuniform float brightness;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    vec2 ts=acTexelSize*2.5;\n    vec4 blur=vec4(0.0);\n    for(int x=-2; x<=2; x++){\n        for(int y=-2; y<=2; y++){\n            blur+=_ac_tex(uv+vec2(float(x),float(y))*ts);\n        }\n    }\n    blur/=25.0;\n    vec3 diff=abs(blur.rgb-src.rgb);\n    float edge=max(max(diff.r,diff.g),diff.b);\n    float keep=smoothstep(0.05,0.2,edge);\n    vec3 beauty=mix(blur.rgb,src.rgb,keep);\n    beauty=mix(src.rgb,beauty,smoothness);\n    beauty+=brightness;\n    fragColor=vec4(beauty,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,37 +1,99 @@
 Nova XML -> Dxa Scan & Skip Summary
 Total XML files: 1997
 Parsed successfully: 1997
-Convertible: 1997
+Convertible: 1345
 Existing/duplicate: 0
-Unsupported/other skipped: 0
+Unsupported/other skipped: 652
 Malformed: 0
-Single-pass convertible: 1822
-Multi-pass convertible: 175
+Single-pass convertible: 1173
+Multi-pass convertible: 172
 Compute pixel-parallel convertible (XML): 0
-Convertible with matched thumbnail: 1537
-Convertible without thumbnail: 460
-Standalone .comp compute shaders scanned: 23
+Convertible with matched thumbnail: 0
+Convertible without thumbnail: 1345
+Standalone .comp compute shaders scanned: 0
 
 Counts by skip reason:
+  mali_loop_limit: 294
+  unsupported_shader: 148
+  unsupported_compute: 82
+  mutable_global: 21
+  missing_shader: 13
+  missing_subeffect: 13
+  unsupported_pass_buffer: 5
+  unsupported_builtin:acGiroPorQuadroDoAm: 4
+  lint_error:novatojiturbulentdisplace2: sksl: mod289() arg 1 expected 'float3', got 'float4': 2
+  unsupported_builtin:acCamera3D: 2
+  unsupported_identifier:struct: 2
+  unsupported_texture_call: 2
+  lint_error:novaaedisplacementmap: sksl: shader size 11476B exceeds 10KB limit (10240B): 1
+  lint_error:novaaehuesaturation: sksl: shader size 13157B exceeds 10KB limit (10240B): 1
+  lint_error:novaaetextevo: sksl: shader size 10256B exceeds 10KB limit (10240B): 1
+  lint_error:novaambox: sksl: shader size 11113B exceeds 10KB limit (10240B): 1
+  lint_error:novaamfliplayer: sksl: scalar 'float' assigned to 'float3' in `lightPos`: 1
+  lint_error:novaamfractalridges: sksl: mod289() arg 1 expected 'float3', got 'float4': 1
+  lint_error:novaamfractalridgeslegacy: sksl: mod289() arg 1 expected 'float3', got 'float4': 1
+  lint_error:novaamring: sksl: shader size 10869B exceeds 10KB limit (10240B): 1
+  lint_error:novaamturbulentdisplace2legacy: sksl: mod289() arg 1 expected 'float3', got 'float4': 1
+  lint_error:novaamturbulentdisplace: sksl: mod289() arg 1 expected 'float3', got 'float4': 1
+  lint_error:novaamturbulentdisplacelegacy: sksl: mod289() arg 1 expected 'float3', got 'float4': 1
+  lint_error:novanodebend: stage 0: shader size 10476B exceeds 10KB limit (10240B): 1
+  lint_error:novanoderayblur: stage 1: shader size 10404B exceeds 10KB limit (10240B): 1
+  lint_error:novanvnodevideoassetstorebrokenglass: sksl: shader size 17729B exceeds 10KB limit (10240B): 1
+  lint_error:novanvnodevideoassetstoreflicker: sksl: shader size 23350B exceeds 10KB limit (10240B): 1
+  lint_error:novanvnodevideoassetstorelightrays: sksl: shader size 13660B exceeds 10KB limit (10240B): 1
+  lint_error:novanvnodevideoassetstoreoldmovie: sksl: shader size 17398B exceeds 10KB limit (10240B): 1
+  lint_error:novanvnodevideoassetstoreripplepro: sksl: shader size 16050B exceeds 10KB limit (10240B): 1
+  lint_error:novanvnodevideoassetstoresnowflake: sksl: shader size 12268B exceeds 10KB limit (10240B): 1
+  lint_error:novanvnodevideoassetstorewatercolor: sksl: shader size 16982B exceeds 10KB limit (10240B): 1
+  lint_error:novanvnodevideoeffectbasiccolorcorrection: sksl: shader size 15603B exceeds 10KB limit (10240B): 1
+  lint_error:novanvnodevideoeffectchannelshiftchannels: sksl: shader size 10705B exceeds 10KB limit (10240B): 1
+  lint_error:novanvnodevideoeffectdistortbend: sksl: shader size 10311B exceeds 10KB limit (10240B): 1
+  lint_error:novanvnodevideoeffectstylizebrick: sksl: shader size 21007B exceeds 10KB limit (10240B): 1
+  lint_error:novanvnodevideoeffectstylizehalftone: sksl: shader size 16819B exceeds 10KB limit (10240B): 1
+  lint_error:novanvnodevideofillassetstoredots: sksl: shader size 22132B exceeds 10KB limit (10240B): 1
+  lint_error:novanvnodevideoraytracingcube: sksl: shader size 11947B exceeds 10KB limit (10240B): 1
+  lint_error:novanvnodevideoraytracingcylinder: sksl: shader size 11981B exceeds 10KB limit (10240B): 1
+  lint_error:novanvnodevideoraytracingheart: sksl: shader size 14569B exceeds 10KB limit (10240B): 1
+  lint_error:novanvnodevideoraytracingoctahedron: sksl: shader size 13931B exceeds 10KB limit (10240B): 1
+  lint_error:novanvnodevideoraytracingring: sksl: shader size 14010B exceeds 10KB limit (10240B): 1
+  lint_error:novanvnodevideoraytracingsphere: sksl: shader size 10931B exceeds 10KB limit (10240B): 1
+  lint_error:novanvnodevideorendercommandblend: sksl: shader size 13025B exceeds 10KB limit (10240B): 1
+  lint_error:novasapphiredropshadow: stage 0: no match for dot(float, float3): 1
+  lint_error:novasapphireglowaura: stage 0: tela() arg 1 expected 'float4', got 'float': 1
+  lint_error:novasapphirequadtone: sksl: no match for clamp(float, float3, float3): 1
+  lint_error:novathreshold: sksl: unexpected ')' (unbalanced parentheses): 1
+  lint_error:novatojianoiseline: sksl: invalid arguments to float3() constructor (expected 3 scalars, got 4): 1
+  lint_error:novatojifilters: sksl: shader size 10301B exceeds 10KB limit (10240B): 1
+  lint_error:novatojiflip3: sksl: scalar 'float' assigned to 'float3' in `lightPos`: 1
+  lint_error:novatojipalettemap: sksl: non-constant array index in `c[i]`: 1
+  lint_error:novatojiridges2: sksl: mod289() arg 1 expected 'float3', got 'float4': 1
+  lint_error:novatojiridges: sksl: mod289() arg 1 expected 'float3', got 'float4': 1
+  lint_error:novatojiroughenedges: sksl: mod289() arg 1 expected 'float3', got 'float4': 1
+  lint_error:novatojis3dtriprism2: sksl: mutable global float4x4 invOrient is not supported in Skia ES2: 1
+  lint_error:novatojis3dtriprism: sksl: mutable global float4x4 invOrient is not supported in Skia ES2: 1
+  lint_error:novatojiskexnxxcrossglitch: stage 0: mod289() arg 1 expected 'float3', got 'float4': 1
+  lint_error:novatojiskexnxxmoney: sksl: non-constant array index in `datosPatron[i]`: 1
+  lint_error:novatojiskexnxxnewlensflare: sksl: rnd() arg 1 expected 'float2', got 'float': 1
+  lint_error:novatojiskexnxxtvdamage: sksl: invalid arguments to float3() constructor (expected 3 scalars, got 4): 1
+  lint_error:novatojiskexnxxvcr: sksl: invalid arguments to float3() constructor (expected 3 scalars, got 4): 1
+  lint_error:novatojiturbulence2: sksl: mod289() arg 1 expected 'float3', got 'float4': 1
+  lint_error:novatojiturbulence: sksl: mod289() arg 1 expected 'float3', got 'float4': 1
+  lint_error:novatojiturbulentdisplace3: sksl: mod289() arg 1 expected 'float3', got 'float4': 1
+  lint_error:novatojiwarpednoisefield: sksl: mod289() arg 1 expected 'float3', got 'float4': 1
+  lint_error:novavhs: stage 0: shader size 16075B exceeds 10KB limit (10240B): 1
+  unresolved_identifier:asinh: 1
+  unresolved_identifier:dbEixoH: 1
+  unresolved_identifier:dsDx: 1
+  unresolved_identifier:lwDy: 1
+  unresolved_identifier:rx: 1
+  unresolved_sampler:brilho: 1
+  unresolved_sampler:gradacao: 1
+  unsupported_builtin:acProjectSize: 1
 
 Compute XML classifications:
   none: 0
 
 Standalone .comp compute shader classifications:
-  compute_scatter_write_unsupported: 4
-  unresolved_identifier:uTam: 3
-  unsupported_preprocessor: 3
-  compute_uint_usage: 2
-  compute_unsupported_builtin:uniform_ivec4_uRet: 2
-  compute_bitwise_operation: 1
-  compute_multiple_outputs_unsupported: 1
-  compute_shared_memory_unsupported: 1
-  compute_unsupported_builtin:uniform_block_or_array: 1
-  compute_unsupported_builtin:uniform_vec3_uA: 1
-  compute_unsupported_builtin:uniform_vec3_uLimiar: 1
-  unresolved_identifier:uFator: 1
-  unresolved_sampler:uA: 1
-  unresolved_sampler:uI1: 1
 
 Counts by suite:
   Alight Motion: 657
@@ -45,42 +107,733 @@ Counts by suite:
   Blurr: 62
 
 Standalone .comp compute shaders (grouped by classification):
-[comp:compute_bitwise_operation] (1)
-  sglow/limiar.comp
-[comp:compute_multiple_outputs_unsupported] (1)
-  glowae/limiar.comp
-[comp:compute_scatter_write_unsupported] (4)
-  coloristav/chave.comp
-  coloristav/deriche.comp
-  glowae/deriche.comp
-  rsmb/blockmatch.comp
-[comp:compute_shared_memory_unsupported] (1)
-  ssharpen/sharpen.comp
-[comp:compute_uint_usage] (2)
-  sglow/caixa.comp
-  sultraglow/caixa.comp
-[comp:compute_unsupported_builtin:uniform_block_or_array] (1)
-  rsmb/gauss.comp
-[comp:compute_unsupported_builtin:uniform_ivec4_uRet] (2)
-  rsmb/cinza.comp
-  rsmb/metade.comp
-[comp:compute_unsupported_builtin:uniform_vec3_uA] (1)
-  sultraglow/afim.comp
-[comp:compute_unsupported_builtin:uniform_vec3_uLimiar] (1)
-  sultraglow/limiar.comp
-[comp:unresolved_identifier:uFator] (1)
-  rsmb/escalar.comp
-[comp:unresolved_identifier:uTam] (3)
-  rsmb/casar.comp
-  rsmb/gama.comp
-  rsmb/matriz.comp
-[comp:unresolved_sampler:uA] (1)
-  rsmb/novadisp.comp
-[comp:unresolved_sampler:uI1] (1)
-  rsmb/calcb.comp
-[comp:unsupported_preprocessor] (3)
-  mblooks/gauss.comp
-  rsmb/binomial.comp
-  rsmb/reamostrar.comp
 
 Skipped entries (grouped by reason, then source_path):
+[lint_error:novaaedisplacementmap: sksl: shader size 11476B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-displacement-map.xml
+[lint_error:novaaehuesaturation: sksl: shader size 13157B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-hue-saturation.xml
+[lint_error:novaaetextevo: sksl: shader size 10256B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-textevo.xml
+[lint_error:novaambox: sksl: shader size 11113B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-box.xml
+[lint_error:novaamfliplayer: sksl: scalar 'float' assigned to 'float3' in `lightPos`] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-flip-layer.xml
+[lint_error:novaamfractalridges: sksl: mod289() arg 1 expected 'float3', got 'float4'] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-fractal-ridges.xml
+[lint_error:novaamfractalridgeslegacy: sksl: mod289() arg 1 expected 'float3', got 'float4'] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-fractal-ridges-legacy.xml
+[lint_error:novaamring: sksl: shader size 10869B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-ring.xml
+[lint_error:novaamturbulentdisplace2legacy: sksl: mod289() arg 1 expected 'float3', got 'float4'] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-turbulent-displace2-legacy.xml
+[lint_error:novaamturbulentdisplace: sksl: mod289() arg 1 expected 'float3', got 'float4'] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-turbulent-displace.xml
+[lint_error:novaamturbulentdisplacelegacy: sksl: mod289() arg 1 expected 'float3', got 'float4'] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-turbulent-displace-legacy.xml
+[lint_error:novanodebend: stage 0: shader size 10476B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/node-bend.xml
+[lint_error:novanoderayblur: stage 1: shader size 10404B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/node-ray-blur.xml
+[lint_error:novanvnodevideoassetstorebrokenglass: sksl: shader size 17729B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-broken-glass.xml
+[lint_error:novanvnodevideoassetstoreflicker: sksl: shader size 23350B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-flicker.xml
+[lint_error:novanvnodevideoassetstorelightrays: sksl: shader size 13660B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-light-rays.xml
+[lint_error:novanvnodevideoassetstoreoldmovie: sksl: shader size 17398B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-old-movie.xml
+[lint_error:novanvnodevideoassetstoreripplepro: sksl: shader size 16050B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-ripple-pro.xml
+[lint_error:novanvnodevideoassetstoresnowflake: sksl: shader size 12268B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-snowflake.xml
+[lint_error:novanvnodevideoassetstorewatercolor: sksl: shader size 16982B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-watercolor.xml
+[lint_error:novanvnodevideoeffectbasiccolorcorrection: sksl: shader size 15603B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-effect-basic-color-correction.xml
+[lint_error:novanvnodevideoeffectchannelshiftchannels: sksl: shader size 10705B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-effect-channel-shift-channels.xml
+[lint_error:novanvnodevideoeffectdistortbend: sksl: shader size 10311B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-effect-distort-bend.xml
+[lint_error:novanvnodevideoeffectstylizebrick: sksl: shader size 21007B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-effect-stylize-brick.xml
+[lint_error:novanvnodevideoeffectstylizehalftone: sksl: shader size 16819B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-effect-stylize-halftone.xml
+[lint_error:novanvnodevideofillassetstoredots: sksl: shader size 22132B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-fill-assetstore-dots.xml
+[lint_error:novanvnodevideoraytracingcube: sksl: shader size 11947B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-raytracing-cube.xml
+[lint_error:novanvnodevideoraytracingcylinder: sksl: shader size 11981B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-raytracing-cylinder.xml
+[lint_error:novanvnodevideoraytracingheart: sksl: shader size 14569B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-raytracing-heart.xml
+[lint_error:novanvnodevideoraytracingoctahedron: sksl: shader size 13931B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-raytracing-octahedron.xml
+[lint_error:novanvnodevideoraytracingring: sksl: shader size 14010B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-raytracing-ring.xml
+[lint_error:novanvnodevideoraytracingsphere: sksl: shader size 10931B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-raytracing-sphere.xml
+[lint_error:novanvnodevideorendercommandblend: sksl: shader size 13025B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-rendercommand-blend.xml
+[lint_error:novasapphiredropshadow: stage 0: no match for dot(float, float3)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-drop-shadow.xml
+[lint_error:novasapphireglowaura: stage 0: tela() arg 1 expected 'float4', got 'float'] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-glow-aura.xml
+[lint_error:novasapphirequadtone: sksl: no match for clamp(float, float3, float3)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-quad-tone.xml
+[lint_error:novathreshold: sksl: unexpected ')' (unbalanced parentheses)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/threshold.xml
+[lint_error:novatojianoiseline: sksl: invalid arguments to float3() constructor (expected 3 scalars, got 4)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-anoiseline.xml
+[lint_error:novatojifilters: sksl: shader size 10301B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-filters.xml
+[lint_error:novatojiflip3: sksl: scalar 'float' assigned to 'float3' in `lightPos`] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-flip3.xml
+[lint_error:novatojipalettemap: sksl: non-constant array index in `c[i]`] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-palette-map.xml
+[lint_error:novatojiridges2: sksl: mod289() arg 1 expected 'float3', got 'float4'] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-ridges2.xml
+[lint_error:novatojiridges: sksl: mod289() arg 1 expected 'float3', got 'float4'] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-ridges.xml
+[lint_error:novatojiroughenedges: sksl: mod289() arg 1 expected 'float3', got 'float4'] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-roughenedges.xml
+[lint_error:novatojis3dtriprism2: sksl: mutable global float4x4 invOrient is not supported in Skia ES2] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-s3d-triprism2.xml
+[lint_error:novatojis3dtriprism: sksl: mutable global float4x4 invOrient is not supported in Skia ES2] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-s3d-triprism.xml
+[lint_error:novatojiskexnxxcrossglitch: stage 0: mod289() arg 1 expected 'float3', got 'float4'] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxcrossglitch.xml
+[lint_error:novatojiskexnxxmoney: sksl: non-constant array index in `datosPatron[i]`] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxmoney.xml
+[lint_error:novatojiskexnxxnewlensflare: sksl: rnd() arg 1 expected 'float2', got 'float'] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxnewlensflare.xml
+[lint_error:novatojiskexnxxtvdamage: sksl: invalid arguments to float3() constructor (expected 3 scalars, got 4)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxtvdamage.xml
+[lint_error:novatojiskexnxxvcr: sksl: invalid arguments to float3() constructor (expected 3 scalars, got 4)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxvcr.xml
+[lint_error:novatojiturbulence2: sksl: mod289() arg 1 expected 'float3', got 'float4'] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-turbulence2.xml
+[lint_error:novatojiturbulence: sksl: mod289() arg 1 expected 'float3', got 'float4'] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-turbulence.xml
+[lint_error:novatojiturbulentdisplace2: sksl: mod289() arg 1 expected 'float3', got 'float4'] (2)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-turbulentdisplace.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-turbulentdisplace2.xml
+[lint_error:novatojiturbulentdisplace3: sksl: mod289() arg 1 expected 'float3', got 'float4'] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-turbulentdisplace3.xml
+[lint_error:novatojiwarpednoisefield: sksl: mod289() arg 1 expected 'float3', got 'float4'] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-warped_noise_field.xml
+[lint_error:novavhs: stage 0: shader size 16075B exceeds 10KB limit (10240B)] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/vhs.xml
+[mali_loop_limit] (294)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-arithmetic.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-cell-pattern.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-fast-blur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-fast-box-blur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-matte-choker.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-maximum.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-median.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-minimum.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-radial-blur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-smart-blur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-twirl.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-unsharp-mask.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-upscale.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-wave-warp.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-contour-gradient.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-contour-lines.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-edge-glow.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-feather.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-fill-behind.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-gaussian-blur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-glow-scan.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-grunge.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-smooth-edges.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-unsharp-mask.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/anime-shadow.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ao.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/bcc-chroma-fan.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/bcc-cross-glitch.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/bcc-glint.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/bcc-lens-blur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/bcc-light-leaks.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/bcc-light-wrap.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/bcc-magic-sharp.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/bcc-pyramid-blur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/bcc-rays-textured.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/bcc-ultra-glow.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/bccrain.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/bleed.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/bokeh.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/capcut-ajustar.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/capcut-bloom.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/capcut-cinestill.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/capcut-clarity.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/capcut-dreamy.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/capcut-drop-shadow.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/capcut-firework.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/capcut-neon-glow.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/capcut-oil-paint.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/capcut-pencil-sketch.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/capcut-portrait-beauty.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/capcut-soft-light.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/capcut-tilt-shift.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/capcut-voronoi.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/cc-light-burst.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/cc-plastic.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/cosmico.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/crystallize.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/datamosh.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/deep-glow-ae.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/deep-glow.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/displace.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/drop-shadow.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/glow.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/gm-mosaic.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/gm-stained_glass.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/gm-starfield.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/gm-voronoi.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/heat-distortion.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/holomatrix.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/hotspots.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/inner-border.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/layer-styles.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/lens-blur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/light-rays.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/light-wrap.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/lightning.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/liquid-glass.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/look-chill-cc-2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/look-dark-cc.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/look-hype-cc-2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/look-purple-cc.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/mblooks-colorista.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/mblooks-curves.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/mosaic.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/node-gaussian-blur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/novatwitch.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-blurrr-paint.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-droplets.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-fire.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-glitch-block.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-glitch2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-heat-wave.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-old-film.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-old-tv.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-rain-drop-pro.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-rain-drops.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-rgb-blur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-river.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-saber-edge.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-sdf.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-sea-reflection.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-soft-glow.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-star-chain.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-turbulent-distortion.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-unsharp-mask.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-vhs.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-voronoi-distortion.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-water-reflection.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-water-reflection2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-water-reflection3.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-water-reflection4.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-effect-blur-bubble-blur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-effect-blur-lensblur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-effect-channel-soften.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-effect-grain.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-effect-layer-style-glass.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-effect-layer-styles.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-effect-layer-styles2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-effect-noise-grain-denoise.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-effect-shake.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-fill-assetstore-card-wipe.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-fill-assetstore-ice-caustics.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-fill-assetstore-smoke.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-raytracing-coin.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-raytracing-diamond.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-raytracing-glass-cube.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-raytracing-glass-sphere.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-raytracing-ocean.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-raytracing-phone.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-raytracing-star.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-rendercommand-pixel-sort.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-um-deep-bloom.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-um-saber.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/oceano.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/oil-paint.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/raios-divinos.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-auto-paint.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-dissolve-shake.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-distort-chroma.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-edge-colorize.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-edge-detect.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-edge-rays.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-emboss-shiny.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-emboss.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-etching.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-film-damage.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-glow.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-gradient-multi.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-grain.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-half-tone-color.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-half-tone.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-hotspots.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-math-ops.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-mosaic.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-parallax-strips.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-rays.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-scan-lines.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-shake.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-sharpen.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-texture-cells.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-texture-flux.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-texture-loops.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-ultra-glow.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-warp-chroma.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-wipe-circle.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-wipe-line.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-z-glow.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/scanlines-pro.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sglint.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/shadowstudio.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/tc-form.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/textbox2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-1saber.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-1vhs.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-3d_point_cloud.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-3drop_shadow.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-3wipeplasma.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-Acaneralensblur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-DeepGlow_Enhanced.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-T_edge_blur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-bcc_blur_h.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-bcc_blur_v.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-boxblur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-boxblur2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-boxblur3.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-coloradjust.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-contour-grad.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-contour.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-contourstrips.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-cosmic-nebula.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-cosmicburn.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-deepglow2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-difference-matte.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-dots.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-dots2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-edgecolorize.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-edgeglow.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-electricedges.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-fastboxblur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-feather.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-fillbehind.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-fracture_wipe.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-glass.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-glass2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-glow-inner.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-glow.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-glowscan.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-grunge.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-guassianmask.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-halftone_dots.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-halftone_dots2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-innerblur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-internal-border-center.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-internal-border-inside.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-internal-border-outside.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-internal-border-three.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-internal-border-two.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-jpegquality.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-maskblur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-mattechoke.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-mattechoke2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-mattefringe.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-monitor_on_table.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-mosaic.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-mystery_book.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-newhalf.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-omino-glass.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-outline-bad.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-outline-basic.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-outline.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-pagecurl.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-paint_brush_stylizer.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-particles_dissolve.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-perfect_slice.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-pixel_polly.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-pixeledge.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-rays_generate.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-s_sharpen.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-s_warp_puff.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-sanchezae_cc.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-shadow.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-shatter_break.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-shatter_voronoi_mp.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxx2dclouds.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxboxblurplus.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxbrushsketch.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxconstellation.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxcosmicycles.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxdeepglow.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxfloorgrid.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxfworks.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxhdr.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxhexagonblur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxinnerblurplus.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxlightsaber.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxnewtrails.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxoldsharpen.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxopticcompesation.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxplexusparticle.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxplexustriangle.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxqualityfixer.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxraindropsfloor.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxseascape.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsmallringswater.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsmokeparticle.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsmoothbevelnew.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxvoronoi3.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxxrgb.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-smoothbevel.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-smoothedges.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-softglow.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-spill-cleaner.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-starfield.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-testblur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-unsharpmask.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-voronoi.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-warpblur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-x_sharpen.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/tonecraft.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/tubo-crt.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/tv-damage.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/um-anamorphic.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/um-bloom-threshold.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/um-cc-glow.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/um-chromatic-glow.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/um-fiery-border.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/um-hexagon-blur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/um-oil-painting.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/um-star-glint.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/uni-edge-glow.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/uni-stipple.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/unsharp-mask.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/vegas-radial-blur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/voronoi.xml
+[missing_shader] (13)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-drawing-progress.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-echo-keyframe.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-parenthelper.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-repeat-grid.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-repeat-line.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-repeat-path.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-repeat-radial.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-repeat-scatter.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-repeat.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxpelet.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-stroke-color.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-stroke-taper.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-timequant.xml
+[missing_subeffect] (13)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxbubble.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxdrowned.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxfeatherfalls.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxglinty.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxhexagonlens.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxparticlev2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxrainyfalls.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxrgbmoblur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxrockfield.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsimplegrid.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsstarburst.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxstarglowparticle.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsynthwave.xml
+[mutable_global] (21)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/add-grain.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-fractal-noise.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/bcc-directional-blur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/cc-blobbylize.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/cc-burn-film.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/cc-glass-wipe.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/cc-glass.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/cc-lens.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/cc-radial-blur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/cc-smear.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/cc-vector-blur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/node-caminho-saber.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-assetstore-light-sweep.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-effect-glow-scan.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-effect-liquid-glass.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-effect-star-glow.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-effect-stylize-glow.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-effect-stylize-lightstreak.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-fill-audiovisualization-neon-room.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-fill-audiovisualization-vertical-line.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/turbulent-displace.xml
+[unresolved_identifier:asinh] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/signal.xml
+[unresolved_identifier:dbEixoH] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-directional-blur.xml
+[unresolved_identifier:dsDx] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-drop-shadow.xml
+[unresolved_identifier:lwDy] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-linear-wipe.xml
+[unresolved_identifier:rx] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-s3d-extrude.xml
+[unresolved_sampler:brilho] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-glow.xml
+[unresolved_sampler:gradacao] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/node-color-grading.xml
+[unsupported_builtin:acCamera3D] (2)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/aurora.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/voxelsorter.xml
+[unsupported_builtin:acGiroPorQuadroDoAm] (4)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-motion-blur-legacy.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-motion-blur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-motion-blur2-legacy.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-motion-blur3-legacy.xml
+[unsupported_builtin:acProjectSize] (1)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-internal-shadow.xml
+[unsupported_compute] (82)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-apply-color-lut.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-audio-spectrum.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-lumetri.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-warp.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-magnify-background.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-squeeze.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-tiles.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/bcc-ripple-dissolve.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/bcc-ripple.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/colorama.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/colorista-v.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/curves.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/filmconvert-nitrate.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/gm-anaglyph.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/gm-parallax.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/gm-soft_focus.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/grid-builder.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/markr.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-camera-skybox.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-effect-blur-gaussian-blur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-effect-distort-perspective-transform.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-effect-trail-light.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-effect-trail-ripple.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-fill-audiovisualization-bar.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-fill-audiovisualization-led.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-fill-fractalnoise.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-histogram.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-model-break-window-light.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-model-break-window-no-light.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-model-fracture-light.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-rendercommand-blend-trans.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-rendercommand-color-curve.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-rendercommand-hsl-curve.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-rendercommand-pathmirror.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-rendercommand-refine.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-rendercommand-saber.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-rendercommand-shape.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-rendercommand-tex-source-flow.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-rendercommand-transform2d-new.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-rendercommand-transform2d-repe-tile.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-rendercommand-transform2d.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-textmeshpro.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-textmeshprossd.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-ui-gradient-bkg.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-waveform.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-web-homebkg.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-um-halftone-plus.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-3city_sdf.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-3dcubeskybox.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-bumpmap.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-bumpmap2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-cube2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-curl.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-directional_skew.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-polytrace.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-radialshadow2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-s3d-box.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-s3d-cylinder.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-s3d-ellipsoid.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-s3d-heart.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-s3d-heart2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-s3d-hexprism.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-s3d-octahedron.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-s3d-plus.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-s3d-pyramid.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-s3d-ring.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-s3d-starpoly.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-s3d-starprism.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-s3d-torus.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxdenoise.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxelectricrough.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxextrudeflat.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxextrudepoint.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxpuddle.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-spherize2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-starfield2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-starfield3.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-stretchsegment.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-swirl.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-swirl2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-swirl3.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/voxpattern.xml
+[unsupported_identifier:struct] (2)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/blob-tracker-v2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-internal-border.xml
+[unsupported_pass_buffer] (5)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/datamosh-pro.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-effect-echo.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-effect-random-ripples.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-psyko-blobs.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-texture-plasma.xml
+[unsupported_shader] (148)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-card-dance.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-card-wipe.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-element-3d.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-liquify.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-mesh-warp.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-optical-flares.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/ae-shatter.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-drawing-progress.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-text-randomize.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/am-timecode.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/bcc-3d-image-shatter.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/capa-ao-vento.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/cc-ball-action.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/cc-force-motion-blur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/cc-particle-systems-ii.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/cc-particle-world.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/cc-radial-fast-blur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/cc-wide-time.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/expandir-bordas.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/extrude3d.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/glitchify.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/mask-png-scatter.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/minimax.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/motion-tile.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/nv-nodevideo-effect-bling.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/omino-diffusion.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/posterize-time.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/rsmb-pro.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/rsmb.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-blur-mo-curves.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-jpeg-damage.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-motion-detect.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sapphire-time-slice.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/shatter.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/starfield.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-3D_Particles_Beta.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-Sparks.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-T_sharpen.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-aemoblur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-blink.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-blink2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-blurmocurves.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-chromakey-advanced.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-chromakey.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-clouds3d.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-counter.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-facemotion.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-fade.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-flicker.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-flicker2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-gaussianblur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-grow-parts.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-jitter.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-morph-path.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-motionblur.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-motionblur2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-motionblur3.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-motionblur4.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-move-along-path.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-move-along-path2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-move-along-path3.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-oscillate.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-oscillate2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-oscillate3.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-perlindisplace.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-pulsate.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-pulsate2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-pulse-opacity.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-pulse_opacity2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-randomdisplace.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-replacecolor.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-s3d-hollowbox.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-s_dissolveshake.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-s_shake.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-scaleassist.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-shake-parts.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-shake.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-shake2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxchromabbr.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxfeatherfalls2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxgaussianblurplus.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxmoblurplus.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxobjectevo.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxoldfastadjusting.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxrgbmoblurs.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxs2Dtunnelv2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxs2dclouds.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsbonfire.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsbrushsketch.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsbubble.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxscheapstars.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxschrolens.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxscirculartail.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsconstellation.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxscosmicycles.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxscrossglitch.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsdna.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsdotsloader.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsdrowned.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsfuji.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsglowtunnels.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxshexagonlens.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxshsl.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsinstantgrass.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxslightsaber.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsnewcolorgrid.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsnewdithering.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsnewoffsetglitch.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsnewtrails.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsnoisefade.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsopticcompesation.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsparticlev2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsplexusparticle.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsplexustriangle.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxspointunnel.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsraindropsfloor.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsrainydew.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsrainyfalls.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsrefractionwarp.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsseascape.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxssharpenv3.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxssmallringswater.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsstarstreak.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxsvortextdust.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxswaterwave.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxswingsline.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxtransform2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxvshake.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxvshakenew.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-skexnxxxfibersglow.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-spin.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-spotcolor.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-spotcolor2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-swing.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-swing2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-text-spacing.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-text-transform.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-textprogress.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-textrand.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-timecode.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/toji-voronoi2.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/transform.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/trapcode-particular.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/trapcode-shine.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/twixtor-pro.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/twixtor.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/uni-chromatic-aberration.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/uni-vhs.xml
+[unsupported_texture_call] (2)
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/god-rays.xml
+  /data/data/com.termux/files/home/.tmp/antigravity/opencode/nova_extracted/assets/effects/sl-stardust.xml

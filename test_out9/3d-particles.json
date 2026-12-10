@@ -1,0 +1,151 @@
+{
+ "id": "3d-particles",
+ "name": "3D Particles",
+ "description": "Procedural glowing particles rotating in 3D space",
+ "category": "3d",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "angle_x",
+   "label": "Rotate X",
+   "type": "float",
+   "default": 0.5,
+   "min": -3600,
+   "max": 3600,
+   "step": 0.01,
+   "section": "Rotation"
+  },
+  {
+   "id": "angle_y",
+   "label": "Rotate Y",
+   "type": "float",
+   "default": 0.5,
+   "min": -3600,
+   "max": 3600,
+   "step": 0.01,
+   "section": "Rotation"
+  },
+  {
+   "id": "angle_z",
+   "label": "Rotate Z",
+   "type": "float",
+   "default": 0,
+   "min": -3600,
+   "max": 3600,
+   "step": 0.01,
+   "section": "Rotation"
+  },
+  {
+   "id": "posX",
+   "label": "Position X",
+   "type": "float",
+   "default": 0,
+   "min": -2000,
+   "max": 2000,
+   "step": 0.01,
+   "section": "Position"
+  },
+  {
+   "id": "posY",
+   "label": "Position Y",
+   "type": "float",
+   "default": 0,
+   "min": -2000,
+   "max": 2000,
+   "step": 0.01,
+   "section": "Position"
+  },
+  {
+   "id": "posZ",
+   "label": "Position Z",
+   "type": "float",
+   "default": 0,
+   "min": -2000,
+   "max": 2000,
+   "step": 0.01,
+   "section": "Position"
+  },
+  {
+   "id": "spread",
+   "label": "Particle Spread",
+   "type": "float",
+   "default": 2,
+   "min": 0.5,
+   "max": 500,
+   "step": 0.1,
+   "section": "Style"
+  },
+  {
+   "id": "count",
+   "label": "Particle Count",
+   "type": "float",
+   "default": 80,
+   "min": 1,
+   "max": 200,
+   "step": 1,
+   "section": "Style"
+  },
+  {
+   "id": "pSize",
+   "label": "Particle Size",
+   "type": "float",
+   "default": 1,
+   "min": 0.1,
+   "max": 10,
+   "step": 0.1,
+   "section": "Style"
+  },
+  {
+   "id": "shapeType",
+   "label": "Particle Shape",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Glow",
+    "Circle",
+    "Square",
+    "Star",
+    "Streak",
+    "Custom"
+   ],
+   "section": "Style"
+  },
+  {
+   "id": "colorNear",
+   "label": "Color Near",
+   "type": "color",
+   "default": "#ffffff",
+   "section": "Color"
+  },
+  {
+   "id": "colorFar",
+   "label": "Color Far",
+   "type": "color",
+   "default": "#ff00ff",
+   "section": "Color"
+  },
+  {
+   "id": "depthMix",
+   "label": "Depth Color Mix",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Color"
+  },
+  {
+   "id": "hueFreq",
+   "label": "Hue Shift Speed",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 5,
+   "step": 0.1,
+   "section": "Color"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float angle_x;\nuniform float angle_y;\nuniform float angle_z;\nuniform float posX;\nuniform float posY;\nuniform float posZ;\nuniform float spread;\nuniform float count;\nuniform float pSize;\nuniform float shapeType;\nlayout(color) uniform half4 colorNear;\nlayout(color) uniform half4 colorFar;\nuniform float depthMix;\nuniform float hueFreq;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec3 hsv2rgb(vec3 c){\n    vec4 K=vec4(1.0,2.0/3.0,1.0/3.0,3.0);\n    vec3 p=abs(fract(c.xxx+K.xyz)*6.0-K.www);\n    return c.z*mix(K.xxx,clamp(p-K.xxx,0.0,1.0),c.y);\n}\nvec3 rgb2hsv(vec3 c){\n    vec4 K=vec4(0.0,-1.0/3.0,2.0/3.0,-1.0);\n    vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));\n    vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));\n    float d=q.x-min(q.w,q.y);\n    float e=1.0e-10;\n    return vec3(abs(q.z+(q.w-q.y)/(6.0*d+e)),d/(q.x+e),q.x);\n}\nvoid _ac_main (float acTime, float2 acLayerSize, float2 acLayerNorm){\n    vec2 uv=(acLayerNorm*acLayerSize-0.5*acLayerSize)/acLayerSize.y;\n    vec4 accumulated=vec4(0.0);\n    float cx=cos(angle_x),sx=sin(angle_x);\n    float cy=cos(angle_y),sy=sin(angle_y);\n    float cz=cos(angle_z),sz=sin(angle_z);\n    float3x3 rx=float3x3(1,0,0,0,cx,-sx,0,sx,cx);\n    float3x3 ry=float3x3(cy,0,sy,0,1,0,-sy,0,cy);\n    float3x3 rz=float3x3(cz,-sz,0,sz,cz,0,0,0,1);\n    float3x3 rot=rz*ry*rx;\n    for(float i=0.0; i<200.0; i++){\n        if(i>=count)break;\n        vec3 p=vec3(fract(sin(i*123.45)*456.78),fract(sin(i*234.56)*567.89),fract(sin(i*345.67)*678.90));\n        p=(p-0.5)*spread;\n        p+=vec3(sin(acTime+p.y*2.0)*0.1,cos(acTime*0.8+p.x*1.5)*0.1,sin(acTime*1.2+p.z*3.0)*0.1);\n        vec3 pos=(rot*p)+vec3(posX,posY,posZ);\n        float cameraDist=3.5;\n        float z=pos.z+cameraDist;\n        if(z>0.1){\n            vec2 projPos=pos.xy/z;\n            vec2 rel=uv-projPos;\n            float normZ=clamp((z-0.1)/5.0,0.0,1.0);\n            vec3 pCol=mix(colorNear.rgb,colorFar.rgb,normZ*depthMix);\n            if(hueFreq>0.0){\n                vec3 hsv=rgb2hsv(pCol);\n                hsv.x=fract(hsv.x+acTime*hueFreq+i*0.02);\n                pCol=hsv2rgb(hsv);\n            }\n            float brightness=0.0;\n            vec4 texCol=vec4(1.0);\n            if(shapeType==0){\n                brightness=(0.0015*pSize)/(dot(rel,rel)+0.00005);\n            }\n            else if(shapeType==1){\n                float s=0.01*pSize/z;\n                brightness=smoothstep(s,s*0.8,length(rel))*5.0;\n            }\n            else if(shapeType==2){\n                float s=0.01*pSize/z;\n                brightness=smoothstep(s,s*0.8,max(abs(rel.x),abs(rel.y)))*5.0;\n            }\n            else if(shapeType==3){\n                float s=0.015*pSize/z;\n                float dStar=min(abs(rel.x),abs(rel.y))+length(rel)*0.6;\n                brightness=smoothstep(s,s*0.5,dStar)*10.0;\n            }\n            else if(shapeType==4){\n                brightness=(0.0015*pSize)/(rel.x*rel.x*20.0+rel.y*rel.y+0.00005);\n            }\n            else {\n                float s=0.05*pSize/z;\n                vec2 texUV=rel/(s*2.0)+0.5;\n                if(texUV.x>=0.0&&texUV.x<=1.0&&texUV.y>=0.0&&texUV.y<=1.0){\n                    texCol=_ac_tex(texUV);\n                    brightness=texCol.a*1.5;\n                }\n            }\n            accumulated+=vec4(pCol*brightness*texCol.rgb,brightness)*(1.0/(z*z));\n        }\n    }\n    vec3 finalCol=pow(accumulated.rgb,vec3(0.4545));\n    _ac_out=vec4(finalCol,clamp(accumulated.a,0.0,1.0));\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float acTime = time;\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    _ac_main(acTime, acLayerSize, acLayerNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

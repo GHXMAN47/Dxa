@@ -1,0 +1,48 @@
+{
+ "id": "fog-capcut",
+ "name": "Fog (CapCut)",
+ "description": "Névoa cinzenta parada com viés vertical.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "density",
+   "label": "Densidade",
+   "type": "float",
+   "default": 0.35,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "fogColor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#dedede"
+  },
+  {
+   "id": "height",
+   "label": "Altura",
+   "type": "float",
+   "default": 0.5,
+   "min": -0.5,
+   "max": 1.5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "softness",
+   "label": "Suavidade",
+   "type": "float",
+   "default": 0.45,
+   "min": 0.05,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float density;\nlayout(color) uniform half4 fogColor;\nuniform float height;\nuniform float softness;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat hash(vec2 p){\n    return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);\n}\nfloat vnoise(vec2 p){\n    vec2 i=floor(p);\n    vec2 f=fract(p);\n    vec2 u=f*f*(3.0-2.0*f);\n    float a=hash(i);\n    float b=hash(i+vec2(1.0,0.0));\n    float c=hash(i+vec2(0.0,1.0));\n    float d=hash(i+vec2(1.0,1.0));\n    return mix(mix(a,b,u.x),mix(c,d,u.x),u.y);\n}\nfloat fbm(vec2 p){\n    return vnoise(p)*0.5+vnoise(p*2.0)*0.25+vnoise(p*4.0)*0.125;\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 c=_ac_tex(uv);\n    float n=fbm(uv*4.0);\n    float band=smoothstep(height-softness,height+softness,1.0-uv.y);\n    float a=clamp(n*band*density,0.0,1.0);\n    fragColor=vec4(mix(c.rgb,fogColor.rgb,a),c.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

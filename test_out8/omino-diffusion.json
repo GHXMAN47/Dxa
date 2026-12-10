@@ -1,0 +1,144 @@
+{
+ "id": "omino-diffusion",
+ "name": "omino diffusion",
+ "description": "O omino diffusion: a imagem vira poucas cores com o erro andando de pixel em pixel pela linha, em faixas e listras, igual ao After Effects.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "across",
+   "label": "error across",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 4,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "aside",
+   "label": "error aside",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 4,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "phase",
+   "label": "initial phase",
+   "type": "color",
+   "default": "#000000"
+  },
+  {
+   "id": "count",
+   "label": "color count",
+   "type": "float",
+   "default": 2,
+   "min": 2,
+   "max": 6,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "color1",
+   "label": "color 1",
+   "type": "color",
+   "default": "#000000"
+  },
+  {
+   "id": "width1",
+   "label": "width 1",
+   "type": "float",
+   "default": 1,
+   "min": 1,
+   "max": 32,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "color2",
+   "label": "color 2",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "width2",
+   "label": "width 2",
+   "type": "float",
+   "default": 1,
+   "min": 1,
+   "max": 32,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "color3",
+   "label": "color 3",
+   "type": "color",
+   "default": "#800000"
+  },
+  {
+   "id": "width3",
+   "label": "width 3",
+   "type": "float",
+   "default": 1,
+   "min": 1,
+   "max": 32,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "color4",
+   "label": "color 4",
+   "type": "color",
+   "default": "#008000"
+  },
+  {
+   "id": "width4",
+   "label": "width 4",
+   "type": "float",
+   "default": 1,
+   "min": 1,
+   "max": 32,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "color5",
+   "label": "color 5",
+   "type": "color",
+   "default": "#000080"
+  },
+  {
+   "id": "width5",
+   "label": "width 5",
+   "type": "float",
+   "default": 1,
+   "min": 1,
+   "max": 32,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "color6",
+   "label": "color 6",
+   "type": "color",
+   "default": "#404040"
+  },
+  {
+   "id": "width6",
+   "label": "width 6",
+   "type": "float",
+   "default": 1,
+   "min": 1,
+   "max": 32,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float across;\nuniform float aside;\nlayout(color) uniform half4 phase;\nuniform float count;\nlayout(color) uniform half4 color1;\nuniform float width1;\nlayout(color) uniform half4 color2;\nuniform float width2;\nlayout(color) uniform half4 color3;\nuniform float width3;\nlayout(color) uniform half4 color4;\nuniform float width4;\nlayout(color) uniform half4 color5;\nuniform float width5;\nlayout(color) uniform half4 color6;\nuniform float width6;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    fragColor=_ac_tex(acScreenNorm);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

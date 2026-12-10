@@ -1,0 +1,48 @@
+{
+ "id": "rgb-mixer",
+ "name": "Rgb-mixer",
+ "description": "",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "rmix",
+   "label": "Red",
+   "type": "color",
+   "default": "#ffff0000"
+  },
+  {
+   "id": "gmix",
+   "label": "Green",
+   "type": "color",
+   "default": "#ff00ff00"
+  },
+  {
+   "id": "bmix",
+   "label": "Blue",
+   "type": "color",
+   "default": "#ff0000ff"
+  },
+  {
+   "id": "gamma",
+   "label": "Gamma",
+   "type": "float",
+   "default": 1,
+   "min": 0.01,
+   "max": 9.99,
+   "step": 0.005
+  },
+  {
+   "id": "offset",
+   "label": "Offset",
+   "type": "float",
+   "default": 0,
+   "min": -0.9,
+   "max": 0.9,
+   "step": 0.01
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 rmix;\nlayout(color) uniform half4 gmix;\nlayout(color) uniform half4 bmix;\nuniform float gamma;\nuniform float offset;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec4 texColor=_ac_tex(acScreenNorm);\n    vec3 rgb=texColor.rgb/max(texColor.a,0.00001);\n    vec4 result=rgb.r*rmix+rgb.g*gmix+rgb.b*bmix;\n    result.rgb=pow(result.rgb,vec3(1.0/gamma));\n    result.rgb+=offset;\n    _ac_out=vec4(saturate(result.rgb),1.0)*texColor.a;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

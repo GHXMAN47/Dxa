@@ -1,0 +1,122 @@
+{
+ "id": "new-lensflare",
+ "name": "New Lensflare",
+ "description": "Lens flare port with controls matching New Lensflare UI",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "position_x",
+   "label": "Position X",
+   "type": "float",
+   "default": 0,
+   "step": 1
+  },
+  {
+   "id": "position_y",
+   "label": "Position Y",
+   "type": "float",
+   "default": 0,
+   "step": 1
+  },
+  {
+   "id": "position_z",
+   "label": "Position Z",
+   "type": "float",
+   "default": 100,
+   "step": 1
+  },
+  {
+   "id": "progressc",
+   "label": "Orient X",
+   "type": "float",
+   "default": 1,
+   "min": -10,
+   "max": 10,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "progressd",
+   "label": "Orient Y",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 10,
+   "step": 0.025,
+   "percent": true
+  },
+  {
+   "id": "progresse",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.1,
+   "max": 10,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "progressa",
+   "label": "Reflection",
+   "type": "float",
+   "default": 1.8,
+   "min": 0,
+   "max": 1000,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "progressb",
+   "label": "Luminance",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "color1",
+   "label": "Flare Color",
+   "type": "color",
+   "default": "#ff703d33"
+  },
+  {
+   "id": "color3",
+   "label": "Base Color",
+   "type": "color",
+   "default": "#ff4c3305"
+  },
+  {
+   "id": "color4",
+   "label": "Secondary Color",
+   "type": "color",
+   "default": "#ff3380cc"
+  },
+  {
+   "id": "blendMode",
+   "label": "Blendmode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "NORMAL",
+    "MULTIPLY",
+    "SCREEN"
+   ]
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float position_x;\nuniform float position_y;\nuniform float position_z;\nuniform float progressc;\nuniform float progressd;\nuniform float progresse;\nuniform float progressa;\nuniform float progressb;\nuniform float alpha;\nlayout(color) uniform half4 color1;\nlayout(color) uniform half4 color3;\nlayout(color) uniform half4 color4;\nuniform float blendMode;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst float PI=3.14159265359;\nconst vec3 suncolor=vec3(0.643,0.494,0.867);\nfloat getSun(vec2 uv){\n    return (length(uv)<0.009)?1.0:0.0;\n}\nvec3 lensflares(vec2 uv,vec2 pos,out vec3 sunflare,out vec3 lensflare){\n    vec2 _ac_main=uv-pos;\n    vec2 uvd=uv*(length(uv));\n    float ang=atan(_ac_main.y,_ac_main.x);\n    float dist=length(_ac_main);\n    dist=pow(dist,0.1);\n    float f0=1.0/(length(uv-pos)*25.0+1.0);\n    f0=pow(f0,2.0);\n    f0=f0+f0*(sin((ang+1.0/18.0)*12.0)*0.1+dist*0.1+0.8);\n    float f2=max(1.0/(1.0+32.0*pow(length(uvd+0.8*pos),2.0)),0.0)*0.25;\n    float f22=max(1.0/(1.0+32.0*pow(length(uvd+0.85*pos),2.0)),0.0)*0.23;\n    float f23=max(1.0/(1.0+32.0*pow(length(uvd+0.9*pos),2.0)),0.0)*0.21;\n    vec2 uvx=mix(uv,uvd,-0.5);\n    float f4=max(0.01-pow(length(uvx+0.4*pos),2.4),0.0)*6.0;\n    float f42=max(0.01-pow(length(uvx+0.45*pos),2.4),0.0)*5.0;\n    float f43=max(0.01-pow(length(uvx+0.5*pos),2.4),0.0)*3.0;\n    uvx=mix(uv,uvd,-0.4);\n    float f5=max(0.01-pow(length(uvx+0.2*pos),5.5),0.0)*2.0;\n    float f52=max(0.01-pow(length(uvx+0.4*pos),5.5),0.0)*2.0;\n    float f53=max(0.01-pow(length(uvx+0.6*pos),5.5),0.0)*2.0;\n    uvx=mix(uv,uvd,-0.5);\n    float f6=max(0.01-pow(length(uvx-0.3*pos),1.6),0.0)*6.0;\n    float f62=max(0.01-pow(length(uvx-0.325*pos),1.6),0.0)*3.0;\n    float f63=max(0.01-pow(length(uvx-0.35*pos),1.6),0.0)*5.0;\n    sunflare=vec3(f0);\n    lensflare=vec3(f2+f4+f5+f6,f22+f42+f52+f62,f23+f43+f53+f63);\n    return sunflare+lensflare;\n}\nvec3 anflares1(vec2 uv,float intensity,float stretch,float brightness){\n    uv.x*=1.0/max(intensity*stretch,1e-3);\n    uv.y*=0.5;\n    return vec3(smoothstep(0.009,0.0,length(uv)))*brightness;\n}\nvec3 anflares2(vec2 uv,float threshold,float intensity,float stretch,float brightness){\n    threshold=1.0-threshold;\n    vec3 hdr=vec3(getSun(uv));\n    hdr=vec3(floor(threshold+pow(hdr.r,1.0)));\n    float d=max(intensity,1e-3);\n    float c=max(intensity*stretch,0.0);\n    const int STEPS=64;\n    for(int k=0; k<=STEPS; k++){\n        float i=float(k)*(c/float(STEPS));\n        float texL=getSun(uv+vec2(i/d,0.0));\n        float texR=getSun(uv-vec2(i/d,0.0));\n        float w=(c>0.0)?(1.0-i/c):0.0;\n        hdr+=floor(threshold+pow(max(texL,texR),4.0))*max(w,0.0);\n    }\n    return hdr*brightness;\n}\nvec3 applyBlend(vec3 base,vec3 over,float a,int mode){\n    vec3 outc=base;\n    if(mode==0){\n        outc=mix(base,over,a);\n    }\n    else if(mode==1){\n        outc=mix(base,base*over,a);\n    }\n    else if(mode==2){\n        vec3 screen_=1.0-(1.0-base)*(1.0-over);\n        outc=mix(base,screen_,a);\n    }\n    return outc;\n}\nvoid _ac_main(){\n    vec2 R=acScreenSize;\n    vec2 uv=acScreenNorm-0.5;\n    uv.x*=R.x/max(R.y,1.0);\n    vec2 pos01=clamp(vec2(float3(position_x,position_y,position_z).x,float3(position_x,position_y,position_z).y)/100.0,0.0,1.0);\n    vec2 mouse=pos01-0.5;\n    mouse.x*=R.x/max(R.y,1.0);\n    mouse+=vec2(progressc*0.05,progressd*0.05);\n    vec3 col=vec3(0.0);\n    vec3 sun,sunflare,lensflare;\n    vec3 flare=lensflares(uv*1.5,mouse*1.5,sunflare,lensflare);\n    vec3 anflare=pow(anflares2(uv-mouse,0.5,400.0,0.9,0.1),vec3(4.0));\n    vec3 tint1=color1.rgb;\n    vec3 tintBase=color3.rgb;\n    vec3 tintSec=color4.rgb;\n    float refl=progressa;\n    float lumin=progressb;\n    float Strength=progresse;\n    vec3 flareCol=(flare+anflare)*suncolor*2.0;\n    flareCol*=lumin;\n    flareCol=mix(flareCol,flareCol*tint1,0.6);\n    flareCol+=sunflare*tintBase*0.5;\n    flareCol+=lensflare*tintSec*0.25*refl;\n    vec3 src=_ac_tex(acScreenNorm).rgb;\n    flareCol=pow(max(flareCol,0.0),vec3(1.0/2.2));\n    float a=clamp(alpha*Strength,0.0,1.0);\n    float bmode=float(blendMode);\n    float wN=1.0-step(0.5,abs(bmode-0.0));\n    float wM=1.0-step(0.5,abs(bmode-1.0));\n    float wS=1.0-step(0.5,abs(bmode-2.0));\n    vec3 colNormal=mix(src,flareCol,a);\n    vec3 colMultiply=mix(src,src*flareCol,a);\n    vec3 screenMix=1.0-(1.0-src)*(1.0-flareCol);\n    vec3 colScreen=mix(src,screenMix,a);\n    vec3 outc=colNormal*wN+colMultiply*wM+colScreen*wS;\n    _ac_out=vec4(outc,1.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenSize, acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,62 @@
+{
+ "id": "t-nel",
+ "name": "Túnel",
+ "description": "Enrola a imagem num túnel sem fim, com avanço e giro.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "repeats",
+   "label": "Repetições",
+   "type": "float",
+   "default": 3,
+   "min": 0.5,
+   "max": 12,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "travelSpeed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.4,
+   "min": -3,
+   "max": 3,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "travel",
+   "label": "Avanço",
+   "type": "float",
+   "default": 0,
+   "min": -20,
+   "max": 20,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "spin",
+   "label": "Giro",
+   "type": "angle",
+   "default": 0,
+   "min": -360,
+   "max": 360,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float2 center;\nuniform float repeats;\nuniform float travelSpeed;\nuniform float travel;\nuniform float spin;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nconst float TAU=6.28318530718;\nvoid _ac_main(){\n    vec2 offset=(acScreenNorm-center)*vec2(acAspect,1.0);\n    float angle=atan(offset.y,offset.x)+radians(spin);\n    float radius=max(length(offset),0.0001);\n    float depth=repeats/radius-(acTime*travelSpeed+travel);\n    vec2 tunnelUv=vec2(fract(angle/TAU+0.5),fract(depth));\n    fragColor=_ac_tex(tunnelUv);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

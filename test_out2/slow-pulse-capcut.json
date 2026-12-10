@@ -1,0 +1,32 @@
+{
+ "id": "slow-pulse-capcut",
+ "name": "Slow Pulse (CapCut)",
+ "description": "Respiração lenta de zoom e saturação.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "rate",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.4,
+   "min": 0.05,
+   "max": 2,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "zoom",
+   "label": "Zoom",
+   "type": "float",
+   "default": 0.03,
+   "min": 0,
+   "max": 0.15,
+   "step": 0.005,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float rate;\nuniform float zoom;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    float t=sin(acTime*rate*6.283)*0.5+0.5;\n    float scale=1.0+zoom*t;\n    vec2 uv=(acScreenNorm-0.5)/scale+0.5;\n    vec4 src=_ac_tex(uv);\n    float gray=dot(src.rgb,vec3(0.299,0.587,0.114));\n    vec3 col=mix(vec3(gray),src.rgb,1.0+t*0.3);\n    fragColor=vec4(col,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

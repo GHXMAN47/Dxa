@@ -1,0 +1,54 @@
+{
+ "id": "s-tint",
+ "name": "S_Tint",
+ "description": "Tinge as sombras e as luzes com duas cores, igual ao S_Tint do Sapphire.",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "tintLights",
+   "label": "Tint Lights",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "tintDarks",
+   "label": "Tint Darks",
+   "type": "color",
+   "default": "#000000"
+  },
+  {
+   "id": "sourceSaturation",
+   "label": "Source Saturation",
+   "type": "float",
+   "default": 1,
+   "min": -2,
+   "max": 8,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "scaleLights",
+   "label": "Scale Lights",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 8,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "offsetDarks",
+   "label": "Offset Darks",
+   "type": "float",
+   "default": 0,
+   "min": -8,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 tintLights;\nlayout(color) uniform half4 tintDarks;\nuniform float sourceSaturation;\nuniform float scaleLights;\nuniform float offsetDarks;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat _nova_uintBitsToFloat(int x) { return intBitsToFloat(x); }\nint _nova_floatBitsToUint(float x) { return floatBitsToInt(x); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat fixa (float x, int zero){\n    return _nova_uintBitsToFloat(_nova_floatBitsToUint(x)^zero);\n}\nfloat mul(float a,float b){\n    return fixa(a*b, zero);\n}\nfloat fixo(float v){\n    float m=abs(v)*65536.0;\n    float i=floor(m);\n    float r=(i+(m-i>=0.5?1.0:0.0))/65536.0;\n    return v<0.0?-r:r;\n}\nconst float K_R=0.3125,K_G=0.5,K_B=0.1875;\nvec3 saturar(vec3 c,float s){\n    float lum=fixa(fixa(mul(c.r,K_R)+mul(c.g,K_G))+mul(c.b,K_B), zero);\n    float m=mul(fixa(1.0-s, zero),lum);\n    return vec3(fixa(mul(c.r,s)+m, zero),fixa(mul(c.g,s)+m, zero),fixa(mul(c.b,s)+m, zero));\n}\nvec3 fonte8(vec4 c){\n    vec3 n=floor(clamp(c.rgb,0.0,1.0)*255.0+0.5);\n    float inv=_nova_uintBitsToFloat(0x3B808081);\n    return vec3(mul(n.r,inv),mul(n.g,inv),mul(n.b,inv));\n}\nfloat canal8(float v){\n    float n=floor(clamp(v,0.0,1.0)*255.0+0.5);\n    float q=mul(n,_nova_uintBitsToFloat(0x3B808081));\n    if(n>=3.0&&n<255.0&&(_nova_floatBitsToUint(n)&0x00400000)!=0)q=_nova_uintBitsToFloat(_nova_floatBitsToUint(q)-1);\n    return q;\n}\nvec3 cor8(vec4 c){\n    return vec3(canal8(c.r),canal8(c.g),canal8(c.b));\n}\nvoid _ac_main (int zero){\n    zero=int(max(acIterationCount,1)-1);\n    vec4 fonte=_ac_tex(acScreenNorm);\n    vec3 c=fonte8(fonte);\n    float s=fixo(sourceSaturation);\n    if(s!=1.0)c=saturar(c,s);\n    vec3 luz=cor8(tintLights);\n    vec3 esc=cor8(tintDarks);\n    float sl=fixo(max(scaleLights,0.0));\n    float off=fixo(offsetDarks);\n    vec3 o;\n    for(int k=0; k<3; k++){\n        float e=mul(luz[k],sl);\n        float d=fixa(esc[k]+off, zero);\n        float f=e==0.0?0.0:max(0.0,fixa(e-d, zero));\n        o[k]=fixa(mul(c[k],f)+d, zero);\n    }\n    vec3 q=clamp(floor(vec3(fixa(mul(o.r,255.0)+0.5, zero),fixa(mul(o.g,255.0)+0.5, zero),fixa(mul(o.b,255.0)+0.5, zero))),0.0,255.0);\n    fragColor=vec4(q/255.0,fonte.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    int zero = int(0);\n    _ac_main(zero);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

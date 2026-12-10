@@ -1,0 +1,216 @@
+{
+ "id": "metal-balls",
+ "name": "Metal Balls",
+ "description": "Animated refractive/reflective balls over layer",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "ballCount",
+   "label": "Count",
+   "type": "float",
+   "default": 9,
+   "min": 1,
+   "max": 200,
+   "step": 1,
+   "section": "Balls"
+  },
+  {
+   "id": "ballRadius",
+   "label": "Radius",
+   "type": "float",
+   "default": 0.09,
+   "min": 0.01,
+   "max": 0.5,
+   "step": 0.001,
+   "section": "Balls"
+  },
+  {
+   "id": "spread",
+   "label": "Spread",
+   "type": "float",
+   "default": 1,
+   "min": 0.1,
+   "max": 4,
+   "step": 0.01,
+   "section": "Balls"
+  },
+  {
+   "id": "zSpread",
+   "label": "Z Spread",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "section": "Balls"
+  },
+  {
+   "id": "ballColor",
+   "label": "Color",
+   "type": "color",
+   "default": "#e6000eff",
+   "section": "Balls"
+  },
+  {
+   "id": "progress",
+   "label": "Progress",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "section": "Balls"
+  },
+  {
+   "id": "randomSize_on",
+   "label": "Random Size",
+   "type": "switch",
+   "default": true,
+   "section": "Balls"
+  },
+  {
+   "id": "sizeVar",
+   "label": "Size Variance",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "section": "Balls"
+  },
+  {
+   "id": "randSeed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "step": 0.01,
+   "section": "Balls"
+  },
+  {
+   "id": "posX",
+   "label": "Position X",
+   "type": "float",
+   "default": 0,
+   "min": -2,
+   "max": 2,
+   "step": 0.01,
+   "section": "Balls"
+  },
+  {
+   "id": "posY",
+   "label": "Position Y",
+   "type": "float",
+   "default": 0,
+   "min": -2,
+   "max": 2,
+   "step": 0.01,
+   "section": "Balls"
+  },
+  {
+   "id": "posZ",
+   "label": "Position Z",
+   "type": "float",
+   "default": 0,
+   "min": -2,
+   "max": 2,
+   "step": 0.01,
+   "section": "Balls"
+  },
+  {
+   "id": "ior",
+   "label": "Index of Refraction",
+   "type": "float",
+   "default": 1.45,
+   "min": 1,
+   "max": 2.5,
+   "step": 0.001,
+   "section": "Optics"
+  },
+  {
+   "id": "shininess",
+   "label": "Shininess",
+   "type": "float",
+   "default": 100,
+   "min": 1,
+   "max": 300,
+   "step": 1,
+   "section": "Optics"
+  },
+  {
+   "id": "reflectMix",
+   "label": "Reflection Mix",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "section": "Optics"
+  },
+  {
+   "id": "refractScale",
+   "label": "Refraction UV Scale",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "section": "Optics"
+  },
+  {
+   "id": "reflectScale",
+   "label": "Reflection UV Scale",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "section": "Optics"
+  },
+  {
+   "id": "fov",
+   "label": "FOV",
+   "type": "float",
+   "default": 1.5,
+   "min": 0.5,
+   "max": 3,
+   "step": 0.01,
+   "section": "Optics"
+  },
+  {
+   "id": "lightX",
+   "label": "Light X",
+   "type": "float",
+   "default": 0.5,
+   "min": -2,
+   "max": 2,
+   "step": 0.01,
+   "section": "Light"
+  },
+  {
+   "id": "lightY",
+   "label": "Light Y",
+   "type": "float",
+   "default": 0.8,
+   "min": -2,
+   "max": 2,
+   "step": 0.01,
+   "section": "Light"
+  },
+  {
+   "id": "lightZ",
+   "label": "Light Z",
+   "type": "float",
+   "default": -1,
+   "min": -2,
+   "max": 2,
+   "step": 0.01,
+   "section": "Light"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float ballCount;\nuniform float ballRadius;\nuniform float spread;\nuniform float zSpread;\nlayout(color) uniform half4 ballColor;\nuniform float progress;\nuniform float randomSize_on;\nuniform float sizeVar;\nuniform float randSeed;\nuniform float posX;\nuniform float posY;\nuniform float posZ;\nuniform float ior;\nuniform float shininess;\nuniform float reflectMix;\nuniform float refractScale;\nuniform float reflectScale;\nuniform float fov;\nuniform float lightX;\nuniform float lightY;\nuniform float lightZ;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec2 getResolution(){\n    vec2 s=(acScreenSize);\n    if(s.x<=0.0||s.y<=0.0)s=vec2(1920.0,1080.0);\n    return s;\n}\nvec2 hash2(float n){\n    return fract(sin(vec2(n,n+1.0))*43758.5453);\n}\nfloat intersectSphere(vec3 ro,vec3 rd,vec3 center,float radius){\n    vec3 oc=ro-center;\n    float b=dot(oc,rd);\n    float c=dot(oc,oc)-radius*radius;\n    float h=b*b-c;\n    if(h<0.0)return -1.0;\n    return -b-sqrt(h);\n}\nvoid _ac_main (float2 acScreenSize, float2 acScreenNorm){\n    vec2 res=getResolution();\n    vec2 fragCoord=acScreenNorm*res;\n    vec2 uv=acScreenNorm;\n    vec2 p=(fragCoord-0.5*res)/res.y;\n    vec3 ro=vec3(0.0,0.0,-2.0);\n    vec3 rd=normalize(vec3(p,fov));\n    vec3 lightPos=normalize(vec3(lightX,lightY,lightZ));\n    vec3 col=_ac_tex(uv).rgb;\n    float minT=10000.0;\n    vec3 hitCenter=vec3(0.0);\n    int maxBalls=int(ballCount);\n    float aspect=res.x/res.y;\n    for(int i=0; i<400; i++){\n        if(i>=maxBalls)break;\n        vec2 rnd=hash2(float(i)*56.7+randSeed);\n        float t_anim=progress*20.0+(float(i)*12.0);\n        vec3 center=vec3(0.0);\n        center.x=sin(t_anim+rnd.x*6.2831853)*0.8*aspect*spread;\n        center.y=cos(t_anim*0.9+rnd.y*6.2831853)*0.4*spread;\n        center.z=sin(t_anim*0.5)*zSpread;\n        center+=vec3(posX,posY,posZ);\n        float rVar=1.0;\n        if((randomSize_on>0.5)){\n            rVar=1.0+(rnd.x*2.0-1.0)*sizeVar;\n        }\n        float rBall=clamp(ballRadius*rVar,0.001,10.0);\n        float t=intersectSphere(ro,rd,center,rBall);\n        if(t>0.0&&t<minT){\n            minT=t;\n            hitCenter=center;\n        }\n    }\n    if(minT<10000.0){\n        vec3 pos=ro+rd*minT;\n        vec3 normal=normalize(pos-hitCenter);\n        vec3 viewDir=-rd;\n        float cosTheta=clamp(dot(normal,viewDir),0.0,1.0);\n        float fresnel=pow(1.0-cosTheta,4.0);\n        float reflStrength=(0.1+0.9*fresnel)*reflectMix;\n        vec3 refrVec=refract(rd,normal,1.0/ior);\n        vec2 refrUV=uv+refrVec.xy*refractScale;\n        vec3 glassColor=_ac_tex(refrUV).rgb;\n        vec3 absorb=ballColor.rgb*(0.5+0.5*cosTheta);\n        glassColor*=absorb*1.5;\n        vec3 reflVec=reflect(rd,normal);\n        vec2 reflUV=uv+reflVec.xy*reflectScale;\n        vec3 reflColor=_ac_tex(reflUV).rgb;\n        vec3 halfVec=normalize(lightPos+viewDir);\n        float spec=pow(max(dot(normal,halfVec),0.0),shininess);\n        vec3 sphereCol=mix(glassColor,reflColor,reflStrength);\n        sphereCol+=vec3(1.0)*spec;\n        sphereCol+=vec3(1.0,0.2,0.2)*fresnel*0.3;\n        col=sphereCol;\n    }\n    _ac_out=vec4(col,1.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenSize, acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

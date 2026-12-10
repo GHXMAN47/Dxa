@@ -1,0 +1,42 @@
+{
+ "id": "sinal-ntsc-ultra-motion",
+ "name": "Sinal NTSC (Ultra Motion)",
+ "description": "Sangria de crominância e scanlines imitando sinal NTSC analógico.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "bleed",
+   "label": "Sangria",
+   "type": "float",
+   "default": 0.015,
+   "min": 0,
+   "max": 0.05,
+   "step": 0.0005,
+   "slider": true
+  },
+  {
+   "id": "scan",
+   "label": "Scanline",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "hum",
+   "label": "Zumbido",
+   "type": "float",
+   "default": 0.03,
+   "min": 0,
+   "max": 0.2,
+   "step": 0.001,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float bleed;\nuniform float scan;\nuniform float hum;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main (float2 acScreenNorm, float acTime){\n    vec2 uv=acScreenNorm;\n    float hum_=sin(uv.y*1500.0+acTime*60.0)*hum;\n    uv.x+=hum_;\n    vec3 r=_ac_tex(uv+vec2(bleed,0.0)).rgb;\n    vec3 g=_ac_tex(uv).rgb;\n    vec3 b=_ac_tex(uv-vec2(bleed,0.0)).rgb;\n    vec3 col=vec3(r.r,g.g,b.b);\n    float scanL=0.5+0.5*sin(uv.y*size.y*3.14159);\n    col*=1.0-scan*(1.0-scanL);\n    fragColor=vec4(col,_ac_tex(uv).a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,22 @@
+{
+ "id": "rendercommand-time-displacement-nv",
+ "name": "Rendercommand  Time Displacement (NV)",
+ "description": "NodeVideo effect 'NodeVideo/RenderCommand__time_displacement', decompiled do bundle .unity3d.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "_tex_array_count",
+   "label": "Tex Array Count",
+   "type": "float",
+   "default": 4,
+   "min": 1,
+   "max": 32,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _tex_array_count;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main (vec3 u_xlat0, float u_xlat1, int u_xlati1){\n    u_xlat0.xyz=_ac_tex(acScreenNorm.xy).xyz;\n    u_xlat0.x=u_xlat0.y+u_xlat0.x;\n    u_xlat0.x=u_xlat0.z+u_xlat0.x;\n    u_xlat0.x=u_xlat0.x*0.333333343;\n    u_xlati1=_tex_array_count+int(0x);\n    u_xlat1=float(u_xlati1);\n    u_xlat0.z=u_xlat1*u_xlat0.x;\n    u_xlat0.xy=acScreenNorm.xy;\n    fragColor=_ac_tex(u_xlat0.xyz);\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    vec3 u_xlat0 = vec3(0);\n    float u_xlat1 = float(0);\n    int u_xlati1 = int(0);\n    _ac_main(u_xlat0, u_xlat1, u_xlati1);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

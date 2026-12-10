@@ -1,0 +1,72 @@
+{
+ "id": "tracking-vhs",
+ "name": "Tracking VHS",
+ "description": "Faixa horizontal desalinhada subindo pela tela, típica de fita VHS.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "bandHeight",
+   "label": "Altura da faixa",
+   "type": "float",
+   "default": 0.08,
+   "min": 0.01,
+   "max": 0.4,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0.1,
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "displaceAmount",
+   "label": "Deslocamento horizontal",
+   "type": "float",
+   "default": 0.04,
+   "min": 0,
+   "max": 0.3,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "noiseAmount",
+   "label": "Chuveiro na faixa",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.02,
+   "slider": true
+  },
+  {
+   "id": "softEdges",
+   "label": "Suavidade das bordas",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 1,
+   "step": 0.02,
+   "slider": true
+  },
+  {
+   "id": "seed",
+   "label": "Semente",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 99,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float bandHeight;\nuniform float speed;\nuniform float displaceAmount;\nuniform float noiseAmount;\nuniform float softEdges;\nuniform float seed;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat hash2(vec2 c){\n    c+=vec2(float(seed)*13.7);\n    return fract(sin(dot(c,vec2(127.1,311.7)))*43758.5453);\n}\nvoid _ac_main(){\n    float centroDaFaixa=fract(1.0-acTime*speed);\n    float d=abs(acScreenNorm.y-centroDaFaixa);\n    float meiaAltura=bandHeight*0.5;\n    float suavidade=meiaAltura*max(softEdges,1e-4);\n    float dentro=1.0-smoothstep(meiaAltura-suavidade,meiaAltura+suavidade,d);\n    float onda=sin(acScreenNorm.y*60.0-acTime*20.0);\n    float dx=displaceAmount*dentro*onda;\n    vec2 uv=acScreenNorm+vec2(dx,0.0);\n    vec4 cor=_ac_tex(uv);\n    float ruido=hash2(acScreenNorm*800.0+vec2(acTime*90.0))-0.5;\n    cor.rgb+=vec3(ruido)*noiseAmount*dentro;\n    cor.rgb=clamp(cor.rgb,0.0,1.0);\n    fragColor=cor;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

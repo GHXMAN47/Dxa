@@ -11,7 +11,8 @@ SKIP = {"index.json", "releases.json", "foreign.json"}
 CATEGORIES = {
     "color", "blur", "distort", "stylize", "keying", "procedural", "repeat",
     "3d", "text", "mbl", "time", "transform", "drawing", "opacity",
-    "transition", "capcut", "generate", "glow", "glitch",
+    "transition", "capcut", "generate", "glow", "glitch", "noise",
+    "key", "other", "expression", "control",
 }
 KINDS = {"float", "angle", "point", "color", "switch", "choice", "text"}
 UNIFORM = re.compile(r"^\s*(?:layout\([^)]*\)\s*)?uniform\s+(\w+)\s+(\w+)\s*;", re.M)
@@ -193,6 +194,45 @@ def _infer_expr_type(expr, env, funcs, func_overloads=None):
             fn = expr[0][1]
             if fn in _SKSL_TYPES:
                 return fn
+            # Polymorphic functions: return type matches argument type(s)
+            if fn in ("min", "max", "clamp", "mod289", "permute", "mod", "abs", "sign", "floor", "ceil", "fract"):
+                args, _ = parsed
+                if args:
+                    a0 = _infer_expr_type(args[0], env, funcs, func_overloads)
+                    if a0 is not None:
+                        return a0
+            elif fn == "step":
+                args, _ = parsed
+                if len(args) >= 2:
+                    a1 = _infer_expr_type(args[1], env, funcs, func_overloads)
+                    if a1 is not None:
+                        return a1
+            elif fn == "mix":
+                args, _ = parsed
+                if args:
+                    a0 = _infer_expr_type(args[0], env, funcs, func_overloads)
+                    if a0 is not None:
+                        return a0
+            elif fn == "smoothstep":
+                args, _ = parsed
+                if len(args) >= 3:
+                    a2 = _infer_expr_type(args[2], env, funcs, func_overloads)
+                    if a2 is not None:
+                        return a2
+            elif fn in ("lessThan", "lessThanEqual", "greaterThan", "greaterThanEqual", "equal", "notEqual"):
+                args, _ = parsed
+                if args:
+                    a0 = _infer_expr_type(args[0], env, funcs, func_overloads)
+                    if a0 is not None:
+                        # Return bvecN matching the argument vector dimension
+                        base = _base_scalar(a0)
+                        dim = _vec_dim(a0)
+                        if base == "float" and dim >= 2:
+                            return f"bvec{dim}"
+                        if base == "bool" and dim >= 2:
+                            return f"bvec{dim}"
+                        if base == "int" and dim >= 2:
+                            return f"ivec{dim}"
             if fn in ("_nova_trunc", "_nova_round", "_nova_roundEven", "_nova_tanh") or fn in _SKSL_BUILTIN_RETURNS:
                 args, _ = parsed
                 if args:
@@ -210,17 +250,61 @@ def _infer_expr_type(expr, env, funcs, func_overloads=None):
             if fn in funcs:
                 return funcs[fn]
     # Swizzle / field access at top level
+    # Only match if the '.' is not preceded by a binary operator at depth 0
+    # (which would mean the swizzle binds to the right operand, not the whole expr)
     if len(expr) >= 3 and expr[-2] == ("PUNCT", ".") and expr[-1][0] == "IDENT":
         swiz = expr[-1][1]
-        base = _infer_expr_type(expr[:-2], env, funcs)
-        if base in ("shader",):
-            return None
-        bs = _base_scalar(base)
-        if bs in ("float", "int", "bool") and all(ch in "xyzwrgba" for ch in swiz):
-            if len(swiz) == 1:
-                return bs
-            if 2 <= len(swiz) <= 4:
-                return f"{bs}{len(swiz)}"
+        if all(ch in "xyzwrgba" for ch in swiz):
+            # Check if there's a binary operator at depth 0 before the '.'
+            # If so, the swizzle is on a subexpression, not the whole expression
+            dot_idx = len(expr) - 2
+            d = 0
+            has_binop_before = False
+            for k in range(dot_idx):
+                tk, tv = expr[k]
+                if tv in ("(", "["):
+                    d += 1
+                elif tv in (")", "]"):
+                    d -= 1
+                elif d == 0 and tk == "OP" and tv in ("+", "-", "*", "/", "%", "==", "!=", "<", "<=", ">", ">=", "&&", "||"):
+                    has_binop_before = True
+                    break
+            if not has_binop_before:
+                base_expr = expr[:-2]
+                # Strip outer parentheses from base
+                while len(base_expr) >= 2 and base_expr[0] == ("PUNCT", "(") and base_expr[-1] == ("PUNCT", ")"):
+                    d = 0
+                    matched = True
+                    for k, (tk, tv) in enumerate(base_expr):
+                        if tv == "(":
+                            d += 1
+                        elif tv == ")":
+                            d -= 1
+                            if d == 0 and k != len(base_expr) - 1:
+                                matched = False
+                                break
+                    if matched:
+                        base_expr = base_expr[1:-1]
+                    else:
+                        break
+                # Infer base type (works for simple and complex bases)
+                base = _infer_expr_type(base_expr, env, funcs)
+                if base is not None and base not in ("shader", "colorFilter", "blender"):
+                    # Check swizzle validity
+                    dim = _vec_dim(base)
+                    if dim == 1 and any(ch in "yzwgba" for ch in swiz):
+                        pass
+                    elif dim == 2 and any(ch in "zwba" for ch in swiz):
+                        pass
+                    elif dim == 3 and any(ch in "wa" for ch in swiz):
+                        pass
+                    else:
+                        bs = _base_scalar(base)
+                        if bs in ("float", "int", "bool"):
+                            if len(swiz) == 1:
+                                return bs
+                            if 2 <= len(swiz) <= 4:
+                                return f"{bs}{len(swiz)}"
     # shader.eval(...)
     if len(expr) >= 5 and expr[0][0] == "IDENT" and expr[1] == ("PUNCT", ".") and expr[2] == ("IDENT", "eval") and expr[3] == ("PUNCT", "("):
         parsed = _split_paren_args(expr, 3)
@@ -976,7 +1060,7 @@ def check_sksl_es2(shader: str, label: str, here):
 
 
 
-def check_uniforms(shaders, params, ids, standard, here):
+def check_uniforms(shaders, params, ids, standard, here, category=None):
     uniforms = {}
     body_parts = []
     for shader in shaders:
@@ -984,6 +1068,8 @@ def check_uniforms(shaders, params, ids, standard, here):
             uniforms[name] = kind
         body_parts.append(UNIFORM.sub("", shader))
     combined_body = "\n".join(body_parts)
+    # Expression/control effects may have parameters that are only read by expressions, not used in shader body
+    is_expression_control = category in ("expression", "control")
     for p in params:
         pid, kind = p.get("id"), p.get("type")
         if kind == "text":
@@ -993,7 +1079,7 @@ def check_uniforms(shaders, params, ids, standard, here):
             here(f"{pid}: parameter with no uniform in the shader (it does nothing)")
         elif kind in UNIFORM_TYPES and uniforms[uname] not in UNIFORM_TYPES[kind]:
             here(f"{pid}: {kind} parameter but the uniform is {uniforms[uname]}")
-        elif not re.search(rf"\b{re.escape(uname)}\b", combined_body):
+        elif not is_expression_control and not re.search(rf"\b{re.escape(uname)}\b", combined_body):
             here(f"{pid}: parameter uniform is declared but never used in shader body")
     for name, kind in uniforms.items():
         if kind != "shader" and name not in ids and not (name.startswith("_u_") and name[3:] in ids) and name not in standard:
@@ -1075,7 +1161,7 @@ def lint(path, problems, standard):
     elif not sksl and stages is None:
         here("no shader and not native")
     elif sksl:
-        check_uniforms([sksl], params, ids, standard, here)
+        check_uniforms([sksl], params, ids, standard, here, effect.get("category"))
         check_sksl_es2(sksl, "sksl", here)
     else:
         if not isinstance(stages, list) or not stages:
@@ -1090,7 +1176,7 @@ def lint(path, problems, standard):
                     stage_shaders.append(st_sksl)
                     check_sksl_es2(st_sksl, f"stage {idx}", here)
             if stage_shaders:
-                check_uniforms(stage_shaders, params, ids, standard, here)
+                check_uniforms(stage_shaders, params, ids, standard, here, effect.get("category"))
     for preset in effect.get("presets", []):
         for pid, value in preset.get("params", {}).items():
             if pid not in ids:

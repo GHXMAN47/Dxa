@@ -1,0 +1,49 @@
+{
+ "id": "mosaic-tiles",
+ "name": "Mosaic Tiles",
+ "description": "Voronoi cells flattened to one colour each, with optional grout lines. A clean mosaic.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "cells",
+   "label": "Tile Count",
+   "type": "float",
+   "default": 24,
+   "min": 4,
+   "max": 120,
+   "step": 1,
+   "section": "Mosaic"
+  },
+  {
+   "id": "grout",
+   "label": "Grout",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 0.6,
+   "step": 0.01,
+   "section": "Mosaic"
+  },
+  {
+   "id": "groutColor",
+   "label": "Grout Colour",
+   "type": "color",
+   "default": "#ff0a0a0a",
+   "section": "Mosaic"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float cells;\nuniform float grout;\nlayout(color) uniform half4 groutColor;\nuniform float mixAmt;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat gmHash(vec2 p){\n    return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    float a=max(src.a,1e-4);\n    vec3 c=src.rgb/a;\n    float ar=acScreenSize.x/max(acScreenSize.y,1.0);\n    vec2 p=uv*vec2(ar,1.0)*cells;\n    vec2 g=floor(p);\n    float d1=8.0,d2=8.0;\n    vec2 best=vec2(0.5);\n    for(int y=-1; y<=1; y++){\n        for(int x=-1; x<=1; x++){\n            vec2 o=vec2(float(x),float(y));\n            vec2 pt=o+0.5;\n            float d=length(pt-fract(p));\n            if(d<d1){\n                d2=d1;\n                d1=d;\n                best=(g+o+0.5)/(vec2(ar,1.0)*cells);\n            }\n            else if(d<d2){\n                d2=d;\n            }\n        }\n    }\n    vec3 fill=_ac_tex(best).rgb/max(_ac_tex(best).a,1e-4);\n    float edge=smoothstep(0.0,grout,d2-d1);\n    vec3 col=mix(groutColor.rgb,fill,edge);\n    col=mix(c,col,mixAmt);\n    _ac_out=vec4(col*a,a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenSize, acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

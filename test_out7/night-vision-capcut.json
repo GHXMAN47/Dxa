@@ -1,0 +1,22 @@
+{
+ "id": "night-vision-capcut",
+ "name": "Night Vision (CapCut)",
+ "description": "Visão noturna verde com ruído.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "noise",
+   "label": "Ruido",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float noise;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat hash(vec2 p){\n    return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    float y=dot(src.rgb,vec3(0.299,0.587,0.114));\n    y=pow(y,0.75)+0.1;\n    vec2 c=(uv-0.5)*vec2(acAspect,1.0)*2.0;\n    float vig=1.0-smoothstep(0.6,1.3,length(c));\n    y*=vig;\n    float n=(hash(uv*size+acTime*50.0)-0.5)*noise;\n    y+=n;\n    float line=sin(uv.y*size.y*1.2)*0.5+0.5;\n    y*=mix(1.0,line*0.4+0.7,0.25);\n    vec3 col=vec3(0.1,y*1.3,0.1);\n    fragColor=vec4(col,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

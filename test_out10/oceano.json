@@ -1,0 +1,210 @@
+{
+ "id": "oceano",
+ "name": "Oceano",
+ "description": "Mar aberto realista: ondas picadas, reflexo do céu e do sol, espuma, nuvens e o reflexo da camada na água.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "linhaDagua",
+   "label": "Linha d'água da camada",
+   "type": "float",
+   "default": 0.62,
+   "min": 0,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "reflexoDaCamada",
+   "label": "Força do reflexo",
+   "type": "float",
+   "default": 0.7,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "alturaDaCamera",
+   "label": "Altura",
+   "type": "float",
+   "default": 3,
+   "min": 0.6,
+   "max": 30,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "inclinacao",
+   "label": "Inclinação",
+   "type": "angle",
+   "default": -9,
+   "min": -60,
+   "max": 30,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "giro",
+   "label": "Giro",
+   "type": "angle",
+   "default": 0,
+   "min": -180,
+   "max": 180,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "zoom",
+   "label": "Zoom",
+   "type": "float",
+   "default": 1.4,
+   "min": 0.5,
+   "max": 4,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "alturaDasOndas",
+   "label": "Altura",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 3,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "tamanhoDasOndas",
+   "label": "Tamanho",
+   "type": "float",
+   "default": 1,
+   "min": 0.25,
+   "max": 4,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "agitacao",
+   "label": "Agitação",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "velocidade",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 4,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "vento",
+   "label": "Direção do vento",
+   "type": "angle",
+   "default": 25,
+   "min": -180,
+   "max": 180,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "espuma",
+   "label": "Espuma",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "corDaAgua",
+   "label": "Cor do fundo",
+   "type": "color",
+   "default": "#ff0b2a4a"
+  },
+  {
+   "id": "corDaCrista",
+   "label": "Cor da crista",
+   "type": "color",
+   "default": "#ff2f8f8a"
+  },
+  {
+   "id": "sol",
+   "label": "Direção do sol",
+   "type": "angle",
+   "default": 35,
+   "min": -180,
+   "max": 180,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "alturaDoSol",
+   "label": "Altura do sol",
+   "type": "float",
+   "default": 32,
+   "min": 2,
+   "max": 88,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "corDoCeu",
+   "label": "Cor do céu",
+   "type": "color",
+   "default": "#ff2c6fd8"
+  },
+  {
+   "id": "nuvens",
+   "label": "Nuvens",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "velocidadeDasNuvens",
+   "label": "Velocidade das nuvens",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "nevoa",
+   "label": "Névoa",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "exposicao",
+   "label": "Exposição",
+   "type": "float",
+   "default": 1,
+   "min": 0.2,
+   "max": 3,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float linhaDagua;\nuniform float reflexoDaCamada;\nuniform float alturaDaCamera;\nuniform float inclinacao;\nuniform float giro;\nuniform float zoom;\nuniform float alturaDasOndas;\nuniform float tamanhoDasOndas;\nuniform float agitacao;\nuniform float velocidade;\nuniform float vento;\nuniform float espuma;\nlayout(color) uniform half4 corDaAgua;\nlayout(color) uniform half4 corDaCrista;\nuniform float sol;\nuniform float alturaDoSol;\nlayout(color) uniform half4 corDoCeu;\nuniform float nuvens;\nuniform float velocidadeDasNuvens;\nuniform float nevoa;\nuniform float exposicao;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst float PI=3.14159265358979;\nfloat h12(vec2 p){\n    vec3 q=fract(vec3(p.xyx)*0.1031);\n    q+=dot(q,q.yzx+33.33);\n    return fract((q.x+q.y)*q.z);\n}\nfloat ruido(vec2 p){\n    vec2 i=floor(p),f=fract(p),u=f*f*(3.0-2.0*f);\n    return mix(mix(h12(i),h12(i+vec2(1.0,0.0)),u.x),mix(h12(i+vec2(0.0,1.0)),h12(i+vec2(1.0,1.0)),u.x),u.y);\n}\nfloat fbm(vec2 p,int oitavas){\n    float s=0.0,a=0.5;\n    for(int i=0; i<6; i++){\n        if(i>=oitavas)break;\n        s+=a*ruido(p);\n        p=float2x2(1.6,1.2,-1.2,1.6)*p+11.7;\n        a*=0.5;\n    }\n    return s;\n}\nvec3 direcaoDoSol(){\n    float az=radians(sol),el=radians(alturaDoSol);\n    return normalize(vec3(sin(az)*cos(el),sin(el),-cos(az)*cos(el)));\n}\nfloat alturaDoMar(vec2 p,int oitavas){\n    float t=acTime*velocidade;\n    p/=tamanhoDasOndas;\n    float freq=0.42,peso=1.0,soma=0.0,total=0.0;\n    float ang=radians(vento);\n    float arrasto=mix(0.05,0.42,agitacao);\n    for(int i=0; i<28; i++){\n        if(i>=oitavas)break;\n        vec2 d=vec2(sin(ang),cos(ang));\n        float x=dot(d,p)*freq+t*(1.1+0.9*sqrt(freq));\n        float onda=exp(sin(x)-1.0);\n        float inclinacaoDaOnda=onda*cos(x);\n        p-=d*inclinacaoDaOnda*peso*arrasto;\n        soma+=onda*peso;\n        total+=peso;\n        peso*=0.81;\n        freq*=1.19;\n        ang+=2.39996;\n    }\n    return soma/max(total,1e-4);\n}\nfloat fundoDoMar(){\n    return 1.4*alturaDasOndas*tamanhoDasOndas;\n}\nfloat cruzarOMar(vec3 origem,vec3 dir,int passos,int oitavas){\n    if(dir.y>=-1e-4)return -1.0;\n    float fundo=fundoDoMar();\n    float tTopo=-origem.y/dir.y;\n    float tFundo=(-fundo-origem.y)/dir.y;\n    float t=max(tTopo,0.0);\n    for(int i=0; i<48; i++){\n        if(i>=passos)break;\n        vec3 q=origem+dir*t;\n        float h=(alturaDoMar(q.xz,oitavas)-1.0)*fundo;\n        float falta=q.y-h;\n        if(falta<0.004*t)break;\n        t+=falta*0.75/max(-dir.y,0.08);\n        if(t>tFundo){\n            t=tFundo;\n            break;\n        }\n    }\n    return t;\n}\nvec3 normalDoMar(vec2 p,float e,int oitavas){\n    float fundo=fundoDoMar();\n    float h=alturaDoMar(p,oitavas)*fundo;\n    float hx=alturaDoMar(p+vec2(e,0.0),oitavas)*fundo;\n    float hz=alturaDoMar(p+vec2(0.0,e),oitavas)*fundo;\n    return normalize(vec3(h-hx,e,h-hz));\n}\nvec3 ceu(vec3 dir,vec3 sd,bool comNuvens,bool suave){\n    float y=max(dir.y,0.0);\n    float mu=max(dot(dir,sd),0.0);\n    vec3 horizonte=mix(vec3(0.72,0.84,0.95),vec3(1.0,0.86,0.68),0.35*exp(-3.0*sd.y));\n    vec3 c=mix(horizonte,corDoCeu.rgb,1.0-exp(-7.0*y));\n    c+=vec3(1.0,0.85,0.6)*(0.18*pow(mu,14.0)+1.2*pow(mu,300.0));\n    c*=1.2;\n    if(comNuvens&&nuvens>0.0&&dir.y>0.01){\n        vec2 q=dir.xz/(dir.y+0.06)*2.1+vec2(0.02,0.013)*acTime*velocidadeDasNuvens;\n        float cobre=mix(0.74,0.34,nuvens);\n        float d=fbm(q,suave?3:6);\n        float dens=smoothstep(cobre-(suave?0.12:0.0),cobre+(suave?0.22:0.1),d)*(suave?0.8:1.0);\n        if(dens>0.0){\n            float dSol=fbm(q+sd.xz*0.3,suave?3:5);\n            float sombra=clamp((d-dSol)*4.0+0.3+1.6*(d-cobre-0.1),0.0,1.0);\n            vec3 claro=vec3(2.3,2.25,2.15)+vec3(1.0,0.8,0.5)*pow(mu,6.0);\n            vec3 escuro=mix(corDoCeu.rgb,vec3(0.5,0.55,0.66),0.7)*0.75;\n            vec3 nuvem=mix(claro,escuro,sombra);\n            float longe=smoothstep(0.0,0.07,dir.y);\n            c=mix(c,nuvem,dens*longe);\n        }\n    }\n    return c;\n}\nfloat ggx(float nh,float r){\n    float a=r*r;\n    float d=nh*nh*(a*a-1.0)+1.0;\n    return a*a/(PI*d*d);\n}\nvec3 aces(vec3 x){\n    return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0);\n}\nvoid _ac_main (float2 acScreenNorm, float acTime){\n    vec2 uv=acScreenNorm;\n    vec2 v=(uv-0.5)*vec2(acAspect,-1.0)*2.0;\n    float yaw=radians(giro),pit=radians(inclinacao);\n    vec3 frente=vec3(sin(yaw)*cos(pit),sin(pit),-cos(yaw)*cos(pit));\n    vec3 lado=normalize(cross(frente,vec3(0.0,1.0,0.0)));\n    vec3 cima=cross(lado,frente);\n    vec3 dir=normalize(v.x*lado+v.y*cima+zoom*frente);\n    vec3 origem=vec3(0.0,alturaDaCamera,0.0);\n    vec3 sd=direcaoDoSol();\n    int passos=qualidade==0?12:qualidade==1?22:40;\n    int oitGeo=qualidade==0?6:qualidade==1?9:12;\n    int oitNor=qualidade==0?12:qualidade==1?20:28;\n    vec3 cor;\n    vec3 N=vec3(0.0,1.0,0.0);\n    float distMar=cruzarOMar(origem,dir,passos,oitGeo);\n    vec3 bruma=ceu(normalize(vec3(dir.x,0.02,dir.z)),sd,false,false);\n    if(distMar<0.0){\n        cor=ceu(dir,sd,true,false);\n    }\n    else {\n        vec3 p=origem+dir*distMar;\n        N=normalDoMar(p.xz,0.006+distMar*0.002,oitNor);\n        N=normalize(mix(N,vec3(0.0,1.0,0.0),0.8*smoothstep(12.0,260.0,distMar)));\n        vec3 V=-dir;\n        float nv=clamp(dot(N,V),0.0,1.0);\n        float fresnel=0.02+0.98*pow(1.0-nv,5.0);\n        vec3 R=reflect(dir,N);\n        R.y=abs(R.y);\n        vec3 reflexo=ceu(R,sd,true,true)*0.9;\n        float altura=alturaDoMar(p.xz,oitGeo);\n        float contraSol=pow(max(dot(dir,sd)*0.5+0.5,0.0),3.0);\n        vec3 fundo=corDaAgua.rgb*(0.5+0.7*sd.y);\n        vec3 atravessa=corDaCrista.rgb*(0.12+0.9*contraSol)*smoothstep(0.45,1.0,altura)*0.45;\n        cor=mix(fundo+atravessa,reflexo,fresnel);\n        vec3 H=normalize(V+sd);\n        float nl=max(dot(N,sd),0.0);\n        cor+=vec3(1.0,0.9,0.7)*10.0*nl*fresnel*min(ggx(max(dot(N,H),0.0),0.12),60.0)*0.05;\n        if(espuma>0.0){\n            float ingreme=1.0-N.y;\n            float f=smoothstep(0.62-0.3*espuma,0.95,altura)*smoothstep(0.02,0.22,ingreme);\n            f*=0.55+0.9*fbm(p.xz*2.3/tamanhoDasOndas+acTime*0.15,3);\n            cor=mix(cor,vec3(1.25)*(0.5+0.7*nl+0.3*sd.y),clamp(f*espuma*1.6,0.0,1.0));\n        }\n        float longe=1.0-exp(-distMar*mix(0.0002,0.006,nevoa));\n        cor=mix(cor,bruma,longe);\n    }\n    cor=aces(cor*0.5*exposicao);\n    cor=pow(cor,vec3(1.0/2.2));\n    if(camada>=1){\n        if(camada==2&&distMar>=0.0&&reflexoDaCamada>0.0){\n            vec2 esp=vec2(uv.x,2.0*linhaDagua-uv.y);\n            esp+=N.xz*vec2(0.22,0.5)*(0.4+0.6*alturaDasOndas);\n            if(esp.x>0.0&&esp.x<1.0&&esp.y>0.0&&esp.y<linhaDagua){\n                vec4 r=_ac_tex(esp);\n                float longeDaLinha=clamp((uv.y-linhaDagua)*2.2,0.0,1.0);\n                cor=mix(cor,r.rgb*vec3(0.85,0.9,0.95),r.a*reflexoDaCamada*(1.0-longeDaLinha)*0.85);\n            }\n        }\n        vec4 orig=_ac_tex(uv);\n        cor=mix(cor,orig.rgb,orig.a);\n    }\n    fragColor=vec4(cor,1.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

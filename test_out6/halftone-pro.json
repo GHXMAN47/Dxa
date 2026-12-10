@@ -1,0 +1,128 @@
+{
+ "id": "halftone-pro",
+ "name": "Halftone pro",
+ "description": "Dot screen / halftone with angle, frequency and color controls",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "dotsMode",
+   "label": "Dots",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Black",
+    "White"
+   ],
+   "section": "Dots"
+  },
+  {
+   "id": "dotsFrequency",
+   "label": "Dots Frequency",
+   "type": "float",
+   "default": 45,
+   "min": 0.5,
+   "max": 200,
+   "step": 0.1,
+   "section": "Dots"
+  },
+  {
+   "id": "dotsAngle",
+   "label": "Dots Angle",
+   "type": "float",
+   "default": 33,
+   "min": -180,
+   "max": 180,
+   "step": 0.1,
+   "section": "Dots"
+  },
+  {
+   "id": "dotsRelWidth",
+   "label": "Dots Rel Width",
+   "type": "float",
+   "default": 1,
+   "min": 0.1,
+   "max": 5,
+   "step": 0.01,
+   "section": "Dots"
+  },
+  {
+   "id": "dotsSharpness",
+   "label": "Dots Sharpness",
+   "type": "float",
+   "default": 4,
+   "min": 0,
+   "max": 20,
+   "step": 0.1,
+   "section": "Dots"
+  },
+  {
+   "id": "dotsLighten",
+   "label": "Dots Lighten",
+   "type": "float",
+   "default": 0,
+   "min": -1,
+   "max": 1,
+   "step": 0.01,
+   "section": "Dots"
+  },
+  {
+   "id": "smoothSource",
+   "label": "Smooth Source",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "section": "Source"
+  },
+  {
+   "id": "color1",
+   "label": "Color1",
+   "type": "color",
+   "default": "#ffffffff",
+   "section": "Colors"
+  },
+  {
+   "id": "color0",
+   "label": "Color0",
+   "type": "color",
+   "default": "#ff000000",
+   "section": "Colors"
+  },
+  {
+   "id": "shiftX",
+   "label": "Dots Shift X",
+   "type": "float",
+   "default": 0,
+   "min": -500,
+   "max": 500,
+   "step": 0.1,
+   "section": "Offset"
+  },
+  {
+   "id": "shiftY",
+   "label": "Dots Shift Y",
+   "type": "float",
+   "default": 0,
+   "min": -500,
+   "max": 500,
+   "step": 0.1,
+   "section": "Offset"
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform int dotsMode;\nuniform float dotsFrequency;\nuniform float dotsAngle;\nuniform float dotsRelWidth;\nuniform float dotsSharpness;\nuniform float dotsLighten;\nuniform float smoothSource;\nlayout(color) uniform half4 color1;\nlayout(color) uniform half4 color0;\nuniform float shiftX;\nuniform float shiftY;\nuniform float alpha;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst vec3 LUMA=vec3(0.2126,0.7152,0.0722);\nfloat greyScale(vec3 c){\n    return dot(c,LUMA);\n}\nmat2 rot(float a){\n    float s=sin(a),c=cos(a);\n    return mat2(c,-s,s,c);\n}\nfloat smoothLum(vec2 uv){\n    if(smoothSource<=0.0)return greyScale(_ac_tex(uv).rgb);\n    vec2 texel=1.0/(acScreenSize);\n    float r=clamp(smoothSource,0.0,2.0);\n    vec2 o=texel*r;\n    float acc=0.0;\n    float w=0.0;\n    for(int j=-1; j<=1; j++){\n        for(int i=-1; i<=1; i++){\n            float ww=(i==0&&j==0)?2.0:1.0;\n            acc+=greyScale(_ac_tex(uv+vec2(i,j)*o).rgb)*ww;\n            w+=ww;\n        }\n    }\n    return acc/max(w,1.0);\n}\nfloat dotScreen(vec2 uv,float angle,float scale,float relWidth){\n    vec2 shiftPx=vec2(shiftX,-shiftY);\n    vec2 uvShift=uv+shiftPx/acScreenSize;\n    vec2 p=(uvShift-0.5)*acScreenSize;\n    vec2 q=rot(angle)*p;\n    q.x*=relWidth;\n    q*=scale;\n    return (sin(q.x)*sin(q.y))*4.0;\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    float grey=smoothLum(uv);\n    float ang=radians(dotsAngle);\n    float scale=dotsFrequency*0.06;\n    float pat=dotScreen(uv,ang,scale,dotsRelWidth);\n    float v=grey*10.0-5.0+pat+dotsLighten;\n    float s=max(dotsSharpness,0.0001);\n    float m=smoothstep(-s,s,v);\n    if(int(dotsMode)==1)m=1.0-m;\n    vec3 c0=color0.rgb;\n    vec3 c1=color1.rgb;\n    vec3 halftone=mix(c0,c1,m);\n    float a=src.a*alpha;\n    _ac_out=vec4(halftone,1.0)*a;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

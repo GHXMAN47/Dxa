@@ -1,0 +1,64 @@
+{
+ "id": "tint-highlights-shadows",
+ "name": "Tint Highlights/Shadows",
+ "description": "O Tint HL/SH do AE: duotone mapeando luma para cor de sombra e luz. EXATO.",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "shadowColor",
+   "label": "Shadow Color",
+   "type": "color",
+   "default": "#1a2e5c"
+  },
+  {
+   "id": "highlightColor",
+   "label": "Highlight Color",
+   "type": "color",
+   "default": "#f5e8c0"
+  },
+  {
+   "id": "balance",
+   "label": "Balance",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "softness",
+   "label": "Softness",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.001,
+   "max": 0.5,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "preserveLuminance",
+   "label": "Preserve Luminance",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "amountToTint",
+   "label": "Amount to Tint",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 shadowColor;\nlayout(color) uniform half4 highlightColor;\nuniform float balance;\nuniform float softness;\nuniform float preserveLuminance;\nuniform float amountToTint;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main (float2 acScreenNorm){\n    vec4 src=_ac_tex(acScreenNorm);\n    float luma=dot(src.rgb,vec3(0.299,0.587,0.114));\n    float t=smoothstep(balance-softness,balance+softness,luma);\n    vec3 tinted=mix(shadowColor.rgb,highlightColor.rgb,t);\n    if(preserveLuminance>0.5){\n        float lumaOut=dot(tinted,vec3(0.299,0.587,0.114));\n        tinted+=(luma-lumaOut);\n    }\n    vec3 saida=mix(src.rgb,clamp(tinted,0.0,1.0),clamp(amountToTint,0.0,1.0));\n    fragColor=vec4(saida,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

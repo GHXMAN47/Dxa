@@ -1,0 +1,32 @@
+{
+ "id": "solarizar",
+ "name": "Solarizar",
+ "description": "Inverte só as partes claras, com emenda suave. Efeito de laboratório.",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "level",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "softness",
+   "label": "Suavidade da emenda",
+   "type": "float",
+   "default": 0.15,
+   "min": 0.001,
+   "max": 0.6,
+   "step": 0.005,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float level;\nuniform float softness;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat solarizeChannel(float value){\n    float folded=1.0-abs(value-level)/max(1.0-level,0.001);\n    return mix(value,folded,smoothstep(level-softness,level+softness,value));\n}\nvoid _ac_main (float2 acScreenNorm){\n    vec4 color=_ac_tex(acScreenNorm);\n    vec3 result=color.rgb;\n    if(channels==1){\n        result=vec3(solarizeChannel(color.r),solarizeChannel(color.g),solarizeChannel(color.b));\n    }\n    else if(channels==2){\n        result.r=solarizeChannel(color.r);\n    }\n    else if(channels==3){\n        result.g=solarizeChannel(color.g);\n    }\n    else if(channels==4){\n        result.b=solarizeChannel(color.b);\n    }\n    else {\n        float luma=dot(color.rgb,vec3(0.299,0.587,0.114));\n        float folded=solarizeChannel(luma);\n        result=color.rgb*(luma>0.0001?folded/luma:0.0);\n    }\n    fragColor=vec4(clamp(result,0.0,1.0),color.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

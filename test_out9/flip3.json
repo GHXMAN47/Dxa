@@ -1,0 +1,152 @@
+{
+ "id": "flip3",
+ "name": "Flip3",
+ "description": "",
+ "category": "3d",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0,
+   "min": -3600,
+   "max": 3600,
+   "step": 0.1
+  },
+  {
+   "id": "axis",
+   "label": "Axis",
+   "type": "angle",
+   "default": 0,
+   "min": 0,
+   "max": 3600,
+   "step": 1
+  },
+  {
+   "id": "pivot",
+   "label": "Pivot",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": 0,
+   "max": 0
+  },
+  {
+   "id": "crop",
+   "label": "Crop",
+   "type": "float",
+   "default": 1,
+   "min": 0.01,
+   "max": 2,
+   "step": 0.001
+  },
+  {
+   "id": "zdist",
+   "label": "Distance",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 10,
+   "step": 0.001
+  },
+  {
+   "id": "solid_on",
+   "label": "Solid",
+   "type": "switch",
+   "default": false,
+   "section": "Solid"
+  },
+  {
+   "id": "solidColor",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffdd4455",
+   "section": "Solid"
+  },
+  {
+   "id": "thickness",
+   "label": "Thickness",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "section": "Solid"
+  },
+  {
+   "id": "enableLight_on",
+   "label": "Lighting Enable",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "lightIntensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "lightColor",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "shine",
+   "label": "Shine",
+   "type": "float",
+   "default": 0.8,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "spec",
+   "label": "Specularity",
+   "type": "float",
+   "default": 30,
+   "min": 1,
+   "max": 150,
+   "step": 0.5
+  },
+  {
+   "id": "ambient",
+   "label": "Ambient",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "lightDir",
+   "label": "Direction",
+   "type": "point",
+   "default": [
+    75,
+    -75
+   ],
+   "step": 1
+  },
+  {
+   "id": "lightDepth",
+   "label": "Elevation",
+   "type": "float",
+   "default": -100,
+   "min": -100,
+   "max": 800,
+   "step": 0.5
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float angle;\nuniform float axis;\nuniform float2 pivot;\nuniform float crop;\nuniform float zdist;\nuniform float solid_on;\nlayout(color) uniform half4 solidColor;\nuniform float thickness;\nuniform float enableLight_on;\nuniform float lightIntensity;\nlayout(color) uniform half4 lightColor;\nuniform float shine;\nuniform float spec;\nuniform float ambient;\nuniform float2 lightDir;\nuniform float lightDepth;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat2 _ac_layerToNorm(float2 uv) { float3 a = fromLayer * float3(float2(uv.x, 1.0 - uv.y) * layer, 1.0); return _ac_norm(a.xy / a.z - visible.xy); }\nvec4 iBox(in vec3 ro,in vec3 rd,in float4x4 txx,in float4x4 txi,in vec3 rad){\n    vec3 rdd=(txx*vec4(rd,0.0)).xyz;\n    vec3 roo=(txx*vec4(ro,1.0)).xyz;\n    vec3 m=1.0/rdd;\n    vec3 n=m*roo;\n    vec3 k=abs(m)*rad;\n    vec3 t1=-n-k;\n    vec3 t2=-n+k;\n    float tN=max(max(t1.x,t1.y),t1.z);\n    float tF=min(min(t2.x,t2.y),t2.z);\n    if(tN>tF||tF<0.0)return vec4(-1.0);\n    vec3 nor=-sign(rdd)*step(t1.yzx,t1.xyz)*step(t1.zxy,t1.xyz);\n    nor=(txi*vec4(nor,0.0)).xyz;\n    return vec4(tN,nor);\n}\nfloat sBox(in vec3 ro,in vec3 rd,in float4x4 txx,in vec3 rad){\n    vec3 rdd=(txx*vec4(rd,0.0)).xyz;\n    vec3 roo=(txx*vec4(ro,1.0)).xyz;\n    vec3 m=1.0/rdd;\n    vec3 n=m*roo;\n    vec3 k=abs(m)*rad;\n    vec3 t1=-n-k;\n    vec3 t2=-n+k;\n    float tN=max(max(t1.x,t1.y),t1.z);\n    float tF=min(min(t2.x,t2.y),t2.z);\n    if(tN>tF||tF<0.0)return -1.0;\n    return tN;\n}\nfloat4x4 rotationAxisAngle(vec3 v,float angle){\n    float s=sin(angle);\n    float c=cos(angle);\n    float ic=1.0-c;\n    return float4x4(v.x*v.x*ic+c,v.y*v.x*ic-s*v.z,v.z*v.x*ic+s*v.y,0.0,v.x*v.y*ic+s*v.z,v.y*v.y*ic+c,v.z*v.y*ic-s*v.x,0.0,v.x*v.z*ic-s*v.y,v.y*v.z*ic+s*v.x,v.z*v.z*ic+c,0.0,0.0,0.0,0.0,1.0);\n}\nfloat4x4 translate(float x,float y,float z){\n    return float4x4(1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,x,y,z,1.0);\n}\nfloat4x4 translate(vec3 v){\n    return float4x4(1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,v.x,v.y,v.z,1.0);\n}\nfloat4x4 inverse_(in float4x4 m){\n    return float4x4(m[0][0],m[1][0],m[2][0],0.0,m[0][1],m[1][1],m[2][1],0.0,m[0][2],m[1][2],m[2][2],0.0,-dot(m[0].xyz,m[3].xyz),-dot(m[1].xyz,m[3].xyz),-dot(m[2].xyz,m[3].xyz),1.0);\n}\nvoid _ac_main (float2 acLayerSize, float2 acLayerNorm, float4x4 acLayerToScreen){\n    vec2 st=acLayerNorm;\n    st-=0.5;\n    float width;\n    float height;\n    if(acLayerSize.x>acLayerSize.y){\n        width=acLayerSize.x/acLayerSize.y;\n        height=1.0;\n        st.x*=acLayerSize.x/acLayerSize.y;\n    }\n    else {\n        height=acLayerSize.y/acLayerSize.x;\n        width=1.0;\n        st.y*=acLayerSize.y/acLayerSize.x;\n    }\n    float depth=(solid_on>0.5)?max(0.00001,thickness/10.0):0.00001;\n    vec2 p=st;\n    vec3 ro=vec3(0.0,0.0,2.0);\n    vec3 ta=vec3(0.0,0.0,0.0);\n    vec3 ww=normalize(ta-ro);\n    vec3 uu=normalize(cross(ww,vec3(0.0,1.0,0.0)));\n    vec3 vv=normalize(cross(uu,ww));\n    vec3 rd=normalize(p.x*uu+p.y*vv+2.0*ww);\n    float axisRad=axis*3.14159/180.0;\n    float2x2 rotAxis=float2x2(cos(axisRad),-sin(axisRad),sin(axisRad),cos(axisRad));\n    vec3 adjPivot=vec3(pivot.x/200.0*width,-pivot.y/200.0*height,0.0);\n    vec2 axisVec=vec2(0.0,1.0)*rotAxis;\n    float4x4 orient_=rotationAxisAngle(vec3(axisVec,0.0),angle*3.14159/180.0);\n    float4x4 tra=translate(0.0,0.0,-zdist);\n    float4x4 txi=tra*translate(adjPivot)*orient_*translate(-adjPivot);\n    float4x4 txx=inverse_(txi);\n    float tmin=10000.0;\n    vec3 nor=vec3(0.0);\n    vec3 pos=vec3(0.0);\n    vec3 box=vec3(width/2.0,height/2.0,depth/2.0);\n    vec4 res=iBox(ro,rd,txx,txi,box);\n    if(res.x>0.0&&res.x<tmin){\n        tmin=res.x;\n        nor=res.yzw;\n    }\n    if(tmin<100.0){\n        vec3 lightPos=normalize((txx*vec4(lightDir.x/2.0,-lightDir.y/2.0,-lightDepth*2.0,0.0)).xyz);\n        pos=ro+tmin*rd;\n        float occ=1.0;\n        vec3 opos=(txx*vec4(pos,1.0)).xyz;\n        vec3 onor=(txx*vec4(nor,0.0)).xyz;\n        vec4 texColor=abs(onor.z)*_ac_tex((vec4(mod(crop*0.5*opos.xy/box.xy+0.5,1.0),0.0,1.0)*acLayerToScreen).xy);\n        occ=0.6+0.4*nor.y;\n        vec4 result=texColor;\n        if((solid_on>0.5)){\n            result=solidColor*(1.0-result.a)+result;\n        }\n        if((enableLight_on>0.5)){\n            float l=clamp(dot(onor,normalize(lightPos)),0.0,1.0);\n            vec3 tc=result.rgb;\n            vec3 surface=tc*ambient+tc*lightColor.rgb*l*(1.0-ambient);\n            surface*=lightIntensity;\n            float s=pow(l,spec);\n            surface=mix(surface*(1.0-shine*0.1),vec3(1.0),shine*s);\n            result.rgb=surface;\n        }\n        _ac_out=result;\n    }\n    else {\n        _ac_out=vec4(0.0);\n    }\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    float2 _ac_o = _ac_layerToNorm(float2(0.0));\n    float2 _ac_ex = _ac_layerToNorm(float2(1.0, 0.0)) - _ac_o;\n    float2 _ac_ey = _ac_layerToNorm(float2(0.0, 1.0)) - _ac_o;\n    float4x4 acLayerToScreen = float4x4(_ac_ex.x, _ac_ey.x, 0.0, _ac_o.x, _ac_ex.y, _ac_ey.y, 0.0, _ac_o.y, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0);\n    _ac_main(acLayerSize, acLayerNorm, acLayerToScreen);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

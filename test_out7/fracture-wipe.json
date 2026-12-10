@@ -1,0 +1,85 @@
+{
+ "id": "fracture-wipe",
+ "name": "Fracture Wipe",
+ "description": "A Voronoi-based transition effect that reveals a new layer through cracks.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "progress",
+   "label": "Progress",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 10,
+   "step": 0.01
+  },
+  {
+   "id": "voroScale",
+   "label": "Voronoi Scale",
+   "type": "float",
+   "default": 5,
+   "min": 1,
+   "max": 20,
+   "step": 0.1,
+   "section": "Cracks"
+  },
+  {
+   "id": "crackWidth",
+   "label": "Crack Width",
+   "type": "float",
+   "default": 0.01,
+   "min": 0,
+   "max": 0.1,
+   "step": 0.001,
+   "section": "Cracks"
+  },
+  {
+   "id": "crackAmt",
+   "label": "Crack Intensity",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Cracks"
+  },
+  {
+   "id": "autoAnimate_on",
+   "label": "Auto Animate",
+   "type": "switch",
+   "default": false,
+   "section": "Animation"
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 0.25,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "section": "Animation"
+  },
+  {
+   "id": "seed",
+   "label": "Random Seed",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 10,
+   "step": 0.01,
+   "section": "Animation"
+  },
+  {
+   "id": "useLayerBelow_on",
+   "label": "Use Layer Below as Target",
+   "type": "switch",
+   "default": true,
+   "section": "Source"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float progress;\nuniform float voroScale;\nuniform float crackWidth;\nuniform float crackAmt;\nuniform float autoAnimate_on;\nuniform float speed;\nuniform float seed;\nuniform float useLayerBelow_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat hash(vec2 p){\n    return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);\n}\nvec2 h2(vec2 p){\n    float n=hash(p);\n    return vec2(n,hash(p+vec2(15.23,37.11)));\n}\nfloat voroBorder(vec2 x,out vec2 id,out vec2 mr){\n    vec2 n=floor(x);\n    vec2 f=fract(x);\n    vec2 mg=vec2(0.0);\n    mr=vec2(0.0);\n    float md=8.0;\n    for(int j=-1; j<=1; j++){\n        for(int i=-1; i<=1; i++){\n            vec2 g=vec2(float(i),float(j));\n            vec2 r=g+h2(n+g)-f;\n            float d=dot(r,r);\n            if(d<md){\n                md=d;\n                mr=r;\n                mg=g;\n            }\n        }\n    }\n    id=n+mg;\n    md=8.0;\n    for(int j=-2; j<=2; j++){\n        for(int i=-2; i<=2; i++){\n            vec2 g=mg+vec2(float(i),float(j));\n            vec2 r=g+h2(n+g)-f;\n            vec2 v=r-mr;\n            float vv=dot(v,v);\n            if(vv>1e-5){\n                md=min(md,dot(0.5*(mr+r),normalize(v)));\n            }\n        }\n    }\n    md=1.0-(1.0-md)*(1.0-md);\n    return md;\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec2 st=acLayerNorm.xy;\n    st.x*=acLayerSize.x/acLayerSize.y;\n    float t=(autoAnimate_on>0.5)?acTime*speed:progress;\n    float seg=floor(seed);\n    float r=hash(vec2(seg,123.456));\n    float tt=clamp((t-0.08*r)/max(1.0-0.08*r,1e-4),0.0,1.0);\n    float s=smoothstep(0.0,1.0,tt);\n    float tp=mix(mix(s,pow(s,mix(1.2,2.4,r)),0.5),tt,0.45);\n    float w=1.0-smoothstep(0.88,1.08,t);\n    if(!(autoAnimate_on>0.5))w=1.0;\n    float rad=clamp(length(acLayerNorm.xy-0.5)*1.4,0.0,1.0);\n    vec2 p=st*voroScale+(h2(vec2(seg+1.23,seed))*2.0-1.0)*10.0;\n    vec2 id,mr;\n    float dist=clamp(voroBorder(p,id,mr),0.0,1.0);\n    float warp=((0.65*(h2(id).x*2.0-1.0)+0.35*dot(mr,vec2(0.73,0.37)))*0.28)*smoothstep(0.0,0.20,t)*w;\n    float ph=clamp(tp+(-rad+warp+pow(1.0-rad,1.2)*0.10*smoothstep(0.0,0.30,t))*w,0.0,1.0);\n    float d=dist-ph;\n    float gate=mix(smoothstep(0.0,0.10,tp-(rad-warp)),1.0,smoothstep(0.92,1.0,t));\n    float reveal=smoothstep(0.020,0.0,d)*gate;\n    float crack=smoothstep(crackWidth,0.0,abs(d))*gate*smoothstep(0.18,0.30,ph);\n    vec4 colA=_ac_tex(uv);\n    vec3 finalRGB;\n    float finalAlpha;\n    if((useLayerBelow_on>0.5)){\n        finalRGB=colA.rgb*(1.0-reveal);\n        finalAlpha=colA.a*(1.0-reveal);\n        finalRGB=finalRGB*(1.0-crack*crackAmt);\n        finalAlpha=max(finalAlpha,min(colA.a,crack*crackAmt));\n    }\n    else {\n        vec4 colB=_ac_tex(uv);\n        finalRGB=mix(colA.rgb,colB.rgb,reveal)*(1.0-crack*crackAmt);\n        finalAlpha=mix(colA.a,colB.a,reveal);\n    }\n    _ac_out=vec4(finalRGB,finalAlpha);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

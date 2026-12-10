@@ -1,0 +1,44 @@
+{
+ "id": "unmult",
+ "name": "Unmult",
+ "description": "Transforma o preto em transparência: o alfa passa a vir do brilho da imagem.",
+ "category": "opacity",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "gain",
+   "label": "Ganho",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 4,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "blackClip",
+   "label": "Corte do preto",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 0.95,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "recoverColor_on",
+   "label": "Recuperar a cor",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "keepOriginalAlpha_on",
+   "label": "Respeitar o alfa original",
+   "type": "switch",
+   "default": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float gain;\nuniform float blackClip;\nuniform float recoverColor_on;\nuniform float keepOriginalAlpha_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main (float2 acScreenNorm){\n    vec4 camada=_ac_tex(acScreenNorm);\n    vec3 cor=camada.rgb;\n    float brilho;\n    if(alphaFrom==1)brilho=dot(cor,vec3(0.299,0.587,0.114));\n    else if(alphaFrom==2)brilho=(cor.r+cor.g+cor.b)/3.0;\n    else brilho=max(max(cor.r,cor.g),cor.b);\n    if(blackClip>0.0){\n        brilho=(brilho-blackClip)/max(1.0-blackClip,1e-4);\n    }\n    float alfa=clamp(brilho*gain,0.0,1.0);\n    if((keepOriginalAlpha_on>0.5))alfa*=camada.a;\n    if(alfa<1e-4){\n        fragColor=vec4(cor,0.0);\n        return;\n    }\n    vec3 saida=(recoverColor_on>0.5)?min(cor/alfa,vec3(1.0)):cor;\n    fragColor=vec4(saida,alfa);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

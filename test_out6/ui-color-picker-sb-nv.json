@@ -1,0 +1,22 @@
+{
+ "id": "ui-color-picker-sb-nv",
+ "name": "Ui Color Picker Sb (NV)",
+ "description": "NodeVideo effect 'NodeVideo/UI_color_picker_sb', decompiled do bundle .unity3d.",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "_color_picker_h",
+   "label": "Color Picker H",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _color_picker_h;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main (vec3 u_xlat0, vec3 u_xlat1, bvec3 u_xlatb1, float u_xlat16_2){\n    u_xlat0.xyz=vec3(_color_picker_h)*vec3(6.0,6.0,6.0)+vec3(0.0,4.0,2.0);\n    u_xlat0.xyz=u_xlat0.xyz*vec3(0.166666672,0.166666672,0.166666672);\n    u_xlatb1.xyz=greaterThanEqual(u_xlat0.xyzx,(-u_xlat0.xyzx)).xyz;\n    u_xlat0.xyz=fract(abs(u_xlat0.xyz));\n    {\n        vec3 hlslcc_movcTemp=u_xlat0;\n        hlslcc_movcTemp.x=(u_xlatb1.x)?u_xlat0.x:(-u_xlat0.x);\n        hlslcc_movcTemp.y=(u_xlatb1.y)?u_xlat0.y:(-u_xlat0.y);\n        hlslcc_movcTemp.z=(u_xlatb1.z)?u_xlat0.z:(-u_xlat0.z);\n        u_xlat0=hlslcc_movcTemp;\n    }\n    u_xlat0.xyz=u_xlat0.xyz*vec3(6.0,6.0,6.0)+vec3(-3.0,-3.0,-3.0);\n    u_xlat0.xyz=abs(u_xlat0.xyz)+vec3(-1.0,-1.0,-1.0);\n    u_xlat0.xyz=clamp(u_xlat0.xyz,0.0,1.0);\n    u_xlat1.xyz=u_xlat0.xyz*u_xlat0.xyz;\n    u_xlat1.xyz=u_xlat0.xyz*u_xlat1.xyz;\n    u_xlat0.xyz=(-u_xlat0.xyz)*vec3(2.0,2.0,2.0)+vec3(3.0,3.0,3.0);\n    u_xlat0.xyz=u_xlat1.xyz*u_xlat0.xyz+vec3(-1.0,-1.0,-1.0);\n    u_xlat0.xyz=acScreenNorm.xxx*u_xlat0.xyz+vec3(1.0,1.0,1.0);\n    u_xlat16_2=(-acScreenNorm.y)+1.0;\n    u_xlat16_2=u_xlat16_2*-4.1844244;\n    u_xlat16_2=exp2(u_xlat16_2);\n    u_xlat0.xyz=u_xlat0.xyz*vec3(u_xlat16_2);\n    u_xlat1.xyz=u_xlat0.xyz*vec3(0.305306017,0.305306017,0.305306017)+vec3(0.682171106,0.682171106,0.682171106);\n    u_xlat1.xyz=u_xlat0.xyz*u_xlat1.xyz+vec3(0.0125228781,0.0125228781,0.0125228781);\n    fragColor.xyz=u_xlat0.xyz*u_xlat1.xyz;\n    fragColor.w=1.0;\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    vec3 u_xlat0 = vec3(0);\n    vec3 u_xlat1 = vec3(0);\n    bvec3 u_xlatb1 = bvec3(0);\n    float u_xlat16_2 = float(0);\n    _ac_main(u_xlat0, u_xlat1, u_xlatb1, u_xlat16_2);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

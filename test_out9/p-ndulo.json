@@ -1,0 +1,57 @@
+{
+ "id": "p-ndulo",
+ "name": "Pêndulo",
+ "description": "A camada balança de um lado a outro e pode ir parando, sem quadro-chave (preset do Signal).",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "amp",
+   "label": "Ângulo",
+   "type": "angle",
+   "default": 30,
+   "min": 0,
+   "max": 360,
+   "step": 0.1
+  },
+  {
+   "id": "freq",
+   "label": "Frequência",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 16,
+   "step": 0.01
+  },
+  {
+   "id": "phase",
+   "label": "Fase",
+   "type": "float",
+   "default": 0,
+   "min": -1000,
+   "max": 1000,
+   "step": 0.01
+  },
+  {
+   "id": "decay",
+   "label": "Decaimento",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 20,
+   "step": 0.01
+  },
+  {
+   "id": "delay",
+   "label": "Atraso",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 30,
+   "step": 0.01
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float amp;\nuniform float freq;\nuniform float phase;\nuniform float decay;\nuniform float delay;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main (float2 acScreenNorm){\n    fragColor=_ac_tex(acScreenNorm);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,62 @@
+{
+ "id": "s-digitaldamage",
+ "name": "S_DigitalDamage",
+ "description": "O Digital Damage do Sapphire: macroblocking, chroma smear e block loss — defeitos de video DIGITAL (streaming ruim). APROXIMADO.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "blockSize",
+   "label": "Block Size",
+   "type": "float",
+   "default": 12,
+   "min": 1,
+   "max": 64,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "blockAmount",
+   "label": "Block Amount",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "chromaSmear",
+   "label": "Chroma Smear",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "blockLoss",
+   "label": "Block Loss",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 4,
+   "step": 0.05,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float blockSize;\nuniform float blockAmount;\nuniform float chromaSmear;\nuniform float blockLoss;\nuniform float speed;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat hash21(vec2 p){\n    p=fract(p*vec2(123.34,456.21));\n    p+=dot(p,p+45.32);\n    return fract(p.x*p.y);\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    float t=acTime*speed;\n    vec2 bloco=max(vec2(blockSize),vec2(1.0))/max(size,vec2(1.0));\n    vec2 uvBlock=(floor(uv/bloco)+0.5)*bloco;\n    vec4 cBlock=_ac_tex(uvBlock);\n    vec4 cFull=_ac_tex(uv);\n    vec4 c=mix(cFull,cBlock,clamp(blockAmount,0.0,1.0));\n    vec2 desvio=bloco*vec2(1.0,0.0);\n    vec4 cromaSrc=_ac_tex(clamp(uvBlock+desvio,0.0,1.0));\n    float lumaC=dot(c.rgb,vec3(0.299,0.587,0.114));\n    float lumaS=dot(cromaSrc.rgb,vec3(0.299,0.587,0.114));\n    c.rgb=mix(c.rgb,c.rgb+(cromaSrc.rgb-vec3(lumaS))-(c.rgb-vec3(lumaC)),clamp(chromaSmear,0.0,1.0));\n    float faixa=floor(uv.y*(size.y/max(blockSize,1.0)));\n    float rngLoss=hash21(vec2(faixa,floor(t*3.0)));\n    if(rngLoss<blockLoss*0.15){\n        c.rgb*=rngLoss*2.0;\n    }\n    fragColor=c;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,69 @@
+{
+ "id": "chromatic-displacement",
+ "name": "Chromatic Displacement",
+ "description": "A scanning beam that displaces RGB channels inside its area, creating a chromatic distortion search effect.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "beamCenter",
+   "label": "Beam Center",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "step": 1,
+   "min": 0,
+   "max": 0
+  },
+  {
+   "id": "beamWidth",
+   "label": "Beam Width",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "beamFeather",
+   "label": "Beam Feather",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01
+  },
+  {
+   "id": "dispDist",
+   "label": "Displacement Distance",
+   "type": "float",
+   "default": 0.02,
+   "min": 0,
+   "max": 0.2,
+   "step": 0.001
+  },
+  {
+   "id": "angle",
+   "label": "Angle (radians)",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 6.28318,
+   "step": 0.01
+  },
+  {
+   "id": "beamIntensity",
+   "label": "Beam Intensity",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 beamCenter;\nuniform float beamWidth;\nuniform float beamFeather;\nuniform float dispDist;\nuniform float angle;\nuniform float beamIntensity;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec2 d=uv-beamCenter;\n    float halfW=beamWidth*0.5;\n    float mask=smoothstep(halfW+beamFeather,halfW-beamFeather,abs(d.x));\n    float weight=mask*beamIntensity;\n    vec2 offset=vec2(cos(angle),sin(angle))*dispDist*weight;\n    vec4 colR=_ac_tex(uv+offset);\n    vec4 colG=_ac_tex(uv);\n    vec4 colB=_ac_tex(uv-offset);\n    vec4 displaced=vec4(colR.r,colG.g,colB.b,colG.a);\n    vec4 original=_ac_tex(uv);\n    _ac_out=mix(original,displaced,weight);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

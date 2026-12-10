@@ -1,0 +1,90 @@
+{
+ "id": "s-gradient",
+ "name": "S_Gradient",
+ "description": "O Gradient do Sapphire: degradê linear entre dois pontos e duas cores, com curva suave, ruído e mistura com a camada.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "start",
+   "label": "Start XY",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "end",
+   "label": "End XY",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "startColor",
+   "label": "Start Color",
+   "type": "color",
+   "default": "#ffffff"
+  },
+  {
+   "id": "endColor",
+   "label": "End Color",
+   "type": "color",
+   "default": "#000000"
+  },
+  {
+   "id": "swapColors_on",
+   "label": "Swap Colors",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "brightness",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "addNoise",
+   "label": "Add Noise",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 256,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "smoothCurve",
+   "label": "Smooth Curve",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "bgBrightness",
+   "label": "Bg Brightness",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 start;\nuniform float2 end;\nlayout(color) uniform half4 startColor;\nlayout(color) uniform half4 endColor;\nuniform float swapColors_on;\nuniform float brightness;\nuniform float addNoise;\nuniform float smoothCurve;\nuniform float bgBrightness;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nivec2 _nova_textureSize(int texUnit, int level) { return ivec2(size); }\nivec2 _nova_textureSize(int texUnit) { return ivec2(size); }\nfloat4 _nova_texelFetch(int texUnit, ivec2 uv, int level) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nfloat4 _nova_texelFetch(int texUnit, ivec2 uv) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat sorteio(vec2 p){\n    vec3 q=fract(vec3(p.xyx)*vec3(0.1031,0.1030,0.0973));\n    q+=dot(q,q.yzx+33.33);\n    return fract((q.x+q.y)*q.z);\n}\nvoid _ac_main(){\n    ivec2 T=_nova_textureSize(0,0);\n    ivec2 pi=ivec2(min(floor(acScreenNorm*vec2(T)),vec2(T)-1.0));\n    vec4 fonte=_nova_texelFetch(0,pi,0);\n    vec2 L=vec2(acAspect,1.0);\n    vec2 q=acBufferNoPonto((vec2(pi)+0.5)/vec2(T))*L;\n    vec2 a=start*L,d=end*L-a;\n    float linear=dot(q-a,d)/max(dot(d,d),1e-12);\n    float suave=(1.0-cos(3.14159265*clamp(linear,0.0,1.0)))*0.5;\n    float alvo=addNoise>0.0?(linear>0.5?max(linear,suave):min(linear,suave)):suave;\n    float g=mix(linear,alvo,clamp(smoothCurve,0.0,1.0));\n    vec3 c0=floor(startColor.rgb*255.0+0.5)/255.0,c1=floor(endColor.rgb*255.0+0.5)/255.0;\n    if((swapColors_on>0.5)){\n        vec3 t=c0;\n        c0=c1;\n        c1=t;\n    }\n    if(addNoise>0.0){\n        vec3 dc=abs(c0-c1);\n        g+=addNoise/(256.0*max(0.001,max(dc.r,max(dc.g,dc.b))))*(sorteio(vec2(pi))-0.5);\n    }\n    vec3 tex=mix(c0,c1,clamp(g,0.0,1.0))*brightness;\n    vec3 b=fonte.rgb*fonte.a*bgBrightness;\n    vec3 cor;\n    if(combine==1)cor=tex*b;\n    else if(combine==2)cor=tex+b;\n    else if(combine==3)cor=1.0-(1.0-tex)*(1.0-b);\n    else if(combine==4)cor=abs(tex-b);\n    else if(combine==5)cor=mix(1.0-2.0*(1.0-tex)*(1.0-b),2.0*tex*b,vec3(lessThan(b,vec3(0.5))));\n    else cor=tex;\n    fragColor=vec4(clamp(cor,0.0,1.0),outputOpacity==0?1.0:fonte.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

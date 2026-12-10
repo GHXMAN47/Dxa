@@ -1,0 +1,88 @@
+{
+ "id": "virar-compatibilidade",
+ "name": "Virar (compatibilidade)",
+ "description": "O Virar mais antigo do Alight Motion, dos projetos feitos antes do Virar Camada.",
+ "category": "3d",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "angle",
+   "label": "Ângulo",
+   "type": "angle",
+   "default": 0,
+   "min": -3600,
+   "max": 3600,
+   "step": 0.1
+  },
+  {
+   "id": "axis",
+   "label": "Eixo",
+   "type": "angle",
+   "default": 0,
+   "min": 0,
+   "max": 3600,
+   "step": 1
+  },
+  {
+   "id": "crop",
+   "label": "Recortar",
+   "type": "float",
+   "default": 1,
+   "min": 0.01,
+   "max": 2,
+   "step": 0.001
+  },
+  {
+   "id": "zdist",
+   "label": "Distância",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 10,
+   "step": 0.001
+  },
+  {
+   "id": "enableLight_on",
+   "label": "Ativar iluminação",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "lightIntensity",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "lightColor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "light",
+   "label": "Ângulo",
+   "type": "angle",
+   "default": 0,
+   "min": -3600,
+   "max": 3600,
+   "step": 0.1
+  },
+  {
+   "id": "lightDepth",
+   "label": "Elevação",
+   "type": "float",
+   "default": 0.3,
+   "min": -5,
+   "max": 5,
+   "step": 0.01
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float angle;\nuniform float axis;\nuniform float crop;\nuniform float zdist;\nuniform float enableLight_on;\nuniform float lightIntensity;\nlayout(color) uniform half4 lightColor;\nuniform float light;\nuniform float lightDepth;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat2 acTela(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nbool _nova_isinf(float x) { return isinf(x); }\nbool _nova_isnan(float x) { return isnan(x); }\nfloat2 _nova_textureSize() { return size; }\nfloat4 _nova_texelFetch(ivec2 uv, int level) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec4 preMultiplicada(vec4 c){\n    return vec4(c.rgb*c.a,c.a);\n}\nvec4 camadaNoPonto(vec2 uv){\n    ivec2 T=_nova_textureSize(0);\n    vec2 q=uv*vec2(T)-0.5;\n    vec2 i=floor(q);\n    vec2 f=q-i;\n    ivec2 a=ivec2(i);\n    ivec2 m=T-1;\n    vec4 c00=preMultiplicada(_nova_texelFetch(_nova_clamp_int(a,ivec2(0),m),0));\n    vec4 c10=preMultiplicada(_nova_texelFetch(_nova_clamp_int(a+ivec2(1,0),ivec2(0),m),0));\n    vec4 c01=preMultiplicada(_nova_texelFetch(_nova_clamp_int(a+ivec2(0,1),ivec2(0),m),0));\n    vec4 c11=preMultiplicada(_nova_texelFetch(_nova_clamp_int(a+ivec2(1,1),ivec2(0),m),0));\n    return mix(mix(c00,c10,f.x),mix(c01,c11,f.x),f.y);\n}\nvec2 naCamada(vec2 t){\n    vec3 c=_nova_inverse_mat3(acCamadaParaTela)*vec3(t,1.0);\n    return c.xy/c.z;\n}\nvec4 camadaDoAm(vec2 uv){\n    vec2 conteudo=max(acTamanhoDaCamada,vec2(1e-6));\n    vec2 b=0.5+(vec2(uv.x,1.0-uv.y)-0.5)*conteudo/acTamanhoDaTela;\n    vec2 naTela=b;\n    if(acParaTela==mat3(1.0)){\n        vec3 c=acCamadaParaTela*vec3(b,1.0);\n        bool afim=acCamadaParaTela[0].z==0.0&&acCamadaParaTela[1].z==0.0&&acCamadaParaTela[2].z==1.0;\n        naTela=afim?c.xy:c.xy/c.z;\n    }\n    bool foraDaConta=any(_nova_isinf(naTela))||any(_nova_isnan(naTela));\n    return foraDaConta?preMultiplicada(_ac_tex(naTela)):camadaNoPonto(naTela);\n}\nvec4 raioNaCaixa(vec3 ro,vec3 rd,mat4 txx,mat4 txi,vec3 rad){\n    vec3 rdd=(txx*vec4(rd,0.0)).xyz;\n    vec3 roo=(txx*vec4(ro,1.0)).xyz;\n    vec3 m=1.0/rdd;\n    vec3 n=m*roo;\n    vec3 k=abs(m)*rad;\n    vec3 t1=-n-k;\n    vec3 t2=-n+k;\n    float tN=max(max(t1.x,t1.y),t1.z);\n    float tF=min(min(t2.x,t2.y),t2.z);\n    if(tN>tF||tF<0.0)return vec4(-1.0);\n    vec3 nor=-sign(rdd)*step(t1.yzx,t1.xyz)*step(t1.zxy,t1.xyz);\n    nor=(txi*vec4(nor,0.0)).xyz;\n    return vec4(tN,nor);\n}\nfloat sombraNaCaixa(vec3 ro,vec3 rd,mat4 txx,vec3 rad){\n    vec3 rdd=(txx*vec4(rd,0.0)).xyz;\n    vec3 roo=(txx*vec4(ro,1.0)).xyz;\n    vec3 m=1.0/rdd;\n    vec3 n=m*roo;\n    vec3 k=abs(m)*rad;\n    vec3 t1=-n-k;\n    vec3 t2=-n+k;\n    float tN=max(max(t1.x,t1.y),t1.z);\n    float tF=min(min(t2.x,t2.y),t2.z);\n    if(tN>tF||tF<0.0)return -1.0;\n    return tN;\n}\nmat4 rotationAxisAngle(vec3 v,float angle){\n    float s=sin(angle);\n    float c=cos(angle);\n    float ic=1.0-c;\n    return mat4(v.x*v.x*ic+c,v.y*v.x*ic-s*v.z,v.z*v.x*ic+s*v.y,0.0,v.x*v.y*ic+s*v.z,v.y*v.y*ic+c,v.z*v.y*ic-s*v.x,0.0,v.x*v.z*ic-s*v.y,v.y*v.z*ic+s*v.x,v.z*v.z*ic+c,0.0,0.0,0.0,0.0,1.0);\n}\nmat4 transladar(vec3 v){\n    return mat4(1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,v.x,v.y,v.z,1.0);\n}\nmat4 inversaRigida(mat4 m){\n    return mat4(m[0][0],m[1][0],m[2][0],0.0,m[0][1],m[1][1],m[2][1],0.0,m[0][2],m[1][2],m[2][2],0.0,-dot(m[0].xyz,m[3].xyz),-dot(m[1].xyz,m[3].xyz),-dot(m[2].xyz,m[3].xyz),1.0);\n}\nvoid _ac_main(){\n    vec2 conteudo=max(acTamanhoDaCamada,vec2(1e-6));\n    vec2 acLayerNormAm=0.5+(naCamada(acTela(acScreenNorm))-0.5)*acTamanhoDaTela/conteudo;\n    acLayerNormAm.y=1.0-acLayerNormAm.y;\n    vec2 st=acLayerNormAm;\n    st-=0.5;\n    st.x*=acTamanhoDaCamada.x/acTamanhoDaCamada.y;\n    float width;\n    float height;\n    if(acTamanhoDaCamada.x>acTamanhoDaCamada.y){\n        width=acTamanhoDaCamada.x/acTamanhoDaCamada.y;\n        height=1.0;\n    }\n    else {\n        height=acTamanhoDaCamada.y/acTamanhoDaCamada.x;\n        width=1.0;\n    }\n    float depth=0.01;\n    vec2 p=st;\n    vec3 ro=vec3(0.0,0.0,2.0);\n    vec3 ta=vec3(0.0,0.0,0.0);\n    vec3 ww=normalize(ta-ro);\n    vec3 uu=normalize(cross(ww,vec3(0.0,1.0,0.0)));\n    vec3 vv=normalize(cross(uu,ww));\n    vec3 rd=normalize(p.x*uu+p.y*vv+2.0*ww);\n    float axisRad=axis*3.14159/180.0;\n    mat2 rotAxis=mat2(cos(axisRad),-sin(axisRad),sin(axisRad),cos(axisRad));\n    vec2 axisVec=vec2(0.0,1.0)*rotAxis;\n    mat4 orient_=rotationAxisAngle(vec3(axisVec,0.0),angle*3.14159/180.0);\n    mat4 tra=transladar(vec3(0.0,0.0,-zdist));\n    mat4 txi=tra*orient_;\n    mat4 txx=inversaRigida(txi);\n    float tmin=10000.0;\n    vec3 nor=vec3(0.0);\n    vec3 pos=vec3(0.0);\n    vec3 box=vec3(width/2.0,height/2.0,depth/2.0);\n    vec4 res=raioNaCaixa(ro,rd,txx,txi,box);\n    if(res.x>0.0&&res.x<tmin){\n        tmin=res.x;\n        nor=res.yzw;\n    }\n    vec4 saida=vec4(0.0);\n    if(tmin<100.0){\n        float lightAngle=light*0.0174533;\n        vec3 lig=normalize(vec3(cos(lightAngle),-sin(lightAngle),lightDepth));\n        pos=ro+tmin*rd;\n        float occ=1.0;\n        vec3 mate=vec3(1.0);\n        {\n            vec3 opos=(txx*vec4(pos,1.0)).xyz;\n            vec3 onor=(txx*vec4(nor,0.0)).xyz;\n            mate=abs(onor.x)*camadaDoAm(mod(crop*0.5*opos.yz/box.yz+0.5,1.0)).xyz+abs(onor.y)*camadaDoAm(mod(crop*0.5*opos.zx/box.zx+0.5,1.0)).xyz+abs(onor.z)*camadaDoAm(mod(crop*0.5*opos.xy/box.xy+0.5,1.0)).xyz;\n            occ=0.6+0.4*nor.y;\n        }\n        float dif=clamp(dot(nor,lig),0.0,1.0);\n        dif*=step(sombraNaCaixa(pos+0.01*nor,lig,txx,box),0.0);\n        vec3 col=lightColor.rgb*lightIntensity*occ*3.0+1.5*dif*lightColor.rgb*lightIntensity;\n        col*=mate;\n        col=mix(col,vec3(0.9),1.0-exp(-0.003*tmin*tmin));\n        col=sqrt(col);\n        if(!(enableLight_on>0.5)){\n            col=mate;\n        }\n        saida=vec4(col,1.0);\n    }\n    fragColor=clamp(saida,0.0,1.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float2 acTamanhoDaTela = size;\n    float2 acTamanhoDaCamada = max(layer, float2(1e-6));\n    float3x3 acCamadaParaTela = fromLayer;\n    float3x3 acParaTela = fromLayer;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,67 @@
+{
+ "id": "circularripple",
+ "name": "Circularripple",
+ "description": "",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "centerPoint",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "frequency",
+   "label": "Freq",
+   "type": "float",
+   "default": 20,
+   "min": 0,
+   "max": 100,
+   "step": 0.01
+  },
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.025,
+   "min": -1,
+   "max": 1,
+   "step": 0.001
+  },
+  {
+   "id": "phase",
+   "label": "Phase",
+   "type": "float",
+   "default": 0,
+   "min": -1000,
+   "max": 1000,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 0.8,
+   "step": 0.01
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.001,
+   "max": 1,
+   "step": 0.001
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float2 centerPoint;\nuniform float frequency;\nuniform float strength;\nuniform float phase;\nuniform float radius;\nuniform float feather;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nconst float PI=3.14159;\nvoid _ac_main(){\n    vec2 st=acScreenNorm;\n    vec2 center=centerPoint/1000.0*vec2(-1.0,1.0);\n    float featherSize=radius*0.5*feather;\n    float innerRadius=max(0.0,radius-featherSize);\n    float outerRadius=max(innerRadius+0.00001,radius+featherSize);\n    st-=acLayerCenterNorm-center;\n    st.y*=(acScreenSize.y/acScreenSize.x);\n    float dist=length(st);\n    float damping=smoothstep(outerRadius,innerRadius,dist);\n    vec2 offset=sin((dist*frequency*PI*2.0)+(phase*PI*2.0))*strength/2.0*normalize(st)*damping;\n    st+=offset;\n    st.y/=(acScreenSize.y/acScreenSize.x);\n    st+=acLayerCenterNorm-center;\n    _ac_out=_ac_tex(st);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float2 acLayerCenter = _ac_c.xy / _ac_c.z - visible.xy;\n    float2 acLayerPivot = acLayerCenter;\n    float2 acLayerCenterNorm = _ac_norm(acLayerCenter);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

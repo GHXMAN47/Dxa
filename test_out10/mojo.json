@@ -1,0 +1,146 @@
+{
+ "id": "mojo",
+ "name": "Mojo",
+ "description": "Cinematic color grading effect that gives footage a professional blockbuster look with enhanced skin tones and cooler shadows",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "mojo",
+   "label": "Mojo",
+   "type": "float",
+   "default": 50,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "percent": true,
+   "section": "MOJO SETTINGS"
+  },
+  {
+   "id": "tint",
+   "label": "Tint",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 1,
+   "percent": true,
+   "section": "MOJO SETTINGS"
+  },
+  {
+   "id": "punch",
+   "label": "Punch",
+   "type": "float",
+   "default": 15,
+   "min": -100,
+   "max": 100,
+   "step": 1,
+   "percent": true,
+   "section": "CONTRAST"
+  },
+  {
+   "id": "bleach",
+   "label": "Bleach",
+   "type": "float",
+   "default": 10,
+   "min": -100,
+   "max": 100,
+   "step": 1,
+   "percent": true,
+   "section": "CONTRAST"
+  },
+  {
+   "id": "fade",
+   "label": "Fade",
+   "type": "float",
+   "default": 5,
+   "min": -100,
+   "max": 100,
+   "step": 1,
+   "percent": true,
+   "section": "CONTRAST"
+  },
+  {
+   "id": "blueSqueeze",
+   "label": "Blue Squeeze",
+   "type": "float",
+   "default": 30,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "percent": true,
+   "section": "COLOR SQUEEZE"
+  },
+  {
+   "id": "skinSqueeze",
+   "label": "Skin Squeeze",
+   "type": "float",
+   "default": 20,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "percent": true,
+   "section": "COLOR SQUEEZE"
+  },
+  {
+   "id": "exposure",
+   "label": "Exposure",
+   "type": "float",
+   "default": 0,
+   "min": -2,
+   "max": 2,
+   "step": 0.1,
+   "section": "WHITE BALANCE"
+  },
+  {
+   "id": "coolWarm",
+   "label": "Cool/Warm",
+   "type": "float",
+   "default": -10,
+   "min": -100,
+   "max": 100,
+   "step": 1,
+   "percent": true,
+   "section": "WHITE BALANCE"
+  },
+  {
+   "id": "greenMagenta",
+   "label": "Green/Magenta",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 1,
+   "percent": true,
+   "section": "WHITE BALANCE"
+  },
+  {
+   "id": "skinYellowPink",
+   "label": "Skin Yellow/Pink",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 1,
+   "percent": true,
+   "section": "SKIN TONES"
+  },
+  {
+   "id": "preserveHighlights_on",
+   "label": "Preserve Highlights",
+   "type": "switch",
+   "default": true,
+   "section": "ADVANCED"
+  },
+  {
+   "id": "protectSkinTones_on",
+   "label": "Protect Skin Tones",
+   "type": "switch",
+   "default": true,
+   "section": "ADVANCED"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float mojo;\nuniform float tint;\nuniform float punch;\nuniform float bleach;\nuniform float fade;\nuniform float blueSqueeze;\nuniform float skinSqueeze;\nuniform float exposure;\nuniform float coolWarm;\nuniform float greenMagenta;\nuniform float skinYellowPink;\nuniform float preserveHighlights_on;\nuniform float protectSkinTones_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec3 rgb2hsv(vec3 c){\n    vec4 K=vec4(0.0,-1.0/3.0,2.0/3.0,-1.0);\n    vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));\n    vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));\n    float d=q.x-min(q.w,q.y);\n    float e=1.0e-10;\n    return vec3(abs(q.z+(q.w-q.y)/(6.0*d+e)),d/(q.x+e),q.x);\n}\nvec3 hsv2rgb(vec3 c){\n    vec4 K=vec4(1.0,2.0/3.0,1.0/3.0,3.0);\n    vec3 p=abs(fract(c.xxx+K.xyz)*6.0-K.www);\n    return c.z*mix(K.xxx,clamp(p-K.xxx,0.0,1.0),c.y);\n}\nbool isSkinTone(vec3 rgb){\n    vec3 hsv=rgb2hsv(rgb);\n    float h=hsv.x;\n    float s=hsv.y;\n    float v=hsv.z;\n    bool hueRange=(h>0.02&&h<0.16);\n    bool satRange=(s>0.1&&s<0.85);\n    bool valRange=(v>0.15&&v<0.95);\n    return hueRange&&satRange&&valRange;\n}\nvec3 applyMojo(vec3 rgb){\n    float mojoStrength=mojo*0.01;\n    rgb*=pow(2.0,exposure);\n    if(coolWarm!=0.0){\n        float temp=coolWarm*0.01*mojoStrength;\n        rgb.r+=temp*0.15;\n        rgb.b-=temp*0.15;\n        rgb=clamp(rgb,0.0,1.0);\n    }\n    if(greenMagenta!=0.0){\n        float tint=greenMagenta*0.01*mojoStrength;\n        rgb.g+=tint*0.15;\n        rgb=clamp(rgb,0.0,1.0);\n    }\n    if(punch!=0.0){\n        float punchStrength=punch*0.01*mojoStrength;\n        vec3 contrast=mix(vec3(0.5),rgb,1.0+punchStrength*0.5);\n        rgb=contrast;\n        rgb=clamp(rgb,0.0,1.0);\n    }\n    if(bleach!=0.0){\n        float bleachStrength=bleach*0.01*mojoStrength;\n        float luminance=dot(rgb,vec3(0.299,0.587,0.114));\n        vec3 bleachColor=mix(rgb,vec3(luminance),0.5*bleachStrength);\n        rgb=mix(rgb,bleachColor,mojoStrength);\n        rgb=clamp(rgb,0.0,1.0);\n    }\n    if(fade!=0.0){\n        float fadeStrength=fade*0.01*mojoStrength;\n        vec3 fadeColor=mix(rgb,vec3(0.5,0.5,0.5),fadeStrength);\n        rgb=fadeColor;\n        rgb=clamp(rgb,0.0,1.0);\n    }\n    if(blueSqueeze!=0.0){\n        float luminance=dot(rgb,vec3(0.299,0.587,0.114));\n        float blueSqueezeStrength=blueSqueeze*0.01*mojoStrength;\n        if(luminance<0.7){\n            float shadowFactor=(0.7-luminance)/0.7;\n            rgb.b+=blueSqueezeStrength*shadowFactor*0.2;\n            rgb.r-=blueSqueezeStrength*shadowFactor*0.1;\n            rgb=clamp(rgb,0.0,1.0);\n        }\n    }\n    if(skinSqueeze!=0.0){\n        if(isSkinTone(rgb)){\n            float skinSqueezeStrength=skinSqueeze*0.01*mojoStrength;\n            vec3 hsv=rgb2hsv(rgb);\n            hsv.y=mix(hsv.y,min(hsv.y*1.3,1.0),skinSqueezeStrength);\n            if(hsv.x<0.04){\n                hsv.x=mix(hsv.x,0.08,skinSqueezeStrength*0.3);\n            }\n            else if(hsv.x>0.13){\n                hsv.x=mix(hsv.x,0.10,skinSqueezeStrength*0.3);\n            }\n            rgb=hsv2rgb(hsv);\n            rgb=clamp(rgb,0.0,1.0);\n        }\n    }\n    if(skinYellowPink!=0.0){\n        if(isSkinTone(rgb)){\n            float skinAdjust=skinYellowPink*0.01*mojoStrength;\n            vec3 hsv=rgb2hsv(rgb);\n            hsv.x=clamp(hsv.x+skinAdjust*0.08,0.03,0.14);\n            rgb=hsv2rgb(hsv);\n            rgb=clamp(rgb,0.0,1.0);\n        }\n    }\n    if(tint!=0.0){\n        float tintStrength=tint*0.01*mojoStrength;\n        vec3 tintColor=vec3(1.0+tintStrength*0.2,1.0,1.0-tintStrength*0.2);\n        rgb*=tintColor;\n        rgb=clamp(rgb,0.0,1.0);\n    }\n    return rgb;\n}\nvec3 protectHighlights(vec3 rgb){\n    if((preserveHighlights_on>0.5)){\n        float maxChannel=max(max(rgb.r,rgb.g),rgb.b);\n        if(maxChannel>0.95){\n            float highlightReduction=(maxChannel-0.95)/0.05;\n            rgb=mix(rgb,clamp(rgb,0.0,0.95),highlightReduction*0.5);\n        }\n    }\n    return rgb;\n}\nvoid _ac_main (float2 acScreenNorm){\n    vec2 uv=acScreenNorm;\n    vec4 original=_ac_tex(uv);\n    vec3 rgb=original.rgb;\n    vec3 mojoColor=applyMojo(rgb);\n    mojoColor=protectHighlights(mojoColor);\n    vec3 finalColor=mix(rgb,mojoColor,mojo*0.01);\n    finalColor=clamp(finalColor,0.0,1.0);\n    _ac_out=vec4(finalColor,original.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

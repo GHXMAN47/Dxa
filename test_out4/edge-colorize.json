@@ -1,0 +1,104 @@
+{
+ "id": "edge-colorize",
+ "name": "Edge Colorize",
+ "description": "Pre-blur + Sobel edge detection with directional colorization and rotation.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "edgeSmooth",
+   "label": "Edge Smooth",
+   "type": "float",
+   "default": 2.5,
+   "min": 0,
+   "max": 10,
+   "step": 0.01,
+   "section": "Detection"
+  },
+  {
+   "id": "subpixelSmooth_on",
+   "label": "Subpixel Smooth",
+   "type": "switch",
+   "default": true,
+   "section": "Detection"
+  },
+  {
+   "id": "edgeThreshold",
+   "label": "Edge Threshold",
+   "type": "float",
+   "default": 0.05,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "section": "Detection"
+  },
+  {
+   "id": "brightness",
+   "label": "Brightness",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "section": "Colorize"
+  },
+  {
+   "id": "rotateColors",
+   "label": "Rotate Colors",
+   "type": "float",
+   "default": 0,
+   "min": -180,
+   "max": 180,
+   "step": 0.1,
+   "section": "Colorize"
+  },
+  {
+   "id": "bgColor",
+   "label": "Background",
+   "type": "color",
+   "default": "#000000",
+   "section": "Colorize"
+  },
+  {
+   "id": "colTop",
+   "label": "Top",
+   "type": "color",
+   "default": "#ffd060",
+   "section": "Colorize"
+  },
+  {
+   "id": "colRight",
+   "label": "Right",
+   "type": "color",
+   "default": "#1a66ff",
+   "section": "Colorize"
+  },
+  {
+   "id": "colBottom",
+   "label": "Bottom",
+   "type": "color",
+   "default": "#78909c",
+   "section": "Colorize"
+  },
+  {
+   "id": "colLeft",
+   "label": "Left",
+   "type": "color",
+   "default": "#ff1a1a",
+   "section": "Colorize"
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float edgeSmooth;\nuniform float subpixelSmooth_on;\nuniform float edgeThreshold;\nuniform float brightness;\nuniform float rotateColors;\nlayout(color) uniform half4 bgColor;\nlayout(color) uniform half4 colTop;\nlayout(color) uniform half4 colRight;\nlayout(color) uniform half4 colBottom;\nlayout(color) uniform half4 colLeft;\nuniform float opacity;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat luminance(vec3 c){\n    return dot(c,vec3(0.2126,0.7152,0.0722));\n}\nvec3 sampleSrc(vec2 uv){\n    return _ac_tex(uv).rgb;\n}\nfloat getBlurredLuminance(vec2 uv,vec2 texel,float radius){\n    const mat3 k=mat3(1.0,2.0,1.0,2.0,4.0,2.0,1.0,2.0,1.0);\n    const float w=16.0;\n    float acc=0.0;\n    for(int j=-1; j<=1; ++j){\n        for(int i=-1; i<=1; ++i){\n            vec2 off=vec2(float(i),float(j))*texel*radius;\n            vec3 c=sampleSrc(uv+off);\n            acc+=luminance(c)*k[j+1][i+1];\n        }\n    }\n    return acc/w;\n}\nvoid sobelOnBlur(vec2 uv,vec2 texel,float radius,out float gx,out float gy){\n    float lum[9];\n    int idx=0;\n    for(int j=-1; j<=1; ++j){\n        for(int i=-1; i<=1; ++i){\n            vec2 off=vec2(float(i),float(j))*texel;\n            lum[idx++]=getBlurredLuminance(uv+off,texel,radius);\n        }\n    }\n    const mat3 sx=mat3(-1.0,0.0,1.0,-2.0,0.0,2.0,-1.0,0.0,1.0);\n    const mat3 sy=mat3(-1.0,-2.0,-1.0,0.0,0.0,0.0,1.0,2.0,1.0);\n    gx=0.0;\n    gy=0.0;\n    for(int j2=0; j2<3; ++j2){\n        for(int i2=0; i2<3; ++i2){\n            float L=lum[j2*3+i2];\n            gx+=L*sx[i2][j2];\n            gy+=L*sy[i2][j2];\n        }\n    }\n}\nvec2 rotate(vec2 v,float a){\n    float s=sin(a),c=cos(a);\n    return mat2(c,-s,s,c)*v;\n}\nvec3 directionalColor(vec2 grad,float mag,float th,float angle){\n    if(mag<=th)return bgColor.rgb;\n    vec2 g=grad/max(1e-6,mag);\n    vec2 up=rotate(vec2(0.0,-1.0),angle);\n    vec2 right=rotate(vec2(1.0,0.0),angle);\n    vec2 down=rotate(vec2(0.0,1.0),angle);\n    vec2 left=rotate(vec2(-1.0,0.0),angle);\n    float e=3.0;\n    float wUp=pow(max(0.0,dot(g,up)),e);\n    float wRight=pow(max(0.0,dot(g,right)),e);\n    float wDown=pow(max(0.0,dot(g,down)),e);\n    float wLeft=pow(max(0.0,dot(g,left)),e);\n    float wSum=max(1e-6,wUp+wRight+wDown+wLeft);\n    vec3 mixCol=(colTop.rgb*wUp+colRight.rgb*wRight+colBottom.rgb*wDown+colLeft.rgb*wLeft)/wSum;\n    return mixCol*mag*brightness;\n}\nvec3 evalEdgeColor(vec2 uv,vec2 texel){\n    vec4 src4=_ac_tex(uv);\n    vec3 baseCol=bgColor.rgb;\n    float gx,gy;\n    sobelOnBlur(uv,texel,edgeSmooth,gx,gy);\n    float mag=length(vec2(gx,gy));\n    float th=edgeThreshold;\n    if((subpixelSmooth_on>0.5)){\n        float soft=smoothstep(th-0.02,th+0.02,mag);\n        float ang=radians(rotateColors);\n        vec3 col=directionalColor(vec2(gx,gy),max(th,mag*soft),th,ang);\n        return mix(baseCol,col,soft);\n    }\n    else {\n        float ang=radians(rotateColors);\n        vec3 col=directionalColor(vec2(gx,gy),mag,th,ang);\n        float mask=step(th,mag);\n        return mix(baseCol,col,mask);\n    }\n}\nvoid _ac_main(){\n    vec2 res=acScreenSize;\n    vec2 uv=acScreenNorm;\n    vec2 texel=1.0/res;\n    vec3 color;\n    if((subpixelSmooth_on>0.5)){\n        vec2 o=0.5*texel;\n        vec3 c0=evalEdgeColor(uv+vec2(-o.x,-o.y),texel);\n        vec3 c1=evalEdgeColor(uv+vec2(o.x,-o.y),texel);\n        vec3 c2=evalEdgeColor(uv+vec2(-o.x,o.y),texel);\n        vec3 c3=evalEdgeColor(uv+vec2(o.x,o.y),texel);\n        color=(c0+c1+c2+c3)*0.25;\n    }\n    else {\n        color=evalEdgeColor(uv,texel);\n    }\n    vec4 src4m=_ac_tex(uv);\n    float aOut=src4m.a*opacity;\n    _ac_out=vec4(color,1.0)*aOut;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,50 @@
+{
+ "id": "tritone-estilo-bcc",
+ "name": "Tritone (estilo BCC)",
+ "description": "Três cores para o escuro, o meio e o claro, com o ponto do meio móvel.",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "darkColor",
+   "label": "Dark Color",
+   "type": "color",
+   "default": "#140a24"
+  },
+  {
+   "id": "midColor",
+   "label": "Midtone Color",
+   "type": "color",
+   "default": "#a85a3c"
+  },
+  {
+   "id": "brightColor",
+   "label": "Bright Color",
+   "type": "color",
+   "default": "#fff1d8"
+  },
+  {
+   "id": "midPoint",
+   "label": "Midtone Point",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.05,
+   "max": 0.95,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "lumaContrast",
+   "label": "Contrast",
+   "type": "float",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 darkColor;\nlayout(color) uniform half4 midColor;\nlayout(color) uniform half4 brightColor;\nuniform float midPoint;\nuniform float lumaContrast;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvoid _ac_main(){\n    vec4 c=_ac_tex(acScreenNorm);\n    float y=dot(c.rgb,vec3(0.2126,0.7152,0.0722));\n    float k=1.0+clamp(lumaContrast,-100.0,100.0)/100.0;\n    y=clamp((y-0.5)*k+0.5,0.0,1.0);\n    float m=clamp(midPoint,0.05,0.95);\n    vec3 pintada=y<m?mix(darkColor.rgb,midColor.rgb,y/m):mix(midColor.rgb,brightColor.rgb,(y-m)/(1.0-m));\n    fragColor=vec4(pintada,c.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

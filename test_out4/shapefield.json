@@ -1,0 +1,211 @@
+{
+ "id": "shapefield",
+ "name": "Shapefield",
+ "description": "",
+ "category": "repeat",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "pos_x",
+   "label": "Position X",
+   "type": "float",
+   "default": 0,
+   "step": 1
+  },
+  {
+   "id": "pos_y",
+   "label": "Position Y",
+   "type": "float",
+   "default": 0,
+   "step": 1
+  },
+  {
+   "id": "pos_z",
+   "label": "Position Z",
+   "type": "float",
+   "default": 0,
+   "step": 1
+  },
+  {
+   "id": "density",
+   "label": "Density",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.001
+  },
+  {
+   "id": "evolution",
+   "label": "Evolution",
+   "type": "float",
+   "default": 0,
+   "min": -50,
+   "max": 50,
+   "step": 0.01
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 5,
+   "step": 0.01
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1,
+   "min": 0.01,
+   "max": 50,
+   "step": 0.01
+  },
+  {
+   "id": "shapeSize",
+   "label": "Size",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.001
+  },
+  {
+   "id": "shapeAngle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0,
+   "min": -3600,
+   "max": 3600,
+   "step": 0.5
+  },
+  {
+   "id": "sizeVariance",
+   "label": "Size Variance",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "angleVariance",
+   "label": "Angle Variance",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "layerCount",
+   "label": "Amount",
+   "type": "float",
+   "default": 15,
+   "min": 1,
+   "max": 20,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "fade",
+   "label": "Fade",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "slack",
+   "label": "Slack",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "blendMode",
+   "label": "Blendmode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Normal",
+    "Multiply",
+    "Screen"
+   ]
+  },
+  {
+   "id": "coloring",
+   "label": "Coloring",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "None",
+    "Solid",
+    "Random 1 Color",
+    "Random 2 Color",
+    "Random 3 Color",
+    "Depth 1 Color",
+    "Depth 2 Color",
+    "Depth 3 Color",
+    "Depth Random"
+   ]
+  },
+  {
+   "id": "color1",
+   "label": "Color1",
+   "type": "color",
+   "default": "#ffff55aa"
+  },
+  {
+   "id": "color2",
+   "label": "Color2",
+   "type": "color",
+   "default": "#ff55aaff"
+  },
+  {
+   "id": "color3",
+   "label": "Color3",
+   "type": "color",
+   "default": "#ffffaa55"
+  },
+  {
+   "id": "lockLuminance_on",
+   "label": "Lock Luminance",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "lockSaturation_on",
+   "label": "Lock Saturation",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "interpHue_on",
+   "label": "Interpolate Hue",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float pos_x;\nuniform float pos_y;\nuniform float pos_z;\nuniform float density;\nuniform float evolution;\nuniform float seed;\nuniform float scale;\nuniform float shapeSize;\nuniform float shapeAngle;\nuniform float sizeVariance;\nuniform float angleVariance;\nuniform float layerCount;\nuniform float fade;\nuniform float alpha;\nuniform float slack;\nuniform int blendMode;\nuniform int coloring;\nlayout(color) uniform half4 color1;\nlayout(color) uniform half4 color2;\nlayout(color) uniform half4 color3;\nuniform float lockLuminance_on;\nuniform float lockSaturation_on;\nuniform float interpHue_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat2 _ac_layerToNorm(float2 uv) { float3 a = fromLayer * float3(float2(uv.x, 1.0 - uv.y) * layer, 1.0); return _ac_norm(a.xy / a.z - visible.xy); }\nfloat rand2(vec2 co){\n    return fract(sin(dot(co.xy,vec2(12.9898,78.233)))*43758.5453);\n}\nfloat rand3(vec3 v){\n    return fract(sin(dot(v,vec3(12.9898,78.233,193.71)))*43758.5453123);\n}\nfloat rand4(vec4 v){\n    return fract(sin(dot(v,vec4(12.9898,78.233,193.71,397.318)))*43758.5453123);\n}\nvec2 randVec2(vec3 v){\n    return vec2(rand4(vec4(v,5.124)),rand4(vec4(v,3.0)));\n}\nvec3 randVec3(vec3 v){\n    return vec3(rand4(vec4(v,5.124)),rand4(vec4(v,7.23464)),rand4(vec4(v,3.0)));\n}\nvec2 l2s(vec2 v){\n    return (vec4(v,0.0,1.0)*acLayerToScreen).xy;\n}\nmat2 rot(float a){\n    float c=cos(a);\n    float s=sin(a);\n    return mat2(c,-s,s,c);\n}\nvec3 hsv2rgb(vec3 c){\n    vec4 K=vec4(1.0,2.0/3.0,1.0/3.0,3.0);\n    vec3 p=abs(fract(c.xxx+K.xyz)*6.0-K.www);\n    return c.z*mix(K.xxx,clamp(p-K.xxx,0.0,1.0),c.y);\n}\nvec3 rgb2hsv(vec3 c){\n    vec4 K=vec4(0.0,-1.0/3.0,2.0/3.0,-1.0);\n    vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));\n    vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));\n    float d=q.x-min(q.w,q.y);\n    float e=1.0e-10;\n    return vec3(abs(q.z+(q.w-q.y)/(6.0*d+e)),d/(q.x+e),q.x);\n}\nvec4 mixColors(vec4 a,vec4 b,float t){\n    vec4 result;\n    if((interpHue_on>0.5)){\n        result=vec4(hsv2rgb(mix(rgb2hsv(a.rgb),rgb2hsv(b.rgb),t)),mix(a.a,b.a,t));\n    }\n    else {\n        result=mix(a,b,t);\n    }\n    return result;\n}\nvec4 getColor(vec3 id,float layerDepth){\n    vec4 result;\n    if(coloring==0){\n        result=vec4(0.0);\n    }\n    else if(coloring==1){\n        result=color1;\n    }\n    else if(coloring==2){\n        result=color1*rand4(vec4(id,0.1974));\n    }\n    else if(coloring==3){\n        result=mixColors(color1,color2,rand4(vec4(id,0.1974)));\n    }\n    else if(coloring==4){\n        vec2 rr=randVec2(id);\n        result=mixColors(mixColors(color1,color2,rr.x),color3,rr.y);\n    }\n    else if(coloring==5){\n        result=color1*layerDepth;\n    }\n    else if(coloring==6){\n        result=mixColors(color1,color2,layerDepth);\n    }\n    else if(coloring==7){\n        result=layerDepth<0.5?mixColors(color1,color2,layerDepth*2.0):mixColors(color2,color3,(layerDepth-0.5)*2.0);\n    }\n    else if(coloring==8){\n        result=mixColors(color3,mixColors(color1,color2,rand4(vec4(id,0.1974))),layerDepth);\n    }\n    else {\n        result=vec4(0.0);\n    }\n    return result;\n}\nvec4 shapeGrid(vec2 st,float layer_,float layerDepth){\n    st*=10.0;\n    vec2 uv=fract(st);\n    vec3 id=vec3(floor(st),layer_);\n    float size=sizeVariance<0.0001?shapeSize:min(shapeSize,shapeSize*(1.0+((rand4(vec4(id,0.351))-0.5)*sizeVariance)));\n    float angle=angleVariance<0.0001?0.0:((rand4(vec4(id,0.2793))-0.5)*angleVariance*12.56636);\n    float rr=rand3(id);\n    size*=smoothstep(rr,rr+0.008,density);\n    if(size<0.00001)return vec4(0.0);\n    uv-=0.5;\n    uv*=acLayerSize.x>acLayerSize.y?vec2(1.0,acLayerSize.x/acLayerSize.y):vec2(acLayerSize.y/acLayerSize.x,1.0);\n    uv/=size;\n    float maxDisplace=(1.0/size-1.0);\n    vec2 displace;\n    if(abs(evolution)>0.001){\n        displace=mix(randVec2(id+floor(evolution)),randVec2(id+floor(evolution+1.0)),fract(evolution));\n    }\n    else {\n        displace=randVec2(id);\n    }\n    uv+=clamp((displace-0.5)*max(1.0,maxDisplace)*slack,-maxDisplace,maxDisplace);\n    uv*=rot(angle+(shapeAngle*0.0174532925));\n    uv+=0.5;\n    uv.y=1.0-uv.y;\n    vec4 texColor=_ac_tex(l2s(uv));\n    vec4 blendColor=getColor(id,layerDepth);\n    vec4 result;\n    if((lockLuminance_on>0.5)||(lockSaturation_on>0.5)){\n        vec3 texHsv=rgb2hsv(texColor.a<=0.0?vec3(0.0):(texColor.rgb/max(texColor.a,1e-5)));\n        vec3 blendHsv=rgb2hsv(blendColor.a<=0.0?vec3(0.0):(blendColor.rgb/blendColor.a));\n        if((lockLuminance_on>0.5))blendHsv.z=texHsv.z;\n        if((lockSaturation_on>0.5))blendHsv.y=texHsv.y;\n        result=vec4(hsv2rgb(mix(texHsv,blendHsv,blendColor.a)),1.0)*texColor.a;\n    }\n    else {\n        result=vec4(mix(texColor.a<=0.0?vec3(0.0):(texColor.rgb/max(texColor.a,1e-5)),blendColor.a<=0.0?vec3(0.0):(blendColor.rgb/blendColor.a),blendColor.a),1.0)*texColor.a;\n    }\n    return result;\n}\nvoid _ac_main(){\n    vec2 st=acLayerNorm;\n    st.y=1.0-st.y;\n    st-=0.5;\n    st.x*=acLayerSize.x/acLayerSize.y;\n    st/=scale*6.0;\n    vec2 parallax=(float3(pos_x,pos_y,pos_z).xy/1000.0)+25.35;\n    float depth=float3(pos_x,pos_y,pos_z).z/100.0;\n    vec4 result=vec4(0.0);\n    float f=fract(depth);\n    float layer_=floor(depth);\n    float filteredSeed=seed/5.0;\n    {\n        float i=layerCount-1.0;\n        for(int _ac_l1=0; _ac_l1<1024; _ac_l1++){\n            if(_ac_l1>0){\n                i-=1.0;\n            }\n            if(!(i>=0.0))break;\n            {\n                vec2 uv=st;\n                uv*=((1.0+i)-f)/9.0;\n                uv+=parallax;\n                float layerDepth=smoothstep(layerCount,layerCount*(0.9999-fade),(i+1.0)-f);\n                vec4 color=shapeGrid(uv,layer_+i+filteredSeed,layerDepth)*alpha*layerDepth;\n                if(blendMode==1){\n                    vec3 fg=color.a<0.0001?vec3(0.0):color.rgb/color.a;\n                    vec3 bg=result.a<0.0001?vec3(1.0):result.rgb/result.a;\n                    result=result*(1.0-color.a)+vec4(fg*bg,1.0)*color.a;\n                }\n                else if(blendMode==2){\n                    vec3 fg=color.a<0.0001?vec3(1.0):color.rgb/color.a;\n                    vec3 bg=result.a<0.0001?vec3(0.0):result.rgb/result.a;\n                    result=result*(1.0-color.a)+vec4(1.0-(1.0-fg)*(1.0-bg),1.0)*color.a;\n                }\n                else {\n                    result=result*(1.0-color.a)+color;\n                }\n            }\n        }\n    }\n    _ac_out=result;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    float2 _ac_o = _ac_layerToNorm(float2(0.0));\n    float2 _ac_ex = _ac_layerToNorm(float2(1.0, 0.0)) - _ac_o;\n    float2 _ac_ey = _ac_layerToNorm(float2(0.0, 1.0)) - _ac_o;\n    float4x4 acLayerToScreen = float4x4(_ac_ex.x, _ac_ey.x, 0.0, _ac_o.x, _ac_ex.y, _ac_ey.y, 0.0, _ac_o.y, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

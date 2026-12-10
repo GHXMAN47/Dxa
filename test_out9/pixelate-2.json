@@ -1,0 +1,87 @@
+{
+ "id": "pixelate-2",
+ "name": "Pixelate",
+ "description": "",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "size_",
+   "label": "Size",
+   "type": "float",
+   "default": 20,
+   "min": 1,
+   "max": 500,
+   "step": 1
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "float",
+   "default": 0,
+   "min": -2000,
+   "max": 2000,
+   "step": 0.1
+  },
+  {
+   "id": "offset",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0,
+   "min": 0,
+   "max": 3600,
+   "step": 0.5
+  },
+  {
+   "id": "vignette",
+   "label": "Vignette",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "screenSpace_on",
+   "label": "Screenspace",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "threshold",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true,
+   "section": "Alpha"
+  },
+  {
+   "id": "saturation",
+   "label": "Saturation",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true,
+   "section": "Alpha"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float size_;\nuniform float stretch;\nuniform float2 offset;\nuniform float angle;\nuniform float vignette;\nuniform float screenSpace_on;\nuniform float threshold;\nuniform float saturation;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat2x2 rot(float a){\n    float c=cos(a);\n    float s=sin(a);\n    return float2x2(c,-s,s,c);\n}\nvoid _ac_main (float2 acScreenSize, float2 acScreenNorm, float2 acLayerSize, float2 acLayerCenter, float2 acLayerPivot, float2 acLayerCenterNorm){\n    vec2 sizeVec=vec2(size_,size_);\n    if(stretch>0.0){\n        sizeVec.x*=1.0+(stretch/5.0);\n    }\n    else if(stretch<0.0){\n        sizeVec.y*=1.0-(stretch/5.0);\n    }\n    vec2 pixelSize=sizeVec/acScreenSize;\n    vec2 st=acScreenNorm;\n    if(!(screenSpace_on>0.5))st-=acLayerCenterNorm;\n    st*=rot(angle*0.0174533);\n    st-=offset/1000.0;\n    vec2 posInPixel=mod(st,pixelSize);\n    posInPixel-=pixelSize/2.0;\n    posInPixel*=rot(-angle*0.0174533);\n    posInPixel+=pixelSize/2.0;\n    vec2 pixelCenter=acScreenNorm-posInPixel+pixelSize/2.0;\n    float distCenter=smoothstep(0.0,1.0,length((posInPixel/pixelSize)-vec2(0.5,0.5)));\n    vec4 color=_ac_tex(pixelCenter);\n    float tclamp=step(threshold,color.a);\n    if(color.a>0.0&&saturation>0.0){\n        color/=color.a/max(color.a,saturation);\n    }\n    color=color*tclamp;\n    color=mix(color,vec4(min(color.rgb*color.rgb*color.rgb,vec3(0.9,0.9,0.9)),color.a*color.a*color.a),step(1.5,size_)*vignette*distCenter);\n    _ac_out=color;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float2 acLayerCenter = _ac_c.xy / _ac_c.z - visible.xy;\n    float2 acLayerPivot = acLayerCenter;\n    float2 acLayerCenterNorm = _ac_norm(acLayerCenter);\n    _ac_main(acScreenSize, acScreenNorm, acLayerSize, acLayerCenter, acLayerPivot, acLayerCenterNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,92 @@
+{
+ "id": "rendercommand-flow-nv",
+ "name": "Rendercommand Flow (NV)",
+ "description": "NodeVideo effect 'NodeVideo/RenderCommand_flow', decompiled do bundle .unity3d.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "_use_inner_mask",
+   "label": "Use Inner Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_b_clip_mask",
+   "label": "B Clip Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_show_inner_mask",
+   "label": "Show Inner Mask",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "_show_canvas",
+   "label": "Show Canvas",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_blend",
+   "label": "Blend",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "_offset",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float _use_inner_mask;\nuniform float _b_clip_mask;\nuniform float _show_inner_mask;\nuniform float _strength;\nuniform float _speed;\nuniform float _show_canvas;\nuniform float _blend;\nuniform float2 _offset;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nbool u_xlatb1;\nbool u_xlatb13;\nvoid _ac_main (float2 acScreenNorm, float acTime, vec4 u_xlat0, vec4 u_xlat1, vec4 u_xlat2, bvec2 u_xlatb2, vec4 u_xlat3, vec4 u_xlat4, vec4 u_xlat5, vec2 u_xlat13, float u_xlat19){\n    u_xlat0.xy=acScreenNorm.xy+(-_offset.xy);\n    u_xlat0=_ac_tex(u_xlat0.xy);\n    u_xlat1.xy=u_xlat0.xy+vec2(-0.501960814,-0.501960814);\n    u_xlat1.xy=u_xlat1.xy*vec2(_strength);\n    u_xlatb13=int(_blend)<0;\n    if(u_xlatb13){\n        u_xlat13.x=acTime*_speed+0.5;\n        u_xlat13.x=fract(u_xlat13.x);\n        u_xlat13.xy=(-u_xlat1.xy)*u_xlat13.xx+acScreenNorm.xy;\n        u_xlat2=_ac_tex(u_xlat13.xy);\n    }\n    else {\n        u_xlat13.x=acTime*_speed;\n        u_xlat13.x=fract(u_xlat13.x);\n        u_xlat3.xy=(-u_xlat1.xy)*u_xlat13.xx+acScreenNorm.xy;\n        u_xlat19=acTime*_speed+0.5;\n        u_xlat19=fract(u_xlat19);\n        u_xlat1.xy=(-u_xlat1.xy)*vec2(u_xlat19)+acScreenNorm.xy;\n        u_xlat13.x=(-u_xlat13.x)+0.5;\n        u_xlat13.x=u_xlat13.x+u_xlat13.x;\n        u_xlat3=_ac_tex(u_xlat3.xy);\n        u_xlat4=_ac_tex(u_xlat1.xy);\n        u_xlat4=(-u_xlat3)+u_xlat4;\n        u_xlat2=abs(u_xlat13.xxxx)*u_xlat4+u_xlat3;\n    }\n    u_xlatb1=0<int(_show_canvas);\n    u_xlat0=u_xlat0+vec4(-0.5,-0.5,-0.5,-0.5);\n    u_xlat0=u_xlat0*vec4(0.5,0.5,0.5,0.5)+u_xlat2;\n    u_xlat0=(bool(u_xlatb1))?u_xlat0:u_xlat2;\n    if(int(_use_inner_mask)!=0){\n        u_xlat1=_ac_tex(acScreenNorm.xy);\n        u_xlatb2.xy=equal(ivec4(int(_show_inner_mask),int(_b_clip_mask),int(_show_inner_mask),int(_show_inner_mask)),ivec4(1,1,0,0)).xy;\n        u_xlat3=(u_xlatb2.x)?vec4(1.0,0.0,1.0,1.0):u_xlat0;\n        u_xlat4=_ac_tex(acScreenNorm.xy);\n        u_xlat5=(-u_xlat4)+vec4(1.0,1.0,1.0,1.0);\n        u_xlat1=u_xlat1*u_xlat5;\n        u_xlat1=u_xlat3*u_xlat4+u_xlat1;\n        u_xlat2.x=u_xlat4.x*u_xlat1.w;\n        fragColor.w=(u_xlatb2.y)?u_xlat2.x:u_xlat1.w;\n        fragColor.xyz=u_xlat1.xyz;\n    }\n    else {\n        fragColor=u_xlat0;\n    }\n    return;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    vec4 u_xlat0 = vec4(0);\n    vec4 u_xlat1 = vec4(0);\n    vec4 u_xlat2 = vec4(0);\n    bvec2 u_xlatb2 = bvec2(0);\n    vec4 u_xlat3 = vec4(0);\n    vec4 u_xlat4 = vec4(0);\n    vec4 u_xlat5 = vec4(0);\n    vec2 u_xlat13 = vec2(0);\n    float u_xlat19 = float(0);\n    _ac_main(acScreenNorm, acTime, u_xlat0, u_xlat1, u_xlat2, u_xlatb2, u_xlat3, u_xlat4, u_xlat5, u_xlat13, u_xlat19);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

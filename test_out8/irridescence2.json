@@ -1,0 +1,67 @@
+{
+ "id": "irridescence2",
+ "name": "Irridescence2",
+ "description": "",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "POS",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "FREQ",
+   "label": "Zoom",
+   "type": "float",
+   "default": 2,
+   "min": 0.1,
+   "max": 4,
+   "step": 0.005
+  },
+  {
+   "id": "SMOOTHNESS",
+   "label": "Smoothing",
+   "type": "float",
+   "default": 0,
+   "min": -0.25,
+   "max": 0.25,
+   "step": 0.001
+  },
+  {
+   "id": "LACUNARITY",
+   "label": "Distance",
+   "type": "float",
+   "default": 5,
+   "min": 0.1,
+   "max": 10,
+   "step": 0.01
+  },
+  {
+   "id": "AMP",
+   "label": "Amplitude",
+   "type": "float",
+   "default": -0.5,
+   "min": -2,
+   "max": 2,
+   "step": 0.001
+  },
+  {
+   "id": "LUMA",
+   "label": "Luma",
+   "type": "float",
+   "default": 1,
+   "min": 0.1,
+   "max": 2,
+   "step": 0.005
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float2 POS;\nuniform float FREQ;\nuniform float SMOOTHNESS;\nuniform float LACUNARITY;\nuniform float AMP;\nuniform float LUMA;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat random(in vec2 st){\n    return fract(sin(dot(st.xy,vec2(12.9898,78.233)))*43758.5453123);\n}\nfloat noise(vec2 st){\n    vec2 i=floor(st);\n    vec2 f=fract(st);\n    float a=random(i);\n    float b=random(i+vec2(1.0,0.0));\n    float c=random(i+vec2(0.0,1.0));\n    float d=random(i+vec2(1.0,1.0));\n    vec2 u=f*f*(3.0-2.0*f);\n    return mix(a,b,u.x)+(c-a)*u.y*(1.0-u.x)+(d-b)*u.x*u.y;\n}\nfloat fbm(vec2 st){\n    float luma=LUMA+0.175;\n    float amplitude=AMP;\n    float frequency=FREQ;\n    for(int i=0; i<4; i++){\n        luma+=amplitude*noise(frequency*st);\n        frequency*=LACUNARITY;\n        amplitude*=(0.452-SMOOTHNESS);\n    }\n    return luma;\n}\nvoid _ac_main(){\n    vec4 texColor=_ac_tex(acScreenNorm);\n    if(texColor.a<=0.0001)discard;\n    vec2 ADJPOS=-POS/500.0;\n    vec2 st=((vec2(acScreenNorm.x,1.0-acScreenNorm.y)*acScreenSize)-acLayerCenter)/acLayerSize;\n    st.y*=acLayerSize.y/acLayerSize.x;\n    vec2 qq=vec2(st.y*sin(st.x*18.280+ADJPOS.x),st.x*sin(st.y*4.0+ADJPOS.y));\n    vec2 vv=vec2(st.y*sin(st.x*18.280+qq.x*2.0),st.x*sin(st.y*4.0+qq.y*1.0));\n    qq=vec2(st.y+ADJPOS.y,st.x+ADJPOS.x);\n    vv=vec2(st.x*fbm(qq*2.1),st.y*fbm(qq*3.4));\n    float aa=fbm(vv*3.1);\n    float bb=fbm(vv);\n    float cc=fbm(vv*0.4);\n    _ac_out=vec4(aa,bb,cc,1.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float2 acLayerCenter = _ac_c.xy / _ac_c.z - visible.xy;\n    float2 acLayerPivot = acLayerCenter;\n    float2 acLayerCenterNorm = _ac_norm(acLayerCenter);\n    _ac_main(acScreenSize, acScreenNorm, acLayerSize, acLayerCenter, acLayerPivot, acLayerCenterNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

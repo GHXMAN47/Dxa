@@ -1,0 +1,246 @@
+{
+ "id": "un-vhs",
+ "name": "un.VHS",
+ "description": "VHS composite: luma/chroma shrink, unsharp, interlace, warp, noise",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "lumaShrink",
+   "label": "Luma Shrink Ratio",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.05,
+   "max": 1,
+   "step": 0.01,
+   "section": "Bands"
+  },
+  {
+   "id": "chromaShrink",
+   "label": "Chroma Shrink Ratio",
+   "type": "float",
+   "default": 0.03125,
+   "min": 0.01,
+   "max": 0.25,
+   "step": 0.001,
+   "section": "Bands"
+  },
+  {
+   "id": "unsharpAmount",
+   "label": "Amount",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 4,
+   "step": 0.01,
+   "section": "Unsharp"
+  },
+  {
+   "id": "unsharpRadius",
+   "label": "Radius (px)",
+   "type": "float",
+   "default": 2,
+   "min": 0.5,
+   "max": 10,
+   "step": 0.1,
+   "section": "Unsharp"
+  },
+  {
+   "id": "unsharpThreshold",
+   "label": "Threshold",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01,
+   "section": "Unsharp"
+  },
+  {
+   "id": "blackLevel",
+   "label": "Black Level",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Levels and Color"
+  },
+  {
+   "id": "whiteLevel",
+   "label": "White Level",
+   "type": "float",
+   "default": 0.9,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Levels and Color"
+  },
+  {
+   "id": "saturation",
+   "label": "Saturation",
+   "type": "float",
+   "default": 0.75,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "section": "Levels and Color"
+  },
+  {
+   "id": "shadowTint",
+   "label": "Shadow Tint",
+   "type": "color",
+   "default": "#b300e6",
+   "section": "Levels and Color"
+  },
+  {
+   "id": "sourceFps",
+   "label": "Source FPS",
+   "type": "float",
+   "default": 30,
+   "min": 1,
+   "max": 120,
+   "step": 1,
+   "section": "Interlace and Noise"
+  },
+  {
+   "id": "lineHeight",
+   "label": "Interlace Line Height",
+   "type": "float",
+   "default": 2,
+   "min": 1,
+   "max": 10,
+   "step": 0.5,
+   "section": "Interlace and Noise"
+  },
+  {
+   "id": "noiseGrain",
+   "label": "Noise Grain Size",
+   "type": "float",
+   "default": 4,
+   "min": 1,
+   "max": 16,
+   "step": 1,
+   "section": "Interlace and Noise"
+  },
+  {
+   "id": "noiseBlend",
+   "label": "Noise Blend",
+   "type": "float",
+   "default": 0.05,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01,
+   "section": "Interlace and Noise"
+  },
+  {
+   "id": "trackingSpeed",
+   "label": "Tracking Speed",
+   "type": "float",
+   "default": 8,
+   "min": 0.5,
+   "max": 20,
+   "step": 0.5,
+   "section": "Warp"
+  },
+  {
+   "id": "trackingOffset",
+   "label": "Tracking Offset",
+   "type": "float",
+   "default": 8,
+   "min": 0,
+   "max": 40,
+   "step": 0.5,
+   "section": "Warp"
+  },
+  {
+   "id": "trackingJitter",
+   "label": "Tracking Jitter",
+   "type": "float",
+   "default": 20,
+   "min": 0,
+   "max": 60,
+   "step": 0.5,
+   "section": "Warp"
+  },
+  {
+   "id": "waveFreq",
+   "label": "Wave Frequency",
+   "type": "float",
+   "default": 70,
+   "min": 1,
+   "max": 140,
+   "step": 1,
+   "section": "Warp"
+  },
+  {
+   "id": "waveOffset",
+   "label": "Wave Offset",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 10,
+   "step": 0.1,
+   "section": "Warp"
+  },
+  {
+   "id": "bottomWarpH",
+   "label": "Bottom Warp Height",
+   "type": "float",
+   "default": 15,
+   "min": 0,
+   "max": 100,
+   "step": 0.5,
+   "section": "Warp"
+  },
+  {
+   "id": "bottomWarpOff",
+   "label": "Bottom Warp Offset",
+   "type": "float",
+   "default": 100,
+   "min": 0,
+   "max": 200,
+   "step": 1,
+   "section": "Warp"
+  },
+  {
+   "id": "bottomWarpJit",
+   "label": "Bottom Warp Jitter",
+   "type": "float",
+   "default": 50,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "section": "Warp"
+  },
+  {
+   "id": "noiseLineThick",
+   "label": "Noise Line Thickness",
+   "type": "float",
+   "default": 6,
+   "min": 1,
+   "max": 20,
+   "step": 1,
+   "section": "Warp"
+  },
+  {
+   "id": "noiseLineOpac",
+   "label": "Noise Line Opacity",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Warp"
+  },
+  {
+   "id": "showOriginal_on",
+   "label": "Show Original",
+   "type": "switch",
+   "default": false,
+   "section": "Misc"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float lumaShrink;\nuniform float chromaShrink;\nuniform float unsharpAmount;\nuniform float unsharpRadius;\nuniform float unsharpThreshold;\nuniform float blackLevel;\nuniform float whiteLevel;\nuniform float saturation;\nlayout(color) uniform half4 shadowTint;\nuniform float sourceFps;\nuniform float lineHeight;\nuniform float noiseGrain;\nuniform float noiseBlend;\nuniform float trackingSpeed;\nuniform float trackingOffset;\nuniform float trackingJitter;\nuniform float waveFreq;\nuniform float waveOffset;\nuniform float bottomWarpH;\nuniform float bottomWarpOff;\nuniform float bottomWarpJit;\nuniform float noiseLineThick;\nuniform float noiseLineOpac;\nuniform float showOriginal_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nconst float PI=3.14159265358979323846;\nconst vec3 W=vec3(0.2126,0.7152,0.0722);\nfloat lum(vec3 c){\n    return dot(c,W);\n}\nfloat lum4(vec4 c){\n    return dot(c.rgb,W);\n}\nfloat gold(vec2 xy,float seed){\n    return fract(sin(dot(xy*seed,vec2(12.9898,78.233)))*43758.5453);\n}\nfloat soft(float b,float l){\n    return (l<0.5)?(2.0*b*l+b*b*(1.0-2.0*l)):(sqrt(b)*(2.0*l-1.0)+2.0*b*(1.0-l));\n}\nvec4 soft4(vec4 base,vec4 blend){\n    return vec4(soft(base.r,blend.r),soft(base.g,blend.g),soft(base.b,blend.b),1.0);\n}\nvec3 clipColor(vec3 c){\n    float l=lum(c);\n    float n=min(c.r,min(c.g,c.b));\n    float x=max(c.r,max(c.g,c.b));\n    if(n<0.0){\n        c.r=l+((c.r-l)*l)/(l-n);\n        c.g=l+((c.g-l)*l)/(l-n);\n        c.b=l+((c.b-l)*l)/(l-n);\n    }\n    if(x>1.0){\n        c.r=l+((c.r-l)*(1.0-l))/(x-l);\n        c.g=l+((c.g-l)*(1.0-l))/(x-l);\n        c.b=l+((c.b-l)*(1.0-l))/(x-l);\n    }\n    return c;\n}\nvec3 setLum(vec3 c,float l){\n    float d=l-lum(c);\n    c+=vec3(d);\n    return clipColor(c);\n}\nvec4 blendColor(vec4 base,vec4 blend){\n    vec3 c=setLum(blend.rgb,lum4(base));\n    return vec4(c,blend.a);\n}\nvec4 blendLum(vec4 base,vec4 blend){\n    vec3 c=setLum(base.rgb,lum4(blend));\n    return vec4(c,blend.a);\n}\nvec4 sample_(vec2 uv){\n    return _ac_tex(uv);\n}\nvec4 shrink(vec2 fragCoord,float shrinkRatio){\n    float scale=float2(1.0) / acScreenSize.x;\n    float numBands=acScreenSize.x*shrinkRatio;\n    float bandWidth=acScreenSize.x/numBands;\n    float t=mod(fragCoord.x,bandWidth)/bandWidth;\n    vec2 uv=fragCoord/acScreenSize;\n    vec4 a=sample_(uv);\n    uv.x+=bandWidth*scale;\n    vec4 b=sample_(uv);\n    return mix(a,b,t);\n}\nvec4 gaussianBlur(vec2 uv,float radius){\n    vec2 s=float2(1.0) / acScreenSize;\n    float r=max(radius,0.5);\n    vec4 c=vec4(0.0);\n    float wsum=0.0;\n    for(int j=-4; j<=4; j++){\n        for(int i=-4; i<=4; i++){\n            float dx=float(i),dy=float(j);\n            float w=exp(-(dx*dx+dy*dy)/(2.0*r*r));\n            c+=sample_(uv+vec2(dx*s.x,dy*s.y))*w;\n            wsum+=w;\n        }\n    }\n    return c/wsum;\n}\nvec2 trackingUV(float speed,float offset,float jitter,vec2 fragCoord){\n    float t=1.0-mod(acTime,speed)/speed;\n    float start=mod(t*acScreenSize.y,acScreenSize.y);\n    float j=gold(vec2(5000.0,5000.0),10.0+fract(acTime))*jitter;\n    start+=j;\n    vec2 uv;\n    if(fragCoord.y>start)uv=(fragCoord+vec2(offset,0.0))/acScreenSize;\n    else uv=fragCoord/acScreenSize;\n    return uv;\n}\nvec2 waveUV(float freq,float offset,vec2 fragCoord,vec2 uv){\n    float phase=floor(fragCoord.y/(acScreenSize.y/freq));\n    float onm=gold(vec2(1.0+phase,phase),10.0);\n    float off=sin((uv.y+fract(acTime*0.05))*PI*2.0*freq)*((offset*onm)/acScreenSize.x);\n    return uv+vec2(off,0.0);\n}\nvec4 warpBottom(float height,float offset,float jitter,vec2 uv){\n    float h=height/acScreenSize.y;\n    if(uv.y>h)return sample_(uv);\n    float t=uv.y/h;\n    float off=t*(offset/acScreenSize.x);\n    float j=(gold(vec2(500.0,500.0),fract(acTime))*jitter)/acScreenSize.x;\n    vec2 u=vec2(uv.x-off-j,uv.y);\n    vec4 px=sample_(u);\n    return px*t;\n}\nvec4 whiteNoise(float thick,float opac,vec4 px,vec2 fragCoord){\n    if(gold(vec2(600.0,500.0),fract(acTime)*10.0)>0.97){\n        float start=floor(gold(vec2(800.0,50.0),fract(acTime))*acScreenSize.y);\n        float endv=floor(start+thick);\n        if(floor(fragCoord.y)>=start&&floor(fragCoord.y)<endv){\n            float freq=gold(vec2(850.0,50.0),fract(acTime))*3.0+1.0;\n            float off=gold(vec2(900.0,51.0),fract(acTime));\n            float x=floor(fragCoord.x)/floor(acScreenSize.x)+off;\n            float w=pow(cos(PI*fract(x*freq)/2.0),10.0)*opac;\n            float grit=gold(vec2(floor(fragCoord.x/3.0),800.0),fract(acTime));\n            w=max(w-grit*0.3,0.0);\n            return px+w;\n        }\n    }\n    return px;\n}\nvoid _ac_main (float2 acScreenSize, float2 acScreenNorm, float acTime){\n    if((showOriginal_on>0.5)){\n        vec4 o=sample_(acScreenNorm);\n        _ac_out=o;\n        return;\n    }\n    vec2 fragCoord=acScreenNorm*acScreenSize;\n    vec2 uv=trackingUV(trackingSpeed,trackingOffset,trackingJitter,fragCoord);\n    uv=waveUV(waveFreq,waveOffset,fragCoord,uv);\n    vec4 luma=shrink(fragCoord,lumaShrink);\n    luma=blendLum(vec4(0.5,0.5,0.5,1.0),luma);\n    vec4 chroma=shrink(fragCoord,chromaShrink);\n    chroma=blendColor(luma,chroma);\n    vec4 pre=chroma;\n    vec4 blur=gaussianBlur(uv,unsharpRadius);\n    float ld=abs(lum4(pre)-lum4(blur));\n    vec4 pixel=pre;\n    if(ld>=unsharpThreshold)pixel=pre+(pre-blur)*unsharpAmount;\n    pixel=mix(pixel,vec4(1.0),blackLevel);\n    pixel=mix(pixel,vec4(0.0,0.0,0.0,1.0),1.0-whiteLevel);\n    vec3 inten=vec3(dot(pixel.rgb,W));\n    pixel=vec4(mix(inten,pixel.rgb,saturation),1.0);\n    vec3 st=shadowTint.rgb;\n    float powr=1.5;\n    if(st.r>0.0)pixel.r=mix(pixel.r,1.0-pow(abs(pixel.r-1.0),powr),st.r);\n    if(st.g>0.0)pixel.g=mix(pixel.g,1.0-pow(abs(pixel.g-1.0),powr),st.g);\n    if(st.b>0.0)pixel.b=mix(pixel.b,1.0-pow(abs(pixel.b-1.0),powr),st.b);\n    float fps=sourceFps;\n    bool updateOdd=mod(floor(fract(acTime)*fps),2.0)<1.0;\n    bool oddLine=mod(floor(fragCoord.y),2.0*lineHeight)>=lineHeight;\n    vec4 noisePx=pixel;\n    if((oddLine&&updateOdd)||(!oddLine&&!updateOdd))noisePx=pixel;\n    else noisePx=pixel;\n    float grainSize=max(1.0,noiseGrain);\n    float seed=fps>0.0?floor(fract(acTime)*fps)/fps:acTime;\n    vec2 uvNoise=fragCoord/acScreenSize;\n    vec4 grain;\n    if(grainSize>1.0){\n        uvNoise.x=floor(fragCoord.x/grainSize)/acScreenSize.x;\n        uvNoise.y=floor(fragCoord.y/grainSize)/acScreenSize.y;\n    }\n    float r=gold(uvNoise*(seed+1.0),1.0);\n    float g=r;\n    float b=r;\n    grain=vec4(r,g,b,1.0);\n    noisePx=soft4(noisePx,grain)*noiseBlend+noisePx*(1.0-noiseBlend);\n    vec4 warped=warpBottom(bottomWarpH,bottomWarpOff,bottomWarpJit,uv);\n    vec4 outPx=noisePx;\n    outPx=whiteNoise(noiseLineThick,noiseLineOpac,outPx,fragCoord);\n    float vign=pow(uv.x*(1.0-uv.x)*uv.y*(1.0-uv.y),0.25)*2.2;\n    outPx*=vign;\n    _ac_out=outPx;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenSize, acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

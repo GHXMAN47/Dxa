@@ -1,0 +1,40 @@
+{
+ "id": "pinchbulge2",
+ "name": "Pinchbulge2",
+ "description": "",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "centerPoint",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": -0.9,
+   "min": -1,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 2.5,
+   "step": 0.005
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float2 centerPoint;\nuniform float strength;\nuniform float radius;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main (float2 acScreenSize, float2 acScreenNorm, float2 acLayerSize, float2 acLayerCenter, float2 acLayerPivot, float2 acLayerCenterNorm){\n    vec2 UV=acScreenNorm;\n    vec2 center=acLayerCenterNorm-(centerPoint/1000.0*vec2(-1.0,1.0));\n    UV-=center;\n    UV.x*=acScreenSize.x/acScreenSize.y;\n    float dist=length(UV);\n    if(dist<radius){\n        float p=dist/radius;\n        if(strength>0.0){\n            UV*=mix(1.0,smoothstep(0.0,radius/dist,p),strength*0.75);\n        }\n        else {\n            UV*=mix(1.0,pow(p,1.0+strength*0.75)*radius/dist,1.0-p);\n        }\n    }\n    UV.x/=acScreenSize.x/acScreenSize.y;\n    UV+=center;\n    _ac_out=_ac_tex(UV);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float2 acLayerCenter = _ac_c.xy / _ac_c.z - visible.xy;\n    float2 acLayerPivot = acLayerCenter;\n    float2 acLayerCenterNorm = _ac_norm(acLayerCenter);\n    _ac_main(acScreenSize, acScreenNorm, acLayerSize, acLayerCenter, acLayerPivot, acLayerCenterNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

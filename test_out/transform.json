@@ -1,0 +1,76 @@
+{
+ "id": "transform",
+ "name": "Transform",
+ "description": "",
+ "category": "move",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1,
+   "min": 0.01,
+   "max": 50,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0,
+   "min": 0,
+   "max": 3600,
+   "step": 0.5
+  },
+  {
+   "id": "offset",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "maskToLayer_on",
+   "label": "Masktolayer",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "fill",
+   "label": "Fill",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  },
+  {
+   "id": "sample_",
+   "label": "Sampling",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Nearest",
+    "Linear"
+   ]
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float scale;\nuniform float angle;\nuniform float2 offset;\nuniform float maskToLayer_on;\nuniform float alpha;\nuniform float fill;\nuniform int sample_;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat2 _ac_layerToNorm(float2 uv) { float3 a = fromLayer * float3(float2(uv.x, 1.0 - uv.y) * layer, 1.0); return _ac_norm(a.xy / a.z - visible.xy); }\nmat2 rot2(float a){\n    float c=cos(a);\n    float s=sin(a);\n    return mat2(c,-s,s,c);\n}\nvec2 l2s(vec2 v){\n    return (vec4(v,0.0,1.0)*acLayerToScreen).xy;\n}\nvec4 composite(vec4 a,vec4 b){\n    return a*(1.0-b.a)+b;\n}\nvoid _ac_main(){\n    vec2 st=acLayerNorm;\n    st-=offset/500.0*vec2(1.0,-1.0);\n    st-=0.5;\n    st.x*=acLayerSize.x/acLayerSize.y;\n    st*=rot2(-angle*0.0174533);\n    st/=scale;\n    st.x/=acLayerSize.x/acLayerSize.y;\n    st+=0.5;\n    vec2 sampleCoord=l2s(st);\n    if(sample_==0){\n        sampleCoord*=acScreenSize;\n        sampleCoord=floor(sampleCoord)+0.5;\n        sampleCoord/=acScreenSize;\n    }\n    vec4 scaledTexColor=_ac_tex(sampleCoord);\n    if((maskToLayer_on>0.5)){\n        vec4 baseColor=_ac_tex(acScreenNorm);\n        _ac_out=composite(baseColor*fill,scaledTexColor*baseColor.a*alpha);\n    }\n    else if(fill>0.0001){\n        vec4 baseColor=_ac_tex(acScreenNorm);\n        _ac_out=composite(baseColor*fill,scaledTexColor*alpha);\n    }\n    else {\n        _ac_out=scaledTexColor*alpha;\n    }\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    float2 _ac_o = _ac_layerToNorm(float2(0.0));\n    float2 _ac_ex = _ac_layerToNorm(float2(1.0, 0.0)) - _ac_o;\n    float2 _ac_ey = _ac_layerToNorm(float2(0.0, 1.0)) - _ac_o;\n    float4x4 acLayerToScreen = float4x4(_ac_ex.x, _ac_ey.x, 0.0, _ac_o.x, _ac_ex.y, _ac_ey.y, 0.0, _ac_o.y, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

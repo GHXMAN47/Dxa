@@ -1,0 +1,38 @@
+{
+ "id": "neon-sign-capcut",
+ "name": "Neon Sign (CapCut)",
+ "description": "Contorno estilo letreiro neon com brilho colorido.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "neonColor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ff4cff"
+  },
+  {
+   "id": "glow",
+   "label": "Brilho",
+   "type": "float",
+   "default": 1.4,
+   "min": 0,
+   "max": 3,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "thickness",
+   "label": "Espessura",
+   "type": "float",
+   "default": 1.2,
+   "min": 0.3,
+   "max": 3,
+   "step": 0.05,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nlayout(color) uniform half4 neonColor;\nuniform float glow;\nuniform float thickness;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat2 _nova_textureSize() { return size; }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat lum(vec3 c){\n    return dot(c,vec3(0.299,0.587,0.114));\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec2 px=thickness/vec2(_nova_textureSize(0));\n    vec4 c=_ac_tex(uv);\n    float tl=lum(_ac_tex(uv+vec2(-px.x,px.y)).rgb);\n    float t=lum(_ac_tex(uv+vec2(0.0,px.y)).rgb);\n    float tr=lum(_ac_tex(uv+vec2(px.x,px.y)).rgb);\n    float l=lum(_ac_tex(uv+vec2(-px.x,0.0)).rgb);\n    float r=lum(_ac_tex(uv+vec2(px.x,0.0)).rgb);\n    float bl=lum(_ac_tex(uv+vec2(-px.x,-px.y)).rgb);\n    float b=lum(_ac_tex(uv+vec2(0.0,-px.y)).rgb);\n    float br=lum(_ac_tex(uv+vec2(px.x,-px.y)).rgb);\n    float gx=-tl-2.0*l-bl+tr+2.0*r+br;\n    float gy=tl+2.0*t+tr-bl-2.0*b-br;\n    float edge=sqrt(gx*gx+gy*gy);\n    vec3 core=neonColor.rgb*clamp(edge,0.0,2.0);\n    vec3 halo=neonColor.rgb*clamp(edge*0.4,0.0,1.0)*glow;\n    fragColor=vec4(core+halo,c.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

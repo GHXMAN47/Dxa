@@ -1,0 +1,62 @@
+{
+ "id": "ondula-o",
+ "name": "Ondulação",
+ "description": "Ondas concêntricas que se propagam sozinhas.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "amplitude",
+   "label": "Altura da onda",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 8,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "frequency",
+   "label": "Quantidade de anéis",
+   "type": "float",
+   "default": 40,
+   "min": 2,
+   "max": 160,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 1,
+   "min": -6,
+   "max": 6,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "radius",
+   "label": "Alcance",
+   "type": "float",
+   "default": 1,
+   "min": 0.05,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float2 center;\nuniform float amplitude;\nuniform float frequency;\nuniform float speed;\nuniform float radius;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst float TAU=6.28318530718;\nvoid _ac_main (float2 acScreenNorm, float acTime){\n    vec2 offset=(acScreenNorm-center)*vec2(acAspect,1.0);\n    float dist=length(offset);\n    float wave=sin(dist*frequency-acTime*speed*TAU)*amplitude*0.004;\n    float falloff=1.0-smoothstep(0.0,max(radius,0.001),dist);\n    vec2 direction=dist>0.0001?offset/dist:vec2(0.0);\n    vec2 shift=direction*wave*falloff;\n    shift/=vec2(acAspect,1.0);\n    fragColor=_ac_tex(clamp(acScreenNorm+shift,0.0,1.0));\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

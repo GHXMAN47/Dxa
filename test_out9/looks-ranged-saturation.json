@@ -1,0 +1,118 @@
+{
+ "id": "looks-ranged-saturation",
+ "name": "Looks: Ranged Saturation",
+ "description": "A ferramenta Ranged Saturation do Magic Bullet Looks: uma saturação para as sombras, uma para os meios-tons e uma para os realces, com os limiares de cada faixa.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "shadowSat",
+   "label": "Shadow",
+   "type": "float",
+   "default": 128,
+   "min": 0,
+   "max": 200,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "midtoneSat",
+   "label": "Midtone",
+   "type": "float",
+   "default": 68,
+   "min": 0,
+   "max": 200,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "highlightSat",
+   "label": "Highlight",
+   "type": "float",
+   "default": 118,
+   "min": 0,
+   "max": 200,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "shadowRange",
+   "label": "Shadow",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "midtoneRange",
+   "label": "Midtone",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "highlightRange",
+   "label": "Highlight",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "exposure",
+   "label": "Exposure Compensation",
+   "type": "float",
+   "default": 0,
+   "min": -5,
+   "max": 5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "lumaRed",
+   "label": "Luma Red",
+   "type": "float",
+   "default": 0.5719,
+   "min": 0,
+   "max": 1,
+   "step": 0.0001,
+   "slider": true
+  },
+  {
+   "id": "lumaGreen",
+   "label": "Luma Green",
+   "type": "float",
+   "default": 0.5611,
+   "min": 0,
+   "max": 1,
+   "step": 0.0001,
+   "slider": true
+  },
+  {
+   "id": "lumaBlue",
+   "label": "Luma Blue",
+   "type": "float",
+   "default": 0.6094,
+   "min": 0,
+   "max": 1,
+   "step": 0.0001,
+   "slider": true
+  },
+  {
+   "id": "showThreshold_on",
+   "label": "Show Threshold",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float shadowSat;\nuniform float midtoneSat;\nuniform float highlightSat;\nuniform float shadowRange;\nuniform float midtoneRange;\nuniform float highlightRange;\nuniform float exposure;\nuniform float lumaRed;\nuniform float lumaGreen;\nuniform float lumaBlue;\nuniform float showThreshold_on;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main (float2 acScreenNorm){\n    fragColor=_ac_tex(acScreenNorm);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

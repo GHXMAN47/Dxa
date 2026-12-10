@@ -1,0 +1,58 @@
+{
+ "id": "c-psula-ultra-motion",
+ "name": "Cápsula (Ultra Motion)",
+ "description": "Recorta a camada no formato de cápsula com borda.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "width",
+   "label": "Largura",
+   "type": "float",
+   "default": 0.7,
+   "min": 0.1,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "height",
+   "label": "Altura",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.05,
+   "max": 0.6,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "softness",
+   "label": "Suavidade",
+   "type": "float",
+   "default": 0.02,
+   "min": 0,
+   "max": 0.1,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "border",
+   "label": "Borda",
+   "type": "float",
+   "default": 0.01,
+   "min": 0,
+   "max": 0.05,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "borderColor",
+   "label": "Cor Borda",
+   "type": "color",
+   "default": "#ffffffff"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float width;\nuniform float height;\nuniform float softness;\nuniform float border;\nlayout(color) uniform half4 borderColor;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main (float2 acScreenNorm){\n    vec2 uv=acScreenNorm-0.5;\n    vec4 src=_ac_tex(acScreenNorm);\n    float halfW=width*0.5;\n    float halfH=height*0.5;\n    vec2 d=abs(uv)-vec2(max(halfW-halfH,0.0),0.0);\n    float dist=length(max(d,0.0))+min(max(d.x,d.y),0.0)-halfH;\n    float mask=1.0-smoothstep(0.0,softness+0.001,dist);\n    float rim=smoothstep(-border-softness,-border,dist)*(1.0-smoothstep(0.0,softness+0.001,dist));\n    vec3 col=mix(src.rgb,borderColor.rgb*borderColor.a,rim);\n    fragColor=vec4(col*mask,src.a*mask);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

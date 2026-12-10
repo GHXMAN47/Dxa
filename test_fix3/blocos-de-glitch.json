@@ -1,0 +1,48 @@
+{
+ "id": "blocos-de-glitch",
+ "name": "Blocos de Glitch",
+ "description": "Blocos quadrados aleatórios deslocados com separação de canais.",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "amount",
+   "label": "Intensidade",
+   "type": "float",
+   "default": 0.4,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "blockSize",
+   "label": "Tamanho do bloco",
+   "type": "float",
+   "default": 32,
+   "min": 4,
+   "max": 200,
+   "step": 1
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 2,
+   "min": 0,
+   "max": 10,
+   "step": 0.1
+  },
+  {
+   "id": "channelShift",
+   "label": "Shift RGB",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float amount;\nuniform float blockSize;\nuniform float speed;\nuniform float channelShift;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvec2 hash2(vec2 p){\n    p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));\n    return fract(sin(p)*43758.5453);\n}\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec2 px=uv*size;\n    vec2 blockId=floor(px/blockSize);\n    float tSlot=floor(acTime*speed*4.0)/4.0;\n    vec2 h=hash2(blockId+tSlot);\n    float ativo=step(1.0-amount,h.x);\n    vec2 shift=(h-0.5)*amount*0.12*ativo;\n    vec2 uvS=uv+shift;\n    float rShift=channelShift*amount*0.02*ativo;\n    float r=_ac_tex(uvS+vec2(rShift,0.0)).r;\n    vec4 g=_ac_tex(uvS);\n    float b=_ac_tex(uvS-vec2(rShift,0.0)).b;\n    fragColor=vec4(r,g.g,b,g.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

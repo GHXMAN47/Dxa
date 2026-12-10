@@ -1,0 +1,38 @@
+{
+ "id": "contorno-cartoon-ultra-motion",
+ "name": "Contorno Cartoon (Ultra Motion)",
+ "description": "Detector de bordas Sobel escurecendo as linhas da camada.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "thickness",
+   "label": "Espessura",
+   "type": "float",
+   "default": 1,
+   "min": 0.2,
+   "max": 3,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "threshold",
+   "label": "Limiar",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "color",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ff000000"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float thickness;\nuniform float threshold;\nlayout(color) uniform half4 color;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nconst vec3 LUMA=vec3(0.2126,0.7152,0.0722);\nvoid _ac_main (float2 acScreenSize, float2 acScreenNorm){\n    vec2 uv=acScreenNorm;\n    vec2 e=float2(1.0)/acScreenSize*thickness;\n    float tl=dot(_ac_tex(uv+vec2(-e.x,-e.y)).rgb,LUMA);\n    float tm=dot(_ac_tex(uv+vec2(0.0,-e.y)).rgb,LUMA);\n    float tr=dot(_ac_tex(uv+vec2(e.x,-e.y)).rgb,LUMA);\n    float ml=dot(_ac_tex(uv+vec2(-e.x,0.0)).rgb,LUMA);\n    float mr=dot(_ac_tex(uv+vec2(e.x,0.0)).rgb,LUMA);\n    float bl=dot(_ac_tex(uv+vec2(-e.x,e.y)).rgb,LUMA);\n    float bm=dot(_ac_tex(uv+vec2(0.0,e.y)).rgb,LUMA);\n    float br=dot(_ac_tex(uv+vec2(e.x,e.y)).rgb,LUMA);\n    float gx=-tl-2.0*ml-bl+tr+2.0*mr+br;\n    float gy=-tl-2.0*tm-tr+bl+2.0*bm+br;\n    float edge=smoothstep(threshold,threshold+0.1,length(vec2(gx,gy)));\n    vec4 src=_ac_tex(uv);\n    vec3 col=mix(src.rgb,color.rgb*color.a,edge);\n    fragColor=vec4(col,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenSize, acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,60 @@
+{
+ "id": "radia-o-blurrr",
+ "name": "Radiação (Blurrr)",
+ "description": "Zoom radial com acumulação de luz — explosão de energia.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "strength",
+   "label": "Força",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "reach",
+   "label": "Alcance",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "threshold",
+   "label": "Limiar",
+   "type": "float",
+   "default": 0.55,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "center",
+   "label": "Centro",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 0.001,
+   "min": 0,
+   "max": 1
+  },
+  {
+   "id": "tint",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffffe6b3"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float strength;\nuniform float reach;\nuniform float threshold;\nuniform float2 center;\nlayout(color) uniform half4 tint;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nconst vec3 LUMA=vec3(0.2126,0.7152,0.0722);\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec2 dir=uv-center;\n    vec4 src=_ac_tex(uv);\n    vec3 acc=vec3(0.0);\n    const int N=24;\n    for(int i=0; i<N; i++){\n        float t=float(i)/float(N-1);\n        vec2 s=center+dir*(1.0-t*reach);\n        vec3 c=_ac_tex(s).rgb;\n        float gate=smoothstep(threshold,1.0,dot(c,LUMA));\n        acc+=c*gate*(1.0-t);\n    }\n    acc=acc/float(N)*strength*tint.rgb*tint.a;\n    fragColor=vec4(src.rgb+acc,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

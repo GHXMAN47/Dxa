@@ -1,0 +1,62 @@
+{
+ "id": "renoiser-magic-bullet",
+ "name": "Renoiser (Magic Bullet)",
+ "description": "O Renoiser da Magic Bullet: readiciona grain cinematografico com amount por faixa de luz. APROXIMADO.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "shadows",
+   "label": "Shadows",
+   "type": "float",
+   "default": 0.2,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "midtones",
+   "label": "Midtones",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "highlights",
+   "label": "Highlights",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "chroma",
+   "label": "Chroma",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "size_",
+   "label": "Grain Size",
+   "type": "float",
+   "default": 1,
+   "min": 0.5,
+   "max": 4,
+   "step": 0.1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float shadows;\nuniform float midtones;\nuniform float highlights;\nuniform float chroma;\nuniform float size_;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat hash31(vec3 p){\n    p=fract(p*0.1031);\n    p+=dot(p,p.yzx+33.33);\n    return fract((p.x+p.y)*p.z);\n}\nfloat luma(vec3 c){\n    return dot(c,vec3(0.299,0.587,0.114));\n}\nvoid _ac_main (float2 acScreenNorm, float acTime){\n    vec4 src=_ac_tex(acScreenNorm);\n    vec2 pxUV=acScreenNorm*size/size_;\n    float grao=hash31(vec3(floor(pxUV),floor(acTime*30.0)))-0.5;\n    float grR=chroma>0.001?(hash31(vec3(floor(pxUV),floor(acTime*30.0)+1.0))-0.5):grao;\n    float grB=chroma>0.001?(hash31(vec3(floor(pxUV),floor(acTime*30.0)+2.0))-0.5):grao;\n    float l=luma(src.rgb);\n    float wSh=smoothstep(0.4,0.0,l);\n    float wHi=smoothstep(0.6,1.0,l);\n    float wMi=1.0-wSh-wHi;\n    float amt=wSh*shadows+wMi*midtones+wHi*highlights;\n    vec3 ruido=mix(vec3(grao),vec3(grR,grao,grB),clamp(chroma,0.0,1.0));\n    fragColor=vec4(src.rgb+ruido*amt,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

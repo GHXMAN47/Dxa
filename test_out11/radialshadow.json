@@ -1,0 +1,113 @@
+{
+ "id": "radialshadow",
+ "name": "Radialshadow",
+ "description": "",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "light",
+   "label": "Light",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "size_",
+   "label": "Size",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 1,
+   "step": 0.001
+  },
+  {
+   "id": "color",
+   "label": "Color",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "solidity",
+   "label": "Solidity",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "fill",
+   "label": "Fill",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "fade",
+   "label": "Fade",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "lightIntensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "lightSize",
+   "label": "Glow",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "percent": true
+  },
+  {
+   "id": "lightColor",
+   "label": "Glowcolor",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "fadeType",
+   "label": "Fadetype",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Exact",
+    "Solid"
+   ]
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float2 light;\nuniform float size_;\nlayout(color) uniform half4 color;\nuniform float alpha;\nuniform float solidity;\nuniform float fill;\nuniform float fade;\nuniform float lightIntensity;\nuniform float lightSize;\nlayout(color) uniform half4 lightColor;\nuniform float fadeType;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat projectAndClampDist(vec2 a,vec2 b){\n    return clamp(dot(a,b)/dot(b,b),0.0,1.0);\n}\nvoid _ac_main (float2 acScreenSize, float2 acScreenNorm, float2 acPreviewSize, float2 acLayerSize, float2 acLayerCenter, float2 acLayerPivot, float2 acLayerCenterNorm){\n    vec2 texelSize=float2(1.0) / acScreenSize;\n    vec2 lightDirection=acScreenNorm-(acLayerCenterNorm+vec2(light.x,-light.y)/1000.0);\n    vec2 velocity=normalize(lightDirection)*min(size_,length(lightDirection));\n    velocity*=acPreviewSize*texelSize;\n    velocity.x*=acScreenSize.y/acScreenSize.x;\n    float speed=length(velocity/texelSize);\n    int nSamples=int(clamp(speed,1.01,500.01));\n    float maxAlpha=0.0;\n    float accumAlpha=0.0;\n    int minDist=nSamples;\n    vec4 baseColor=_ac_tex(acScreenNorm.st);\n    {\n        int i=1;\n        for(int _ac_l1=0; _ac_l1<1024; _ac_l1++){\n            if(_ac_l1>0){\n                i++;\n            }\n            if(!(i<nSamples))break;\n            {\n                vec2 offset=velocity*(float(i)/float(nSamples-1));\n                vec2 sampleCoord=acScreenNorm.st-offset;\n                float insideTexture=step(0.0,sampleCoord.x)*step(sampleCoord.x,1.0)*step(0.0,sampleCoord.y)*step(sampleCoord.y,1.0);\n                float sampAlpha=_ac_tex(sampleCoord).a*insideTexture;\n                maxAlpha=max(maxAlpha,sampAlpha);\n                if(sampAlpha>0.5){\n                    minDist=min(minDist,i);\n                }\n                float adjAlpha=sampAlpha*solidity*0.25;\n                accumAlpha=adjAlpha+accumAlpha*(1.0-adjAlpha);\n            }\n        }\n    }\n    float resultAlpha=mix(accumAlpha,maxAlpha,solidity);\n    float dist=0.0;\n    if(fadeType==0){\n        dist=float(minDist)/float(nSamples);\n    }\n    else if(fadeType==1){\n        dist=projectAndClampDist(acScreenNorm-acLayerCenterNorm,velocity);\n    }\n    vec4 result=mix(color*alpha*(1.0-dist*fade)*resultAlpha,baseColor,baseColor.a*fill);\n    result=mix(result,lightColor,lightIntensity*smoothstep(0.0,1.0,max(0.0,lightSize-length(lightDirection))*(1.0/lightSize)-result.a));\n    _ac_out=result;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float2 acPreviewSize = size;\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float2 acLayerCenter = _ac_c.xy / _ac_c.z - visible.xy;\n    float2 acLayerPivot = acLayerCenter;\n    float2 acLayerCenterNorm = _ac_norm(acLayerCenter);\n    _ac_main(acScreenSize, acScreenNorm, acPreviewSize, acLayerSize, acLayerCenter, acLayerPivot, acLayerCenterNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

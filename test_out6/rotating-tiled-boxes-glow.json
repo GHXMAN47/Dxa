@@ -1,0 +1,122 @@
+{
+ "id": "rotating-tiled-boxes-glow",
+ "name": "Rotating Tiled Boxes Glow",
+ "description": "Procedural rotating tiled boxes with animated edges and colored glow (Shadertoy port)",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "SCALE",
+   "label": "Tile Scale",
+   "type": "float",
+   "default": 20,
+   "min": 1,
+   "max": 200,
+   "step": 0.1,
+   "section": "TRANSFORM"
+  },
+  {
+   "id": "ROT_SPEED",
+   "label": "Rotation Speed",
+   "type": "float",
+   "default": -0.05,
+   "min": -2,
+   "max": 2,
+   "step": 0.001,
+   "section": "TRANSFORM"
+  },
+  {
+   "id": "BORDER",
+   "label": "Border",
+   "type": "float",
+   "default": 0.001,
+   "min": 0.0001,
+   "max": 0.02,
+   "step": 0.0001,
+   "section": "EDGE"
+  },
+  {
+   "id": "DIST_COEF",
+   "label": "Distance Coef",
+   "type": "float",
+   "default": 0.05,
+   "min": 0,
+   "max": 0.3,
+   "step": 0.001,
+   "section": "EDGE"
+  },
+  {
+   "id": "EDGE_FREQ",
+   "label": "Edge Freq Mult",
+   "type": "float",
+   "default": 10,
+   "min": 0,
+   "max": 50,
+   "step": 0.1,
+   "section": "EDGE"
+  },
+  {
+   "id": "EDGE_TIME",
+   "label": "Edge Time Scale",
+   "type": "float",
+   "default": 0.05,
+   "min": 0,
+   "max": 1,
+   "step": 0.001,
+   "section": "EDGE"
+  },
+  {
+   "id": "EDGE_POW",
+   "label": "Edge Power",
+   "type": "float",
+   "default": 2.2,
+   "min": 0.1,
+   "max": 5,
+   "step": 0.01,
+   "section": "EDGE"
+  },
+  {
+   "id": "EDGE_GAIN",
+   "label": "Edge Gain",
+   "type": "float",
+   "default": 0.5,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "section": "EDGE"
+  },
+  {
+   "id": "POW_R",
+   "label": "Red Power",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.1,
+   "max": 5,
+   "step": 0.01,
+   "section": "COLOR"
+  },
+  {
+   "id": "POW_G",
+   "label": "Green Power",
+   "type": "float",
+   "default": 1.5,
+   "min": 0.1,
+   "max": 5,
+   "step": 0.01,
+   "section": "COLOR"
+  },
+  {
+   "id": "POW_B",
+   "label": "Blue Power",
+   "type": "float",
+   "default": 3,
+   "min": 0.1,
+   "max": 5,
+   "step": 0.01,
+   "section": "COLOR"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float SCALE;\nuniform float ROT_SPEED;\nuniform float BORDER;\nuniform float DIST_COEF;\nuniform float EDGE_FREQ;\nuniform float EDGE_TIME;\nuniform float EDGE_POW;\nuniform float EDGE_GAIN;\nuniform float POW_R;\nuniform float POW_G;\nuniform float POW_B;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat sdBox(in vec2 p,in float b){\n    vec2 d=abs(p)-vec2(b);\n    return length(max(d,0.0));\n}\nmat2 rot(float a){\n    return mat2(cos(a),-sin(a),sin(a),cos(a));\n}\nvoid _ac_main(){\n    vec2 R=acScreenSize;\n    vec2 frag=acScreenNorm*R;\n    vec2 uv=(frag-0.5*R)/max(R.x,1.0);\n    float a=ROT_SPEED*acTime;\n    uv=rot(a)*uv;\n    uv+=0.5/SCALE;\n    vec2 scaled_uv=SCALE*uv;\n    vec2 tile=fract(scaled_uv)-0.5;\n    float square_dist=length(floor(scaled_uv));\n    float square_dist_distortion=square_dist*EDGE_FREQ*(1.0+pow(sin(acTime*EDGE_TIME),2.0));\n    float edge=sin(0.5*acTime+square_dist_distortion);\n    edge*=edge;\n    edge=pow(edge,EDGE_POW)*EDGE_GAIN;\n    float border=BORDER;\n    float value=1.5-smoothstep(0.0-border,0.0+border,sdBox(tile,edge));\n    value-=square_dist*DIST_COEF;\n    value=max(value,0.0);\n    vec3 col=vec3(pow(value,POW_R),pow(value,POW_G),pow(value,POW_B));\n    _ac_out=vec4(col,1.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

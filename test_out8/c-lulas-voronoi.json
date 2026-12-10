@@ -1,0 +1,94 @@
+{
+ "id": "c-lulas-voronoi",
+ "name": "Células (Voronoi)",
+ "description": "Padrão de células do ponto mais próximo num grid de pontos sorteados.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "density",
+   "label": "Densidade",
+   "type": "float",
+   "default": 12,
+   "min": 2,
+   "max": 80,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "jitter",
+   "label": "Irregularidade",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "speed",
+   "label": "Velocidade",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 4,
+   "step": 0.05,
+   "slider": true
+  },
+  {
+   "id": "seed",
+   "label": "Semente",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 99,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "cellColor",
+   "label": "Célula",
+   "type": "color",
+   "default": "#ff336688"
+  },
+  {
+   "id": "edgeColor",
+   "label": "Borda",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "edgeWidth",
+   "label": "Espessura da borda",
+   "type": "float",
+   "default": 0.08,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "colorByCell",
+   "label": "Variar por célula",
+   "type": "float",
+   "default": 0.6,
+   "min": 0,
+   "max": 1,
+   "step": 0.02,
+   "slider": true
+  },
+  {
+   "id": "blend",
+   "label": "Sobre a imagem",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float density;\nuniform float jitter;\nuniform float speed;\nuniform float seed;\nlayout(color) uniform half4 cellColor;\nlayout(color) uniform half4 edgeColor;\nuniform float edgeWidth;\nuniform float colorByCell;\nuniform float blend;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvec2 hash2(vec2 c){\n    c=vec2(dot(c,vec2(127.1,311.7)),dot(c,vec2(269.5,183.3)))+vec2(seed*13.7);\n    return fract(sin(c)*43758.5453);\n}\nfloat hash1(vec2 c){\n    return fract(sin(dot(c,vec2(419.2,371.9))+seed*13.7)*9999.9);\n}\nvec3 voronoi(vec2 p,float t){\n    vec2 i=floor(p);\n    vec2 f=fract(p);\n    float f1=9.0;\n    float f2=9.0;\n    vec2 donaDoPixel=vec2(0.0);\n    for(int y=-1; y<=1; y++){\n        for(int x=-1; x<=1; x++){\n            vec2 vizinha=vec2(float(x),float(y));\n            vec2 h=hash2(i+vizinha);\n            vec2 ponto=vizinha+0.5+(h-0.5)*jitter+0.35*jitter*vec2(sin(t+h.x*6.2831),cos(t+h.y*6.2831));\n            float d=length(ponto-f);\n            if(d<f1){\n                f2=f1;\n                f1=d;\n                donaDoPixel=i+vizinha;\n            }\n            else if(d<f2){\n                f2=d;\n            }\n        }\n    }\n    return vec3(f1,f2,hash1(donaDoPixel));\n}\nvoid _ac_main(){\n    vec4 original=_ac_tex(acScreenNorm);\n    vec2 p=vec2(acScreenNorm.x*acAspect,acScreenNorm.y)*density;\n    vec3 v=voronoi(p,acTime*speed);\n    float f1=v.x;\n    float f2=v.y;\n    float idDaCelula=v.z;\n    float dif=f2-f1;\n    float borda=1.0-smoothstep(edgeWidth*0.5,edgeWidth,dif);\n    vec3 corBase=cellColor.rgb;\n    vec3 corTingida=corBase*(0.5+idDaCelula);\n    vec3 corDaCelula=mix(corBase,corTingida,colorByCell);\n    float sombra=1.0-smoothstep(0.0,0.6,f1);\n    vec3 corDoPadrao=mix(corDaCelula*(0.55+0.45*sombra),edgeColor.rgb,borda);\n    float alfaDoPadrao=mix(cellColor.a,edgeColor.a,borda);\n    vec3 cor=mix(original.rgb,corDoPadrao,blend*alfaDoPadrao);\n    float alfa=mix(original.a,max(original.a,alfaDoPadrao),blend);\n    fragColor=vec4(cor,alfa);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

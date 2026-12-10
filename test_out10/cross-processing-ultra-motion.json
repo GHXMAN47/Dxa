@@ -1,0 +1,32 @@
+{
+ "id": "cross-processing-ultra-motion",
+ "name": "Cross Processing (Ultra Motion)",
+ "description": "Grade cinemático de filme cruzado — ciano nas sombras, amarelo nos realces.",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "strength",
+   "label": "Força",
+   "type": "float",
+   "default": 0.7,
+   "min": 0,
+   "max": 1.5,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "contrast",
+   "label": "Contraste",
+   "type": "float",
+   "default": 0.15,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.005,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float strength;\nuniform float contrast;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main (float2 acScreenNorm){\n    vec4 src=_ac_tex(acScreenNorm);\n    vec3 c=src.rgb;\n    c=(c-0.5)*(1.0+contrast)+0.5;\n    vec3 shadowTint=vec3(0.65,0.95,1.1);\n    vec3 highTint=vec3(1.2,1.1,0.75);\n    vec3 shifted=c*mix(shadowTint,highTint,smoothstep(0.1,0.9,(c.r+c.g+c.b)/3.0));\n    fragColor=vec4(mix(src.rgb,shifted,strength),src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,130 @@
+{
+ "id": "new-gradient",
+ "name": "New Gradient",
+ "description": "Two orbiting lights blended via Screen",
+ "category": "color",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "color1",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#d999bf"
+  },
+  {
+   "id": "color2",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#7333f2"
+  },
+  {
+   "id": "radius",
+   "label": "Radius",
+   "type": "float",
+   "default": 0.8,
+   "min": 0,
+   "max": 1.5,
+   "step": 0.01
+  },
+  {
+   "id": "falloff1",
+   "label": "Falloff 1",
+   "type": "float",
+   "default": 1.8,
+   "min": 0.1,
+   "max": 5,
+   "step": 0.01
+  },
+  {
+   "id": "falloff2",
+   "label": "Falloff 2",
+   "type": "float",
+   "default": 1.5,
+   "min": 0.1,
+   "max": 5,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Speed",
+   "type": "float",
+   "default": 0.5,
+   "min": -5,
+   "max": 5,
+   "step": 0.01
+  },
+  {
+   "id": "progress",
+   "label": "Progress",
+   "type": "float",
+   "default": 0,
+   "min": -10,
+   "max": 10,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 137.5,
+   "min": -3600,
+   "max": 3600,
+   "step": 0.5
+  },
+  {
+   "id": "noiseAmt",
+   "label": "Noise",
+   "type": "float",
+   "default": 0.015,
+   "min": 0,
+   "max": 0.1,
+   "step": 0.001
+  },
+  {
+   "id": "blendMode_ix",
+   "label": "Blendmode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "NORMAL",
+    "MULTIPLY",
+    "SCREEN",
+    "OVERLAY",
+    "COLOR",
+    "LIGHTEN",
+    "LIGHTEN COLOR",
+    "COLOR DODGE",
+    "COLOR BURN",
+    "LINEAR DODGE",
+    "LINEAR BURN",
+    "LINEAR LIGHT",
+    "DARKEN",
+    "DARKEN COLOR",
+    "SOFT LIGHT",
+    "SOFT OVERLAY",
+    "HARD LIGHT",
+    "VIVID LIGHT",
+    "PIN LIGHT",
+    "HUE",
+    "DIFFERENT",
+    "LUMINANCE",
+    "SATURATION",
+    "DIVIDE",
+    "SUBSTRACT"
+   ]
+  },
+  {
+   "id": "alphab",
+   "label": "Alpha Blend",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nlayout(color) uniform half4 color1;\nlayout(color) uniform half4 color2;\nuniform float radius;\nuniform float falloff1;\nuniform float falloff2;\nuniform float speed;\nuniform float progress;\nuniform float angle;\nuniform float noiseAmt;\nuniform float blendMode_ix;\nint _ac_blendMode(int k) { if (k == 0) return 0; if (k == 1) return 1; if (k == 2) return 2; if (k == 3) return 3; if (k == 4) return 4; if (k == 5) return 5; if (k == 6) return 13; if (k == 7) return 6; if (k == 8) return 7; if (k == 9) return 8; if (k == 10) return 9; if (k == 11) return 10; if (k == 12) return 11; if (k == 13) return 12; if (k == 14) return 14; if (k == 15) return 15; if (k == 16) return 16; if (k == 17) return 21; if (k == 18) return 22; if (k == 19) return 17; if (k == 20) return 18; if (k == 21) return 19; if (k == 22) return 20; if (k == 23) return 23; return 24; }\nuniform float alphab;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nvec4 sample_(vec2 uv){\n    return _ac_tex(uv);\n}\nfloat rnd(vec2 p){\n    return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);\n}\nvec3 rgb2hsv(vec3 c){\n    vec4 k=vec4(0.0,-1.0/3.0,2.0/3.0,-1.0);\n    vec4 p=mix(vec4(c.bg,k.wz),vec4(c.gb,k.xy),step(c.b,c.g));\n    vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));\n    float d=q.x-min(q.w,q.y);\n    float e=1.0e-10;\n    return vec3(abs(q.z+(q.w-q.y)/(6.0*d+e)),d/(q.x+e),q.x);\n}\nvec3 hsv2rgb(vec3 c){\n    vec4 k=vec4(1.0,2.0/3.0,1.0/3.0,3.0);\n    vec3 p=abs(fract(c.xxx+k.xyz)*6.0-k.www);\n    return c.z*mix(k.xxx,clamp(p-k.xxx,0.0,1.0),c.y);\n}\nvec3 screenBlend(vec3 a,vec3 b){\n    return 1.0-(1.0-a)*(1.0-b);\n}\nvoid _ac_main (float2 acScreenSize, float2 acScreenNorm, float acTime, int blendMode_v){\n    vec2 uv=acScreenNorm;\n    vec2 res=acScreenSize;\n    float aspect=res.x/res.y;\n    float a=radians(angle)+progress*6.28318530718+acTime*speed;\n    vec2 center=vec2(0.5,0.5);\n    vec2 pos1=center+vec2(cos(a),sin(a))*radius;\n    vec2 pos2=center+vec2(cos(a+3.14159265359),sin(a+3.14159265359))*radius;\n    vec2 uvA=uv*vec2(aspect,1.0);\n    vec2 p1A=pos1*vec2(aspect,1.0);\n    vec2 p2A=pos2*vec2(aspect,1.0);\n    float d1=distance(uvA,p1A);\n    float d2=distance(uvA,p2A);\n    float s1=exp(-d1*falloff1);\n    float s2=exp(-d2*falloff2);\n    vec3 c1=color1.rgb*s1;\n    vec3 c2=color2.rgb*s2;\n    vec3 grad=clamp(c1+c2,0.0,1.0);\n    float n=rnd(uv);\n    grad+=n*noiseAmt;\n    vec3 base=sample_(uv).rgb;\n    vec3 comp;\n    int bm=int(blendMode_v);\n    if(bm==0){\n        comp=grad;\n    }\n    else if(bm==1){\n        comp=base*grad;\n    }\n    else if(bm==2){\n        comp=screenBlend(base,grad);\n    }\n    else if(bm==3){\n        comp=mix(2.0*base*grad,1.0-2.0*(1.0-base)*(1.0-grad),step(0.5,base));\n    }\n    else if(bm==4){\n        vec3 hb=rgb2hsv(base);\n        vec3 hg=rgb2hsv(grad);\n        comp=hsv2rgb(vec3(hg.x,hg.y,hb.z));\n    }\n    else if(bm==5||bm==13){\n        comp=max(base,grad);\n    }\n    else if(bm==6){\n        comp=clamp(base/max(1.0-grad,1e-6),0.0,1.0);\n    }\n    else if(bm==7){\n        comp=clamp(1.0-(1.0-base)/max(grad,1e-6),0.0,1.0);\n    }\n    else if(bm==8){\n        comp=clamp(base+grad,0.0,1.0);\n    }\n    else if(bm==9){\n        comp=clamp(base+grad-1.0,0.0,1.0);\n    }\n    else if(bm==10){\n        comp=clamp(base+2.0*grad-1.0,0.0,1.0);\n    }\n    else if(bm==11||bm==12){\n        comp=min(base,grad);\n    }\n    else if(bm==14){\n        comp=clamp((1.0-2.0*grad)*base*base+2.0*grad*base,0.0,1.0);\n    }\n    else if(bm==15){\n        comp=mix(2.0*base*grad,1.0-2.0*(1.0-base)*(1.0-grad),step(0.5,grad));\n    }\n    else if(bm==16){\n        comp=mix(2.0*base*grad,1.0-2.0*(1.0-base)*(1.0-grad),step(0.5,grad));\n    }\n    else if(bm==17){\n        vec3 hb=rgb2hsv(base);\n        vec3 hg=rgb2hsv(grad);\n        comp=hsv2rgb(vec3(hg.x,hb.y,hb.z));\n    }\n    else if(bm==18){\n        comp=abs(base-grad);\n    }\n    else if(bm==19){\n        vec3 hb=rgb2hsv(base);\n        vec3 hg=rgb2hsv(grad);\n        comp=hsv2rgb(vec3(hb.x,hb.y,hg.z));\n    }\n    else if(bm==20){\n        vec3 hb=rgb2hsv(base);\n        vec3 hg=rgb2hsv(grad);\n        comp=hsv2rgb(vec3(hb.x,hg.y,hb.z));\n    }\n    else if(bm==21){\n        vec3 low=clamp(1.0-(1.0-base)/max(2.0*grad,1e-6),0.0,1.0);\n        vec3 high=clamp(base/max(2.0*(1.0-grad),1e-6),0.0,1.0);\n        comp=mix(low,high,step(0.5,grad));\n    }\n    else if(bm==22){\n        comp=mix(min(base,2.0*grad),max(base,2.0*grad-1.0),step(0.5,grad));\n    }\n    else if(bm==23){\n        comp=clamp(base/max(grad,1e-6),0.0,1.0);\n    }\n    else if(bm==24){\n        comp=clamp(base-grad,0.0,1.0);\n    }\n    else {\n        comp=screenBlend(base,grad);\n    }\n    vec3 outc=mix(base,comp,alphab);\n    _ac_out=vec4(outc,1.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    int blendMode_v = int(0);\n    blendMode_v = _ac_blendMode(int(blendMode_ix));\n    _ac_main(acScreenSize, acScreenNorm, acTime, blendMode_v);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

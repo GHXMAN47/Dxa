@@ -1,0 +1,136 @@
+{
+ "id": "bcc-prism",
+ "name": "BCC Prism",
+ "description": "O Prism do Boris Continuum: a imagem repetida em várias cópias que se afastam, giram e mudam de tamanho, cada uma com uma cor do espectro, igual ao After Effects.",
+ "category": "stylize",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "sampleCount",
+   "label": "Amostras",
+   "type": "float",
+   "default": 100,
+   "min": 3,
+   "max": 200,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "startPoint",
+   "label": "Ponto inicial",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": -1,
+   "max": 2
+  },
+  {
+   "id": "endPoint",
+   "label": "Ponto final",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": -1,
+   "max": 2
+  },
+  {
+   "id": "startDepth",
+   "label": "Profundidade inicial",
+   "type": "float",
+   "default": 1.02,
+   "min": 0.001,
+   "max": 10,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "endDepth",
+   "label": "Profundidade final",
+   "type": "float",
+   "default": 0.98,
+   "min": 0.001,
+   "max": 10,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "rotationCenter",
+   "label": "Centro da rotação",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1,
+   "min": -1,
+   "max": 2
+  },
+  {
+   "id": "startAngle",
+   "label": "Ângulo inicial",
+   "type": "angle",
+   "default": 90,
+   "min": -35999,
+   "max": 35999,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "endAngle",
+   "label": "Ângulo final",
+   "type": "angle",
+   "default": 90,
+   "min": -35999,
+   "max": 35999,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "prismAmount",
+   "label": "Intensidade do prisma",
+   "type": "float",
+   "default": 100,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "shortColor",
+   "label": "Cor curta",
+   "type": "color",
+   "default": "#0000ff"
+  },
+  {
+   "id": "midColor",
+   "label": "Cor do meio",
+   "type": "color",
+   "default": "#00ff00"
+  },
+  {
+   "id": "longColor",
+   "label": "Cor longa",
+   "type": "color",
+   "default": "#ff0000"
+  },
+  {
+   "id": "mixWithOriginal",
+   "label": "Misturar com o original",
+   "type": "float",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float sampleCount;\nuniform float2 startPoint;\nuniform float2 endPoint;\nuniform float startDepth;\nuniform float endDepth;\nuniform float2 rotationCenter;\nuniform float startAngle;\nuniform float endAngle;\nuniform float prismAmount;\nlayout(color) uniform half4 shortColor;\nlayout(color) uniform half4 midColor;\nlayout(color) uniform half4 longColor;\nuniform float mixWithOriginal;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nfloat2 _nova_textureSize() { return size; }\nfloat4 _nova_texelFetch(ivec2 uv, int level) { return float4(image.eval(visible.xy + clamp(float2(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst float GRAU=0.017453292;\nconst int MAX_AMOSTRAS=200;\nivec2 gBuf,gInicio;\nint W,H;\nbool dePe;\nvoid preparar(){\n    gBuf=_nova_textureSize(0);\n    ivec2 tam=_nova_clamp_ivec2(ivec2(floor(acCamada*vec2(gBuf)+0.5)),ivec2(1),gBuf);\n    gInicio=(gBuf-tam)/2;\n    W=tam.x;\n    H=tam.y;\n    dePe=acEntradaDePe==1;\n}\nvec2 fracao(vec2 p){\n    vec2 cb=acPontoNoBuffer(p)*vec2(gBuf)-vec2(gInicio);\n    if(dePe)cb.y=float(H)-cb.y;\n    return cb/vec2(float(W),float(H));\n}\nvec4 ler(vec2 r){\n    vec2 p=clamp(r,vec2(0.5),vec2(float(W),float(H))-0.5);\n    if(!dePe)p.y=float(H)-p.y;\n    return _ac_tex((vec2(gInicio)+p)/vec2(gBuf));\n}\nfloat bfxMod(float a,float b){\n    float ret=a-float(int(a/b))*b;\n    return ret>=0.0?ret:ret+b;\n}\nvec2 outsideTexCoord(vec2 transformed,float textureX,float textureY,bool mirrored){\n    vec2 textureCoord;\n    textureCoord.s=transformed.s/textureX;\n    textureCoord.t=transformed.t/textureY;\n    float texModx=floor(textureCoord.s);\n    if(mirrored&&bfxMod(texModx,2.0)==1.0)textureCoord.s=textureX-(transformed.s-textureX*texModx);\n    else textureCoord.s=transformed.s-textureX*texModx;\n    float texMody=floor(textureCoord.t);\n    if(mirrored&&bfxMod(texMody,2.0)==1.0)textureCoord.t=textureY-(transformed.t-textureY*texMody);\n    else textureCoord.t=transformed.t-textureY*texMody;\n    return textureCoord;\n}\nvec3 gMin,gMid,gSoma,gPasso0,gPasso1;\nvoid cores (int n, int gMeio){\n    float k=prismAmount*0.0099999998;\n    gMin=(shortColor.rgb-vec3(1.0))*k+vec3(1.0);\n    gMid=(midColor.rgb-vec3(1.0))*k+vec3(1.0);\n    vec3 maxc=(longColor.rgb-vec3(1.0))*k+vec3(1.0);\n    int m=n>>1;\n    gMeio=n/2;\n    gPasso0=(gMid-gMin)*(1.0/float(m));\n    gPasso1=(maxc-gMid)*(1.0/float(n-m-1));\n    vec3 a=gMin*float(m)+gPasso0*(float((m-1)*m)*0.5);\n    vec3 b=gMid*float(n-m)+gPasso1*(float((n-m-1)*(n-m))*0.5);\n    gSoma=a+b;\n}\nvec3 peso (int index, int gMeio){\n    vec3 w=index<gMeio?gMin+gPasso0*float(index):gMid+gPasso1*float(index-gMeio);\n    if(gSoma.r>1.0)w.r*=1.0/gSoma.r;\n    if(gSoma.g>1.0)w.g*=1.0/gSoma.g;\n    if(gSoma.b>1.0)w.b*=1.0/gSoma.b;\n    return w;\n}\nvoid _ac_main(){\n    preparar();\n    ivec2 t=min(ivec2(floor(acScreenNorm*vec2(gBuf))),gBuf-ivec2(1));\n    ivec2 q=t-gInicio;\n    if(any(lessThan(q,ivec2(0)))||any(greaterThanEqual(q,ivec2(W,H)))){\n        fragColor=_nova_texelFetch(t,0);\n        return;\n    }\n    vec4 orig=_nova_texelFetch(t,0);\n    int n=_nova_clamp_int(int(sampleCount),3,MAX_AMOSTRAS);\n    if(acRascunho==1)n=min(n,48);\n    cores(n, gMeio);\n    float dw=float(W),dh=float(H);\n    bool repetir=outsidePattern!=0,espelhar=outsidePattern==2;\n    vec2 textureCoord=vec2(float(q.x)+0.5,(dePe?float(q.y):float(H-1-q.y))+0.5);\n    vec2 s=fracao(startPoint),e=fracao(endPoint),c=fracao(rotationCenter);\n    vec2 halfSize=vec2(0.5*dw,0.5*dh);\n    vec2 startPos=vec2(s.x*dw-halfSize.x,(1.0-s.y)*dh-halfSize.y);\n    vec2 endPos=vec2(e.x*dw-halfSize.x,(1.0-e.y)*dh-halfSize.y);\n    endPos+=startPos;\n    vec2 center=vec2(c.x*dw-halfSize.x,(1.0-c.y)*dh-halfSize.y);\n    float rotateGetPtr=startAngle*GRAU-1.5708;\n    float rotateEnd=endAngle*GRAU-1.5708;\n    float changeRate=1.0/float(n-1);\n    float currentAngle=rotateGetPtr;\n    float angleChange=(rotateEnd-rotateGetPtr)*changeRate;\n    vec2 currentPos=startPos;\n    vec2 posChange=vec2((endPos.x-startPos.x)*changeRate,(endPos.y-startPos.y)*changeRate);\n    float scaleZ=1.0/max(startDepth,0.001);\n    float scaleZrate=(1.0/max(endDepth,0.001)-scaleZ)*changeRate;\n    vec4 prismColor=vec4(0.0);\n    for(int i=0; i<MAX_AMOSTRAS; i++){\n        if(i>=n)break;\n        vec2 currentCenter=center-currentPos;\n        vec2 transformed;\n        transformed.x=(textureCoord.x-currentPos.x-halfSize.x)/scaleZ-currentCenter.x;\n        transformed.y=(textureCoord.y-currentPos.y-halfSize.y)/scaleZ-currentCenter.y;\n        float cosa=cos(currentAngle);\n        float sina=sin(currentAngle);\n        vec2 rotated;\n        rotated.x=cosa*transformed.x-sina*transformed.y+currentCenter.x+currentPos.x+halfSize.x;\n        rotated.y=sina*transformed.x+cosa*transformed.y+currentCenter.y+currentPos.y+halfSize.y;\n        vec4 currentColor=vec4(0.0);\n        if(repetir){\n            vec2 m=outsideTexCoord(rotated,dw,dh,espelhar);\n            if(m.x>=0.0&&m.x<dw&&m.y>=0.0&&m.y<dh)currentColor=ler(m);\n        }\n        else if(rotated.x>=0.0&&rotated.x<dw&&rotated.y>=0.0&&rotated.y<dh){\n            currentColor=ler(rotated);\n        }\n        currentColor.rgb*=currentColor.a;\n        currentColor.rgb*=peso(i, gMeio);\n        currentColor.a/=float(n);\n        prismColor+=currentColor;\n        scaleZ+=scaleZrate;\n        currentPos+=posChange;\n        currentAngle+=angleChange;\n    }\n    if(prismColor.a>1.0)prismColor.a=1.0;\n    prismColor=vec4(unpackHalf2x16(packHalf2x16(prismColor.rg)),unpackHalf2x16(packHalf2x16(prismColor.ba)));\n    float mx=clamp(mixWithOriginal*0.0099999998,0.0,1.0);\n    vec4 r=prismColor*(1.0-mx)+vec4(orig.rgb*orig.a,orig.a)*mx;\n    fragColor=r.a>0.0?vec4(clamp(r.rgb/r.a,0.0,1.0),r.a):vec4(0.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    int gMeio = int(0);\n    _ac_main(gMeio);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

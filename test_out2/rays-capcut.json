@@ -1,0 +1,48 @@
+{
+ "id": "rays-capcut",
+ "name": "Rays (CapCut)",
+ "description": "Raios de luz radiais sobre a imagem.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "origin",
+   "label": "Origem",
+   "type": "point",
+   "default": [
+    0,
+    0
+   ],
+   "step": 1
+  },
+  {
+   "id": "strength",
+   "label": "Força",
+   "type": "float",
+   "default": 0.8,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "decay",
+   "label": "Decay",
+   "type": "float",
+   "default": 0.95,
+   "min": 0.6,
+   "max": 1,
+   "step": 0.005,
+   "slider": true
+  },
+  {
+   "id": "rayColor",
+   "label": "Cor",
+   "type": "color",
+   "default": "#ffeebb"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 origin;\nuniform float strength;\nuniform float decay;\nlayout(color) uniform half4 rayColor;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec4 src=_ac_tex(uv);\n    vec2 delta=(uv-origin)/32.0;\n    vec2 samp=uv;\n    float illum=1.0;\n    vec3 acc=vec3(0.0);\n    for(int i=0; i<32; i++){\n        samp-=delta;\n        vec4 s=_ac_tex(samp);\n        float y=dot(s.rgb,vec3(0.299,0.587,0.114));\n        float thresh=smoothstep(0.65,1.0,y);\n        acc+=thresh*illum*rayColor.rgb;\n        illum*=decay;\n    }\n    acc/=32.0;\n    acc*=strength;\n    vec3 col=src.rgb+acc;\n    fragColor=vec4(col,src.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

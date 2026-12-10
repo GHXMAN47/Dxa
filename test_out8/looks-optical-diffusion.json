@@ -1,0 +1,124 @@
+{
+ "id": "looks-optical-diffusion",
+ "name": "Looks: Optical Diffusion",
+ "description": "A ferramenta Optical Diffusion do Magic Bullet Looks: o brilho difuso das altas, como um filtro de difusão na lente.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "density",
+   "label": "Density",
+   "type": "float",
+   "default": 25,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "size_",
+   "label": "Size",
+   "type": "float",
+   "default": 300,
+   "min": 0,
+   "max": 2000,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "falloff",
+   "label": "Falloff",
+   "type": "float",
+   "default": 100,
+   "min": 0,
+   "max": 300,
+   "step": 1,
+   "slider": true
+  },
+  {
+   "id": "glow",
+   "label": "Glow",
+   "type": "float",
+   "default": 0,
+   "min": -3,
+   "max": 3,
+   "step": 0.01,
+   "slider": true
+  },
+  {
+   "id": "highlightsOnly",
+   "label": "Highlights Only",
+   "type": "float",
+   "default": 50,
+   "min": 0,
+   "max": 100,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "luster",
+   "label": "Luster",
+   "type": "float",
+   "default": 50,
+   "min": 0,
+   "max": 120,
+   "step": 0.1,
+   "slider": true
+  },
+  {
+   "id": "red",
+   "label": "Red",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 2,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "green",
+   "label": "Green",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 2,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "blue",
+   "label": "Blue",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 2,
+   "step": 0.001,
+   "slider": true
+  },
+  {
+   "id": "filterOn_on",
+   "label": "Filter",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "previewHighlights_on",
+   "label": "Preview Highlights",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "filterType",
+   "label": "Filter Type",
+   "type": "float",
+   "default": 3,
+   "min": 0,
+   "max": 5,
+   "step": 1,
+   "slider": true
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float density;\nuniform float size_;\nuniform float falloff;\nuniform float glow;\nuniform float highlightsOnly;\nuniform float luster;\nuniform float red;\nuniform float green;\nuniform float blue;\nuniform float filterOn_on;\nuniform float previewHighlights_on;\nuniform float filterType;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nvoid _ac_main(){\n    fragColor=_ac_tex(acScreenNorm);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

@@ -1,0 +1,81 @@
+{
+ "id": "polytrace-sampler",
+ "name": "Polytrace Sampler",
+ "description": "Grid-based centroid sampler with jittered points; no Shadertoy code",
+ "category": "distort",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "cellSize",
+   "label": "Cell Size (px)",
+   "type": "float",
+   "default": 32,
+   "min": 4,
+   "max": 128,
+   "step": 0.1,
+   "section": "Sampling Grid"
+  },
+  {
+   "id": "neighborRange",
+   "label": "Neighbor Range",
+   "type": "float",
+   "default": 1,
+   "min": 1,
+   "max": 2,
+   "step": 1,
+   "slider": true,
+   "section": "Sampling Grid"
+  },
+  {
+   "id": "safeMode_on",
+   "label": "Safe Mode (Fast)",
+   "type": "switch",
+   "default": true,
+   "section": "Sampling Grid"
+  },
+  {
+   "id": "gradPull",
+   "label": "Gradient Pull",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 2,
+   "step": 0.01,
+   "section": "Sampling Model"
+  },
+  {
+   "id": "jitter",
+   "label": "Point Jitter",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 1,
+   "step": 0.005,
+   "section": "Randomization"
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0,
+   "min": -10,
+   "max": 10,
+   "step": 0.01,
+   "section": "Randomization"
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "percent": true,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float cellSize;\nuniform float neighborRange;\nuniform float safeMode_on;\nuniform float gradPull;\nuniform float jitter;\nuniform float seed;\nuniform float alpha;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nconst int MaxNeighbor=2;\nconst int MaxPoints=12;\nfloat hash21(vec2 p){\n    return fract(sin(dot(p,vec2(127.1,311.7))+seed*53.0)*43758.5453);\n}\nvec2 hash22(vec2 p){\n    return vec2(hash21(p),hash21(p*1.37+19.7));\n}\nvec4 fetchColorPx(vec2 posPx){\n    vec2 uv=clamp(posPx/max(acScreenSize,vec2(1.0)),0.0,1.0);\n    return _ac_tex(uv);\n}\nfloat computeValue(vec2 posPx){\n    vec4 c=fetchColorPx(posPx);\n    float lum=dot(c.rgb,vec3(0.2126,0.7152,0.0722));\n    float e=dot(c,vec4(-1.0,2.0,-1.0,0.0));\n    float m=clamp(0.5+0.5*e,0.0,1.0);\n    return mix(lum,lum*(0.8+0.4*m),0.6);\n}\nvec2 computeGradientPx(vec2 posPx,float eps){\n    float he=max(eps*0.5,0.5);\n    vec2 dx=vec2(he,0.0);\n    vec2 dy=vec2(0.0,he);\n    float gx=computeValue(posPx+dx)-computeValue(posPx-dx);\n    float gy=computeValue(posPx+dy)-computeValue(posPx-dy);\n    return vec2(gx,gy)/max(eps,1.0);\n}\nvec2 generatePoint(ivec2 cell,float tileSize){\n    vec2 cellF=vec2(cell);\n    vec2 rnd=hash22(cellF);\n    vec2 base=cellF+vec2(1.0,0.0)*(mod(float(cell.y),2.0)-0.5)*0.5+(rnd-0.5)*jitter;\n    vec2 p=base*tileSize;\n    if(gradPull>0.0){\n        vec2 g=computeGradientPx(p,tileSize);\n        float gl=length(g);\n        vec2 ng=(gl<1e-4)?(rnd-0.5)*0.1:normalize(g);\n        float lenPx=min(0.005/max(gl,1e-4),1.0)*tileSize*gradPull;\n        p-=ng*lenPx;\n    }\n    return p;\n}\nbool pointInTri(vec2 p,vec2 a,vec2 b,vec2 c){\n    vec2 v0=b-a,v1=c-a,v2=p-a;\n    float d00=dot(v0,v0),d01=dot(v0,v1),d02=dot(v0,v2);\n    float d11=dot(v1,v1),d12=dot(v1,v2);\n    float inv=1.0/max(d00*d11-d01*d01,1e-6);\n    float u=(d11*d02-d01*d12)*inv;\n    float v=(d00*d12-d01*d02)*inv;\n    return (u>=0.0)&&(v>=0.0)&&((u+v)<1.0);\n}\nvec2 isectLines(vec2 p1,vec2 d1,vec2 p2,vec2 d2){\n    float det=d1.x*d2.y-d1.y*d2.x;\n    vec2 df=p2-p1;\n    float t=(df.x*d2.y-df.y*d2.x)/max(abs(det),1e-6);\n    return p1+d1*t;\n}\nvec2 gPts[MaxPoints];\nfloat gDist[MaxPoints];\nbool circumEmpty(int i1,int i2,int i3){\n    vec2 c=isectLines((gPts[i1]+gPts[i2])*0.5,(gPts[i2]-gPts[i1]).yx*vec2(1.0,-1.0),(gPts[i1]+gPts[i3])*0.5,(gPts[i3]-gPts[i1]).yx*vec2(1.0,-1.0));\n    float r=length(gPts[i1]-c);\n    for(int i=0; i<MaxPoints; i++){\n        if(i==i1||i==i2||i==i3)continue;\n        if(length(gPts[i]-c)<r)return false;\n    }\n    return true;\n}\nvoid _ac_main(){\n    vec2 fragPx=acScreenNorm*acScreenSize;\n    float tileSize=max(cellSize,1.0);\n    vec2 gpos=floor(fragPx/tileSize+0.5);\n    vec2 centroid;\n    if((safeMode_on>0.5)){\n        ivec2 c0=ivec2(int(gpos.x),int(gpos.y));\n        vec2 pt0=generatePoint(c0,tileSize);\n        vec2 pt1=generatePoint(c0+ivec2(1,0),tileSize);\n        vec2 pt2=generatePoint(c0+ivec2(0,1),tileSize);\n        centroid=(pt0+pt1+pt2)/3.0;\n    }\n    else {\n        for(int i=0; i<MaxPoints; i++){\n            gDist[i]=1e9;\n            gPts[i]=vec2(0.0);\n        }\n        int r=int(clamp(float(neighborRange),1.0,float(MaxNeighbor)));\n        for(int dy=-MaxNeighbor; dy<=MaxNeighbor; dy++){\n            for(int dx=-MaxNeighbor; dx<=MaxNeighbor; dx++){\n                if(abs(dx)>r||abs(dy)>r)continue;\n                ivec2 cell=ivec2(int(gpos.x)+dx,int(gpos.y)+dy);\n                vec2 pt=generatePoint(cell,tileSize);\n                float d=length(fragPx-pt);\n                for(int k=0; k<MaxPoints; k++){\n                    if(d<gDist[k]){\n                        float td=gDist[k];\n                        gDist[k]=d;\n                        d=td;\n                        vec2 tp=gPts[k];\n                        gPts[k]=pt;\n                        pt=tp;\n                    }\n                }\n            }\n        }\n        bool found=false;\n        int i1=0,i2=1,i3=2;\n        int N=8;\n        for(int a=0; a<MaxPoints; a++){\n            if(a>=N)break;\n            for(int b=0; b<MaxPoints; b++){\n                if(b>=N)break;\n                if(b==a)continue;\n                for(int c=0; c<MaxPoints; c++){\n                    if(c>=N)break;\n                    if(c==a||c==b)continue;\n                    if(pointInTri(fragPx,gPts[a],gPts[b],gPts[c])&&circumEmpty(a,b,c)){\n                        i1=a;\n                        i2=b;\n                        i3=c;\n                        found=true;\n                        break;\n                    }\n                }\n                if(found)break;\n            }\n            if(found)break;\n        }\n        if(found){\n            centroid=(gPts[i1]+gPts[i2]+gPts[i3])/3.0;\n        }\n        else {\n            centroid=(gPts[0]+gPts[1]+gPts[2])/3.0;\n        }\n    }\n    vec4 col=fetchColorPx(centroid);\n    float aSrc=_ac_tex(acScreenNorm).a;\n    _ac_out=vec4(col.rgb,1.0)*aSrc*alpha;\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main();\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

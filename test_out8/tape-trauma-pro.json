@@ -1,0 +1,72 @@
+{
+ "id": "tape-trauma-pro",
+ "name": "Tape Trauma Pro",
+ "description": "Extreme VHS wobble, chroma bleed, tracking tears, row noise and scanline loss for a badly damaged analog master.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "wobble",
+   "label": "Warp Wobble",
+   "type": "float",
+   "default": 0.014,
+   "min": 0,
+   "max": 0.06,
+   "step": 0.0005,
+   "section": "Tape Trauma"
+  },
+  {
+   "id": "bleed",
+   "label": "Chroma Bleed",
+   "type": "float",
+   "default": 0.018,
+   "min": 0,
+   "max": 0.06,
+   "step": 0.0005,
+   "section": "Tape Trauma"
+  },
+  {
+   "id": "noise",
+   "label": "Tape Noise",
+   "type": "float",
+   "default": 0.3,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Tape Trauma"
+  },
+  {
+   "id": "tears",
+   "label": "Tracking Tears",
+   "type": "float",
+   "default": 0.45,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Tape Trauma"
+  },
+  {
+   "id": "speed",
+   "label": "Tape Speed",
+   "type": "float",
+   "default": 6,
+   "min": 0,
+   "max": 30,
+   "step": 0.1,
+   "section": "Tape Trauma"
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01,
+   "section": "Output"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float wobble;\nuniform float bleed;\nuniform float noise;\nuniform float tears;\nuniform float speed;\nuniform float mixAmt;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nint _nova_clamp_int(int x, int min, int max) { return int(clamp(float(x), float(min), float(max))); }\nivec2 _nova_clamp_ivec2(ivec2 x, ivec2 min, ivec2 max) { return ivec2(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y))); }\nivec3 _nova_clamp_ivec3(ivec3 x, ivec3 min, ivec3 max) { return ivec3(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z))); }\nivec4 _nova_clamp_ivec4(ivec4 x, ivec4 min, ivec4 max) { return ivec4(clamp(float(x.x), float(min.x), float(max.x)), clamp(float(x.y), float(min.y), float(max.y)), clamp(float(x.z), float(min.z), float(max.z)), clamp(float(x.w), float(min.w), float(max.w))); }\nfloat gmHash(vec2 p){\n    return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);\n}\nvoid _ac_main(){\n    vec2 baseUv=acScreenNorm;\n    vec4 origin=_ac_tex(baseUv);\n    float t=floor(acTime*speed);\n    vec2 uv=baseUv;\n    float track=gmHash(vec2(floor(baseUv.y*18.0),t));\n    float active=step(1.0-tears,track);\n    uv.x+=sin(baseUv.y*78.0+acTime*speed)*wobble*mixAmt;\n    uv.x+=(gmHash(vec2(floor(baseUv.y*18.0)*3.1,t+8.0))-0.5)*0.13*tears*active*mixAmt;\n    float r=_ac_tex(uv+vec2(bleed,0.0)).r/max(_ac_tex(uv+vec2(bleed,0.0)).a,1e-4);\n    vec4 mid=_ac_tex(uv);\n    float g=mid.g/max(mid.a,1e-4);\n    float b=_ac_tex(uv-vec2(bleed,0.0)).b/max(_ac_tex(uv-vec2(bleed,0.0)).a,1e-4);\n    vec3 c=vec3(r,g,b);\n    float grain=gmHash(floor(baseUv*acScreenSize)+floor(acTime*60.0));\n    c+=(grain-0.5)*noise*mixAmt;\n    float scan=1.0-0.13*(0.5+0.5*sin(baseUv.y*acScreenSize.y*3.1415926));\n    c*=scan;\n    c*=1.0-active*0.34;\n    float l=gmLum(c);\n    c=mix(c,vec3(l),0.10);\n    vec3 col=mix(origin.rgb/max(origin.a,1e-4),c,mixAmt);\n    _ac_out=vec4(clamp(col,0.0,1.0)*origin.a,origin.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    float acTime = time;\n    _ac_main(acScreenSize, acScreenNorm, acTime);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

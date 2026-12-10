@@ -1,0 +1,34 @@
+{
+ "id": "crosshatch-capcut",
+ "name": "Crosshatch (CapCut)",
+ "description": "Sombreado por hachuras cruzadas em quatro ângulos.",
+ "category": "other",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "scale",
+   "label": "Escala",
+   "type": "float",
+   "default": 10,
+   "min": 2,
+   "max": 40,
+   "step": 0.5,
+   "slider": true
+  },
+  {
+   "id": "inkColor",
+   "label": "Cor da tinta",
+   "type": "color",
+   "default": "#000000"
+  },
+  {
+   "id": "paperColor",
+   "label": "Cor do papel",
+   "type": "color",
+   "default": "#ffffff"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float scale;\nlayout(color) uniform half4 inkColor;\nlayout(color) uniform half4 paperColor;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat4 _ac_tex(float2 uv) { return float4(image.eval(visible.xy + clamp(_ac_pixel(uv), float2(0.5), size - 0.5))); }\nivec2 _nova_textureSize(int texUnit, int level) { return ivec2(size); }\nivec2 _nova_textureSize(int texUnit) { return ivec2(size); }\nvoid _ac_main(){\n    vec2 uv=acScreenNorm;\n    vec2 px=uv*vec2(_nova_textureSize(0,0));\n    vec4 c=_ac_tex(uv);\n    float lum=dot(c.rgb,vec3(0.299,0.587,0.114));\n    vec3 col=paperColor.rgb;\n    if(lum<1.00&&mod(px.x+px.y,scale)<1.0)col=inkColor.rgb;\n    if(lum<0.75&&mod(px.x-px.y,scale)<1.0)col=inkColor.rgb;\n    if(lum<0.50&&mod(px.x+px.y-scale*0.5,scale*0.5)<1.0)col=inkColor.rgb;\n    if(lum<0.25&&mod(px.x-px.y-scale*0.5,scale*0.5)<1.0)col=inkColor.rgb;\n    fragColor=vec4(col,c.a);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float2 acScreenNorm = _ac_norm(_ac_p);\n    _ac_main(acScreenNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}

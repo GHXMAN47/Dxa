@@ -1,0 +1,69 @@
+{
+ "id": "warped-grid",
+ "name": "Warped Grid",
+ "description": "A rotating and zooming grid texture with an optional warp effect.",
+ "category": "procedural",
+ "author": "Toji Motion & Tanryu",
+ "licence": "GPL-3.0",
+ "version": 1,
+ "params": [
+  {
+   "id": "gridSize",
+   "label": "Grid Size",
+   "type": "float",
+   "default": 20,
+   "min": 5,
+   "max": 100,
+   "step": 1
+  },
+  {
+   "id": "rotationSpeed",
+   "label": "Rotation Speed",
+   "type": "float",
+   "default": 0.5,
+   "min": -2,
+   "max": 2,
+   "step": 0.05
+  },
+  {
+   "id": "zoomSpeed",
+   "label": "Zoom Speed",
+   "type": "float",
+   "default": 0.2,
+   "min": -1,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "warpAmount",
+   "label": "Warp Amount",
+   "type": "float",
+   "default": 0.1,
+   "min": 0,
+   "max": 1,
+   "step": 0.01
+  },
+  {
+   "id": "warpFrequency",
+   "label": "Warp Freq.",
+   "type": "float",
+   "default": 5,
+   "min": 1,
+   "max": 20,
+   "step": 0.1
+  },
+  {
+   "id": "gridColor",
+   "label": "Grid Color",
+   "type": "color",
+   "default": "#1a3d54"
+  },
+  {
+   "id": "bgColor",
+   "label": "Background Color",
+   "type": "color",
+   "default": "#00091c"
+  }
+ ],
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float2 layer;\nuniform float3x3 fromLayer;\nuniform float3x3 toLayer;\nuniform float gridSize;\nuniform float rotationSpeed;\nuniform float zoomSpeed;\nuniform float warpAmount;\nuniform float warpFrequency;\nlayout(color) uniform half4 gridColor;\nlayout(color) uniform half4 bgColor;\nfloat2 _ac_norm(float2 p) { return float2(p.x / size.x, 1.0 - (p.y / size.y)); }\nfloat2 _ac_pixel(float2 uv) { return float2(uv.x, 1.0 - uv.y) * size; }\nfloat2x2 rotate2d(float angle){\n    return float2x2(cos(angle),-sin(angle),sin(angle),cos(angle));\n}\nvoid _ac_main (float acTime, float2 acLayerSize, float2 acLayerNorm){\n    vec2 uv=acLayerNorm;\n    uv-=0.5;\n    uv.x*=acLayerSize.x/acLayerSize.y;\n    float time_=acTime;\n    float zoom=exp(time_*zoomSpeed);\n    float angle=time_*rotationSpeed;\n    uv=rotate2d(angle)*uv;\n    uv*=zoom;\n    uv.x+=sin(uv.y*warpFrequency+time_*0.5)*warpAmount;\n    uv.y+=cos(uv.x*warpFrequency-time_*0.3)*warpAmount;\n    vec2 grid=fract(uv*gridSize);\n    float lineWidth=0.05;\n    float lineX=step(1.0-lineWidth,grid.x)+step(lineWidth,grid.x)*step(grid.x,lineWidth);\n    float lineY=step(1.0-lineWidth,grid.y)+step(lineWidth,grid.y)*step(grid.y,lineWidth);\n    float isGridLine=min(lineX+lineY,1.0);\n    vec3 finalColor=mix(bgColor.rgb,gridColor.rgb,isGridLine);\n    _ac_out=vec4(finalColor,1.0);\n}\nhalf4 main(float2 coord) {\n    float2 _ac_p = coord - visible.xy;\n    float2 acScreenSize = size;\n    float acTime = time;\n    float3 _ac_c = fromLayer * float3(layer * 0.5, 1.0);\n    float2 _ac_scale = float2(length(fromLayer[0].xy), length(fromLayer[1].xy));\n    float2 acLayerSize = layer * _ac_scale;\n    float3 _ac_w = toLayer * float3(coord, 1.0);\n    float2 acLayerNorm = (_ac_w.xy / _ac_w.z) / max(layer, float2(1.0));\n    acLayerNorm.y = 1.0 - acLayerNorm.y;\n    _ac_main(acTime, acLayerSize, acLayerNorm);\n    return half4(clamp(_ac_out, 0.0, 1.0));\n}\n"
+}
