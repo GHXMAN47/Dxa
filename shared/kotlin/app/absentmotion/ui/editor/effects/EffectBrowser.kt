@@ -193,8 +193,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -395,6 +393,7 @@ internal fun rememberNovaPresetLauncher(
     return { picker.launch(arrayOf("*/*")) }
 }
 
+@OptIn(kotlinx.coroutines.FlowPreview::class)
 @Composable
 private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
     val blocked = LocalBlockedCategory.current
@@ -581,6 +580,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
     }
 
     // Debounced search query for background filtering
+    val coroutineScope = rememberCoroutineScope()
     val searchQuery by produceState(initialValue = "", key1 = query, key2 = searching) {
         val queryFlow = MutableStateFlow(query)
         val debounced = queryFlow
@@ -595,7 +595,11 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
         }
         queryFlow.value = query
         value = query
-        awaitCancellation { job.cancel() }
+        try {
+            kotlinx.coroutines.awaitCancellation()
+        } finally {
+            job.cancel()
+        }
     }
 
     // Offload search to background with 80-result cap
