@@ -10158,22 +10158,7 @@ def evaluate_xml(
     frag_source_text = (shader_el.text or "") if shader_el is not None else ""
     if has_margin_buffer and frag_source_text:
         frag_source_text = re.sub(r"\bconst\s+int\s+MARGEM\s*=\s*\d+\s*;", "const int MARGEM = 0;", frag_source_text)
-    if nova_id == "nova.effect.pedg":
-        for _dp in dxa_params:
-            if _dp.get("id") == "radius":
-                _dp["default"] = 60.0
-            elif _dp.get("id") == "exposure":
-                _dp["default"] = 1.3
-            elif _dp.get("id") == "threshold":
-                _dp["default"] = 15.0
-            elif _dp.get("id") == "unmult":
-                _dp["default"] = True
-        sksl = nova_synthesizers.synthesize_deep_glow_ae_sksl(dxa_params)
-        caps_used.append("synthesized_deep_glow_ae")
-    elif nova_id == "nova.effect.stextureflux":
-        sksl = nova_synthesizers.synthesize_sapphire_texture_flux_sksl(dxa_params)
-        caps_used.append("synthesized_sapphire_texture_flux")
-    elif nova_id == "nova.effect.aeelement":
+    if nova_id == "nova.effect.aeelement":
         sksl = nova_synthesizers.synthesize_element_3d_ae_sksl(dxa_params)
         caps_used.append("synthesized_element_3d_ae")
     elif force_synth_fallback:
@@ -10576,7 +10561,7 @@ def evaluate_xml(
     elif sksl and _is_passthrough_stage(sksl):
         sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
 
-    if synth_special or is_xml_only_missing_shader or is_synth_stage or nova_id in ("nova.effect.pedg", "nova.effect.stextureflux", "nova.effect.aeelement"):
+    if synth_special or is_xml_only_missing_shader or is_synth_stage or nova_id == "nova.effect.aeelement":
         if stages:
             for st in stages:
                 if st.get("sksl"):
@@ -10645,8 +10630,7 @@ def evaluate_xml(
             sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
             caps_used.append("mali_safe_synth")
     elif sksl:
-        if nova_id != "nova.effect.pedg":
-            sksl = _const_loop_cap_re.sub(_cap_loop_12, sksl)
+        sksl = _const_loop_cap_re.sub(_cap_loop_12, sksl)
         if _violates_mali_limits(sksl):
             sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
             caps_used.append("mali_safe_synth")

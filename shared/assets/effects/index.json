@@ -484,8 +484,6 @@
   "novacurves",
   "novadatamoshpro",
   "novadatamosh",
-  "novadeepglowae",
-  "novadeepglow",
   "novadepthmap",
   "novadirectionalblur",
   "novadisplace",
@@ -1124,7 +1122,6 @@
   "novasapphireshowbadcolors",
   "novasapphirestretchframeedges",
   "novasapphiretexturecells",
-  "novasapphiretextureflux",
   "novasapphiretextureloops",
   "novasapphiretexturemoire",
   "novasapphiretextureplasma",
@@ -1998,5 +1995,7 @@
   "novavoronoi",
   "novavoxelsorter",
   "novavoxpattern",
-  "novawavewarp"
+  "novawavewarp",
+  "novadeepglowae",
+  "novasapphiretextureflux"
 ]
