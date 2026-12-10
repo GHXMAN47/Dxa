@@ -2078,7 +2078,7 @@ def synthesize_parametric_visual_sksl(
 
 
 def synthesize_deep_glow_ae_sksl(dxa_params: list[dict[str, Any]]) -> str:
-    """Smooth 16-tap concentric golden-angle exponential bloom for Deep Glow (AE) (`nova.effect.pedg`)."""
+    """Single-loop 16-tap smooth Gaussian radial bloom (8 angles x 2 tight shells) for Deep Glow (AE) (`nova.effect.pedg`)."""
     hdr = build_uniform_header(dxa_params)
     helpers = (
         _COMMON_SAMPLE_HELPERS
@@ -2111,16 +2111,16 @@ float _dg_noise(float2 q) {
         "    float ca = (chromaticAberration > 0.5) ? clamp(caAmount * 0.01, 0.0, 1.0) * 0.04 : 0.0;\n"
         "    half4 rawSrc = _nv_sample_clamp(coord);\n"
         "    float4 src = float4(unpremul(rawSrc));\n"
-        "    float3 glowLin = _dg_thresh_lin(src.rgb, src.a, lim, sm, gam) * 0.18;\n"
-        "    float wSum = 0.18;\n"
+        "    float3 glowLin = _dg_thresh_lin(src.rgb, src.a, lim, sm, gam) * 0.6;\n"
+        "    float wSum = 0.6;\n"
         "    if (maxR > 0.05) {\n"
         "        for (int i = 0; i < 16; i++) {\n"
-        "            float fi = float(i);\n"
-        "            float t = (fi + 0.5) / 16.0;\n"
-        "            float rNorm = sqrt(t);\n"
-        "            float ang = fi * 2.39996323;\n"
+        "            int shell = i / 8;\n"
+        "            int angIdx = i - shell * 8;\n"
+        "            float rNorm = (shell == 0) ? 0.35 : 0.85;\n"
+        "            float ang = (float(angIdx) + float(shell) * 0.5) * 0.78539816;\n"
         "            float2 off = float2(cos(ang), sin(ang)) * (rNorm * maxR) * axes;\n"
-        "            float w = exp(-2.8 * t) + 0.55 * exp(-0.75 * t);\n"
+        "            float w = exp(-1.5 * rNorm * rNorm);\n"
         "            if (ca > 1e-4) {\n"
         "                float2 caOff = (coord - 0.5 * max(size, float2(1.0))) * ca;\n"
         "                half4 sR = _nv_sample_clamp(coord + off - caOff);\n"
@@ -2165,45 +2165,16 @@ float _dg_noise(float2 q) {
 
 
 def synthesize_sapphire_texture_flux_sksl(dxa_params: list[dict[str, Any]]) -> str:
-    """Smooth quintic domain-warped 4-octave FBM plasma/fluid flux shader for S_TextureFlux (`nova.effect.stextureflux`)."""
+    """Mali-safe 3x3 cellular Voronoi ridge/caustic plasma shader for S_TextureFlux (`nova.effect.stextureflux`)."""
     hdr = build_uniform_header(dxa_params, need_time=True)
     helpers = (
         _COMMON_SAMPLE_HELPERS
         + "\n"
         + """
-float _tf_hash(float2 p, float s) {
-    float3 p3 = fract(float3(p.xyx) * 0.1031 + s * 0.0713);
+float2 _tf_hash2(float2 p, float s) {
+    float3 p3 = fract(float3(p.xyx) * float3(0.1031, 0.1030, 0.0973) + s * 0.0713);
     p3 += dot(p3, p3.yzx + 33.33);
-    return fract((p3.x + p3.y) * p3.z);
-}
-
-float _tf_noise(float2 p, float s) {
-    float2 i = floor(p);
-    float2 f = fract(p);
-    float2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
-    float a = _tf_hash(i, s);
-    float b = _tf_hash(i + float2(1.0, 0.0), s);
-    float c = _tf_hash(i + float2(0.0, 1.0), s);
-    float d = _tf_hash(i + float2(1.0, 1.0), s);
-    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y) * 2.0 - 1.0;
-}
-
-float _tf_fbm(float2 p, int maxOct, float s) {
-    float sum = 0.0;
-    float amp = 0.5;
-    float freq = 1.0;
-    float norm = 0.0;
-    const float2x2 rot = float2x2(0.80, -0.60, 0.60, 0.80);
-    float2 q = p;
-    for (int i = 0; i < 4; i++) {
-        if (i >= maxOct) break;
-        sum += amp * _tf_noise(q * freq, s + float(i) * 11.7);
-        norm += amp;
-        q = rot * q;
-        freq *= 2.02;
-        amp *= 0.5;
-    }
-    return sum / max(norm, 1e-4);
+    return fract((p3.xx + p3.yz) * p3.zy);
 }
 """
     )
@@ -2211,35 +2182,43 @@ float _tf_fbm(float2 p, int maxOct, float s) {
         "    float2 safeSize = max(size, float2(1.0));\n"
         "    float aspect = safeSize.x / max(safeSize.y, 1.0);\n"
         "    float2 p = (coord / safeSize - 0.5) * float2(aspect, 1.0);\n"
-        "    int maxOct = int(clamp(floor(octaves + 0.5), 1.0, 4.0));\n"
         "    float2 fVec = float2(max(frequency, 0.01) * max(frequencyRelX, 0.01), max(frequency, 0.01));\n"
-        "    float2 mDir = float2(morphX, -morphY);\n"
-        "    float mLen = length(mDir);\n"
-        "    float2 mUnit = mLen > 1e-4 ? (mDir / max(mLen, 1e-4)) : float2(0.0);\n"
-        "    float2 morphOff = (mDir + mUnit * (morphSpeed * time)) * 0.25;\n"
-        "    float2 shiftOff = (shift - 0.5) * 2.0;\n"
-        "    float2 baseP = p * fVec + shiftOff;\n"
-        "    float smoothScale = clamp(60.0 / max(bubbleSmooth, 3.84), 0.25, 2.5);\n"
-        "    float warpAmp = clamp(bubbleAmount * 0.85 * smoothScale, 0.0, 4.0);\n"
         "    float rad = rotateWarpDir * 0.0174532925;\n"
         "    float cs = cos(rad);\n"
         "    float sn = sin(rad);\n"
         "    float2x2 warpRot = float2x2(cs, -sn, sn, cs);\n"
-        "    float2 q = float2(\n"
-        "        _tf_fbm(baseP + morphOff, maxOct, seed),\n"
-        "        _tf_fbm(baseP - morphOff + float2(5.2, 1.3), maxOct, seed + 19.1)\n"
-        "    );\n"
-        "    q = warpRot * q;\n"
-        "    float2 r = float2(\n"
-        "        _tf_fbm(baseP + q * warpAmp + float2(1.7, 9.2) + morphOff * 0.5, maxOct, seed + 37.3),\n"
-        "        _tf_fbm(baseP + q * warpAmp + float2(8.3, 2.8) - morphOff * 0.5, maxOct, seed + 53.7)\n"
-        "    );\n"
-        "    r = warpRot * r;\n"
-        "    float w2 = _tf_fbm(baseP + r * warpAmp + morphOff * 0.25, maxOct, seed + 71.9);\n"
-        "    float flux = smoothstep(-0.75, 0.75, w2 * 0.8 + 0.2 * dot(q, r));\n"
+        "    float2 mDir = float2(morphX, -morphY);\n"
+        "    float2 shiftOff = (shift - 0.5) * 2.0;\n"
+        "    float2 baseP = (warpRot * p) * fVec + shiftOff + mDir * (morphSpeed * time * 0.35);\n"
+        "    float smoothScale = clamp(60.0 / max(bubbleSmooth, 3.84), 0.25, 2.5);\n"
+        "    float jitter = clamp(0.45 * bubbleAmount * smoothScale, 0.05, 0.49);\n"
+        "    float phase = time * (0.6 + abs(morphSpeed)) + octaves * 0.15;\n"
+        "    float2 n = floor(baseP);\n"
+        "    float2 f = fract(baseP);\n"
+        "    float F1 = 8.0;\n"
+        "    float F2 = 8.0;\n"
+        "    for (int i = 0; i < 9; i++) {\n"
+        "        int r = i / 3;\n"
+        "        int ix = r - 1;\n"
+        "        int iy = (i - r * 3) - 1;\n"
+        "        float2 g = float2(float(ix), float(iy));\n"
+        "        float2 o = _tf_hash2(n + g, seed);\n"
+        "        o = 0.5 + jitter * sin(phase + 6.2831853 * o);\n"
+        "        float2 diff = g + o - f;\n"
+        "        float d = length(diff);\n"
+        "        if (d < F1) {\n"
+        "            F2 = F1;\n"
+        "            F1 = d;\n"
+        "        } else if (d < F2) {\n"
+        "            F2 = d;\n"
+        "        }\n"
+        "    }\n"
+        "    float ridge = pow(1.0 - clamp(F2 - F1, 0.0, 1.0), 2.5);\n"
+        "    float contrast = clamp(smoothScale, 0.5, 2.0);\n"
+        "    float flux = clamp((ridge - 0.5) * contrast + 0.5, 0.0, 1.0);\n"
         "    float3 a0 = float3(color0.rgb) + offset0;\n"
         "    float3 a1 = float3(color1.rgb) * brightness1;\n"
-        "    float3 tex = mix(a0, a1, clamp(flux, 0.0, 1.0));\n"
+        "    float3 tex = mix(a0, a1, flux);\n"
         "    half4 raw = _nv_sample_clamp(coord);\n"
         "    float4 s = float4(unpremul(raw));\n"
         "    float3 bg = (inputOpacity > 0.5 && inputOpacity < 1.5 ? s.rgb * s.a : s.rgb) * bgBrightness;\n"

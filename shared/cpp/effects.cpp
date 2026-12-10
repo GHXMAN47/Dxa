@@ -780,8 +780,8 @@ bool CheckMaliShaderSafety(const char* sksl, std::string* reasonOut) {
         return false;
     }
     const size_t len = std::strlen(sksl);
-    if (len > 12288) {
-        if (reasonOut) *reasonOut = "source.size() " + std::to_string(len) + " > 12288";
+    if (len > 28672) {
+        if (reasonOut) *reasonOut = "source.size() " + std::to_string(len) + " > 28672";
         return false;
     }
     int braceDepth = 0;

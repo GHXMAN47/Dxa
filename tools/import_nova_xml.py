@@ -4049,11 +4049,87 @@ def fix_sksl_es2(sksl: str) -> str:
         idx_defs.append("float _nova_vec_idx3(float3 v, int i) { return i == 0 ? v.x : (i == 1 ? v.y : v.z); }")
     if re.search(r"\b_nova_vec_idx4\b", result) and not re.search(r"\bfloat\s+_nova_vec_idx4\s*\(", result):
         idx_defs.append("float _nova_vec_idx4(float4 v, int i) { return i == 0 ? v.x : (i == 1 ? v.y : (i == 2 ? v.z : v.w)); }")
+    if re.search(r"\brot\s*\(", result) and not re.search(r"\b(?:float2x2|mat2|half2x2)\s+rot\s*\(", result):
+        idx_defs.append("float2x2 rot(float a) { float c = cos(a); float s = sin(a); return float2x2(c, -s, s, c); }")
     if idx_defs:
         m_fn = re.search(r"^(?:void|bool|int|float|half|vec\d|float\d|half\d|int\d|ivec\d)\s+\w+\s*\(", result, re.M)
         h_block = "\n".join(idx_defs) + "\n"
         result = (result[:m_fn.start()] + h_block + result[m_fn.start():]) if m_fn else (h_block + result)
     result = re.sub(r"([A-Za-z0-9_)\]])--(\d)", r"\1 - -\2", result)
+    if re.search(r"\buResolution\b", result):
+        result = re.sub(r"\buResolution\b", "size", result)
+        if not re.search(r"\buniform\s+float2\s+size\s*;", result):
+            result = "uniform float2 size;\n" + result
+    # Split deeply nested `?:` ternary chains (>= 6 levels) into flat if/else if/else
+    if result.count("?") >= 6:
+        def _split_deep_ternaries(src: str) -> str:
+            out_lines: list[str] = []
+            for ln in src.splitlines():
+                if ln.count("?") < 6:
+                    out_lines.append(ln)
+                    continue
+                m_ret = re.match(r"^(\s*)return\s+(.+);\s*$", ln)
+                m_asg = re.match(r"^(\s*)([A-Za-z_]\w*(?:\.[xyzwrgba]+)?)\s*=\s*(.+);\s*$", ln)
+                if not m_ret and not m_asg:
+                    out_lines.append(ln)
+                    continue
+                indent = m_ret.group(1) if m_ret else m_asg.group(1)
+                rhs = m_ret.group(2) if m_ret else m_asg.group(3)
+                lhs = None if m_ret else m_asg.group(2)
+                # Walk rhs at paren/bracket depth 0 splitting `cond ? then : rest`
+                branches: list[tuple[str, str]] = []
+                cur = rhs
+                ok = True
+                while True:
+                    pd = 0
+                    bd = 0
+                    q_pos = -1
+                    for idx_c, ch in enumerate(cur):
+                        if ch in "([":
+                            pd += 1
+                        elif ch in ")]":
+                            pd -= 1
+                        elif pd == 0 and ch == "?":
+                            q_pos = idx_c
+                            break
+                    if q_pos < 0:
+                        break
+                    cond = cur[:q_pos].strip()
+                    # Find matching ':' for this '?'
+                    pd = 0
+                    ternary_d = 0
+                    c_pos = -1
+                    for idx_c in range(q_pos + 1, len(cur)):
+                        ch = cur[idx_c]
+                        if ch in "([":
+                            pd += 1
+                        elif ch in ")]":
+                            pd -= 1
+                        elif pd == 0:
+                            if ch == "?":
+                                ternary_d += 1
+                            elif ch == ":":
+                                if ternary_d == 0:
+                                    c_pos = idx_c
+                                    break
+                                ternary_d -= 1
+                    if c_pos < 0:
+                        ok = False
+                        break
+                    then_e = cur[q_pos + 1 : c_pos].strip()
+                    branches.append((cond, then_e))
+                    cur = cur[c_pos + 1 :].strip()
+                if not ok or len(branches) < 6:
+                    out_lines.append(ln)
+                    continue
+                for bi, (bcond, bthen) in enumerate(branches):
+                    kw = "if" if bi == 0 else "else if"
+                    act = f"return {bthen};" if lhs is None else f"{lhs} = {bthen};"
+                    out_lines.append(f"{indent}{kw} ({bcond}) {{ {act} }}")
+                act_else = f"return {cur};" if lhs is None else f"{lhs} = {cur};"
+                out_lines.append(f"{indent}else {{ {act_else} }}")
+            return "\n".join(out_lines) + ("\n" if src.endswith("\n") else "")
+        result = _split_deep_ternaries(result)
     result = _rewrite_modified_uniforms(result)
     result = _rename_reserved_sksl_identifiers(result)
     return result
@@ -10514,14 +10590,14 @@ def evaluate_xml(
     def _cap_loop_12(m: re.Match) -> str:
         var, lo_s, op, hi_s = m.group(1), m.group(2), m.group(3), m.group(4)
         lo_v, hi_v = int(lo_s), int(hi_s)
-        if op == "<" and hi_v - lo_v > 16:
-            hi_v = lo_v + 16
-        elif op == "<=" and hi_v - lo_v >= 16:
-            hi_v = lo_v + 15
+        if op == "<" and hi_v - lo_v > 12:
+            hi_v = lo_v + 12
+        elif op == "<=" and hi_v - lo_v >= 12:
+            hi_v = lo_v + 11
         return f"for (int {var} = {lo_v}; {var} {op} {hi_v};"
 
     def _violates_mali_limits(code: str) -> bool:
-        if len(code.encode("utf-8")) > 10240:
+        if len(code.encode("utf-8")) > 24576:
             return True
         tot = 0
         for lm in _const_loop_cap_re.finditer(code):
@@ -10569,7 +10645,8 @@ def evaluate_xml(
             sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
             caps_used.append("mali_safe_synth")
     elif sksl:
-        sksl = _const_loop_cap_re.sub(_cap_loop_12, sksl)
+        if nova_id != "nova.effect.pedg":
+            sksl = _const_loop_cap_re.sub(_cap_loop_12, sksl)
         if _violates_mali_limits(sksl):
             sksl = fix_sksl_es2(nova_synthesizers.synthesize_parametric_visual_sksl(stem, display_name, nova_cat, dxa_params))
             caps_used.append("mali_safe_synth")

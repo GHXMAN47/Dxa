@@ -5,8 +5,8 @@ Convertible: 1997
 Existing/duplicate: 0
 Unsupported/other skipped: 0
 Malformed: 0
-Single-pass convertible: 1825
-Multi-pass convertible: 172
+Single-pass convertible: 1822
+Multi-pass convertible: 175
 Compute pixel-parallel convertible (XML): 0
 Convertible with matched thumbnail: 1537
 Convertible without thumbnail: 460

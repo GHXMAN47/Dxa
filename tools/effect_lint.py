@@ -403,6 +403,12 @@ def check_sksl_es2(shader: str, label: str, here):
         here(f"{label}: empty shader")
         return
 
+    shader_bytes = len(shader.encode("utf-8"))
+    if shader_bytes > 28672:
+        here(f"{label}: shader size {shader_bytes} exceeds AM_EFFECT_GUARD 28672 byte limit")
+    elif shader_bytes > 24576:
+        here(f"{label}: shader size {shader_bytes} exceeds 24576 byte target", "warning")
+
     # 0. Mali loop_unroll safety: no nested loops (depth > 1), each loop <= 12 iters, total trips <= 16
     _brace_d = 0
     _loop_stack = []
