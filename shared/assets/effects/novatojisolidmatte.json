@@ -1,7 +1,7 @@
 {
  "id": "novatojisolidmatte",
  "name": "Solid Matte (Alight Motion)",
- "category": "color",
+ "category": "keying",
  "suite": "Alight Motion",
  "description": "Applies Solidmatte to the layer.",
  "params": [

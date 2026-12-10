@@ -1,7 +1,7 @@
 {
  "id": "novatoji3wipechecker",
  "name": "Wipe Checker (Alight Motion)",
- "category": "repeat",
+ "category": "transition",
  "suite": "Alight Motion",
  "description": "Checkerboard wipe using rotated squares (diamonds). Transparent by default; optional fill color if desired.",
  "params": [

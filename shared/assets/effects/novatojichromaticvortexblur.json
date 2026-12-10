@@ -1,7 +1,7 @@
 {
  "id": "novatojichromaticvortexblur",
  "name": "Chromatic VortexBlur (Alight Motion)",
- "category": "glitch",
+ "category": "blur",
  "suite": "Alight Motion",
  "description": "Warps the layer by rotating it different amounts based on the distance from a center-point, resulting in a vortex or whirlpool-like distortion.",
  "params": [

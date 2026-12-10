@@ -1,7 +1,7 @@
 {
  "id": "novaaecellpattern",
  "name": "Cell Pattern (After Effects)",
- "category": "procedural",
+ "category": "generate",
  "suite": "After Effects",
  "description": "AE's Cell Pattern: Voronoi cells (Bubbles/Plates/Crystals). EXACT.",
  "params": [

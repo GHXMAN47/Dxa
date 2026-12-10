@@ -1,7 +1,7 @@
 {
  "id": "novatojiskexnxxsnoisefade",
  "name": "Noise Fade",
- "category": "procedural",
+ "category": "opacity",
  "suite": "Nova",
  "description": "Noise Fade effect.",
  "params": [

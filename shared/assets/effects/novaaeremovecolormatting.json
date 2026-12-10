@@ -1,7 +1,7 @@
 {
  "id": "novaaeremovecolormatting",
  "name": "Remove Color Matting (After Effects)",
- "category": "glow",
+ "category": "keying",
  "suite": "After Effects",
  "description": "AE's Remove Color Matting: strips the background halo from a wrongly pre-multiplied layer. EXACT.",
  "params": [

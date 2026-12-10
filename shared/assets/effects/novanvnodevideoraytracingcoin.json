@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoraytracingcoin",
  "name": "Raytracing Coin (NV)",
- "category": "stylize",
+ "category": "3d",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/RayTracing_coin', decompiled do bundle .unity3d.",
  "params": [

@@ -1,13 +1,13 @@
 {
  "id": "novaoutline",
  "name": "Outline",
- "category": "glow",
+ "category": "drawing",
  "suite": "Nova",
  "description": "A stroke around the layer alpha.",
  "params": [
   {
    "id": "thickness",
-   "label": "Espessura",
+   "label": "Thickness",
    "type": "float",
    "default": 6.0,
    "min": 1.0,
@@ -16,23 +16,23 @@
   },
   {
    "id": "color",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffffffff"
   },
   {
    "id": "mode",
-   "label": "Modo",
+   "label": "Mode",
    "type": "choice",
    "default": 0,
    "options": [
     "Em volta (sticker)",
-    "Bordas internas"
+    "Edges internas"
    ]
   },
   {
    "id": "hideSource",
-   "label": "Só o contorno",
+   "label": "Hide Source",
    "type": "switch",
    "default": false
   }

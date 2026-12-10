@@ -1,7 +1,7 @@
 {
  "id": "novatojitilesrotglow",
  "name": "Rotating Tiled Boxes Glow (Alight Motion)",
- "category": "repeat",
+ "category": "procedural",
  "suite": "Alight Motion",
  "description": "Procedural rotating tiled boxes with animated edges and colored glow (Shadertoy port).",
  "params": [

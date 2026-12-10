@@ -1,7 +1,7 @@
 {
  "id": "novaaeroughenedges",
  "name": "Roughen Edges (After Effects)",
- "category": "glow",
+ "category": "stylize",
  "suite": "After Effects",
  "description": "AE's Roughen Edges: fractal-noise distortion of the alpha edge. EXACT.",
  "params": [

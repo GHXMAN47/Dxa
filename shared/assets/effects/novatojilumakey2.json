@@ -1,7 +1,7 @@
 {
  "id": "novatojilumakey2",
  "name": "Luma Key (Alight Motion) [toji-lumakey2]",
- "category": "glitch",
+ "category": "keying",
  "suite": "Alight Motion",
  "description": "Applies Luma Key to the layer.",
  "params": [

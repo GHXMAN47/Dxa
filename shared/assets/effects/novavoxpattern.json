@@ -1,7 +1,7 @@
 {
  "id": "novavoxpattern",
  "name": "Vox Pattern",
- "category": "repeat",
+ "category": "generate",
  "suite": "Nova",
  "description": "After Effects' Vox Pattern: an endless 3D lattice of lines, dots, crosses or cubes, seen from inside by the camera.",
  "params": [

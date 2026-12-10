@@ -1,7 +1,7 @@
 {
  "id": "novaglow",
  "name": "Glow",
- "category": "glow",
+ "category": "color",
  "suite": "Nova",
  "description": "Bloom from the bright parts.",
  "params": [
@@ -16,7 +16,7 @@
   },
   {
    "id": "radius",
-   "label": "Raio",
+   "label": "Radius",
    "type": "float",
    "default": 16.0,
    "min": 1.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "tint",
-   "label": "Cor do brilho",
+   "label": "Glow Color",
    "type": "color",
    "default": "#ffffffff"
   }

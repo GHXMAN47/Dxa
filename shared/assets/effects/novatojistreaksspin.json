@@ -1,7 +1,7 @@
 {
  "id": "novatojistreaksspin",
  "name": "Spin Streaks (Alight Motion)",
- "category": "time",
+ "category": "blur",
  "suite": "Alight Motion",
  "description": "Applies Spinstreaks to the layer.",
  "params": [

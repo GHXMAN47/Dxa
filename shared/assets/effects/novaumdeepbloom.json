@@ -1,13 +1,13 @@
 {
  "id": "novaumdeepbloom",
  "name": "Deep Bloom (Ultra Motion) [um-deep-bloom]",
- "category": "glow",
+ "category": "color",
  "suite": "Ultra Motion",
  "description": "Large-radius bloom with soft threshold — motion graphics.",
  "params": [
   {
    "id": "radius",
-   "label": "Raio",
+   "label": "Radius",
    "type": "float",
    "default": 40.0,
    "min": 4.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "threshold",
-   "label": "Limiar",
+   "label": "Threshold",
    "type": "float",
    "default": 0.45,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "smoothness",
-   "label": "Suavidade",
+   "label": "Softness",
    "type": "float",
    "default": 0.3,
    "min": 0.01,

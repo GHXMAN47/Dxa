@@ -7,17 +7,17 @@
  "params": [
   {
    "id": "space",
-   "label": "Inverter",
+   "label": "Invert",
    "type": "choice",
    "default": 0,
    "options": [
     "RGB",
-    "Vermelho",
-    "Verde",
-    "Azul",
-    "Alfa",
-    "Luminância",
-    "Matiz"
+    "Red",
+    "Green",
+    "Blue",
+    "Alpha",
+    "Luminance",
+    "Hue"
    ]
   }
  ],

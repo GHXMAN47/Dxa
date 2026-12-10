@@ -1,7 +1,7 @@
 {
  "id": "novatojifade",
  "name": "Fade In / Out (Alight Motion)",
- "category": "stylize",
+ "category": "opacity",
  "suite": "Alight Motion",
  "description": "Applies Fade to the layer.",
  "params": [

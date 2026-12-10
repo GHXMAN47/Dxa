@@ -1,13 +1,13 @@
 {
  "id": "novaradialwipe",
  "name": "Radial Wipe",
- "category": "color",
+ "category": "keying",
  "suite": "Nova",
  "description": "Reveals like a clock hand sweeping around.",
  "params": [
   {
    "id": "completion",
-   "label": "Transição (%)",
+   "label": "Transition (%)",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "center",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.5,
@@ -28,7 +28,7 @@
   },
   {
    "id": "startAngle",
-   "label": "Começar em",
+   "label": "Start Angle",
    "type": "angle",
    "default": 0.0,
    "min": -180.0,
@@ -41,14 +41,14 @@
    "type": "choice",
    "default": 0,
    "options": [
-    "Horário",
-    "Anti-horário",
+    "Direction 1",
+    "Direction 2",
     "Para os dois lados"
    ]
   },
   {
    "id": "feather",
-   "label": "Suavidade da borda",
+   "label": "Edge Softness",
    "type": "float",
    "default": 0.01,
    "min": 0.0,

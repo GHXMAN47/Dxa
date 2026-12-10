@@ -1,13 +1,13 @@
 {
  "id": "novabccpyramidblur",
  "name": "BCC Pyramid Blur (Boris FX)",
- "category": "3d",
+ "category": "blur",
  "suite": "Boris FX",
  "description": "Boris Continuum's Pyramid Blur: a triangle blur, horizontal and vertical, as in After Effects.",
  "params": [
   {
    "id": "blurQuality",
-   "label": "Qualidade do desfoque",
+   "label": "Quality of Blur",
    "type": "choice",
    "default": 1,
    "options": [
@@ -18,13 +18,13 @@
   },
   {
    "id": "lockBlur",
-   "label": "Travar desfoque",
+   "label": "Travar Blur",
    "type": "switch",
    "default": true
   },
   {
    "id": "horizontalBlur",
-   "label": "Desfoque horizontal",
+   "label": "Blur horizontal",
    "type": "float",
    "default": 10.0,
    "min": 0.0,
@@ -33,7 +33,7 @@
   },
   {
    "id": "verticalBlur",
-   "label": "Desfoque vertical",
+   "label": "Blur vertical",
    "type": "float",
    "default": 10.0,
    "min": 0.0,
@@ -48,7 +48,7 @@
   },
   {
    "id": "mirrorEdge",
-   "label": "Espelhar borda",
+   "label": "Espelhar Edge",
    "type": "switch",
    "default": true
   },

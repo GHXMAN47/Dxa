@@ -1,7 +1,7 @@
 {
  "id": "novadeepglow",
  "name": "Deep Glow",
- "category": "glow",
+ "category": "color",
  "suite": "Nova",
  "description": "Linear-light bloom summed over four scales: hot core, long tail.",
  "params": [
@@ -16,7 +16,7 @@
   },
   {
    "id": "raio",
-   "label": "Raio",
+   "label": "Radius",
    "type": "float",
    "default": 48.0,
    "min": 1.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "intensidade",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 2.9,
    "min": 0.0,
@@ -43,7 +43,7 @@
   },
   {
    "id": "joelho",
-   "label": "Suavidade do corte",
+   "label": "Softness of corte",
    "type": "float",
    "default": 0.15,
    "min": 0.01,
@@ -52,13 +52,13 @@
   },
   {
    "id": "cor",
-   "label": "Cor da luz",
+   "label": "Color of Light",
    "type": "color",
    "default": "#ffffffff"
   },
   {
    "id": "dispersao",
-   "label": "Dispersão",
+   "label": "Scatter",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -73,7 +73,7 @@
   },
   {
    "id": "soLuz",
-   "label": "Mostrar só a luz",
+   "label": "So Luz",
    "type": "switch",
    "default": false
   }

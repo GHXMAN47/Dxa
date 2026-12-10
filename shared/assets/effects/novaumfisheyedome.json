@@ -1,7 +1,7 @@
 {
  "id": "novaumfisheyedome",
  "name": "Fisheye Dome (Ultra Motion)",
- "category": "3d",
+ "category": "distort",
  "suite": "Ultra Motion",
  "description": "Spherical mapping — scene wrapped on a dome.",
  "params": [

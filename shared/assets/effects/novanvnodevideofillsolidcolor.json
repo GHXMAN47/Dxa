@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideofillsolidcolor",
  "name": "Fill Solid Color (NV)",
- "category": "color",
+ "category": "generate",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Fill_solid_color', decompiled do bundle .unity3d.",
  "params": [

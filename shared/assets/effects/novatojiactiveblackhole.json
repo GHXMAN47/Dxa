@@ -1,7 +1,7 @@
 {
  "id": "novatojiactiveblackhole",
  "name": "Black Hole circle (Alight Motion)",
- "category": "distort",
+ "category": "generate",
  "suite": "Alight Motion",
  "description": "Circular black hole with event horizon distortion.",
  "params": [

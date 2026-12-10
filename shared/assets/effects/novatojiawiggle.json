@@ -1,7 +1,7 @@
 {
  "id": "novatojiawiggle",
  "name": "2D Camera Shake (Wiggle)",
- "category": "3d",
+ "category": "transform",
  "suite": "Alight Motion",
  "description": "Procedural shake for position, rotation, and scale with fractal noise.",
  "params": [

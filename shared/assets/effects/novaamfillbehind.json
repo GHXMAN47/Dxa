@@ -1,13 +1,13 @@
 {
  "id": "novaamfillbehind",
  "name": "Fill Behind (Alight Motion)",
- "category": "blur",
+ "category": "opacity",
  "suite": "Alight Motion",
  "description": "Fills the area behind the layer with a modified copy of the layer, with optional adjustments such as blur, saturation, tint and brightness, to quickly adapt a photo or video to a project with a different aspect ratio or orientation (Alight Motion's Fill Behind).",
  "params": [
   {
    "id": "strength",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.3,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "saturation",
-   "label": "Saturação",
+   "label": "Saturation",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "brightness",
-   "label": "Brilho",
+   "label": "Brightness",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -43,7 +43,7 @@
   },
   {
    "id": "gamma",
-   "label": "Gama",
+   "label": "Gamma",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -85,13 +85,13 @@
   },
   {
    "id": "edgeColor",
-   "label": "Cor da Borda",
+   "label": "Color of Edge",
    "type": "color",
    "default": "#ff000000"
   },
   {
    "id": "edgeStrength",
-   "label": "Força da Borda",
+   "label": "Strength of Edge",
    "type": "float",
    "default": 0.35,
    "min": 0.0,
@@ -100,9 +100,9 @@
   },
   {
    "id": "scanLines",
-   "label": "Força da Linha de Varredura",
+   "label": "Strength of Line of Varredura",
    "type": "float",
-   "default": 0.0,
+   "default": 0.35,
    "min": 0.0,
    "max": 1.0,
    "step": 0.001
@@ -130,7 +130,7 @@
   },
   {
    "id": "fgScale",
-   "label": "Escala FG",
+   "label": "Scale FG",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -151,7 +151,7 @@
   },
   {
    "id": "bgScale",
-   "label": "Escala BG",
+   "label": "Scale BG",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -161,6 +161,6 @@
  ],
  "novaId": "nova.effect.am-fill-behind",
  "novaSourceSha256": "1d976963930b4c2317ffbb6b5028d8a332f64113cbf465ac621fe52df3c5c755",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float strength;\nuniform float feather;\nuniform float saturation;\nuniform float brightness;\nuniform float gamma;\nuniform float alpha;\nuniform float fgAlpha;\nuniform half4 tintColor;\nuniform float tintStrength;\nuniform half4 edgeColor;\nuniform float edgeStrength;\nuniform float scanLines;\nuniform float scanLineCount;\nuniform float2 fgOffset;\nuniform float fgScale;\nuniform float2 bgOffset;\nuniform float bgScale;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat rad=1.5+14.0*clamp((strength-0.0000)/2.0000, 0.0, 1.0);\nfloat4 acc=float4(0.0);\nfloat wsum=0.0;\nfor(int i=0;i<12;i++){\nfloat fi=float(i);\nfloat t=(fi+0.5)/12.0;\nfloat ang=fi*2.39996323;\nfloat2 off=float2(cos(ang), sin(ang))*(sqrt(t)*rad*2.0);\nfloat w=exp(-2.2*t);\nacc+=float4(_nv_sample_clamp(coord+off))*w;\nwsum+=w;\n}\nfloat4 _local_res=acc/max(wsum, 0.0001);\nfloat _mb_keep=0.0;\n_mb_keep+=(float(strength)+float(feather)+float(saturation)+float(brightness)+float(gamma)+float(alpha)+float(fgAlpha)+(tintColor.r+tintColor.g+tintColor.b+tintColor.a))*0.0;\n_mb_keep+=(float(tintStrength)+(edgeColor.r+edgeColor.g+edgeColor.b+edgeColor.a)+float(edgeStrength)+float(scanLines)+float(scanLineCount)+(fgOffset.x+fgOffset.y)+float(fgScale)+(bgOffset.x+bgOffset.y))*0.0;\n_mb_keep+=(float(bgScale))*0.0;\n_mb_keep*=0.0;\nreturn half4(clamp(_local_res+_mb_keep, float4(0.0), float4(1.0)));\n}\n",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float strength;\nuniform float feather;\nuniform float saturation;\nuniform float brightness;\nuniform float gamma;\nuniform float alpha;\nuniform float fgAlpha;\nuniform half4 tintColor;\nuniform float tintStrength;\nuniform half4 edgeColor;\nuniform float edgeStrength;\nuniform float scanLines;\nuniform float scanLineCount;\nuniform float2 fgOffset;\nuniform float fgScale;\nuniform float2 bgOffset;\nuniform float bgScale;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, tintColor.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((strength-0.0000)/2.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(strength)+float(feather)+float(saturation)+float(brightness)+float(gamma)+float(alpha)+float(fgAlpha)+(tintColor.r+tintColor.g+tintColor.b+tintColor.a))*0.0;\n_mb_keep+=(float(tintStrength)+(edgeColor.r+edgeColor.g+edgeColor.b+edgeColor.a)+float(edgeStrength)+float(scanLines)+float(scanLineCount)+(fgOffset.x+fgOffset.y)+float(fgScale)+(bgOffset.x+bgOffset.y))*0.0;\n_mb_keep+=(float(bgScale))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
  "thumbnail": "thumb/novaamfillbehind.webp"
 }

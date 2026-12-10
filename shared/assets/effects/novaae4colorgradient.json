@@ -1,7 +1,7 @@
 {
  "id": "novaae4colorgradient",
  "name": "4-Color Gradient (AE)",
- "category": "procedural",
+ "category": "generate",
  "suite": "After Effects",
  "description": "After Effects' 4-Color Gradient: four colour points, with Blend in px, Opacity and Blending Mode.",
  "params": [

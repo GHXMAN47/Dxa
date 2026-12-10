@@ -1,7 +1,7 @@
 {
  "id": "novagradientmap",
  "name": "Gradient Map",
- "category": "procedural",
+ "category": "generate",
  "suite": "Nova",
  "description": "Maps luminance onto a colour gradient.",
  "params": [
@@ -19,13 +19,13 @@
   },
   {
    "id": "highlights",
-   "label": "Luzes",
+   "label": "Lights",
    "type": "color",
    "default": "#ffffd9a0"
   },
   {
    "id": "midPoint",
-   "label": "Ponto médio",
+   "label": "Midpoint",
    "type": "float",
    "default": 0.5,
    "min": 0.05,

@@ -1,13 +1,13 @@
 {
  "id": "novabccultraglow",
  "name": "BCC Ultra Glow (Boris FX)",
- "category": "glow",
+ "category": "color",
  "suite": "Boris FX",
  "description": "Two-radius bloom with two colours blended by brightness — richer halo than the plain Glow. Best-effort approximation, not a measured port.",
  "params": [
   {
    "id": "threshold",
-   "label": "Limiar",
+   "label": "Threshold",
    "type": "float",
    "default": 0.6,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 1.2,
    "min": 0.0,
@@ -43,13 +43,13 @@
   },
   {
    "id": "colorA",
-   "label": "Cor do brilho fino",
+   "label": "Color of Brightness fino",
    "type": "color",
    "default": "#ffffe9b0"
   },
   {
    "id": "colorB",
-   "label": "Cor do halo largo",
+   "label": "Color of halo largo",
    "type": "color",
    "default": "#ffff7a3d"
   }

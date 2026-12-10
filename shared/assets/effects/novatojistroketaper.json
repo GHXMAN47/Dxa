@@ -1,7 +1,7 @@
 {
  "id": "novatojistroketaper",
  "name": "Stroke Taper (Alight Motion)",
- "category": "glow",
+ "category": "drawing",
  "suite": "Alight Motion",
  "description": "Applies Stroketaper to the layer.",
  "params": [
@@ -35,5 +35,5 @@
  ],
  "novaId": "com.alightcreative.effects.drawing.stroketaper",
  "novaSourceSha256": "5cb74902b58cbd99e94a7894efd9921f190866ffffd5d79bf32bb9b072177fc5",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float start;\nuniform float end;\nuniform float squeeze;\n\nhalf4 _nv_sample_clamp(float2 p) {\n    return image.eval(clamp(p, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)));\n}\nfloat _nv_hash(float2 p) {\n    return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453123);\n}\nfloat _nv_luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float rad = 4.0 + 36.0 * clamp((start - 0.0000) / 1.0000, 0.0, 1.0);\n    float _synth_gain = 0.6 + 2.2 * clamp((end - 0.0000) / 1.0000, 0.0, 1.0);\n    float4 src = float4(_nv_sample_clamp(coord));\n    float4 bloom = float4(0.0);\n    float wsum = 0.0;\n    for (int i = 0; i < 12; i++) {\n        float fi = float(i);\n        float rf = (fi + 0.5) / 12.0;\n        float ang = fi * 2.39996323;\n        float2 dir = float2(cos(ang), sin(ang));\n        float w = exp(-1.5 * rf * rf);\n        float4 s = float4(_nv_sample_clamp(coord + dir * (rad * sqrt(rf))));\n        bloom += s * w;\n        wsum += w;\n    }\n    bloom /= max(wsum, 0.0001);\n    float3 glowCol = bloom.rgb * float3(1.0, 0.85, 0.65) * _synth_gain;\n    float _mb_keep = 0.0;\n    _mb_keep += (float(start) + float(end) + float(squeeze)) * 0.0;\n    _mb_keep *= 0.0;\n    float3 outRgb = clamp(src.rgb + glowCol * (1.0 - src.rgb * 0.35) + _mb_keep, 0.0, 1.0);\n    float outA = clamp(max(src.a, bloom.a * min(_synth_gain, 1.0)), 0.0, 1.0);\n    return half4(half3(outRgb), half(outA));\n}\n"
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float start;\nuniform float end;\nuniform float squeeze;\n\nhalf4 _nv_sample_clamp(float2 p) {\n    return image.eval(clamp(p, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)));\n}\nfloat _nv_hash(float2 p) {\n    return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453123);\n}\nfloat _nv_luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 c = float4(unpremul(_nv_sample_clamp(coord)));\n    float l = _nv_luma(c.rgb);\n    float3 graded = mix(c.rgb, float3(1.0, 0.85, 0.65) * (0.3 + 1.2 * l), 0.35 + 0.55 * clamp((start - 0.0000) / 1.0000, 0.0, 1.0));\n    float _mb_keep = 0.0;\n    _mb_keep += (float(start) + float(end) + float(squeeze)) * 0.0;\n    _mb_keep *= 0.0;\n    float3 outc = clamp(graded + _mb_keep, 0.0, 1.0);\n    return half4(half3(outc * c.a), half(c.a));\n}\n"
 }

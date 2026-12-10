@@ -1,7 +1,7 @@
 {
  "id": "novatcform",
  "name": "Form (Red Giant)",
- "category": "repeat",
+ "category": "generate",
  "suite": "Red Giant",
  "description": "A grid of dots that rise with the layer's brightness and ripple. Inspired by Trapcode Form (2D grid).",
  "params": [

@@ -7,13 +7,13 @@
  "params": [
   {
    "id": "color",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ff2d1ef6"
   },
   {
    "id": "alpha",
-   "label": "Alfa",
+   "label": "Alpha",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -22,7 +22,7 @@
   },
   {
    "id": "blendMode",
-   "label": "Modo de mesclagem",
+   "label": "Blend Mode",
    "type": "choice",
    "default": 0,
    "options": [

@@ -1,7 +1,7 @@
 {
  "id": "novagmdither",
  "name": "Ordered Dither (Gold Motion)",
- "category": "glitch",
+ "category": "stylize",
  "suite": "Gold Motion",
  "description": "Bayer-matrix dithering with a level control. Great for retro and print looks.",
  "params": [

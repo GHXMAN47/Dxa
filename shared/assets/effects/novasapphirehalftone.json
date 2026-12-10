@@ -1,7 +1,7 @@
 {
  "id": "novasapphirehalftone",
  "name": "S_HalfTone (Boris FX)",
- "category": "procedural",
+ "category": "color",
  "suite": "Boris FX",
  "description": "Sapphire's Half Tone: turns the image into a dot screen between two colors, as in After Effects.",
  "params": [

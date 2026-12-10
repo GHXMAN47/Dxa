@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "mixAmount",
-   "label": "Mistura",
+   "label": "Mix",
    "type": "float",
    "default": 0.6,
    "min": 0.0,
@@ -27,5 +27,8 @@
  "novaId": "nova.effect.capcut.plasma",
  "novaSourceSha256": "d979e9de904704e3d704b5f109e11865a5f40fcd4548b361a517de5ff6eed14f",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float speed;\nuniform float mixAmount;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat4 src=float4(unpremul(image.eval(clamp((uv)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat2 p=uv*6.0;\nfloat t=time*speed;\nfloat v=sin(p.x+t)+sin(p.y+t)+sin((p.x+p.y)*0.5+t)+sin(length(p-3.0)+t);\nv*=0.25;\nfloat3 col=float3(sin(v*3.141+0.0), sin(v*3.141+2.094), sin(v*3.141+4.189))*0.5+0.5;\n{\nfloat4 _nova_out=clamp(float4(mix(src.rgb, col, float3(mixAmount)), src.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
- "thumbnail": "thumb/novacapcutplasma.webp"
+ "thumbnail": "thumb/novacapcutplasma.webp",
+ "also": [
+  "capcut"
+ ]
 }

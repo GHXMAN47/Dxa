@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "p_size",
-   "label": "Tamanho do bloco",
+   "label": "Size of bloco",
    "type": "float",
    "default": 24.0,
    "min": 2.0,
@@ -21,13 +21,13 @@
    "default": 0,
    "options": [
     "Quadrado",
-    "Círculo",
+    "Circle",
     "Losango"
    ]
   },
   {
    "id": "gap",
-   "label": "Espaçamento",
+   "label": "Spacing",
    "type": "float",
    "default": 0.0,
    "min": 0.0,

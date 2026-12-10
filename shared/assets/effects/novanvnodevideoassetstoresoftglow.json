@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoassetstoresoftglow",
  "name": "Soft Glow (NV)",
- "category": "glow",
+ "category": "color",
  "suite": "Node Video",
  "description": "NodeVideo Asset Store effect 'soft_glow', decompiled do bundle .unity3d.",
  "params": [

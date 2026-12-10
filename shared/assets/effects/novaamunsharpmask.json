@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "strength",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.02,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "showMask",
-   "label": "Mostrar Máscara",
+   "label": "Show Mask",
    "type": "switch",
    "default": false
   }

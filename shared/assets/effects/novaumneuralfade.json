@@ -1,7 +1,7 @@
 {
  "id": "novaumneuralfade",
  "name": "Neural Activity Fade (Ultra Motion)",
- "category": "stylize",
+ "category": "transition",
  "suite": "Ultra Motion",
  "description": "Dissolve with random-point activations — synaptic feel.",
  "params": [
@@ -16,7 +16,7 @@
   },
   {
    "id": "nodes",
-   "label": "Nós",
+   "label": "in",
    "type": "float",
    "default": 200.0,
    "min": 30.0,

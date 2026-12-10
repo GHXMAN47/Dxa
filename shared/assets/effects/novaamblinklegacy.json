@@ -1,13 +1,13 @@
 {
  "id": "novaamblinklegacy",
  "name": "Blink (legacy)",
- "category": "time",
+ "category": "opacity",
  "suite": "Alight Motion",
  "description": "Alight Motion's old Blink, from projects made before its current version.",
  "params": [
   {
    "id": "freq",
-   "label": "Frequência",
+   "label": "Frequency",
    "type": "float",
    "default": 2.0,
    "min": 0.1,

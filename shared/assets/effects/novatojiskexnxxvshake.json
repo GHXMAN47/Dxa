@@ -1,7 +1,7 @@
 {
  "id": "novatojiskexnxxvshake",
  "name": "Manual Shake (Alight Motion)",
- "category": "3d",
+ "category": "transform",
  "suite": "Alight Motion",
  "description": "Applies Shake to the layer.",
  "params": [

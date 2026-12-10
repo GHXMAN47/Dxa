@@ -1,7 +1,7 @@
 {
  "id": "novasapphirepsykoblobs",
  "name": "S_PsykoBlobs (Boris FX)",
- "category": "procedural",
+ "category": "generate",
  "suite": "Boris FX",
  "description": "Sapphire's Psyko Blobs: psychedelic fractal-noise color blobs that move over time and bend with the image's brightness, as in After Effects.",
  "params": [

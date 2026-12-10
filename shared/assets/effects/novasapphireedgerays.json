@@ -1,7 +1,7 @@
 {
  "id": "novasapphireedgerays",
  "name": "S_EdgeRays (Boris FX)",
- "category": "glow",
+ "category": "procedural",
  "suite": "Boris FX",
  "description": "Sapphire's Edge Rays: light rays streaming from the image's edges toward a center, with shimmering brightness and a haze that breaks the rays, as in After Effects.",
  "params": [

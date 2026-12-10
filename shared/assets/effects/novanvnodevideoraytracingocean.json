@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoraytracingocean",
  "name": "Raytracing Ocean (NV)",
- "category": "stylize",
+ "category": "3d",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/RayTracing_ocean', decompiled do bundle .unity3d.",
  "params": [

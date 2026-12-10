@@ -1,7 +1,7 @@
 {
  "id": "novagmgridlines",
  "name": "Grid Lines (Gold Motion)",
- "category": "repeat",
+ "category": "generate",
  "suite": "Gold Motion",
  "description": "A clean technical grid with independent line counts, thickness and colour. Add a scroll for a HUD.",
  "params": [

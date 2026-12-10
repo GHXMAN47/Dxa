@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "center",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.5,
@@ -19,7 +19,7 @@
   },
   {
    "id": "repeats",
-   "label": "Repetições",
+   "label": "Repeats",
    "type": "float",
    "default": 3.0,
    "min": 0.5,
@@ -28,7 +28,7 @@
   },
   {
    "id": "travelSpeed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 0.4,
    "min": -3.0,
@@ -37,7 +37,7 @@
   },
   {
    "id": "travel",
-   "label": "Avanço",
+   "label": "Progress",
    "type": "float",
    "default": 0.0,
    "min": -20.0,

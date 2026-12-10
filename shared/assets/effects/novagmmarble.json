@@ -1,7 +1,7 @@
 {
  "id": "novagmmarble",
  "name": "Marble (Gold Motion)",
- "category": "procedural",
+ "category": "stylize",
  "suite": "Gold Motion",
  "description": "Sine-banded fractal noise for a stone texture. Colour A and B are the vein colours.",
  "params": [

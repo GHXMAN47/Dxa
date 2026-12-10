@@ -1,7 +1,7 @@
 {
  "id": "novatojiturbulentdisplace",
  "name": "Turbulent Pro (Alight Motion)",
- "category": "procedural",
+ "category": "distort",
  "suite": "Alight Motion",
  "description": "Warp image using fractal noise (FBM) or curl noise, similar to Adobe After Effects Turbulent Displace.",
  "params": [

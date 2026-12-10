@@ -1,13 +1,13 @@
 {
  "id": "novaamradialrays",
  "name": "Radial Rays (Alight Motion)",
- "category": "glow",
+ "category": "procedural",
  "suite": "Alight Motion",
  "description": "Overlays multiple solid-color radial rays in the opaque parts of the layer (Alight Motion's Radial Rays).",
  "params": [
   {
    "id": "position",
-   "label": "Posição",
+   "label": "Position",
    "type": "point",
    "default": [
     0.0,
@@ -28,7 +28,7 @@
   },
   {
    "id": "rayWidth",
-   "label": "Largura",
+   "label": "Width",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -37,7 +37,7 @@
   },
   {
    "id": "angle",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "angle",
    "default": 0.0,
    "min": 0.0,
@@ -46,13 +46,13 @@
   },
   {
    "id": "color",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ff2d1ef6"
   },
   {
    "id": "alpha",
-   "label": "Alfa",
+   "label": "Alpha",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -61,7 +61,7 @@
   },
   {
    "id": "blendMode",
-   "label": "Modo de Mesclagem",
+   "label": "Blend Mode",
    "type": "choice",
    "default": 0,
    "options": [
@@ -117,7 +117,7 @@
   },
   {
    "id": "bendFrequency",
-   "label": "Frequência",
+   "label": "Frequency",
    "type": "float",
    "default": 50.0,
    "min": 0.0,
@@ -126,7 +126,7 @@
   },
   {
    "id": "bendPhase",
-   "label": "Fase",
+   "label": "Phase",
    "type": "float",
    "default": 0.0,
    "min": 0.0,

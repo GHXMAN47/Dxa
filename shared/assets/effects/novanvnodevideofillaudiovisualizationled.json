@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideofillaudiovisualizationled",
  "name": "Fill Audiovisualization Led (NV)",
- "category": "color",
+ "category": "generate",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Fill_AudioVisualization_led', decompiled do bundle .unity3d.",
  "params": [

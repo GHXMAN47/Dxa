@@ -1,7 +1,7 @@
 {
  "id": "novatcmir",
  "name": "Mir (Red Giant)",
- "category": "3d",
+ "category": "generate",
  "suite": "Red Giant",
  "description": "Procedural 3D landscape with camera fly-over, solid, wireframe and fog. Inspired by Trapcode Mir (noise terrain).",
  "params": [

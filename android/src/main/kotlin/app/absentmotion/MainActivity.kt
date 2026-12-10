@@ -599,7 +599,7 @@ class MainActivity : ComponentActivity() {
                         withContext(Dispatchers.Main) { addedEffects.confirmImported(items, store) }
                         reports += items.map { it.copy(bundledEffects = emptyMap()) }.mapNotNull {
                             afterImport()
-                            if (it.community?.preset == true && presets.adopt(store, it.id, templates::localize) != null) null.also { presetsAdded++ }
+                            if ((it.community?.preset == true || it.isPreset) && presets.adopt(store, it.id, templates::localize) != null) null.also { presetsAdded++ }
                             else if (!it.template) it else if (asProjects) it.copy(template = false) else templates.adopt(store, it.id, engine)?.let { id -> it.copy(id = id) } ?: it.copy(template = false)
                         }
                     } catch (e: kotlinx.coroutines.CancellationException) {

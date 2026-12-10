@@ -1,17 +1,17 @@
 {
  "id": "novabccrippledissolve",
  "name": "BCC Ripple Dissolve (Boris FX)",
- "category": "distort",
+ "category": "transition",
  "suite": "Boris FX",
  "description": "Boris Continuum's ripple transition: water rings that warp and light the layer while it fades away.",
  "params": [
   {
    "id": "animation",
-   "label": "Animação",
+   "label": "Animation",
    "type": "choice",
    "default": 1,
    "options": [
-    "Automática",
+    "Automatic",
     "Porcentagem"
    ]
   },
@@ -26,7 +26,7 @@
   },
   {
    "id": "center",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.5,
@@ -38,7 +38,7 @@
   },
   {
    "id": "radiusPeak",
-   "label": "Raio máximo",
+   "label": "Radius Peak",
    "type": "float",
    "default": 500.0,
    "min": 0.0,
@@ -47,7 +47,7 @@
   },
   {
    "id": "height",
-   "label": "Altura",
+   "label": "Height",
    "type": "float",
    "default": 30.0,
    "min": 0.0,
@@ -56,7 +56,7 @@
   },
   {
    "id": "perpHeight",
-   "label": "Altura perpendicular",
+   "label": "Height perpendicular",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -65,7 +65,7 @@
   },
   {
    "id": "waveWidth",
-   "label": "Largura da onda",
+   "label": "Width of Wave",
    "type": "float",
    "default": 50.0,
    "min": 2.0,
@@ -74,7 +74,7 @@
   },
   {
    "id": "widthIncrease",
-   "label": "Aumento da largura (%)",
+   "label": "Aumento of Width (%)",
    "type": "float",
    "default": 300.0,
    "min": -400.0,
@@ -83,7 +83,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 20.0,
    "min": -200.0,
@@ -92,7 +92,7 @@
   },
   {
    "id": "speedDecel",
-   "label": "Desaceleração",
+   "label": "Speed Decel",
    "type": "float",
    "default": 100.0,
    "min": -100.0,
@@ -101,7 +101,7 @@
   },
   {
    "id": "phase",
-   "label": "Fase",
+   "label": "Phase",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -128,7 +128,7 @@
   },
   {
    "id": "pinWidth",
-   "label": "Prender as bordas",
+   "label": "Prender the Edges",
    "type": "float",
    "default": 8.0,
    "min": 0.0,
@@ -137,7 +137,7 @@
   },
   {
    "id": "lightLevel",
-   "label": "Nível da luz",
+   "label": "Light Level",
    "type": "float",
    "default": 75.0,
    "min": 0.0,
@@ -146,13 +146,13 @@
   },
   {
    "id": "lightColor",
-   "label": "Cor da luz",
+   "label": "Color of Light",
    "type": "color",
    "default": "#ffffffff"
   },
   {
    "id": "lightWidth",
-   "label": "Largura da luz",
+   "label": "Width of Light",
    "type": "float",
    "default": 50.0,
    "min": 0.0,
@@ -161,7 +161,7 @@
   },
   {
    "id": "lightFocus",
-   "label": "Foco da luz",
+   "label": "Foco of Light",
    "type": "float",
    "default": -90.0,
    "min": -100.0,
@@ -170,7 +170,7 @@
   },
   {
    "id": "lightAngle",
-   "label": "Ângulo da luz",
+   "label": "Angle of Light",
    "type": "angle",
    "default": 55.0,
    "min": -3600.0,
@@ -179,7 +179,7 @@
   },
   {
    "id": "lightElevation",
-   "label": "Elevação da luz",
+   "label": "Light Elevation",
    "type": "float",
    "default": 75.0,
    "min": 0.0,
@@ -188,7 +188,7 @@
   },
   {
    "id": "applyMode",
-   "label": "Modo da luz",
+   "label": "Mode of Light",
    "type": "choice",
    "default": 1,
    "options": [
@@ -204,7 +204,7 @@
   },
   {
    "id": "dissolveDuration",
-   "label": "Duração da dissolução",
+   "label": "Dissolve Duration",
    "type": "float",
    "default": 60.0,
    "min": 0.0,
@@ -213,7 +213,7 @@
   },
   {
    "id": "heightScale",
-   "label": "Escala da altura",
+   "label": "Scale of Height",
    "type": "float",
    "default": 100.0,
    "min": 0.0,
@@ -222,7 +222,7 @@
   },
   {
    "id": "widthScale",
-   "label": "Escala da largura",
+   "label": "Scale of Width",
    "type": "float",
    "default": 100.0,
    "min": 0.0,
@@ -231,7 +231,7 @@
   },
   {
    "id": "speedScale",
-   "label": "Escala da velocidade",
+   "label": "Scale of Speed",
    "type": "float",
    "default": 100.0,
    "min": 0.0,

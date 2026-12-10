@@ -1,7 +1,7 @@
 {
  "id": "novamblooksfilmnegative",
  "name": "Looks: Film Negative (Red Giant)",
- "category": "color",
+ "category": "mbl",
  "suite": "Red Giant",
  "description": "Magic Bullet Looks' Film Negative tool: the color of a motion-picture negative (22 stocks), with temperature, tint, exposure, contrast, saturation, Vintage/Modern and the stock's grain.",
  "params": [

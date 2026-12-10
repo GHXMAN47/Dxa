@@ -1,13 +1,13 @@
 {
  "id": "novafisheye",
  "name": "Fisheye",
- "category": "3d",
+ "category": "distort",
  "suite": "Nova",
  "description": "A real ultra-wide lens with field of view in degrees — and the way back.",
  "params": [
   {
    "id": "mode",
-   "label": "Modo",
+   "label": "Mode",
    "type": "choice",
    "default": 0,
    "options": [
@@ -17,7 +17,7 @@
   },
   {
    "id": "fov",
-   "label": "Campo de visão",
+   "label": "Field of View",
    "type": "angle",
    "default": 120.0,
    "min": 20.0,
@@ -26,18 +26,18 @@
   },
   {
    "id": "projection",
-   "label": "Projeção",
+   "label": "Projection",
    "type": "choice",
    "default": 0,
    "options": [
     "Equidistante",
-    "Estereográfica",
-    "Ortográfica"
+    "Projection 2",
+    "Projection 3"
    ]
   },
   {
    "id": "zoom",
-   "label": "Aproximação",
+   "label": "Zoom",
    "type": "float",
    "default": 1.0,
    "min": 0.3,
@@ -58,7 +58,7 @@
   },
   {
    "id": "circular",
-   "label": "Recortar em círculo",
+   "label": "Crop in Circle",
    "type": "switch",
    "default": false
   },

@@ -1,7 +1,7 @@
 {
  "id": "novatojifractalwarp3",
  "name": "Fractal Warp (Alight Motion) [toji-fractalwarp3]",
- "category": "glitch",
+ "category": "procedural",
  "suite": "Alight Motion",
  "description": "Applies Fractwarp to the layer.",
  "params": [

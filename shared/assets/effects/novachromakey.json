@@ -1,19 +1,19 @@
 {
  "id": "novachromakey",
  "name": "Chroma Key",
- "category": "color",
+ "category": "keying",
  "suite": "Nova",
  "description": "Cuts out a colour — the green screen, with spill control.",
  "params": [
   {
    "id": "keyColor",
-   "label": "Cor do fundo",
+   "label": "Color of Background",
    "type": "color",
    "default": "#ff00b140"
   },
   {
    "id": "tolerance",
-   "label": "Tolerância",
+   "label": "Tolerance",
    "type": "float",
    "default": 0.3,
    "min": 0.0,
@@ -22,7 +22,7 @@
   },
   {
    "id": "softness",
-   "label": "Suavidade da borda",
+   "label": "Edge Softness",
    "type": "float",
    "default": 0.1,
    "min": 0.0,
@@ -40,7 +40,7 @@
   },
   {
    "id": "showMatte",
-   "label": "Ver o recorte",
+   "label": "Ver the Crop",
    "type": "switch",
    "default": false
   }

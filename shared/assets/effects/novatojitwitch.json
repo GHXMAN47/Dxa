@@ -1,7 +1,7 @@
 {
  "id": "novatojitwitch",
  "name": "Twitch (Alight Motion)",
- "category": "time",
+ "category": "blur",
  "suite": "Alight Motion",
  "description": "Shake-based blur with adjustable angle and amplitude.",
  "params": [

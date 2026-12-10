@@ -1,13 +1,13 @@
 {
  "id": "novaamblink",
  "name": "Blink (Alight Motion)",
- "category": "time",
+ "category": "opacity",
  "suite": "Alight Motion",
  "description": "Automatically adjusts the opacity of the layer, alternating between its normal value and zero over time (Alight Motion's Blink).",
  "params": [
   {
    "id": "freq",
-   "label": "Frequência",
+   "label": "Frequency",
    "type": "float",
    "default": 2.0,
    "min": 0.1,

@@ -1,13 +1,13 @@
 {
  "id": "novaunistipple",
  "name": "Stipple (Universe)",
- "category": "procedural",
+ "category": "stylize",
  "suite": "Red Giant",
  "description": "Jittered dots that grow in dark areas of the image.",
  "params": [
   {
    "id": "p_size",
-   "label": "Tamanho",
+   "label": "Size",
    "type": "float",
    "default": 7.0,
    "min": 3.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "amount",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.35,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "softness",
-   "label": "Suavidade",
+   "label": "Softness",
    "type": "float",
    "default": 0.15,
    "min": 0.0,
@@ -34,13 +34,13 @@
   },
   {
    "id": "dotColor",
-   "label": "Cor do ponto",
+   "label": "Color of Point",
    "type": "color",
    "default": "#ff000000"
   },
   {
    "id": "bgColor",
-   "label": "Cor do fundo",
+   "label": "Color of Background",
    "type": "color",
    "default": "#ffffffff"
   }

@@ -1,7 +1,7 @@
 {
  "id": "novatojicrossfadenoisewipe",
  "name": "Crossfade Noise Wipe (Alight Motion)",
- "category": "procedural",
+ "category": "keying",
  "suite": "Alight Motion",
  "description": "Horizontal crossfade to color driven by a procedural noise mask.",
  "params": [

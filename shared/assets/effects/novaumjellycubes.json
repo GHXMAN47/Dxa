@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "p_size",
-   "label": "Tamanho",
+   "label": "Size",
    "type": "float",
    "default": 20.0,
    "min": 4.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 2.0,
    "min": 0.0,

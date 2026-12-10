@@ -1,7 +1,7 @@
 {
  "id": "novatojinewlensflareshadertoy",
  "name": "New Lensflare (Alight Motion)",
- "category": "glow",
+ "category": "procedural",
  "suite": "Alight Motion",
  "description": "Lens flare port with controls matching New Lensflare UI.",
  "params": [

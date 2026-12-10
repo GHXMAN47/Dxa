@@ -1,13 +1,13 @@
 {
  "id": "novahandwritingreveal",
  "name": "Handwriting Reveal",
- "category": "stylize",
+ "category": "text",
  "suite": "Nova",
  "description": "Reveals the layer as if handwritten, with a glowing pen tip riding the stroke.",
  "params": [
   {
    "id": "p_duration",
-   "label": "Duração da escrita",
+   "label": "Duration",
    "type": "float",
    "default": 1.2,
    "min": 0.1,
@@ -16,7 +16,7 @@
   },
   {
    "id": "startDelay",
-   "label": "Começar depois de",
+   "label": "Start Delay",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "angle",
-   "label": "Direção da escrita",
+   "label": "Direction of escrita",
    "type": "angle",
    "default": 0.0,
    "min": -180.0,
@@ -40,7 +40,7 @@
   },
   {
    "id": "feather",
-   "label": "Suavidade da borda",
+   "label": "Edge Softness",
    "type": "float",
    "default": 0.03,
    "min": 0.0,
@@ -49,7 +49,7 @@
   },
   {
    "id": "wobble",
-   "label": "Irregularidade do traço",
+   "label": "Wobble",
    "type": "float",
    "default": 0.05,
    "min": 0.0,
@@ -58,7 +58,7 @@
   },
   {
    "id": "wobbleFreq",
-   "label": "Frequência da irregularidade",
+   "label": "Frequency of irregularidade",
    "type": "float",
    "default": 8.0,
    "min": 1.0,
@@ -73,13 +73,13 @@
   },
   {
    "id": "tipColor",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffffffff"
   },
   {
    "id": "tipSize",
-   "label": "Tamanho",
+   "label": "Size",
    "type": "float",
    "default": 0.035,
    "min": 0.0,
@@ -88,7 +88,7 @@
   },
   {
    "id": "tipIntensity",
-   "label": "Brilho",
+   "label": "Brightness",
    "type": "float",
    "default": 1.5,
    "min": 0.0,

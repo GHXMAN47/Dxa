@@ -1,7 +1,7 @@
 {
  "id": "novatojitimecode",
  "name": "Timecode (Alight Motion) [toji-timecode]",
- "category": "stylize",
+ "category": "text",
  "suite": "Alight Motion",
  "description": "Applies Timecode to the layer.",
  "params": [

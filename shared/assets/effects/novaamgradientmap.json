@@ -1,19 +1,19 @@
 {
  "id": "novaamgradientmap",
  "name": "Gradient Map (AM)",
- "category": "procedural",
+ "category": "generate",
  "suite": "Alight Motion",
  "description": "Maps colors in the layer onto a two-color gradient based on their lightness (Alight Motion's Gradient Map).",
  "params": [
   {
    "id": "color1",
-   "label": "Cor 1",
+   "label": "Color 1",
    "type": "color",
    "default": "#ffee5533"
   },
   {
    "id": "color2",
-   "label": "Cor 2",
+   "label": "Color 2",
    "type": "color",
    "default": "#ffffee88"
   }

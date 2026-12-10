@@ -19,7 +19,7 @@
   },
   {
    "id": "cells",
-   "label": "Quadros na largura",
+   "label": "Frames in Width",
    "type": "float",
    "default": 12.0,
    "min": 1.0,
@@ -28,7 +28,7 @@
   },
   {
    "id": "angle",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "angle",
    "default": 0.0,
    "min": -180.0,
@@ -37,7 +37,7 @@
   },
   {
    "id": "softness",
-   "label": "Suavidade da borda",
+   "label": "Edge Softness",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -46,13 +46,13 @@
   },
   {
    "id": "colorA",
-   "label": "Cor A",
+   "label": "Color the",
    "type": "color",
    "default": "#ffffffff"
   },
   {
    "id": "colorB",
-   "label": "Cor B",
+   "label": "Color B",
    "type": "color",
    "default": "#ff1b1d26"
   }

@@ -1,7 +1,7 @@
 {
  "id": "novatojiboxblur",
  "name": "Box Blur (Alight Motion)",
- "category": "3d",
+ "category": "blur",
  "suite": "Alight Motion",
  "description": "Blur the layer by averaging the colors of nearby pixels.",
  "params": [

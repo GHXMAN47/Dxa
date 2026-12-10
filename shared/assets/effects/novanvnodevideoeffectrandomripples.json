@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoeffectrandomripples",
  "name": "Random Ripples (NV)",
- "category": "procedural",
+ "category": "stylize",
  "suite": "Node Video",
  "description": "Drops falling at random spots and the ripples they make on the layer, simulated frame by frame (Node Video).",
  "params": [

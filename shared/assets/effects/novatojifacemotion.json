@@ -1,7 +1,7 @@
 {
  "id": "novatojifacemotion",
  "name": "Face Towards Motion (Alight Motion)",
- "category": "3d",
+ "category": "transform",
  "suite": "Alight Motion",
  "description": "Rotate to face in direction of motion.",
  "params": [

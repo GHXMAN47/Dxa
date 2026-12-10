@@ -1,7 +1,7 @@
 {
  "id": "novatojiswing2",
  "name": "Swing (Alight Motion) [toji-swing2]",
- "category": "3d",
+ "category": "transform",
  "suite": "Alight Motion",
  "description": "Applies Swing to the layer.",
  "params": [

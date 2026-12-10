@@ -1,7 +1,7 @@
 {
  "id": "novatojiblink2",
  "name": "Blink (Alight Motion) [toji-blink2]",
- "category": "time",
+ "category": "opacity",
  "suite": "Alight Motion",
  "description": "Applies Blink to the layer.",
  "params": [

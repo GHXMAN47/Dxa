@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoeffectblurspinblur",
  "name": "Effect Blur Spin Blur (NV)",
- "category": "time",
+ "category": "blur",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Effect_Blur_spin_blur', decompiled do bundle .unity3d.",
  "params": [

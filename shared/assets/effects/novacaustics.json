@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "scale",
-   "label": "Escala",
+   "label": "Scale",
    "type": "float",
    "default": 6.0,
    "min": 1.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 0.4,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -43,7 +43,7 @@
   },
   {
    "id": "lightColor",
-   "label": "Cor da luz",
+   "label": "Color of Light",
    "type": "color",
    "default": "#dff4ffff"
   }

@@ -1,7 +1,7 @@
 {
  "id": "novatojichannelmap",
  "name": "Channel Remap (RGBA)",
- "category": "color",
+ "category": "stylize",
  "suite": "Alight Motion",
  "description": "Applies Channelmap to the layer.",
  "params": [

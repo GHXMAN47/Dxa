@@ -1,13 +1,13 @@
 {
  "id": "novasplitblur",
  "name": "Split Blur",
- "category": "glitch",
+ "category": "blur",
  "suite": "Nova",
  "description": "A blur that splits into copies around each pixel, turning kaleidoscopic at higher strength.",
  "params": [
   {
    "id": "blurLevel",
-   "label": "Nível de desfoque",
+   "label": "Blur Level",
    "type": "float",
    "default": 24.0,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "splitCount",
-   "label": "Quantidade de divisões",
+   "label": "Split Count",
    "type": "float",
    "default": 6.0,
    "min": 2.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "splitsRotation",
-   "label": "Rotação das divisões",
+   "label": "Splits Rotation",
    "type": "angle",
    "default": 0.0,
    "min": -180.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "blend",
-   "label": "Mistura com original",
+   "label": "Mix with Original",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -43,7 +43,7 @@
   },
   {
    "id": "curveAmount",
-   "label": "Curva (brilho → distância)",
+   "label": "Curve (Brightness -> Distance)",
    "type": "float",
    "default": 1.0,
    "min": 0.1,
@@ -61,7 +61,7 @@
   },
   {
    "id": "colorSplit",
-   "label": "Separação de cor (fase RGB)",
+   "label": "Color Split",
    "type": "float",
    "default": 0.0,
    "min": 0.0,

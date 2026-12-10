@@ -1,13 +1,13 @@
 {
  "id": "novalightsweep",
  "name": "CC Light Sweep",
- "category": "glow",
+ "category": "color",
  "suite": "Nova",
  "description": "An oriented light band with directional alpha-edge highlights.",
  "params": [
   {
    "id": "center",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.5,
@@ -19,7 +19,7 @@
   },
   {
    "id": "direction",
-   "label": "Direção",
+   "label": "Direction",
    "type": "angle",
    "default": -30.0,
    "min": -180.0,
@@ -34,12 +34,12 @@
    "options": [
     "Linear",
     "Suave",
-    "Nítida"
+    "Shape 3"
    ]
   },
   {
    "id": "width",
-   "label": "Largura",
+   "label": "Width",
    "type": "float",
    "default": 0.09,
    "min": 0.001,
@@ -48,7 +48,7 @@
   },
   {
    "id": "sweepIntensity",
-   "label": "Intensidade do feixe",
+   "label": "Intensity of feixe",
    "type": "float",
    "default": 0.85,
    "min": 0.0,
@@ -57,7 +57,7 @@
   },
   {
    "id": "edgeIntensity",
-   "label": "Intensidade da borda",
+   "label": "Intensity of Edge",
    "type": "float",
    "default": 0.45,
    "min": 0.0,
@@ -66,7 +66,7 @@
   },
   {
    "id": "edgeThickness",
-   "label": "Espessura da borda",
+   "label": "Thickness of Edge",
    "type": "float",
    "default": 1.5,
    "min": 0.5,
@@ -75,18 +75,18 @@
   },
   {
    "id": "lightReception",
-   "label": "Recepção da luz",
+   "label": "Light Reception",
    "type": "choice",
    "default": 0,
    "options": [
     "Adicionar",
     "Compor",
-    "Recorte"
+    "Crop"
    ]
   },
   {
    "id": "lightColor",
-   "label": "Cor da luz",
+   "label": "Color of Light",
    "type": "color",
    "default": "#ffffffff"
   }

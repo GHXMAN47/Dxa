@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "p_size",
-   "label": "Tamanho",
+   "label": "Size",
    "type": "float",
    "default": 40.0,
    "min": 10.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "refracao",
-   "label": "Refração",
+   "label": "Refracao",
    "type": "float",
    "default": 0.15,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "edge",
-   "label": "Borda",
+   "label": "Edge",
    "type": "float",
    "default": 0.08,
    "min": 0.0,

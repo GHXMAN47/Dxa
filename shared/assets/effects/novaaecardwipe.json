@@ -1,7 +1,7 @@
 {
  "id": "novaaecardwipe",
  "name": "Card Wipe (After Effects)",
- "category": "repeat",
+ "category": "transition",
  "suite": "After Effects",
  "description": "Transition that flips the layer like stadium cards to reveal the back, matching After Effects.",
  "params": [

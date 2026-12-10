@@ -1,7 +1,7 @@
 {
  "id": "novatojihalftonedots",
  "name": "Halftone pro (Alight Motion)",
- "category": "procedural",
+ "category": "color",
  "suite": "Alight Motion",
  "description": "Dot screen / halftone with angle, frequency and color controls.",
  "params": [

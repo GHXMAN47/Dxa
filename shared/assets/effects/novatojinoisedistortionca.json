@@ -1,7 +1,7 @@
 {
  "id": "novatojinoisedistortionca",
  "name": "Distort RGB (Alight Motion)",
- "category": "glitch",
+ "category": "procedural",
  "suite": "Alight Motion",
  "description": "Procedural noise distortion with Warp Blur and chromatic aberration.",
  "params": [

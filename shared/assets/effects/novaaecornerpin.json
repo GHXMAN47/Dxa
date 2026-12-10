@@ -1,7 +1,7 @@
 {
  "id": "novaaecornerpin",
  "name": "Corner Pin (After Effects)",
- "category": "3d",
+ "category": "transform",
  "suite": "After Effects",
  "description": "AE's Corner Pin: four corners to four free points via inverse bilinear. EXACT.",
  "params": [

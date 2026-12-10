@@ -1,7 +1,7 @@
 {
  "id": "novagradientramp",
  "name": "Gradient Ramp",
- "category": "procedural",
+ "category": "generate",
  "suite": "Nova",
  "description": "A linear or radial gradient generated in the layer.",
  "params": [
@@ -13,12 +13,12 @@
    "options": [
     "Linear",
     "Radial",
-    "Ângulo"
+    "Angle"
    ]
   },
   {
    "id": "startPoint",
-   "label": "Início",
+   "label": "Start",
    "type": "point",
    "default": [
     0.5,
@@ -42,19 +42,19 @@
   },
   {
    "id": "startColor",
-   "label": "Cor inicial",
+   "label": "Start Color",
    "type": "color",
    "default": "#ffffffff"
   },
   {
    "id": "endColor",
-   "label": "Cor final",
+   "label": "End Color",
    "type": "color",
    "default": "#ff000000"
   },
   {
    "id": "rampCurve",
-   "label": "Curva",
+   "label": "Curve",
    "type": "float",
    "default": 1.0,
    "min": 0.1,

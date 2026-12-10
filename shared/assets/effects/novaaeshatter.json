@@ -1,7 +1,7 @@
 {
  "id": "novaaeshatter",
  "name": "Shatter (After Effects)",
- "category": "3d",
+ "category": "distort",
  "suite": "After Effects",
  "description": "Blows the layer into extruded 3D pieces (bricks, glass, puzzle and 17 more patterns) with forces, physics and lighting, matching After Effects.",
  "params": [

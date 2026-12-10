@@ -1,25 +1,25 @@
 {
  "id": "novaumgradientflow",
  "name": "Gradient Flow (Ultra Motion)",
- "category": "procedural",
+ "category": "generate",
  "suite": "Ultra Motion",
  "description": "Animated gradient drifting like silk over the layer.",
  "params": [
   {
    "id": "colorA",
-   "label": "Cor A",
+   "label": "Color the",
    "type": "color",
    "default": "#ffff40bf"
   },
   {
    "id": "colorB",
-   "label": "Cor B",
+   "label": "Color B",
    "type": "color",
    "default": "#ff40bfff"
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 0.4,
    "min": 0.0,
@@ -28,7 +28,7 @@
   },
   {
    "id": "blend",
-   "label": "Mistura",
+   "label": "Mix",
    "type": "float",
    "default": 0.6,
    "min": 0.0,

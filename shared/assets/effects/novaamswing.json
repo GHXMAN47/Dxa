@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "freq",
-   "label": "Frequência",
+   "label": "Frequency",
    "type": "float",
    "default": 2.0,
    "min": 0.1,
@@ -16,7 +16,7 @@
   },
   {
    "id": "a1",
-   "label": "Ângulo 1",
+   "label": "Angle 1",
    "type": "angle",
    "default": -30.0,
    "min": -180.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "a2",
-   "label": "Ângulo 2",
+   "label": "Angle 2",
    "type": "angle",
    "default": 30.0,
    "min": -180.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "phase",
-   "label": "Fase",
+   "label": "Phase",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -43,12 +43,12 @@
   },
   {
    "id": "type",
-   "label": "Onda",
+   "label": "Wave",
    "type": "choice",
    "default": 0,
    "options": [
     "Seno",
-    "Triângulo"
+    "Type 2"
    ]
   }
  ],

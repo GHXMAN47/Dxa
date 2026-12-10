@@ -1,7 +1,7 @@
 {
  "id": "novatojiblocknoise",
  "name": "Block Noise (Alight Motion)",
- "category": "glitch",
+ "category": "procedural",
  "suite": "Alight Motion",
  "description": "Applies Blocknoise to the layer.",
  "params": [

@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "amount",
-   "label": "Força",
+   "label": "Strength",
    "type": "float",
    "default": 0.02,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "scale",
-   "label": "Escala",
+   "label": "Scale",
    "type": "float",
    "default": 4.0,
    "min": 0.5,
@@ -25,7 +25,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 0.4,
    "min": 0.0,
@@ -36,5 +36,8 @@
  "novaId": "nova.effect.capcut.noise.displace",
  "novaSourceSha256": "de08ef74dc10a21332a81ac44c66f414f3083522ae9c6641d7529c5536b1c6c8",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float amount;\nuniform float scale;\nuniform float speed;\nfloat hash(float2 p);\n float noise(float2 p);\n float hash(float2 p){\nreturn fract(sin(dot(p, float2(12.9898, 78.233)))*43758.5453);\n}\nfloat noise(float2 p){\nfloat2 i=floor(p);\nfloat2 f=fract(p);\nf=f*f*(3.0-2.0*f);\nreturn mix(mix(hash(i), hash(i+float2(1.0, 0.0)), f.x), mix(hash(i+float2(0.0, 1.0)), hash(i+float2(1.0, 1.0)), f.x), f.y);\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat t=time*speed;\nfloat nx=noise(uv*scale+float2(t, 0.0))-0.5;\nfloat ny=noise(uv*scale+float2(0.0, t)+17.1)-0.5;\n{\nfloat4 _nova_out=clamp(float4(unpremul(image.eval(clamp((clamp(uv+float2(nx, ny)*amount, float2(0.0), float2(1.0)))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
- "thumbnail": "thumb/novacapcutnoisedisplace.webp"
+ "thumbnail": "thumb/novacapcutnoisedisplace.webp",
+ "also": [
+  "capcut"
+ ]
 }

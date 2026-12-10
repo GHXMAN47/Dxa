@@ -1,7 +1,7 @@
 {
  "id": "novaumsynthwave",
  "name": "Synthwave (Ultra Motion)",
- "category": "repeat",
+ "category": "stylize",
  "suite": "Ultra Motion",
  "description": "Neon perspective grid plus pink horizon behind the layer.",
  "params": [
@@ -16,7 +16,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 0.3,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.8,
    "min": 0.0,
@@ -43,13 +43,13 @@
   },
   {
    "id": "lineColor",
-   "label": "Grade",
+   "label": "Grid",
    "type": "color",
    "default": "#ffff2fc8"
   },
   {
    "id": "skyColor",
-   "label": "Céu",
+   "label": "Sky Color",
    "type": "color",
    "default": "#ff2b0f55"
   }

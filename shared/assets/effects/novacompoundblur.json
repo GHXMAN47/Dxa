@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "maxBlur",
-   "label": "Desfoque máximo",
+   "label": "Max Blur",
    "type": "float",
    "default": 24.0,
    "min": 0.0,
@@ -20,22 +20,22 @@
    "type": "choice",
    "default": 0,
    "options": [
-    "Luminância",
-    "Alfa",
-    "Vermelho",
-    "Verde",
-    "Azul"
+    "Luminance",
+    "Alpha",
+    "Red",
+    "Green",
+    "Blue"
    ]
   },
   {
    "id": "invertBlur",
-   "label": "Inverter desfoque",
+   "label": "Invert Blur",
    "type": "switch",
    "default": false
   },
   {
    "id": "iterations",
-   "label": "Iterações",
+   "label": "Iterations",
    "type": "float",
    "default": 1.0,
    "min": 1.0,

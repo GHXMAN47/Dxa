@@ -1,13 +1,13 @@
 {
  "id": "novaamblockdissolvelegacy",
  "name": "Block Dissolve (legacy)",
- "category": "color",
+ "category": "keying",
  "suite": "Alight Motion",
  "description": "Alight Motion's old Block Dissolve, from projects made before its current version.",
  "params": [
   {
    "id": "amount",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.75,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "p_size",
-   "label": "Tamanho",
+   "label": "Size",
    "type": "float",
    "default": 10.0,
    "min": 1.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "seed",
-   "label": "Semente",
+   "label": "Seed",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -52,7 +52,7 @@
   },
   {
    "id": "offset",
-   "label": "Deslocamento",
+   "label": "Offset",
    "type": "point",
    "default": [
     0.0,

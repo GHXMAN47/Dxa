@@ -1,7 +1,7 @@
 {
  "id": "novamblooksgradexposure",
  "name": "Looks: Grad Exposure (Red Giant)",
- "category": "procedural",
+ "category": "mbl",
  "suite": "Red Giant",
  "description": "Magic Bullet Looks' Grad Exposure tool: exposure in stops falling off along a line, like a graduated filter in front of the lens.",
  "params": [

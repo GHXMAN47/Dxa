@@ -16,7 +16,7 @@
   },
   {
    "id": "offset",
-   "label": "Deslocamento",
+   "label": "Offset",
    "type": "float",
    "default": 0.0,
    "min": -0.2,

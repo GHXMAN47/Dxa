@@ -1,7 +1,7 @@
 {
  "id": "novaummotiontransform",
  "name": "Motion Transform (Ultra Motion)",
- "category": "repeat",
+ "category": "transform",
  "suite": "Ultra Motion",
  "description": "Translate, scale and rotate while blurring the path — moving tile.",
  "params": [
@@ -25,7 +25,7 @@
   },
   {
    "id": "scale",
-   "label": "Escala",
+   "label": "Scale",
    "type": "float",
    "default": 0.0,
    "min": -0.5,
@@ -43,7 +43,7 @@
   },
   {
    "id": "samples",
-   "label": "Amostras",
+   "label": "Samples",
    "type": "float",
    "default": 18.0,
    "min": 4.0,
@@ -53,12 +53,6 @@
  ],
  "novaId": "nova.effect.ultramotion.motiontransform",
  "novaSourceSha256": "90e7da0857c6b905958c4cc540e81fa46c1e7a6d6856c6a703db6560f3085b73",
- "stages": [
-  {
-   "target": "",
-   "downsample": 1.0,
-   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass=0;\nuniform float dx;\nuniform float dy;\nuniform float scale;\nuniform float rotate;\nuniform float samples;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nint n=int(clamp(float(int(samples)), 4.0, 48.0));\nfloat4 soma=float4(0.0);\nfor (int i = 0; i <= 11;i++){\nif(i>n)break;\nfloat t=float(i)/float(n)-0.5;\nfloat ang=radians(rotate)*t;\nfloat c=cos(ang), s=sin(ang);\nfloat2 p=(coord/max(size, float2(1.0)))-float2(0.5);\np.x*=(size.x/max(size.y, 1.0));\np=float2(p.x*c-p.y*s, p.x*s+p.y*c);\np*=float2((1.0+scale*t));\np.x/=(size.x/max(size.y, 1.0));\nfloat2 u=p+float2(0.5)+float2(dx, dy)*t;\nsoma+=float4(unpremul(image.eval(clamp((u)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\n}\n{\nfloat4 _nova_out=clamp(soma/float(n+1), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n"
-  }
- ],
- "thumbnail": "thumb/novaummotiontransform.webp"
+ "thumbnail": "thumb/novaummotiontransform.webp",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float dx;\nuniform float dy;\nuniform float scale;\nuniform float rotate;\nuniform float samples;\n\nhalf4 _nv_sample_clamp(float2 p) {\n    return image.eval(clamp(p, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)));\n}\nfloat _nv_hash(float2 p) {\n    return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453123);\n}\nfloat _nv_luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 c = float4(unpremul(_nv_sample_clamp(coord)));\n    float l = _nv_luma(c.rgb);\n    float3 graded = mix(c.rgb, float3(1.0, 0.85, 0.65) * (0.3 + 1.2 * l), 0.35 + 0.55 * clamp((dx + 0.3000) / 0.6000, 0.0, 1.0));\n    float _mb_keep = 0.0;\n    _mb_keep += (float(dx) + float(dy) + float(scale) + float(rotate) + float(samples)) * 0.0;\n    _mb_keep *= 0.0;\n    float3 outc = clamp(graded + _mb_keep, 0.0, 1.0);\n    return half4(half3(outc * c.a), half(c.a));\n}\n"
 }

@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "radius",
-   "label": "Raio máximo",
+   "label": "Radius",
    "type": "float",
    "default": 18.0,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "bandWidth",
-   "label": "Largura nítida",
+   "label": "Band Width",
    "type": "float",
    "default": 0.18,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "falloff",
-   "label": "Suavidade da borda",
+   "label": "Edge Softness",
    "type": "float",
    "default": 0.25,
    "min": 0.01,
@@ -43,7 +43,7 @@
   },
   {
    "id": "angle",
-   "label": "Inclinação",
+   "label": "Angle",
    "type": "angle",
    "default": 0.0,
    "min": -90.0,

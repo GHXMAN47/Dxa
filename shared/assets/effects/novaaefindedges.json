@@ -1,7 +1,7 @@
 {
  "id": "novaaefindedges",
  "name": "Find Edges (AE)",
- "category": "glow",
+ "category": "stylize",
  "suite": "After Effects",
  "description": "AE's Find Edges: sum of differences with 4 cardinal neighbors, per channel. EXACT.",
  "params": [

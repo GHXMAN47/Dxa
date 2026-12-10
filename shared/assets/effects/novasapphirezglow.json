@@ -1,7 +1,7 @@
 {
  "id": "novasapphirezglow",
  "name": "S_ZGlow (Boris FX)",
- "category": "glow",
+ "category": "color",
  "suite": "Boris FX",
  "description": "Sapphire's Z-Glow: light from the bright areas with near and far width and brightness, as in After Effects.",
  "params": [

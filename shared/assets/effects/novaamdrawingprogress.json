@@ -1,13 +1,13 @@
 {
  "id": "novaamdrawingprogress",
  "name": "Drawing Progress (Alight Motion)",
- "category": "stylize",
+ "category": "drawing",
  "suite": "Alight Motion",
  "description": "Trims the start and end of the layer's vector outline so it is drawn only partially (Alight Motion's Drawing Progress).",
  "params": [
   {
    "id": "start",
-   "label": "Início",
+   "label": "Start",
    "type": "float",
    "default": 0.0,
    "min": 0.0,

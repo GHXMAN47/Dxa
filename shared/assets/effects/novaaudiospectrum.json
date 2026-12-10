@@ -12,14 +12,14 @@
    "default": 0,
    "options": [
     "Barras",
-    "Onda",
+    "Wave",
     "Anel",
     "Espelhado"
    ]
   },
   {
    "id": "height",
-   "label": "Altura",
+   "label": "Height",
    "type": "float",
    "default": 0.35,
    "min": 0.02,
@@ -28,7 +28,7 @@
   },
   {
    "id": "barColor",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ff6fe3c4"
   },
@@ -43,7 +43,7 @@
   },
   {
    "id": "gapF",
-   "label": "Espaço entre elas",
+   "label": "Gap F",
    "type": "float",
    "default": 0.25,
    "min": 0.0,
@@ -82,13 +82,13 @@
   },
   {
    "id": "peakColor",
-   "label": "Cor do topo",
+   "label": "Color of Top",
    "type": "color",
    "default": "#ffffffff"
   },
   {
    "id": "glow",
-   "label": "Brilho",
+   "label": "Brightness",
    "type": "float",
    "default": 0.4,
    "min": 0.0,

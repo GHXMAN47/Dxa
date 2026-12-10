@@ -1,13 +1,13 @@
 {
  "id": "novaumheatflames",
  "name": "Heat Flames (Ultra Motion)",
- "category": "procedural",
+ "category": "stylize",
  "suite": "Ultra Motion",
  "description": "Procedural flames rising from the bottom of the layer.",
  "params": [
   {
    "id": "height",
-   "label": "Altura",
+   "label": "Height",
    "type": "float",
    "default": 0.5,
    "min": 0.1,
@@ -16,7 +16,7 @@
   },
   {
    "id": "turbulence",
-   "label": "Turbulência",
+   "label": "Turbulence",
    "type": "float",
    "default": 2.5,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 1.5,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 1.0,
    "min": 0.0,

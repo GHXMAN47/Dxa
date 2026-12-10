@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "sepiaMix",
-   "label": "Sépia",
+   "label": "Sepia Mix",
    "type": "float",
    "default": 0.85,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "grainStrength",
-   "label": "Grão",
+   "label": "Grain Strength",
    "type": "float",
    "default": 0.25,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "flickerStrength",
-   "label": "Cintilação",
+   "label": "Flicker Strength",
    "type": "float",
    "default": 0.1,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "scratchCount",
-   "label": "Arranhões",
+   "label": "Scratches",
    "type": "float",
    "default": 4.0,
    "min": 0.0,
@@ -43,7 +43,7 @@
   },
   {
    "id": "scratchFreq",
-   "label": "Troca de arranhão (Hz)",
+   "label": "Scratch Frequency",
    "type": "float",
    "default": 8.0,
    "min": 1.0,
@@ -52,7 +52,7 @@
   },
   {
    "id": "seed",
-   "label": "Semente",
+   "label": "Seed",
    "type": "float",
    "default": 0.0,
    "min": 0.0,

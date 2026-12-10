@@ -1,13 +1,13 @@
 {
  "id": "novachromaticbloom",
  "name": "Chromatic Bloom",
- "category": "glitch",
+ "category": "color",
  "suite": "Nova",
  "description": "Highlights bleeding with a chromatic fringe at the halo edge.",
  "params": [
   {
    "id": "threshold",
-   "label": "Limiar da luz",
+   "label": "Threshold of Light",
    "type": "float",
    "default": 0.7,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 1.2,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "chromaticSpread",
-   "label": "Separação de cor",
+   "label": "Chromatic Spread",
    "type": "float",
    "default": 0.4,
    "min": 0.0,

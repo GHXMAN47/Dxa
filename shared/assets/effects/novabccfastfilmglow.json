@@ -1,13 +1,13 @@
 {
  "id": "novabccfastfilmglow",
  "name": "BCC Fast Film Glow (Boris FX)",
- "category": "glow",
+ "category": "color",
  "suite": "Boris FX",
  "description": "Cheap, fast bloom with a warm film-like tint. Best-effort approximation, not a measured port.",
  "params": [
   {
    "id": "threshold",
-   "label": "Limiar",
+   "label": "Threshold",
    "type": "float",
    "default": 0.55,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "radius",
-   "label": "Raio",
+   "label": "Radius",
    "type": "float",
    "default": 18.0,
    "min": 1.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 1.0,
    "min": 0.0,

@@ -1,7 +1,7 @@
 {
  "id": "novatojihalftonelines",
  "name": "Halftone Lines (Alight Motion)",
- "category": "glow",
+ "category": "drawing",
  "suite": "Alight Motion",
  "description": "Applies Halftonelines to the layer.",
  "params": [

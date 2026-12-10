@@ -1,7 +1,7 @@
 {
  "id": "novaccparticleworld",
  "name": "CC Particle World (After Effects)",
- "category": "3d",
+ "category": "generate",
  "suite": "After Effects",
  "description": "After Effects' 3D particle system (CycoreFX): producer, physics, floor, 26 particle types and the composition's 3D camera, matching After Effects.",
  "params": [

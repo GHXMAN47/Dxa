@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "pivot",
-   "label": "Pivô",
+   "label": "Pivot",
    "type": "choice",
    "default": 3,
    "options": [
@@ -19,7 +19,7 @@
   },
   {
    "id": "amount",
-   "label": "Quantidade",
+   "label": "Amount",
    "type": "float",
    "default": 45.0,
    "min": -180.0,
@@ -28,7 +28,7 @@
   },
   {
    "id": "offset",
-   "label": "Deslocamento",
+   "label": "Offset",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -41,14 +41,14 @@
    "type": "choice",
    "default": 0,
    "options": [
-    "Único",
-    "Espelho",
+    "Bend Type 1",
+    "Mirror",
     "Reverso"
    ]
   },
   {
    "id": "texOffset",
-   "label": "Deslocamento da textura",
+   "label": "Offset of textura",
    "type": "point",
    "default": [
     0.0,
@@ -60,7 +60,7 @@
   },
   {
    "id": "texScale",
-   "label": "Escala da textura",
+   "label": "Scale of textura",
    "type": "point",
    "default": [
     1.0,
@@ -72,7 +72,7 @@
   },
   {
    "id": "texAngle",
-   "label": "Rotação da textura",
+   "label": "Rotation of textura",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,

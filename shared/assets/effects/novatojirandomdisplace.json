@@ -1,7 +1,7 @@
 {
  "id": "novatojirandomdisplace",
  "name": "Simplex Displace (Alight Motion) [toji-randomdisplace]",
- "category": "3d",
+ "category": "transform",
  "suite": "Alight Motion",
  "description": "Applies Simplexdisplace to the layer.",
  "params": [

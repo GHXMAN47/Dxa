@@ -1,7 +1,7 @@
 {
  "id": "novacapcutbarcode",
  "name": "Barcode (CapCut)",
- "category": "glitch",
+ "category": "stylize",
  "suite": "Nova",
  "description": "Horizontal barcode-like stripes.",
  "params": [
@@ -16,7 +16,7 @@
   },
   {
    "id": "rate",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 6.0,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "strength",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -36,5 +36,8 @@
  "novaId": "nova.effect.capcut.barcode",
  "novaSourceSha256": "7fa9e037e6a12a14ada4dd106e74f15949f5f8f3aaab77da3724d9756c9be2ca",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float rows;\nuniform float rate;\nuniform float strength;\nfloat hash(float2 p);\n float hash(float2 p){\nreturn fract(sin(dot(p, float2(12.9898, 78.233)))*43758.5453);\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat tick=floor(time*rate);\nfloat row=floor(uv.y*rows);\nfloat v=hash(float2(row, tick));\nuv.x=fract(uv.x+(v-0.5)*0.02*strength);\nfloat4 col=float4(unpremul(image.eval(clamp((uv)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat gate=smoothstep(0.4, 0.42, v)*strength;\ncol.rgb=mix(col.rgb, 1.0-col.rgb, float3(gate*0.3));\n{\nfloat4 _nova_out=clamp(col, float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
- "thumbnail": "thumb/novacapcutbarcode.webp"
+ "thumbnail": "thumb/novacapcutbarcode.webp",
+ "also": [
+  "capcut"
+ ]
 }

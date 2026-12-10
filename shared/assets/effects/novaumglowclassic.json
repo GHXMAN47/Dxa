@@ -1,13 +1,13 @@
 {
  "id": "novaumglowclassic",
  "name": "Classic Glow (Ultra Motion)",
- "category": "glow",
+ "category": "color",
  "suite": "Ultra Motion",
  "description": "Threshold plus Gaussian blur, added back — plain bloom.",
  "params": [
   {
    "id": "radius",
-   "label": "Raio",
+   "label": "Radius",
    "type": "float",
    "default": 10.0,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "threshold",
-   "label": "Limiar",
+   "label": "Threshold",
    "type": "float",
    "default": 0.55,
    "min": 0.0,

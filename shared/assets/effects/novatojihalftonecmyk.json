@@ -1,7 +1,7 @@
 {
  "id": "novatojihalftonecmyk",
  "name": "CMYK Halftone Dots (Alight Motion)",
- "category": "glow",
+ "category": "drawing",
  "suite": "Alight Motion",
  "description": "Applies Halftonedotscmyk to the layer.",
  "params": [

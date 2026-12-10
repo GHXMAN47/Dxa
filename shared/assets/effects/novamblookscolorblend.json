@@ -1,7 +1,7 @@
 {
  "id": "novamblookscolorblend",
  "name": "Looks: Color Blend (Red Giant)",
- "category": "color",
+ "category": "mbl",
  "suite": "Red Giant",
  "description": "Magic Bullet Looks' Color Blend tool: a color filter in front of the lens that multiplies the image by the color, in linear light.",
  "params": [

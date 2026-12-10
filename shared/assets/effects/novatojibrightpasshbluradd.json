@@ -1,7 +1,7 @@
 {
  "id": "novatojibrightpasshbluradd",
  "name": "Light streak (Alight Motion)",
- "category": "blur",
+ "category": "stylize",
  "suite": "Alight Motion",
  "description": "Single-pass port of multi-buffer bright-pass + horizontal blur + add (Shadertoy).",
  "params": [

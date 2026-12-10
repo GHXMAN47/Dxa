@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideomodelpageedge",
  "name": "Model Page Edge (NV)",
- "category": "glow",
+ "category": "stylize",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Model_page_edge', decompiled do bundle .unity3d.",
  "params": [

@@ -3,7 +3,7 @@
  "name": "Object Evolution (Alight Motion)",
  "category": "stylize",
  "suite": "Alight Motion",
- "description": "Can copy the setting like Transform, Stretching, Wipe, Color Blending and Inverter.",
+ "description": "Can copy the setting like Transform, Stretching, Wipe, Color Blending and Invert.",
  "params": [
   {
    "id": "posx",

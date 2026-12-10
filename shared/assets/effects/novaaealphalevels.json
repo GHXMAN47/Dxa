@@ -1,7 +1,7 @@
 {
  "id": "novaaealphalevels",
  "name": "Alpha Levels (After Effects)",
- "category": "color",
+ "category": "keying",
  "suite": "After Effects",
  "description": "Levels on the alpha channel only: input/output black and white with gamma. EXACT.",
  "params": [

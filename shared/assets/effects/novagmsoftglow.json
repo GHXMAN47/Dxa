@@ -1,7 +1,7 @@
 {
  "id": "novagmsoftglow",
  "name": "Soft Glow (Gold Motion)",
- "category": "glow",
+ "category": "color",
  "suite": "Gold Motion",
  "description": "A wide, soft halo that lifts the whole frame. Lower threshold than bloom, gentler falloff.",
  "params": [

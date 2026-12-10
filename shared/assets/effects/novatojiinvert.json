@@ -1,7 +1,7 @@
 {
  "id": "novatojiinvert",
  "name": "Invert (Alight Motion)",
- "category": "glitch",
+ "category": "color",
  "suite": "Alight Motion",
  "description": "Applies Invert to the layer.",
  "params": [

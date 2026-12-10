@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "radius",
-   "label": "Raio",
+   "label": "Radius",
    "type": "float",
    "default": 0.025,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "samples",
-   "label": "Amostras por lado",
+   "label": "Samples by lado",
    "type": "float",
    "default": 10.0,
    "min": 4.0,

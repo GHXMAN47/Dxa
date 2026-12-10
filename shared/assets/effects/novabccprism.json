@@ -1,13 +1,13 @@
 {
  "id": "novabccprism",
  "name": "BCC Prism (Boris FX)",
- "category": "glitch",
+ "category": "stylize",
  "suite": "Boris FX",
  "description": "Boris Continuum's Prism: the image repeated in many copies that drift, turn and change size, each with a color of the spectrum, as in After Effects.",
  "params": [
   {
    "id": "sampleCount",
-   "label": "Amostras",
+   "label": "Samples",
    "type": "float",
    "default": 100.0,
    "min": 3.0,
@@ -40,7 +40,7 @@
   },
   {
    "id": "startDepth",
-   "label": "Profundidade inicial",
+   "label": "Depth Start",
    "type": "float",
    "default": 1.02,
    "min": 0.001,
@@ -49,7 +49,7 @@
   },
   {
    "id": "endDepth",
-   "label": "Profundidade final",
+   "label": "Depth End",
    "type": "float",
    "default": 0.98,
    "min": 0.001,
@@ -58,7 +58,7 @@
   },
   {
    "id": "rotationCenter",
-   "label": "Centro da rotação",
+   "label": "Center of Rotation",
    "type": "point",
    "default": [
     0.5,
@@ -70,7 +70,7 @@
   },
   {
    "id": "startAngle",
-   "label": "Ângulo inicial",
+   "label": "Angle Start",
    "type": "angle",
    "default": 90.0,
    "min": -35999.0,
@@ -79,7 +79,7 @@
   },
   {
    "id": "endAngle",
-   "label": "Ângulo final",
+   "label": "Angle End",
    "type": "angle",
    "default": 90.0,
    "min": -35999.0,
@@ -88,7 +88,7 @@
   },
   {
    "id": "prismAmount",
-   "label": "Intensidade do prisma",
+   "label": "Intensity of prisma",
    "type": "float",
    "default": 100.0,
    "min": 0.0,
@@ -97,19 +97,19 @@
   },
   {
    "id": "shortColor",
-   "label": "Cor curta",
+   "label": "Color curta",
    "type": "color",
    "default": "#ff0000ff"
   },
   {
    "id": "midColor",
-   "label": "Cor do meio",
+   "label": "Color of Middle",
    "type": "color",
    "default": "#ff00ff00"
   },
   {
    "id": "longColor",
-   "label": "Cor longa",
+   "label": "Color longa",
    "type": "color",
    "default": "#ffff0000"
   },

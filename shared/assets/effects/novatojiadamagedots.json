@@ -1,7 +1,7 @@
 {
  "id": "novatojiadamagedots",
  "name": "Film Damage Dots (Alight Motion)",
- "category": "procedural",
+ "category": "stylize",
  "suite": "Alight Motion",
  "description": "Procedural film dust/damage dots with size, color, and frequency controls.",
  "params": [

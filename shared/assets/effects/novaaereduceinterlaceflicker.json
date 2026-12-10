@@ -1,7 +1,7 @@
 {
  "id": "novaaereduceinterlaceflicker",
  "name": "Reduce Interlace Flicker (After Effects)",
- "category": "time",
+ "category": "glitch",
  "suite": "After Effects",
  "description": "AE's Reduce Interlace Flicker: 1-2-1 vertical low-pass against interlace flicker. EXACT.",
  "params": [

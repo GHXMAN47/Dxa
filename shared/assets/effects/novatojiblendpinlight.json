@@ -1,7 +1,7 @@
 {
  "id": "novatojiblendpinlight",
  "name": "Blend/Hard Light (Alight Motion) [toji-blend-pin-light]",
- "category": "stylize",
+ "category": "transform",
  "suite": "Alight Motion",
  "description": "Blend/Hard Light effect.",
  "params": [

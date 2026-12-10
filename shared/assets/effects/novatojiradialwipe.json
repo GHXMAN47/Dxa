@@ -1,7 +1,7 @@
 {
  "id": "novatojiradialwipe",
  "name": "Radial Wipe (Alight Motion)",
- "category": "color",
+ "category": "keying",
  "suite": "Alight Motion",
  "description": "Applies Radialwipe to the layer.",
  "params": [

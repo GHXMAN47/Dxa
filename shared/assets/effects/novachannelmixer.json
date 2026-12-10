@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "rr",
-   "label": "do vermelho",
+   "label": "Red",
    "type": "float",
    "default": 1.0,
    "min": -1.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "p_rg",
-   "label": "do verde",
+   "label": "Green",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "rb",
-   "label": "do azul",
+   "label": "Blue",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "gr",
-   "label": "do vermelho",
+   "label": "Red",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -43,7 +43,7 @@
   },
   {
    "id": "gg",
-   "label": "do verde",
+   "label": "Green",
    "type": "float",
    "default": 1.0,
    "min": -1.0,
@@ -52,7 +52,7 @@
   },
   {
    "id": "p_gb",
-   "label": "do azul",
+   "label": "Blue",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -61,7 +61,7 @@
   },
   {
    "id": "br",
-   "label": "do vermelho",
+   "label": "Red",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -70,7 +70,7 @@
   },
   {
    "id": "bg",
-   "label": "do verde",
+   "label": "Green",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -79,7 +79,7 @@
   },
   {
    "id": "bb",
-   "label": "do azul",
+   "label": "Blue",
    "type": "float",
    "default": 1.0,
    "min": -1.0,
@@ -94,7 +94,7 @@
   },
   {
    "id": "preserveLuma",
-   "label": "Preservar o brilho",
+   "label": "Preserve the Brightness",
    "type": "switch",
    "default": true
   }

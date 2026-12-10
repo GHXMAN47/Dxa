@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideorendercommandblendmodemasking",
  "name": "Rendercommand  Blend Mode Masking (NV)",
- "category": "stylize",
+ "category": "opacity",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/RenderCommand__blend_mode_masking', decompiled do bundle .unity3d.",
  "params": [

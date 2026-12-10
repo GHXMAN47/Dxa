@@ -1,7 +1,7 @@
 {
  "id": "novasapphireautopaint",
  "name": "S_AutoPaint (Boris FX)",
- "category": "stylize",
+ "category": "drawing",
  "suite": "Boris FX",
  "description": "Sapphire's Auto Paint: turns the image into a painting of brush strokes that follow the edges, as in After Effects.",
  "params": [

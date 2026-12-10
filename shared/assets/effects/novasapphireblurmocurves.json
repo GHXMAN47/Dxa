@@ -1,7 +1,7 @@
 {
  "id": "novasapphireblurmocurves",
  "name": "S_BlurMoCurves (Boris FX)",
- "category": "time",
+ "category": "blur",
  "suite": "Boris FX",
  "description": "Sapphire's Blur Motion Curves: zoom, rotation and shift with motion blur taken from the curves themselves.",
  "params": [

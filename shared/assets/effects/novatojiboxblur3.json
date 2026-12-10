@@ -1,7 +1,7 @@
 {
  "id": "novatojiboxblur3",
  "name": "Box Blur (Alight Motion) [toji-boxblur3]",
- "category": "3d",
+ "category": "blur",
  "suite": "Alight Motion",
  "description": "Applies Box Blur to the layer.",
  "params": [

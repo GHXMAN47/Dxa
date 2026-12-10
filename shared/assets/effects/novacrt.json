@@ -16,7 +16,7 @@
   },
   {
    "id": "scanDepth",
-   "label": "Força das linhas",
+   "label": "Strength of Lines",
    "type": "float",
    "default": 0.35,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "bleed",
-   "label": "Sangramento de cor",
+   "label": "Sangramento of Color",
    "type": "float",
    "default": 1.5,
    "min": 0.0,
@@ -52,7 +52,7 @@
   },
   {
    "id": "vignette",
-   "label": "Vinheta",
+   "label": "Vignette",
    "type": "float",
    "default": 0.35,
    "min": 0.0,

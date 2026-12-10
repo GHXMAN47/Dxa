@@ -1,7 +1,7 @@
 {
  "id": "novamblooks4waycolor",
  "name": "Looks: 4-Way Color (Red Giant)",
- "category": "color",
+ "category": "mbl",
  "suite": "Red Giant",
  "description": "Magic Bullet Looks' 4-Way Color tool: a color and a saturation for the highlights, midtones and shadows, a Global for all of them, with exposure, contrast and the split between the ranges.",
  "params": [

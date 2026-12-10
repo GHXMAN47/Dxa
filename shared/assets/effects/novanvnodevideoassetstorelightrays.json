@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoassetstorelightrays",
  "name": "Light Rays (NV)",
- "category": "glow",
+ "category": "procedural",
  "suite": "Node Video",
  "description": "NodeVideo Asset Store effect 'light_rays', decompiled do bundle .unity3d.",
  "params": [

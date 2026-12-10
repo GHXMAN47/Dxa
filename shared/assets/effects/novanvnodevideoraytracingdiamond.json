@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoraytracingdiamond",
  "name": "Raytracing Diamond (NV)",
- "category": "stylize",
+ "category": "3d",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/RayTracing_diamond', decompiled do bundle .unity3d.",
  "params": [

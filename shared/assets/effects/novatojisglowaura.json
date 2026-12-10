@@ -1,7 +1,7 @@
 {
  "id": "novatojisglowaura",
  "name": "S_GlowAura (Boris FX) [toji-s_glow_aura]",
- "category": "glow",
+ "category": "color",
  "suite": "Boris FX",
  "description": "Radial colored aura lines that spiral around bright pixels, typically used for text effects.",
  "params": [

@@ -1,13 +1,13 @@
 {
  "id": "novaumcartoonoutline",
  "name": "Cartoon Outline (Ultra Motion)",
- "category": "glow",
+ "category": "drawing",
  "suite": "Ultra Motion",
  "description": "Sobel edge detector darkening lines in the layer.",
  "params": [
   {
    "id": "thickness",
-   "label": "Espessura",
+   "label": "Thickness",
    "type": "float",
    "default": 1.0,
    "min": 0.2,
@@ -16,7 +16,7 @@
   },
   {
    "id": "threshold",
-   "label": "Limiar",
+   "label": "Threshold",
    "type": "float",
    "default": 0.2,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "color",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ff000000"
   }

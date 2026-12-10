@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "center",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.5,
@@ -19,7 +19,7 @@
   },
   {
    "id": "radius",
-   "label": "Raio",
+   "label": "Radius",
    "type": "float",
    "default": 0.35,
    "min": 0.0,
@@ -28,7 +28,7 @@
   },
   {
    "id": "feather",
-   "label": "Suavidade",
+   "label": "Softness",
    "type": "float",
    "default": 0.15,
    "min": 0.0,
@@ -46,7 +46,7 @@
   },
   {
    "id": "tint",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffffffe6"
   }

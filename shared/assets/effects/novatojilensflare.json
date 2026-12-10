@@ -1,7 +1,7 @@
 {
  "id": "novatojilensflare",
  "name": "Lens Flare (Alight Motion)",
- "category": "glow",
+ "category": "generate",
  "suite": "Alight Motion",
  "description": "Applies Lensflare to the layer.",
  "params": [

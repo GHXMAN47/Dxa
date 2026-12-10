@@ -16,19 +16,19 @@
   },
   {
    "id": "usePos",
-   "label": "Posição",
+   "label": "Position",
    "type": "switch",
    "default": true
   },
   {
    "id": "useScale",
-   "label": "Escala",
+   "label": "Scale",
    "type": "switch",
    "default": true
   },
   {
    "id": "useAngle",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "switch",
    "default": true
   }

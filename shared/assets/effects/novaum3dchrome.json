@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "strength",
-   "label": "Força",
+   "label": "Strength",
    "type": "float",
    "default": 0.8,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "contrast",
-   "label": "Contraste",
+   "label": "Contrast",
    "type": "float",
    "default": 1.0,
    "min": 0.0,

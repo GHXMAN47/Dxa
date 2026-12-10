@@ -1,7 +1,7 @@
 {
  "id": "novatojihexrotate",
  "name": "Hex Rotate (Alight Motion)",
- "category": "distort",
+ "category": "transform",
  "suite": "Alight Motion",
  "description": "Applies Hexrotate to the layer.",
  "params": [

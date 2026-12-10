@@ -1,7 +1,7 @@
 {
  "id": "novagmlightsweep",
  "name": "Light Sweep (Gold Motion)",
- "category": "glow",
+ "category": "color",
  "suite": "Gold Motion",
  "description": "A moving diagonal band of light. Animate the position for a scan or reveal.",
  "params": [

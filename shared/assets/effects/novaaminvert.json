@@ -7,19 +7,19 @@
  "params": [
   {
    "id": "invertRed",
-   "label": "Inverter vermelho",
+   "label": "Invert Red",
    "type": "switch",
    "default": true
   },
   {
    "id": "invertGreen",
-   "label": "Inverter verde",
+   "label": "Invert Green",
    "type": "switch",
    "default": true
   },
   {
    "id": "invertBlue",
-   "label": "Inverter azul",
+   "label": "Invert Blue",
    "type": "switch",
    "default": true
   }

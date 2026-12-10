@@ -1,7 +1,7 @@
 {
  "id": "novasapphiretvdamage",
  "name": "S_TVDamage (Boris FX)",
- "category": "glitch",
+ "category": "distort",
  "suite": "Boris FX",
  "description": "Sapphire's TV Damage: scanlines, chroma shift, noise, vertical roll and tracking error combined. APPROXIMATE: not yet measured against After Effects.",
  "params": [

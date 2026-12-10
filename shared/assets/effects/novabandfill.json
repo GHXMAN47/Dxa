@@ -1,7 +1,7 @@
 {
  "id": "novabandfill",
  "name": "KO BandFill",
- "category": "procedural",
+ "category": "generate",
  "suite": "Nova",
  "description": "Linear, elliptical, rectangular, polygonal or angular bands that fill up: transitions, mattes and patterns.",
  "params": [

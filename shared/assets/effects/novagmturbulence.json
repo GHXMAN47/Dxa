@@ -1,7 +1,7 @@
 {
  "id": "novagmturbulence",
  "name": "Turbulence Displace (Gold Motion)",
- "category": "procedural",
+ "category": "distort",
  "suite": "Gold Motion",
  "description": "Displaces the image with animated fractal noise. The go-to organic wobble.",
  "params": [

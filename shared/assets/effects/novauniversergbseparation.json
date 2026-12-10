@@ -1,7 +1,7 @@
 {
  "id": "novauniversergbseparation",
  "name": "RGB Separation (Red Giant)",
- "category": "glitch",
+ "category": "distort",
  "suite": "Red Giant",
  "description": "Universe's RGB Separation: offset R, G and B channels by distance and angle — chromatic aberration, VHS, retro 3D. APPROXIMATE.",
  "params": [

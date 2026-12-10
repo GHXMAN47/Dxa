@@ -1,7 +1,7 @@
 {
  "id": "novatojiskexnxxgradientoverlay2new",
  "name": "[X] Gradient Overlay+ (Alight Motion)",
- "category": "procedural",
+ "category": "generate",
  "suite": "Alight Motion",
  "description": "Applies Gradientoverlay to the layer.",
  "params": [

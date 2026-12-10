@@ -1,7 +1,7 @@
 {
  "id": "novabccmagicsharp",
  "name": "BCC Magic Sharp (Boris FX)",
- "category": "blur",
+ "category": "stylize",
  "suite": "Boris FX",
  "description": "Boris Continuum's Magic Sharp: sharpening over up to four detail sizes that leaves strong edges and noise alone.",
  "params": [

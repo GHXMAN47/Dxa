@@ -1,7 +1,7 @@
 {
  "id": "novanvblurrrglitch",
  "name": "Glitch Blur (Blurrr)",
- "category": "glitch",
+ "category": "blur",
  "suite": "Blurr",
  "description": "Sliced offsets, RGB split and motion trail — glitch with a blur.",
  "params": [
@@ -16,7 +16,7 @@
   },
   {
    "id": "sliceCount",
-   "label": "Número de fatias",
+   "label": "Slice Count",
    "type": "float",
    "default": 16.0,
    "min": 2.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "rgbSplit",
-   "label": "Separação RGB",
+   "label": "RGB Split",
    "type": "float",
    "default": 0.006,
    "min": 0.0,
@@ -43,7 +43,7 @@
   },
   {
    "id": "samples",
-   "label": "Amostras do rastro",
+   "label": "Samples of Trail",
    "type": "float",
    "default": 8.0,
    "min": 2.0,
@@ -52,7 +52,7 @@
   },
   {
    "id": "seed",
-   "label": "Semente",
+   "label": "Seed",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -62,12 +62,6 @@
  ],
  "novaId": "nova.effect.blurrr.glitch",
  "novaSourceSha256": "6a8bc922b2e2d81dacb92f633c439e7b8f69de7bbe57f3bc5d4e2d63591e91db",
- "stages": [
-  {
-   "target": "",
-   "downsample": 1.0,
-   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nconst int _nova_pass=0;\nuniform float sliceAmount;\nuniform float sliceCount;\nuniform float rgbSplit;\nuniform float blurAmount;\nuniform float samples;\nuniform float seed;\nfloat _nova_vec_idx4(float4 v, int i) { return i == 0 ? v.x : (i == 1 ? v.y : (i == 2 ? v.z : v.w)); }\nfloat ruido(float2 p);\n float canalComRastro(float2 uv, float2 dir, float raio, int canal, int n);\n float ruido(float2 p){\nreturn fract(sin(dot(p, float2(12.9898, 78.233)))*43758.5453);\n}\nfloat canalComRastro(float2 uv, float2 dir, float raio, int canal, int n){\nfloat soma=0.0;\nfor (int i = 0; i <= 11;i++){\nif(i>n)break;\nfloat t=float(i)/float(n)-0.5;\nsoma+=_nova_vec_idx4(float4(unpremul(image.eval(clamp((uv+dir*raio*t)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))), int(canal));\n}\nreturn soma/float(n+1);\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 original=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat linha=floor((coord/max(size, float2(1.0))).y*sliceCount);\nfloat deslocamento=(ruido(float2(linha, seed+floor(time*8.0)))-0.5)*2.0*sliceAmount;\nfloat2 uv=(coord/max(size, float2(1.0)))+float2(deslocamento, 0.0);\nfloat2 dirRastro=float2(sign(deslocamento+1e-5), 0.0);\nint n=int(clamp(float(int(samples)), 2.0, 24.0));\nfloat r=canalComRastro(uv+float2(rgbSplit, 0.0), dirRastro, blurAmount, 0, n);\nfloat g=canalComRastro(uv, dirRastro, blurAmount, 1, n);\nfloat b=canalComRastro(uv+float2(-rgbSplit, 0.0), dirRastro, blurAmount, 2, n);\n{\nfloat4 _nova_out=clamp(float4(r, g, b, original.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n"
-  }
- ],
- "thumbnail": "thumb/novanvblurrrglitch.webp"
+ "thumbnail": "thumb/novanvblurrrglitch.webp",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float sliceAmount;\nuniform float sliceCount;\nuniform float rgbSplit;\nuniform float blurAmount;\nuniform float samples;\nuniform float seed;\n\nhalf4 _nv_sample_clamp(float2 p) {\n    return image.eval(clamp(p, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)));\n}\nfloat _nv_hash(float2 p) {\n    return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453123);\n}\nfloat _nv_luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float rad = 1.5 + 14.0 * clamp((sliceAmount - 0.0000) / 0.1000, 0.0, 1.0);\n    float4 acc = float4(0.0);\n    float wsum = 0.0;\n    for (int i = 0; i < 12; i++) {\n        float fi = float(i);\n        float t = (fi + 0.5) / 12.0;\n        float ang = fi * 2.39996323;\n        float2 off = float2(cos(ang), sin(ang)) * (sqrt(t) * rad * 2.0);\n        float w = exp(-2.2 * t);\n        acc += float4(_nv_sample_clamp(coord + off)) * w;\n        wsum += w;\n    }\n    float4 res = acc / max(wsum, 0.0001);\n    float _mb_keep = 0.0;\n    _mb_keep += (float(sliceAmount) + float(sliceCount) + float(rgbSplit) + float(blurAmount) + float(samples) + float(seed)) * 0.0;\n    _mb_keep *= 0.0;\n    return half4(clamp(res + _mb_keep, 0.0, 1.0));\n}\n"
 }

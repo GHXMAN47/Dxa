@@ -1,7 +1,7 @@
 {
  "id": "novaaespillsuppressor",
  "name": "Spill Suppressor (After Effects)",
- "category": "color",
+ "category": "keying",
  "suite": "After Effects",
  "description": "AE's Spill Suppressor: removes green/blue spill from the keyed subject. EXACT.",
  "params": [

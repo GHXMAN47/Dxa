@@ -1,7 +1,7 @@
 {
  "id": "novatojishake",
  "name": "Auto-Shake (Alight Motion) [toji-shake]",
- "category": "3d",
+ "category": "transform",
  "suite": "Alight Motion",
  "description": "Applies Shake to the layer.",
  "params": [

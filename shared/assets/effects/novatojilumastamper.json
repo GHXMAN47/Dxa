@@ -1,7 +1,7 @@
 {
  "id": "novatojilumastamper",
  "name": "Luma Stamper (Alight Motion)",
- "category": "color",
+ "category": "keying",
  "suite": "Alight Motion",
  "description": "Applies Luma Stamper to the layer.",
  "params": [

@@ -1,7 +1,7 @@
 {
  "id": "novatojitransform",
  "name": "Raster Transform (Alight Motion)",
- "category": "3d",
+ "category": "transform",
  "suite": "Alight Motion",
  "description": "Applies Raster Transform to the layer.",
  "params": [

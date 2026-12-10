@@ -1,7 +1,7 @@
 {
  "id": "novaaefastboxblur",
  "name": "Fast Box Blur (After Effects)",
- "category": "3d",
+ "category": "blur",
  "suite": "After Effects",
  "description": "AE's Fast Box Blur: 3 iterations of separable box — approximates Gaussian at N=3. EXACT for N=3 r=1.",
  "params": [

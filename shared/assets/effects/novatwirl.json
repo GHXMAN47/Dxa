@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "center",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.5,
@@ -19,7 +19,7 @@
   },
   {
    "id": "twist",
-   "label": "Torção",
+   "label": "Twist",
    "type": "angle",
    "default": 180.0,
    "min": -720.0,

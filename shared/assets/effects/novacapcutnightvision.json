@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "noise",
-   "label": "Ruido",
+   "label": "Noise",
    "type": "float",
    "default": 0.15,
    "min": 0.0,
@@ -18,5 +18,8 @@
  "novaId": "nova.effect.capcut.night.vision",
  "novaSourceSha256": "9e6fed34a01d6badf2ad390a6171b806b269eb13ae76fc24de8ff22986cbba92",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float noise;\nfloat hash(float2 p);\n float hash(float2 p){\nreturn fract(sin(dot(p, float2(12.9898, 78.233)))*43758.5453);\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat4 src=float4(unpremul(image.eval(clamp((uv)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat y=dot(src.rgb, float3(0.299, 0.587, 0.114));\ny=pow(y, 0.75)+0.1;\nfloat2 c=(uv-0.5)*float2((size.x/max(size.y, 1.0)), 1.0)*2.0;\nfloat vig=1.0-smoothstep(0.6, 1.3, length(c));\ny*=vig;\nfloat n=(hash(uv*size+time*50.0)-0.5)*noise;\ny+=n;\nfloat line=sin(uv.y*size.y*1.2)*0.5+0.5;\ny*=mix(1.0, line*0.4+0.7, 0.25);\nfloat3 col=float3(0.1, y*1.3, 0.1);\n{\nfloat4 _nova_out=clamp(float4(col, src.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
- "thumbnail": "thumb/novacapcutnightvision.webp"
+ "thumbnail": "thumb/novacapcutnightvision.webp",
+ "also": [
+  "capcut"
+ ]
 }

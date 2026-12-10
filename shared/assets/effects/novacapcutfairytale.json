@@ -1,13 +1,13 @@
 {
  "id": "novacapcutfairytale",
  "name": "Fairytale (CapCut)",
- "category": "color",
+ "category": "stylize",
  "suite": "Nova",
  "description": "Warm pastel look, CapCut-style fairytale.",
  "params": [
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "bloom",
-   "label": "Brilho",
+   "label": "Brightness",
    "type": "float",
    "default": 0.25,
    "min": 0.0,
@@ -36,5 +36,8 @@
  "novaId": "nova.effect.capcut.fairytale",
  "novaSourceSha256": "34d1473f53ea262ea0fec9c651cec21c9da6c84c811a898d20f3f4e40d3cb233",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float intensity;\nuniform float warmth;\nuniform float bloom;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 src=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat3 rgb=src.rgb;\nfloat3 warm=rgb*float3(1.08, 1.02, 0.92)+float3(0.04, 0.02, 0.0)*warmth;\nfloat y=dot(rgb, float3(0.299, 0.587, 0.114));\nfloat highlight=smoothstep(0.55, 1.0, y);\nfloat3 lifted=mix(warm, warm+float3(0.15, 0.10, 0.08), float3(highlight*bloom));\nfloat sat=mix(0.78, 1.05, y);\nfloat gray=dot(lifted, float3(0.299, 0.587, 0.114));\nfloat3 pastel=mix(float3(gray), lifted, float3(sat));\n{\nfloat4 _nova_out=clamp(float4(mix(rgb, pastel, float3(intensity)), src.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
- "thumbnail": "thumb/novacapcutfairytale.webp"
+ "thumbnail": "thumb/novacapcutfairytale.webp",
+ "also": [
+  "capcut"
+ ]
 }

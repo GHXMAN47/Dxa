@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideofillaudiovisualizationneonroom",
  "name": "Neon Room (NV)",
- "category": "glow",
+ "category": "generate",
  "suite": "Node Video",
  "description": "A tunnel of neon blocks pulsing with the audio — Node Video's Neon Room.",
  "params": [
@@ -34,7 +34,7 @@
   },
   {
    "id": "_space_x",
-   "label": "Espaço X",
+   "label": "Space X",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -43,7 +43,7 @@
   },
   {
    "id": "_space_y",
-   "label": "Espaço Y",
+   "label": "Space Y",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -52,7 +52,7 @@
   },
   {
    "id": "_space_z",
-   "label": "Espaço Z",
+   "label": "Space Z",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -61,13 +61,13 @@
   },
   {
    "id": "_colour",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffffcee8"
   },
   {
    "id": "_color_randomize",
-   "label": "Randomizar cor",
+   "label": "Randomizar Color",
    "type": "float",
    "default": 0.9,
    "min": 0.0,
@@ -76,7 +76,7 @@
   },
   {
    "id": "_phase",
-   "label": "Fase",
+   "label": "Phase",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -85,7 +85,7 @@
   },
   {
    "id": "_frequency",
-   "label": "Frequência",
+   "label": "Frequency",
    "type": "float",
    "default": 1.6,
    "min": 0.0,
@@ -94,7 +94,7 @@
   },
   {
    "id": "_intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.9,
    "min": 0.0,
@@ -103,18 +103,18 @@
   },
   {
    "id": "_blend_mode",
-   "label": "Modo de mesclagem",
+   "label": "Blend Mode",
    "type": "choice",
    "default": 0,
    "options": [
     "Sobrepor",
-    "Multiplicação",
+    "Blend Mode 2",
     "Adicionar"
    ]
   },
   {
    "id": "_bands_count",
-   "label": "Quantidade de bandas",
+   "label": "Amount of bandas",
    "type": "float",
    "default": 1024.0,
    "min": 3.0,
@@ -123,7 +123,7 @@
   },
   {
    "id": "_bands_shift",
-   "label": "Deslocamento das bandas",
+   "label": "Offset of bandas",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -178,6 +178,6 @@
  ],
  "novaId": "nv.effect.nodevideo-fill-audiovisualization-neon-room",
  "novaSourceSha256": "0f65549a829000e7798686245db4722dc741a28f2fe0dcc9d340e2f3ad892ba4",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _shape_x;\nuniform float _shape_y;\nuniform float _shape_z;\nuniform float _space_x;\nuniform float _space_y;\nuniform float _space_z;\nuniform half4 _colour;\nuniform float _color_randomize;\nuniform float _phase;\nuniform float _frequency;\nuniform float _intensity;\nuniform float _blend_mode;\nuniform float _bands_count;\nuniform float _bands_shift;\nuniform float startFreq;\nuniform float endFreq;\nuniform float bands;\nuniform float p_duration;\nuniform float offset;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat rad=4.0+36.0*clamp((_shape_x+1.0000)/2.0000, 0.0, 1.0);\nfloat _synth_gain=0.6+2.2*clamp((_shape_y+1.0000)/2.0000, 0.0, 1.0);\nfloat4 src=float4(_nv_sample_clamp(coord));\nfloat4 bloom=float4(0.0);\nfloat wsum=0.0;\nfor (int i = 0; i < 12;i++){\nfloat fi=float(i);\nfloat rf=(fi+0.5)/12.0;\nfloat ang=fi*2.39996323;\nfloat2 dir=float2(cos(ang), sin(ang));\nfloat w=exp(-1.5*rf*rf);\nfloat4 s=float4(_nv_sample_clamp(coord+dir*(rad*sqrt(rf))));\nbloom+=s*w;\nwsum+=w;\n}\nbloom/=float4(max(wsum, 0.0001));\nfloat3 glowCol=bloom.rgb*_colour.rgb*_synth_gain;\nfloat _mb_keep=0.0;\n_mb_keep+=(float(_shape_x)+float(_shape_y)+float(_shape_z)+float(_space_x)+float(_space_y)+float(_space_z)+(_colour.r+_colour.g+_colour.b+_colour.a)+float(_color_randomize))*0.0;\n_mb_keep+=(float(_phase)+float(_frequency)+float(_intensity)+float(_blend_mode)+float(_bands_count)+float(_bands_shift)+float(startFreq)+float(endFreq))*0.0;\n_mb_keep+=(float(bands)+float(p_duration)+float(offset))*0.0;\n_mb_keep*=0.0;\nfloat3 outRgb=clamp(src.rgb+glowCol*(1.0-src.rgb*0.35)+_mb_keep, float3(0.0), float3(1.0));\nfloat outA=clamp(max(src.a, bloom.a*min(_synth_gain, 1.0)), 0.0, 1.0);\nreturn half4(half3(outRgb), half(outA));\n}\n",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _shape_x;\nuniform float _shape_y;\nuniform float _shape_z;\nuniform float _space_x;\nuniform float _space_y;\nuniform float _space_z;\nuniform half4 _colour;\nuniform float _color_randomize;\nuniform float _phase;\nuniform float _frequency;\nuniform float _intensity;\nuniform float _blend_mode;\nuniform float _bands_count;\nuniform float _bands_shift;\nuniform float startFreq;\nuniform float endFreq;\nuniform float bands;\nuniform float p_duration;\nuniform float offset;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, _colour.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((_shape_x+1.0000)/2.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=(float(_shape_x)+float(_shape_y)+float(_shape_z)+float(_space_x)+float(_space_y)+float(_space_z)+(_colour.r+_colour.g+_colour.b+_colour.a)+float(_color_randomize))*0.0;\n_mb_keep+=(float(_phase)+float(_frequency)+float(_intensity)+float(_blend_mode)+float(_bands_count)+float(_bands_shift)+float(startFreq)+float(endFreq))*0.0;\n_mb_keep+=(float(bands)+float(p_duration)+float(offset))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
  "thumbnail": "thumb/novanvnodevideofillaudiovisualizationneonroom.webp"
 }

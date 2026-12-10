@@ -1,7 +1,7 @@
 {
  "id": "novauniedgeglow",
  "name": "uni.Edge Glow (Red Giant)",
- "category": "glow",
+ "category": "color",
  "suite": "Red Giant",
  "description": "Lights the edges of the image or text with a glow around them, in any color (Universe's Edge Glow).",
  "params": [

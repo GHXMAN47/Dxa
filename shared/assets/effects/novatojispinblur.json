@@ -1,7 +1,7 @@
 {
  "id": "novatojispinblur",
  "name": "Spin Blur (Alight Motion)",
- "category": "time",
+ "category": "blur",
  "suite": "Alight Motion",
  "description": "Spin Blur.",
  "params": [

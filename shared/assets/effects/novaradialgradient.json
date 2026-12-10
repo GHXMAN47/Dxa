@@ -1,13 +1,13 @@
 {
  "id": "novaradialgradient",
  "name": "Radial Gradient",
- "category": "procedural",
+ "category": "generate",
  "suite": "Nova",
  "description": "Two-color gradient from the center outward.",
  "params": [
   {
    "id": "centerAt",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.5,
@@ -19,13 +19,13 @@
   },
   {
    "id": "innerColor",
-   "label": "Cor do miolo",
+   "label": "Color of miolo",
    "type": "color",
    "default": "#ffffffff"
   },
   {
    "id": "outerColor",
-   "label": "Cor da borda",
+   "label": "Color of Edge",
    "type": "color",
    "default": "#ff000000"
   },
@@ -49,7 +49,7 @@
   },
   {
    "id": "power",
-   "label": "Curva",
+   "label": "Curve",
    "type": "float",
    "default": 1.0,
    "min": 0.2,
@@ -58,7 +58,7 @@
   },
   {
    "id": "aspectMix",
-   "label": "Forma (0 círculo, 1 elipse da tela)",
+   "label": "Forma (0 Circle, 1 elipse of tela)",
    "type": "float",
    "default": 0.0,
    "min": 0.0,

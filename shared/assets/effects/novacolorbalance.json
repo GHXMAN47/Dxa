@@ -16,7 +16,7 @@
   },
   {
    "id": "tint",
-   "label": "Matiz",
+   "label": "Hue",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "gammaValue",
-   "label": "Médios",
+   "label": "Gamma Value",
    "type": "float",
    "default": 1.0,
    "min": 0.2,
@@ -43,7 +43,7 @@
   },
   {
    "id": "gain",
-   "label": "Luzes",
+   "label": "Lights",
    "type": "float",
    "default": 1.0,
    "min": 0.0,

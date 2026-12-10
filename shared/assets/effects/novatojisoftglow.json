@@ -1,7 +1,7 @@
 {
  "id": "novatojisoftglow",
  "name": "Soft Glow (Alight Motion)",
- "category": "glow",
+ "category": "color",
  "suite": "Alight Motion",
  "description": "Applies Soft Glow to the layer.",
  "params": [

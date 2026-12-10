@@ -1,7 +1,7 @@
 {
  "id": "novatojilensdistoration",
  "name": "Lens Distortion (Alight Motion)",
- "category": "procedural",
+ "category": "distort",
  "suite": "Alight Motion",
  "description": "Simulates lens barrel/pincushion distortion.",
  "params": [

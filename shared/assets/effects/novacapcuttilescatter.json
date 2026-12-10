@@ -1,13 +1,13 @@
 {
  "id": "novacapcuttilescatter",
  "name": "Tile Scatter (CapCut)",
- "category": "glitch",
+ "category": "repeat",
  "suite": "Nova",
  "description": "Shuffled grid of tiles.",
  "params": [
   {
    "id": "p_size",
-   "label": "Tamanho",
+   "label": "Size",
    "type": "float",
    "default": 12.0,
    "min": 2.0,
@@ -27,5 +27,8 @@
  "novaId": "nova.effect.capcut.tile.scatter",
  "novaSourceSha256": "6c9888458a384541894973c352df7fd5647fd75544b48d469be53db47b9ab98f",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float p_size;\nuniform float amount;\nfloat hash(float2 p);\n float hash(float2 p){\nreturn fract(sin(dot(p, float2(12.9898, 78.233)))*43758.5453);\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 grid=float2(p_size, p_size*size.y/size.x);\nfloat2 cell=floor((coord/max(size, float2(1.0)))*grid);\nfloat2 frac=fract((coord/max(size, float2(1.0)))*grid);\nfloat2 offset=float2(hash(cell)-0.5, hash(cell+7.1)-0.5)*amount;\nfloat2 uv=(cell+0.5)/grid+offset+(frac-0.5)/grid;\n{\nfloat4 _nova_out=clamp(float4(unpremul(image.eval(clamp((clamp(uv, float2(0.0), float2(1.0)))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
- "thumbnail": "thumb/novacapcuttilescatter.webp"
+ "thumbnail": "thumb/novacapcuttilescatter.webp",
+ "also": [
+  "capcut"
+ ]
 }

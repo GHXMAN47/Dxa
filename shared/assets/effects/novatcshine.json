@@ -1,7 +1,7 @@
 {
  "id": "novatcshine",
  "name": "Shine (Red Giant)",
- "category": "glow",
+ "category": "stylize",
  "suite": "Red Giant",
  "description": "Light rays streaming from the bright parts of the image toward a source point. Inspired by Trapcode Shine.",
  "params": [

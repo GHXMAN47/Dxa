@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "conversionType",
-   "label": "Tipo de conversão",
+   "label": "Conversion Type",
    "type": "choice",
    "default": 0,
    "options": [
@@ -17,7 +17,7 @@
   },
   {
    "id": "interpolation",
-   "label": "Interpolação",
+   "label": "Interpolation",
    "type": "float",
    "default": 1.0,
    "min": 0.0,

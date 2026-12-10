@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "skew",
-   "label": "Inclinação",
+   "label": "Skew",
    "type": "float",
    "default": 0.04,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 1.5,
    "min": 0.0,
@@ -27,5 +27,8 @@
  "novaId": "nova.effect.capcut.rolling.shutter",
  "novaSourceSha256": "41e8df0504e80aa2ee39e833a774783069049cbdd66f62113c3292437b363878",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float skew;\nuniform float speed;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat phase=sin(time*speed);\nuv.x+=(uv.y-0.5)*skew*phase;\n{\nfloat4 _nova_out=clamp(float4(unpremul(image.eval(clamp((clamp(uv, float2(0.0), float2(1.0)))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
- "thumbnail": "thumb/novacapcutrollingshutter.webp"
+ "thumbnail": "thumb/novacapcutrollingshutter.webp",
+ "also": [
+  "capcut"
+ ]
 }

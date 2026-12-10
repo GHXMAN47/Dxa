@@ -34,7 +34,7 @@
   },
   {
    "id": "tint",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ff80ffc8"
   }

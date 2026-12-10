@@ -19,7 +19,11 @@ private val proceduralThumbCache = object : android.util.LruCache<String, Bitmap
     override fun sizeOf(key: String, value: BitmapDrawable): Int = 1
 }
 
-private val KNOWN_CATEGORIES = listOf("color", "blur", "distort", "stylize", "glitch", "3d", "procedural", "glow", "repeat", "time")
+private val KNOWN_CATEGORIES = listOf(
+    "color", "blur", "distort", "stylize", "keying", "procedural", "repeat",
+    "3d", "text", "mbl", "time", "transform", "drawing", "opacity",
+    "transition", "capcut", "generate", "glow", "glitch",
+)
 
 private val PALETTES: List<Pair<Int, Int>> = listOf(
     0xFFFF6B6B.toInt() to 0xFFFFD166.toInt(),

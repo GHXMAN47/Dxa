@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideouigradientbkg",
  "name": "Ui Gradient Bkg (NV)",
- "category": "procedural",
+ "category": "generate",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/UI_gradient_bkg', decompiled do bundle .unity3d.",
  "params": [

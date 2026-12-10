@@ -16,7 +16,7 @@
   },
   {
    "id": "tint",
-   "label": "Matiz (verde ↔ magenta)",
+   "label": "Tint (Green <-> Magenta)",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "keepLuma",
-   "label": "Manter o brilho",
+   "label": "Keep the Brightness",
    "type": "switch",
    "default": true
   }

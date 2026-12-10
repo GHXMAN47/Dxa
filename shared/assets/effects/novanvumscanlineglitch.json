@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.4,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "rgbShift",
-   "label": "Separação RGB",
+   "label": "RGB Shift",
    "type": "float",
    "default": 4.0,
    "min": 0.0,

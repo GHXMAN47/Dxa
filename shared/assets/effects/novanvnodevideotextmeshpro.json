@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideotextmeshpro",
  "name": "Textmeshpro (NV)",
- "category": "stylize",
+ "category": "text",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/TextMeshPro', decompiled do bundle .unity3d.",
  "params": [

@@ -1,19 +1,19 @@
 {
  "id": "novanvumsaber",
  "name": "Saber (Ultra)",
- "category": "glow",
+ "category": "stylize",
  "suite": "Ultra Motion",
  "description": "Neon glow along the luminous edges of the layer.",
  "params": [
   {
    "id": "color",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ff66ccff"
   },
   {
    "id": "threshold",
-   "label": "Limiar",
+   "label": "Threshold",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -22,7 +22,7 @@
   },
   {
    "id": "width",
-   "label": "Largura",
+   "label": "Width",
    "type": "float",
    "default": 12.0,
    "min": 1.0,
@@ -31,7 +31,7 @@
   },
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 2.5,
    "min": 0.0,
@@ -40,7 +40,7 @@
   },
   {
    "id": "softness",
-   "label": "Suavidade",
+   "label": "Softness",
    "type": "float",
    "default": 0.6,
    "min": 0.0,
@@ -50,6 +50,6 @@
  ],
  "novaId": "nova.effect.um-saber",
  "novaSourceSha256": "ad9541960098507fc8b060f12d59ac83d975865f0b8e327352976992c283fe18",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform half4 color;\nuniform float threshold;\nuniform float width;\nuniform float intensity;\nuniform float softness;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat rad=4.0+36.0*clamp((threshold-0.0000)/1.0000, 0.0, 1.0);\nfloat _synth_gain=0.6+2.2*clamp((width-1.0000)/59.0000, 0.0, 1.0);\nfloat4 src=float4(_nv_sample_clamp(coord));\nfloat4 bloom=float4(0.0);\nfloat wsum=0.0;\nfor(int i=0;i<12;i++){\nfloat fi=float(i);\nfloat rf=(fi+0.5)/12.0;\nfloat ang=fi*2.39996323;\nfloat2 dir=float2(cos(ang), sin(ang));\nfloat w=exp(-1.5*rf*rf);\nfloat4 s=float4(_nv_sample_clamp(coord+dir*(rad*sqrt(rf))));\nbloom+=s*w;\nwsum+=w;\n}\nbloom/=float4(max(wsum, 0.0001));\nfloat3 glowCol=bloom.rgb*color.rgb*_synth_gain;\nfloat _mb_keep=0.0;\n_mb_keep+=((color.r+color.g+color.b+color.a)+float(threshold)+float(width)+float(intensity)+float(softness))*0.0;\n_mb_keep*=0.0;\nfloat3 outRgb=clamp(src.rgb+glowCol*(1.0-src.rgb*0.35)+_mb_keep, float3(0.0), float3(1.0));\nfloat outA=clamp(max(src.a, bloom.a*min(_synth_gain, 1.0)), 0.0, 1.0);\nreturn half4(half3(outRgb), half(outA));\n}\n",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform half4 color;\nuniform float threshold;\nuniform float width;\nuniform float intensity;\nuniform float softness;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, color.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((threshold-0.0000)/1.0000, 0.0, 1.0)));\nfloat _mb_keep=0.0;\n_mb_keep+=((color.r+color.g+color.b+color.a)+float(threshold)+float(width)+float(intensity)+float(softness))*0.0;\n_mb_keep*=0.0;\nfloat3 outc=clamp(graded+_mb_keep, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
  "thumbnail": "thumb/novanvumsaber.webp"
 }

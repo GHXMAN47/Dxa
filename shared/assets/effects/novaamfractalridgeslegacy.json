@@ -19,7 +19,7 @@
   },
   {
    "id": "offs",
-   "label": "Deslocamento",
+   "label": "Offset",
    "type": "point",
    "default": [
     0.0,
@@ -31,7 +31,7 @@
   },
   {
    "id": "evolution",
-   "label": "Evolução",
+   "label": "Evolution",
    "type": "float",
    "default": 0.0,
    "min": -50.0,
@@ -40,7 +40,7 @@
   },
   {
    "id": "scale",
-   "label": "Escala",
+   "label": "Scale",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -58,7 +58,7 @@
   },
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 1.0,
    "min": 0.1,
@@ -67,7 +67,7 @@
   },
   {
    "id": "seed",
-   "label": "Semente",
+   "label": "Seed",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -76,13 +76,13 @@
   },
   {
    "id": "color1",
-   "label": "Cor 1",
+   "label": "Color 1",
    "type": "color",
    "default": "#ff000000"
   },
   {
    "id": "color2",
-   "label": "Cor 2",
+   "label": "Color 2",
    "type": "color",
    "default": "#ffffffff"
   },

@@ -1,13 +1,13 @@
 {
  "id": "novabevel",
  "name": "Bevel and Inner Shadow",
- "category": "glow",
+ "category": "stylize",
  "suite": "Nova",
  "description": "Raised edge on the alpha, with an inner shadow. Buttons, plates, frames.",
  "params": [
   {
    "id": "p_size",
-   "label": "Tamanho do chanfro",
+   "label": "Size of Bevel",
    "type": "float",
    "default": 0.02,
    "min": 0.002,
@@ -16,7 +16,7 @@
   },
   {
    "id": "depth",
-   "label": "Profundidade",
+   "label": "Depth",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "lightAngle",
-   "label": "Ângulo da luz",
+   "label": "Angle of Light",
    "type": "angle",
    "default": 135.0,
    "min": 0.0,
@@ -45,19 +45,19 @@
   },
   {
    "id": "lightColor",
-   "label": "Cor da luz",
+   "label": "Color of Light",
    "type": "color",
    "default": "#ffffffff"
   },
   {
    "id": "darkColor",
-   "label": "Cor da sombra",
+   "label": "Shadow Color",
    "type": "color",
    "default": "#ff000000"
   },
   {
    "id": "innerShadow",
-   "label": "Força",
+   "label": "Strength",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -66,7 +66,7 @@
   },
   {
    "id": "innerSize",
-   "label": "Distância",
+   "label": "Distance",
    "type": "float",
    "default": 0.025,
    "min": 0.002,
@@ -75,7 +75,7 @@
   },
   {
    "id": "innerGlow",
-   "label": "Brilho interno",
+   "label": "Inner Glow",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -84,7 +84,7 @@
   },
   {
    "id": "glowColor",
-   "label": "Cor do brilho",
+   "label": "Glow Color",
    "type": "color",
    "default": "#ffffe08a"
   }

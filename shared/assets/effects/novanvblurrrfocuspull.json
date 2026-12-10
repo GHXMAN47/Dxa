@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "radius",
-   "label": "Desfoque máx",
+   "label": "Radius",
    "type": "float",
    "default": 20.0,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "sharpArea",
-   "label": "Área nítida",
+   "label": "Sharp Area",
    "type": "float",
    "default": 0.2,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "center",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.5,

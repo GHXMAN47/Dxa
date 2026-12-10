@@ -1,7 +1,7 @@
 {
  "id": "novatojipolytrace",
  "name": "Polytrace Sampler (Alight Motion)",
- "category": "procedural",
+ "category": "distort",
  "suite": "Alight Motion",
  "description": "Grid-based centroid sampler with jittered points; no Shadertoy code.",
  "params": [

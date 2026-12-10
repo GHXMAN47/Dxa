@@ -1,13 +1,13 @@
 {
  "id": "novacrystallize",
  "name": "Crystallize",
- "category": "procedural",
+ "category": "stylize",
  "suite": "Nova",
  "description": "Breaks the image into cells, like stained glass.",
  "params": [
   {
    "id": "cellSize",
-   "label": "Tamanho da célula",
+   "label": "Cell Size",
    "type": "float",
    "default": 30.0,
    "min": 4.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "edgeColor",
-   "label": "Cor do contorno",
+   "label": "Outline Color",
    "type": "color",
    "default": "#ff000000"
   }

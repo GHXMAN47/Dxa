@@ -1,7 +1,7 @@
 {
  "id": "novamblookschannelmixer",
  "name": "Looks: Channel Mixer (Red Giant)",
- "category": "color",
+ "category": "mbl",
  "suite": "Red Giant",
  "description": "Magic Bullet Looks' Channel Mixer tool: each output channel is a mix of the image's red, green and blue — or all of them from a single mix, in black and white.",
  "params": [

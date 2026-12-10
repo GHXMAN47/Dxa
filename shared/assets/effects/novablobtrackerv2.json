@@ -11,29 +11,29 @@
    "type": "choice",
    "default": 1,
    "options": [
-    "Alfa",
-    "Luz clara",
-    "Luz escura",
-    "O que NÃO é a cor-chave",
-    "Vermelho",
-    "Verde",
-    "Azul",
-    "Saturação alta",
-    "Saturação baixa",
-    "Faixa de matiz",
-    "Borda",
+    "Alpha",
+    "Light clara",
+    "Light escura",
+    "Source 4",
+    "Red",
+    "Green",
+    "Blue",
+    "Saturation alta",
+    "Saturation baixa",
+    "Band of Hue",
+    "Edge",
     "Movimento"
    ]
   },
   {
    "id": "keyColor",
-   "label": "Cor-chave",
+   "label": "Color-chave",
    "type": "color",
    "default": "#ff00b140"
   },
   {
    "id": "hueStart",
-   "label": "Matiz — início",
+   "label": "Hue — Start",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -42,7 +42,7 @@
   },
   {
    "id": "hueEnd",
-   "label": "Matiz — fim",
+   "label": "Hue — fim",
    "type": "float",
    "default": 0.15,
    "min": 0.0,
@@ -60,7 +60,7 @@
   },
   {
    "id": "preBlur",
-   "label": "Desfoque antes (funde ruído)",
+   "label": "Blur antes (funde Noise)",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -69,7 +69,7 @@
   },
   {
    "id": "minArea",
-   "label": "Área mínima (% da tela)",
+   "label": "Min Area",
    "type": "float",
    "default": 0.0005,
    "min": 0.0,
@@ -83,19 +83,19 @@
    "default": 0,
    "options": [
     "Cantos",
-    "Retângulo inteiro",
+    "Rectangle inteiro",
     "Sem caixa"
    ]
   },
   {
    "id": "boxColor",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ff5ce1b6"
   },
   {
    "id": "boxWidth",
-   "label": "Espessura (% da altura)",
+   "label": "Thickness (% of Height)",
    "type": "float",
    "default": 0.3,
    "min": 0.05,
@@ -104,7 +104,7 @@
   },
   {
    "id": "cornerLen",
-   "label": "Tamanho do canto",
+   "label": "Size of canto",
    "type": "float",
    "default": 0.35,
    "min": 0.05,
@@ -113,7 +113,7 @@
   },
   {
    "id": "fillOpacity",
-   "label": "Opacidade do preenchimento",
+   "label": "Opacity of preenchimento",
    "type": "float",
    "default": 0.35,
    "min": 0.0,
@@ -122,13 +122,13 @@
   },
   {
    "id": "fillColor",
-   "label": "Cor do preenchimento",
+   "label": "Color of preenchimento",
    "type": "color",
    "default": "#ff5ce1b6"
   },
   {
    "id": "flicker",
-   "label": "Cintilação",
+   "label": "Flicker",
    "type": "float",
    "default": 0.15,
    "min": 0.0,
@@ -137,19 +137,19 @@
   },
   {
    "id": "marker",
-   "label": "Retículo",
+   "label": "Marker",
    "type": "choice",
    "default": 0,
    "options": [
     "Nenhum",
     "Cruz",
-    "Círculo",
+    "Circle",
     "Alvo"
    ]
   },
   {
    "id": "markerSize",
-   "label": "Tamanho",
+   "label": "Size",
    "type": "float",
    "default": 0.03,
    "min": 0.005,
@@ -158,13 +158,13 @@
   },
   {
    "id": "markerColor",
-   "label": "Cor do marcador",
+   "label": "Color of marcador",
    "type": "color",
    "default": "#ff5ce1b6"
   },
   {
    "id": "showLabel",
-   "label": "Mostrar rótulo",
+   "label": "Show Label",
    "type": "switch",
    "default": false
   },
@@ -175,14 +175,14 @@
    "default": 0,
    "options": [
     "ID",
-    "Área da caixa %",
+    "Label Data 2",
     "Coordenada X",
     "Coordenada X,Y"
    ]
   },
   {
    "id": "labelSize",
-   "label": "Tamanho do rótulo",
+   "label": "Label Size",
    "type": "float",
    "default": 0.03,
    "min": 0.01,
@@ -191,7 +191,7 @@
   },
   {
    "id": "labelColor",
-   "label": "Cor do rótulo",
+   "label": "Label Color",
    "type": "color",
    "default": "#ff5ce1b6"
   },
@@ -203,13 +203,13 @@
   },
   {
    "id": "trailColor",
-   "label": "Cor da trilha",
+   "label": "Color of trilha",
    "type": "color",
    "default": "#ff5ce1b6"
   },
   {
    "id": "trailWidth",
-   "label": "Espessura (% da altura)",
+   "label": "Thickness (% of Height)",
    "type": "float",
    "default": 0.2,
    "min": 0.02,
@@ -222,19 +222,19 @@
    "type": "choice",
    "default": 0,
    "options": [
-    "Nenhuma",
-    "Árvore geradora mínima"
+    "None",
+    "Topology 2"
    ]
   },
   {
    "id": "connColor",
-   "label": "Cor da linha",
+   "label": "Color of Line",
    "type": "color",
    "default": "#ff5ce1b6"
   },
   {
    "id": "connWidth",
-   "label": "Espessura da linha (% da altura)",
+   "label": "Thickness of Line (% of Height)",
    "type": "float",
    "default": 0.18,
    "min": 0.02,
@@ -258,7 +258,7 @@
   },
   {
    "id": "kpSize",
-   "label": "Tamanho",
+   "label": "Size",
    "type": "float",
    "default": 0.02,
    "min": 0.005,
@@ -267,13 +267,13 @@
   },
   {
    "id": "kpColor",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffff3b30"
   },
   {
    "id": "softness",
-   "label": "Suavidade",
+   "label": "Softness",
    "type": "float",
    "default": 0.1,
    "min": 0.0,
@@ -282,7 +282,7 @@
   },
   {
    "id": "maxArea",
-   "label": "Área máxima (% da tela)",
+   "label": "Max Area",
    "type": "float",
    "default": 0.8,
    "min": 0.01,
@@ -305,8 +305,8 @@
    "default": 0,
    "options": [
     "Normal",
-    "Máscara detectada",
-    "Só o HUD"
+    "Debug 2",
+    "Debug 3"
    ]
   }
  ],

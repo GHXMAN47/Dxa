@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "blend",
-   "label": "Quantidade de mistura",
+   "label": "Amount of Mix",
    "type": "float",
    "default": 1.0,
    "min": 0.0,

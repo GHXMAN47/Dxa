@@ -1,13 +1,13 @@
 {
  "id": "novabccraystextured",
  "name": "BCC Rays Textured (Boris FX)",
- "category": "glow",
+ "category": "procedural",
  "suite": "Boris FX",
  "description": "Boris Continuum's textured light rays: the bright parts of the layer cast rays from a light source, as in After Effects.",
  "params": [
   {
    "id": "lightSource",
-   "label": "Fonte de luz",
+   "label": "Font of Light",
    "type": "point",
    "default": [
     0.6,
@@ -19,7 +19,7 @@
   },
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 125.0,
    "min": 0.0,
@@ -37,19 +37,19 @@
   },
   {
    "id": "look",
-   "label": "Aparência",
+   "label": "Appearance",
    "type": "choice",
    "default": 0,
    "options": [
-    "Padrão",
+    "Look 1",
     "Personalizado",
     "Estendido 1",
     "Estendido 2",
-    "Brilho estendido",
+    "Brightness estendido",
     "Estender e contrair",
     "Justo",
     "Justo e estendido",
-    "Brilho justo"
+    "Brightness justo"
    ]
   },
   {
@@ -72,7 +72,7 @@
   },
   {
    "id": "holdoutRadius",
-   "label": "Raio de exclusão",
+   "label": "Holdout Radius",
    "type": "float",
    "default": 1.0,
    "min": -10000.0,
@@ -92,7 +92,7 @@
   },
   {
    "id": "textureAmount",
-   "label": "Quantidade da textura",
+   "label": "Amount of textura",
    "type": "float",
    "default": 75.0,
    "min": -2000.0,
@@ -101,7 +101,7 @@
   },
   {
    "id": "textureScale",
-   "label": "Escala da textura",
+   "label": "Scale of textura",
    "type": "float",
    "default": 15.0,
    "min": 1.0,
@@ -110,7 +110,7 @@
   },
   {
    "id": "textureBias",
-   "label": "Viés da textura",
+   "label": "Texture Bias",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -119,7 +119,7 @@
   },
   {
    "id": "flowRate",
-   "label": "Velocidade do fluxo",
+   "label": "Speed of fluxo",
    "type": "float",
    "default": 35.0,
    "min": -1000.0,
@@ -128,7 +128,7 @@
   },
   {
    "id": "flowDirection",
-   "label": "Direção do fluxo",
+   "label": "Direction of fluxo",
    "type": "angle",
    "default": 90.0,
    "min": -3600.0,
@@ -137,7 +137,7 @@
   },
   {
    "id": "morphStart",
-   "label": "Início da transformação",
+   "label": "Morph Start",
    "type": "float",
    "default": 0.0,
    "min": -1000.0,
@@ -146,7 +146,7 @@
   },
   {
    "id": "morphRate",
-   "label": "Velocidade da transformação",
+   "label": "Morph Rate",
    "type": "float",
    "default": 25.0,
    "min": -1000.0,
@@ -183,7 +183,7 @@
   },
   {
    "id": "shimmerIntensity",
-   "label": "Intensidade da cintilação",
+   "label": "Shimmer Intensity",
    "type": "float",
    "default": 60.0,
    "min": 0.0,
@@ -192,7 +192,7 @@
   },
   {
    "id": "shimmerDetail",
-   "label": "Detalhe da cintilação",
+   "label": "Shimmer Detail",
    "type": "float",
    "default": 40.0,
    "min": 0.0,
@@ -201,90 +201,90 @@
   },
   {
    "id": "colorMode",
-   "label": "Cor",
+   "label": "Color",
    "type": "choice",
    "default": 0,
    "options": [
     "Colorir",
-    "Máscara de luz"
+    "Color Mode 2"
    ]
   },
   {
    "id": "color1",
-   "label": "Cor 1",
+   "label": "Color 1",
    "type": "color",
    "default": "#ff101010"
   },
   {
    "id": "color2",
-   "label": "Cor 2",
+   "label": "Color 2",
    "type": "color",
    "default": "#ff801010"
   },
   {
    "id": "color3",
-   "label": "Cor 3",
+   "label": "Color 3",
    "type": "color",
    "default": "#ffeb3c00"
   },
   {
    "id": "color4",
-   "label": "Cor 4",
+   "label": "Color 4",
    "type": "color",
    "default": "#ffeb803c"
   },
   {
    "id": "color5",
-   "label": "Cor 5",
+   "label": "Color 5",
    "type": "color",
    "default": "#ffebeb80"
   },
   {
    "id": "color6",
-   "label": "Cor 6",
+   "label": "Color 6",
    "type": "color",
    "default": "#ffebebeb"
   },
   {
    "id": "applyMode",
-   "label": "Modo de aplicação",
+   "label": "Apply Mode",
    "type": "choice",
    "default": 2,
    "options": [
-    "Por trás",
+    "Apply Mode 1",
     "Nenhum",
     "Na frente",
     "Clarear",
     "Escurecer",
     "Multiplicar",
     "Tela",
-    "Diferença",
+    "Apply Mode 8",
     "Mais claro",
     "Mais escuro",
-    "Multiplicar em escala",
-    "Tela em escala",
-    "Diferença ×2",
-    "Diferença ×4",
+    "Multiplicar in Scale",
+    "Tela in Scale",
+    "Apply Mode 13",
+    "Apply Mode 14",
     "Somar",
     "Subtrair",
     "Sobrepor",
-    "Luz suave",
-    "Luz forte",
-    "Matiz",
-    "Saturação",
-    "Cor",
+    "Light suave",
+    "Light forte",
+    "Hue",
+    "Saturation",
+    "Color",
     "Luminosidade",
     "Boost Expo 1",
     "Boost Expo 2",
     "Boost Eq Power +",
-    "Boost Eq Power −",
+    "Boost Eq Power -",
     "Boost Bias",
     "50 50 Mix"
    ]
   },
   {
    "id": "sourceOpacity",
-   "label": "Opacidade da camada",
+   "label": "Opacity of Layer",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -293,7 +293,7 @@
   },
   {
    "id": "lightOpacity",
-   "label": "Opacidade da luz",
+   "label": "Opacity of Light",
    "type": "float",
    "default": 1.0,
    "min": 0.0,

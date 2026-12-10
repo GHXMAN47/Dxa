@@ -7,11 +7,11 @@
  "params": [
   {
    "id": "formatoDaTela",
-   "label": "Máscara",
+   "label": "Formato Da Tela",
    "type": "choice",
    "default": 1,
    "options": [
-    "Nenhuma",
+    "None",
     "Tiras verticais",
     "Tiras horizontais",
     "Pontos",
@@ -20,7 +20,7 @@
   },
   {
    "id": "forcaDaMascara",
-   "label": "Força da máscara",
+   "label": "Forca Da Mascara",
    "type": "float",
    "default": 0.75,
    "min": 0.0,
@@ -29,7 +29,7 @@
   },
   {
    "id": "pontoDeTela",
-   "label": "Tamanho do fósforo",
+   "label": "Ponto De Tela",
    "type": "float",
    "default": 3.0,
    "min": 1.0,
@@ -74,7 +74,7 @@
   },
   {
    "id": "forcaDoBrilho",
-   "label": "Força do halo",
+   "label": "Strength of halo",
    "type": "float",
    "default": 0.9,
    "min": 0.0,
@@ -92,7 +92,7 @@
   },
   {
    "id": "corte",
-   "label": "Corte de brilho",
+   "label": "Corte of Brightness",
    "type": "float",
    "default": 0.55,
    "min": 0.0,
@@ -101,7 +101,7 @@
   },
   {
    "id": "deslocamento",
-   "label": "Separação das cores",
+   "label": "Deslocamento",
    "type": "float",
    "default": 0.25,
    "min": 0.0,
@@ -119,16 +119,16 @@
   },
   {
    "id": "forcaDoReflexo",
-   "label": "Força do reflexo",
+   "label": "Strength of Reflection",
    "type": "float",
-   "default": 0.0,
+   "default": 0.5,
    "min": 0.0,
    "max": 2.0,
    "step": 0.01
   },
   {
    "id": "escalaDoReflexo",
-   "label": "Distância do reflexo",
+   "label": "Distance of Reflection",
    "type": "float",
    "default": 1.2,
    "min": 0.4,
@@ -137,13 +137,13 @@
   },
   {
    "id": "corDaTela",
-   "label": "Tinta do fósforo",
+   "label": "Cor Da Tela",
    "type": "color",
    "default": "#ffffffff"
   },
   {
    "id": "saturacao",
-   "label": "Saturação",
+   "label": "Saturation",
    "type": "float",
    "default": 1.15,
    "min": 0.0,
@@ -152,7 +152,7 @@
   },
   {
    "id": "vinheta",
-   "label": "Vinheta",
+   "label": "Vignette",
    "type": "float",
    "default": 0.3,
    "min": 0.0,
@@ -173,7 +173,7 @@
   },
   {
    "id": "varredura",
-   "label": "Velocidade da varredura",
+   "label": "Speed of varredura",
    "type": "float",
    "default": 0.35,
    "min": -3.0,
@@ -191,7 +191,7 @@
   },
   {
    "id": "suavidadeDoCorte",
-   "label": "Suavidade do corte",
+   "label": "Softness of corte",
    "type": "float",
    "default": 0.2,
    "min": 0.01,
@@ -200,19 +200,19 @@
   },
   {
    "id": "corDoBrilho",
-   "label": "Cor do halo",
+   "label": "Color of halo",
    "type": "color",
    "default": "#ffffffff"
   },
   {
    "id": "corDoHaloLargo",
-   "label": "Cor do halo largo",
+   "label": "Color of halo largo",
    "type": "color",
    "default": "#ffbbd6ff"
   },
   {
    "id": "foco",
-   "label": "Perda de foco nas bordas",
+   "label": "Perda of foco in Edges",
    "type": "float",
    "default": 0.35,
    "min": 0.0,
@@ -221,7 +221,7 @@
   },
   {
    "id": "anguloDaAberracao",
-   "label": "Direção",
+   "label": "Direction",
    "type": "angle",
    "default": 0.0,
    "min": -180.0,
@@ -230,13 +230,13 @@
   },
   {
    "id": "espelharReflexo",
-   "label": "Espelhar o reflexo",
+   "label": "Espelhar the Reflection",
    "type": "switch",
    "default": true
   },
   {
    "id": "gama",
-   "label": "Gama",
+   "label": "Gamma",
    "type": "float",
    "default": 1.0,
    "min": 0.4,

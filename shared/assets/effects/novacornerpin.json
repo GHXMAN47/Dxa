@@ -1,7 +1,7 @@
 {
  "id": "novacornerpin",
  "name": "Corner Pin",
- "category": "3d",
+ "category": "transform",
  "suite": "Nova",
  "description": "Drags the four corners — fits the layer onto a surface.",
  "params": [
@@ -55,7 +55,7 @@
   },
   {
    "id": "showOutside",
-   "label": "Mostrar fora do quadrilátero",
+   "label": "Show Outside",
    "type": "switch",
    "default": false
   }

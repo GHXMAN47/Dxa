@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideorendercommandblendtrans",
  "name": "Rendercommand  Blend Trans (NV)",
- "category": "stylize",
+ "category": "opacity",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/RenderCommand__blend_trans', decompiled do bundle .unity3d.",
  "params": [

@@ -1,7 +1,7 @@
 {
  "id": "novatojigrid",
  "name": "Grid (Alight Motion)",
- "category": "repeat",
+ "category": "generate",
  "suite": "Alight Motion",
  "description": "Applies Grid to the layer.",
  "params": [

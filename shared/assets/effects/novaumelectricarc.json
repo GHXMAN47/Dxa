@@ -1,7 +1,7 @@
 {
  "id": "novaumelectricarc",
  "name": "Electric Arc (Ultra Motion)",
- "category": "glow",
+ "category": "stylize",
  "suite": "Ultra Motion",
  "description": "Lightning between two points — procedural zigzag.",
  "params": [
@@ -31,7 +31,7 @@
   },
   {
    "id": "width",
-   "label": "Espessura",
+   "label": "Thickness",
    "type": "float",
    "default": 0.004,
    "min": 0.001,
@@ -49,7 +49,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 8.0,
    "min": 0.0,
@@ -58,7 +58,7 @@
   },
   {
    "id": "tint",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffb8e8ff"
   }

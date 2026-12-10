@@ -1,7 +1,7 @@
 {
  "id": "novatojidepthdisplacement",
  "name": "Depth Displacement (Alight Motion)",
- "category": "3d",
+ "category": "distort",
  "suite": "Alight Motion",
  "description": "Parallax displacement using a depth map with 3D-like controls.",
  "params": [

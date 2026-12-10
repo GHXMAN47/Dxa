@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "centerAt",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.5,
@@ -19,7 +19,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 0.6,
    "min": 0.05,
@@ -37,7 +37,7 @@
   },
   {
    "id": "ringWidth",
-   "label": "Largura do anel",
+   "label": "Width of Ring",
    "type": "float",
    "default": 0.08,
    "min": 0.01,
@@ -46,7 +46,7 @@
   },
   {
    "id": "strength",
-   "label": "Força da distorção",
+   "label": "Strength of Distortion",
    "type": "float",
    "default": 0.03,
    "min": 0.0,
@@ -55,7 +55,7 @@
   },
   {
    "id": "ringColor",
-   "label": "Cor do anel",
+   "label": "Color of Ring",
    "type": "color",
    "default": "#ffffffff"
   },

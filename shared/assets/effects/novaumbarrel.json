@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "k1",
-   "label": "Curva",
+   "label": "Curve",
    "type": "float",
    "default": 0.3,
    "min": -1.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "chroma",
-   "label": "Cromática",
+   "label": "Chromatic",
    "type": "float",
    "default": 0.015,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "center",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.5,

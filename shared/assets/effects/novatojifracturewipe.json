@@ -1,7 +1,7 @@
 {
  "id": "novatojifracturewipe",
  "name": "Fracture Wipe (Alight Motion)",
- "category": "procedural",
+ "category": "transition",
  "suite": "Alight Motion",
  "description": "A Voronoi-based transition effect that reveals a new layer through cracks.",
  "params": [

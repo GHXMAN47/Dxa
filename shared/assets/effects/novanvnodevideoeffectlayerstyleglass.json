@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoeffectlayerstyleglass",
  "name": "Effect Layer Style Glass (NV)",
- "category": "distort",
+ "category": "stylize",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Effect/layer_style_glass': turns the layer into glass that refracts what is behind it, with diffuse light and a specular shine on the edge.",
  "params": [

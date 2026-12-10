@@ -114,6 +114,8 @@ internal fun resolveNovaEffectDefinition(
         val lower = cleanId.lowercase(Locale.US)
         val stripped = lower
             .removePrefix("absent.")
+            .removePrefix("com.nv.node.video.")
+            .removePrefix("com.nv.")
             .removePrefix("com.")
             .removePrefix("nv.")
             .removePrefix("nv_")
@@ -133,6 +135,7 @@ internal fun resolveNovaEffectDefinition(
             expanded.add(c)
             expanded.add(c.removePrefix("nova"))
             expanded.add("nova$c")
+            expanded.add("novanv$c")
             expanded.add("novanvnodevideoeffect$c")
             expanded.add("novanvnodevideoassetstore$c")
         }
@@ -201,13 +204,19 @@ internal fun mergeNovaEffectWithDefinition(
             put("type", paramType)
             if (valAttr != null) put("value", valAttr)
         }
-        incoming.copy(name = "property", attrs = updatedAttrs)
+        val normalizedChildren = incoming.children.map { child ->
+            if (child.name == "keyframe") normalizeNovaKeyframe(child) else child
+        }
+        incoming.copy(name = "property", attrs = updatedAttrs, children = normalizedChildren)
     }.toMutableList()
     val knownNames = base.children.mapNotNull { it["name"] }.toSet()
     for ((name, extra) in incomingByName) {
-        if (name !in knownNames && (paramMap.containsKey(name) || extra.children.any { it.name == "kf" })) {
+        if (name !in knownNames && (paramMap.containsKey(name) || extra.children.any { it.name == "kf" || it.name == "keyframe" })) {
             val paramType = paramMap[name]?.type ?: extra["type"] ?: "float"
-            mergedChildren.add(extra.copy(name = "property", attrs = extra.attrs + ("name" to name) + ("type" to paramType)))
+            val normalizedChildren = extra.children.map { child ->
+                if (child.name == "keyframe") normalizeNovaKeyframe(child) else child
+            }
+            mergedChildren.add(extra.copy(name = "property", attrs = extra.attrs + ("name" to name) + ("type" to paramType), children = normalizedChildren))
         }
     }
     val extraAttrs = buildMap {
@@ -332,4 +341,227 @@ fun parseNovaPresetEffects(
     }
 
     return NovaPresetImportResult(effects = applied, matched = applied.size, skipped = skipped)
+}
+
+private fun normalizeNovaKeyframe(kf: XmlNode): XmlNode {
+    val tRaw = kf["t"] ?: kf["time"] ?: "0"
+    val tFloat = tRaw.toFloatOrNull() ?: 0f
+    // If time looks like milliseconds (> 60) or already normalized, keep; if small seconds/ms, preserve as string
+    val tNorm = kf["t"] ?: formatFloats(floatArrayOf(if (tFloat > 100f) tFloat / 1000f else tFloat))
+    val v = kf["v"] ?: kf["value"] ?: kf["val"] ?: "0"
+    val e = kf["e"] ?: kf["easing"]
+    val attrs = buildMap {
+        put("t", tNorm)
+        put("v", v)
+        if (!e.isNullOrBlank()) put("e", e)
+    }
+    return XmlNode("kf", attrs, emptyList())
+}
+
+private fun parseNovaTimeMs(raw: String?, defaultMs: Int): Int {
+    if (raw.isNullOrBlank()) return defaultMs
+    val f = raw.trim().toFloatOrNull() ?: return defaultMs
+    return if (raw.contains('.') && f in 0f..600f) (f * 1000f).toInt() else f.toInt()
+}
+
+internal fun isNovaProjectXml(root: XmlNode): Boolean =
+    root.name in setOf("project", "timeline", "nova", "nvproject") ||
+        root.children.any { it.name in setOf("timeline", "track", "clip", "node") }
+
+internal fun isNovaPresetXml(root: XmlNode): Boolean =
+    !isNovaProjectXml(root) && (
+        root.name in setOf("preset", "effect", "effects") ||
+            root["preset"] == "true" ||
+            root.children.any { it.name == "preset" || it.name == "effect" }
+        )
+
+private fun collectNovaClips(node: XmlNode, out: MutableList<XmlNode>) {
+    if (node.name in setOf("clip", "node", "layer", "shape", "text", "image", "video", "audio", "nullobj")) {
+        out.add(node)
+        return
+    }
+    for (child in node.children) {
+        collectNovaClips(child, out)
+    }
+}
+
+private fun convertNovaClipToLayer(
+    clip: XmlNode,
+    index: Int,
+    catalog: EffectCatalog,
+    defaultDurationMs: Int,
+    sceneWidth: Int,
+    sceneHeight: Int,
+): XmlNode {
+    val startMs = parseNovaTimeMs(clip["startTime"] ?: clip["start"] ?: clip["in"], 0).coerceAtLeast(0)
+    val durMs = parseNovaTimeMs(clip["duration"], defaultDurationMs).coerceAtLeast(1)
+    val endMs = parseNovaTimeMs(clip["endTime"] ?: clip["end"] ?: clip["out"], startMs + durMs).coerceAtLeast(startMs + 1)
+    val layerDuration = (endMs - startMs).coerceAtLeast(1)
+
+    val rawKind = (clip["type"] ?: clip["kind"] ?: clip.name).lowercase(Locale.US)
+    val tag = when (rawKind) {
+        "text", "title" -> "text"
+        "image", "photo", "sprite" -> "image"
+        "video" -> "video"
+        "audio", "sound" -> "audio"
+        "null", "nullobj", "group", "container" -> "nullobj"
+        else -> "shape"
+    }
+
+    val rawEffects = mutableListOf<XmlNode>()
+    collectEffectNodes(clip, rawEffects)
+    val resolvedEffects = rawEffects.mapNotNull { eff ->
+        val def = resolveNovaEffectDefinition(eff["id"] ?: eff["effectId"], eff["label"] ?: eff["name"], catalog)
+            ?: return@mapNotNull null
+        mergeNovaEffectWithDefinition(eff, def, layerDuration)
+    }
+
+    val transformChild = clip.children.firstOrNull { it.name == "transform" }
+    val transformChildren = mutableListOf<XmlNode>()
+    if (transformChild != null) {
+        for (c in transformChild.children) {
+            when (c.name) {
+                "location", "position", "pos" -> transformChildren.add(
+                    c.copy(name = "location", attrs = c.attrs + ("value" to (c["value"] ?: "${sceneWidth / 2f},${sceneHeight / 2f},0")), children = c.children.map { if (it.name == "keyframe") normalizeNovaKeyframe(it) else it }),
+                )
+                "scale", "rotation", "pivot", "opacity" -> transformChildren.add(
+                    c.copy(children = c.children.map { if (it.name == "keyframe") normalizeNovaKeyframe(it) else it }),
+                )
+            }
+        }
+    }
+    if (transformChildren.none { it.name == "location" }) {
+        transformChildren.add(0, XmlNode("location", mapOf("value" to "${sceneWidth / 2f},${sceneHeight / 2f},0"), emptyList()))
+    }
+    val dxaTransform = XmlNode("transform", emptyMap(), transformChildren)
+
+    val layerAttrs = buildMap {
+        put("id", clip["id"] ?: (index + 1).toString())
+        put("label", clip["name"] ?: clip["label"] ?: "Layer ${index + 1}")
+        put("startTime", startMs.toString())
+        put("endTime", endMs.toString())
+        if (tag == "shape") {
+            put("s", clip["s"] ?: ".rect")
+            put("fillType", clip["fillType"] ?: "color")
+        }
+        clip["src"]?.let { put("src", it) }
+        clip["text"]?.let { put("text", it) }
+    }
+
+    val children = buildList {
+        add(dxaTransform)
+        if (tag == "shape") {
+            add(XmlNode("property", mapOf("name" to "size", "type" to "vec2", "value" to "${sceneWidth / 2f},${sceneHeight / 2f}"), emptyList()))
+        }
+        addAll(resolvedEffects)
+    }
+    return XmlNode(tag, layerAttrs, children)
+}
+
+internal fun convertNovaProjectToScene(
+    root: XmlNode,
+    catalog: EffectCatalog,
+    titleFallback: String = "Nova Project",
+): Scene {
+    val width = (root["width"]?.toIntOrNull() ?: 1080).coerceIn(16, 16384)
+    val height = (root["height"]?.toIntOrNull() ?: 1920).coerceIn(16, 16384)
+    val fps = (root["fps"]?.toIntOrNull() ?: 30).coerceIn(1, 240)
+    val title = (root["title"] ?: root["name"] ?: titleFallback).ifBlank { titleFallback }
+    val explicitTotal = parseNovaTimeMs(root["totalTime"] ?: root["duration"], 0)
+
+    val clips = mutableListOf<XmlNode>()
+    collectNovaClips(root, clips)
+    val layers = if (clips.isNotEmpty()) {
+        clips.mapIndexed { idx, clip -> convertNovaClipToLayer(clip, idx, catalog, (explicitTotal.takeIf { it > 0 } ?: 5000), width, height) }
+    } else {
+        // Fallback: project root has direct <effect> nodes
+        val directEffects = mutableListOf<XmlNode>()
+        collectEffectNodes(root, directEffects)
+        val dur = explicitTotal.takeIf { it > 0 } ?: 5000
+        val resolved = directEffects.mapNotNull { eff ->
+            val def = resolveNovaEffectDefinition(eff["id"] ?: eff["effectId"], eff["label"] ?: eff["name"], catalog) ?: return@mapNotNull null
+            mergeNovaEffectWithDefinition(eff, def, dur)
+        }
+        listOf(
+            XmlNode(
+                "shape",
+                mapOf("id" to "1", "label" to title, "startTime" to "0", "endTime" to dur.toString(), "s" to ".rect", "fillType" to "color"),
+                listOf(
+                    XmlNode("transform", emptyMap(), listOf(XmlNode("location", mapOf("value" to "${width / 2f},${height / 2f},0"), emptyList()))),
+                    XmlNode("property", mapOf("name" to "size", "type" to "vec2", "value" to "${width / 2f},${height / 2f}"), emptyList()),
+                ) + resolved,
+            ),
+        )
+    }
+
+    val maxEnd = layers.maxOfOrNull { it["endTime"]?.toIntOrNull() ?: 0 } ?: 0
+    val totalTime = maxOf(explicitTotal, maxEnd, 1000)
+    val sceneNode = XmlNode(
+        "scene",
+        mapOf(
+            "title" to title,
+            "width" to width.toString(),
+            "height" to height.toString(),
+            "fps" to fps.toString(),
+            "totalTime" to totalTime.toString(),
+            "bgcolor" to (root["bgcolor"] ?: "#ff000000"),
+        ),
+        layers,
+    )
+    return Scene(sceneNode)
+}
+
+internal fun convertNovaPresetToScene(
+    root: XmlNode,
+    catalog: EffectCatalog,
+    titleFallback: String = "Nova Preset",
+): Scene {
+    val title = (root["title"] ?: root["name"] ?: titleFallback).ifBlank { titleFallback }
+    val dur = parseNovaTimeMs(root["totalTime"] ?: root["duration"], 3000).coerceAtLeast(1000)
+    val rawEffects = mutableListOf<XmlNode>()
+    collectEffectNodes(root, rawEffects)
+    val resolved = rawEffects.mapNotNull { eff ->
+        val def = resolveNovaEffectDefinition(eff["id"] ?: eff["effectId"], eff["label"] ?: eff["name"], catalog) ?: return@mapNotNull null
+        mergeNovaEffectWithDefinition(eff, def, dur)
+    }
+    val layer = XmlNode(
+        "shape",
+        mapOf("id" to "1", "label" to title, "startTime" to "0", "endTime" to dur.toString(), "s" to ".rect", "fillType" to "color"),
+        listOf(
+            XmlNode("transform", emptyMap(), listOf(XmlNode("location", mapOf("value" to "540,960,0"), emptyList()))),
+            XmlNode("property", mapOf("name" to "size", "type" to "vec2", "value" to "540,960"), emptyList()),
+        ) + resolved,
+    )
+    return Scene(
+        XmlNode(
+            "scene",
+            mapOf("title" to title, "width" to "1080", "height" to "1920", "fps" to "30", "totalTime" to dur.toString(), "preset" to "true"),
+            listOf(layer),
+        ),
+    )
+}
+
+internal fun parseNovaJsonPresetScene(
+    jsonText: String,
+    catalog: EffectCatalog,
+    titleFallback: String = "Nova Preset",
+): Scene? {
+    val (effects, _) = runCatching { parseJsonEffects(jsonText, catalog, 3000) }.getOrNull() ?: return null
+    if (effects.isEmpty()) return null
+    val title = runCatching { JSONObject(jsonText).optString("name").ifBlank { JSONObject(jsonText).optString("title") } }.getOrNull()?.ifBlank { titleFallback } ?: titleFallback
+    val layer = XmlNode(
+        "shape",
+        mapOf("id" to "1", "label" to title, "startTime" to "0", "endTime" to "3000", "s" to ".rect", "fillType" to "color"),
+        listOf(
+            XmlNode("transform", emptyMap(), listOf(XmlNode("location", mapOf("value" to "540,960,0"), emptyList()))),
+            XmlNode("property", mapOf("name" to "size", "type" to "vec2", "value" to "540,960"), emptyList()),
+        ) + effects,
+    )
+    return Scene(
+        XmlNode(
+            "scene",
+            mapOf("title" to title, "width" to "1080", "height" to "1920", "fps" to "30", "totalTime" to "3000", "preset" to "true"),
+            listOf(layer),
+        ),
+    )
 }

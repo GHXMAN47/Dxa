@@ -1,25 +1,25 @@
 {
  "id": "novaminimax",
  "name": "Minimax (After Effects)",
- "category": "color",
+ "category": "keying",
  "suite": "After Effects",
  "description": "After Effects' Minimax, step by step: erode, dilate, open and close. The tool for growing or choking a matte.",
  "params": [
   {
    "id": "operation",
-   "label": "Operação",
+   "label": "Operation",
    "type": "choice",
    "default": 1,
    "options": [
-    "Mínimo",
-    "Máximo",
-    "Mínimo e depois máximo",
-    "Máximo e depois mínimo"
+    "Operation 1",
+    "Operation 2",
+    "Operation 3",
+    "Operation 4"
    ]
   },
   {
    "id": "radius",
-   "label": "Raio",
+   "label": "Radius",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -28,21 +28,21 @@
   },
   {
    "id": "channel",
-   "label": "Canal",
+   "label": "Channel",
    "type": "choice",
    "default": 0,
    "options": [
-    "Cor",
-    "Alfa e cor",
-    "Vermelho",
-    "Verde",
-    "Azul",
-    "Alfa"
+    "Color",
+    "Alpha and Color",
+    "Red",
+    "Green",
+    "Blue",
+    "Alpha"
    ]
   },
   {
    "id": "direction",
-   "label": "Direção",
+   "label": "Direction",
    "type": "choice",
    "default": 0,
    "options": [
@@ -53,7 +53,7 @@
   },
   {
    "id": "dontShrinkEdges",
-   "label": "Não encolher nas bordas",
+   "label": "Dont Shrink Edges",
    "type": "switch",
    "default": false
   }

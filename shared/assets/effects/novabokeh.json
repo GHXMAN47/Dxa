@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "radius",
-   "label": "Raio",
+   "label": "Radius",
    "type": "float",
    "default": 0.04,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "blades",
-   "label": "Lâminas",
+   "label": "Blades",
    "type": "float",
    "default": 8.0,
    "min": 3.0,
@@ -43,7 +43,7 @@
   },
   {
    "id": "rim",
-   "label": "Perfil da borda",
+   "label": "Perfil of Edge",
    "type": "float",
    "default": -0.15,
    "min": -1.0,
@@ -52,7 +52,7 @@
   },
   {
    "id": "cateye",
-   "label": "Cat-eye (vinheta óptica)",
+   "label": "Cateye",
    "type": "float",
    "default": 0.3,
    "min": 0.0,
@@ -61,7 +61,7 @@
   },
   {
    "id": "chroma",
-   "label": "Franja cromática",
+   "label": "Franja Chromatic",
    "type": "float",
    "default": 0.25,
    "min": 0.0,
@@ -70,7 +70,7 @@
   },
   {
    "id": "boost",
-   "label": "Realce das luzes",
+   "label": "Realce of Lights",
    "type": "float",
    "default": 1.4,
    "min": 0.0,
@@ -79,7 +79,7 @@
   },
   {
    "id": "cut",
-   "label": "A partir de que brilho",
+   "label": "partir of que Brightness",
    "type": "float",
    "default": 0.7,
    "min": 0.0,
@@ -88,16 +88,16 @@
   },
   {
    "id": "useMap",
-   "label": "Força do mapa de profundidade",
+   "label": "Strength of mapa of Depth",
    "type": "float",
-   "default": 0.0,
+   "default": 0.35,
    "min": 0.0,
    "max": 1.0,
    "step": 0.01
   },
   {
    "id": "focusDistance",
-   "label": "Plano nítido (foco)",
+   "label": "Focus Distance",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -106,7 +106,7 @@
   },
   {
    "id": "nearFar",
-   "label": "Perto ↔ longe",
+   "label": "Near <-> Far",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -115,13 +115,13 @@
   },
   {
    "id": "quality",
-   "label": "Amostras",
+   "label": "Samples",
    "type": "choice",
    "default": 2,
    "options": [
     "Rascunho",
     "Bom",
-    "Máx"
+    "Quality 3"
    ]
   }
  ],

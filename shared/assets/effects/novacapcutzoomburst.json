@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "center",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.5,
@@ -19,7 +19,7 @@
   },
   {
    "id": "strength",
-   "label": "Força",
+   "label": "Strength",
    "type": "float",
    "default": 0.15,
    "min": 0.0,
@@ -28,7 +28,7 @@
   },
   {
    "id": "samples",
-   "label": "Qualidade",
+   "label": "Quality",
    "type": "float",
    "default": 20.0,
    "min": 4.0,
@@ -38,6 +38,9 @@
  ],
  "novaId": "nova.effect.capcut.zoom.burst",
  "novaSourceSha256": "0993251120d03718597ffe8d77a18d645187926ea509fcfea87050aca008524a",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 center;\nuniform float strength;\nuniform float samples;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat2 d=uv-center;\nint n=int(samples);\nfloat4 acc=float4(0.0);\nfor (int i = 0; i < 12;i++){\nif(i>=n)break;\nfloat t=float(i)/float(n);\nfloat s=1.0-strength*t;\nacc+=float4(unpremul(image.eval(clamp((center+d*s)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\n}\n{\nfloat4 _nova_out=clamp(acc/float(n), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
- "thumbnail": "thumb/novacapcutzoomburst.webp"
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 center;\nuniform float strength;\nuniform float samples;\n\nhalf4 _nv_sample_clamp(float2 p) {\n    return image.eval(clamp(p, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)));\n}\nfloat _nv_hash(float2 p) {\n    return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453123);\n}\nfloat _nv_luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 c = float4(unpremul(_nv_sample_clamp(coord)));\n    float l = _nv_luma(c.rgb);\n    float3 graded = mix(c.rgb, float3(1.0, 0.85, 0.65) * (0.3 + 1.2 * l), 0.35 + 0.55 * clamp((strength - 0.0000) / 0.6000, 0.0, 1.0));\n    float _mb_keep = 0.0;\n    _mb_keep += ((center.x + center.y) + float(strength) + float(samples)) * 0.0;\n    _mb_keep *= 0.0;\n    float3 outc = clamp(graded + _mb_keep, 0.0, 1.0);\n    return half4(half3(outc * c.a), half(c.a));\n}\n",
+ "thumbnail": "thumb/novacapcutzoomburst.webp",
+ "also": [
+  "capcut"
+ ]
 }

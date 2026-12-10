@@ -1,7 +1,7 @@
 {
  "id": "novaaeradialwipe",
  "name": "Radial Wipe (After Effects)",
- "category": "stylize",
+ "category": "transition",
  "suite": "After Effects",
  "description": "AE's Radial Wipe: angular sweep with center and direction. EXACT.",
  "params": [

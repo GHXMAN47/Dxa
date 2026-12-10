@@ -1,7 +1,7 @@
 {
  "id": "novatojifastboxblur",
  "name": "Fast Box Blur (Alight Motion)",
- "category": "3d",
+ "category": "blur",
  "suite": "Alight Motion",
  "description": "Fast Box Blur effect.",
  "params": [

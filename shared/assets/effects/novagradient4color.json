@@ -1,7 +1,7 @@
 {
  "id": "novagradient4color",
  "name": "4-Color Gradient",
- "category": "procedural",
+ "category": "generate",
  "suite": "Nova",
  "description": "Blends four colour points across the frame.",
  "params": [
@@ -19,7 +19,7 @@
   },
   {
    "id": "color1",
-   "label": "Cor 1",
+   "label": "Color 1",
    "type": "color",
    "default": "#ffff6b6b"
   },
@@ -37,7 +37,7 @@
   },
   {
    "id": "color2",
-   "label": "Cor 2",
+   "label": "Color 2",
    "type": "color",
    "default": "#ff4ecdc4"
   },
@@ -55,7 +55,7 @@
   },
   {
    "id": "color3",
-   "label": "Cor 3",
+   "label": "Color 3",
    "type": "color",
    "default": "#ffffd93d"
   },
@@ -73,13 +73,13 @@
   },
   {
    "id": "color4",
-   "label": "Cor 4",
+   "label": "Color 4",
    "type": "color",
    "default": "#ff6c5ce7"
   },
   {
    "id": "sharpness",
-   "label": "Nitidez da mistura",
+   "label": "Sharpness of Mix",
    "type": "float",
    "default": 0.3,
    "min": 0.0,

@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoassetstoredissolve",
  "name": "Dissolve (NV)",
- "category": "stylize",
+ "category": "transition",
  "suite": "Node Video",
  "description": "NodeVideo Asset Store effect 'dissolve', decompiled do bundle .unity3d.",
  "params": [

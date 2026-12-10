@@ -1,7 +1,7 @@
 {
  "id": "novableed",
  "name": "Bleed",
- "category": "distort",
+ "category": "stylize",
  "suite": "Nova",
  "description": "Turns text (or any shape) into dripping blood: falling drips, glossy body, bevel and reflections — After Effects' Bleed template.",
  "params": [

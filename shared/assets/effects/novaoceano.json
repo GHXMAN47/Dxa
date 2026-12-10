@@ -1,24 +1,24 @@
 {
  "id": "novaoceano",
  "name": "Ocean",
- "category": "procedural",
+ "category": "generate",
  "suite": "Nova",
  "description": "Realistic open sea: choppy waves, sky and sun reflections, foam, clouds and the layer mirrored on the water.",
  "params": [
   {
    "id": "camada",
-   "label": "Camada original",
+   "label": "Original Layer",
    "type": "choice",
    "default": 0,
    "options": [
     "Esconder",
     "Por cima",
-    "Por cima, com reflexo"
+    "cima, with Reflection"
    ]
   },
   {
    "id": "linhaDagua",
-   "label": "Linha d'água da camada",
+   "label": "Linha Dagua",
    "type": "float",
    "default": 0.62,
    "min": 0.0,
@@ -27,7 +27,7 @@
   },
   {
    "id": "reflexoDaCamada",
-   "label": "Força do reflexo",
+   "label": "Strength of Reflection",
    "type": "float",
    "default": 0.7,
    "min": 0.0,
@@ -36,7 +36,7 @@
   },
   {
    "id": "qualidade",
-   "label": "Qualidade",
+   "label": "Quality",
    "type": "choice",
    "default": 1,
    "options": [
@@ -47,7 +47,7 @@
   },
   {
    "id": "alturaDaCamera",
-   "label": "Altura",
+   "label": "Height",
    "type": "float",
    "default": 3.0,
    "min": 0.6,
@@ -56,7 +56,7 @@
   },
   {
    "id": "inclinacao",
-   "label": "Inclinação",
+   "label": "Inclinacao",
    "type": "angle",
    "default": -9.0,
    "min": -60.0,
@@ -83,7 +83,7 @@
   },
   {
    "id": "alturaDasOndas",
-   "label": "Altura",
+   "label": "Height",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -92,7 +92,7 @@
   },
   {
    "id": "tamanhoDasOndas",
-   "label": "Tamanho",
+   "label": "Size",
    "type": "float",
    "default": 1.0,
    "min": 0.25,
@@ -101,7 +101,7 @@
   },
   {
    "id": "agitacao",
-   "label": "Agitação",
+   "label": "Shake",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -110,7 +110,7 @@
   },
   {
    "id": "velocidade",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -119,7 +119,7 @@
   },
   {
    "id": "vento",
-   "label": "Direção do vento",
+   "label": "Direction of vento",
    "type": "angle",
    "default": 25.0,
    "min": -180.0,
@@ -137,19 +137,19 @@
   },
   {
    "id": "corDaAgua",
-   "label": "Cor do fundo",
+   "label": "Color of Background",
    "type": "color",
    "default": "#ff0b2a4a"
   },
   {
    "id": "corDaCrista",
-   "label": "Cor da crista",
+   "label": "Color of crista",
    "type": "color",
    "default": "#ff2f8f8a"
   },
   {
    "id": "sol",
-   "label": "Direção do sol",
+   "label": "Direction of Sun",
    "type": "angle",
    "default": 35.0,
    "min": -180.0,
@@ -158,7 +158,7 @@
   },
   {
    "id": "alturaDoSol",
-   "label": "Altura do sol",
+   "label": "Height of Sun",
    "type": "float",
    "default": 32.0,
    "min": 2.0,
@@ -167,7 +167,7 @@
   },
   {
    "id": "corDoCeu",
-   "label": "Cor do céu",
+   "label": "Cor Do Ceu",
    "type": "color",
    "default": "#ff2c6fd8"
   },
@@ -182,7 +182,7 @@
   },
   {
    "id": "velocidadeDasNuvens",
-   "label": "Velocidade das nuvens",
+   "label": "Speed of nuvens",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -191,7 +191,7 @@
   },
   {
    "id": "nevoa",
-   "label": "Névoa",
+   "label": "Fog",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -200,7 +200,7 @@
   },
   {
    "id": "exposicao",
-   "label": "Exposição",
+   "label": "Exposure",
    "type": "float",
    "default": 1.0,
    "min": 0.2,

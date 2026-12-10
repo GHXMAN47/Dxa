@@ -1,7 +1,7 @@
 {
  "id": "novatojispinblur2",
  "name": "Spin Blur (Alight Motion) [toji-spinblur2]",
- "category": "time",
+ "category": "blur",
  "suite": "Alight Motion",
  "description": "Applies Spin Blur to the layer.",
  "params": [

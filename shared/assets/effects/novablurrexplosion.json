@@ -1,13 +1,13 @@
 {
  "id": "novablurrexplosion",
  "name": "Explosion (Blurrr)",
- "category": "time",
+ "category": "distort",
  "suite": "Blurr",
  "description": "Radial zoom with flash and shake — cinematic impact.",
  "params": [
   {
    "id": "power",
-   "label": "Força",
+   "label": "Strength",
    "type": "float",
    "default": 0.25,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "flash",
-   "label": "Clarão",
+   "label": "Flash",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "center",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.5,

@@ -1,7 +1,7 @@
 {
  "id": "novatojichromakey",
  "name": "Chroma Key (Alight Motion)",
- "category": "color",
+ "category": "keying",
  "suite": "Alight Motion",
  "description": "Applies Chroma Key to the layer.",
  "params": [

@@ -1,7 +1,7 @@
 {
  "id": "novaccparticlesystemsii",
  "name": "CC Particle Systems II (After Effects)",
- "category": "procedural",
+ "category": "generate",
  "suite": "After Effects",
  "description": "After Effects' 2D particle system (CycoreFX): fountain, explosion, fire, vortex, 21 particle types, matching After Effects.",
  "params": [

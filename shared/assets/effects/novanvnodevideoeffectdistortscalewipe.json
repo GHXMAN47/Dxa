@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoeffectdistortscalewipe",
  "name": "Effect Distort Scale Wipe (NV)",
- "category": "distort",
+ "category": "transition",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Effect_Distort_scale_wipe', decompiled do bundle .unity3d.",
  "params": [

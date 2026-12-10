@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "hologramColor",
-   "label": "Cor do holograma",
+   "label": "Color of holograma",
    "type": "color",
    "default": "#66ddffff"
   },
@@ -22,7 +22,7 @@
   },
   {
    "id": "scanlineStrength",
-   "label": "Intensidade das scanlines",
+   "label": "Intensity of scanlines",
    "type": "float",
    "default": 0.6,
    "min": 0.0,
@@ -40,7 +40,7 @@
   },
   {
    "id": "interferenceSpeed",
-   "label": "Velocidade da interferência",
+   "label": "Interference Speed",
    "type": "float",
    "default": 0.4,
    "min": 0.0,
@@ -49,7 +49,7 @@
   },
   {
    "id": "edgeStrength",
-   "label": "Força da borda",
+   "label": "Strength of Edge",
    "type": "float",
    "default": 2.0,
    "min": 0.0,
@@ -67,7 +67,7 @@
   },
   {
    "id": "seed",
-   "label": "Semente",
+   "label": "Seed",
    "type": "float",
    "default": 0.0,
    "min": 0.0,

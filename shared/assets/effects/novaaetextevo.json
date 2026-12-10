@@ -1,7 +1,7 @@
 {
  "id": "novaaetextevo",
  "name": "TextEvo (After Effects)",
- "category": "stylize",
+ "category": "text",
  "suite": "After Effects",
  "description": "After Effects' Text Evo control: animates the text letter by letter through the animator's expressions. Draws nothing.",
  "params": [

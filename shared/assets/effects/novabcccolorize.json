@@ -1,7 +1,7 @@
 {
  "id": "novabcccolorize",
  "name": "BCC Colorize (Boris FX)",
- "category": "procedural",
+ "category": "color",
  "suite": "Boris FX",
  "description": "BCC's Colorize: recolors through three colors (dark, mid, light) based on luminance. APPROXIMATE.",
  "params": [

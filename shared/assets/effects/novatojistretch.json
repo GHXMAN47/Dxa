@@ -1,7 +1,7 @@
 {
  "id": "novatojistretch",
  "name": "Stretch (Alight Motion)",
- "category": "3d",
+ "category": "transform",
  "suite": "Alight Motion",
  "description": "Applies Stretch to the layer.",
  "params": [

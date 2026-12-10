@@ -1,7 +1,7 @@
 {
  "id": "novatojiblurmocurves",
  "name": "blurmocurves (Alight Motion)",
- "category": "repeat",
+ "category": "transform",
  "suite": "Alight Motion",
  "description": "Smooth transformation with optional tile displacement and blur.",
  "params": [

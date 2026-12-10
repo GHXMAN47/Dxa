@@ -1,7 +1,7 @@
 {
  "id": "novaaddgrain",
  "name": "Add Grain (After Effects)",
- "category": "procedural",
+ "category": "stylize",
  "suite": "After Effects",
  "description": "After Effects' Add Grain: film grain with size, color, shadow/highlight response and animation — the same grain as AE, pixel for pixel.",
  "params": [

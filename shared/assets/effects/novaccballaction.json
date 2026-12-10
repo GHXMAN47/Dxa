@@ -1,7 +1,7 @@
 {
  "id": "novaccballaction",
  "name": "CC Ball Action (After Effects)",
- "category": "repeat",
+ "category": "stylize",
  "suite": "After Effects",
  "description": "Turns the layer into a grid of 3D balls that rotate, twist and scatter (CycoreFX), matching After Effects.",
  "params": [

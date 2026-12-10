@@ -1,7 +1,7 @@
 {
  "id": "novasigvibrate",
  "name": "Vibrate",
- "category": "time",
+ "category": "distort",
  "suite": "Nova",
  "description": "The layer jitters randomly in X and Y, keyframeless (Signal preset).",
  "params": [

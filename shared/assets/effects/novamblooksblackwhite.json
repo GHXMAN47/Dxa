@@ -1,7 +1,7 @@
 {
  "id": "novamblooksblackwhite",
  "name": "Looks: Black & White (Red Giant)",
- "category": "color",
+ "category": "mbl",
  "suite": "Red Giant",
  "description": "Magic Bullet Looks' Black & White tool: black and white with a weight for each channel, like color filters in B&W photography.",
  "params": [

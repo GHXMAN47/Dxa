@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "levels",
-   "label": "Níveis",
+   "label": "Levels",
    "type": "float",
    "default": 4.0,
    "min": 2.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "scale",
-   "label": "Escala",
+   "label": "Scale",
    "type": "float",
    "default": 2.0,
    "min": 1.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "strength",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 1.0,
    "min": 0.0,

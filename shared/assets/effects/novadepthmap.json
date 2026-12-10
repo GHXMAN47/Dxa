@@ -11,21 +11,21 @@
    "type": "choice",
    "default": 0,
    "options": [
-    "Luminância",
-    "Vermelho",
-    "Verde",
-    "Azul"
+    "Luminance",
+    "Red",
+    "Green",
+    "Blue"
    ]
   },
   {
    "id": "invertDepth",
-   "label": "Inverter (branco = longe)",
+   "label": "Invert (branco = Far)",
    "type": "switch",
    "default": false
   },
   {
    "id": "cameraX",
-   "label": "Câmera X (px)",
+   "label": "Camera X (px)",
    "type": "float",
    "default": 0.0,
    "min": -300.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "cameraY",
-   "label": "Câmera Y (px)",
+   "label": "Camera Y (px)",
    "type": "float",
    "default": 0.0,
    "min": -300.0,
@@ -43,7 +43,7 @@
   },
   {
    "id": "strength",
-   "label": "Força da profundidade",
+   "label": "Strength of Depth",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -61,19 +61,19 @@
   },
   {
    "id": "edges",
-   "label": "Borda revelada",
+   "label": "Edge revelada",
    "type": "choice",
    "default": 3,
    "options": [
     "Transparente",
-    "Repetir",
+    "Repeat",
     "Espelhar",
     "Esticar"
    ]
   },
   {
    "id": "blurStrength",
-   "label": "Desfoque pela distância do foco (px)",
+   "label": "Blur pela Distance of foco (px)",
    "type": "float",
    "default": 4.0,
    "min": 0.0,
@@ -82,7 +82,7 @@
   },
   {
    "id": "fogAmount",
-   "label": "Quantidade",
+   "label": "Amount",
    "type": "float",
    "default": 0.35,
    "min": 0.0,
@@ -91,7 +91,7 @@
   },
   {
    "id": "fogColor",
-   "label": "Cor da névoa",
+   "label": "Color of Fog",
    "type": "color",
    "default": "#ffb0c4de"
   },

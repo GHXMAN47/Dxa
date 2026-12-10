@@ -1,13 +1,13 @@
 {
  "id": "novacapcutfuzzy",
  "name": "Fuzzy (CapCut)",
- "category": "blur",
+ "category": "stylize",
  "suite": "Nova",
  "description": "Diffuse fuzzy blur with mild chromatism.",
  "params": [
   {
    "id": "amount",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.6,
    "min": 0.0,
@@ -18,5 +18,8 @@
  "novaId": "nova.effect.capcut.fuzzy",
  "novaSourceSha256": "7ddc487fa7044707e603115e47bd4e616783857d3729220035229061648ee037",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float amount;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat2 ts=(1.0/max(size, float2(1.0)))*(amount*6.0);\nfloat4 acc=float4(0.0);\nacc+=float4(unpremul(image.eval(clamp((uv)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nacc+=float4(unpremul(image.eval(clamp((uv+float2(ts.x, 0.0))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nacc+=float4(unpremul(image.eval(clamp((uv+float2(-ts.x, 0.0))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nacc+=float4(unpremul(image.eval(clamp((uv+float2(0.0, ts.y))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nacc+=float4(unpremul(image.eval(clamp((uv+float2(0.0,-ts.y))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nacc+=float4(unpremul(image.eval(clamp((uv+ts)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nacc+=float4(unpremul(image.eval(clamp((uv-ts)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nacc+=float4(unpremul(image.eval(clamp((uv+float2(ts.x,-ts.y))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nacc+=float4(unpremul(image.eval(clamp((uv+float2(-ts.x, ts.y))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nacc/=float4(9.0);\nfloat cs=amount*0.004;\nacc.r=float4(unpremul(image.eval(clamp((uv+float2(cs, 0.0))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).r*0.4+acc.r*0.6;\nacc.b=float4(unpremul(image.eval(clamp((uv-float2(cs, 0.0))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).b*0.4+acc.b*0.6;\n{\nfloat4 _nova_out=clamp(acc, float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
- "thumbnail": "thumb/novacapcutfuzzy.webp"
+ "thumbnail": "thumb/novacapcutfuzzy.webp",
+ "also": [
+  "capcut"
+ ]
 }

@@ -16,7 +16,7 @@
   },
   {
    "id": "evolution",
-   "label": "Evolução",
+   "label": "Evolution",
    "type": "float",
    "default": 0.0,
    "min": 0.0,

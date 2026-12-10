@@ -1,7 +1,7 @@
 {
  "id": "novatojispillcleaner",
  "name": "Spill Suppressor (Alight Motion)",
- "category": "color",
+ "category": "keying",
  "suite": "Alight Motion",
  "description": "Applies Key Spill Cleaner to the layer.",
  "params": [

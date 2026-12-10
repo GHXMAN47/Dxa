@@ -16,7 +16,7 @@
   },
   {
    "id": "rotation",
-   "label": "Rotação",
+   "label": "Rotation",
    "type": "angle",
    "default": 0.0,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "softness",
-   "label": "Borrão nas costuras",
+   "label": "Blur in costuras",
    "type": "float",
    "default": 0.008,
    "min": 0.0,
@@ -43,7 +43,7 @@
   },
   {
    "id": "center",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.5,

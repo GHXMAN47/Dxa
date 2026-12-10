@@ -1,7 +1,7 @@
 {
  "id": "novatojienergybeam",
  "name": "Energy Beam (Alight Motion)",
- "category": "glow",
+ "category": "generate",
  "suite": "Alight Motion",
  "description": "Applies Energy Beam to the layer.",
  "params": [

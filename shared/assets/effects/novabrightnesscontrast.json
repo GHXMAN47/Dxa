@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "brightness",
-   "label": "Brilho",
+   "label": "Brightness",
    "type": "float",
    "default": 0.25,
    "min": -1.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "contrast",
-   "label": "Contraste",
+   "label": "Contrast",
    "type": "float",
    "default": 0.0,
    "min": -1.0,

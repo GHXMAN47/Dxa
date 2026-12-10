@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "saturation",
-   "label": "Saturação",
+   "label": "Saturation",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "vib",
-   "label": "Vibração",
+   "label": "Vib",
    "type": "float",
    "default": 1.0,
    "min": 1.0,

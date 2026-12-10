@@ -1,7 +1,7 @@
 {
  "id": "novasapphiresharpen",
  "name": "S_Sharpen (Boris FX)",
- "category": "blur",
+ "category": "stylize",
  "suite": "Boris FX",
  "description": "Sapphire's Sharpen (Best): sharpening over four detail sizes that leaves strong edges alone.",
  "params": [

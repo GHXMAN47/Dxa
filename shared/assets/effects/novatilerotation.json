@@ -25,7 +25,7 @@
   },
   {
    "id": "rotationAmount",
-   "label": "Rotação aleatória",
+   "label": "Random Rotation",
    "type": "angle",
    "default": 25.0,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "offsetAmount",
-   "label": "Deslocamento aleatório",
+   "label": "Offset Random",
    "type": "float",
    "default": 0.1,
    "min": 0.0,
@@ -43,7 +43,7 @@
   },
   {
    "id": "scaleAmount",
-   "label": "Variação de escala",
+   "label": "Scale Amount",
    "type": "float",
    "default": 0.17,
    "min": 0.0,
@@ -52,7 +52,7 @@
   },
   {
    "id": "seed",
-   "label": "Semente",
+   "label": "Seed",
    "type": "float",
    "default": 0.0,
    "min": 0.0,

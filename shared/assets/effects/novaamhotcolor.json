@@ -1,13 +1,13 @@
 {
  "id": "novaamhotcolor",
  "name": "Hot Color (Alight Motion)",
- "category": "procedural",
+ "category": "color",
  "suite": "Alight Motion",
  "description": "Remaps the layer's luminance into an intense color ramp based on two selected hues (Alight Motion's Hot Color).",
  "params": [
   {
    "id": "color_hue",
-   "label": "Cor Hue",
+   "label": "Color Hue",
    "type": "angle",
    "default": 0.0,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "color_sat",
-   "label": "Cor Saturation",
+   "label": "Color Saturation",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "color_bias",
-   "label": "Cor Bias",
+   "label": "Color Bias",
    "type": "float",
    "default": 0.0,
    "min": -1.0,

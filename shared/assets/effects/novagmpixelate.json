@@ -1,7 +1,7 @@
 {
  "id": "novagmpixelate",
  "name": "Pixelate (Gold Motion)",
- "category": "glitch",
+ "category": "stylize",
  "suite": "Gold Motion",
  "description": "Quantises UVs into square blocks. Block size in pixels, so it stays consistent across resolutions.",
  "params": [

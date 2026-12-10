@@ -1,7 +1,7 @@
 {
  "id": "novasapphireglowaura",
  "name": "S_GlowAura (Boris FX)",
- "category": "glow",
+ "category": "color",
  "suite": "Boris FX",
  "description": "Sapphire's GlowAura: colored aura lines around the bright areas, following their contours, as in After Effects.",
  "params": [

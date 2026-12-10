@@ -1,7 +1,7 @@
 {
  "id": "novamblookslightflex",
  "name": "Looks: Lightflex (Red Giant)",
- "category": "color",
+ "category": "mbl",
  "suite": "Red Giant",
  "description": "Magic Bullet Looks' Lightflex tool: the flash of light in the film box — adds a faint colored light before the exposure and lifts the blacks toward its color.",
  "params": [

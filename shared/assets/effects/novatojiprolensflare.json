@@ -1,7 +1,7 @@
 {
  "id": "novatojiprolensflare",
  "name": "Pro Lens Flare (Alight Motion)",
- "category": "glow",
+ "category": "generate",
  "suite": "Alight Motion",
  "description": "High-quality procedural lens flare with customizable streaks, ghosts, and starbursts.",
  "params": [

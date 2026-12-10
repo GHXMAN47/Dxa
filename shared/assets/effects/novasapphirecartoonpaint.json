@@ -1,7 +1,7 @@
 {
  "id": "novasapphirecartoonpaint",
  "name": "S_CartoonPaint (Boris FX)",
- "category": "glow",
+ "category": "drawing",
  "suite": "Boris FX",
  "description": "Sapphire's CartoonPaint: posterize + black outline + saturation boost, 2D animation style. APPROXIMATE.",
  "params": [

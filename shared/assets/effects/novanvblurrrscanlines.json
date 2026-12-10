@@ -1,13 +1,13 @@
 {
  "id": "novanvblurrrscanlines",
  "name": "Scanlines (Blurrr)",
- "category": "glitch",
+ "category": "blur",
  "suite": "Blurr",
  "description": "Dark scan lines with a soft blur — old display.",
  "params": [
   {
    "id": "count",
-   "label": "Quantidade",
+   "label": "Amount",
    "type": "float",
    "default": 500.0,
    "min": 50.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "depth",
-   "label": "Profundidade",
+   "label": "Depth",
    "type": "float",
    "default": 0.4,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "softness",
-   "label": "Suavidade",
+   "label": "Softness",
    "type": "float",
    "default": 0.003,
    "min": 0.0,

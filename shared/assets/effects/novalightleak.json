@@ -1,7 +1,7 @@
 {
  "id": "novalightleak",
  "name": "Light Leak",
- "category": "glow",
+ "category": "color",
  "suite": "Nova",
  "description": "Warm leak from a frame corner, animated and breathing.",
  "params": [
@@ -19,13 +19,13 @@
   },
   {
    "id": "leakColor",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffcc66ff"
   },
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -52,7 +52,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -61,7 +61,7 @@
   },
   {
    "id": "seed",
-   "label": "Semente",
+   "label": "Seed",
    "type": "float",
    "default": 0.0,
    "min": 0.0,

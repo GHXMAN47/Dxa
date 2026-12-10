@@ -1,7 +1,7 @@
 {
  "id": "novatojiwarpgeid",
  "name": "Warped Grid (Alight Motion)",
- "category": "repeat",
+ "category": "generate",
  "suite": "Alight Motion",
  "description": "A rotating and zooming grid texture with an optional warp effect.",
  "params": [

@@ -1,7 +1,7 @@
 {
  "id": "novamblooksvignette",
  "name": "Looks: Vignette (Red Giant)",
- "category": "color",
+ "category": "mbl",
  "suite": "Red Giant",
  "description": "Magic Bullet Looks' Vignette tool: darkens or tints the edges of the image with a color, in a soft-edged ellipse.",
  "params": [

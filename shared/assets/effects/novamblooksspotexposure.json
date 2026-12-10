@@ -1,7 +1,7 @@
 {
  "id": "novamblooksspotexposure",
  "name": "Looks: Spot Exposure (Red Giant)",
- "category": "color",
+ "category": "mbl",
  "suite": "Red Giant",
  "description": "Magic Bullet Looks' Spot Exposure tool: brightens or darkens (in stops, with a color) only inside a soft-edged elliptical spot.",
  "params": [

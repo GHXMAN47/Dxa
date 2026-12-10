@@ -1,7 +1,7 @@
 {
  "id": "novatojimultiscalesharpen",
  "name": "Sharpen 2",
- "category": "blur",
+ "category": "color",
  "suite": "Nova",
  "description": "Adaptive multi-scale sharpening.",
  "params": [

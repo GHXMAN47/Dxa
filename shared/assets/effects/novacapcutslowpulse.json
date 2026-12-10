@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "rate",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 0.4,
    "min": 0.05,
@@ -27,5 +27,8 @@
  "novaId": "nova.effect.capcut.slow.pulse",
  "novaSourceSha256": "7d11a58e1543dea3ca8e013d9c793a04dd4f1326664623e545bc05d03d4e67c0",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float rate;\nuniform float zoom;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat t=sin(time*rate*6.283)*0.5+0.5;\nfloat scale=1.0+zoom*t;\nfloat2 uv=((coord/max(size, float2(1.0)))-0.5)/scale+0.5;\nfloat4 src=float4(unpremul(image.eval(clamp((uv)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat gray=dot(src.rgb, float3(0.299, 0.587, 0.114));\nfloat3 col=mix(float3(gray), src.rgb, float3(1.0+t*0.3));\n{\nfloat4 _nova_out=clamp(float4(col, src.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
- "thumbnail": "thumb/novacapcutslowpulse.webp"
+ "thumbnail": "thumb/novacapcutslowpulse.webp",
+ "also": [
+  "capcut"
+ ]
 }

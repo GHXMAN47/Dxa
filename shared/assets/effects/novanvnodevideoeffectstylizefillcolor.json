@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoeffectstylizefillcolor",
  "name": "Effect Stylize Fill Color (NV)",
- "category": "color",
+ "category": "generate",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Effect_Stylize_fill_color', decompiled do bundle .unity3d.",
  "params": [

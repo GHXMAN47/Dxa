@@ -1,7 +1,7 @@
 {
  "id": "novabccfilmgrain",
  "name": "Film Grain (BCC style)",
- "category": "procedural",
+ "category": "stylize",
  "suite": "Boris FX",
  "description": "Film grain with size, colour and midtone weighting, redrawn every frame.",
  "params": [

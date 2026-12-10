@@ -1,7 +1,7 @@
 {
  "id": "novaamfade",
  "name": "Fade In/Out (Alight Motion)",
- "category": "stylize",
+ "category": "opacity",
  "suite": "Alight Motion",
  "description": "Automatically animates the layer opacity to fade the layer in at its beginning, and out again at its end (Alight Motion's Fade In/Out).",
  "params": [
@@ -16,7 +16,7 @@
   },
   {
    "id": "outTime",
-   "label": "Saída",
+   "label": "Out Time",
    "type": "float",
    "default": 0.5,
    "min": 0.0,

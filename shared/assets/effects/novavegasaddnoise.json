@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "level",
-   "label": "Nível de ruído",
+   "label": "Level",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -16,13 +16,13 @@
   },
   {
    "id": "mono",
-   "label": "Monocromático",
+   "label": "Mono",
    "type": "switch",
    "default": true
   },
   {
    "id": "gauss",
-   "label": "Ruído Gaussiano",
+   "label": "Noise Gaussiano",
    "type": "switch",
    "default": false
   },

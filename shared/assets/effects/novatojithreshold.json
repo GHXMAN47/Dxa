@@ -1,7 +1,7 @@
 {
  "id": "novatojithreshold",
  "name": "Threshold (Alight Motion)",
- "category": "glitch",
+ "category": "color",
  "suite": "Alight Motion",
  "description": "Applies Threshold to the layer.",
  "params": [

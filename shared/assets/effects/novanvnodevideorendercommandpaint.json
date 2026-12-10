@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideorendercommandpaint",
  "name": "Rendercommand Paint (NV)",
- "category": "stylize",
+ "category": "drawing",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/RenderCommand_paint', decompiled do bundle .unity3d.",
  "params": [

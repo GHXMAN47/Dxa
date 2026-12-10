@@ -1,7 +1,7 @@
 {
  "id": "novaumfingerprint",
  "name": "Fingerprint (Ultra Motion)",
- "category": "procedural",
+ "category": "generate",
  "suite": "Ultra Motion",
  "description": "Spiral lines mimicking a fingerprint.",
  "params": [
@@ -25,7 +25,7 @@
   },
   {
    "id": "thick",
-   "label": "Espessura",
+   "label": "Thickness",
    "type": "float",
    "default": 0.3,
    "min": 0.05,
@@ -34,13 +34,13 @@
   },
   {
    "id": "color",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ff1a1a1a"
   },
   {
    "id": "opacity",
-   "label": "Opacidade",
+   "label": "Opacity",
    "type": "float",
    "default": 0.8,
    "min": 0.0,

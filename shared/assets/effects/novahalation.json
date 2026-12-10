@@ -1,19 +1,19 @@
 {
  "id": "novahalation",
  "name": "Halation",
- "category": "glow",
+ "category": "color",
  "suite": "Nova",
  "description": "Warm bleed around highlights, a signature of analog film.",
  "params": [
   {
    "id": "haloColor",
-   "label": "Cor da halação",
+   "label": "Halo Color",
    "type": "color",
    "default": "#ff5522ff"
   },
   {
    "id": "threshold",
-   "label": "Limiar (luz)",
+   "label": "Threshold (Light)",
    "type": "float",
    "default": 0.75,
    "min": 0.0,
@@ -22,7 +22,7 @@
   },
   {
    "id": "softness",
-   "label": "Suavidade do limiar",
+   "label": "Softness of Threshold",
    "type": "float",
    "default": 0.15,
    "min": 0.0,
@@ -40,7 +40,7 @@
   },
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 1.2,
    "min": 0.0,

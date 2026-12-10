@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideofillfractalridges",
  "name": "Fill Fractalridges (NV)",
- "category": "color",
+ "category": "generate",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Fill_FractalRidges', decompiled do bundle .unity3d.",
  "params": [

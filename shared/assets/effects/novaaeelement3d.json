@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "extrude",
-   "label": "Profundidade",
+   "label": "Depth",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "bevelSize",
-   "label": "Tamanho",
+   "label": "Size",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "bevelDepth",
-   "label": "Profundidade do bisel",
+   "label": "Bevel Depth",
    "type": "float",
    "default": 1.0,
    "min": -100.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "bevelCurve",
-   "label": "Curva",
+   "label": "Curve",
    "type": "float",
    "default": 1.0,
    "min": -1.0,
@@ -43,7 +43,7 @@
   },
   {
    "id": "bevelSegments",
-   "label": "Segmentos",
+   "label": "Segments",
    "type": "float",
    "default": 3.0,
    "min": 0.0,
@@ -52,13 +52,13 @@
   },
   {
    "id": "diffuseColor",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffffffff"
   },
   {
    "id": "specular",
-   "label": "Especular",
+   "label": "Specular",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -67,7 +67,7 @@
   },
   {
    "id": "shininess",
-   "label": "Brilho especular",
+   "label": "Specular Brightness",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -76,11 +76,11 @@
   },
   {
    "id": "lighting",
-   "label": "Iluminação",
+   "label": "Lighting",
    "type": "choice",
    "default": 1,
    "options": [
-    "Nenhuma",
+    "None",
     "Single Light",
     "Clean Blue",
     "Warm",
@@ -105,7 +105,7 @@
   },
   {
    "id": "lightBrightness",
-   "label": "Brilho da luz",
+   "label": "Light Brightness",
    "type": "float",
    "default": 100.0,
    "min": 0.0,
@@ -114,13 +114,13 @@
   },
   {
    "id": "compLights",
-   "label": "Usar as luzes da composição",
+   "label": "Use Composition Lights",
    "type": "switch",
    "default": true
   },
   {
    "id": "gamma",
-   "label": "Gama",
+   "label": "Gamma",
    "type": "float",
    "default": 2.2,
    "min": 1.0,
@@ -135,7 +135,7 @@
   },
   {
    "id": "moSize",
-   "label": "Tamanho do objeto",
+   "label": "Object Size",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -144,7 +144,7 @@
   },
   {
    "id": "moSizeRandom",
-   "label": "Tamanho aleatório",
+   "label": "Random Size",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -153,7 +153,7 @@
   },
   {
    "id": "moRotX",
-   "label": "Rotação X",
+   "label": "Rotation X",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -162,7 +162,7 @@
   },
   {
    "id": "moRotY",
-   "label": "Rotação Y",
+   "label": "Rotation Y",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -171,7 +171,7 @@
   },
   {
    "id": "moRotZ",
-   "label": "Rotação Z",
+   "label": "Rotation Z",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -180,7 +180,7 @@
   },
   {
    "id": "moRotOrder",
-   "label": "Ordem da rotação",
+   "label": "Rotation Order",
    "type": "choice",
    "default": 0,
    "options": [
@@ -194,7 +194,7 @@
   },
   {
    "id": "moRotRandom",
-   "label": "Rotação aleatória",
+   "label": "Random Rotation",
    "type": "angle",
    "default": 0.0,
    "min": 0.0,
@@ -203,7 +203,7 @@
   },
   {
    "id": "moDisplace",
-   "label": "Afastar do centro",
+   "label": "Displace From Center",
    "type": "float",
    "default": 0.0,
    "min": -100.0,
@@ -212,7 +212,7 @@
   },
   {
    "id": "moDisplaceRandom",
-   "label": "Afastamento aleatório",
+   "label": "Random Displace",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -221,7 +221,7 @@
   },
   {
    "id": "moScatter",
-   "label": "Espalhar",
+   "label": "Scatter",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -230,7 +230,7 @@
   },
   {
    "id": "moNoise",
-   "label": "Ruído na posição",
+   "label": "Position Noise",
    "type": "float",
    "default": 0.0,
    "min": -1000.0,
@@ -239,7 +239,7 @@
   },
   {
    "id": "moNoiseEvolution",
-   "label": "Evolução do ruído",
+   "label": "Noise Evolution",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -248,7 +248,7 @@
   },
   {
    "id": "moNoiseScale",
-   "label": "Escala do ruído",
+   "label": "Noise Scale",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -257,19 +257,19 @@
   },
   {
    "id": "deform",
-   "label": "Deformar",
+   "label": "Deform",
    "type": "switch",
    "default": true
   },
   {
    "id": "twist",
-   "label": "Torcer",
+   "label": "Twist",
    "type": "switch",
    "default": true
   },
   {
    "id": "twistX",
-   "label": "Torção X",
+   "label": "Twist X",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -278,7 +278,7 @@
   },
   {
    "id": "twistY",
-   "label": "Torção Y",
+   "label": "Twist Y",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -287,7 +287,7 @@
   },
   {
    "id": "twistZ",
-   "label": "Torção Z",
+   "label": "Twist Z",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -296,13 +296,13 @@
   },
   {
    "id": "bend",
-   "label": "Curvar",
+   "label": "Bend",
    "type": "switch",
    "default": false
   },
   {
    "id": "bendAxis",
-   "label": "Eixo da curva",
+   "label": "Bend Axis",
    "type": "choice",
    "default": 0,
    "options": [
@@ -313,7 +313,7 @@
   },
   {
    "id": "bendAngle",
-   "label": "Ângulo da curva",
+   "label": "Bend Angle",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -322,7 +322,7 @@
   },
   {
    "id": "bendDirection",
-   "label": "Direção da curva",
+   "label": "Bend Direction",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -331,19 +331,19 @@
   },
   {
    "id": "bendCenter",
-   "label": "Curvar pelo centro",
+   "label": "Bend Center",
    "type": "switch",
    "default": false
   },
   {
    "id": "taper",
-   "label": "Afunilar",
+   "label": "Taper",
    "type": "switch",
    "default": false
   },
   {
    "id": "taperAmount",
-   "label": "Afunilamento",
+   "label": "Taper Amount",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -352,7 +352,7 @@
   },
   {
    "id": "taperCurve",
-   "label": "Curva do afunilamento",
+   "label": "Taper Curve",
    "type": "float",
    "default": 0.0,
    "min": -4.0,
@@ -361,19 +361,19 @@
   },
   {
    "id": "taperSymmetrical",
-   "label": "Afunilar simétrico",
+   "label": "Taper Symmetrical",
    "type": "switch",
    "default": false
   },
   {
    "id": "noise",
-   "label": "Ruído",
+   "label": "Noise",
    "type": "switch",
    "default": false
   },
   {
    "id": "noiseMethod",
-   "label": "Tipo de ruído",
+   "label": "Noise Type",
    "type": "choice",
    "default": 0,
    "options": [
@@ -384,7 +384,7 @@
   },
   {
    "id": "noiseIntensity",
-   "label": "Intensidade do ruído",
+   "label": "Noise Intensity",
    "type": "float",
    "default": 0.0,
    "min": -1000.0,
@@ -393,7 +393,7 @@
   },
   {
    "id": "noiseScale",
-   "label": "Escala do ruído da malha",
+   "label": "Mesh Noise Scale",
    "type": "float",
    "default": 100.0,
    "min": 0.0,
@@ -402,7 +402,7 @@
   },
   {
    "id": "noiseEvolution",
-   "label": "Evolução do ruído da malha",
+   "label": "Mesh Noise Evolution",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -411,13 +411,13 @@
   },
   {
    "id": "aeEnable",
-   "label": "Animar entre grupos",
+   "label": "Animate Between Groups",
    "type": "switch",
    "default": false
   },
   {
    "id": "aeStartGroup",
-   "label": "Grupo inicial",
+   "label": "Start Group",
    "type": "choice",
    "default": 0,
    "options": [
@@ -430,7 +430,7 @@
   },
   {
    "id": "aeFinishGroup",
-   "label": "Grupo final",
+   "label": "Finish Group",
    "type": "choice",
    "default": 1,
    "options": [
@@ -443,7 +443,7 @@
   },
   {
    "id": "aeAnimation",
-   "label": "Animação",
+   "label": "Animation",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -452,7 +452,7 @@
   },
   {
    "id": "aeType",
-   "label": "Ordem das letras",
+   "label": "Letter Order",
    "type": "choice",
    "default": 1,
    "options": [
@@ -465,7 +465,7 @@
   },
   {
    "id": "aeSmoothness",
-   "label": "Suavidade entre letras",
+   "label": "Letter Smoothness",
    "type": "float",
    "default": 50.0,
    "min": 0.0,
@@ -474,7 +474,7 @@
   },
   {
    "id": "aeRandomness",
-   "label": "Aleatoriedade",
+   "label": "Randomness",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -483,7 +483,7 @@
   },
   {
    "id": "aeEase",
-   "label": "Suavização",
+   "label": "Easing",
    "type": "choice",
    "default": 1,
    "options": [
@@ -495,13 +495,13 @@
   },
   {
    "id": "aeDisconnect",
-   "label": "Cada letra no seu tempo",
+   "label": "Disconnect Letters",
    "type": "switch",
    "default": true
   },
   {
    "id": "aeSeed",
-   "label": "Semente",
+   "label": "Seed",
    "type": "float",
    "default": 5000.0,
    "min": 0.0,

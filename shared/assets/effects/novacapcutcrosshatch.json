@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "scale",
-   "label": "Escala",
+   "label": "Scale",
    "type": "float",
    "default": 10.0,
    "min": 2.0,
@@ -16,13 +16,13 @@
   },
   {
    "id": "inkColor",
-   "label": "Cor da tinta",
+   "label": "Color of tinta",
    "type": "color",
    "default": "#ff000000"
   },
   {
    "id": "paperColor",
-   "label": "Cor do papel",
+   "label": "Color of papel",
    "type": "color",
    "default": "#ffffffff"
   }
@@ -30,5 +30,8 @@
  "novaId": "nova.effect.capcut.crosshatch",
  "novaSourceSha256": "bad03fbd76a3f1c23c611e8959e268bb53897665b841d75355825ae740cf3788",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float scale;\nuniform half4 inkColor;\nuniform half4 paperColor;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat2 px=uv*float2(float2(int2(size)));\nfloat4 c=float4(unpremul(image.eval(clamp((uv)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat lum=dot(c.rgb, float3(0.299, 0.587, 0.114));\nfloat3 col=paperColor.rgb;\nif(lum<1.00&&mod(px.x+px.y, scale)<1.0)col=inkColor.rgb;\nif(lum<0.75&&mod(px.x-px.y, scale)<1.0)col=inkColor.rgb;\nif(lum<0.50&&mod(px.x+px.y-scale*0.5, scale*0.5)<1.0)col=inkColor.rgb;\nif(lum<0.25&&mod(px.x-px.y-scale*0.5, scale*0.5)<1.0)col=inkColor.rgb;\n{\nfloat4 _nova_out=clamp(float4(col, c.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
- "thumbnail": "thumb/novacapcutcrosshatch.webp"
+ "thumbnail": "thumb/novacapcutcrosshatch.webp",
+ "also": [
+  "capcut"
+ ]
 }

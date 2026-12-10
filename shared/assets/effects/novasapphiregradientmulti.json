@@ -1,7 +1,7 @@
 {
  "id": "novasapphiregradientmulti",
  "name": "S_GradientMulti (Boris FX)",
- "category": "procedural",
+ "category": "generate",
  "suite": "Boris FX",
  "description": "Sapphire's Gradient Multi: a gradient between up to six coloured points, with per-point softness and size and combine modes.",
  "params": [

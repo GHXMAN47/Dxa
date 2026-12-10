@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "colorspace",
-   "label": "Espaço de cor do erro",
+   "label": "Colorspace",
    "type": "choice",
    "default": 1,
    "options": [
@@ -26,7 +26,7 @@
   },
   {
    "id": "errorGamma",
-   "label": "Gama",
+   "label": "Gamma",
    "type": "float",
    "default": 1.0,
    "min": 0.1,
@@ -44,13 +44,13 @@
   },
   {
    "id": "invertError",
-   "label": "Inverter (guarda o fraco, descarta o forte)",
+   "label": "Invert (guarda the fraco, descarta the forte)",
    "type": "switch",
    "default": false
   },
   {
    "id": "errorBlur",
-   "label": "Desfoque do erro (px)",
+   "label": "Blur of erro (px)",
    "type": "float",
    "default": 1.0,
    "min": 0.0,

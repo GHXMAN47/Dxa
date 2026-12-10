@@ -1,7 +1,7 @@
 {
  "id": "novatojichannelmaphsv",
  "name": "Channel Remap (HSV)",
- "category": "color",
+ "category": "stylize",
  "suite": "Alight Motion",
  "description": "Applies Channelmaphsv to the layer.",
  "params": [

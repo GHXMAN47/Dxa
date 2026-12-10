@@ -1,7 +1,7 @@
 {
  "id": "novaccscalewipe",
  "name": "CC Scale Wipe (After Effects)",
- "category": "blur",
+ "category": "transition",
  "suite": "After Effects",
  "description": "AE's CC Scale Wipe: a single image line is stretched to fill. EXACT.",
  "params": [

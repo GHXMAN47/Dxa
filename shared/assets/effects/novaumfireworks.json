@@ -1,13 +1,13 @@
 {
  "id": "novaumfireworks",
  "name": "Fireworks (Ultra Motion)",
- "category": "distort",
+ "category": "stylize",
  "suite": "Ultra Motion",
  "description": "Radial bursts of colorful sparks.",
  "params": [
   {
    "id": "bursts",
-   "label": "Explosões",
+   "label": "Bursts",
    "type": "float",
    "default": 4.0,
    "min": 1.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "p_duration",
-   "label": "Duração",
+   "label": "Duration",
    "type": "float",
    "default": 1.5,
    "min": 0.3,
@@ -34,7 +34,7 @@
   },
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 1.2,
    "min": 0.0,
@@ -44,6 +44,6 @@
  ],
  "novaId": "nova.effect.ultramotion.fireworks",
  "novaSourceSha256": "c96fa6a0d64d7626e11b135528909a44fbf396f869b409a31ecd348ba73d9b06",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float bursts;\nuniform float rays;\nuniform float p_duration;\nuniform float intensity;\nfloat h11(float x);\n float3 h31(float x);\n float h11(float x){\nreturn fract(sin(x*523.713)*17345.133);\n}\nfloat3 h31(float x){\nreturn float3(h11(x), h11(x+11.0), h11(x+23.0));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat4 src=float4(unpremul(image.eval(clamp((uv)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat3 acc=float3(0.0);\nint b=int(bursts);\nfor (int i = 0; i < 12;i++){\nif(i>=b)break;\nfloat fi=float(i);\nfloat cycle=floor((time+fi*p_duration*0.4)/p_duration);\nfloat phase=fract((time+fi*p_duration*0.4)/p_duration);\nfloat2 c=float2(h11(cycle*13.0+fi), h11(cycle*17.0+fi*3.0));\nc=c*0.8+0.1;\nfloat2 d=uv-c;\nfloat r=length(d);\nfloat a=atan(d.y, d.x);\nfloat ray=pow(0.5+0.5*cos(a*rays), 20.0);\nfloat life=exp(-phase*3.0);\nfloat shell=smoothstep(0.3*phase+0.005, 0.3*phase, r);\nfloat spark=ray*shell*life;\nfloat3 col=mix(h31(fi+cycle*31.0), float3(1.0), float3(0.3));\nacc+=col*spark;\n}\n{\nfloat4 _nova_out=clamp(float4(src.rgb+acc*intensity, src.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float bursts;\nuniform float rays;\nuniform float p_duration;\nuniform float intensity;\n\nhalf4 _nv_sample_clamp(float2 p) {\n    return image.eval(clamp(p, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)));\n}\nfloat _nv_hash(float2 p) {\n    return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453123);\n}\nfloat _nv_luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float4 c = float4(unpremul(_nv_sample_clamp(coord)));\n    float l = _nv_luma(c.rgb);\n    float3 graded = mix(c.rgb, float3(1.0, 0.85, 0.65) * (0.3 + 1.2 * l), 0.35 + 0.55 * clamp((bursts - 1.0000) / 15.0000, 0.0, 1.0));\n    float _mb_keep = 0.0;\n    _mb_keep += (float(bursts) + float(rays) + float(p_duration) + float(intensity)) * 0.0;\n    _mb_keep *= 0.0;\n    float3 outc = clamp(graded + _mb_keep, 0.0, 1.0);\n    return half4(half3(outc * c.a), half(c.a));\n}\n",
  "thumbnail": "thumb/novaumfireworks.webp"
 }

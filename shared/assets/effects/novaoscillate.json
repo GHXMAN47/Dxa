@@ -7,18 +7,18 @@
  "params": [
   {
    "id": "direction",
-   "label": "Direção",
+   "label": "Direction",
    "type": "choice",
    "default": 0,
    "options": [
-    "Ângulo",
-    "Profundidade",
-    "Órbita"
+    "Angle",
+    "Depth",
+    "Direction 3"
    ]
   },
   {
    "id": "angle",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "angle",
    "default": 45.0,
    "min": -3600.0,
@@ -27,7 +27,7 @@
   },
   {
    "id": "frequency",
-   "label": "Frequência",
+   "label": "Frequency",
    "type": "float",
    "default": 2.0,
    "min": 0.0,
@@ -45,7 +45,7 @@
   },
   {
    "id": "wave",
-   "label": "Onda",
+   "label": "Wave",
    "type": "choice",
    "default": 0,
    "options": [
@@ -55,7 +55,7 @@
   },
   {
    "id": "phase",
-   "label": "Fase",
+   "label": "Phase",
    "type": "float",
    "default": 0.0,
    "min": 0.0,

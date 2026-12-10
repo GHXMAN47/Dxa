@@ -1,7 +1,7 @@
 {
  "id": "novamblookslensdistortion",
  "name": "Looks: Lens Distortion (Red Giant)",
- "category": "distort",
+ "category": "mbl",
  "suite": "Red Giant",
  "description": "Magic Bullet Looks' Lens Distortion tool: a lens's barrel or pincushion distortion from the center, with Flatten keeping the middle undistorted.",
  "params": [

@@ -16,7 +16,7 @@
   },
   {
    "id": "width",
-   "label": "Largura",
+   "label": "Width",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "angle",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "angle",
    "default": 45.0,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "phase",
-   "label": "Fase",
+   "label": "Phase",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -43,7 +43,7 @@
   },
   {
    "id": "color",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ff2d1ef6"
   },
@@ -55,7 +55,7 @@
   },
   {
    "id": "smoothing",
-   "label": "Suavização",
+   "label": "Easing",
    "type": "float",
    "default": 0.01,
    "min": 0.0,
@@ -64,7 +64,7 @@
   },
   {
    "id": "screenSpace",
-   "label": "Espaço na tela",
+   "label": "Screen Space",
    "type": "switch",
    "default": false
   }

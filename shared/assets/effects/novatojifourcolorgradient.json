@@ -1,7 +1,7 @@
 {
  "id": "novatojifourcolorgradient",
  "name": "4-Color Gradient (Alight Motion)",
- "category": "procedural",
+ "category": "generate",
  "suite": "Alight Motion",
  "description": "Applies Fourcolorgradient to the layer.",
  "params": [

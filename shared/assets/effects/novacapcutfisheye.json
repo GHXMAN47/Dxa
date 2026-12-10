@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "strength",
-   "label": "Força",
+   "label": "Strength",
    "type": "float",
    "default": 0.8,
    "min": 0.0,
@@ -18,5 +18,8 @@
  "novaId": "nova.effect.capcut.fisheye",
  "novaSourceSha256": "ad7cd60033c2ce695c025ba8515df0c463a2bd398317b5eb091b1a21227fc381",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float strength;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nfloat2 c=((coord/max(size, float2(1.0)))-0.5)*float2((size.x/max(size.y, 1.0)), 1.0);\nfloat r=length(c)*2.0;\nfloat k=1.0+strength*r*r;\nc/=float2(k);\nc/=float2((size.x/max(size.y, 1.0)), 1.0);\nfloat2 uv=c+0.5;\nif(any(lessThan(uv, float2(0.0)))||any(greaterThan(uv, float2(1.0)))){\noutColor=float4(0.0, 0.0, 0.0, 1.0);\n}\nelse{\noutColor=float4(unpremul(image.eval(clamp((uv)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\n}\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n",
- "thumbnail": "thumb/novacapcutfisheye.webp"
+ "thumbnail": "thumb/novacapcutfisheye.webp",
+ "also": [
+  "capcut"
+ ]
 }

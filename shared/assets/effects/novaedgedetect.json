@@ -1,13 +1,13 @@
 {
  "id": "novaedgedetect",
  "name": "Find Edges",
- "category": "glow",
+ "category": "stylize",
  "suite": "Nova",
  "description": "Keeps only the edges, like a line drawing.",
  "params": [
   {
    "id": "thickness",
-   "label": "Espessura",
+   "label": "Thickness",
    "type": "float",
    "default": 1.5,
    "min": 0.5,
@@ -25,13 +25,13 @@
   },
   {
    "id": "lineColor",
-   "label": "Cor da linha",
+   "label": "Color of Line",
    "type": "color",
    "default": "#ffffffff"
   },
   {
    "id": "fillColor",
-   "label": "Cor do fundo",
+   "label": "Color of Background",
    "type": "color",
    "default": "#ff000000"
   }

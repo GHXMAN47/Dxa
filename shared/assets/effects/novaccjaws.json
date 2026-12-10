@@ -1,13 +1,13 @@
 {
  "id": "novaccjaws",
  "name": "CC Jaws (After Effects)",
- "category": "distort",
+ "category": "keying",
  "suite": "After Effects",
  "description": "Opens the layer like a jaw with spikes, robot teeth, blocks or waves, in any direction.",
  "params": [
   {
    "id": "completion",
-   "label": "Transição (%)",
+   "label": "Transition (%)",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "center",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.5,
@@ -28,7 +28,7 @@
   },
   {
    "id": "direction",
-   "label": "Direção",
+   "label": "Direction",
    "type": "angle",
    "default": 0.0,
    "min": -180.0,
@@ -37,7 +37,7 @@
   },
   {
    "id": "height",
-   "label": "Altura (%)",
+   "label": "Height (%)",
    "type": "float",
    "default": 10.0,
    "min": 0.0,
@@ -46,7 +46,7 @@
   },
   {
    "id": "width",
-   "label": "Largura",
+   "label": "Width",
    "type": "float",
    "default": 10.0,
    "min": 2.0,
@@ -60,7 +60,7 @@
    "default": 0,
    "options": [
     "Dentes",
-    "Mandíbula robô",
+    "Shape 2",
     "Blocos",
     "Ondas"
    ]

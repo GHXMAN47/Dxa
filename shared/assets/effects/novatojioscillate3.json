@@ -1,7 +1,7 @@
 {
  "id": "novatojioscillate3",
  "name": "Oscillate (Alight Motion) [toji-oscillate3]",
- "category": "3d",
+ "category": "transform",
  "suite": "Alight Motion",
  "description": "Applies Oscillate to the layer.",
  "params": [

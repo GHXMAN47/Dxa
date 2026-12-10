@@ -17,7 +17,7 @@
   },
   {
    "id": "center",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.5,
@@ -29,7 +29,7 @@
   },
   {
    "id": "amount",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -47,7 +47,7 @@
   },
   {
    "id": "zoom",
-   "label": "Aproximação",
+   "label": "Zoom",
    "type": "float",
    "default": 1.0,
    "min": 0.1,

@@ -1,7 +1,7 @@
 {
  "id": "novagmstarglow",
  "name": "Star Glow (Gold Motion)",
- "category": "glow",
+ "category": "color",
  "suite": "Gold Motion",
  "description": "A four-point cross flare over the highlights. Uses directional taps so it stays cheap.",
  "params": [

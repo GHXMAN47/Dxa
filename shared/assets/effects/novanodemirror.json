@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "reflectionCenter",
-   "label": "Centro de reflexão",
+   "label": "Reflection Center",
    "type": "point",
    "default": [
     0.5,
@@ -19,7 +19,7 @@
   },
   {
    "id": "reflectionAngle",
-   "label": "Ângulo de reflexão",
+   "label": "Reflection Angle",
    "type": "angle",
    "default": 25.0,
    "min": -3600.0,
@@ -28,7 +28,7 @@
   },
   {
    "id": "invert",
-   "label": "Inverter",
+   "label": "Invert",
    "type": "switch",
    "default": false
   }

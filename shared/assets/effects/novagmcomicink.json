@@ -1,7 +1,7 @@
 {
  "id": "novagmcomicink",
  "name": "Comic Ink (Gold Motion)",
- "category": "glow",
+ "category": "drawing",
  "suite": "Gold Motion",
  "description": "Posterised colour with a black ink outline drawn from a luminance edge detect.",
  "params": [

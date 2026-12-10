@@ -1,13 +1,13 @@
 {
  "id": "novaasciiart",
  "name": "ASCII Art",
- "category": "repeat",
+ "category": "stylize",
  "suite": "Nova",
  "description": "Image reduced to a grid of density marks (shader-pure fake ASCII).",
  "params": [
   {
    "id": "cellSize",
-   "label": "Tamanho da célula (px)",
+   "label": "Cell Size",
    "type": "float",
    "default": 10.0,
    "min": 4.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "levels",
-   "label": "Níveis de densidade",
+   "label": "Levels",
    "type": "float",
    "default": 5.0,
    "min": 2.0,
@@ -25,19 +25,19 @@
   },
   {
    "id": "inkColor",
-   "label": "Cor do traço",
+   "label": "Ink Color",
    "type": "color",
    "default": "#ff00ff66"
   },
   {
    "id": "bgColor",
-   "label": "Cor do fundo",
+   "label": "Color of Background",
    "type": "color",
    "default": "#ff001100"
   },
   {
    "id": "useImageColor",
-   "label": "Usar cor da imagem",
+   "label": "Use Color of imagem",
    "type": "float",
    "default": 0.0,
    "min": 0.0,

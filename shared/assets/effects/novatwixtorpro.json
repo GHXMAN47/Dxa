@@ -26,7 +26,7 @@
    "default": 0,
    "options": [
     "Nenhum",
-    "Realçar contraste e bordas"
+    "Image Prep 2"
    ]
   },
   {
@@ -35,13 +35,13 @@
    "type": "choice",
    "default": 0,
    "options": [
-    "Velocidade",
-    "Número do quadro"
+    "Speed",
+    "Time Remap Mode 2"
    ]
   },
   {
    "id": "frameNum",
-   "label": "Número do quadro",
+   "label": "Frame Num",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -59,7 +59,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade %",
+   "label": "Speed %",
    "type": "float",
    "default": 100.0,
    "min": -1000.0,
@@ -68,13 +68,13 @@
   },
   {
    "id": "frameInterpAe",
-   "label": "Entre quadros",
+   "label": "between Frames",
    "type": "choice",
    "default": 1,
    "options": [
-    "Mais próximo",
-    "Mistura",
-    "Mistura ponderada pelo movimento"
+    "Frame Interp Ae 1",
+    "Mix",
+    "Mix ponderada pelo movimento"
    ]
   },
   {
@@ -91,7 +91,7 @@
   },
   {
    "id": "motionBlurComp",
-   "label": "Compensação de motion blur",
+   "label": "Motion Blur Comp",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -105,7 +105,7 @@
    "default": 0,
    "options": [
     "Resultado do Twixtor",
-    "Vídeo original"
+    "Display Ae 2"
    ]
   },
   {

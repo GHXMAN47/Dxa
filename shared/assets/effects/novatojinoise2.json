@@ -1,7 +1,7 @@
 {
  "id": "novatojinoise2",
  "name": "Noise (Alight Motion) [toji-noise2]",
- "category": "glitch",
+ "category": "procedural",
  "suite": "Alight Motion",
  "description": "Applies Noise to the layer.",
  "params": [

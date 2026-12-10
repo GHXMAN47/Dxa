@@ -16,7 +16,7 @@
   },
   {
    "id": "scale",
-   "label": "Tamanho",
+   "label": "Size",
    "type": "float",
    "default": 2.5,
    "min": 0.3,
@@ -43,7 +43,7 @@
   },
   {
    "id": "softness",
-   "label": "Maciez da borda",
+   "label": "Maciez of Edge",
    "type": "float",
    "default": 0.35,
    "min": 0.01,
@@ -52,7 +52,7 @@
   },
   {
    "id": "windAngle",
-   "label": "Direção do vento",
+   "label": "Direction of vento",
    "type": "angle",
    "default": 0.0,
    "min": 0.0,
@@ -61,7 +61,7 @@
   },
   {
    "id": "drift",
-   "label": "Deformação",
+   "label": "Drift",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -70,19 +70,19 @@
   },
   {
    "id": "cloudColor",
-   "label": "Cor da nuvem",
+   "label": "Color of nuvem",
    "type": "color",
    "default": "#ffffffff"
   },
   {
    "id": "skyColor",
-   "label": "Cor do fundo",
+   "label": "Color of Background",
    "type": "color",
    "default": "#00202a3a"
   },
   {
    "id": "lightAngle",
-   "label": "Ângulo da luz",
+   "label": "Angle of Light",
    "type": "angle",
    "default": 135.0,
    "min": 0.0,

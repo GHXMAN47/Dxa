@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "hue",
-   "label": "Matiz",
+   "label": "Hue",
    "type": "float",
    "default": 45.0,
    "min": -180.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "saturation",
-   "label": "Saturação",
+   "label": "Saturation",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "vibrance",
-   "label": "Vibração",
+   "label": "Vibrance",
    "type": "float",
    "default": 0.0,
    "min": -1.0,

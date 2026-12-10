@@ -1,7 +1,7 @@
 {
  "id": "novatojiperlindisplace",
  "name": "Simplex Displace (Alight Motion)",
- "category": "3d",
+ "category": "transform",
  "suite": "Alight Motion",
  "description": "Applies Simplexdisplace to the layer.",
  "params": [

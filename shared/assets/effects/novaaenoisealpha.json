@@ -1,7 +1,7 @@
 {
  "id": "novaaenoisealpha",
  "name": "Noise Alpha (After Effects)",
- "category": "procedural",
+ "category": "opacity",
  "suite": "After Effects",
  "description": "AE's Noise Alpha: noise in the alpha channel, 4 modes (Uniform/Squared, Static/Animation). EXACT.",
  "params": [

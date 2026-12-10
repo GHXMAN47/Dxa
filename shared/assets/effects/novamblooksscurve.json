@@ -1,7 +1,7 @@
 {
  "id": "novamblooksscurve",
  "name": "Looks: S Curve (Red Giant)",
- "category": "color",
+ "category": "mbl",
  "suite": "Red Giant",
  "description": "Magic Bullet Looks' S Curve tool: an S-shaped contrast around the midpoint, with brightness and black/white points.",
  "params": [

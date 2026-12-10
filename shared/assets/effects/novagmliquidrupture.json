@@ -1,7 +1,7 @@
 {
  "id": "novagmliquidrupture",
  "name": "Liquid Rupture Pro (Gold Motion)",
- "category": "procedural",
+ "category": "stylize",
  "suite": "Gold Motion",
  "description": "Violent animated fractal tearing with layered displacement and split RGB edges for high-energy impact moments.",
  "params": [

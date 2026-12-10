@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideofillaudiovisualizationbar",
  "name": "Fill Audiovisualization Bar (NV)",
- "category": "color",
+ "category": "generate",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Fill_AudioVisualization_bar', decompiled do bundle .unity3d.",
  "params": [

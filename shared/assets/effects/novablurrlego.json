@@ -1,13 +1,13 @@
 {
  "id": "novablurrlego",
  "name": "Lego (Blurrr)",
- "category": "procedural",
+ "category": "stylize",
  "suite": "Blurr",
  "description": "Turns the image into toy studs — 3D pixel art.",
  "params": [
   {
    "id": "p_size",
-   "label": "Tamanho",
+   "label": "Size",
    "type": "float",
    "default": 48.0,
    "min": 8.0,

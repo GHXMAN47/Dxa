@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "strength",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "point",
    "default": [
     0.5,
@@ -19,7 +19,7 @@
   },
   {
    "id": "evolution",
-   "label": "Evolução",
+   "label": "Evolution",
    "type": "float",
    "default": 250.0,
    "min": -1000.0,
@@ -28,7 +28,7 @@
   },
   {
    "id": "keepEdge",
-   "label": "Manter bordas",
+   "label": "Keep Edges",
    "type": "switch",
    "default": true
   }

@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "scaleMode",
-   "label": "Escala",
+   "label": "Scale",
    "type": "choice",
    "default": 0,
    "options": [
@@ -18,7 +18,7 @@
   },
   {
    "id": "rotateMode",
-   "label": "Rotação",
+   "label": "Rotation",
    "type": "choice",
    "default": 0,
    "options": [
@@ -29,7 +29,7 @@
   },
   {
    "id": "scaleWeight",
-   "label": "Escala de Peso",
+   "label": "Scale of Peso",
    "type": "float",
    "default": 1.0,
    "min": -1000.0,
@@ -38,7 +38,7 @@
   },
   {
    "id": "rotateWeight",
-   "label": "Peso de Rotação",
+   "label": "Peso of Rotation",
    "type": "float",
    "default": 1.0,
    "min": -1000.0,
@@ -47,7 +47,7 @@
   },
   {
    "id": "autoRotate",
-   "label": "Rotação Automática",
+   "label": "Rotation Automatic",
    "type": "choice",
    "default": 0,
    "options": [

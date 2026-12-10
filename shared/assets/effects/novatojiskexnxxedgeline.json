@@ -1,7 +1,7 @@
 {
  "id": "novatojiskexnxxedgeline",
  "name": "Edge Line (Alight Motion)",
- "category": "glow",
+ "category": "drawing",
  "suite": "Alight Motion",
  "description": "Applies Findedges to the layer.",
  "params": [

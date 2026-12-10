@@ -1,7 +1,7 @@
 {
  "id": "novagmhalation",
  "name": "Halation (Gold Motion)",
- "category": "glow",
+ "category": "color",
  "suite": "Gold Motion",
  "description": "A warm red halo around the brightest areas, exactly how film halates. Subtler and more organic than bloom.",
  "params": [

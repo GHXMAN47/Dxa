@@ -1,7 +1,7 @@
 {
  "id": "novaaeoffset",
  "name": "Offset (AE)",
- "category": "repeat",
+ "category": "distort",
  "suite": "After Effects",
  "description": "AE's Offset: translates the image with wrap (what exits one side returns on the other). EXACT.",
  "params": [

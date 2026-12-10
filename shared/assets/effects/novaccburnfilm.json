@@ -1,7 +1,7 @@
 {
  "id": "novaccburnfilm",
  "name": "CC Burn Film (After Effects)",
- "category": "procedural",
+ "category": "transition",
  "suite": "After Effects",
  "description": "After Effects' CC Burn Film, step by step: the film burning through from a centre, as in the plugin.",
  "params": [

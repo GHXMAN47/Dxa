@@ -1,7 +1,7 @@
 {
  "id": "novatojirippledisto",
  "name": "Ring Distortion Fade (Alight Motion)",
- "category": "distort",
+ "category": "3d",
  "suite": "Alight Motion",
  "description": "Animated radial band that distorts pixels toward the center; fades strength over time.",
  "params": [

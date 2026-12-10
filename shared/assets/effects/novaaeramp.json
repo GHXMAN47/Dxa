@@ -1,7 +1,7 @@
 {
  "id": "novaaeramp",
  "name": "Ramp (AE)",
- "category": "procedural",
+ "category": "generate",
  "suite": "After Effects",
  "description": "AE's Ramp: linear or radial gradient with two points and two colors. EXACT.",
  "params": [

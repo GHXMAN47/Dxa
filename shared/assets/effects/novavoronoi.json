@@ -25,7 +25,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "seed",
-   "label": "Semente",
+   "label": "Seed",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -43,19 +43,19 @@
   },
   {
    "id": "cellColor",
-   "label": "Célula",
+   "label": "Cell Color",
    "type": "color",
    "default": "#ff336688"
   },
   {
    "id": "edgeColor",
-   "label": "Borda",
+   "label": "Edge",
    "type": "color",
    "default": "#ff000000"
   },
   {
    "id": "edgeWidth",
-   "label": "Espessura da borda",
+   "label": "Thickness of Edge",
    "type": "float",
    "default": 0.08,
    "min": 0.0,
@@ -64,7 +64,7 @@
   },
   {
    "id": "colorByCell",
-   "label": "Variar por célula",
+   "label": "Color By Cell",
    "type": "float",
    "default": 0.6,
    "min": 0.0,

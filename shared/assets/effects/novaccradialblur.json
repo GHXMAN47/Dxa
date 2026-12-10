@@ -1,7 +1,7 @@
 {
  "id": "novaccradialblur",
  "name": "CC Radial Blur (After Effects)",
- "category": "time",
+ "category": "blur",
  "suite": "After Effects",
  "description": "After Effects' CC Radial Blur, step by step: zoom or spin around a centre, in all six of the plugin's types.",
  "params": [

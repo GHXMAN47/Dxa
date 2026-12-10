@@ -1,7 +1,7 @@
 {
  "id": "novatojiccscalewipe",
  "name": "smear (Alight Motion)",
- "category": "blur",
+ "category": "transition",
  "suite": "Alight Motion",
  "description": "Stretches the image from a start point towards an end point with a radial falloff.",
  "params": [

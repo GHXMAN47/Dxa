@@ -1,13 +1,13 @@
 {
  "id": "novaumcolorblobs",
  "name": "Color Blobs (Ultra Motion)",
- "category": "procedural",
+ "category": "generate",
  "suite": "Ultra Motion",
  "description": "Moving metaball color blobs — organic gradient.",
  "params": [
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "blend",
-   "label": "Mistura",
+   "label": "Mix",
    "type": "float",
    "default": 0.6,
    "min": 0.0,
@@ -25,19 +25,19 @@
   },
   {
    "id": "colorA",
-   "label": "Cor A",
+   "label": "Color the",
    "type": "color",
    "default": "#ffff40bf"
   },
   {
    "id": "colorB",
-   "label": "Cor B",
+   "label": "Color B",
    "type": "color",
    "default": "#ff40bfff"
   },
   {
    "id": "colorC",
-   "label": "Cor C",
+   "label": "Color C",
    "type": "color",
    "default": "#ffbfff40"
   }

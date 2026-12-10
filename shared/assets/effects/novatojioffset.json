@@ -1,7 +1,7 @@
 {
  "id": "novatojioffset",
  "name": "Offset (Alight Motion)",
- "category": "3d",
+ "category": "transform",
  "suite": "Alight Motion",
  "description": "Applies Offset to the layer.",
  "params": [

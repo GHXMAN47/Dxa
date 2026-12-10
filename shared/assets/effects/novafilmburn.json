@@ -1,25 +1,25 @@
 {
  "id": "novafilmburn",
  "name": "Film Burn",
- "category": "stylize",
+ "category": "transition",
  "suite": "Nova",
  "description": "Burn mark with a dark charred ring and a glowing core.",
  "params": [
   {
    "id": "burnCore",
-   "label": "Cor do miolo",
+   "label": "Color of miolo",
    "type": "color",
    "default": "#ffcc33ff"
   },
   {
    "id": "burnRing",
-   "label": "Cor do anel",
+   "label": "Color of Ring",
    "type": "color",
    "default": "#2a1800ff"
   },
   {
    "id": "p_size",
-   "label": "Tamanho",
+   "label": "Size",
    "type": "float",
    "default": 0.25,
    "min": 0.05,
@@ -28,7 +28,7 @@
   },
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -37,7 +37,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 0.3,
    "min": 0.0,
@@ -46,7 +46,7 @@
   },
   {
    "id": "raggedness",
-   "label": "Irregularidade da borda",
+   "label": "Irregularidade of Edge",
    "type": "float",
    "default": 0.4,
    "min": 0.0,
@@ -55,7 +55,7 @@
   },
   {
    "id": "seed",
-   "label": "Semente",
+   "label": "Seed",
    "type": "float",
    "default": 0.0,
    "min": 0.0,

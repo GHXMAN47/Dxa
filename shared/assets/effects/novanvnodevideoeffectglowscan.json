@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoeffectglowscan",
  "name": "Effect Glow Scan (NV)",
- "category": "glow",
+ "category": "color",
  "suite": "Node Video",
  "description": "Brilho só na faixa de matiz, saturação ou luz escolhida; anime o limiar para varrer (o Glow Scan do Node Video).",
  "params": [

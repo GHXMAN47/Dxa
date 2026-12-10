@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "copies",
-   "label": "Cópias",
+   "label": "Copies",
    "type": "float",
    "default": 6.0,
    "min": 1.0,
@@ -20,14 +20,14 @@
    "type": "choice",
    "default": 0,
    "options": [
-    "Em círculo",
+    "Circle",
     "Em linha",
     "Espalhadas"
    ]
   },
   {
    "id": "radius",
-   "label": "Distância do centro",
+   "label": "Distance of Center",
    "type": "float",
    "default": 0.2,
    "min": 0.0,
@@ -36,7 +36,7 @@
   },
   {
    "id": "center",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.5,
@@ -48,7 +48,7 @@
   },
   {
    "id": "startAngle",
-   "label": "Ângulo inicial",
+   "label": "Angle Start",
    "type": "angle",
    "default": 0.0,
    "min": 0.0,
@@ -66,7 +66,7 @@
   },
   {
    "id": "lineAngle",
-   "label": "Direção (em linha)",
+   "label": "Direction (in Line)",
    "type": "angle",
    "default": 0.0,
    "min": 0.0,
@@ -75,7 +75,7 @@
   },
   {
    "id": "seed",
-   "label": "Semente (espalhadas)",
+   "label": "Seed (espalhadas)",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -84,7 +84,7 @@
   },
   {
    "id": "spin",
-   "label": "Girar a cópia",
+   "label": "Girar the Copy",
    "type": "angle",
    "default": 0.0,
    "min": -360.0,
@@ -99,7 +99,7 @@
   },
   {
    "id": "shrink",
-   "label": "Encolher a cada cópia",
+   "label": "Encolher the cada Copy",
    "type": "float",
    "default": 0.0,
    "min": -0.5,
@@ -108,7 +108,7 @@
   },
   {
    "id": "fade",
-   "label": "Apagar a cada cópia",
+   "label": "Apagar the cada Copy",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -117,7 +117,7 @@
   },
   {
    "id": "keepOriginal",
-   "label": "Manter a camada original",
+   "label": "Keep the Layer Original",
    "type": "switch",
    "default": true
   }

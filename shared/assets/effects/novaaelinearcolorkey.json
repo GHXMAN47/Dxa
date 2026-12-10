@@ -1,7 +1,7 @@
 {
  "id": "novaaelinearcolorkey",
  "name": "Linear Color Key (After Effects)",
- "category": "color",
+ "category": "keying",
  "suite": "After Effects",
  "description": "AE's Linear Color Key: YCbCr distance to the key color with linear tolerance and softness. EXACT.",
  "params": [

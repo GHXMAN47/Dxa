@@ -1,7 +1,7 @@
 {
  "id": "novagmstainedglass",
  "name": "Stained Glass (Gold Motion)",
- "category": "procedural",
+ "category": "stylize",
  "suite": "Gold Motion",
  "description": "Voronoi cells with bright leading lines, filled with the average colour of each cell.",
  "params": [

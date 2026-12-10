@@ -1,13 +1,13 @@
 {
  "id": "novaunichromaticdisplacement",
  "name": "Chromatic Displacement (Universe)",
- "category": "glitch",
+ "category": "distort",
  "suite": "Red Giant",
  "description": "Splits R, G and B, pushing each channel by the image luminance.",
  "params": [
   {
    "id": "amount",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.02,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "angle",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 0.0,
    "min": 0.0,

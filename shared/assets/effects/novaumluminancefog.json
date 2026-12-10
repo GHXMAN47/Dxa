@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "color",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffb0c0d0"
   },

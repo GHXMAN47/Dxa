@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "amount",
-   "label": "Quantidade",
+   "label": "Amount",
    "type": "float",
    "default": 0.25,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "noiseType",
-   "label": "Tipo de ruído",
+   "label": "Noise Type",
    "type": "choice",
    "default": 0,
    "options": [
@@ -26,13 +26,13 @@
   },
   {
    "id": "colorNoise",
-   "label": "Ruído colorido",
+   "label": "Noise colorido",
    "type": "switch",
    "default": false
   },
   {
    "id": "clipping",
-   "label": "Recorte",
+   "label": "Crop",
    "type": "switch",
    "default": true
   }

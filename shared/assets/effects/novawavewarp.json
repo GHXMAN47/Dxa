@@ -16,7 +16,7 @@
   },
   {
    "id": "frequency",
-   "label": "Frequência",
+   "label": "Frequency",
    "type": "float",
    "default": 4.0,
    "min": 0.1,
@@ -25,7 +25,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 1.0,
    "min": -8.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "phase",
-   "label": "Fase",
+   "label": "Phase",
    "type": "float",
    "default": 0.0,
    "min": -360.0,
@@ -43,7 +43,7 @@
   },
   {
    "id": "direction",
-   "label": "Direção",
+   "label": "Direction",
    "type": "choice",
    "default": 0,
    "options": [

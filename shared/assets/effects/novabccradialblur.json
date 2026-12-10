@@ -1,7 +1,7 @@
 {
  "id": "novabccradialblur",
  "name": "BCC Radial Blur (Boris FX)",
- "category": "time",
+ "category": "blur",
  "suite": "Boris FX",
  "description": "BCC's Radial Blur: zoom/spin with preserve highlights (max pass). APPROXIMATE.",
  "params": [

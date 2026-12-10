@@ -1,7 +1,7 @@
 {
  "id": "novasapphiredissolveluma",
  "name": "S_DissolveLuma (Boris FX)",
- "category": "color",
+ "category": "transition",
  "suite": "Boris FX",
  "description": "Sapphire's DissolveLuma: a transition driven by luminance — one clip emerges through the other, as in After Effects.",
  "params": [

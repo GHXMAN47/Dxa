@@ -25,7 +25,7 @@
   },
   {
    "id": "midShift",
-   "label": "Médios",
+   "label": "Mid Shift",
    "type": "float",
    "default": 0.0,
    "min": -0.3,
@@ -34,7 +34,7 @@
   },
   {
    "id": "contrast",
-   "label": "Contraste",
+   "label": "Contrast",
    "type": "float",
    "default": 1.0,
    "min": 0.3,

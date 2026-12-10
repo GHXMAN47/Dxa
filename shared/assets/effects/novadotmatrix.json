@@ -1,13 +1,13 @@
 {
  "id": "novadotmatrix",
  "name": "LED Panel",
- "category": "glitch",
+ "category": "stylize",
  "suite": "Nova",
  "description": "Turns the image into a grid of lit dots.",
  "params": [
   {
    "id": "ledSize",
-   "label": "Tamanho do LED",
+   "label": "Size of LED",
    "type": "float",
    "default": 14.0,
    "min": 3.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "gap",
-   "label": "Vão entre LEDs",
+   "label": "Gap",
    "type": "float",
    "default": 0.25,
    "min": 0.0,
@@ -37,7 +37,7 @@
   },
   {
    "id": "glowF",
-   "label": "Estouro do brilho",
+   "label": "Estouro of Brightness",
    "type": "float",
    "default": 0.3,
    "min": 0.0,
@@ -46,7 +46,7 @@
   },
   {
    "id": "panelColor",
-   "label": "Cor do painel apagado",
+   "label": "Color of painel apagado",
    "type": "color",
    "default": "#ff07080c"
   }

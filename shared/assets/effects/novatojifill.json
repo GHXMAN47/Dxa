@@ -1,7 +1,7 @@
 {
  "id": "novatojifill",
  "name": "fill (Alight Motion)",
- "category": "color",
+ "category": "transition",
  "suite": "Alight Motion",
  "description": "Solid color with independent start/end wipes and feather softness.",
  "params": [

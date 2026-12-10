@@ -1,13 +1,13 @@
 {
  "id": "novacapcutsoulout",
  "name": "Soul Out (CapCut)",
- "category": "time",
+ "category": "stylize",
  "suite": "Nova",
  "description": "Translucent copy expanding outward, soul-out style.",
  "params": [
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 1.2,
    "min": 0.1,
@@ -16,7 +16,7 @@
   },
   {
    "id": "maxScale",
-   "label": "Expansão",
+   "label": "Max Scale",
    "type": "float",
    "default": 1.6,
    "min": 1.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "alpha",
-   "label": "Opacidade da alma",
+   "label": "Opacity of alma",
    "type": "float",
    "default": 0.7,
    "min": 0.0,
@@ -36,5 +36,8 @@
  "novaId": "nova.effect.capcut.soul.out",
  "novaSourceSha256": "3a39b04fc5c0441ec8841e68f5627ff310185470167a42221a7ad5054351e2ab",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float speed;\nuniform float maxScale;\nuniform float alpha;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat4 base=float4(unpremul(image.eval(clamp((uv)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat t=fract(time*speed*0.5);\nfloat scale=mix(1.0, maxScale, t);\nfloat fade=(1.0-t)*alpha;\nfloat2 soulUv=(uv-0.5)/scale+0.5;\nfloat4 soul=float4(0.0);\nif(all(greaterThanEqual(soulUv, float2(0.0)))&&all(lessThanEqual(soulUv, float2(1.0)))){\nsoul=float4(unpremul(image.eval(clamp((soulUv)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\n}\nfloat3 col=base.rgb+soul.rgb*fade;\nfloat a=max(base.a, soul.a*fade);\n{\nfloat4 _nova_out=clamp(float4(col, a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
- "thumbnail": "thumb/novacapcutsoulout.webp"
+ "thumbnail": "thumb/novacapcutsoulout.webp",
+ "also": [
+  "capcut"
+ ]
 }

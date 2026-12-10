@@ -1,7 +1,7 @@
 {
  "id": "novatojihalftonedots2",
  "name": "Bcc Halftone (Boris FX)",
- "category": "procedural",
+ "category": "stylize",
  "suite": "Boris FX",
  "description": "Dot screen with animated light controlling dot size.",
  "params": [

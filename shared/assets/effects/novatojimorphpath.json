@@ -1,7 +1,7 @@
 {
  "id": "novatojimorphpath",
  "name": "Morph Path (Alight Motion)",
- "category": "3d",
+ "category": "transform",
  "suite": "Alight Motion",
  "description": "Applies Morphpath to the layer.",
  "params": [

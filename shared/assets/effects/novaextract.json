@@ -1,7 +1,7 @@
 {
  "id": "novaextract",
  "name": "Extract",
- "category": "color",
+ "category": "keying",
  "suite": "Nova",
  "description": "Keys on a luminance range with independent black and white points.",
  "params": [
@@ -25,7 +25,7 @@
   },
   {
    "id": "blackSoftness",
-   "label": "Suavidade (sombra)",
+   "label": "Softness (Shadow)",
    "type": "float",
    "default": 0.1,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "whiteSoftness",
-   "label": "Suavidade (luz)",
+   "label": "Softness (Light)",
    "type": "float",
    "default": 0.1,
    "min": 0.0,
@@ -43,13 +43,13 @@
   },
   {
    "id": "invert",
-   "label": "Inverter (tirar a faixa em vez de guardar)",
+   "label": "Invert (tirar the Band in vez of guardar)",
    "type": "switch",
    "default": false
   },
   {
    "id": "showMask",
-   "label": "Ver a máscara",
+   "label": "Show Mask",
    "type": "switch",
    "default": false
   }

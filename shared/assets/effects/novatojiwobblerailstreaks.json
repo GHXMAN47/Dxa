@@ -1,7 +1,7 @@
 {
  "id": "novatojiwobblerailstreaks",
  "name": "Wobble Rail Streaks (Alight Motion)",
- "category": "blur",
+ "category": "procedural",
  "suite": "Alight Motion",
  "description": "Procedural wobbling rail streaks with patterned highlights (Shadertoy port).",
  "params": [

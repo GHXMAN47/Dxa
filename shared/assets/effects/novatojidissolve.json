@@ -1,7 +1,7 @@
 {
  "id": "novatojidissolve",
  "name": "Dissolve (Alight Motion)",
- "category": "glitch",
+ "category": "transition",
  "suite": "Alight Motion",
  "description": "Applies Dissolve to the layer.",
  "params": [

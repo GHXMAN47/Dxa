@@ -1,19 +1,19 @@
 {
  "id": "novaspillsuppress",
  "name": "Spill Suppress",
- "category": "color",
+ "category": "keying",
  "suite": "Nova",
  "description": "Removes the green the background threw on the subject edge.",
  "params": [
   {
    "id": "spillColor",
-   "label": "Cor do fundo que vazou",
+   "label": "Color of Background que vazou",
    "type": "color",
    "default": "#ff00c000"
   },
   {
    "id": "amount",
-   "label": "Força",
+   "label": "Strength",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -22,7 +22,7 @@
   },
   {
    "id": "tolerance",
-   "label": "Tolerância",
+   "label": "Tolerance",
    "type": "float",
    "default": 0.2,
    "min": 0.0,

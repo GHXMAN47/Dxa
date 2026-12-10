@@ -1,7 +1,7 @@
 {
  "id": "novaaecircle",
  "name": "Circle (After Effects)",
- "category": "procedural",
+ "category": "generate",
  "suite": "After Effects",
  "description": "AE's Circle: solid disc or ring with feather and blend mode. EXACT.",
  "params": [

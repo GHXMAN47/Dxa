@@ -1,7 +1,7 @@
 {
  "id": "novatcparticular",
  "name": "Particular (Red Giant)",
- "category": "glow",
+ "category": "generate",
  "suite": "Red Giant",
  "description": "Particle emitter with velocity, direction, gravity, wind and turbulence. Inspired by Trapcode Particular (simplified 2D version).",
  "params": [

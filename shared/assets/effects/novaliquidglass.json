@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "depth",
-   "label": "Profundidade do vidro",
+   "label": "Depth of Glass",
    "type": "float",
    "default": 0.12,
    "min": 0.005,
@@ -16,7 +16,7 @@
   },
   {
    "id": "thickness",
-   "label": "Largura do chanfro",
+   "label": "Width of Bevel",
    "type": "float",
    "default": 0.12,
    "min": 0.005,
@@ -29,24 +29,24 @@
    "type": "choice",
    "default": 1,
    "options": [
-    "Retângulo arredondado",
-    "Alfa da camada"
+    "Rectangle arredondado",
+    "Alpha of Layer"
    ]
   },
   {
    "id": "profile",
-   "label": "Superfície",
+   "label": "Profile",
    "type": "choice",
    "default": 0,
    "options": [
-    "Chanfro (placa)",
+    "Bevel (Plate)",
     "Domo (gota)",
-    "Plano (só a parede)"
+    "Profile 3"
    ]
   },
   {
    "id": "center",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.5,
@@ -58,7 +58,7 @@
   },
   {
    "id": "p_size",
-   "label": "Tamanho",
+   "label": "Size",
    "type": "point",
    "default": [
     0.5,
@@ -79,7 +79,7 @@
   },
   {
    "id": "rotation",
-   "label": "Rotação",
+   "label": "Rotation",
    "type": "angle",
    "default": 0.0,
    "min": -180.0,
@@ -88,13 +88,13 @@
   },
   {
    "id": "keepLayer",
-   "label": "Manter a camada em volta",
+   "label": "Keep the Layer in volta",
    "type": "switch",
    "default": false
   },
   {
    "id": "size2",
-   "label": "Segunda gota: tamanho",
+   "label": "Segunda gota: Size",
    "type": "point",
    "default": [
     0.0,
@@ -118,7 +118,7 @@
   },
   {
    "id": "merge",
-   "label": "Fusão das gotas",
+   "label": "Merge",
    "type": "float",
    "default": 0.09,
    "min": 0.0,
@@ -131,13 +131,13 @@
    "type": "choice",
    "default": 1,
    "options": [
-    "A própria camada",
-    "O que está atrás"
+    "Layer Itself",
+    "Refract From 2"
    ]
   },
   {
    "id": "magnify",
-   "label": "Ampliação da lente",
+   "label": "Zoom of Lens",
    "type": "float",
    "default": 0.14,
    "min": 0.0,
@@ -146,7 +146,7 @@
   },
   {
    "id": "spectral",
-   "label": "Dispersão das cores",
+   "label": "Scatter of Colors",
    "type": "float",
    "default": 0.3,
    "min": 0.0,
@@ -164,7 +164,7 @@
   },
   {
    "id": "lightAngle",
-   "label": "Ângulo da luz",
+   "label": "Angle of Light",
    "type": "angle",
    "default": 135.0,
    "min": 0.0,
@@ -173,7 +173,7 @@
   },
   {
    "id": "specular",
-   "label": "Brilho",
+   "label": "Brightness",
    "type": "float",
    "default": 1.8,
    "min": 0.0,
@@ -191,13 +191,13 @@
   },
   {
    "id": "tintColor",
-   "label": "Cor do vidro",
+   "label": "Color of Glass",
    "type": "color",
    "default": "#ffe8f4ff"
   },
   {
    "id": "absorb",
-   "label": "Quanto da cor",
+   "label": "Quanto of Color",
    "type": "float",
    "default": 0.2,
    "min": 0.0,
@@ -206,13 +206,13 @@
   },
   {
    "id": "shadowColor",
-   "label": "Sombra",
+   "label": "Shadow",
    "type": "color",
    "default": "#66000000"
   },
   {
    "id": "shadowDist",
-   "label": "Distância da sombra",
+   "label": "Distance of Shadow",
    "type": "float",
    "default": 0.02,
    "min": 0.0,
@@ -221,7 +221,7 @@
   },
   {
    "id": "ior",
-   "label": "Índice de refração",
+   "label": "Ior",
    "type": "float",
    "default": 1.5,
    "min": 1.0,
@@ -230,7 +230,7 @@
   },
   {
    "id": "edgeBlur",
-   "label": "Fosco só na borda",
+   "label": "Edge Blur",
    "type": "float",
    "default": 0.2,
    "min": 0.0,
@@ -239,7 +239,7 @@
   },
   {
    "id": "fresnel",
-   "label": "Reflexo (Fresnel)",
+   "label": "Reflection (Fresnel)",
    "type": "float",
    "default": 1.3,
    "min": 0.0,
@@ -248,7 +248,7 @@
   },
   {
    "id": "specularSharp",
-   "label": "Nitidez do brilho",
+   "label": "Sharpness of Brightness",
    "type": "float",
    "default": 18.0,
    "min": 2.0,
@@ -257,7 +257,7 @@
   },
   {
    "id": "oppositeLobe",
-   "label": "Brilho do lado oposto",
+   "label": "Brightness of lado oposto",
    "type": "float",
    "default": 0.35,
    "min": 0.0,
@@ -266,7 +266,7 @@
   },
   {
    "id": "innerShadow",
-   "label": "Sombra interna",
+   "label": "Shadow Inner",
    "type": "float",
    "default": 0.12,
    "min": 0.0,
@@ -275,7 +275,7 @@
   },
   {
    "id": "shadowSoft",
-   "label": "Maciez da sombra",
+   "label": "Maciez of Shadow",
    "type": "float",
    "default": 0.04,
    "min": 0.002,

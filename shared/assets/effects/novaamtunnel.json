@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "phase",
-   "label": "Fase",
+   "label": "Phase",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -16,13 +16,13 @@
   },
   {
    "id": "fogColor",
-   "label": "Cor do Nevoeiro",
+   "label": "Color of Nevoeiro",
    "type": "color",
    "default": "#ff000000"
   },
   {
    "id": "fog",
-   "label": "Névoa",
+   "label": "Fog",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -31,7 +31,7 @@
   },
   {
    "id": "depth",
-   "label": "Profundidade",
+   "label": "Depth",
    "type": "float",
    "default": 0.3,
    "min": 0.01,

@@ -1,7 +1,7 @@
 {
  "id": "novaslstardust",
  "name": "Stardust",
- "category": "3d",
+ "category": "generate",
  "suite": "Nova",
  "description": "3D particles with a camera, trails, turbulence, vortex and emission from the layer itself. Inspired by Superluminal Stardust.",
  "params": [

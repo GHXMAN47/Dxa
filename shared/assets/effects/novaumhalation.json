@@ -1,13 +1,13 @@
 {
  "id": "novaumhalation",
  "name": "Film Halation (Ultra Motion)",
- "category": "glow",
+ "category": "color",
  "suite": "Ultra Motion",
  "description": "Red halo wrapping highlights — 35 mm film.",
  "params": [
   {
    "id": "radius",
-   "label": "Raio",
+   "label": "Radius",
    "type": "float",
    "default": 16.0,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "threshold",
-   "label": "Limiar",
+   "label": "Threshold",
    "type": "float",
    "default": 0.7,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "tint",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffff2a1a"
   }

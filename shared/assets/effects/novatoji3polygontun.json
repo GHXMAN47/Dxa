@@ -1,7 +1,7 @@
 {
  "id": "novatoji3polygontun",
  "name": "Polygon Tunnel Arrow (Alight Motion)",
- "category": "repeat",
+ "category": "3d",
  "suite": "Alight Motion",
  "description": "Tunnel grid with rotating rect+triangle arrows (Shadertoy port).",
  "params": [

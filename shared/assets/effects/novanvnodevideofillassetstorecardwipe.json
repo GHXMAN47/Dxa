@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideofillassetstorecardwipe",
  "name": "Fill Assetstore Card Wipe (NV)",
- "category": "color",
+ "category": "transition",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Fill_AssetStore_card_wipe', decompiled do bundle .unity3d.",
  "params": [

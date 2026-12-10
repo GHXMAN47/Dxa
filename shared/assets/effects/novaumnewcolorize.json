@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "shadow",
-   "label": "Sombra",
+   "label": "Shadow",
    "type": "color",
    "default": "#ff1a1a40"
   },
@@ -19,13 +19,13 @@
   },
   {
    "id": "highlight",
-   "label": "Luz",
+   "label": "Light",
    "type": "color",
    "default": "#ffffe0a0"
   },
   {
    "id": "strength",
-   "label": "Força",
+   "label": "Strength",
    "type": "float",
    "default": 1.0,
    "min": 0.0,

@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideorendercommandtexturetransformphone",
  "name": "Rendercommand Texture Transform Phone (NV)",
- "category": "stylize",
+ "category": "transform",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/RenderCommand_texture_transform_phone', decompiled do bundle .unity3d.",
  "params": [

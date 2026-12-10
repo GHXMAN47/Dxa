@@ -1,7 +1,7 @@
 {
  "id": "novaaeradialblur",
  "name": "Radial Blur (AE)",
- "category": "time",
+ "category": "blur",
  "suite": "After Effects",
  "description": "After Effects' Radial Blur, pixel for pixel: spin or zoom around a centre.",
  "params": [

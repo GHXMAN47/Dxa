@@ -1,7 +1,7 @@
 {
  "id": "novamblooksduotone",
  "name": "Looks: Duotone (Red Giant)",
- "category": "color",
+ "category": "mbl",
  "suite": "Red Giant",
  "description": "Magic Bullet Looks' Duotone tool: one color in the highlights and another in the shadows, keeping the pixel's luminance.",
  "params": [

@@ -1,13 +1,13 @@
 {
  "id": "novaamdisplacementmap",
  "name": "Displacement Map (AM)",
- "category": "glitch",
+ "category": "distort",
  "suite": "Alight Motion",
  "description": "Displaces pixels in the background based on the color of pixels in the layer (Alight Motion's Displacement Map).",
  "params": [
   {
    "id": "offs",
-   "label": "Deslocamento",
+   "label": "Offset",
    "type": "point",
    "default": [
     0.0,
@@ -47,7 +47,7 @@
    "type": "choice",
    "default": 1,
    "options": [
-    "Repetir",
+    "Repeat",
     "Espelhar",
     "Claro",
     "Ladrilho"
@@ -61,7 +61,7 @@
   },
   {
    "id": "invert",
-   "label": "Inverter",
+   "label": "Invert",
    "type": "switch",
    "default": false
   }

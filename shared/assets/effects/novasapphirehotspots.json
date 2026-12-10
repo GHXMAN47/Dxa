@@ -1,7 +1,7 @@
 {
  "id": "novasapphirehotspots",
  "name": "S_Hotspots (Boris FX)",
- "category": "color",
+ "category": "stylize",
  "suite": "Boris FX",
  "description": "Sapphire's Hotspots: only the areas above the threshold, keeping their color, as in After Effects.",
  "params": [

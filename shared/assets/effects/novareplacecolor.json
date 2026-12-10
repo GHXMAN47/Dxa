@@ -7,19 +7,19 @@
  "params": [
   {
    "id": "from",
-   "label": "Cor a trocar",
+   "label": "Color the trocar",
    "type": "color",
    "default": "#ffd92626"
   },
   {
    "id": "to",
-   "label": "Cor nova",
+   "label": "Color nova",
    "type": "color",
    "default": "#ff2673f2"
   },
   {
    "id": "tolerance",
-   "label": "Tolerância",
+   "label": "Tolerance",
    "type": "float",
    "default": 0.18,
    "min": 0.0,
@@ -28,7 +28,7 @@
   },
   {
    "id": "softness",
-   "label": "Suavidade",
+   "label": "Softness",
    "type": "float",
    "default": 0.15,
    "min": 0.0,
@@ -37,7 +37,7 @@
   },
   {
    "id": "lumaWeight",
-   "label": "Considerar o brilho",
+   "label": "Considerar the Brightness",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -46,7 +46,7 @@
   },
   {
    "id": "showMask",
-   "label": "Ver a seleção",
+   "label": "Show Mask",
    "type": "switch",
    "default": false
   }

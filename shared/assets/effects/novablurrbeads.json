@@ -1,13 +1,13 @@
 {
  "id": "novablurrbeads",
  "name": "Beads (Blurrr)",
- "category": "blur",
+ "category": "stylize",
  "suite": "Blurr",
  "description": "Rebuilds the image with shiny beads.",
  "params": [
   {
    "id": "p_size",
-   "label": "Tamanho",
+   "label": "Size",
    "type": "float",
    "default": 60.0,
    "min": 8.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "gloss",
-   "label": "Brilho",
+   "label": "Brightness",
    "type": "float",
    "default": 0.7,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "shade",
-   "label": "Sombra",
+   "label": "Shadow",
    "type": "float",
    "default": 0.4,
    "min": 0.0,

@@ -1,7 +1,7 @@
 {
  "id": "novatojicheckerdissolve",
  "name": "Block Dissolve (Alight Motion) [toji-checkerdissolve]",
- "category": "stylize",
+ "category": "transition",
  "suite": "Alight Motion",
  "description": "Applies Checkerdissolve to the layer.",
  "params": [

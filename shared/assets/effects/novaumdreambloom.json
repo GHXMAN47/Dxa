@@ -1,13 +1,13 @@
 {
  "id": "novaumdreambloom",
  "name": "Dream Bloom (Ultra Motion)",
- "category": "glow",
+ "category": "color",
  "suite": "Ultra Motion",
  "description": "Very wide bloom with slight desaturation — dreamy photo.",
  "params": [
   {
    "id": "radius",
-   "label": "Raio",
+   "label": "Radius",
    "type": "float",
    "default": 50.0,
    "min": 4.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.8,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "threshold",
-   "label": "Limiar",
+   "label": "Threshold",
    "type": "float",
    "default": 0.35,
    "min": 0.0,

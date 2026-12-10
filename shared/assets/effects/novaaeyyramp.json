@@ -1,13 +1,13 @@
 {
  "id": "novaaeyyramp",
  "name": "YY_Ramp+ (After Effects)",
- "category": "procedural",
+ "category": "generate",
  "suite": "After Effects",
  "description": "After Effects' YY_Ramp+: linear, radial, angled, reflected or diamond ramp, with Midpoint, Scatter and blend modes.",
  "params": [
   {
    "id": "startPoint",
-   "label": "Início da rampa",
+   "label": "Start Point",
    "type": "point",
    "default": [
     0.5,
@@ -19,7 +19,7 @@
   },
   {
    "id": "startColor",
-   "label": "Cor inicial",
+   "label": "Start Color",
    "type": "color",
    "default": "#ff000000"
   },
@@ -46,7 +46,7 @@
   },
   {
    "id": "endColor",
-   "label": "Cor final",
+   "label": "End Color",
    "type": "color",
    "default": "#ffffffff"
   },
@@ -61,7 +61,7 @@
   },
   {
    "id": "midpoint",
-   "label": "Ponto médio",
+   "label": "Midpoint",
    "type": "float",
    "default": 50.0,
    "min": 5.0,
@@ -79,13 +79,13 @@
   },
   {
    "id": "invertPoints",
-   "label": "Inverter pontos",
+   "label": "Invert Points",
    "type": "switch",
    "default": false
   },
   {
    "id": "rampScatter",
-   "label": "Dispersão",
+   "label": "Scatter",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -107,7 +107,7 @@
   },
   {
    "id": "interpolation",
-   "label": "Interpolação",
+   "label": "Interpolation",
    "type": "choice",
    "default": 0,
    "options": [
@@ -117,7 +117,7 @@
   },
   {
    "id": "blendMode",
-   "label": "Modo de mesclagem",
+   "label": "Blend Mode",
    "type": "choice",
    "default": 1,
    "options": [

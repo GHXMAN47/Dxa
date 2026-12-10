@@ -1,7 +1,7 @@
 {
  "id": "novabccrain",
  "name": "BCC Rain (Boris FX)",
- "category": "procedural",
+ "category": "generate",
  "suite": "Boris FX",
  "description": "After Effects' BCC Rain (Boris Continuum): rain streaks with depth, angle, speed and blur.",
  "params": [

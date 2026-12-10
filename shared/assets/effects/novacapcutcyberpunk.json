@@ -3,11 +3,11 @@
  "name": "Cyberpunk (CapCut)",
  "category": "glitch",
  "suite": "Nova",
- "description": "CapCut-style teal and orange cinematic grade.",
+ "description": "CapCut-style teal and orange cinematic Grid.",
  "params": [
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "tealShift",
-   "label": "Azul nos escuros",
+   "label": "Blue in Shadows",
    "type": "float",
    "default": 0.35,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "contrast",
-   "label": "Contraste",
+   "label": "Contrast",
    "type": "float",
    "default": 0.25,
    "min": 0.0,
@@ -45,5 +45,8 @@
  "novaId": "nova.effect.capcut.cyberpunk",
  "novaSourceSha256": "e599ffb03401ea808d3abe46b35689884fd916105d3c19eef28678a5e9101d79",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float intensity;\nuniform float tealShift;\nuniform float orangeShift;\nuniform float contrast;\nfloat3 curvaS(float3 c, float amount);\n float3 curvaS(float3 c, float amount){\nreturn mix(c, smoothstep(float3(0.0), float3(1.0), c), float3(amount));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 src=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat3 rgb=src.rgb;\nfloat y=dot(rgb, float3(0.299, 0.587, 0.114));\nfloat skin=smoothstep(0.35, 0.75, y)*step(0.0, rgb.r-rgb.b);\nfloat shadow=1.0-smoothstep(0.0, 0.5, y);\nfloat3 orange=float3(1.08, 0.72, 0.42);\nfloat3 teal=float3(0.35, 0.78, 0.95);\nfloat3 graded=rgb;\ngraded=mix(graded, graded*orange, float3(skin*orangeShift));\ngraded=mix(graded, graded*teal, float3(shadow*tealShift));\ngraded=curvaS(graded, contrast);\n{\nfloat4 _nova_out=clamp(float4(mix(rgb, graded, float3(intensity)), src.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
- "thumbnail": "thumb/novacapcutcyberpunk.webp"
+ "thumbnail": "thumb/novacapcutcyberpunk.webp",
+ "also": [
+  "capcut"
+ ]
 }

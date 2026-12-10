@@ -1,7 +1,7 @@
 {
  "id": "novaaealphaadd",
  "name": "Alpha Add (After Effects)",
- "category": "stylize",
+ "category": "keying",
  "suite": "After Effects",
  "description": "AE's Alpha Add: removes the 1-px transparent seam between complementary layers. EXACT.",
  "params": [

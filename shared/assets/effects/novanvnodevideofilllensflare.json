@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideofilllensflare",
  "name": "Fill Lens Flare (NV)",
- "category": "glow",
+ "category": "generate",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Fill_lens_flare', decompiled do bundle .unity3d.",
  "params": [

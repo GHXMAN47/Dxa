@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "strength",
-   "label": "Tamanho da Borda",
+   "label": "Size of Edge",
    "type": "float",
    "default": 0.35,
    "min": 0.0,
@@ -26,15 +26,15 @@
    "type": "choice",
    "default": 0,
    "options": [
-    "Borda",
+    "Edge",
     "Centralizar",
     "Preencher",
-    "Brilho"
+    "Brightness"
    ]
   },
   {
    "id": "t1grain",
-   "label": "Grão",
+   "label": "T 1grain",
    "type": "float",
    "default": 1.0,
    "min": 1.0,
@@ -43,7 +43,7 @@
   },
   {
    "id": "t1scale",
-   "label": "Escala",
+   "label": "Scale",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -52,7 +52,7 @@
   },
   {
    "id": "t1angle",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -61,7 +61,7 @@
   },
   {
    "id": "t1offset",
-   "label": "Deslocamento",
+   "label": "Offset",
    "type": "point",
    "default": [
     0.0,
@@ -73,7 +73,7 @@
   },
   {
    "id": "t1gamma",
-   "label": "Gama",
+   "label": "Gamma",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -82,7 +82,7 @@
   },
   {
    "id": "t1contrast",
-   "label": "Contraste",
+   "label": "Contrast",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -91,7 +91,7 @@
   },
   {
    "id": "t1alpha",
-   "label": "alfa",
+   "label": "Alpha",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -100,7 +100,7 @@
   },
   {
    "id": "t1color",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffff5566"
   },
@@ -115,7 +115,7 @@
   },
   {
    "id": "t1spread",
-   "label": "Espalhar",
+   "label": "Scatter",
    "type": "float",
    "default": 0.35,
    "min": 0.0,
@@ -133,7 +133,7 @@
   },
   {
    "id": "t1invert",
-   "label": "Inverter Grão",
+   "label": "T 1invert",
    "type": "switch",
    "default": false
   },
@@ -145,7 +145,7 @@
   },
   {
    "id": "t1lightAngle",
-   "label": "Ângulo de Sombreamento",
+   "label": "Angle of Sombreamento",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -154,7 +154,7 @@
   },
   {
    "id": "t1blendMode",
-   "label": "Modo de Mesclagem",
+   "label": "Blend Mode",
    "type": "choice",
    "default": 1,
    "options": [
@@ -177,15 +177,15 @@
    "type": "choice",
    "default": 1,
    "options": [
-    "Borda",
+    "Edge",
     "Centralizar",
     "Preencher",
-    "Brilho"
+    "Brightness"
    ]
   },
   {
    "id": "t2grain",
-   "label": "Grão",
+   "label": "T 2grain",
    "type": "float",
    "default": 3.0,
    "min": 1.0,
@@ -194,7 +194,7 @@
   },
   {
    "id": "t2scale",
-   "label": "Escala",
+   "label": "Scale",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -203,7 +203,7 @@
   },
   {
    "id": "t2angle",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -212,7 +212,7 @@
   },
   {
    "id": "t2offset",
-   "label": "Deslocamento",
+   "label": "Offset",
    "type": "point",
    "default": [
     0.0,
@@ -224,7 +224,7 @@
   },
   {
    "id": "t2gamma",
-   "label": "Gama",
+   "label": "Gamma",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -233,7 +233,7 @@
   },
   {
    "id": "t2contrast",
-   "label": "Contraste",
+   "label": "Contrast",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -242,7 +242,7 @@
   },
   {
    "id": "t2alpha",
-   "label": "alfa",
+   "label": "Alpha",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -251,7 +251,7 @@
   },
   {
    "id": "t2color",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffff6633"
   },
@@ -266,7 +266,7 @@
   },
   {
    "id": "t2spread",
-   "label": "Espalhar",
+   "label": "Scatter",
    "type": "float",
    "default": 0.35,
    "min": 0.0,
@@ -284,7 +284,7 @@
   },
   {
    "id": "t2invert",
-   "label": "Inverter Grão",
+   "label": "T 2invert",
    "type": "switch",
    "default": false
   },
@@ -296,7 +296,7 @@
   },
   {
    "id": "t2lightAngle",
-   "label": "Ângulo de Sombreamento",
+   "label": "Angle of Sombreamento",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -305,7 +305,7 @@
   },
   {
    "id": "t2blendMode",
-   "label": "Modo de Mesclagem",
+   "label": "Blend Mode",
    "type": "choice",
    "default": 2,
    "options": [
@@ -328,15 +328,15 @@
    "type": "choice",
    "default": 2,
    "options": [
-    "Borda",
+    "Edge",
     "Centralizar",
     "Preencher",
-    "Brilho"
+    "Brightness"
    ]
   },
   {
    "id": "t3grain",
-   "label": "Grão",
+   "label": "T 3grain",
    "type": "float",
    "default": 1.0,
    "min": 1.0,
@@ -345,7 +345,7 @@
   },
   {
    "id": "t3scale",
-   "label": "Escala",
+   "label": "Scale",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -354,7 +354,7 @@
   },
   {
    "id": "t3angle",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -363,7 +363,7 @@
   },
   {
    "id": "t3offset",
-   "label": "Deslocamento",
+   "label": "Offset",
    "type": "point",
    "default": [
     0.0,
@@ -375,7 +375,7 @@
   },
   {
    "id": "t3gamma",
-   "label": "Gama",
+   "label": "Gamma",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -384,7 +384,7 @@
   },
   {
    "id": "t3contrast",
-   "label": "Contraste",
+   "label": "Contrast",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -393,7 +393,7 @@
   },
   {
    "id": "t3alpha",
-   "label": "alfa",
+   "label": "Alpha",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -402,7 +402,7 @@
   },
   {
    "id": "t3color",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffff5566"
   },
@@ -417,7 +417,7 @@
   },
   {
    "id": "t3spread",
-   "label": "Espalhar",
+   "label": "Scatter",
    "type": "float",
    "default": 0.35,
    "min": 0.0,
@@ -435,7 +435,7 @@
   },
   {
    "id": "t3invert",
-   "label": "Inverter Grão",
+   "label": "T 3invert",
    "type": "switch",
    "default": false
   },
@@ -447,7 +447,7 @@
   },
   {
    "id": "t3lightAngle",
-   "label": "Ângulo de Sombreamento",
+   "label": "Angle of Sombreamento",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -456,7 +456,7 @@
   },
   {
    "id": "t3blendMode",
-   "label": "Modo de Mesclagem",
+   "label": "Blend Mode",
    "type": "choice",
    "default": 1,
    "options": [
@@ -479,15 +479,15 @@
    "type": "choice",
    "default": 2,
    "options": [
-    "Borda",
+    "Edge",
     "Centralizar",
     "Preencher",
-    "Brilho"
+    "Brightness"
    ]
   },
   {
    "id": "t4grain",
-   "label": "Grão",
+   "label": "T 4grain",
    "type": "float",
    "default": 1.0,
    "min": 1.0,
@@ -496,7 +496,7 @@
   },
   {
    "id": "t4scale",
-   "label": "Escala",
+   "label": "Scale",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -505,7 +505,7 @@
   },
   {
    "id": "t4angle",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -514,7 +514,7 @@
   },
   {
    "id": "t4offset",
-   "label": "Deslocamento",
+   "label": "Offset",
    "type": "point",
    "default": [
     0.0,
@@ -526,7 +526,7 @@
   },
   {
    "id": "t4gamma",
-   "label": "Gama",
+   "label": "Gamma",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -535,7 +535,7 @@
   },
   {
    "id": "t4contrast",
-   "label": "Contraste",
+   "label": "Contrast",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -544,7 +544,7 @@
   },
   {
    "id": "t4alpha",
-   "label": "alfa",
+   "label": "Alpha",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -553,7 +553,7 @@
   },
   {
    "id": "t4color",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffff5566"
   },
@@ -568,7 +568,7 @@
   },
   {
    "id": "t4spread",
-   "label": "Espalhar",
+   "label": "Scatter",
    "type": "float",
    "default": 0.35,
    "min": 0.0,
@@ -586,7 +586,7 @@
   },
   {
    "id": "t4invert",
-   "label": "Inverter Grão",
+   "label": "T 4invert",
    "type": "switch",
    "default": false
   },
@@ -598,7 +598,7 @@
   },
   {
    "id": "t4lightAngle",
-   "label": "Ângulo de Sombreamento",
+   "label": "Angle of Sombreamento",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -607,7 +607,7 @@
   },
   {
    "id": "t4blendMode",
-   "label": "Modo de Mesclagem",
+   "label": "Blend Mode",
    "type": "choice",
    "default": 1,
    "options": [
@@ -630,15 +630,15 @@
    "type": "choice",
    "default": 2,
    "options": [
-    "Borda",
+    "Edge",
     "Centralizar",
     "Preencher",
-    "Brilho"
+    "Brightness"
    ]
   },
   {
    "id": "t5grain",
-   "label": "Grão",
+   "label": "T 5grain",
    "type": "float",
    "default": 1.0,
    "min": 1.0,
@@ -647,7 +647,7 @@
   },
   {
    "id": "t5scale",
-   "label": "Escala",
+   "label": "Scale",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -656,7 +656,7 @@
   },
   {
    "id": "t5angle",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -665,7 +665,7 @@
   },
   {
    "id": "t5offset",
-   "label": "Deslocamento",
+   "label": "Offset",
    "type": "point",
    "default": [
     0.0,
@@ -677,7 +677,7 @@
   },
   {
    "id": "t5gamma",
-   "label": "Gama",
+   "label": "Gamma",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -686,7 +686,7 @@
   },
   {
    "id": "t5contrast",
-   "label": "Contraste",
+   "label": "Contrast",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -695,7 +695,7 @@
   },
   {
    "id": "t5alpha",
-   "label": "alfa",
+   "label": "Alpha",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -704,7 +704,7 @@
   },
   {
    "id": "t5color",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffff5566"
   },
@@ -719,7 +719,7 @@
   },
   {
    "id": "t5spread",
-   "label": "Espalhar",
+   "label": "Scatter",
    "type": "float",
    "default": 0.35,
    "min": 0.0,
@@ -737,7 +737,7 @@
   },
   {
    "id": "t5invert",
-   "label": "Inverter Grão",
+   "label": "T 5invert",
    "type": "switch",
    "default": false
   },
@@ -749,7 +749,7 @@
   },
   {
    "id": "t5lightAngle",
-   "label": "Ângulo de Sombreamento",
+   "label": "Angle of Sombreamento",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -758,7 +758,7 @@
   },
   {
    "id": "t5blendMode",
-   "label": "Modo de Mesclagem",
+   "label": "Blend Mode",
    "type": "choice",
    "default": 1,
    "options": [
@@ -781,15 +781,15 @@
    "type": "choice",
    "default": 2,
    "options": [
-    "Borda",
+    "Edge",
     "Centralizar",
     "Preencher",
-    "Brilho"
+    "Brightness"
    ]
   },
   {
    "id": "t6grain",
-   "label": "Grão",
+   "label": "T 6grain",
    "type": "float",
    "default": 1.0,
    "min": 1.0,
@@ -798,7 +798,7 @@
   },
   {
    "id": "t6scale",
-   "label": "Escala",
+   "label": "Scale",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -807,7 +807,7 @@
   },
   {
    "id": "t6angle",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -816,7 +816,7 @@
   },
   {
    "id": "t6offset",
-   "label": "Deslocamento",
+   "label": "Offset",
    "type": "point",
    "default": [
     0.0,
@@ -828,7 +828,7 @@
   },
   {
    "id": "t6gamma",
-   "label": "Gama",
+   "label": "Gamma",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -837,7 +837,7 @@
   },
   {
    "id": "t6contrast",
-   "label": "Contraste",
+   "label": "Contrast",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -846,7 +846,7 @@
   },
   {
    "id": "t6alpha",
-   "label": "alfa",
+   "label": "Alpha",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -855,7 +855,7 @@
   },
   {
    "id": "t6color",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffff5566"
   },
@@ -870,7 +870,7 @@
   },
   {
    "id": "t6spread",
-   "label": "Espalhar",
+   "label": "Scatter",
    "type": "float",
    "default": 0.35,
    "min": 0.0,
@@ -888,7 +888,7 @@
   },
   {
    "id": "t6invert",
-   "label": "Inverter Grão",
+   "label": "T 6invert",
    "type": "switch",
    "default": false
   },
@@ -900,7 +900,7 @@
   },
   {
    "id": "t6lightAngle",
-   "label": "Ângulo de Sombreamento",
+   "label": "Angle of Sombreamento",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -909,7 +909,7 @@
   },
   {
    "id": "t6blendMode",
-   "label": "Modo de Mesclagem",
+   "label": "Blend Mode",
    "type": "choice",
    "default": 1,
    "options": [
@@ -932,15 +932,15 @@
    "type": "choice",
    "default": 2,
    "options": [
-    "Borda",
+    "Edge",
     "Centralizar",
     "Preencher",
-    "Brilho"
+    "Brightness"
    ]
   },
   {
    "id": "t7grain",
-   "label": "Grão",
+   "label": "T 7grain",
    "type": "float",
    "default": 1.0,
    "min": 1.0,
@@ -949,7 +949,7 @@
   },
   {
    "id": "t7scale",
-   "label": "Escala",
+   "label": "Scale",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -958,7 +958,7 @@
   },
   {
    "id": "t7angle",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -967,7 +967,7 @@
   },
   {
    "id": "t7offset",
-   "label": "Deslocamento",
+   "label": "Offset",
    "type": "point",
    "default": [
     0.0,
@@ -979,7 +979,7 @@
   },
   {
    "id": "t7gamma",
-   "label": "Gama",
+   "label": "Gamma",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -988,7 +988,7 @@
   },
   {
    "id": "t7contrast",
-   "label": "Contraste",
+   "label": "Contrast",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -997,7 +997,7 @@
   },
   {
    "id": "t7alpha",
-   "label": "alfa",
+   "label": "Alpha",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -1006,7 +1006,7 @@
   },
   {
    "id": "t7color",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffff5566"
   },
@@ -1021,7 +1021,7 @@
   },
   {
    "id": "t7spread",
-   "label": "Espalhar",
+   "label": "Scatter",
    "type": "float",
    "default": 0.35,
    "min": 0.0,
@@ -1039,7 +1039,7 @@
   },
   {
    "id": "t7invert",
-   "label": "Inverter Grão",
+   "label": "T 7invert",
    "type": "switch",
    "default": false
   },
@@ -1051,7 +1051,7 @@
   },
   {
    "id": "t7lightAngle",
-   "label": "Ângulo de Sombreamento",
+   "label": "Angle of Sombreamento",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -1060,7 +1060,7 @@
   },
   {
    "id": "t7blendMode",
-   "label": "Modo de Mesclagem",
+   "label": "Blend Mode",
    "type": "choice",
    "default": 1,
    "options": [
@@ -1083,15 +1083,15 @@
    "type": "choice",
    "default": 2,
    "options": [
-    "Borda",
+    "Edge",
     "Centralizar",
     "Preencher",
-    "Brilho"
+    "Brightness"
    ]
   },
   {
    "id": "t8grain",
-   "label": "Grão",
+   "label": "T 8grain",
    "type": "float",
    "default": 1.0,
    "min": 1.0,
@@ -1100,7 +1100,7 @@
   },
   {
    "id": "t8scale",
-   "label": "Escala",
+   "label": "Scale",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -1109,7 +1109,7 @@
   },
   {
    "id": "t8angle",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -1118,7 +1118,7 @@
   },
   {
    "id": "t8offset",
-   "label": "Deslocamento",
+   "label": "Offset",
    "type": "point",
    "default": [
     0.0,
@@ -1130,7 +1130,7 @@
   },
   {
    "id": "t8gamma",
-   "label": "Gama",
+   "label": "Gamma",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -1139,7 +1139,7 @@
   },
   {
    "id": "t8contrast",
-   "label": "Contraste",
+   "label": "Contrast",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -1148,7 +1148,7 @@
   },
   {
    "id": "t8alpha",
-   "label": "alfa",
+   "label": "Alpha",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -1157,7 +1157,7 @@
   },
   {
    "id": "t8color",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffff5566"
   },
@@ -1172,7 +1172,7 @@
   },
   {
    "id": "t8spread",
-   "label": "Espalhar",
+   "label": "Scatter",
    "type": "float",
    "default": 0.35,
    "min": 0.0,
@@ -1190,7 +1190,7 @@
   },
   {
    "id": "t8invert",
-   "label": "Inverter Grão",
+   "label": "T 8invert",
    "type": "switch",
    "default": false
   },
@@ -1202,7 +1202,7 @@
   },
   {
    "id": "t8lightAngle",
-   "label": "Ângulo de Sombreamento",
+   "label": "Angle of Sombreamento",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -1211,7 +1211,7 @@
   },
   {
    "id": "t8blendMode",
-   "label": "Modo de Mesclagem",
+   "label": "Blend Mode",
    "type": "choice",
    "default": 1,
    "options": [
@@ -1224,7 +1224,7 @@
   },
   {
    "id": "d1active",
-   "label": "Deslocamento 1",
+   "label": "Offset 1",
    "type": "switch",
    "default": false
   },
@@ -1234,14 +1234,14 @@
    "type": "choice",
    "default": 1,
    "options": [
-    "Borda",
+    "Edge",
     "Centralizar",
     "Preencher"
    ]
   },
   {
    "id": "d1offset",
-   "label": "Deslocamento",
+   "label": "Offset",
    "type": "point",
    "default": [
     0.0,
@@ -1259,7 +1259,7 @@
   },
   {
    "id": "d1grain",
-   "label": "Grão",
+   "label": "D 1grain",
    "type": "float",
    "default": 1.0,
    "min": 1.0,
@@ -1268,7 +1268,7 @@
   },
   {
    "id": "d1scale",
-   "label": "Escala",
+   "label": "Scale",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -1277,7 +1277,7 @@
   },
   {
    "id": "d1angle",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -1286,7 +1286,7 @@
   },
   {
    "id": "d1toffset",
-   "label": "Compensação da Textura",
+   "label": "D 1toffset",
    "type": "point",
    "default": [
     0.0,
@@ -1298,7 +1298,7 @@
   },
   {
    "id": "d1gamma",
-   "label": "Gama",
+   "label": "Gamma",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -1307,7 +1307,7 @@
   },
   {
    "id": "d1contrast",
-   "label": "Contraste",
+   "label": "Contrast",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -1316,7 +1316,7 @@
   },
   {
    "id": "d2active",
-   "label": "Deslocamento 2",
+   "label": "Offset 2",
    "type": "switch",
    "default": false
   },
@@ -1326,14 +1326,14 @@
    "type": "choice",
    "default": 1,
    "options": [
-    "Borda",
+    "Edge",
     "Centralizar",
     "Preencher"
    ]
   },
   {
    "id": "d2offset",
-   "label": "Deslocamento",
+   "label": "Offset",
    "type": "point",
    "default": [
     0.0,
@@ -1351,7 +1351,7 @@
   },
   {
    "id": "d2grain",
-   "label": "Grão",
+   "label": "D 2grain",
    "type": "float",
    "default": 1.0,
    "min": 1.0,
@@ -1360,7 +1360,7 @@
   },
   {
    "id": "d2scale",
-   "label": "Escala",
+   "label": "Scale",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -1369,7 +1369,7 @@
   },
   {
    "id": "d2angle",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -1378,7 +1378,7 @@
   },
   {
    "id": "d2toffset",
-   "label": "Compensação da Textura",
+   "label": "D 2toffset",
    "type": "point",
    "default": [
     0.0,
@@ -1390,7 +1390,7 @@
   },
   {
    "id": "d2gamma",
-   "label": "Gama",
+   "label": "Gamma",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -1399,7 +1399,7 @@
   },
   {
    "id": "d2contrast",
-   "label": "Contraste",
+   "label": "Contrast",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -1408,13 +1408,13 @@
   },
   {
    "id": "c1active",
-   "label": "Sobreposição de Cor Sólida",
+   "label": "C 1active",
    "type": "switch",
    "default": false
   },
   {
    "id": "fillColor",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ff777777"
   },

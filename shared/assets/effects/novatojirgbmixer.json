@@ -1,7 +1,7 @@
 {
  "id": "novatojirgbmixer",
  "name": "RGB Mixer (Alight Motion)",
- "category": "blur",
+ "category": "color",
  "suite": "Alight Motion",
  "description": "Applies RGB Mixer to the layer.",
  "params": [

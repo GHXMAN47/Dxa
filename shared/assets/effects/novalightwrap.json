@@ -1,7 +1,7 @@
 {
  "id": "novalightwrap",
  "name": "Create Light Wrap",
- "category": "color",
+ "category": "keying",
  "suite": "Nova",
  "description": "Background light bleeds into the edge of the cutout, so it belongs to the scene.",
  "params": [

@@ -1,13 +1,13 @@
 {
  "id": "novaumstarglint",
  "name": "Star Glint (Ultra Motion)",
- "category": "glow",
+ "category": "stylize",
  "suite": "Ultra Motion",
  "description": "Light cross on highlights — 4, 6 or 8 points.",
  "params": [
   {
    "id": "threshold",
-   "label": "Limiar",
+   "label": "Threshold",
    "type": "float",
    "default": 0.75,
    "min": 0.0,
@@ -43,7 +43,7 @@
   },
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 1.2,
    "min": 0.0,

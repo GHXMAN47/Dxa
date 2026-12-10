@@ -1,7 +1,7 @@
 {
  "id": "novagridbuilder",
  "name": "Grid Builder",
- "category": "repeat",
+ "category": "generate",
  "suite": "Nova",
  "description": "Spreads copies of the layer (and of others) into a grid, circle, sphere or path in 3D, with twist, scale by position and morphing between formations.",
  "params": [
@@ -11,15 +11,15 @@
    "type": "choice",
    "default": 0,
    "options": [
-    "Grade",
-    "Círculo",
+    "Grid",
+    "Circle",
     "Esfera",
     "Caminho"
    ]
   },
   {
    "id": "count",
-   "label": "Quantidade",
+   "label": "Amount",
    "type": "float",
    "default": 9.0,
    "min": 1.0,
@@ -28,7 +28,7 @@
   },
   {
    "id": "cellSize",
-   "label": "Tamanho de cada cópia",
+   "label": "Size of cada Copy",
    "type": "float",
    "default": 25.0,
    "min": 1.0,
@@ -46,7 +46,7 @@
   },
   {
    "id": "spacingX",
-   "label": "Espaço na horizontal",
+   "label": "Spacing X",
    "type": "float",
    "default": 30.0,
    "min": -500.0,
@@ -55,7 +55,7 @@
   },
   {
    "id": "spacingY",
-   "label": "Espaço na vertical",
+   "label": "Spacing Y",
    "type": "float",
    "default": 30.0,
    "min": -500.0,
@@ -64,7 +64,7 @@
   },
   {
    "id": "radius",
-   "label": "Raio",
+   "label": "Radius",
    "type": "float",
    "default": 20.0,
    "min": 0.0,
@@ -73,7 +73,7 @@
   },
   {
    "id": "center",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.5,
@@ -85,7 +85,7 @@
   },
   {
    "id": "opacity",
-   "label": "Opacidade",
+   "label": "Opacity",
    "type": "float",
    "default": 100.0,
    "min": 0.0,
@@ -99,14 +99,14 @@
    "default": 0,
    "options": [
     "Elipse",
-    "Retângulo",
-    "Polígono",
+    "Rectangle",
+    "Path Shape 3",
     "Estrela"
    ]
   },
   {
    "id": "pathHeight",
-   "label": "Altura",
+   "label": "Height",
    "type": "float",
    "default": 100.0,
    "min": 0.0,
@@ -115,7 +115,7 @@
   },
   {
    "id": "polygonPoints",
-   "label": "Lados do polígono",
+   "label": "Polygon Points",
    "type": "float",
    "default": 3.0,
    "min": 3.0,
@@ -133,7 +133,7 @@
   },
   {
    "id": "pathSpread",
-   "label": "Espalhar",
+   "label": "Scatter",
    "type": "float",
    "default": 100.0,
    "min": -1000.0,
@@ -142,7 +142,7 @@
   },
   {
    "id": "trimStart",
-   "label": "Começo",
+   "label": "Trim Start",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -160,7 +160,7 @@
   },
   {
    "id": "focus",
-   "label": "Trazer para a frente a cópia nº",
+   "label": "Trazer to the Front the Copy nthe",
    "type": "float",
    "default": 1.0,
    "min": 1.0,
@@ -174,15 +174,15 @@
    "default": 0,
    "options": [
     "Nada",
-    "Grade",
-    "Círculo",
+    "Grid",
+    "Circle",
     "Esfera",
     "Caminho"
    ]
   },
   {
    "id": "morphAmount",
-   "label": "Quanto já virou",
+   "label": "Morph Amount",
    "type": "float",
    "default": 20.0,
    "min": 0.0,
@@ -191,19 +191,19 @@
   },
   {
    "id": "orientation",
-   "label": "Virar as cópias",
+   "label": "Virar the Copies",
    "type": "choice",
    "default": 0,
    "options": [
     "De frente",
-    "Para a câmera",
+    "the Camera",
     "Para o centro",
-    "Seguir a formação"
+    "Orientation 4"
    ]
   },
   {
    "id": "gridRotation",
-   "label": "Girar a formação",
+   "label": "Grid Rotation",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -212,7 +212,7 @@
   },
   {
    "id": "twistX",
-   "label": "Girar cada cópia em X",
+   "label": "Girar cada Copy in X",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -221,7 +221,7 @@
   },
   {
    "id": "twistY",
-   "label": "Girar cada cópia em Y",
+   "label": "Girar cada Copy in Y",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -230,7 +230,7 @@
   },
   {
    "id": "twistZ",
-   "label": "Girar cada cópia em Z",
+   "label": "Girar cada Copy in Z",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -263,7 +263,7 @@
   },
   {
    "id": "scaleFront",
-   "label": "Escala no começo",
+   "label": "Scale Front",
    "type": "float",
    "default": 0.0,
    "min": -100.0,
@@ -272,7 +272,7 @@
   },
   {
    "id": "scaleBack",
-   "label": "Escala no fim",
+   "label": "Scale in fim",
    "type": "float",
    "default": 0.0,
    "min": -100.0,
@@ -286,13 +286,13 @@
    "default": 0,
    "options": [
     "A ordem",
-    "Uma direção",
+    "Uma Direction",
     "Uma onda"
    ]
   },
   {
    "id": "scaleDirection",
-   "label": "Direção",
+   "label": "Direction",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -301,7 +301,7 @@
   },
   {
    "id": "rippleFocus",
-   "label": "A onda nasce na cópia nº",
+   "label": "Wave nasce in Copy nthe",
    "type": "float",
    "default": 1.0,
    "min": 1.0,
@@ -319,7 +319,7 @@
   },
   {
    "id": "zDepth",
-   "label": "Distância entre as cópias",
+   "label": "Distance between the Copies",
    "type": "float",
    "default": 0.0,
    "min": -500.0,
@@ -328,7 +328,7 @@
   },
   {
    "id": "zAnchor",
-   "label": "A cópia que fica no lugar",
+   "label": "Copy que fica in lugar",
    "type": "float",
    "default": 1.0,
    "min": 1.0,
@@ -355,7 +355,7 @@
   },
   {
    "id": "randomSeed",
-   "label": "Semente",
+   "label": "Seed",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -391,7 +391,7 @@
   },
   {
    "id": "proxFalloff",
-   "label": "Suavidade",
+   "label": "Softness",
    "type": "float",
    "default": 50.0,
    "min": 0.0,
@@ -400,7 +400,7 @@
   },
   {
    "id": "proxScale",
-   "label": "Escala perto do ponto",
+   "label": "Scale Near of Point",
    "type": "float",
    "default": 50.0,
    "min": -100.0,
@@ -409,7 +409,7 @@
   },
   {
    "id": "proxOpacity",
-   "label": "Opacidade perto do ponto",
+   "label": "Opacity Near of Point",
    "type": "float",
    "default": 0.0,
    "min": -100.0,

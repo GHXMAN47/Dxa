@@ -1,13 +1,13 @@
 {
  "id": "novapageturn",
  "name": "Page Turn",
- "category": "3d",
+ "category": "keying",
  "suite": "Nova",
  "description": "Reveals or hides the layer like a real page turn — a rolling paper tube, with the back of the page showing through.",
  "params": [
   {
    "id": "completion",
-   "label": "Transição (%)",
+   "label": "Transition (%)",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -37,7 +37,7 @@
   },
   {
    "id": "shadowAmount",
-   "label": "Sombra à frente do rolo",
+   "label": "Shadow the Front of rolo",
    "type": "float",
    "default": 0.4,
    "min": 0.0,
@@ -46,7 +46,7 @@
   },
   {
    "id": "feather",
-   "label": "Suavidade da borda",
+   "label": "Edge Softness",
    "type": "float",
    "default": 0.02,
    "min": 0.0,
@@ -55,7 +55,7 @@
   },
   {
    "id": "invertWipe",
-   "label": "Inverter",
+   "label": "Invert",
    "type": "switch",
    "default": false
   }

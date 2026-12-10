@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "hue",
-   "label": "Deslocar matiz",
+   "label": "Deslocar Hue",
    "type": "angle",
    "default": 25.0,
    "min": 0.0,

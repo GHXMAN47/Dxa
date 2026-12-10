@@ -1,7 +1,7 @@
 {
  "id": "novatojiparticlesdissolve",
  "name": "particles Dissolve (Alight Motion)",
- "category": "procedural",
+ "category": "transition",
  "suite": "Alight Motion",
  "description": "Granular particle dissolve with 3D travel.",
  "params": [

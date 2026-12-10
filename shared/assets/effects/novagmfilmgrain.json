@@ -1,9 +1,9 @@
 {
  "id": "novagmfilmgrain",
  "name": "Film Grain (Gold Motion)",
- "category": "procedural",
+ "category": "stylize",
  "suite": "Gold Motion",
- "description": "Animated monochrome grain with size and shadow/highlight response. The finishing touch on any grade.",
+ "description": "Animated monochrome grain with size and shadow/highlight response. The finishing touch on any Grid.",
  "params": [
   {
    "id": "amount",

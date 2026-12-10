@@ -1,7 +1,7 @@
 {
  "id": "novatojiscaleassist",
  "name": "Scale Assist (Alight Motion) [toji-scaleassist]",
- "category": "3d",
+ "category": "transform",
  "suite": "Alight Motion",
  "description": "Applies Scaleassist to the layer.",
  "params": [

@@ -1,7 +1,7 @@
 {
  "id": "novasigpendulum",
  "name": "Pendulum",
- "category": "time",
+ "category": "distort",
  "suite": "Nova",
  "description": "The layer swings side to side and can settle, keyframeless (Signal preset).",
  "params": [

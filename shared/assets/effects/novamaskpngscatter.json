@@ -1,7 +1,7 @@
 {
  "id": "novamaskpngscatter",
  "name": "MaskPNGScatter (After Effects)",
- "category": "procedural",
+ "category": "generate",
  "suite": "After Effects",
  "description": "Scatters copies of a PNG layer wherever the matte layer has alpha: count, size, seed and rotation — as in After Effects.",
  "params": [

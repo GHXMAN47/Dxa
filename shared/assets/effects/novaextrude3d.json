@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "depth",
-   "label": "Profundidade",
+   "label": "Depth",
    "type": "float",
    "default": 80.0,
    "min": 0.0,
@@ -16,23 +16,23 @@
   },
   {
    "id": "sideMode",
-   "label": "Cor dos lados",
+   "label": "Color of lados",
    "type": "choice",
    "default": 0,
    "options": [
-    "A da borda da camada",
-    "Cor sólida"
+    "of Edge of Layer",
+    "Side Mode 2"
    ]
   },
   {
    "id": "sideColor",
-   "label": "Cor sólida (e do verso)",
+   "label": "Side Color",
    "type": "color",
    "default": "#ff5b6cff"
   },
   {
    "id": "faceLight",
-   "label": "Luz na frente",
+   "label": "Light in Front",
    "type": "float",
    "default": 0.3,
    "min": 0.0,
@@ -41,7 +41,7 @@
   },
   {
    "id": "lightAngle",
-   "label": "De onde vem a luz",
+   "label": "onde vem the Light",
    "type": "angle",
    "default": 135.0,
    "min": 0.0,
@@ -50,7 +50,7 @@
   },
   {
    "id": "ambient",
-   "label": "Luz de ambiente",
+   "label": "Light of Ambient",
    "type": "float",
    "default": 0.35,
    "min": 0.0,
@@ -59,7 +59,7 @@
   },
   {
    "id": "shine",
-   "label": "Brilho do reflexo",
+   "label": "Reflection Brightness",
    "type": "float",
    "default": 0.3,
    "min": 0.0,
@@ -68,7 +68,7 @@
   },
   {
    "id": "rim",
-   "label": "Contorno de luz",
+   "label": "Contorno of Light",
    "type": "float",
    "default": 0.2,
    "min": 0.0,
@@ -77,7 +77,7 @@
   },
   {
    "id": "reflection",
-   "label": "Reflexo do ambiente",
+   "label": "Reflection of Ambient",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -95,13 +95,13 @@
   },
   {
    "id": "ao",
-   "label": "Oclusão de ambiente",
+   "label": "Ao",
    "type": "switch",
    "default": false
   },
   {
    "id": "aoIntensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -110,7 +110,7 @@
   },
   {
    "id": "aoRadius",
-   "label": "Raio",
+   "label": "Radius",
    "type": "float",
    "default": 0.5,
    "min": 0.05,
@@ -128,14 +128,14 @@
   },
   {
    "id": "aoQuality",
-   "label": "Qualidade",
+   "label": "Quality",
    "type": "choice",
    "default": 1,
    "options": [
     "Rascunho",
-    "Prévia",
+    "Ao Quality 2",
     "Alta",
-    "Exportação"
+    "Ao Quality 4"
    ]
   }
  ],

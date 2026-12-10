@@ -1,13 +1,13 @@
 {
  "id": "novanvumedgeoutline",
  "name": "Edge Outline (Ultra Motion)",
- "category": "glow",
+ "category": "drawing",
  "suite": "Ultra Motion",
  "description": "Detects edges via Sobel and draws a colored outline.",
  "params": [
   {
    "id": "threshold",
-   "label": "Limiar",
+   "label": "Threshold",
    "type": "float",
    "default": 0.15,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "thickness",
-   "label": "Espessura",
+   "label": "Thickness",
    "type": "float",
    "default": 1.0,
    "min": 0.5,
@@ -25,7 +25,7 @@
   },
   {
    "id": "edgeColor",
-   "label": "Cor da borda",
+   "label": "Color of Edge",
    "type": "color",
    "default": "#ff000000"
   },
@@ -37,9 +37,9 @@
   },
   {
    "id": "mistura",
-   "label": "Mistura com camada",
+   "label": "Mix with Layer",
    "type": "float",
-   "default": 0.0,
+   "default": 0.35,
    "min": 0.0,
    "max": 1.0,
    "step": 0.01

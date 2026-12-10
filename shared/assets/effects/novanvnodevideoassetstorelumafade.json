@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoassetstorelumafade",
  "name": "Luma Fade (NV)",
- "category": "color",
+ "category": "opacity",
  "suite": "Node Video",
  "description": "NodeVideo Asset Store effect 'luma_fade', decompiled do bundle .unity3d.",
  "params": [

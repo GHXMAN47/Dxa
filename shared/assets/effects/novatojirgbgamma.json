@@ -1,7 +1,7 @@
 {
  "id": "novatojirgbgamma",
  "name": "RGB Gamma (Alight Motion)",
- "category": "blur",
+ "category": "color",
  "suite": "Alight Motion",
  "description": "Applies RGB Gamma to the layer.",
  "params": [

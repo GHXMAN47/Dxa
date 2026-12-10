@@ -1,7 +1,7 @@
 {
  "id": "novatextbox2",
  "name": "TextBox",
- "category": "3d",
+ "category": "text",
  "suite": "Nova",
  "description": "A shape that follows your text automatically: rectangle, square, circle, ellipse or polygon, with expansion, rounded corners, border and gradient.",
  "params": [
@@ -11,17 +11,17 @@
    "type": "choice",
    "default": 0,
    "options": [
-    "Automática",
-    "Retângulo",
+    "Automatic",
+    "Rectangle",
     "Quadrado",
-    "Círculo",
+    "Circle",
     "Elipse",
-    "Polígono"
+    "Shape Kind 6"
    ]
   },
   {
    "id": "expand",
-   "label": "Expansão",
+   "label": "Expand",
    "type": "float",
    "default": 24.0,
    "min": -200.0,
@@ -39,13 +39,13 @@
   },
   {
    "id": "fillColor",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#1a1a1aff"
   },
   {
    "id": "boxOpacity",
-   "label": "Opacidade",
+   "label": "Opacity",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -58,14 +58,14 @@
    "type": "choice",
    "default": 0,
    "options": [
-    "Atrás do texto",
+    "Behind Text",
     "Na frente do texto",
-    "Só a caixa"
+    "Draw Order 3"
    ]
   },
   {
    "id": "expX",
-   "label": "Expansão horizontal",
+   "label": "Exp X",
    "type": "float",
    "default": 0.0,
    "min": -200.0,
@@ -74,7 +74,7 @@
   },
   {
    "id": "expY",
-   "label": "Expansão vertical",
+   "label": "Exp Y",
    "type": "float",
    "default": 0.0,
    "min": -200.0,
@@ -83,7 +83,7 @@
   },
   {
    "id": "polySides",
-   "label": "Lados do polígono",
+   "label": "Poly Sides",
    "type": "float",
    "default": 6.0,
    "min": 3.0,
@@ -92,13 +92,13 @@
   },
   {
    "id": "fixedSize",
-   "label": "Tamanho fixo",
+   "label": "Size Fixed",
    "type": "switch",
    "default": false
   },
   {
    "id": "fixW",
-   "label": "Largura fixa",
+   "label": "Width Fixed",
    "type": "float",
    "default": 400.0,
    "min": 1.0,
@@ -107,7 +107,7 @@
   },
   {
    "id": "fixH",
-   "label": "Altura fixa",
+   "label": "Height Fixed",
    "type": "float",
    "default": 120.0,
    "min": 1.0,
@@ -116,7 +116,7 @@
   },
   {
    "id": "offX",
-   "label": "Deslocamento X",
+   "label": "Offset X",
    "type": "float",
    "default": 0.0,
    "min": -1000.0,
@@ -125,7 +125,7 @@
   },
   {
    "id": "offY",
-   "label": "Deslocamento Y",
+   "label": "Offset Y",
    "type": "float",
    "default": 0.0,
    "min": -1000.0,
@@ -134,7 +134,7 @@
   },
   {
    "id": "boxRot",
-   "label": "Rotação",
+   "label": "Rotation",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -143,7 +143,7 @@
   },
   {
    "id": "borderW",
-   "label": "Espessura da borda",
+   "label": "Thickness of Edge",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -152,36 +152,36 @@
   },
   {
    "id": "borderColor",
-   "label": "Cor da borda",
+   "label": "Color of Edge",
    "type": "color",
    "default": "#ffffffff"
   },
   {
    "id": "borderPos",
-   "label": "Posição da borda",
+   "label": "Position of Edge",
    "type": "choice",
    "default": 0,
    "options": [
     "Dentro",
-    "Centro",
+    "Center",
     "Fora"
    ]
   },
   {
    "id": "useGradient",
-   "label": "Degradê",
+   "label": "Use Gradient",
    "type": "switch",
    "default": false
   },
   {
    "id": "fillColor2",
-   "label": "Segunda cor",
+   "label": "Segunda Color",
    "type": "color",
    "default": "#ff2d55ff"
   },
   {
    "id": "gradAngle",
-   "label": "Ângulo do degradê",
+   "label": "Grad Angle",
    "type": "angle",
    "default": 90.0,
    "min": -3600.0,
@@ -190,7 +190,7 @@
   },
   {
    "id": "softness",
-   "label": "Suavidade da borda",
+   "label": "Edge Softness",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -199,7 +199,7 @@
   },
   {
    "id": "alphaCut",
-   "label": "Limiar do alfa",
+   "label": "Threshold of Alpha",
    "type": "float",
    "default": 0.05,
    "min": 0.0,

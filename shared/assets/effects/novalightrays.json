@@ -1,7 +1,7 @@
 {
  "id": "novalightrays",
  "name": "Light Rays",
- "category": "glow",
+ "category": "procedural",
  "suite": "Nova",
  "description": "Rays streaming out of a light source at the center, colored by the image itself. Like CC Light Rays.",
  "params": [

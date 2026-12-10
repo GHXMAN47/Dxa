@@ -1,7 +1,7 @@
 {
  "id": "novaamscaleassist",
  "name": "Scale Assist (Alight Motion)",
- "category": "distort",
+ "category": "transform",
  "suite": "Alight Motion",
  "description": "Applies additional layer scale on top of the scale set in Move & Transform (Alight Motion's Scale Assist).",
  "params": [
@@ -19,7 +19,7 @@
   },
   {
    "id": "scale",
-   "label": "Escala",
+   "label": "Scale",
    "type": "float",
    "default": 1.0,
    "min": 0.0,

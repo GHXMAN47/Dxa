@@ -1,7 +1,7 @@
 {
  "id": "novatojiunmult",
  "name": "Unmult (Alight Motion)",
- "category": "color",
+ "category": "keying",
  "suite": "Alight Motion",
  "description": "Removes black backgrounds while preserving color and transparency. Includes threshold, feather, choke/spread, and edge blending.",
  "params": [

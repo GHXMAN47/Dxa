@@ -1,13 +1,13 @@
 {
  "id": "novadustdissolve",
  "name": "Dust Dissolve",
- "category": "procedural",
+ "category": "keying",
  "suite": "Nova",
  "description": "The layer tears apart along organic dust veins — not a gradient, not a block grid.",
  "params": [
   {
    "id": "completion",
-   "label": "Transição (%)",
+   "label": "Transition (%)",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "angle",
-   "label": "Direção da varredura",
+   "label": "Direction of varredura",
    "type": "angle",
    "default": 90.0,
    "min": -180.0,
@@ -25,13 +25,13 @@
   },
   {
    "id": "invert",
-   "label": "Inverter",
+   "label": "Invert",
    "type": "switch",
    "default": false
   },
   {
    "id": "dustScale",
-   "label": "Escala do veio",
+   "label": "Scale of veio",
    "type": "float",
    "default": 6.0,
    "min": 1.0,
@@ -40,7 +40,7 @@
   },
   {
    "id": "turbulence",
-   "label": "Ramificação",
+   "label": "Turbulence",
    "type": "float",
    "default": 0.65,
    "min": 0.0,
@@ -49,7 +49,7 @@
   },
   {
    "id": "grainSpread",
-   "label": "Largura da poeira",
+   "label": "Width of poeira",
    "type": "float",
    "default": 0.22,
    "min": 0.0,
@@ -58,7 +58,7 @@
   },
   {
    "id": "grainDensity",
-   "label": "Densidade dos grãos",
+   "label": "Grain Density",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -67,7 +67,7 @@
   },
   {
    "id": "driftAngle",
-   "label": "Direção do vento",
+   "label": "Direction of vento",
    "type": "angle",
    "default": -90.0,
    "min": -180.0,
@@ -76,7 +76,7 @@
   },
   {
    "id": "driftStrength",
-   "label": "Força do vento",
+   "label": "Strength of vento",
    "type": "float",
    "default": 0.3,
    "min": 0.0,
@@ -94,7 +94,7 @@
   },
   {
    "id": "distortionSpeed",
-   "label": "Ondulação viva",
+   "label": "Distortion Speed",
    "type": "float",
    "default": 0.15,
    "min": 0.0,
@@ -103,19 +103,19 @@
   },
   {
    "id": "glowColor",
-   "label": "Cor na borda",
+   "label": "Color in Edge",
    "type": "color",
    "default": "#ffff7a33"
   },
   {
    "id": "colorFar",
-   "label": "Cor além da borda",
+   "label": "Color Far",
    "type": "color",
    "default": "#ffffe9a8"
   },
   {
    "id": "glowAmount",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.3,
    "min": 0.0,
@@ -124,7 +124,7 @@
   },
   {
    "id": "shineAmount",
-   "label": "Faíscas",
+   "label": "Shine Amount",
    "type": "float",
    "default": 0.25,
    "min": 0.0,
@@ -133,7 +133,7 @@
   },
   {
    "id": "shineDensity",
-   "label": "Densidade das faíscas",
+   "label": "Shine Density",
    "type": "float",
    "default": 0.4,
    "min": 0.0,
@@ -142,7 +142,7 @@
   },
   {
    "id": "showMask",
-   "label": "Ver a máscara",
+   "label": "Show Mask",
    "type": "switch",
    "default": false
   }

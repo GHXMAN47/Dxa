@@ -1,7 +1,7 @@
 {
  "id": "novatojiboxblur2",
  "name": "Precise Box Blur (Alight Motion)",
- "category": "3d",
+ "category": "blur",
  "suite": "Alight Motion",
  "description": "Precise Box Blur effect.",
  "params": [

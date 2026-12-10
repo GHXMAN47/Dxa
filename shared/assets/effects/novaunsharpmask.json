@@ -1,7 +1,7 @@
 {
  "id": "novaunsharpmask",
  "name": "Unsharp Mask (Boris FX)",
- "category": "blur",
+ "category": "stylize",
  "suite": "Boris FX",
  "description": "Sharpening and local contrast: amount, radius and threshold, with the same numbers as After Effects' Unsharp Mask.",
  "params": [
@@ -16,7 +16,7 @@
   },
   {
    "id": "radius",
-   "label": "Raio",
+   "label": "Radius",
    "type": "float",
    "default": 2.0,
    "min": 0.1,
@@ -34,7 +34,7 @@
   },
   {
    "id": "kernel",
-   "label": "Desfoque",
+   "label": "Blur",
    "type": "choice",
    "default": 0,
    "options": [

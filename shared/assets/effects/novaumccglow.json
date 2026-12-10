@@ -1,13 +1,13 @@
 {
  "id": "novaumccglow",
  "name": "CC Glow (Ultra Motion)",
- "category": "glow",
+ "category": "color",
  "suite": "After Effects",
  "description": "Classic threshold-gain glow — Cycore style.",
  "params": [
   {
    "id": "radius",
-   "label": "Raio",
+   "label": "Radius",
    "type": "float",
    "default": 0.03,
    "min": 0.005,
@@ -16,7 +16,7 @@
   },
   {
    "id": "threshold",
-   "label": "Limiar",
+   "label": "Threshold",
    "type": "float",
    "default": 0.5,
    "min": 0.0,

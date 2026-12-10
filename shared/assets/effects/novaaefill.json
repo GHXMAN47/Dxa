@@ -1,7 +1,7 @@
 {
  "id": "novaaefill",
  "name": "Fill (AE)",
- "category": "color",
+ "category": "generate",
  "suite": "After Effects",
  "description": "After Effects' Fill: paints the layer a single colour, keeping its shape.",
  "params": [

@@ -1,7 +1,7 @@
 {
  "id": "novaturbulentdisplace",
  "name": "Turbulent Displace",
- "category": "procedural",
+ "category": "distort",
  "suite": "Nova",
  "description": "After Effects' Turbulent Displace: displaces with fractal noise (heat, water, cloth, melting).",
  "params": [

@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "p_size",
-   "label": "Tamanho",
+   "label": "Size",
    "type": "float",
    "default": 1.0,
    "min": 0.05,
@@ -34,7 +34,7 @@
   },
   {
    "id": "evolution",
-   "label": "Evolução",
+   "label": "Evolution",
    "type": "float",
    "default": 0.0,
    "min": -20.0,
@@ -43,7 +43,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 0.0,
    "min": -4.0,
@@ -52,7 +52,7 @@
   },
   {
    "id": "contrast",
-   "label": "Contraste",
+   "label": "Contrast",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -61,7 +61,7 @@
   },
   {
    "id": "brightness",
-   "label": "Brilho",
+   "label": "Brightness",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -70,25 +70,25 @@
   },
   {
    "id": "invertNoise",
-   "label": "Inverter",
+   "label": "Invert",
    "type": "switch",
    "default": false
   },
   {
    "id": "ridged",
-   "label": "Nervurado (fumaça)",
+   "label": "Ridged",
    "type": "switch",
    "default": false
   },
   {
    "id": "lowColor",
-   "label": "Cor do escuro",
+   "label": "Color of Dark",
    "type": "color",
    "default": "#ff000000"
   },
   {
    "id": "highColor",
-   "label": "Cor do claro",
+   "label": "Color of Light",
    "type": "color",
    "default": "#ffffffff"
   }

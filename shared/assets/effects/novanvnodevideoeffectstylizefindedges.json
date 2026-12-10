@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoeffectstylizefindedges",
  "name": "Effect Stylize Find Edges (NV)",
- "category": "glow",
+ "category": "stylize",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Effect_Stylize_find_edges', decompiled do bundle .unity3d.",
  "params": [

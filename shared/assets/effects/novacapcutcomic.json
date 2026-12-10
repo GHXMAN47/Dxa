@@ -1,13 +1,13 @@
 {
  "id": "novacapcutcomic",
  "name": "Comic (CapCut)",
- "category": "glow",
+ "category": "stylize",
  "suite": "Nova",
  "description": "Posterize with comic-book outline.",
  "params": [
   {
    "id": "levels",
-   "label": "Níveis",
+   "label": "Levels",
    "type": "float",
    "default": 5.0,
    "min": 2.0,
@@ -27,5 +27,8 @@
  "novaId": "nova.effect.capcut.comic",
  "novaSourceSha256": "87191a2e7e35b8291da0ff3c866be70ffe8c8b859235929eeac80a682f55fb12",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float levels;\nuniform float edge;\nfloat luma(float3 c);\n float luma(float3 c){\nreturn dot(c, float3(0.299, 0.587, 0.114));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat4 src=float4(unpremul(image.eval(clamp((uv)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat2 ts=(1.0/max(size, float2(1.0)));\nfloat tl=luma(float4(unpremul(image.eval(clamp((uv+ts*float2(-1.0,-1.0))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb);\nfloat t=luma(float4(unpremul(image.eval(clamp((uv+ts*float2(0.0,-1.0))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb);\nfloat tr=luma(float4(unpremul(image.eval(clamp((uv+ts*float2(1.0,-1.0))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb);\nfloat l=luma(float4(unpremul(image.eval(clamp((uv+ts*float2(-1.0, 0.0))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb);\nfloat r=luma(float4(unpremul(image.eval(clamp((uv+ts*float2(1.0, 0.0))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb);\nfloat bl=luma(float4(unpremul(image.eval(clamp((uv+ts*float2(-1.0, 1.0))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb);\nfloat b=luma(float4(unpremul(image.eval(clamp((uv+ts*float2(0.0, 1.0))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb);\nfloat br=luma(float4(unpremul(image.eval(clamp((uv+ts*float2(1.0, 1.0))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb);\nfloat gx=-tl-2.0*l-bl+tr+2.0*r+br;\nfloat gy=-tl-2.0*t-tr+bl+2.0*b+br;\nfloat g=clamp(sqrt(gx*gx+gy*gy)*edge, 0.0, 1.0);\nfloat3 post=floor(src.rgb*levels)/levels;\nfloat3 col=mix(post, float3(0.0), float3(g));\n{\nfloat4 _nova_out=clamp(float4(col, src.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
- "thumbnail": "thumb/novacapcutcomic.webp"
+ "thumbnail": "thumb/novacapcutcomic.webp",
+ "also": [
+  "capcut"
+ ]
 }

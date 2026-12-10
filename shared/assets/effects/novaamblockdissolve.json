@@ -1,13 +1,13 @@
 {
  "id": "novaamblockdissolve",
  "name": "Block Dissolve (Alight Motion)",
- "category": "color",
+ "category": "keying",
  "suite": "Alight Motion",
  "description": "Randomly removes grid-aligned rectangular pieces from the layer by making them transparent. Keyframe the Strength to remove more and more blocks over time (Alight Motion's Block Dissolve).",
  "params": [
   {
    "id": "amount",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.75,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "p_size",
-   "label": "Tamanho",
+   "label": "Size",
    "type": "float",
    "default": 10.0,
    "min": 1.0,
@@ -37,7 +37,7 @@
   },
   {
    "id": "seed",
-   "label": "Semente",
+   "label": "Seed",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -55,7 +55,7 @@
   },
   {
    "id": "offset",
-   "label": "Deslocamento",
+   "label": "Offset",
    "type": "point",
    "default": [
     0.0,

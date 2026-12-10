@@ -1,7 +1,7 @@
 {
  "id": "novaumliquidwipe",
  "name": "Liquid Wipe (Ultra Motion)",
- "category": "stylize",
+ "category": "transition",
  "suite": "Ultra Motion",
  "description": "Reveals the layer with wavy organic edge.",
  "params": [
@@ -16,7 +16,7 @@
   },
   {
    "id": "freq",
-   "label": "Ondulação",
+   "label": "Frequency",
    "type": "float",
    "default": 8.0,
    "min": 0.0,
@@ -34,14 +34,14 @@
   },
   {
    "id": "axis",
-   "label": "Direção",
+   "label": "Direction",
    "type": "choice",
    "default": 0,
    "options": [
-    "Esquerda → Direita",
-    "Direita → Esquerda",
-    "Topo → Base",
-    "Base → Topo"
+    "Esquerda -> Direita",
+    "Direita -> Esquerda",
+    "Topo -> Base",
+    "Base -> Topo"
    ]
   }
  ],

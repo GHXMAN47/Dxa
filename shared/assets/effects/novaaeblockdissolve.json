@@ -1,7 +1,7 @@
 {
  "id": "novaaeblockdissolve",
  "name": "Block Dissolve (After Effects)",
- "category": "stylize",
+ "category": "transition",
  "suite": "After Effects",
  "description": "AE's Block Dissolve: pseudo-random per-block reveal. EXACT.",
  "params": [

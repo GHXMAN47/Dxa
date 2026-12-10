@@ -1,13 +1,13 @@
 {
  "id": "novalongshadow",
  "name": "Long Shadow",
- "category": "stylize",
+ "category": "color",
  "suite": "Nova",
  "description": "The long flat shadow of flat design.",
  "params": [
   {
    "id": "angle",
-   "label": "Direção",
+   "label": "Direction",
    "type": "angle",
    "default": 45.0,
    "min": -180.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "quality",
-   "label": "Amostras",
+   "label": "Samples",
    "type": "float",
    "default": 96.0,
    "min": 4.0,
@@ -43,7 +43,7 @@
   },
   {
    "id": "opacityF",
-   "label": "Opacidade",
+   "label": "Opacity",
    "type": "float",
    "default": 0.35,
    "min": 0.0,
@@ -52,7 +52,7 @@
   },
   {
    "id": "shadowColor",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ff000000"
   }

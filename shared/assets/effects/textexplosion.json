@@ -1,7 +1,8 @@
 {
   "id": "textexplosion",
   "name": "Text Explosion",
-  "category": "3d",
+  "category": "text",
+  "also": ["3d"],
   "since": "3.0.0",
   "native": true,
   "description": "Bursts text apart as crisp individual glyphs. Each character holds at the origin, then drifts outward with its own deterministic direction, speed, spin, scale and fade. Per-word mode bursts whole words together, and non-text layers are left untouched.",

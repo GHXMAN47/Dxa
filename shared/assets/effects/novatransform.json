@@ -1,7 +1,7 @@
 {
  "id": "novatransform",
  "name": "Transform",
- "category": "time",
+ "category": "transform",
  "suite": "Nova",
  "description": "Anchor, position, scale, skew, rotation and opacity as an effect, with its own motion blur shutter.",
  "params": [

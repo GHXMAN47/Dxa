@@ -3,11 +3,11 @@
  "name": "Dark CC",
  "category": "color",
  "suite": "Nova",
- "description": "Ready-made color grade (snow's preset).",
+ "description": "Ready-made color Grid (snow's preset).",
  "params": [
   {
    "id": "uIntensidade",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "uGlow",
-   "label": "Brilho",
+   "label": "Brightness",
    "type": "float",
    "default": 1.0,
    "min": 0.0,

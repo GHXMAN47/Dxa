@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideofillaudiovisualizationverticalline",
  "name": "Vertical Line (NV)",
- "category": "color",
+ "category": "generate",
  "suite": "Node Video",
  "description": "Two-color vertical lines that light up with the audio — Node Video's Vertical Line.",
  "params": [
@@ -28,7 +28,7 @@
   },
   {
    "id": "_scale",
-   "label": "Escala",
+   "label": "Scale",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -37,7 +37,7 @@
   },
   {
    "id": "_offset",
-   "label": "Deslocamento",
+   "label": "Offset",
    "type": "float",
    "default": 0.1,
    "min": 0.0,
@@ -55,7 +55,7 @@
   },
   {
    "id": "_intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.9,
    "min": 0.0,
@@ -70,12 +70,12 @@
   },
   {
    "id": "_blend_mode",
-   "label": "Modo de mesclagem",
+   "label": "Blend Mode",
    "type": "choice",
    "default": 0,
    "options": [
     "Sobrepor",
-    "Multiplicação",
+    "Blend Mode 2",
     "Adicionar"
    ]
   },
@@ -102,7 +102,7 @@
   },
   {
    "id": "_bands_count",
-   "label": "Quantidade de bandas",
+   "label": "Amount of bandas",
    "type": "float",
    "default": 600.0,
    "min": 3.0,

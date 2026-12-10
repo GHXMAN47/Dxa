@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoassetstoresketch",
  "name": "Sketch (NV)",
- "category": "stylize",
+ "category": "drawing",
  "suite": "Node Video",
  "description": "NodeVideo Asset Store effect 'sketch', decompiled do bundle .unity3d.",
  "params": [

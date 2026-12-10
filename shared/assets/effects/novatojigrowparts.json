@@ -1,7 +1,7 @@
 {
  "id": "novatojigrowparts",
  "name": "Grow Parts (Alight Motion)",
- "category": "3d",
+ "category": "transform",
  "suite": "Alight Motion",
  "description": "Applies Growparts to the layer.",
  "params": [

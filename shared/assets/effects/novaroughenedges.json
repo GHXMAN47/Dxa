@@ -1,13 +1,13 @@
 {
  "id": "novaroughenedges",
  "name": "Roughen Edges",
- "category": "glow",
+ "category": "stylize",
  "suite": "Nova",
  "description": "Eats the alpha edge with noise.",
  "params": [
   {
    "id": "border",
-   "label": "Profundidade",
+   "label": "Depth",
    "type": "float",
    "default": 14.0,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "scale",
-   "label": "Tamanho do grão",
+   "label": "Scale",
    "type": "float",
    "default": 1.0,
    "min": 0.05,
@@ -43,7 +43,7 @@
   },
   {
    "id": "evolution",
-   "label": "Evolução",
+   "label": "Evolution",
    "type": "float",
    "default": 0.0,
    "min": -20.0,

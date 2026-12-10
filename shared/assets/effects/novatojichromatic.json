@@ -1,7 +1,7 @@
 {
  "id": "novatojichromatic",
  "name": "Chromatic Displacement (Alight Motion)",
- "category": "glitch",
+ "category": "distort",
  "suite": "Alight Motion",
  "description": "A scanning beam that displaces RGB channels inside its area, creating a chromatic distortion search effect.",
  "params": [

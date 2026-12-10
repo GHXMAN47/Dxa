@@ -1,7 +1,7 @@
 {
  "id": "novamblooksnegbleachbypass",
  "name": "Looks: Neg Bleach Bypass (Red Giant)",
- "category": "color",
+ "category": "mbl",
  "suite": "Red Giant",
  "description": "Magic Bullet Looks' Neg Bleach Bypass tool: the negative's bleach bypass — the retained silver adds luma to the color, for less saturation and more contrast.",
  "params": [

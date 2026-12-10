@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "level",
-   "label": "Nível",
+   "label": "Level",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "softness",
-   "label": "Suavidade",
+   "label": "Softness",
    "type": "float",
    "default": 0.0,
    "min": 0.0,

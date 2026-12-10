@@ -1,25 +1,25 @@
 {
  "id": "novalasergrid",
  "name": "Laser Grid",
- "category": "repeat",
+ "category": "generate",
  "suite": "Nova",
  "description": "Neon perspective grid running toward the horizon.",
  "params": [
   {
    "id": "lineColor",
-   "label": "Cor da linha",
+   "label": "Color of Line",
    "type": "color",
    "default": "#ff00ffff"
   },
   {
    "id": "skyColor",
-   "label": "Cor do céu",
+   "label": "Sky Color",
    "type": "color",
    "default": "#110022ff"
   },
   {
    "id": "horizon",
-   "label": "Altura do horizonte",
+   "label": "Height of Horizon",
    "type": "float",
    "default": 0.5,
    "min": 0.1,
@@ -28,7 +28,7 @@
   },
   {
    "id": "cameraHeight",
-   "label": "Altura da câmera",
+   "label": "Height of Camera",
    "type": "float",
    "default": 0.4,
    "min": 0.05,
@@ -37,7 +37,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -46,7 +46,7 @@
   },
   {
    "id": "lineWidth",
-   "label": "Espessura da linha",
+   "label": "Thickness of Line",
    "type": "float",
    "default": 0.06,
    "min": 0.005,

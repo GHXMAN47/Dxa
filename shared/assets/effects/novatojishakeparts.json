@@ -1,7 +1,7 @@
 {
  "id": "novatojishakeparts",
  "name": "Shake Parts (Alight Motion) [toji-shake-parts]",
- "category": "3d",
+ "category": "transform",
  "suite": "Alight Motion",
  "description": "Applies Shakeparts to the layer.",
  "params": [

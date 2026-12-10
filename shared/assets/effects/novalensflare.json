@@ -1,13 +1,13 @@
 {
  "id": "novalensflare",
  "name": "Lens Flare",
- "category": "glow",
+ "category": "generate",
  "suite": "Nova",
  "description": "A light source with star, halo and ghost reflections aligned along the optical axis.",
  "params": [
   {
    "id": "sourceAt",
-   "label": "Fonte da luz",
+   "label": "Font of Light",
    "type": "point",
    "default": [
     0.2,
@@ -19,7 +19,7 @@
   },
   {
    "id": "brightness",
-   "label": "Brilho",
+   "label": "Brightness",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -28,13 +28,13 @@
   },
   {
    "id": "flareColor",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffefc2ff"
   },
   {
    "id": "haloSize",
-   "label": "Tamanho do halo",
+   "label": "Size of halo",
    "type": "float",
    "default": 0.35,
    "min": 0.02,
@@ -61,7 +61,7 @@
   },
   {
    "id": "starAngle",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -70,7 +70,7 @@
   },
   {
    "id": "ghostCount",
-   "label": "Quantidade",
+   "label": "Amount",
    "type": "float",
    "default": 5.0,
    "min": 0.0,
@@ -79,7 +79,7 @@
   },
   {
    "id": "ghostSpread",
-   "label": "Dispersão",
+   "label": "Scatter",
    "type": "float",
    "default": 1.0,
    "min": 0.1,
@@ -88,7 +88,7 @@
   },
   {
    "id": "ghostSize",
-   "label": "Tamanho",
+   "label": "Size",
    "type": "float",
    "default": 0.06,
    "min": 0.005,

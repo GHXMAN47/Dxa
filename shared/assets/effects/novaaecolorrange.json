@@ -1,7 +1,7 @@
 {
  "id": "novaaecolorrange",
  "name": "Color Range (After Effects)",
- "category": "color",
+ "category": "keying",
  "suite": "After Effects",
  "description": "AE's Color Range: range keyer in Lab, YUV or RGB with fuzziness. EXACT.",
  "params": [

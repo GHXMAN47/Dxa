@@ -34,7 +34,7 @@
   },
   {
    "id": "frequency",
-   "label": "Frequência (Hz)",
+   "label": "Frequency (Hz)",
    "type": "float",
    "default": 4.0,
    "min": 0.5,
@@ -52,7 +52,7 @@
   },
   {
    "id": "seed",
-   "label": "Semente",
+   "label": "Seed",
    "type": "float",
    "default": 0.0,
    "min": 0.0,

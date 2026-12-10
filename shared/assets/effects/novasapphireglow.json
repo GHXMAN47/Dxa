@@ -1,7 +1,7 @@
 {
  "id": "novasapphireglow",
  "name": "S_Glow (Boris FX)",
- "category": "glow",
+ "category": "color",
  "suite": "Boris FX",
  "description": "Sapphire's Glow: light from the areas above the threshold, with separate red, green and blue widths.",
  "params": [

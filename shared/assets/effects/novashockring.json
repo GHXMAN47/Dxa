@@ -1,7 +1,7 @@
 {
  "id": "novashockring",
  "name": "YY ShockRing",
- "category": "time",
+ "category": "generate",
  "suite": "Nova",
  "description": "A two-color shockwave ring, smooth and scattered: impacts, pulses and waves.",
  "params": [

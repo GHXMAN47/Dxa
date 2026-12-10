@@ -1,7 +1,7 @@
 {
  "id": "novatojiglow",
  "name": "Glow (Alight Motion)",
- "category": "glow",
+ "category": "drawing",
  "suite": "Alight Motion",
  "description": "Applies Glow to the layer.",
  "params": [

@@ -1,7 +1,7 @@
 {
  "id": "novablurrvenetianblinds",
  "name": "Venetian Blinds (Blurrr)",
- "category": "stylize",
+ "category": "transition",
  "suite": "Blurr",
  "description": "Blind-style bands revealing the layer.",
  "params": [
@@ -16,7 +16,7 @@
   },
   {
    "id": "count",
-   "label": "Lâminas",
+   "label": "Count",
    "type": "float",
    "default": 12.0,
    "min": 2.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "feather",
-   "label": "Suavidade",
+   "label": "Softness",
    "type": "float",
    "default": 0.1,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "axis",
-   "label": "Direção",
+   "label": "Direction",
    "type": "choice",
    "default": 0,
    "options": [

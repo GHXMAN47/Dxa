@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoeffectdistortsmear",
  "name": "Effect Distort Smear (NV)",
- "category": "blur",
+ "category": "distort",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Effect_Distort_smear', decompiled do bundle .unity3d.",
  "params": [

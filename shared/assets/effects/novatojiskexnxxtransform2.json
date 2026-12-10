@@ -1,7 +1,7 @@
 {
  "id": "novatojiskexnxxtransform2",
  "name": "Transform (Alight Motion)",
- "category": "3d",
+ "category": "transform",
  "suite": "Alight Motion",
  "description": "Can copy the setting like Transform, Angle, Scale.",
  "params": [

@@ -1,7 +1,7 @@
 {
  "id": "novaaemattechoker",
  "name": "Matte Choker (After Effects)",
- "category": "color",
+ "category": "keying",
  "suite": "After Effects",
  "description": "AE's Matte Choker: erode/dilate + softness + choke on alpha, two-pass. EXACT.",
  "params": [

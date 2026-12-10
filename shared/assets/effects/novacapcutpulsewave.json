@@ -19,7 +19,7 @@
   },
   {
    "id": "rate",
-   "label": "Frequência",
+   "label": "Frequency",
    "type": "float",
    "default": 1.0,
    "min": 0.1,
@@ -28,7 +28,7 @@
   },
   {
    "id": "thickness",
-   "label": "Espessura",
+   "label": "Thickness",
    "type": "float",
    "default": 0.04,
    "min": 0.005,
@@ -37,12 +37,15 @@
   },
   {
    "id": "color",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffffffff"
   }
  ],
  "novaId": "nova.effect.capcut.pulse.wave",
  "novaSourceSha256": "6f989d3d8493f29f73b1ca233837eb4ea9ee90395fcceedccba494704ffbb984",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float2 origin;\nuniform float rate;\nuniform float thickness;\nuniform half4 color;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat4 src=float4(unpremul(image.eval(clamp((uv)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat r=length((uv-origin)*float2((size.x/max(size.y, 1.0)), 1.0));\nfloat t=fract(time*rate);\nfloat ring=smoothstep(thickness, 0.0, abs(r-t));\nfloat fade=1.0-t;\nfloat3 col=src.rgb+color.rgb*ring*fade;\n{\nfloat4 _nova_out=clamp(float4(col, src.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n"
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float2 origin;\nuniform float rate;\nuniform float thickness;\nuniform half4 color;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat4 src=float4(unpremul(image.eval(clamp((uv)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat r=length((uv-origin)*float2((size.x/max(size.y, 1.0)), 1.0));\nfloat t=fract(time*rate);\nfloat ring=smoothstep(thickness, 0.0, abs(r-t));\nfloat fade=1.0-t;\nfloat3 col=src.rgb+color.rgb*ring*fade;\n{\nfloat4 _nova_out=clamp(float4(col, src.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
+ "also": [
+  "capcut"
+ ]
 }

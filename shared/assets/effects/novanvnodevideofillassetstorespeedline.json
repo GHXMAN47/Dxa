@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideofillassetstorespeedline",
  "name": "Fill Assetstore Speed Line (NV)",
- "category": "color",
+ "category": "generate",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Fill_AssetStore_speed_line', decompiled do bundle .unity3d.",
  "params": [

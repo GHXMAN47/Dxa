@@ -1,7 +1,7 @@
 {
  "id": "novaamtiles",
  "name": "Tiles (Alight Motion)",
- "category": "repeat",
+ "category": "distort",
  "suite": "Alight Motion",
  "description": "Repeats the layer in a tile pattern, filling the screen (Alight Motion's Tiles).",
  "params": [
@@ -16,7 +16,7 @@
   },
   {
    "id": "phase",
-   "label": "Deslocamento",
+   "label": "Offset",
    "type": "float",
    "default": 0.0,
    "min": -100.0,
@@ -37,7 +37,7 @@
   },
   {
    "id": "angle",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "angle",
    "default": 0.0,
    "min": -1800.0,

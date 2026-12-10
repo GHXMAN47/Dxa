@@ -1,7 +1,7 @@
 {
  "id": "novasapphirestretchframeedges",
  "name": "S_StretchFrameEdges (Boris FX)",
- "category": "glow",
+ "category": "distort",
  "suite": "Boris FX",
  "description": "Sapphire's Stretch Frame Edges: squeezes the middle and stretches the frame edges horizontally, as in After Effects.",
  "params": [

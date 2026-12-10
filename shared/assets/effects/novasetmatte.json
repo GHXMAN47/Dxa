@@ -1,7 +1,7 @@
 {
  "id": "novasetmatte",
  "name": "Set Matte",
- "category": "color",
+ "category": "keying",
  "suite": "Nova",
  "description": "Takes this layer's matte from another layer — alpha, luminance or a channel.",
  "params": [
@@ -11,19 +11,19 @@
    "type": "choice",
    "default": 0,
    "options": [
-    "Alfa",
-    "Luminância",
-    "Vermelho",
-    "Verde",
-    "Azul",
+    "Alpha",
+    "Luminance",
+    "Red",
+    "Green",
+    "Blue",
     "Luminosidade",
-    "Saturação",
-    "Matiz"
+    "Saturation",
+    "Hue"
    ]
   },
   {
    "id": "invertMatte",
-   "label": "Inverter matte",
+   "label": "Invert matte",
    "type": "switch",
    "default": false
   },
@@ -35,7 +35,7 @@
   },
   {
    "id": "premultiplyMatte",
-   "label": "Pré-multiplicar o matte",
+   "label": "Premultiply Matte",
    "type": "switch",
    "default": true
   }

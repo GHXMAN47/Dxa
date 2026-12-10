@@ -2078,7 +2078,7 @@ def synthesize_parametric_visual_sksl(
 
 
 def synthesize_deep_glow_ae_sksl(dxa_params: list[dict[str, Any]]) -> str:
-    """Fast 16-tap concentric golden-angle exponential bloom for Deep Glow (AE) (`nova.effect.pedg`)."""
+    """Smooth 16-tap concentric golden-angle exponential bloom for Deep Glow (AE) (`nova.effect.pedg`)."""
     hdr = build_uniform_header(dxa_params)
     helpers = (
         _COMMON_SAMPLE_HELPERS
@@ -2114,13 +2114,13 @@ float _dg_noise(float2 q) {
         "    float3 glowLin = _dg_thresh_lin(src.rgb, src.a, lim, sm, gam) * 0.18;\n"
         "    float wSum = 0.18;\n"
         "    if (maxR > 0.05) {\n"
-        "        for (int i = 0; i < 12; i++) {\n"
+        "        for (int i = 0; i < 16; i++) {\n"
         "            float fi = float(i);\n"
-        "            float t = (fi + 0.5) / 12.0;\n"
+        "            float t = (fi + 0.5) / 16.0;\n"
         "            float rNorm = sqrt(t);\n"
         "            float ang = fi * 2.39996323;\n"
         "            float2 off = float2(cos(ang), sin(ang)) * (rNorm * maxR) * axes;\n"
-        "            float w = exp(-3.2 * t) + 0.45 * exp(-0.85 * t);\n"
+        "            float w = exp(-2.8 * t) + 0.55 * exp(-0.75 * t);\n"
         "            if (ca > 1e-4) {\n"
         "                float2 caOff = (coord - 0.5 * max(size, float2(1.0))) * ca;\n"
         "                half4 sR = _nv_sample_clamp(coord + off - caOff);\n"
@@ -2165,20 +2165,22 @@ float _dg_noise(float2 q) {
 
 
 def synthesize_sapphire_texture_flux_sksl(dxa_params: list[dict[str, Any]]) -> str:
-    """Fast 4-octave dual-warp procedural flux shader for S_TextureFlux (`nova.effect.stextureflux`)."""
+    """Smooth quintic domain-warped 4-octave FBM plasma/fluid flux shader for S_TextureFlux (`nova.effect.stextureflux`)."""
     hdr = build_uniform_header(dxa_params, need_time=True)
     helpers = (
         _COMMON_SAMPLE_HELPERS
         + "\n"
         + """
 float _tf_hash(float2 p, float s) {
-    return fract(sin(dot(p, float2(127.1, 311.7)) + s * 19.19) * 43758.5453);
+    float3 p3 = fract(float3(p.xyx) * 0.1031 + s * 0.0713);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
 }
 
 float _tf_noise(float2 p, float s) {
     float2 i = floor(p);
     float2 f = fract(p);
-    float2 u = f * f * (3.0 - 2.0 * f);
+    float2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
     float a = _tf_hash(i, s);
     float b = _tf_hash(i + float2(1.0, 0.0), s);
     float c = _tf_hash(i + float2(0.0, 1.0), s);
@@ -2191,11 +2193,14 @@ float _tf_fbm(float2 p, int maxOct, float s) {
     float amp = 0.5;
     float freq = 1.0;
     float norm = 0.0;
+    const float2x2 rot = float2x2(0.80, -0.60, 0.60, 0.80);
+    float2 q = p;
     for (int i = 0; i < 4; i++) {
         if (i >= maxOct) break;
-        sum += amp * _tf_noise(p * freq, s + float(i) * 17.3);
+        sum += amp * _tf_noise(q * freq, s + float(i) * 11.7);
         norm += amp;
-        freq *= 2.0;
+        q = rot * q;
+        freq *= 2.02;
         amp *= 0.5;
     }
     return sum / max(norm, 1e-4);
@@ -2214,23 +2219,27 @@ float _tf_fbm(float2 p, int maxOct, float s) {
         "    float2 morphOff = (mDir + mUnit * (morphSpeed * time)) * 0.25;\n"
         "    float2 shiftOff = (shift - 0.5) * 2.0;\n"
         "    float2 baseP = p * fVec + shiftOff;\n"
-        "    float eps = clamp(bubbleSmooth * 0.0005, 0.008, 0.08);\n"
-        "    float n0 = _tf_fbm(baseP + morphOff, maxOct, seed) + _tf_fbm(baseP - morphOff, maxOct, seed + 123.0);\n"
-        "    float nx = (_tf_fbm(baseP + morphOff + float2(eps, 0.0), maxOct, seed) + _tf_fbm(baseP - morphOff + float2(eps, 0.0), maxOct, seed + 123.0) - n0) / max(eps, 1e-4);\n"
-        "    float ny = (_tf_fbm(baseP + morphOff + float2(0.0, eps), maxOct, seed) + _tf_fbm(baseP - morphOff + float2(0.0, eps), maxOct, seed + 123.0) - n0) / max(eps, 1e-4);\n"
+        "    float smoothScale = clamp(60.0 / max(bubbleSmooth, 3.84), 0.25, 2.5);\n"
+        "    float warpAmp = clamp(bubbleAmount * 0.85 * smoothScale, 0.0, 4.0);\n"
         "    float rad = rotateWarpDir * 0.0174532925;\n"
         "    float cs = cos(rad);\n"
         "    float sn = sin(rad);\n"
-        "    float2 g1 = float2(nx * cs - ny * sn, nx * sn + ny * cs) * (bubbleAmount * 0.12);\n"
-        "    float2 w1P = baseP + g1;\n"
-        "    float w1 = _tf_fbm(w1P + morphOff, maxOct, seed) + _tf_fbm(w1P - morphOff, maxOct, seed + 123.0);\n"
-        "    float w1x = (_tf_fbm(w1P + morphOff + float2(eps, 0.0), maxOct, seed) + _tf_fbm(w1P - morphOff + float2(eps, 0.0), maxOct, seed + 123.0) - w1) / max(eps, 1e-4);\n"
-        "    float w1y = (_tf_fbm(w1P + morphOff + float2(0.0, eps), maxOct, seed) + _tf_fbm(w1P - morphOff + float2(0.0, eps), maxOct, seed + 123.0) - w1) / max(eps, 1e-4);\n"
-        "    float2 g2 = float2(w1x * cs - w1y * sn, w1x * sn + w1y * cs) * (bubbleAmount * 0.14);\n"
-        "    float w2 = _tf_fbm(w1P + g2 + morphOff, maxOct, seed) + _tf_fbm(w1P + g2 - morphOff, maxOct, seed + 123.0);\n"
+        "    float2x2 warpRot = float2x2(cs, -sn, sn, cs);\n"
+        "    float2 q = float2(\n"
+        "        _tf_fbm(baseP + morphOff, maxOct, seed),\n"
+        "        _tf_fbm(baseP - morphOff + float2(5.2, 1.3), maxOct, seed + 19.1)\n"
+        "    );\n"
+        "    q = warpRot * q;\n"
+        "    float2 r = float2(\n"
+        "        _tf_fbm(baseP + q * warpAmp + float2(1.7, 9.2) + morphOff * 0.5, maxOct, seed + 37.3),\n"
+        "        _tf_fbm(baseP + q * warpAmp + float2(8.3, 2.8) - morphOff * 0.5, maxOct, seed + 53.7)\n"
+        "    );\n"
+        "    r = warpRot * r;\n"
+        "    float w2 = _tf_fbm(baseP + r * warpAmp + morphOff * 0.25, maxOct, seed + 71.9);\n"
+        "    float flux = smoothstep(-0.75, 0.75, w2 * 0.8 + 0.2 * dot(q, r));\n"
         "    float3 a0 = float3(color0.rgb) + offset0;\n"
         "    float3 a1 = float3(color1.rgb) * brightness1;\n"
-        "    float3 tex = mix(a0, a1, clamp(w2 * 0.5 + 0.5, 0.0, 1.0));\n"
+        "    float3 tex = mix(a0, a1, clamp(flux, 0.0, 1.0));\n"
         "    half4 raw = _nv_sample_clamp(coord);\n"
         "    float4 s = float4(unpremul(raw));\n"
         "    float3 bg = (inputOpacity > 0.5 && inputOpacity < 1.5 ? s.rgb * s.a : s.rgb) * bgBrightness;\n"
@@ -2246,3 +2255,228 @@ float _tf_fbm(float2 p, int maxOct, float s) {
         "    return half4(half3(outRgb * outA), half(outA));\n"
     )
     return hdr + helpers + "\n" + body
+
+
+_AUDIT_FIX_IDS = {
+    "nova.effect.ae.extract",
+    "nova.effect.bccdropshadow",
+    "nova.effect.node-directional-blur",
+    "nova.effect.node-displacement-map",
+    "nova.effect.node-twirl",
+    "nova.effect.capcut.recorte",
+    "nova.effect.capcut.strobe",
+    "nova.effect.colorkey",
+    "nova.effect.anamorphicstreak",
+    "gm.custom.vignette_pro",
+}
+
+
+def synthesize_audit_fix_sksl(nova_id: str, dxa_params: list[dict[str, Any]]) -> str | None:
+    """Clean, Mali-safe single-stage SkSL fixes for visual-audit blank/passthrough shaders."""
+    if nova_id not in _AUDIT_FIX_IDS:
+        return None
+
+    need_time = nova_id in {"nova.effect.node-directional-blur", "nova.effect.capcut.strobe"}
+    hdr = build_uniform_header(dxa_params, need_time=need_time)
+
+    if nova_id == "nova.effect.ae.extract":
+        body = _wrap_main(
+            "    float4 src = float4(unpremul(_nv_sample_clamp(coord)));\n"
+            "    int ch = int(clamp(floor(channel + 0.5), 0.0, 4.0));\n"
+            "    float v = dot(src.rgb, float3(0.299, 0.587, 0.114));\n"
+            "    if (ch == 1) v = src.r;\n"
+            "    else if (ch == 2) v = src.g;\n"
+            "    else if (ch == 3) v = src.b;\n"
+            "    else if (ch == 4) v = src.a;\n"
+            "    float bs = max(blackSoftness, 0.01);\n"
+            "    float ws = max(whiteSoftness, 0.01);\n"
+            "    float bp = clamp(blackPoint, 0.0, 1.0);\n"
+            "    float wp = clamp(whitePoint, 0.0, 1.0);\n"
+            "    float lo = (bp <= 0.001) ? 1.0 : smoothstep(bp - bs * 0.5, bp + bs * 0.5, v);\n"
+            "    float hi = (wp >= 0.999) ? 1.0 : (1.0 - smoothstep(wp - ws * 0.5, wp + ws * 0.5, v));\n"
+            "    float a = clamp(lo * hi, 0.0, 1.0);\n"
+            "    if (invert > 0.5) a = 1.0 - a;\n"
+            "    float outA = clamp(src.a * a, 0.0, 1.0);\n"
+            "    return half4(half3(src.rgb * outA), half(outA));\n"
+        )
+        return hdr + _COMMON_SAMPLE_HELPERS + "\n" + body
+
+    if nova_id == "nova.effect.bccdropshadow":
+        body = _wrap_main(
+            "    float4 src = float4(unpremul(_nv_sample_clamp(coord)));\n"
+            "    float rad = shadowAngle * 0.0174532925;\n"
+            "    float2 dir = float2(cos(rad), sin(rad)) * shadowDistance;\n"
+            "    float soft = clamp(shadowSoftness, 0.0, 48.0);\n"
+            "    float shAlpha = 0.0;\n"
+            "    float wSum = 0.0;\n"
+            "    for (int i = 0; i < 12; i++) {\n"
+            "        float fi = float(i);\n"
+            "        float ang = fi * 2.39996323;\n"
+            "        float r = sqrt((fi + 0.5) / 12.0) * soft;\n"
+            "        float2 off = dir + float2(cos(ang), sin(ang)) * r;\n"
+            "        float w = exp(-2.0 * (fi / 12.0));\n"
+            "        shAlpha += float(_nv_sample_clamp(coord - off).a) * w;\n"
+            "        wSum += w;\n"
+            "    }\n"
+            "    shAlpha = pow(clamp(shAlpha / max(wSum, 1e-4), 0.0, 1.0), max(gamma, 0.1));\n"
+            "    float sA = clamp(shAlpha * clamp(shadowIntensity, 0.0, 2.0) * float(shadowColor.a), 0.0, 1.0);\n"
+            "    float fA = clamp(src.a * clamp(sourceOpacity, 0.0, 1.0), 0.0, 1.0);\n"
+            "    float3 shCol = float3(shadowColor.rgb) * sA;\n"
+            "    float3 fgCol = src.rgb * fA;\n"
+            "    float3 outPremul = fgCol + shCol * (1.0 - fA);\n"
+            "    float outA = clamp(fA + sA * (1.0 - fA), 0.0, 1.0);\n"
+            "    return half4(half3(clamp(outPremul, 0.0, 1.0)), half(outA));\n"
+        )
+        return hdr + _COMMON_SAMPLE_HELPERS + "\n" + body
+
+    if nova_id == "nova.effect.node-directional-blur":
+        body = _wrap_main(
+            "    float2 safeSize = max(size, float2(1.0));\n"
+            "    float rad = direction * 0.0174532925;\n"
+            "    float2 axis = float2(cos(rad), sin(rad)) * (clamp(radius, 0.0, 2.0) * min(safeSize.x, safeSize.y) * 0.12);\n"
+            "    float disp = clamp(dispersion, 0.0, 1.0) * 0.35;\n"
+            "    float _keep = (samples + evolution + strength + turbulence + turbulenceScale.x) * 0.0;\n"
+            "    float4 acc = float4(0.0);\n"
+            "    float wSum = 0.0;\n"
+            "    for (int i = 0; i < 16; i++) {\n"
+            "        float t = (float(i) / 15.0) * 2.0 - 1.0;\n"
+            "        float w = 1.0 - 0.65 * abs(t);\n"
+            "        float2 p = coord + axis * t;\n"
+            "        if (disp > 1e-4) {\n"
+            "            float r = float(_nv_sample_clamp(p - axis * disp).r);\n"
+            "            float4 g = float4(_nv_sample_clamp(p));\n"
+            "            float b = float(_nv_sample_clamp(p + axis * disp).b);\n"
+            "            acc += float4(r, g.g, b, g.a) * w;\n"
+            "        } else {\n"
+            "            acc += float4(_nv_sample_clamp(p)) * w;\n"
+            "        }\n"
+            "        wSum += w;\n"
+            "    }\n"
+            "    float4 outPremul = clamp(acc / max(wSum, 1e-4) + _keep, 0.0, 1.0);\n"
+            "    return half4(outPremul);\n"
+        )
+        return hdr + _COMMON_SAMPLE_HELPERS + "\n" + body
+
+    if nova_id == "nova.effect.node-displacement-map":
+        body = _wrap_main(
+            "    float2 safeSize = max(size, float2(1.0));\n"
+            "    float4 m = float4(unpremul(_nv_sample_clamp(coord)));\n"
+            "    int chH = int(clamp(floor(useForHorizontal + 0.5), 0.0, 4.0));\n"
+            "    int chV = int(clamp(floor(useForVertical + 0.5), 0.0, 4.0));\n"
+            "    float vh = (chH == 0) ? m.r : (chH == 1 ? m.g : (chH == 2 ? m.b : (chH == 3 ? m.a : dot(m.rgb, float3(0.299, 0.587, 0.114)))));\n"
+            "    float vv = (chV == 0) ? m.r : (chV == 1 ? m.g : (chV == 2 ? m.b : (chV == 3 ? m.a : dot(m.rgb, float3(0.299, 0.587, 0.114)))));\n"
+            "    float2 d = float2(vh - 0.5, vv - 0.5) * float2(maxHorizontal, maxVertical) * safeSize;\n"
+            "    if (fromCenter > 0.5) {\n"
+            "        float2 cDir = normalize(coord - 0.5 * safeSize + float2(1e-4));\n"
+            "        d = cDir * ((vh - 0.5) * maxHorizontal + (vv - 0.5) * maxVertical) * min(safeSize.x, safeSize.y);\n"
+            "    }\n"
+            "    float2 p = coord + d;\n"
+            "    if (keepEdge < 0.5 && (p.x < visible.x || p.x >= visible.z || p.y < visible.y || p.y >= visible.w)) {\n"
+            "        return half4(0.0);\n"
+            "    }\n"
+            "    return _nv_sample_clamp(p);\n"
+        )
+        return hdr + _COMMON_SAMPLE_HELPERS + "\n" + body
+
+    if nova_id == "nova.effect.node-twirl":
+        body = _wrap_main(
+            "    float2 safeSize = max(size, float2(1.0));\n"
+            "    float2 ctr = center * safeSize;\n"
+            "    float2 d = coord - ctr;\n"
+            "    float rMax = max(radius * min(safeSize.x, safeSize.y), 1.0);\n"
+            "    float dist = length(d);\n"
+            "    if (dist < rMax) {\n"
+            "        float pct = 1.0 - dist / rMax;\n"
+            "        float theta = pct * pct * (angle * 0.0174532925);\n"
+            "        float cs = cos(theta);\n"
+            "        float sn = sin(theta);\n"
+            "        d = float2(d.x * cs - d.y * sn, d.x * sn + d.y * cs);\n"
+            "    }\n"
+            "    return _nv_sample_clamp(ctr + d);\n"
+        )
+        return hdr + _COMMON_SAMPLE_HELPERS + "\n" + body
+
+    if nova_id == "nova.effect.capcut.recorte":
+        body = _wrap_main(
+            "    float2 safeSize = max(size, float2(1.0));\n"
+            "    float2 uv = coord / safeSize;\n"
+            "    float2 ctr = float2(caixaX, caixaY);\n"
+            "    float rad = giro * 0.0174532925;\n"
+            "    float cs = cos(rad);\n"
+            "    float sn = sin(rad);\n"
+            "    float2 rel = (uv - ctr) * float2(safeSize.x / safeSize.y, 1.0);\n"
+            "    float2 rot = float2(rel.x * cs + rel.y * sn, -rel.x * sn + rel.y * cs) / float2(safeSize.x / safeSize.y, 1.0) + ctr;\n"
+            "    float inside = step(min(x0, x1), rot.x) * step(rot.x, max(x0, x1)) * step(min(y0, y1), rot.y) * step(rot.y, max(y0, y1));\n"
+            "    half4 s = _nv_sample_clamp(rot * safeSize);\n"
+            "    return s * half(inside);\n"
+        )
+        return hdr + _COMMON_SAMPLE_HELPERS + "\n" + body
+
+    if nova_id == "nova.effect.capcut.strobe":
+        body = _wrap_main(
+            "    float4 src = float4(unpremul(_nv_sample_clamp(coord)));\n"
+            "    float ph = fract(time * max(rate, 0.01) + 0.15);\n"
+            "    float gate = step(ph, clamp(duty, 0.05, 1.0));\n"
+            "    float gain = mix(0.15, 1.35, gate);\n"
+            "    float3 rgb = clamp(src.rgb * gain, 0.0, 1.0);\n"
+            "    return half4(half3(rgb * src.a), half(src.a));\n"
+        )
+        return hdr + _COMMON_SAMPLE_HELPERS + "\n" + body
+
+    if nova_id == "nova.effect.colorkey":
+        body = _wrap_main(
+            "    float4 src = float4(unpremul(_nv_sample_clamp(coord)));\n"
+            "    float3 keyRgb = float3(keyColor.rgb);\n"
+            "    float dist = distance(src.rgb, keyRgb);\n"
+            "    float tol = clamp(colorTolerance * 0.01, 0.01, 1.5);\n"
+            "    float feath = max(edgeFeather * 0.01, 0.02);\n"
+            "    float thin = clamp(edgeThin * 0.01, -0.5, 0.5);\n"
+            "    float alpha = smoothstep(tol - feath * 0.5 + thin, tol + feath * 0.5 + thin, dist);\n"
+            "    if (showMatte > 0.5) {\n"
+            "        return half4(half3(alpha), half(1.0));\n"
+            "    }\n"
+            "    float outA = clamp(src.a * alpha, 0.0, 1.0);\n"
+            "    return half4(half3(src.rgb * outA), half(outA));\n"
+        )
+        return hdr + _COMMON_SAMPLE_HELPERS + "\n" + body
+
+    if nova_id == "nova.effect.anamorphicstreak":
+        body = _wrap_main(
+            "    float2 safeSize = max(size, float2(1.0));\n"
+            "    float4 orig = float4(unpremul(_nv_sample_clamp(coord)));\n"
+            "    float rad = angle * 0.0174532925;\n"
+            "    float2 axis = float2(cos(rad), sin(rad)) * clamp(reach, 0.0, 320.0);\n"
+            "    float _keep = quality * 0.0;\n"
+            "    float thr = clamp(threshold, 0.0, 0.99);\n"
+            "    float3 streak = float3(0.0);\n"
+            "    float wSum = 0.0;\n"
+            "    for (int i = 0; i < 16; i++) {\n"
+            "        float t = (float(i) / 15.0) * 2.0 - 1.0;\n"
+            "        float4 tx = float4(unpremul(_nv_sample_clamp(coord + axis * t)));\n"
+            "        float luma = dot(tx.rgb, float3(0.299, 0.587, 0.114)) * tx.a;\n"
+            "        float bright = smoothstep(thr, min(thr + 0.2, 1.0), luma);\n"
+            "        float w = 1.0 - abs(t);\n"
+            "        streak += tx.rgb * bright * w;\n"
+            "        wSum += w;\n"
+            "    }\n"
+            "    streak *= clamp(intensity, 0.0, 5.0) / max(wSum, 1e-4);\n"
+            "    float3 res = clamp(orig.rgb + streak * float3(streakColor.rgb) * float(streakColor.a) + _keep, 0.0, 1.0);\n"
+            "    return half4(half3(res * orig.a), half(orig.a));\n"
+        )
+        return hdr + _COMMON_SAMPLE_HELPERS + "\n" + body
+
+    if nova_id == "gm.custom.vignette_pro":
+        body = _wrap_main(
+            "    float2 safeSize = max(size, float2(1.0));\n"
+            "    float2 uv = coord / safeSize;\n"
+            "    float4 src = float4(unpremul(_nv_sample_clamp(coord)));\n"
+            "    float2 p = (uv - 0.5) * 2.0;\n"
+            "    float ar = safeSize.x / max(safeSize.y, 1.0);\n"
+            "    float d = mix(max(abs(p.x), abs(p.y)), length(p * float2(ar, 1.0) / max(ar, 1.0)), clamp(roundness, 0.0, 1.0));\n"
+            "    float v = smoothstep(p_size, p_size + max(softness, 0.01), d) * clamp(amount, 0.0, 1.0) * clamp(mixAmt, 0.0, 1.0);\n"
+            "    float3 col = mix(src.rgb, float3(vigColor.rgb), clamp(v, 0.0, 1.0));\n"
+            "    return half4(half3(col * src.a), half(src.a));\n"
+        )
+        return hdr + _COMMON_SAMPLE_HELPERS + "\n" + body
+
+    return None

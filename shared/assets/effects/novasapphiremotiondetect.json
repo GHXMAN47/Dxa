@@ -1,7 +1,7 @@
 {
  "id": "novasapphiremotiondetect",
  "name": "S_MotionDetect (Boris FX)",
- "category": "time",
+ "category": "stylize",
  "suite": "Boris FX",
  "description": "Sapphire's Motion Detect: shows only what changed from one frame to the next, as in After Effects.",
  "params": [

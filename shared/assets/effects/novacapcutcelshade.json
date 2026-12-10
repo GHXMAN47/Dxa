@@ -18,5 +18,8 @@
  "novaId": "nova.effect.capcut.cel.shade",
  "novaSourceSha256": "96e367a1ca25742e397095bf1e208260160e704d415a5b4ae1981c65b97c6a43",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float steps;\nfloat3 rgb2hsv(float3 c);\n float3 hsv2rgb(float3 c);\n float3 rgb2hsv(float3 c){\nfloat4 K=float4(0.0,-1.0/3.0, 2.0/3.0,-1.0);\nfloat4 p=mix(float4(c.bg, K.wz), float4(c.gb, K.xy), float4(step(c.b, c.g)));\nfloat4 q=mix(float4(p.xyw, c.r), float4(c.r, p.yzx), float4(step(p.x, c.r)));\nfloat d=q.x-min(q.w, q.y);\nfloat e=1e-10;\nreturn float3(abs(q.z+(q.w-q.y)/(6.0*d+e)), d/(q.x+e), q.x);\n}\nfloat3 hsv2rgb(float3 c){\nfloat4 K=float4(1.0, 2.0/3.0, 1.0/3.0, 3.0);\nfloat3 p=abs(fract(c.xxx+K.xyz)*6.0-K.www);\nreturn c.z*mix(K.xxx, clamp(p-K.xxx, float3(0.0), float3(1.0)), float3(c.y));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 src=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat3 hsv=rgb2hsv(src.rgb);\nhsv.z=floor(hsv.z*steps)/(steps-1.0);\nfloat3 col=hsv2rgb(hsv);\n{\nfloat4 _nova_out=clamp(float4(col, src.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
- "thumbnail": "thumb/novacapcutcelshade.webp"
+ "thumbnail": "thumb/novacapcutcelshade.webp",
+ "also": [
+  "capcut"
+ ]
 }

@@ -25,7 +25,7 @@
   },
   {
    "id": "cellScale",
-   "label": "Tamanho dentro da célula",
+   "label": "Cell Scale",
    "type": "float",
    "default": 0.9,
    "min": 0.1,
@@ -34,7 +34,7 @@
   },
   {
    "id": "gap",
-   "label": "Espaço entre",
+   "label": "Gap",
    "type": "float",
    "default": 0.0,
    "min": -0.5,

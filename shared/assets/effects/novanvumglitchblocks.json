@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "amount",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.4,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "blockSize",
-   "label": "Tamanho do bloco",
+   "label": "Size of bloco",
    "type": "float",
    "default": 32.0,
    "min": 4.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 2.0,
    "min": 0.0,

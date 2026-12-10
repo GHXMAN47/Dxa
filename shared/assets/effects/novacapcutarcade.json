@@ -16,7 +16,7 @@
   },
   {
    "id": "colors",
-   "label": "Cores",
+   "label": "Colors",
    "type": "float",
    "default": 8.0,
    "min": 2.0,
@@ -27,5 +27,8 @@
  "novaId": "nova.effect.capcut.arcade",
  "novaSourceSha256": "7faf6d27ea9c38e59c34b41a1d131692aa3f6c7feb03ff29e8d95cd2cfc96ed6",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixels;\nuniform float colors;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 grid=float2(pixels, pixels*size.y/size.x);\nfloat2 uv=(floor((coord/max(size, float2(1.0)))*grid)+0.5)/grid;\nfloat4 src=float4(unpremul(image.eval(clamp((uv)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nsrc.rgb=floor(src.rgb*colors)/colors;\nfloat line=sin(uv.y*size.y*1.0)*0.5+0.5;\nsrc.rgb*=float3(mix(1.0, line*0.5+0.7, 0.3));\n{\nfloat4 _nova_out=clamp(src, float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
- "thumbnail": "thumb/novacapcutarcade.webp"
+ "thumbnail": "thumb/novacapcutarcade.webp",
+ "also": [
+  "capcut"
+ ]
 }

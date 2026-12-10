@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "width",
-   "label": "Largura",
+   "label": "Width",
    "type": "float",
    "default": 0.7,
    "min": 0.1,
@@ -16,7 +16,7 @@
   },
   {
    "id": "height",
-   "label": "Altura",
+   "label": "Height",
    "type": "float",
    "default": 0.3,
    "min": 0.05,
@@ -25,7 +25,7 @@
   },
   {
    "id": "softness",
-   "label": "Suavidade",
+   "label": "Softness",
    "type": "float",
    "default": 0.02,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "border",
-   "label": "Borda",
+   "label": "Edge",
    "type": "float",
    "default": 0.01,
    "min": 0.0,
@@ -43,7 +43,7 @@
   },
   {
    "id": "borderColor",
-   "label": "Cor Borda",
+   "label": "Color Edge",
    "type": "color",
    "default": "#ffffffff"
   }

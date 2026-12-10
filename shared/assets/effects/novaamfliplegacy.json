@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "angle",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -34,22 +34,22 @@
   },
   {
    "id": "zdist",
-   "label": "Distância",
+   "label": "Distance",
    "type": "float",
-   "default": 0.0,
+   "default": 2.5,
    "min": 0.0,
    "max": 10.0,
    "step": 0.001
   },
   {
    "id": "enableLight",
-   "label": "Ativar iluminação",
+   "label": "Enable Lighting",
    "type": "switch",
    "default": false
   },
   {
    "id": "lightIntensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.3,
    "min": 0.0,
@@ -58,13 +58,13 @@
   },
   {
    "id": "lightColor",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffffffff"
   },
   {
    "id": "light",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -73,7 +73,7 @@
   },
   {
    "id": "lightDepth",
-   "label": "Elevação",
+   "label": "Light Depth",
    "type": "float",
    "default": 0.3,
    "min": -5.0,

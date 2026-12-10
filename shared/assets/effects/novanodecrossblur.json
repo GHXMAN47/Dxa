@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "samples",
-   "label": "Amostras",
+   "label": "Samples",
    "type": "float",
    "default": 64.0,
    "min": 1.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "radius",
-   "label": "Raio",
+   "label": "Radius",
    "type": "point",
    "default": [
     0.1,

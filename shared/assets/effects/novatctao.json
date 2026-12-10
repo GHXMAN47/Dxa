@@ -1,7 +1,7 @@
 {
  "id": "novatctao",
  "name": "Tao (Red Giant)",
- "category": "3d",
+ "category": "generate",
  "suite": "Red Giant",
  "description": "A comet of light running along a 3D path (Lissajous, trefoil, spiral). Inspired by Trapcode Tao (preset paths).",
  "params": [

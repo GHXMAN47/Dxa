@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideotextmeshprossd",
  "name": "Textmeshprossd (NV)",
- "category": "stylize",
+ "category": "text",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/TextMeshProSSD', decompiled do bundle .unity3d.",
  "params": [

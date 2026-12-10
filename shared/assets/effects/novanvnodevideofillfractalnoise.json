@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideofillfractalnoise",
  "name": "Fill Fractalnoise (NV)",
- "category": "color",
+ "category": "generate",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Fill_FractalNoise', decompiled do bundle .unity3d.",
  "params": [

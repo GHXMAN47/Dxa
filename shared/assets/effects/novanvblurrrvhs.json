@@ -1,7 +1,7 @@
 {
  "id": "novanvblurrrvhs",
  "name": "VHS (Blurrr)",
- "category": "glitch",
+ "category": "blur",
  "suite": "Blurr",
  "description": "Horizontal bleed + chroma + rolling lines — old tape.",
  "params": [
@@ -16,7 +16,7 @@
   },
   {
    "id": "chroma",
-   "label": "Separação cromática",
+   "label": "Chroma",
    "type": "float",
    "default": 0.004,
    "min": 0.0,

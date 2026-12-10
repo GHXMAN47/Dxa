@@ -11,13 +11,13 @@
    "type": "choice",
    "default": 0,
    "options": [
-    "Velocidade",
-    "Número do quadro"
+    "Speed",
+    "Time Remap Mode 2"
    ]
   },
   {
    "id": "frameNum",
-   "label": "Número do quadro",
+   "label": "Frame Num",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -35,7 +35,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade %",
+   "label": "Speed %",
    "type": "float",
    "default": 100.0,
    "min": -1000.0,
@@ -44,12 +44,12 @@
   },
   {
    "id": "frameInterp",
-   "label": "Entre quadros",
+   "label": "between Frames",
    "type": "choice",
    "default": 2,
    "options": [
     "Inteiros",
-    "Mistura",
+    "Mix",
     "Pixels",
     "Optical Flow"
    ]
@@ -61,9 +61,9 @@
    "default": 1,
    "options": [
     "Rascunho",
-    "Média",
+    "Vector Quality 2",
     "Alta",
-    "Máxima",
+    "Vector Quality 4",
     "DNN Model 1"
    ]
   },
@@ -92,7 +92,7 @@
    "default": 0,
    "options": [
     "Nenhum",
-    "Realçar contraste e bordas"
+    "Image Prep 2"
    ]
   },
   {
@@ -107,31 +107,31 @@
   },
   {
    "id": "smartBlend",
-   "label": "Borda inteligente",
+   "label": "Edge inteligente",
    "type": "switch",
    "default": true
   },
   {
    "id": "weightedBlend",
-   "label": "Mistura ponderada",
+   "label": "Mix ponderada",
    "type": "switch",
    "default": true
   },
   {
    "id": "useDepth",
-   "label": "Usar profundidade (mais lento)",
+   "label": "Use Depth (mais lento)",
    "type": "switch",
    "default": false
   },
   {
    "id": "separateByMatte",
-   "label": "Separar pela máscara",
+   "label": "Separate By Matte",
    "type": "switch",
    "default": false
   },
   {
    "id": "motionBlurComp",
-   "label": "Compensação de motion blur",
+   "label": "Motion Blur Comp",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -146,8 +146,8 @@
    "options": [
     "Resultado",
     "Vetores",
-    "Confiança",
-    "Vídeo original"
+    "Display 3",
+    "Display 4"
    ]
   }
  ],

@@ -410,8 +410,8 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
             packCategory != null -> packCategory = null
             creator != null -> creator = null
             fromAudio -> { fromAudio = false; selectedTab = "audio" }
-            selectedCollection != null -> selectedCollection = null
-            selectedHomeCategory != null -> selectedHomeCategory = null
+            selectedCollection != null -> { selectedCollection = null; selectedTab = TabAll }
+            selectedHomeCategory != null -> { selectedHomeCategory = null; selectedTab = TabAll }
             selectedSubCategory != null -> selectedSubCategory = null
             selectedTab != TabAll && !audio && state.effectCategory == null -> { selectedTab = TabAll; grids.clear() }
             else -> close()
@@ -540,14 +540,27 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
     val isHomeView = !searching && selectedTab == TabAll && selectedSubCategory == null &&
         selectedHomeCategory == null && selectedCollection == null && creatorPage == null && !audio
 
-    val results = remember(searching, byName, byPreset, creatorPage, folderCategories, packCategory, creators, addedPage, selectedTab, catalog, selectedSubCategory, selectedHomeCategory, selectedCollection) {
+    val activeCategoryEffects = remember(selectedCollection, selectedHomeCategory, catalog) {
+        when {
+            selectedCollection != null -> selectedCollection!!.resolveEffects(catalog)
+            selectedHomeCategory != null -> selectedHomeCategory!!.resolveEffects(catalog)
+            else -> null
+        }
+    }
+
+    val results = remember(searching, byName, byPreset, creatorPage, folderCategories, packCategory, creators, addedPage, selectedTab, catalog, selectedSubCategory, selectedHomeCategory, selectedCollection, activeCategoryEffects) {
         when {
             searching -> (byName + byPreset).distinctBy { it.resolvedSuite to normalizeEffectTitle(it.name) }
             creatorPage != null && folderCategories != null -> packCategory?.let { folderCategories[it] }.orEmpty()
             creatorPage != null -> creators[creatorPage].orEmpty()
             addedPage || selectedTab == "ai" || selectedTab == TabFavorites || selectedTab == TabRecent -> emptyList()
-            selectedCollection != null -> selectedCollection!!.resolveEffects(catalog)
-            selectedHomeCategory != null -> selectedHomeCategory!!.resolveEffects(catalog)
+            activeCategoryEffects != null -> {
+                if (selectedTab in EffectCatalog.Suites) {
+                    activeCategoryEffects.filter { it.resolvedSuite == selectedTab }
+                } else {
+                    activeCategoryEffects
+                }
+            }
             isHomeView -> emptyList()
             else -> {
                 val suiteFilter = if (selectedTab == TabAll) null else selectedTab
@@ -864,12 +877,21 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
         }
 
         if (!searching && !audio && selectedTab != "voice") {
-            val suitePills = remember(suiteCounts, totalCatalogCount) {
+            val suitePills = remember(suiteCounts, totalCatalogCount, activeCategoryEffects) {
                 buildList {
-                    add(TabAll to ("All" to totalCatalogCount))
-                    EffectCatalog.Suites.forEach { suite ->
-                        val count = suiteCounts[suite] ?: 0
-                        if (count > 0) add(suite to (suite to count))
+                    if (activeCategoryEffects != null) {
+                        add(TabAll to ("All" to activeCategoryEffects.size))
+                        val perSuite = activeCategoryEffects.groupingBy { it.resolvedSuite }.eachCount()
+                        EffectCatalog.Suites.forEach { suite ->
+                            val count = perSuite[suite] ?: 0
+                            if (count > 0) add(suite to (suite to count))
+                        }
+                    } else {
+                        add(TabAll to ("All" to totalCatalogCount))
+                        EffectCatalog.Suites.forEach { suite ->
+                            val count = suiteCounts[suite] ?: 0
+                            if (count > 0) add(suite to (suite to count))
+                        }
                     }
                 }
             }
@@ -878,15 +900,15 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                 selectedSuite = if (selectedTab == TabAll || selectedTab in EffectCatalog.Suites) selectedTab else "",
                 onSelect = { suiteKey ->
                     selectedTab = suiteKey
-                    selectedCollection = null
-                    selectedHomeCategory = null
-                    selectedSubCategory = null
-                    creator = null
-                    packCategory = null
-                    fromAudio = false
+                    if (selectedHomeCategory == null && selectedCollection == null) {
+                        selectedSubCategory = null
+                        creator = null
+                        packCategory = null
+                        fromAudio = false
+                    }
                 },
             )
-            if (isSuiteBrowse && selectedTab in EffectCatalog.Suites) {
+            if (isSuiteBrowse && selectedTab in EffectCatalog.Suites && selectedHomeCategory == null && selectedCollection == null) {
                 val activeSuite = selectedTab
                 val allInSuiteCount = suiteCounts[selectedTab] ?: totalCatalogCount
                 val subCategoryItems = remember(catalog, activeSuite) {
@@ -1038,7 +1060,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                                     item(key = "home-collections", span = { GridItemSpan(maxLineSpan) }) {
                                         NovaCreativeCollectionsCarousel(
                                             collections = collections,
-                                            onOpen = { selectedCollection = it },
+                                            onOpen = { selectedTab = TabAll; selectedCollection = it },
                                         )
                                     }
                                 }
@@ -1061,7 +1083,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                                                 "audio" -> selectedTab = "audio"
                                                 "my_effects" -> selectedTab = if (favCount > 0 || addedCount == 0) TabFavorites else AddedEffectCategory
                                                 "nodevideo" -> selectedTab = "Node Video"
-                                                else -> selectedHomeCategory = tile
+                                                else -> { selectedTab = TabAll; selectedHomeCategory = tile }
                                             }
                                         }
                                     } else {
@@ -1070,7 +1092,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                                                 "audio" -> selectedTab = "audio"
                                                 "my_effects" -> selectedTab = if (favCount > 0 || addedCount == 0) TabFavorites else AddedEffectCategory
                                                 "nodevideo" -> selectedTab = "Node Video"
-                                                else -> selectedHomeCategory = tile
+                                                else -> { selectedTab = TabAll; selectedHomeCategory = tile }
                                             }
                                         }
                                     }
@@ -1414,29 +1436,24 @@ private fun buildHomeCategoryTiles(
         NovaHomeCategory("blur", "Blur", "Gaussian, radial & motion", catCount("blur"), isRichBanner = true, accentColor = Color(0xFF2563EB), categoryKey = "blur"),
         NovaHomeCategory("distort", "Distortion", "Warps, lenses & ripples", catCount("distort"), isRichBanner = true, accentColor = Color(0xFF059669), categoryKey = "distort"),
         NovaHomeCategory("stylize", "Stylize", "Halftone, edges & looks", catCount("stylize"), isRichBanner = true, accentColor = Color(0xFFD97706), categoryKey = "stylize"),
-        NovaHomeCategory("keying", "Keying & Cutout", "Chroma, luma & mattes", kwCount(listOf("key", "matte", "choker", "spill", "cutout")), isRichBanner = true, accentColor = Color(0xFF10B981), keywords = listOf("key", "matte", "choker", "spill", "cutout")),
+        NovaHomeCategory("keying", "Keying & Cutout", "Chroma, luma & mattes", catCount("keying"), isRichBanner = true, accentColor = Color(0xFF10B981), categoryKey = "keying"),
         NovaHomeCategory("procedural", "Procedural", "Fractals, cells & noise", catCount("procedural"), isRichBanner = true, accentColor = Color(0xFF6366F1), categoryKey = "procedural"),
         NovaHomeCategory("repeat", "Repeat", "Tiles, mirrors & arrays", catCount("repeat"), isRichBanner = true, accentColor = Color(0xFF0EA5E9), categoryKey = "repeat"),
         NovaHomeCategory("3d", "3D", "Depth, extrude & camera", catCount("3d"), isRichBanner = true, accentColor = Color(0xFFEC4899), categoryKey = "3d"),
-        NovaHomeCategory("text", "Text", "Typography & titles", kwCount(listOf("text", "ransom", "type", "caption")), isRichBanner = true, accentColor = Color(0xFFF43F5E), keywords = listOf("text", "ransom", "type", "caption")),
-        NovaHomeCategory("mbl", "Magic Bullet Looks", "Cinema looks & film", kwCount(listOf("looks", "colorista", "mojo", "cosmo", "film")), isRichBanner = false, accentColor = Color(0xFF6B4C1E), keywords = listOf("looks", "colorista", "mojo", "cosmo", "film")),
+        NovaHomeCategory("text", "Text", "Typography & titles", catCount("text"), isRichBanner = true, accentColor = Color(0xFFF43F5E), categoryKey = "text"),
+        NovaHomeCategory("mbl", "Magic Bullet Looks", "Cinema looks & film", catCount("mbl"), isRichBanner = false, accentColor = Color(0xFF6B4C1E), categoryKey = "mbl"),
         NovaHomeCategory("time", "Time", "Echo, trails & speed", catCount("time"), isRichBanner = false, accentColor = Color(0xFF6B2737), categoryKey = "time"),
-        NovaHomeCategory("transform", "Transform", "Scale, flip & pin", kwCount(listOf("transform", "pin", "flip", "rotate", "crop")), isRichBanner = false, accentColor = Color(0xFF334155), keywords = listOf("transform", "pin", "flip", "rotate", "crop")),
-        NovaHomeCategory("drawing", "Drawing", "Strokes, outlines & sketch", kwCount(listOf("draw", "stroke", "sketch", "outline", "pencil")), isRichBanner = false, accentColor = Color(0xFF4C3575), keywords = listOf("draw", "stroke", "sketch", "outline", "pencil")),
+        NovaHomeCategory("transform", "Transform", "Scale, flip & pin", catCount("transform"), isRichBanner = false, accentColor = Color(0xFF334155), categoryKey = "transform"),
+        NovaHomeCategory("drawing", "Drawing", "Strokes, outlines & sketch", catCount("drawing"), isRichBanner = false, accentColor = Color(0xFF4C3575), categoryKey = "drawing"),
         NovaHomeCategory("audio", "Audio", "Sound & voice FX", if (hasSound) AudioOrder.size + VoiceOrder.size else 0, isRichBanner = false, accentColor = Color(0xFF184E54)),
-        NovaHomeCategory("opacity", "Opacity", "Alpha, fade & blend", kwCount(listOf("alpha", "opacity", "fade", "matte", "blend")), isRichBanner = false, accentColor = Color(0xFF3F3F46), keywords = listOf("alpha", "opacity", "fade", "matte", "blend")),
-        NovaHomeCategory("transition", "Transition", "Wipes, dissolves & slides", kwCount(listOf("wipe", "transition", "dissolve", "burn")), isRichBanner = false, accentColor = Color(0xFF5B3A6B), keywords = listOf("wipe", "transition", "dissolve", "burn")),
-        NovaHomeCategory("capcut", "CapCut", "CapCut style presets", kwCount(listOf("capcut")), isRichBanner = false, accentColor = Color(0xFF1E3A5F), keywords = listOf("capcut")),
+        NovaHomeCategory("opacity", "Opacity", "Alpha, fade & blend", catCount("opacity"), isRichBanner = false, accentColor = Color(0xFF3F3F46), categoryKey = "opacity"),
+        NovaHomeCategory("transition", "Transition", "Wipes, dissolves & slides", catCount("transition"), isRichBanner = false, accentColor = Color(0xFF5B3A6B), categoryKey = "transition"),
+        NovaHomeCategory("capcut", "CapCut", "CapCut style presets", catCount("capcut"), isRichBanner = false, accentColor = Color(0xFF1E3A5F), categoryKey = "capcut"),
         NovaHomeCategory("custom", "Custom", "User & community shaders", addedCount, isRichBanner = false, accentColor = Color(0xFF2D4A3E)),
-        NovaHomeCategory("generate", "Generate", "Gradients, beams & grids", kwCount(listOf("beam", "grid", "ramp", "gradient", "lens", "lightning")), isRichBanner = false, accentColor = Color(0xFF4A3728), keywords = listOf("beam", "grid", "ramp", "gradient", "lens", "lightning")),
-        NovaHomeCategory("key", "Key", "Color & alpha keying", kwCount(listOf("chromakey", "lumakey", "colorkey", "key")), isRichBanner = false, accentColor = Color(0xFF1F4E46), keywords = listOf("chromakey", "lumakey", "colorkey", "key")),
+        NovaHomeCategory("generate", "Generate", "Gradients, beams & grids", catCount("generate"), isRichBanner = false, accentColor = Color(0xFF4A3728), categoryKey = "generate"),
         NovaHomeCategory("light", "Light", "Glow, rays & flares", catCount("glow"), isRichBanner = false, accentColor = Color(0xFF5C471B), categoryKey = "glow"),
-        NovaHomeCategory("motion", "Motion", "Oscillate, swing & pulse", kwCount(listOf("oscillate", "swing", "pulse", "spin", "shake")), isRichBanner = false, accentColor = Color(0xFF2B4162), keywords = listOf("oscillate", "swing", "pulse", "spin", "shake")),
         NovaHomeCategory("nodevideo", "Nodevideo", "Node Video suite", catalog.listed("Node Video", null).size, isRichBanner = false, accentColor = Color(0xFF164E3F), suiteKey = "Node Video"),
-        NovaHomeCategory("noise", "Noise", "Grain, turbulence & static", kwCount(listOf("noise", "grain", "fractal", "turbulence")), isRichBanner = false, accentColor = Color(0xFF3A3A4A), keywords = listOf("noise", "grain", "fractal", "turbulence")),
-        NovaHomeCategory("utility", "Utility", "Channels, invert & levels", kwCount(listOf("channel", "invert", "threshold", "levels")), isRichBanner = false, accentColor = Color(0xFF33414E), keywords = listOf("channel", "invert", "threshold", "levels")),
         NovaHomeCategory("video", "Video", "VHS, CRT & film look", catCount("glitch"), isRichBanner = false, accentColor = Color(0xFF4E2A3D), categoryKey = "glitch"),
-        NovaHomeCategory("other", "Other", "Miscellaneous tools", kwCount(listOf("solid", "fill", "helper")), isRichBanner = false, accentColor = Color(0xFF2D313A), keywords = listOf("solid", "fill", "helper")),
     )
     return candidates.filter { it.id == "my_effects" || it.count > 0 }
 }

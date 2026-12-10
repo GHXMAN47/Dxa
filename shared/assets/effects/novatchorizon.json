@@ -1,7 +1,7 @@
 {
  "id": "novatchorizon",
  "name": "Horizon (Red Giant)",
- "category": "3d",
+ "category": "stylize",
  "suite": "Red Giant",
  "description": "Turns the layer into an endless floor in perspective, with sky, fog and scrolling. Inspired by Trapcode Horizon.",
  "params": [

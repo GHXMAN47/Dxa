@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "strength",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.15,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "angle",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "angle",
    "default": 0.0,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "alpha",
-   "label": "Alfa",
+   "label": "Alpha",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "bias",
-   "label": "Inclinação",
+   "label": "Bias",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -47,9 +47,9 @@
    "type": "choice",
    "default": 1,
    "options": [
-    "Mín",
-    "Máx",
-    "Méd",
+    "Rmode 1",
+    "Rmode 2",
+    "Rmode 3",
     "Off"
    ]
   },
@@ -59,9 +59,9 @@
    "type": "choice",
    "default": 1,
    "options": [
-    "Mín",
-    "Máx",
-    "Méd",
+    "Gmode 1",
+    "Gmode 2",
+    "Gmode 3",
     "Off"
    ]
   },
@@ -71,9 +71,9 @@
    "type": "choice",
    "default": 1,
    "options": [
-    "Mín",
-    "Máx",
-    "Méd",
+    "Bmode 1",
+    "Bmode 2",
+    "Bmode 3",
     "Off"
    ]
   },
@@ -83,9 +83,9 @@
    "type": "choice",
    "default": 1,
    "options": [
-    "Mín",
-    "Máx",
-    "Méd",
+    "Amode 1",
+    "Amode 2",
+    "Amode 3",
     "Off"
    ]
   }

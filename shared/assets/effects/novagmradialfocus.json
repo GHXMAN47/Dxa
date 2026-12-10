@@ -1,7 +1,7 @@
 {
  "id": "novagmradialfocus",
  "name": "Radial Focus (Gold Motion)",
- "category": "blur",
+ "category": "stylize",
  "suite": "Gold Motion",
  "description": "Keeps the centre sharp and blurs outward in a ring. Simulates a shallow depth of field.",
  "params": [

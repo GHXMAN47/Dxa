@@ -1,7 +1,7 @@
 {
  "id": "novatojicirclewipe",
  "name": "Wipe Circle (Alight Motion)",
- "category": "color",
+ "category": "keying",
  "suite": "Alight Motion",
  "description": "Circular wipe mask with adjustable size, width, height, and feather.",
  "params": [

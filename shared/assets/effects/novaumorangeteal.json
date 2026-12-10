@@ -3,11 +3,11 @@
  "name": "Orange and Teal (Ultra Motion)",
  "category": "color",
  "suite": "Ultra Motion",
- "description": "Hollywood grade — orange skin, teal shadows.",
+ "description": "Hollywood Grid — orange skin, teal shadows.",
  "params": [
   {
    "id": "strength",
-   "label": "Força",
+   "label": "Strength",
    "type": "float",
    "default": 0.7,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "split",
-   "label": "Divisão",
+   "label": "Split",
    "type": "float",
    "default": 0.5,
    "min": 0.0,

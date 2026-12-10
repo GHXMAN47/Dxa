@@ -1,13 +1,13 @@
 {
  "id": "novapaintstrokes",
  "name": "Paint Strokes",
- "category": "stylize",
+ "category": "drawing",
  "suite": "Nova",
  "description": "Repaints the image with short strokes following the shape's flow lines.",
  "params": [
   {
    "id": "strokeLength",
-   "label": "Tamanho do traço (px)",
+   "label": "Stroke Length",
    "type": "float",
    "default": 10.0,
    "min": 1.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "angleJitter",
-   "label": "Variação de direção (°)",
+   "label": "Angle Jitter",
    "type": "float",
    "default": 8.0,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "strength",
-   "label": "Mistura",
+   "label": "Mix",
    "type": "float",
    "default": 0.9,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "detail",
-   "label": "Amostras por traço",
+   "label": "Detail",
    "type": "float",
    "default": 8.0,
    "min": 2.0,

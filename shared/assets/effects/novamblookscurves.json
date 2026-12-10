@@ -1,7 +1,7 @@
 {
  "id": "novamblookscurves",
  "name": "Looks: Curves (Red Giant)",
- "category": "color",
+ "category": "mbl",
  "suite": "Red Giant",
  "description": "Magic Bullet Looks' Curves tool: master and per-channel curves (red, green, blue) with contrast, shadows, midtones, highlights and five points.",
  "params": [

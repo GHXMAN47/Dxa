@@ -1,7 +1,7 @@
 {
  "id": "novatojilumacolor",
  "name": "Color-Luma Key (Alight Motion)",
- "category": "color",
+ "category": "keying",
  "suite": "Alight Motion",
  "description": "Remove a selected color with luminance-aware keying.",
  "params": [

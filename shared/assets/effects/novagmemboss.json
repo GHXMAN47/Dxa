@@ -1,7 +1,7 @@
 {
  "id": "novagmemboss",
  "name": "Emboss (Gold Motion)",
- "category": "glow",
+ "category": "stylize",
  "suite": "Gold Motion",
  "description": "Sobel-style relief with a light direction and depth control. Flat grey base, raised edges.",
  "params": [

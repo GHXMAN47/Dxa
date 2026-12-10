@@ -1,13 +1,13 @@
 {
  "id": "novachoker",
  "name": "Matte Choker",
- "category": "color",
+ "category": "keying",
  "suite": "Nova",
  "description": "Shrinks or spreads the alpha edge to clean up a key.",
  "params": [
   {
    "id": "amount",
-   "label": "Aparar / espalhar",
+   "label": "Aparar / Scatter",
    "type": "float",
    "default": -2.0,
    "min": -40.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "quality",
-   "label": "Amostras",
+   "label": "Samples",
    "type": "float",
    "default": 32.0,
    "min": 4.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "softness",
-   "label": "Suavidade",
+   "label": "Softness",
    "type": "float",
    "default": 0.06,
    "min": 0.0,

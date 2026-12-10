@@ -1,7 +1,7 @@
 {
  "id": "novatojideepglow2",
  "name": "deep glow (new)",
- "category": "glow",
+ "category": "color",
  "suite": "Alight Motion",
  "description": "Downsampled, multi-radius separable Gaussian soft glow with additive composite.",
  "params": [

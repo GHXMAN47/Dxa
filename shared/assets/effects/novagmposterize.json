@@ -1,7 +1,7 @@
 {
  "id": "novagmposterize",
  "name": "Posterize (Gold Motion)",
- "category": "color",
+ "category": "stylize",
  "suite": "Gold Motion",
  "description": "Quantises the image to a fixed number of tone steps with optional gamma shaping.",
  "params": [

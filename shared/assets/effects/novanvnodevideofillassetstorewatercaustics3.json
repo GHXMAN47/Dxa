@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideofillassetstorewatercaustics3",
  "name": "Fill Assetstore Water Caustics3 (NV)",
- "category": "color",
+ "category": "generate",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Fill_AssetStore_water_caustics3', decompiled do bundle .unity3d.",
  "params": [

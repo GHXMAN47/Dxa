@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "fps",
-   "label": "Quadros por segundo",
+   "label": "Frames by segundo",
    "type": "float",
    "default": 12.0,
    "min": 1.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "origem",
-   "label": "Início da grade (s)",
+   "label": "Start of Grid (s)",
    "type": "float",
    "default": 0.0,
    "min": -36000.0,

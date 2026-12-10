@@ -1,7 +1,7 @@
 {
  "id": "novagmunsharp",
  "name": "Unsharp Mask (Gold Motion)",
- "category": "blur",
+ "category": "stylize",
  "suite": "Gold Motion",
  "description": "Proper sharpen: samples the neighbourhood, builds a blur, and subtracts it from the original. Has a threshold so flat areas stay clean.",
  "params": [

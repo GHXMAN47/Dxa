@@ -1,7 +1,7 @@
 {
  "id": "novatojilumakey",
  "name": "Luma Key (Alight Motion)",
- "category": "color",
+ "category": "keying",
  "suite": "Alight Motion",
  "description": "Applies Luma Key to the layer.",
  "params": [

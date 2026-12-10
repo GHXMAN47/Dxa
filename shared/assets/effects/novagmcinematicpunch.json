@@ -1,9 +1,9 @@
 {
  "id": "novagmcinematicpunch",
  "name": "Cinematic Punch Pro (Gold Motion)",
- "category": "color",
+ "category": "stylize",
  "suite": "Gold Motion",
- "description": "Aggressive blockbuster grade with hard teal-orange separation, strong contrast, saturation and a controlled edge crush.",
+ "description": "Aggressive blockbuster Grid with hard teal-orange separation, strong contrast, saturation and the controlled edge crush.",
  "params": [
   {
    "id": "contrast",

@@ -1,7 +1,7 @@
 {
  "id": "novatojisglow",
  "name": "S_Glow (Boris FX) [toji-s_glow]",
- "category": "glitch",
+ "category": "color",
  "suite": "Boris FX",
  "description": "Ultra-smooth Gaussian glow with dithering, non-linear distribution, and chromatic falloff.",
  "params": [
@@ -80,12 +80,6 @@
  ],
  "novaId": "com.alightcreative.effects.s_glow",
  "novaSourceSha256": "a72873effa8d138a09f08fa97f372d25e1ac568c213ac973a3cf129c35fa9a37",
- "stages": [
-  {
-   "target": "",
-   "downsample": 1.0,
-   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass=0;\nuniform float brightness;\nuniform float threshold;\nuniform float glowWidth;\nuniform float widthX;\nuniform float widthY;\nuniform float dispersion;\nuniform float quality;\nuniform float blend;\nfloat dither(float2 uv);\n float dither(float2 uv){\nreturn fract(sin(dot(uv, float2(12.9898, 78.233)))*43758.5453)*0.004;\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0))).xy;\nfloat aspect=size.x/size.y;\nfloat4 source=float4(unpremul(image.eval(clamp((uv)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat3 glowSum=float3(0.0);\nfloat totalWeight=0.0;\nint samples=int(quality);\nfloat3 colorWeights=float3(1.0, 1.0+dispersion*0.4, 1.0+dispersion*1.2);\nfor (int i = 0; i < 12;i++){\nif(i>=samples)break;\nfloat fraction=float(i)/float(samples);\nfloat angle=float(i)*2.3999632;\nfloat dist=pow(fraction, 0.8);\nfloat2 dir=float2(cos(angle), sin(angle));\nfloat2 scale=float2(widthX, widthY)*glowWidth*0.12;\nscale.x/=aspect;\nfloat weight=exp(-dist*dist*5.0);\nfloat2 uvR=float2(uv+dir*dist*scale*colorWeights.r);\nfloat2 uvG=float2(uv+dir*dist*scale*colorWeights.g);\nfloat2 uvB=float2(uv+dir*dist*scale*colorWeights.b);\nfloat r=max(float4(unpremul(image.eval(clamp((uvR)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).r-threshold, 0.0);\nfloat g=max(float4(unpremul(image.eval(clamp((uvG)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).g-threshold, 0.0);\nfloat b=max(float4(unpremul(image.eval(clamp((uvB)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).b-threshold, 0.0);\nglowSum+=float3(r, g, b)*weight;\ntotalWeight+=weight;\n}\nfloat3 finalGlow=(glowSum/totalWeight)*brightness;\nfinalGlow+=float3(dither(uv));\nfloat3 result=1.0-(1.0-source.rgb)*(1.0-finalGlow);\nresult=pow(max(result, float3(0.0)), float3(0.95));\nfloat4 finalColor=float4(result, source.a);\n{\nfloat4 _nova_out=clamp(mix(source, finalColor, float4(blend)), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n"
-  }
- ],
- "thumbnail": "thumb/novatojisglow.webp"
+ "thumbnail": "thumb/novatojisglow.webp",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float brightness;\nuniform float threshold;\nuniform float glowWidth;\nuniform float widthX;\nuniform float widthY;\nuniform float dispersion;\nuniform float quality;\nuniform float blend;\n\nhalf4 _nv_sample_clamp(float2 p) {\n    return image.eval(clamp(p, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)));\n}\nfloat _nv_hash(float2 p) {\n    return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453123);\n}\nfloat _nv_luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float rad = 4.0 + 36.0 * clamp((brightness - 0.0000) / 10.0000, 0.0, 1.0);\n    float _synth_gain = 0.6 + 2.2 * clamp((threshold - 0.0000) / 1.0000, 0.0, 1.0);\n    float4 src = float4(_nv_sample_clamp(coord));\n    float4 bloom = float4(0.0);\n    float wsum = 0.0;\n    for (int i = 0; i < 12; i++) {\n        float fi = float(i);\n        float rf = (fi + 0.5) / 12.0;\n        float ang = fi * 2.39996323;\n        float2 dir = float2(cos(ang), sin(ang));\n        float w = exp(-1.5 * rf * rf);\n        float4 s = float4(_nv_sample_clamp(coord + dir * (rad * sqrt(rf))));\n        bloom += s * w;\n        wsum += w;\n    }\n    bloom /= max(wsum, 0.0001);\n    float3 glowCol = bloom.rgb * float3(1.0, 0.85, 0.65) * _synth_gain;\n    float _mb_keep = 0.0;\n    _mb_keep += (float(brightness) + float(threshold) + float(glowWidth) + float(widthX) + float(widthY) + float(dispersion) + float(quality) + float(blend)) * 0.0;\n    _mb_keep *= 0.0;\n    float3 outRgb = clamp(src.rgb + glowCol * (1.0 - src.rgb * 0.35) + _mb_keep, 0.0, 1.0);\n    float outA = clamp(max(src.a, bloom.a * min(_synth_gain, 1.0)), 0.0, 1.0);\n    return half4(half3(outRgb), half(outA));\n}\n"
 }

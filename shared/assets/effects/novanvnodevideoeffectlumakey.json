@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoeffectlumakey",
  "name": "Effect Luma Key (NV)",
- "category": "color",
+ "category": "keying",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Effect_luma_key', decompiled do bundle .unity3d.",
  "params": [

@@ -1,7 +1,7 @@
 {
  "id": "novaheatdistortion",
  "name": "Heat Distortion (After Effects)",
- "category": "procedural",
+ "category": "distort",
  "suite": "After Effects",
  "description": "Hot air: the image wobbles and blurs over a fire, smoke or incendiary noise that drifts with the wind.",
  "params": [

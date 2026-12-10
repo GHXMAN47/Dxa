@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideorendercommandblend",
  "name": "Rendercommand Blend (NV)",
- "category": "stylize",
+ "category": "opacity",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/RenderCommand_blend', decompiled do bundle .unity3d.",
  "params": [

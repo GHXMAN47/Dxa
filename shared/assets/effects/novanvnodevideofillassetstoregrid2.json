@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideofillassetstoregrid2",
  "name": "Fill Assetstore Grid2 (NV)",
- "category": "color",
+ "category": "generate",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Fill_AssetStore_grid2', decompiled do bundle .unity3d.",
  "params": [

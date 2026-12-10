@@ -1,13 +1,13 @@
 {
  "id": "novasharpen",
  "name": "Sharpen",
- "category": "blur",
+ "category": "stylize",
  "suite": "Nova",
  "description": "Unsharp mask with amount and radius.",
  "params": [
   {
    "id": "amount",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.6,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "radius",
-   "label": "Raio",
+   "label": "Radius",
    "type": "float",
    "default": 1.0,
    "min": 0.5,

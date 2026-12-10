@@ -1,7 +1,7 @@
 {
  "id": "novaumneonedges",
  "name": "Neon Edges (Ultra Motion)",
- "category": "glow",
+ "category": "stylize",
  "suite": "Ultra Motion",
  "description": "Colored Sobel with glow — fluorescent outlines.",
  "params": [
@@ -16,7 +16,7 @@
   },
   {
    "id": "thickness",
-   "label": "Espessura",
+   "label": "Thickness",
    "type": "float",
    "default": 1.0,
    "min": 0.5,
@@ -25,7 +25,7 @@
   },
   {
    "id": "inner",
-   "label": "Núcleo",
+   "label": "Inner",
    "type": "color",
    "default": "#ffffffff"
   },

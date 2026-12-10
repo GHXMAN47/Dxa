@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "levels",
-   "label": "Níveis de cor",
+   "label": "Levels",
    "type": "float",
    "default": 4.0,
    "min": 2.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "smoothness",
-   "label": "Suavidade dos patamares",
+   "label": "Softness of patamares",
    "type": "float",
    "default": 0.1,
    "min": 0.0,
@@ -25,13 +25,13 @@
   },
   {
    "id": "outlineColor",
-   "label": "Cor do contorno",
+   "label": "Outline Color",
    "type": "color",
    "default": "#ff000000"
   },
   {
    "id": "outlineStrength",
-   "label": "Força do contorno",
+   "label": "Strength of contorno",
    "type": "float",
    "default": 3.0,
    "min": 0.0,
@@ -40,7 +40,7 @@
   },
   {
    "id": "outlineThreshold",
-   "label": "Limiar do contorno",
+   "label": "Threshold of contorno",
    "type": "float",
    "default": 0.2,
    "min": 0.0,

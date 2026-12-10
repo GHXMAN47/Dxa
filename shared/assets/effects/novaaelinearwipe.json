@@ -1,13 +1,13 @@
 {
  "id": "novaaelinearwipe",
  "name": "Linear Wipe (AE)",
- "category": "color",
+ "category": "keying",
  "suite": "After Effects",
  "description": "After Effects' Linear Wipe, pixel for pixel: hides the layer along a straight edge, with feather.",
  "params": [
   {
    "id": "completion",
-   "label": "Transição (%)",
+   "label": "Transition (%)",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "wipeAngle",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "angle",
    "default": 90.0,
    "min": -32000.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "feather",
-   "label": "Suavidade",
+   "label": "Softness",
    "type": "float",
    "default": 0.0,
    "min": 0.0,

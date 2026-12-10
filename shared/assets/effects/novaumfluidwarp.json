@@ -1,13 +1,13 @@
 {
  "id": "novaumfluidwarp",
  "name": "Fluid Warp (Ultra Motion)",
- "category": "procedural",
+ "category": "distort",
  "suite": "Ultra Motion",
  "description": "Current-like displacement — curl noise applied to the layer.",
  "params": [
   {
    "id": "strength",
-   "label": "Força",
+   "label": "Strength",
    "type": "float",
    "default": 0.03,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "scale",
-   "label": "Escala",
+   "label": "Scale",
    "type": "float",
    "default": 3.0,
    "min": 0.5,
@@ -25,7 +25,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 0.5,
    "min": 0.0,

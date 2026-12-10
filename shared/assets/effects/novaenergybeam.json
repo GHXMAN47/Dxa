@@ -1,7 +1,7 @@
 {
  "id": "novaenergybeam",
  "name": "Energy Beam",
- "category": "glow",
+ "category": "generate",
  "suite": "Nova",
  "description": "Laser or sabre with core, glow and travelling pulse.",
  "params": [
@@ -31,7 +31,7 @@
   },
   {
    "id": "thickness",
-   "label": "Espessura",
+   "label": "Thickness",
    "type": "float",
    "default": 0.6,
    "min": 0.05,
@@ -40,7 +40,7 @@
   },
   {
    "id": "beamColor",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ff4fc3f7"
   },
@@ -55,7 +55,7 @@
   },
   {
    "id": "core",
-   "label": "Núcleo branco",
+   "label": "Core",
    "type": "float",
    "default": 0.6,
    "min": 0.0,
@@ -64,7 +64,7 @@
   },
   {
    "id": "tipGlow",
-   "label": "Brilho nas pontas",
+   "label": "Brightness in Tips",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -82,7 +82,7 @@
   },
   {
    "id": "pulseSpeed",
-   "label": "Velocidade do pulso",
+   "label": "Speed of pulso",
    "type": "float",
    "default": 3.0,
    "min": 0.0,
@@ -91,7 +91,7 @@
   },
   {
    "id": "wobble",
-   "label": "Ondulação",
+   "label": "Wobble",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -100,7 +100,7 @@
   },
   {
    "id": "grow",
-   "label": "Quanto já saiu",
+   "label": "Grow",
    "type": "float",
    "default": 1.0,
    "min": 0.0,

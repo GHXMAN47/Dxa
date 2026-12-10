@@ -1,7 +1,7 @@
 {
  "id": "novatojifindedgesedgeglow",
  "name": "Find Edges (Alight Motion)",
- "category": "glow",
+ "category": "drawing",
  "suite": "Alight Motion",
  "description": "Applies Findedges to the layer.",
  "params": [

@@ -1,13 +1,13 @@
 {
  "id": "novaumlightleak",
  "name": "Light Leak (Ultra Motion)",
- "category": "glow",
+ "category": "color",
  "suite": "Ultra Motion",
  "description": "Colored gradient leaking from a corner — old film.",
  "params": [
   {
    "id": "angle",
-   "label": "Direção",
+   "label": "Direction",
    "type": "float",
    "default": 35.0,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "softness",
-   "label": "Suavidade",
+   "label": "Softness",
    "type": "float",
    "default": 0.6,
    "min": 0.05,
@@ -34,7 +34,7 @@
   },
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.7,
    "min": 0.0,
@@ -43,7 +43,7 @@
   },
   {
    "id": "tint",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffff5a1a"
   }

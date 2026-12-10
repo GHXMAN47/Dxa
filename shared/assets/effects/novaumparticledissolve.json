@@ -1,7 +1,7 @@
 {
  "id": "novaumparticledissolve",
  "name": "Particle Dissolve (Ultra Motion)",
- "category": "procedural",
+ "category": "transition",
  "suite": "Ultra Motion",
  "description": "The layer dissolves into particles that rise and fade.",
  "params": [

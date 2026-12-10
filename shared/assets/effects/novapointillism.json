@@ -1,13 +1,13 @@
 {
  "id": "novapointillism",
  "name": "Pointillism",
- "category": "procedural",
+ "category": "stylize",
  "suite": "Nova",
  "description": "Image repainted as a grid of colored dots, Seurat-style.",
  "params": [
   {
    "id": "dotSize",
-   "label": "Tamanho do ponto (px)",
+   "label": "Size of Point (px)",
    "type": "float",
    "default": 10.0,
    "min": 2.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "radius",
-   "label": "Raio máximo",
+   "label": "Radius",
    "type": "float",
    "default": 0.75,
    "min": 0.1,
@@ -25,7 +25,7 @@
   },
   {
    "id": "softness",
-   "label": "Suavidade",
+   "label": "Softness",
    "type": "float",
    "default": 0.15,
    "min": 0.0,
@@ -34,13 +34,13 @@
   },
   {
    "id": "paperColor",
-   "label": "Cor do papel",
+   "label": "Color of papel",
    "type": "color",
    "default": "#f5f0e0ff"
   },
   {
    "id": "paperAlpha",
-   "label": "Opacidade do papel",
+   "label": "Opacity of papel",
    "type": "float",
    "default": 1.0,
    "min": 0.0,

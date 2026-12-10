@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "rate",
-   "label": "Frequência",
+   "label": "Frequency",
    "type": "float",
    "default": 4.0,
    "min": 0.1,
@@ -16,7 +16,7 @@
   },
   {
    "id": "maxShift",
-   "label": "Deslocamento máx.",
+   "label": "Max Shift",
    "type": "float",
    "default": 0.04,
    "min": 0.0,

@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "vhsAmount",
-   "label": "Intensidade da fita",
+   "label": "Intensity of fita",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -20,8 +20,8 @@
    "type": "choice",
    "default": 1,
    "options": [
-    "Nenhuma",
-    "Automática (4:3 ou 3:4)",
+    "None",
+    "Automatic (4:3 or 3:4)",
     "4:3",
     "3:4 (vertical)",
     "1:1",
@@ -30,21 +30,21 @@
   },
   {
    "id": "osdOverlay",
-   "label": "Tela da câmera",
+   "label": "Tela of Camera",
    "type": "choice",
    "default": 1,
    "options": [
-    "Nenhuma",
+    "None",
     "Play (37min)",
     "Gravando (REC)",
-    "Data automática",
+    "Data Automatic",
     "Nightshot",
     "Foco",
     "TBC",
     "Fim da fita",
     "REC 59min",
     "Pausa",
-    "Contraste",
+    "Contrast",
     "Menu",
     "Rebobinando (REW)"
    ]
@@ -76,13 +76,13 @@
     "Glitch 18",
     "Glitch 19",
     "Glitch 20",
-    "Estática",
-    "Rebobinar (cores)"
+    "Glitch Overlay 22",
+    "Rebobinar (Colors)"
    ]
   },
   {
    "id": "glitchAmount",
-   "label": "Força do glitch",
+   "label": "Strength of glitch",
    "type": "float",
    "default": 0.6,
    "min": 0.0,
@@ -109,7 +109,7 @@
   },
   {
    "id": "aberration",
-   "label": "Aberração cromática",
+   "label": "Chromatic Aberration",
    "type": "float",
    "default": 4.0,
    "min": 0.0,
@@ -118,7 +118,7 @@
   },
   {
    "id": "noiseAmount",
-   "label": "Ruído",
+   "label": "Noise",
    "type": "float",
    "default": 0.08,
    "min": 0.0,
@@ -136,7 +136,7 @@
   },
   {
    "id": "bleed",
-   "label": "Cor borrada e atrasada",
+   "label": "Color borrada and atrasada",
    "type": "float",
    "default": 4.5,
    "min": 0.0,
@@ -145,7 +145,7 @@
   },
   {
    "id": "saturation",
-   "label": "Saturação",
+   "label": "Saturation",
    "type": "float",
    "default": 1.05,
    "min": 0.0,
@@ -172,7 +172,7 @@
   },
   {
    "id": "vignette",
-   "label": "Vinheta",
+   "label": "Vignette",
    "type": "float",
    "default": 0.3,
    "min": 0.0,
@@ -181,7 +181,7 @@
   },
   {
    "id": "reception",
-   "label": "Recepção ruim",
+   "label": "Reception",
    "type": "float",
    "default": 0.17,
    "min": 0.0,
@@ -232,7 +232,7 @@
   },
   {
    "id": "aberrationMode",
-   "label": "Aberração",
+   "label": "Aberration",
    "type": "choice",
    "default": 0,
    "options": [
@@ -242,7 +242,7 @@
   },
   {
    "id": "bandSpeed",
-   "label": "Velocidade do tracking",
+   "label": "Speed of tracking",
    "type": "float",
    "default": 0.3,
    "min": -3.0,
@@ -260,7 +260,7 @@
   },
   {
    "id": "headSwitch",
-   "label": "Ruído no pé da imagem",
+   "label": "Head Switch",
    "type": "float",
    "default": 0.7,
    "min": 0.0,
@@ -278,7 +278,7 @@
   },
   {
    "id": "glitchBlend",
-   "label": "Mistura do glitch",
+   "label": "Mix of glitch",
    "type": "choice",
    "default": 0,
    "options": [
@@ -289,7 +289,7 @@
   },
   {
    "id": "tubeLines",
-   "label": "Quantidade de linhas",
+   "label": "Amount of Lines",
    "type": "float",
    "default": 190.0,
    "min": 20.0,
@@ -298,7 +298,7 @@
   },
   {
    "id": "flicker",
-   "label": "Tremida do brilho",
+   "label": "Tremida of Brightness",
    "type": "float",
    "default": 0.13,
    "min": 0.0,
@@ -307,7 +307,7 @@
   },
   {
    "id": "tubeVignette",
-   "label": "Vinheta do tubo",
+   "label": "Vignette of tubo",
    "type": "float",
    "default": 0.43,
    "min": 0.0,
@@ -316,7 +316,7 @@
   },
   {
    "id": "tvPixels",
-   "label": "Resolução da TV",
+   "label": "Tv Pixels",
    "type": "float",
    "default": 720.0,
    "min": 120.0,
@@ -334,7 +334,7 @@
   },
   {
    "id": "interference",
-   "label": "Pontos de interferência",
+   "label": "Interference",
    "type": "float",
    "default": 0.6,
    "min": 0.0,
@@ -352,7 +352,7 @@
   },
   {
    "id": "colorStripes",
-   "label": "Listras de cor",
+   "label": "Listras of Color",
    "type": "float",
    "default": 0.2,
    "min": 0.0,
@@ -379,7 +379,7 @@
   },
   {
    "id": "osdOpacity",
-   "label": "Opacidade",
+   "label": "Opacity",
    "type": "float",
    "default": 0.95,
    "min": 0.0,
@@ -388,7 +388,7 @@
   },
   {
    "id": "osdSize",
-   "label": "Tamanho",
+   "label": "Size",
    "type": "float",
    "default": 1.0,
    "min": 0.5,
@@ -406,13 +406,13 @@
   },
   {
    "id": "barColor",
-   "label": "Cor das barras",
+   "label": "Color of barras",
    "type": "color",
    "default": "#ff000000"
   },
   {
    "id": "seed",
-   "label": "Semente",
+   "label": "Seed",
    "type": "float",
    "default": 0.0,
    "min": 0.0,

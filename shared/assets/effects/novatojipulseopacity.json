@@ -1,7 +1,7 @@
 {
  "id": "novatojipulseopacity",
  "name": "Pulse Opacity (Alight Motion) [toji-pulse-opacity]",
- "category": "time",
+ "category": "opacity",
  "suite": "Alight Motion",
  "description": "Applies Pulseopacity to the layer.",
  "params": [

@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "limiar",
-   "label": "Limiar",
+   "label": "Threshold",
    "type": "float",
    "default": 0.3,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "angulo",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -29,22 +29,22 @@
    "type": "choice",
    "default": 0,
    "options": [
-    "Brilho",
-    "Matiz",
-    "Saturação",
-    "Máx",
-    "Mín"
+    "Brightness",
+    "Hue",
+    "Saturation",
+    "Tipo 4",
+    "Tipo 5"
    ]
   },
   {
    "id": "aleatorio",
-   "label": "Aleatório",
+   "label": "Random",
    "type": "switch",
    "default": false
   },
   {
    "id": "continuo",
-   "label": "Contínuo",
+   "label": "Continuo",
    "type": "float",
    "default": 1.0,
    "min": 0.0,

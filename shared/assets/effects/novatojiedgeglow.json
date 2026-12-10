@@ -1,7 +1,7 @@
 {
  "id": "novatojiedgeglow",
  "name": "Edge Glow (Alight Motion) [toji-edgeglow]",
- "category": "glow",
+ "category": "drawing",
  "suite": "Alight Motion",
  "description": "Applies Edge Glow to the layer.",
  "params": [

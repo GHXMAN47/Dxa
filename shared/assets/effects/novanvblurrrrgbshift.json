@@ -1,13 +1,13 @@
 {
  "id": "novanvblurrrrgbshift",
  "name": "RGB Shift (Blurrr)",
- "category": "glitch",
+ "category": "blur",
  "suite": "Blurr",
  "description": "R/G/B channels pushed in different directions — pure aberration.",
  "params": [
   {
    "id": "amount",
-   "label": "Separação",
+   "label": "Amount",
    "type": "float",
    "default": 0.01,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "angle",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "angle",
    "default": 0.0,
    "min": 0.0,

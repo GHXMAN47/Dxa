@@ -1,7 +1,7 @@
 {
  "id": "novatojihanddrawn",
  "name": "Hand Drawn (Alight Motion)",
- "category": "glow",
+ "category": "stylize",
  "suite": "Alight Motion",
  "description": "Simulates a hand-drawn look with line boiling and outlines.",
  "params": [

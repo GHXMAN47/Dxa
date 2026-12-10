@@ -1,7 +1,7 @@
 {
  "id": "novagmbloom",
  "name": "Bloom (Gold Motion)",
- "category": "glow",
+ "category": "color",
  "suite": "Gold Motion",
  "description": "Bright-pass, wide blur and screen-add. The clean, controllable bloom.",
  "params": [

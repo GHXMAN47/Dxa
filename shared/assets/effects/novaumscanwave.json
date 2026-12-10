@@ -1,13 +1,13 @@
 {
  "id": "novaumscanwave",
  "name": "Scan Wave (Ultra Motion)",
- "category": "glitch",
+ "category": "distort",
  "suite": "Ultra Motion",
  "description": "Bright band sweeping the screen — radar, HUD, hologram.",
  "params": [
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 0.4,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "width",
-   "label": "Largura",
+   "label": "Width",
    "type": "float",
    "default": 0.08,
    "min": 0.01,
@@ -25,7 +25,7 @@
   },
   {
    "id": "angle",
-   "label": "Direção",
+   "label": "Direction",
    "type": "float",
    "default": 90.0,
    "min": 0.0,
@@ -34,13 +34,13 @@
   },
   {
    "id": "tint",
-   "label": "Cor da onda",
+   "label": "Color of Wave",
    "type": "color",
    "default": "#ff8cfaff"
   },
   {
    "id": "gain",
-   "label": "Brilho",
+   "label": "Brightness",
    "type": "float",
    "default": 0.6,
    "min": 0.0,

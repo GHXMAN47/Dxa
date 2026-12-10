@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoeffectgrain",
  "name": "Effect Grain (NV)",
- "category": "procedural",
+ "category": "stylize",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Effect/grain': film grain that moves with time, sized by the composition.",
  "params": [

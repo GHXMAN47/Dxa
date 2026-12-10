@@ -1,7 +1,7 @@
 {
  "id": "novatojicounter",
  "name": "Counter (Alight Motion)",
- "category": "stylize",
+ "category": "text",
  "suite": "Alight Motion",
  "description": "Applies Counter to the layer.",
  "params": [

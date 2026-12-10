@@ -1,7 +1,7 @@
 {
  "id": "novatojitimeslicemask",
  "name": "Time Slice Mask (Alight Motion)",
- "category": "time",
+ "category": "transition",
  "suite": "Alight Motion",
  "description": "Time Slice Mask effect.",
  "params": [

@@ -1,23 +1,23 @@
 {
  "id": "novaaeglow",
  "name": "Glow (AE)",
- "category": "glow",
+ "category": "color",
  "suite": "After Effects",
  "description": "After Effects' Glow, step by step: the bright parts bleed light around them.",
  "params": [
   {
    "id": "basedOn",
-   "label": "Brilho a partir de",
+   "label": "Glow Based On",
    "type": "choice",
    "default": 1,
    "options": [
-    "Canal alfa",
-    "Canais de cor"
+    "Alpha Channel",
+    "Color Channels"
    ]
   },
   {
    "id": "threshold",
-   "label": "Limiar (%)",
+   "label": "Threshold (%)",
    "type": "float",
    "default": 60.0,
    "min": 0.0,
@@ -26,7 +26,7 @@
   },
   {
    "id": "radius",
-   "label": "Raio",
+   "label": "Radius",
    "type": "float",
    "default": 10.0,
    "min": 0.0,
@@ -35,7 +35,7 @@
   },
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -49,17 +49,17 @@
    "default": 1,
    "options": [
     "Por cima",
-    "Atrás",
+    "Behind",
     "Nenhum"
    ]
   },
   {
    "id": "operation",
-   "label": "Mistura do brilho",
+   "label": "Glow Blend",
    "type": "choice",
    "default": 2,
    "options": [
-    "Nenhuma",
+    "None",
     "Normal",
     "Somar",
     "Tela"
@@ -67,7 +67,7 @@
   },
   {
    "id": "dimensions",
-   "label": "Direção",
+   "label": "Direction",
    "type": "choice",
    "default": 0,
    "options": [

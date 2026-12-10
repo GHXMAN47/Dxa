@@ -1,7 +1,7 @@
 {
  "id": "novamblooksrenoiser",
  "name": "Renoiser (Magic Bullet)",
- "category": "stylize",
+ "category": "mbl",
  "suite": "Red Giant",
  "description": "Magic Bullet's Renoiser: re-adds cinematic grain with per-luminance-band amount. APPROXIMATE.",
  "params": [

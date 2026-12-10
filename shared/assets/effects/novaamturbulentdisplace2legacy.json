@@ -19,7 +19,7 @@
   },
   {
    "id": "position",
-   "label": "Deslocamento",
+   "label": "Offset",
    "type": "point",
    "default": [
     0.0,
@@ -31,7 +31,7 @@
   },
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.25,
    "min": 0.0,
@@ -40,7 +40,7 @@
   },
   {
    "id": "evolution",
-   "label": "Evolução",
+   "label": "Evolution",
    "type": "float",
    "default": 0.0,
    "min": -50.0,
@@ -49,7 +49,7 @@
   },
   {
    "id": "direction",
-   "label": "Direção",
+   "label": "Direction",
    "type": "choice",
    "default": 2,
    "options": [
@@ -63,7 +63,7 @@
   },
   {
    "id": "scale",
-   "label": "Escala",
+   "label": "Scale",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -81,7 +81,7 @@
   },
   {
    "id": "seed",
-   "label": "Semente",
+   "label": "Seed",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -96,7 +96,7 @@
   },
   {
    "id": "screenSpace",
-   "label": "Espaço na tela",
+   "label": "Screen Space",
    "type": "switch",
    "default": false
   },
@@ -111,7 +111,7 @@
   },
   {
    "id": "offs",
-   "label": "Deslocamento",
+   "label": "Offset",
    "type": "float",
    "default": 0.0,
    "min": -1.0,

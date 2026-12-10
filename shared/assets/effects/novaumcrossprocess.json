@@ -3,11 +3,11 @@
  "name": "Cross Process (Ultra Motion)",
  "category": "color",
  "suite": "Ultra Motion",
- "description": "Cross-processed film grade — cyan shadows, yellow highlights.",
+ "description": "Cross-processed film Grid — cyan shadows, yellow highlights.",
  "params": [
   {
    "id": "strength",
-   "label": "Força",
+   "label": "Strength",
    "type": "float",
    "default": 0.7,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "contrast",
-   "label": "Contraste",
+   "label": "Contrast",
    "type": "float",
    "default": 0.15,
    "min": 0.0,

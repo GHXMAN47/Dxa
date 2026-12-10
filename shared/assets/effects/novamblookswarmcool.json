@@ -1,7 +1,7 @@
 {
  "id": "novamblookswarmcool",
  "name": "Looks: Warm/Cool (Red Giant)",
- "category": "color",
+ "category": "mbl",
  "suite": "Red Giant",
  "description": "Magic Bullet Looks' Warm/Cool tool: warms or cools the image and corrects the tint, in linear light.",
  "params": [

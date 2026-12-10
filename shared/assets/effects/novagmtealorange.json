@@ -1,9 +1,9 @@
 {
  "id": "novagmtealorange",
  "name": "Teal and Orange (Gold Motion)",
- "category": "color",
+ "category": "stylize",
  "suite": "Gold Motion",
- "description": "Classic blockbuster grade. Pushes shadows toward teal and highlights toward orange while protecting skin tones in the mid range.",
+ "description": "Classic blockbuster Grid. Pushes shadows toward teal and highlights toward orange while protecting skin tones in the mid range.",
  "params": [
   {
    "id": "strength",

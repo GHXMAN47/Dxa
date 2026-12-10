@@ -1,7 +1,7 @@
 {
  "id": "novagmhalftone",
  "name": "Halftone (Gold Motion)",
- "category": "procedural",
+ "category": "stylize",
  "suite": "Gold Motion",
  "description": "Classic print halftone. Dot size follows luminance; angle and scale are controllable.",
  "params": [

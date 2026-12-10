@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "center",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.5,
@@ -19,7 +19,7 @@
   },
   {
    "id": "radius",
-   "label": "Raio",
+   "label": "Radius",
    "type": "float",
    "default": 0.22,
    "min": 0.02,
@@ -28,7 +28,7 @@
   },
   {
    "id": "amount",
-   "label": "Ampliação",
+   "label": "Zoom",
    "type": "float",
    "default": 2.0,
    "min": 1.0,
@@ -37,7 +37,7 @@
   },
   {
    "id": "feather",
-   "label": "Suavidade da borda",
+   "label": "Edge Softness",
    "type": "float",
    "default": 0.18,
    "min": 0.0,
@@ -46,7 +46,7 @@
   },
   {
    "id": "rim",
-   "label": "Borda de vidro",
+   "label": "Edge of Glass",
    "type": "float",
    "default": 0.35,
    "min": 0.0,

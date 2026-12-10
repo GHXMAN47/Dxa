@@ -1,13 +1,13 @@
 {
  "id": "novablurrdiffuselight",
  "name": "Diffuse Light (Blurrr)",
- "category": "glow",
+ "category": "stylize",
  "suite": "Blurr",
  "description": "Soft bloom spread over the image.",
  "params": [
   {
    "id": "radius",
-   "label": "Raio",
+   "label": "Radius",
    "type": "float",
    "default": 0.02,
    "min": 0.002,
@@ -16,7 +16,7 @@
   },
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.8,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "threshold",
-   "label": "Limiar",
+   "label": "Threshold",
    "type": "float",
    "default": 0.35,
    "min": 0.0,

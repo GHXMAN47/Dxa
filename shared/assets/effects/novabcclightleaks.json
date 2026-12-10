@@ -1,7 +1,7 @@
 {
  "id": "novabcclightleaks",
  "name": "BCC+Light Leaks (Boris FX)",
- "category": "time",
+ "category": "color",
  "suite": "Boris FX",
  "description": "Boris Continuum's legacy Light Leaks (BCC+): Perlin-noise light leaks with flicker, as in After Effects.",
  "params": [

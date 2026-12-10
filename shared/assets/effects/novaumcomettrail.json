@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "start",
-   "label": "Início",
+   "label": "Start",
    "type": "point",
    "default": [
     0.1,
@@ -40,7 +40,7 @@
   },
   {
    "id": "thick",
-   "label": "Espessura",
+   "label": "Thickness",
    "type": "float",
    "default": 0.015,
    "min": 0.001,
@@ -49,7 +49,7 @@
   },
   {
    "id": "color",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffffe08a"
   }

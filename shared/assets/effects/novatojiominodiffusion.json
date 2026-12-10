@@ -1,7 +1,7 @@
 {
  "id": "novatojiominodiffusion",
  "name": "Omino Diffusion (Alight Motion)",
- "category": "glitch",
+ "category": "procedural",
  "suite": "Alight Motion",
  "description": "Applies Omino Diffusion to the layer.",
  "params": [

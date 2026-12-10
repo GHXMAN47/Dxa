@@ -1,7 +1,7 @@
 {
  "id": "novatclux",
  "name": "Lux (Red Giant)",
- "category": "glow",
+ "category": "generate",
  "suite": "Red Giant",
  "description": "Volumetric light beam with animated haze from source to target. Inspired by Trapcode Lux (2D).",
  "params": [

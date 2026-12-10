@@ -3,7 +3,7 @@
  "name": "Cold Steel (Gold Motion)",
  "category": "color",
  "suite": "Gold Motion",
- "description": "Cool, contrasty blue grade for thrillers and tech footage. Adds a cyan bias to the shadows.",
+ "description": "Cool, contrasty blue Grid for thrillers and tech footage. Adds the cyan bias to the shadows.",
  "params": [
   {
    "id": "coolness",

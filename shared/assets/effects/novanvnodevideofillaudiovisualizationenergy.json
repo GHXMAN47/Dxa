@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideofillaudiovisualizationenergy",
  "name": "Fill Audiovisualization Energy (NV)",
- "category": "color",
+ "category": "generate",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Fill_AudioVisualization_energy', decompiled do bundle .unity3d.",
  "params": [

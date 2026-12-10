@@ -1,7 +1,7 @@
 {
  "id": "novatojibevellightsweep",
  "name": "Bevel + Light Sweep (Alight Motion)",
- "category": "glow",
+ "category": "drawing",
  "suite": "Alight Motion",
  "description": "Static inner bevel from alpha with directional light sweep (official AM style).",
  "params": [

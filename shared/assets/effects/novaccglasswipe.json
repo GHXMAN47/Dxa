@@ -1,7 +1,7 @@
 {
  "id": "novaccglasswipe",
  "name": "CC Glass Wipe (After Effects)",
- "category": "color",
+ "category": "keying",
  "suite": "After Effects",
  "description": "After Effects' CC Glass Wipe, step by step: the layer melts into glass and reveals another one, following the light and dark of a gradient layer.",
  "params": [

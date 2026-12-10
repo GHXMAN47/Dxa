@@ -1,7 +1,7 @@
 {
  "id": "novatojiraysedgedetect",
  "name": "Rays Edge Detect (Alight Motion)",
- "category": "glow",
+ "category": "keying",
  "suite": "Alight Motion",
  "description": "Rays Edge Detect effect.",
  "params": [

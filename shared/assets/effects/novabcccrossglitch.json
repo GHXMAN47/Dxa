@@ -1,7 +1,7 @@
 {
  "id": "novabcccrossglitch",
  "name": "BCC Cross Glitch (Boris FX)",
- "category": "glitch",
+ "category": "transition",
  "suite": "Boris FX",
  "description": "Boris Continuum's Cross Glitch with the plugin's own math: blocks, line shifts, shake and flicker drawn like in After Effects, and the transition to the revealed layer.",
  "params": [

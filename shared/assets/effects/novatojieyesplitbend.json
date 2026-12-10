@@ -1,7 +1,7 @@
 {
  "id": "novatojieyesplitbend",
  "name": "Split (Alight Motion)",
- "category": "procedural",
+ "category": "keying",
  "suite": "Alight Motion",
  "description": "Eye-shaped split with bend; animating open/close. Inside area is black; outside shows layer.",
  "params": [

@@ -1,7 +1,7 @@
 {
  "id": "novagmgodrays",
  "name": "God Rays (Gold Motion)",
- "category": "glow",
+ "category": "procedural",
  "suite": "Gold Motion",
  "description": "Radial light streaks pulled from the bright areas toward a light position.",
  "params": [

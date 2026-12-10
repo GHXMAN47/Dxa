@@ -20,13 +20,13 @@
    "type": "choice",
    "default": 0,
    "options": [
-    "Rodas de cor",
-    "Matiz vs Matiz",
-    "Matiz vs Saturação",
-    "Matiz vs Luminosidade",
-    "Saturação vs Saturação",
-    "Luminosidade vs Saturação",
-    "Saturação vs Luminosidade"
+    "Rodas of Color",
+    "Hue vs Hue",
+    "Hue vs Saturation",
+    "Hue vs Luminosidade",
+    "Saturation vs Saturation",
+    "Luminosidade vs Saturation",
+    "Saturation vs Luminosidade"
    ]
   },
   {
@@ -78,7 +78,7 @@
   },
   {
    "id": "exposure",
-   "label": "Exposição",
+   "label": "Exposure",
    "type": "float",
    "default": 0.0,
    "min": -1.0,
@@ -87,13 +87,13 @@
   },
   {
    "id": "colorFilter",
-   "label": "Filtro de cor",
+   "label": "Filtro of Color",
    "type": "color",
    "default": "#ffffffff"
   },
   {
    "id": "hueShift",
-   "label": "Deslocamento de matiz",
+   "label": "Offset of Hue",
    "type": "float",
    "default": 0.0,
    "min": -180.0,
@@ -102,7 +102,7 @@
   },
   {
    "id": "saturation",
-   "label": "Saturação",
+   "label": "Saturation",
    "type": "float",
    "default": 0.0,
    "min": -100.0,
@@ -111,7 +111,7 @@
   },
   {
    "id": "contrast",
-   "label": "Contraste",
+   "label": "Contrast",
    "type": "float",
    "default": -0.5,
    "min": -100.0,
@@ -120,18 +120,18 @@
   },
   {
    "id": "outputChannel",
-   "label": "Canal de saída",
+   "label": "Output Channel",
    "type": "choice",
    "default": 0,
    "options": [
-    "Vermelho",
-    "Verde",
-    "Azul"
+    "Red",
+    "Green",
+    "Blue"
    ]
   },
   {
    "id": "rRed",
-   "label": "Vermelho",
+   "label": "Red",
    "type": "float",
    "default": 100.0,
    "min": 0.0,
@@ -140,7 +140,7 @@
   },
   {
    "id": "rGreen",
-   "label": "Verde",
+   "label": "Green",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -149,7 +149,7 @@
   },
   {
    "id": "rBlue",
-   "label": "Azul",
+   "label": "Blue",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -158,7 +158,7 @@
   },
   {
    "id": "gRed",
-   "label": "Vermelho",
+   "label": "Red",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -167,7 +167,7 @@
   },
   {
    "id": "gGreen",
-   "label": "Verde",
+   "label": "Green",
    "type": "float",
    "default": 100.0,
    "min": 0.0,
@@ -176,7 +176,7 @@
   },
   {
    "id": "gBlue",
-   "label": "Azul",
+   "label": "Blue",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -185,7 +185,7 @@
   },
   {
    "id": "bRed",
-   "label": "Vermelho",
+   "label": "Red",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -194,7 +194,7 @@
   },
   {
    "id": "bGreen",
-   "label": "Verde",
+   "label": "Green",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -203,7 +203,7 @@
   },
   {
    "id": "bBlue",
-   "label": "Azul",
+   "label": "Blue",
    "type": "float",
    "default": 100.0,
    "min": 0.0,

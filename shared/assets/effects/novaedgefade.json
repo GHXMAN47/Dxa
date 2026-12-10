@@ -1,7 +1,7 @@
 {
  "id": "novaedgefade",
  "name": "Edge Fade",
- "category": "glow",
+ "category": "keying",
  "suite": "Nova",
  "description": "Fades the image out towards the borders.",
  "params": [
@@ -43,7 +43,7 @@
   },
   {
    "id": "curveF",
-   "label": "Curva",
+   "label": "Curve",
    "type": "float",
    "default": 1.0,
    "min": 0.2,

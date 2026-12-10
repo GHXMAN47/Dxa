@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "freq",
-   "label": "Frequência",
+   "label": "Frequency",
    "type": "float",
    "default": 2.0,
    "min": 0.0,
@@ -43,12 +43,12 @@
   },
   {
    "id": "type",
-   "label": "Onda",
+   "label": "Wave",
    "type": "choice",
    "default": 0,
    "options": [
     "Seno",
-    "Triângulo"
+    "Type 2"
    ]
   }
  ],

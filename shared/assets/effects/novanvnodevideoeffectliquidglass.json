@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "centro",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.5,
@@ -19,7 +19,7 @@
   },
   {
    "id": "tamanho",
-   "label": "Tamanho",
+   "label": "Size",
    "type": "point",
    "default": [
     0.3,
@@ -31,7 +31,7 @@
   },
   {
    "id": "rotacao",
-   "label": "Rotação",
+   "label": "Rotation",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -40,7 +40,7 @@
   },
   {
    "id": "desfoque",
-   "label": "Desfoque",
+   "label": "Blur",
    "type": "float",
    "default": 0.0,
    "min": -0.5,
@@ -53,7 +53,7 @@
    "type": "choice",
    "default": 0,
    "options": [
-    "Único",
+    "Modo Do Canto 1",
     "Por canto"
    ]
   },
@@ -110,7 +110,7 @@
   },
   {
    "id": "modoDoPreenchimento",
-   "label": "Modo",
+   "label": "Mode",
    "type": "choice",
    "default": 0,
    "options": [
@@ -120,7 +120,7 @@
   },
   {
    "id": "saturacao",
-   "label": "Saturação",
+   "label": "Saturation",
    "type": "float",
    "default": 1.2,
    "min": -1.0,
@@ -129,7 +129,7 @@
   },
   {
    "id": "brilho",
-   "label": "Brilho",
+   "label": "Brightness",
    "type": "float",
    "default": 0.1,
    "min": -1.0,
@@ -138,15 +138,15 @@
   },
   {
    "id": "corDoPreenchimento",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffffffff"
   },
   {
    "id": "opacidade",
-   "label": "Opacidade",
+   "label": "Opacity",
    "type": "float",
-   "default": 0.0,
+   "default": 0.35,
    "min": 0.0,
    "max": 1.0,
    "step": 0.01
@@ -162,7 +162,7 @@
   },
   {
    "id": "larguraDoChanfro",
-   "label": "Largura",
+   "label": "Width",
    "type": "float",
    "default": 0.03,
    "min": 0.001,
@@ -180,7 +180,7 @@
   },
   {
    "id": "elevacao",
-   "label": "Elevação",
+   "label": "Elevacao",
    "type": "float",
    "default": 60.0,
    "min": 0.0,
@@ -189,18 +189,18 @@
   },
   {
    "id": "modoDaRefracao",
-   "label": "Modo",
+   "label": "Mode",
    "type": "choice",
    "default": 2,
    "options": [
     "Desligado",
     "Ligado",
-    "Dispersão"
+    "Scatter"
    ]
   },
   {
    "id": "intensidade",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -209,7 +209,7 @@
   },
   {
    "id": "dispersao",
-   "label": "Dispersão",
+   "label": "Scatter",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -224,7 +224,7 @@
   },
   {
    "id": "direcao1",
-   "label": "Direção",
+   "label": "Direction",
    "type": "float",
    "default": 255.0,
    "min": 0.0,
@@ -233,7 +233,7 @@
   },
   {
    "id": "direcao2",
-   "label": "Direção 2",
+   "label": "Direction 2",
    "type": "float",
    "default": 75.0,
    "min": 0.0,
@@ -263,7 +263,7 @@
   },
   {
    "id": "nitidez",
-   "label": "Nitidez",
+   "label": "Sharpness",
    "type": "float",
    "default": 0.15,
    "min": 0.0,

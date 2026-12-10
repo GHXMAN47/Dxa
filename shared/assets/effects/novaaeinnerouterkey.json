@@ -1,7 +1,7 @@
 {
  "id": "novaaeinnerouterkey",
  "name": "Inner/Outer Key (After Effects)",
- "category": "stylize",
+ "category": "keying",
  "suite": "After Effects",
  "description": "AE's Inner/Outer Key: alpha from distance ratio to foreground and background colors. EXACT.",
  "params": [

@@ -16,7 +16,7 @@
   },
   {
    "id": "frequency",
-   "label": "Frequência",
+   "label": "Frequency",
    "type": "float",
    "default": 18.0,
    "min": 1.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 1.5,
    "min": 0.0,
@@ -36,5 +36,8 @@
  "novaId": "nova.effect.capcut.zigzag",
  "novaSourceSha256": "bc6e27968e633ed6bab2c4496476de13d193dd4d23fff8694dbb9c7d7bf8d1ab",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float amount;\nuniform float frequency;\nuniform float speed;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat p=uv.y*frequency+time*speed;\nfloat tri=abs(fract(p)*2.0-1.0)*2.0-1.0;\nuv.x+=tri*amount;\n{\nfloat4 _nova_out=clamp(float4(unpremul(image.eval(clamp((clamp(uv, float2(0.0), float2(1.0)))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
- "thumbnail": "thumb/novacapcutzigzag.webp"
+ "thumbnail": "thumb/novacapcutzigzag.webp",
+ "also": [
+  "capcut"
+ ]
 }

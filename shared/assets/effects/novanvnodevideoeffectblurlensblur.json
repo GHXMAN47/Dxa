@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "raio",
-   "label": "Raio",
+   "label": "Radius",
    "type": "float",
    "default": 0.1,
    "min": 0.0,
@@ -20,15 +20,15 @@
    "type": "choice",
    "default": 0,
    "options": [
-    "Polígono",
-    "Círculo",
-    "Coração",
+    "Forma 1",
+    "Circle",
+    "Forma 3",
     "Estrela"
    ]
   },
   {
    "id": "lados",
-   "label": "Número de lados",
+   "label": "Lados",
    "type": "float",
    "default": 6.0,
    "min": 3.0,
@@ -46,7 +46,7 @@
   },
   {
    "id": "recorteInterno",
-   "label": "Recorte interno",
+   "label": "Crop Inner",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -55,7 +55,7 @@
   },
   {
    "id": "intensidade",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.3,
    "min": 0.0,
@@ -64,7 +64,7 @@
   },
   {
    "id": "rotacao",
-   "label": "Rotação",
+   "label": "Rotation",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -73,12 +73,12 @@
   },
   {
    "id": "qualidade",
-   "label": "Qualidade",
+   "label": "Quality",
    "type": "choice",
    "default": 1,
    "options": [
     "Baixo",
-    "Médio",
+    "Mid",
     "Alto"
    ]
   },
@@ -99,7 +99,7 @@
   },
   {
    "id": "saturacao",
-   "label": "Saturação",
+   "label": "Saturation",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -108,18 +108,18 @@
   },
   {
    "id": "fonteDoLimiar",
-   "label": "Fonte de limiar",
+   "label": "Font of Threshold",
    "type": "choice",
    "default": 2,
    "options": [
-    "Matiz",
-    "Saturação",
+    "Hue",
+    "Saturation",
     "Luminosidade"
    ]
   },
   {
    "id": "limiar",
-   "label": "Limiar",
+   "label": "Threshold",
    "type": "point",
    "default": [
     0.7,

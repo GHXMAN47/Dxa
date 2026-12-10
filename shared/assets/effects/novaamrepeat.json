@@ -16,7 +16,7 @@
   },
   {
    "id": "p_time",
-   "label": "Tempo",
+   "label": "Time",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "offset",
-   "label": "Deslocamento",
+   "label": "Offset",
    "type": "point",
    "default": [
     0.0,
@@ -37,7 +37,7 @@
   },
   {
    "id": "angle",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "angle",
    "default": 0.0,
    "min": -1800.0,
@@ -46,7 +46,7 @@
   },
   {
    "id": "scale",
-   "label": "Escala",
+   "label": "Scale",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -55,7 +55,7 @@
   },
   {
    "id": "alpha",
-   "label": "Alfa",
+   "label": "Alpha",
    "type": "float",
    "default": 1.0,
    "min": 0.0,

@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "scale",
-   "label": "Escala",
+   "label": "Scale",
    "type": "float",
    "default": 5.0,
    "min": 1.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -34,19 +34,19 @@
   },
   {
    "id": "c1",
-   "label": "Cor 1",
+   "label": "Color 1",
    "type": "color",
    "default": "#ffff3fa0"
   },
   {
    "id": "c2",
-   "label": "Cor 2",
+   "label": "Color 2",
    "type": "color",
    "default": "#ff3faaff"
   },
   {
    "id": "c3",
-   "label": "Cor 3",
+   "label": "Color 3",
    "type": "color",
    "default": "#ffa8ff6f"
   }

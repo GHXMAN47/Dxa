@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "bandCount",
-   "label": "Número de faixas",
+   "label": "Band Count",
    "type": "float",
    "default": 40.0,
    "min": 4.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "jumpAmount",
-   "label": "Tamanho do pulo",
+   "label": "Size of pulo",
    "type": "float",
    "default": 0.03,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "rgbSplit",
-   "label": "Separação RGB",
+   "label": "RGB Split",
    "type": "float",
    "default": 0.4,
    "min": 0.0,
@@ -52,7 +52,7 @@
   },
   {
    "id": "seed",
-   "label": "Semente",
+   "label": "Seed",
    "type": "float",
    "default": 0.0,
    "min": 0.0,

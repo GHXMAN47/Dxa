@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "gamma",
-   "label": "Gama",
+   "label": "Gamma",
    "type": "float",
    "default": 1.0,
    "min": 0.2,
@@ -16,7 +16,7 @@
   },
   {
    "id": "brightness",
-   "label": "Brilho",
+   "label": "Brightness",
    "type": "float",
    "default": 0.0,
    "min": -0.5,
@@ -25,7 +25,7 @@
   },
   {
    "id": "blend",
-   "label": "Mistura",
+   "label": "Mix",
    "type": "float",
    "default": 1.0,
    "min": 0.0,

@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "depth",
-   "label": "Profundidade",
+   "label": "Depth",
    "type": "float",
    "default": 60.0,
    "min": 0.0,
@@ -20,13 +20,13 @@
    "type": "choice",
    "default": 0,
    "options": [
-    "Reta (numa direção)",
+    "Reta (numa Direction)",
     "Perspectiva (para um ponto de fuga)"
    ]
   },
   {
    "id": "angle",
-   "label": "Direção (no tipo reta; 45° = para baixo e à direita)",
+   "label": "Direction (in Type reta; 45° = to Low and the Right)",
    "type": "angle",
    "default": 45.0,
    "min": -180.0,
@@ -47,30 +47,30 @@
   },
   {
    "id": "sideMode",
-   "label": "Cor dos lados",
+   "label": "Color of lados",
    "type": "choice",
    "default": 0,
    "options": [
-    "A da própria camada",
-    "Cor sólida",
-    "Degradê (frente até o fundo)"
+    "Side Mode 1",
+    "Side Mode 2",
+    "Side Mode 3"
    ]
   },
   {
    "id": "sideColor",
-   "label": "Cor (sólida, ou a da frente do degradê)",
+   "label": "Side Color",
    "type": "color",
    "default": "#ff5b6cff"
   },
   {
    "id": "sideColor2",
-   "label": "Cor do fundo do degradê",
+   "label": "Side Color 2",
    "type": "color",
    "default": "#ff0a0a2e"
   },
   {
    "id": "darken",
-   "label": "Escurecer com a profundidade",
+   "label": "Escurecer with the Depth",
    "type": "float",
    "default": 0.45,
    "min": 0.0,
@@ -79,7 +79,7 @@
   },
   {
    "id": "lightAmount",
-   "label": "Luz nos lados",
+   "label": "Light in lados",
    "type": "float",
    "default": 0.6,
    "min": 0.0,
@@ -88,7 +88,7 @@
   },
   {
    "id": "lightAngle",
-   "label": "De onde vem a luz (−45° = do alto, à direita)",
+   "label": "onde vem the Light (-45° = of High, the Right)",
    "type": "angle",
    "default": -45.0,
    "min": -180.0,
@@ -97,7 +97,7 @@
   },
   {
    "id": "quality",
-   "label": "Amostras (máximo por pixel)",
+   "label": "Quality",
    "type": "float",
    "default": 128.0,
    "min": 16.0,
@@ -106,7 +106,7 @@
   },
   {
    "id": "hideFace",
-   "label": "Só a extrusão (sem a frente)",
+   "label": "Hide Face",
    "type": "switch",
    "default": false
   }

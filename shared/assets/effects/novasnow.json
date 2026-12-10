@@ -16,7 +16,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 0.15,
    "min": 0.01,
@@ -25,7 +25,7 @@
   },
   {
    "id": "p_size",
-   "label": "Tamanho do floco",
+   "label": "Size of floco",
    "type": "float",
    "default": 0.35,
    "min": 0.05,
@@ -43,7 +43,7 @@
   },
   {
    "id": "layers",
-   "label": "Camadas de profundidade",
+   "label": "Layers of Depth",
    "type": "float",
    "default": 3.0,
    "min": 1.0,
@@ -52,13 +52,13 @@
   },
   {
    "id": "flakeColor",
-   "label": "Cor do floco",
+   "label": "Color of floco",
    "type": "color",
    "default": "#ffffffff"
   },
   {
    "id": "seed",
-   "label": "Semente",
+   "label": "Seed",
    "type": "float",
    "default": 0.0,
    "min": 0.0,

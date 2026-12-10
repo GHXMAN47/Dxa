@@ -1,7 +1,7 @@
 {
  "id": "novatojidarkglow",
  "name": "Dark Glow (Alight Motion)",
- "category": "glow",
+ "category": "color",
  "suite": "Alight Motion",
  "description": "Applies Dark Glow to the layer.",
  "params": [

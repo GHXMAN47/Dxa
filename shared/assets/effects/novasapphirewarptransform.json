@@ -1,7 +1,7 @@
 {
  "id": "novasapphirewarptransform",
  "name": "S_WarpTransform (Boris FX)",
- "category": "distort",
+ "category": "transform",
  "suite": "Boris FX",
  "description": "Sapphire's Warp Transform: scale, shift, rotation, perspective tilt and shear, as in After Effects.",
  "params": [

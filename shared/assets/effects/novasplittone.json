@@ -7,19 +7,19 @@
  "params": [
   {
    "id": "shadowColor",
-   "label": "Cor das sombras",
+   "label": "Color of Shadows",
    "type": "color",
    "default": "#2a5a7aff"
   },
   {
    "id": "highlightColor",
-   "label": "Cor das luzes",
+   "label": "Color of Lights",
    "type": "color",
    "default": "#e0a060ff"
   },
   {
    "id": "shadowAmount",
-   "label": "Força nas sombras",
+   "label": "Strength in Shadows",
    "type": "float",
    "default": 0.4,
    "min": 0.0,
@@ -28,7 +28,7 @@
   },
   {
    "id": "highlightAmount",
-   "label": "Força nas luzes",
+   "label": "Strength in Lights",
    "type": "float",
    "default": 0.4,
    "min": 0.0,
@@ -37,7 +37,7 @@
   },
   {
    "id": "balance",
-   "label": "Equilíbrio",
+   "label": "Balance",
    "type": "float",
    "default": 0.5,
    "min": 0.1,

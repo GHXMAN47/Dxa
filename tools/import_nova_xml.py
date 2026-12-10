@@ -28,6 +28,7 @@ if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
 import nova_synthesizers  # noqa: E402
+import nova_i18n_en  # noqa: E402
 import effect_lint  # noqa: E402
 
 SUITE_PREFIXES = (
@@ -847,7 +848,8 @@ def map_nova_category(root: ET.Element, stem: str, source_name: str) -> str:
     raw_cat = (root.attrib.get("category") or "").strip().lower()
     tags = (root.attrib.get("tags") or "").lower()
     nid = (root.attrib.get("id") or "").lower()
-    blob = f"{stem.lower()} {source_name.lower()} {nid} {raw_cat} {tags}"
+    # Match primarily on stem, source_name, nid, and raw_cat (avoiding noisy tag/description false positives)
+    blob = f"{stem.lower()} {source_name.lower()} {nid} {raw_cat}"
     tokens = set(re.split(r"[^a-z0-9]+", blob))
 
     def has_any(phrases: tuple[str, ...], exact_tokens: set[str] | None = None) -> bool:
@@ -855,79 +857,190 @@ def map_nova_category(root: ET.Element, stem: str, source_name: str) -> str:
             return True
         return any(p in blob for p in phrases)
 
-    if has_any(
-        ("glitch", "vhs", "ntsc", "damaged tv", "scanline", "datamosh", "data collapse", "bad signal",
-         "bitcrush", "pixel sort", "pixelsort", "slit scan", "slitscan", "rolling shutter", "vsync",
-         "dead gpu", "dead pixel", "tv static", "holomatrix", "hologram", "matrix rain", "rgb split",
-         "rgbsplit", "rgb motion split", "rgb glitch", "chromatic", "offset glitch"),
-        {"glitch", "offsetglitch", "vhs", "crt", "ntsc", "scanline", "scanlines", "datamosh", "bitcrush", "arcade", "cyberpunk", "jpeg"},
+    # 1. Text: only genuine typography, title, character/word animation, text box, counter, timecode, handwriting, text reveal
+    # Explicitly exclude "texture" / "textured" effects!
+    if "texture" not in blob and (
+        raw_cat == "text"
+        or has_any(
+            (
+                "text explosion", "ransom note", "textevo", "text random", "text progress",
+                "text transform", "text spacing", "text ecto", "textbox", "text box",
+                "text reveal", "textmeshpro", "handwriting", "typewriter", "kinetic text",
+                "counter", "timecode", "caption", "subtitle",
+            ),
+            {"text", "textevo", "textbox", "textmeshpro", "textmeshprossd", "timecode", "counter", "handwriting", "typewriter", "ransomnote", "caption", "subtitle"},
+        )
     ):
-        return "glitch"
+        return "text"
+
+    # 2. Magic Bullet Looks: genuine MBL / Red Giant Looks tools
+    if raw_cat in {"mbl", "mblooks"} or nid.startswith("nova.effect.mblooks") or has_any(
+        ("magic bullet", "looks:", "colorista", "mojo ii", "cosmo"),
+        {"mblooks", "colorista", "mojo", "cosmo"},
+    ):
+        return "mbl"
+
+    # 3. Keying & Cutout: Chroma Key, Color Key, Luma Key, Extract, Matte/Masking, Rotobrush/Cutout
+    if raw_cat in {"key", "keying", "matte", "cutout"} or has_any(
+        (
+            "chroma key", "chromakey", "color key", "colorkey", "luma key", "lumakey",
+            "color range", "linear color key", "inner/outer key", "matte choker", "simple choker",
+            "matte fringe", "difference matte", "set matte", "solid matte", "faded matte",
+            "spill suppress", "polytrace extract", "roto brush", "rotobrush", "keylight",
+        ),
+        {"chromakey", "colorkey", "lumakey", "choker", "spill", "unmult", "rotobrush", "cutout", "recorte", "extract"},
+    ):
+        return "keying"
+
+    # 4. Transition: Wipes, Dissolves, Slides, Burn Film, Page/Card transitions
+    if raw_cat in {"transition", "transitions", "wipe"} or has_any(
+        (
+            "linear wipe", "radial wipe", "iris wipe", "card wipe", "glass wipe", "scale wipe",
+            "venetian blinds", "block dissolve", "ripple dissolve", "burn film", "cross zoom",
+            "cross glitch", "end of reel", "film burn", "transition",
+        ),
+        {"wipe", "dissolve", "transition"},
+    ):
+        return "transition"
+
+    # 5. Repeat: Tiles, Mirror, Kaleidoscope, Linear/Radial Repeat, Grid/Array
     if raw_cat == "repeat" or has_any(
-        ("motion tile", "chain link", "scattered repeat", "split mirror", "hex grid"),
-        {"repeat", "tile", "tiling", "mirror", "kaleidoscope", "kaleid", "kaleido", "grid", "checkerboard", "hexgrid", "hexagons", "echospace"},
+        ("motion tile", "chain link", "scattered repeat", "split mirror", "hex grid", "linear repeat", "radial repeat"),
+        {"repeat", "tile", "tiling", "mirror", "kaleidoscope", "kaleid", "kaleido", "hexgrid", "hexagons", "echospace", "checkerboard"},
     ):
         return "repeat"
-    if has_any(("glow tunnels", "light saber", "lightsaber"), {"glowtunnels", "lightsaber"}):
-        return "glow"
-    if raw_cat in {"3d", "transform"} or has_any(
-        ("corner pin", "page turn", "page curl", "optics compensation", "anaglyph", "360"),
-        {"3d", "360", "sphere", "cube", "box", "cylinder", "torus", "pyramid", "parallax", "perspective", "flip", "extrude", "tunnel", "tunnelvision", "dome", "horizon"},
-    ):
-        return "3d"
-    if raw_cat in {"time", "motion"} or has_any(
-        ("motion trail", "slow pulse", "pulse beat", "pulse wave", "dolly zoom", "zoom in", "zoom out", "zoom burst", "cross zoom"),
-        {"shake", "wiggle", "echo", "trail", "pulse", "heartbeat", "movement", "oscillate", "swing", "spin", "twixtor", "rsmb", "time", "blink", "flicker", "strobe"},
-    ):
-        return "time"
+
+    # 6. Blur: ONLY genuine blur effects (Gaussian, Directional, Radial, Motion, Lens, Defocus, Zoom, Spin, Box, Tilt-Shift, Bokeh, Soft Focus)
     if raw_cat == "blur" or has_any(
-        ("tilt shift", "tilt-shift", "soft focus", "wind blur", "radial blur", "directional blur", "dream blur", "zoom blur", "lens blur"),
-        {"blur", "desfoque", "bokeh", "defocus", "tiltshift", "focus", "streaks", "smear", "sharpen"},
+        (
+            "gaussian blur", "directional blur", "radial blur", "radial fast blur", "motion blur",
+            "lens blur", "fast lens blur", "box blur", "fast box blur", "fast blur", "smart blur",
+            "channel blur", "compound blur", "vector blur", "spiral blur", "pyramid blur",
+            "zoom blur", "spin blur", "tilt shift", "tilt-shift", "soft focus", "dream blur",
+            "wind blur", "cross blur", "bokeh", "defocus",
+        ),
+        {"blur", "desfoque", "bokeh", "defocus", "tiltshift"},
     ):
         return "blur"
-    if raw_cat in {"drawing", "glow", "light", "lighting"} or has_any(
-        ("lens flare", "optical flare", "god rays", "light leak", "light sweep", "star glow", "drop shadow",
-         "firey border", "inner border", "cartoon outline", "edge detect", "edge outline", "neon outline",
-         "neon edges", "edge glow", "edge colorize", "glow tunnels", "light saber", "fibers glow"),
-        {"glow", "bloom", "neon", "saber", "sabre", "edge", "edges", "outline", "contour", "bevel", "shine",
-         "flare", "flares", "godrays", "rays", "lightleak", "lightsweep", "sparkle", "twinkle", "glint",
-         "starglow", "halo", "halation", "lux", "electric", "lightning", "dropshadow", "emboss", "sobel", "fibers"},
+
+    # 7. 3D: ONLY genuine 3D effects (Element 3D, Extrude 3D/2.5D, 3D Box/Cube/Page/Flip, 3D Camera/Depth/Perspective/Raytracing)
+    if (
+        raw_cat == "3d"
+        or "raytracing" in blob
+        or has_any(
+            (
+                "element 3d", "3d element", "extrude 3d", "extrude 2.5d", "3d image shatter",
+                "pin art 3d", "anaglyph 3d", "page curl", "page turn", "flip layer",
+                "depth map", "depth fog", "parallax depth", "perspective warp", "perspective transform",
+                "3d shake", "3d box", "3d cube", "3d flip", "3d camera", "3d tunnel",
+            ),
+            {"3d", "360", "extrude", "raytracing", "sphere", "cube", "cylinder", "torus", "parallax", "perspective", "anaglyph", "voxel"},
+        )
+        or (tokens & {"box", "ring", "tunnel"} and "blur" not in blob)
     ):
-        return "glow"
-    if raw_cat in {"procedural", "generate", "generative"} or has_any(
-        ("fractal noise", "audio spectrum", "audio waveform", "gradient ramp", "4-color gradient", "color grid", "energy beam", "2d clouds", "raindrops floor"),
-        {"procedural", "fractal", "noise", "perlin", "voronoi", "plasma", "clouds", "fire", "bonfire", "aurora",
-         "starfield", "stars", "constellation", "cosmic", "galaxy", "nebula", "particles", "snow", "rain",
-         "raindrops", "rainy", "dew", "smoke", "dust", "fog", "lava", "caustics", "brick", "dna", "fingerprint",
-         "laser", "radiowaves", "spectrum", "waveform", "gradient", "ramp", "dots", "stipple", "seascape",
-         "wings", "grass"},
+        return "3d"
+
+    # 8. Transform: Corner Pin, Flip, Crop, Scale, Rotate, Position, Grow Bounds, Offset, Transform
+    if raw_cat == "transform" or has_any(
+        ("corner pin", "grow bounds", "flip layer", "texture transform"),
+        {"transform", "crop", "flip", "rotate", "scale", "pin"},
+    ):
+        return "transform"
+
+    # 9. Drawing: Drawing Progress, Stroke Taper, Contour Lines, Sketch, Pencil, Outline, Brush
+    if raw_cat == "drawing" or has_any(
+        ("drawing progress", "stroke taper", "contour lines", "cartoon outline", "neon outline", "flash stroke", "glitter stroke"),
+        {"drawing", "draw", "stroke", "sketch", "pencil", "charcoal", "outline", "contour", "ink", "paint"},
+    ):
+        return "drawing"
+
+    # 10. Opacity: Alpha Add, Alpha Levels, Alpha from Max Color, Blend modes, Opacity, Fade, Feather
+    if raw_cat == "opacity" or has_any(
+        ("alpha add", "alpha levels", "alpha from max color", "noise alpha", "fill behind", "blend "),
+        {"opacity", "alpha", "fade", "feather"},
+    ):
+        return "opacity"
+
+    # 11. Glitch & Video: Glitch, VHS, NTSC, CRT, Scanline, Datamosh, Bitcrush, Pixel Sort, RGB Split
+    if raw_cat in {"glitch", "video"} or has_any(
+        (
+            "glitch", "vhs", "ntsc", "damaged tv", "scanline", "datamosh", "data collapse", "bad signal",
+            "bitcrush", "pixel sort", "pixelsort", "slit scan", "slitscan", "rolling shutter", "vsync",
+            "dead gpu", "dead pixel", "tv static", "holomatrix", "hologram", "matrix rain", "rgb split",
+            "rgbsplit", "rgb motion split", "rgb glitch", "chromatic aberration", "chromatic pulse", "offset glitch",
+        ),
+        {"glitch", "offsetglitch", "vhs", "crt", "ntsc", "scanline", "scanlines", "datamosh", "bitcrush", "arcade", "cyberpunk"},
+    ):
+        return "glitch"
+
+    # 12. Time: Echo, Motion Trail, Ghost, Shake, Wiggle, Pulse, Blink, Flicker, Strobe, Twixtor, RSMB
+    if raw_cat in {"time", "motion"} or has_any(
+        ("motion trail", "slow pulse", "pulse beat", "pulse wave", "dolly zoom", "zoom in", "zoom out", "zoom burst"),
+        {"shake", "wiggle", "echo", "trail", "pulse", "heartbeat", "oscillate", "swing", "spin", "twixtor", "rsmb", "time", "blink", "flicker", "strobe", "ghost"},
+    ):
+        return "time"
+
+    # 13. Generate: Gradients, Ramps, Beams, Lasers, Lightning, Lens Flare, Optical Flare, Grid/Circle generators
+    if raw_cat == "generate" or has_any(
+        ("4-color gradient", "gradient ramp", "yy_ramp", "contour gradient", "energy beam", "color grid", "lens flare", "optical flare", "circles overlay"),
+        {"beam", "laser", "lightning", "ramp", "gradient", "flare", "flares", "grid", "circle", "fill"},
+    ):
+        return "generate"
+
+    # 14. Procedural: Fractal Noise, TextureFlux, Fire, Clouds, Caustics, Cellular/Voronoi, Particles, Rays
+    if raw_cat in {"procedural", "generative"} or has_any(
+        ("fractal noise", "audio spectrum", "audio waveform", "2d clouds", "raindrops floor", "god rays", "s_texture", "bcc rays"),
+        {
+            "procedural", "fractal", "noise", "perlin", "voronoi", "plasma", "clouds", "fire", "bonfire",
+            "aurora", "starfield", "stars", "constellation", "cosmic", "galaxy", "nebula", "particles",
+            "snow", "rain", "raindrops", "rainy", "dew", "smoke", "dust", "fog", "lava", "caustics",
+            "brick", "dna", "fingerprint", "radiowaves", "spectrum", "waveform", "seascape", "rays", "godrays",
+            "textureflux", "stextureflux", "texturecells", "textureplasma", "texturemoire", "textureloops",
+        },
     ):
         return "procedural"
+
+    # 15. Distortion: Twirl, Wave Warp, Displacement Map, Bend, Ripple, Pinch/Bulge, Lens Distortion, Smear, Turbulent Displace
     if raw_cat in {"distort", "distortion", "warp"} or has_any(
-        ("bulge", "pinch", "fisheye", "displacement", "turbulent", "melting screen", "water wave", "refraction warp"),
-        {"distort", "distortion", "warp", "displace", "ripple", "wave", "twirl", "bulge", "pinch", "refraction",
-         "fisheye", "squeeze", "liquify", "melt", "melting", "fluid", "swirl", "vortex", "magnify",
-         "stretch", "bend", "shatter", "fragment", "shards", "explosion", "zigzag", "barrel"},
+        ("bulge", "pinch", "fisheye", "displacement", "turbulent", "melting screen", "water wave", "refraction warp", "optics compensation", "polar coordinates", "mesh warp", "cc smear"),
+        {
+            "distort", "distortion", "warp", "displace", "ripple", "wave", "twirl", "bulge", "pinch",
+            "refraction", "fisheye", "squeeze", "liquify", "melt", "melting", "fluid", "swirl", "vortex",
+            "magnify", "stretch", "bend", "shatter", "fragment", "shards", "zigzag", "barrel", "smear", "skew",
+        },
     ):
         return "distort"
-    if raw_cat in {"color", "cc", "looks", "matte"} or has_any(
-        ("color key", "chroma key", "white balance", "channel mixer", "selective color", "spot color",
-         "replace color", "night vision", "cross process", "golden hour", "bleach bypass", "2-strip",
-         "apply color lut", "hue saturation", "brightness contrast", "shadow highlight"),
-        {"color", "colour", "cor", "hue", "hsl", "saturation", "vibrance", "brightness", "contrast", "exposure",
-         "levels", "curves", "gamma", "tint", "tritone", "duotone", "sepia", "invert", "posterize",
-         "solarize", "threshold", "lut", "lumetri", "grade", "grading", "tone", "temperature", "warm",
-         "cold", "mojo", "fuji", "kodak", "cinestill", "monochrome", "bw", "silver", "pastel", "sunset",
-         "dusk", "iceland", "moody", "natural", "clean", "clarity", "vignette", "chromakey", "colorkey",
-         "luma", "matte", "extract", "choker", "spill", "unmult", "fill", "solid", "infrared",
-         "pseudocolor", "thermal", "heatmap", "xray", "adjust", "ajustar", "looks"},
+
+    # 16. Color & Light: Color grading, LUTs, Curves, Hue/Saturation, Exposure, Vignette, Light Leaks, Glow/Bloom, Color Balance
+    if raw_cat in {"color", "cc", "glow", "light", "lighting"} or has_any(
+        (
+            "white balance", "channel mixer", "selective color", "spot color", "replace color",
+            "change color", "change to color", "night vision", "cross process", "golden hour",
+            "bleach bypass", "2-strip", "apply color lut", "lumetri color", "hue saturation",
+            "brightness contrast", "shadow highlight", "deep glow", "light leak", "light sweep",
+            "star glow", "drop shadow", "long shadow", "anamorphic streak", "glow tunnels", "light saber",
+        ),
+        {
+            "color", "colour", "cor", "hue", "hsl", "saturation", "vibrance", "brightness", "contrast",
+            "exposure", "levels", "curves", "gamma", "tint", "tritone", "duotone", "sepia", "invert",
+            "lut", "lumetri", "grade", "grading", "tone", "temperature", "warm", "cold", "monochrome",
+            "bw", "silver", "pastel", "sunset", "dusk", "iceland", "moody", "natural", "clean", "clarity",
+            "vignette", "infrared", "pseudocolor", "thermal", "heatmap", "xray", "adjust", "ajustar",
+            "glow", "bloom", "halation", "lightleak", "lightsweep", "starglow", "dropshadow", "lux",
+        },
     ):
         return "color"
+
     return "stylize"
 
 
-def map_also_categories(root: ET.Element) -> list[str]:
-    return []
+def map_also_categories(root: ET.Element, primary_cat: str = "") -> list[str]:
+    nid = (root.attrib.get("id") or "").lower()
+    name = (root.attrib.get("name") or "").lower()
+    also: list[str] = []
+    if ("capcut" in nid or "(capcut)" in name) and primary_cat != "capcut":
+        also.append("capcut")
+    return also
 
 
 def strip_nova_prefix(text: str) -> str:
@@ -9438,10 +9551,12 @@ def evaluate_xml(
     nova_id = root.attrib.get("id", "").strip()
     raw_name = (root.attrib.get("name-en") or root.attrib.get("name") or stem).strip()
     source_name = resolve_xml_text(raw_name, local_strings, global_strings) or stem
+    source_name = nova_i18n_en.translate_to_english(source_name, stem, humanize_fn=humanize_string_key)
     if re.match(r"^(?:toji[-_]?)?skexnxx", source_name, re.IGNORECASE):
         source_name = clean_skexnxx_title(source_name)
     raw_desc = (root.attrib.get("desc-en") or root.attrib.get("desc") or "").strip()
     desc = resolve_xml_text(raw_desc, local_strings, global_strings) if raw_desc else f"{source_name} effect."
+    desc = nova_i18n_en.translate_to_english(desc, stem, is_description=True, humanize_fn=humanize_string_key)
     if not desc:
         desc = f"{source_name} effect."
     if not desc.endswith((".", "!", "?")):
@@ -9671,6 +9786,7 @@ def evaluate_xml(
             param_map[pid_raw] = pid
             raw_label = (child.attrib.get("label-en") or child.attrib.get("label") or pid_raw).strip()
             label = resolve_xml_text(raw_label, local_strings, global_strings) or humanize_string_key(pid_raw)
+            label = nova_i18n_en.translate_to_english(label, pid_raw, humanize_fn=humanize_string_key)
 
             if tag in {"slider", "spinner"}:
                 ptype = "angle" if child.attrib.get("type") == "angle" else "float"
@@ -9728,8 +9844,12 @@ def evaluate_xml(
                 opt_vals: list[float] | None = None
                 if raw_opts_attr:
                     opts = [
-                        resolve_xml_text(o.strip(), local_strings, global_strings)
-                        for o in raw_opts_attr.split("|")
+                        nova_i18n_en.translate_to_english(
+                            resolve_xml_text(o.strip(), local_strings, global_strings),
+                            f"{pid_raw}_{o_idx + 1}",
+                            humanize_fn=humanize_string_key,
+                        )
+                        for o_idx, o in enumerate(raw_opts_attr.split("|"))
                     ]
                     if child.attrib.get("values"):
                         try:
@@ -9746,6 +9866,7 @@ def evaluate_xml(
                         for c_idx, ch in enumerate(child_choices):
                             c_lbl_raw = (ch.attrib.get("label-en") or ch.attrib.get("label") or ch.attrib.get("name") or ch.text or "").strip()
                             c_lbl = resolve_xml_text(c_lbl_raw, local_strings, global_strings) or f"Option {c_idx + 1}"
+                            c_lbl = nova_i18n_en.translate_to_english(c_lbl, f"Option {c_idx + 1}", humanize_fn=humanize_string_key)
                             opts.append(c_lbl)
                             if "value" in ch.attrib:
                                 try:
@@ -9946,6 +10067,9 @@ def evaluate_xml(
     elif nova_id == "nova.effect.stextureflux":
         sksl = nova_synthesizers.synthesize_sapphire_texture_flux_sksl(dxa_params)
         caps_used.append("synthesized_sapphire_texture_flux")
+    elif nova_id in nova_synthesizers._AUDIT_FIX_IDS:
+        sksl = nova_synthesizers.synthesize_audit_fix_sksl(nova_id, dxa_params)
+        caps_used.append("synthesized_audit_fix")
     elif synth_special == "glow-ae":
         stages = nova_synthesizers.synthesize_aeglow_stages(dxa_params)
         caps_used.append("synthesized_glow_ae")
@@ -10354,10 +10478,10 @@ def evaluate_xml(
     def _cap_loop_12(m: re.Match) -> str:
         var, lo_s, op, hi_s = m.group(1), m.group(2), m.group(3), m.group(4)
         lo_v, hi_v = int(lo_s), int(hi_s)
-        if op == "<" and hi_v - lo_v > 12:
-            hi_v = lo_v + 12
-        elif op == "<=" and hi_v - lo_v >= 12:
-            hi_v = lo_v + 11
+        if op == "<" and hi_v - lo_v > 16:
+            hi_v = lo_v + 16
+        elif op == "<=" and hi_v - lo_v >= 16:
+            hi_v = lo_v + 15
         return f"for (int {var} = {lo_v}; {var} {op} {hi_v};"
 
     def _violates_mali_limits(code: str) -> bool:
@@ -10431,7 +10555,7 @@ def evaluate_xml(
         candidate["sksl"] = sksl
     if base_entry["thumbnail_status"] == "matched":
         candidate["thumbnail"] = f"thumb/{proposed_key}.webp"
-    also = map_also_categories(root)
+    also = map_also_categories(root, nova_cat)
     if also:
         candidate["also"] = also
 

@@ -11,14 +11,14 @@
    "type": "choice",
    "default": 0,
    "options": [
-    "Círculo",
+    "Circle",
     "Elipse",
-    "Retângulo"
+    "Rectangle"
    ]
   },
   {
    "id": "center",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.5,
@@ -30,7 +30,7 @@
   },
   {
    "id": "sizeX",
-   "label": "Largura",
+   "label": "Width",
    "type": "float",
    "default": 0.4,
    "min": 0.01,
@@ -39,7 +39,7 @@
   },
   {
    "id": "sizeY",
-   "label": "Altura",
+   "label": "Height",
    "type": "float",
    "default": 0.4,
    "min": 0.01,
@@ -48,7 +48,7 @@
   },
   {
    "id": "cornerRadius",
-   "label": "Arredondar (retângulo)",
+   "label": "Round (Rectangle)",
    "type": "float",
    "default": 0.04,
    "min": 0.0,
@@ -57,7 +57,7 @@
   },
   {
    "id": "softness",
-   "label": "Suavidade da borda",
+   "label": "Edge Softness",
    "type": "float",
    "default": 0.003,
    "min": 0.0,
@@ -72,13 +72,13 @@
   },
   {
    "id": "outlineColor",
-   "label": "Borda",
+   "label": "Edge",
    "type": "color",
    "default": "#ff000000"
   },
   {
    "id": "outlineWidth",
-   "label": "Espessura da borda",
+   "label": "Thickness of Edge",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -87,7 +87,7 @@
   },
   {
    "id": "invert",
-   "label": "Inverter (buraco)",
+   "label": "Invert (buraco)",
    "type": "switch",
    "default": false
   }

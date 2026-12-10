@@ -1,7 +1,7 @@
 {
  "id": "novamblookspop",
  "name": "Looks: Pop (Red Giant)",
- "category": "color",
+ "category": "mbl",
  "suite": "Red Giant",
  "description": "Magic Bullet Looks' Pop tool: boosts midtone local contrast (or, negative, smooths the image while keeping edges).",
  "params": [

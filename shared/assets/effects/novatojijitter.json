@@ -1,7 +1,7 @@
 {
  "id": "novatojijitter",
  "name": "Jitter (Alight Motion)",
- "category": "3d",
+ "category": "transform",
  "suite": "Alight Motion",
  "description": "Applies Jitter to the layer.",
  "params": [

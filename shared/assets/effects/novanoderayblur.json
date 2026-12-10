@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "amount",
-   "label": "Quantidade",
+   "label": "Amount",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "startPos",
-   "label": "Posição inicial",
+   "label": "Position Start",
    "type": "point",
    "default": [
     0.5,
@@ -28,7 +28,7 @@
   },
   {
    "id": "brightness",
-   "label": "Brilho",
+   "label": "Brightness",
    "type": "float",
    "default": 1.0,
    "min": -100.0,
@@ -37,7 +37,7 @@
   },
   {
    "id": "samples",
-   "label": "Amostras",
+   "label": "Samples",
    "type": "float",
    "default": 128.0,
    "min": 1.0,
@@ -46,7 +46,7 @@
   },
   {
    "id": "dispersion",
-   "label": "Dispersão",
+   "label": "Scatter",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -61,7 +61,7 @@
   },
   {
    "id": "evolution",
-   "label": "Evolução",
+   "label": "Evolution",
    "type": "float",
    "default": 0.0,
    "min": -1000.0,
@@ -70,7 +70,7 @@
   },
   {
    "id": "turbulenceScale",
-   "label": "Escala",
+   "label": "Scale",
    "type": "point",
    "default": [
     1.0,
@@ -82,7 +82,7 @@
   },
   {
    "id": "strength",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.4,
    "min": 0.0,

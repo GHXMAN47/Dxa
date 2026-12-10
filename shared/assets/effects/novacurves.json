@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "curve",
-   "label": "Curva",
+   "label": "Curve",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "keepLuma",
-   "label": "Manter o brilho original",
+   "label": "Keep the Brightness Original",
    "type": "switch",
    "default": false
   }

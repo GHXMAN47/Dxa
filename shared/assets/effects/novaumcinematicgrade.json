@@ -1,13 +1,13 @@
 {
  "id": "novaumcinematicgrade",
- "name": "Cinematic Color Grade (Ultra Motion)",
- "category": "color",
+ "name": "Cinematic Color Grid (Ultra Motion)",
+ "category": "generate",
  "suite": "Ultra Motion",
  "description": "Teal shadows, orange highlights — blockbuster look.",
  "params": [
   {
    "id": "strength",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.8,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "contrast",
-   "label": "Contraste",
+   "label": "Contrast",
    "type": "float",
    "default": 1.1,
    "min": 0.5,
@@ -25,7 +25,7 @@
   },
   {
    "id": "sat",
-   "label": "Saturação",
+   "label": "Saturation",
    "type": "float",
    "default": 1.05,
    "min": 0.0,

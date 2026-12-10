@@ -1,7 +1,7 @@
 {
  "id": "novatojispin",
  "name": "Spin (Alight Motion)",
- "category": "3d",
+ "category": "transform",
  "suite": "Alight Motion",
  "description": "Applies Spin to the layer.",
  "params": [

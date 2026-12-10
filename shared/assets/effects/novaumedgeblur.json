@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "radius",
-   "label": "Raio",
+   "label": "Radius",
    "type": "float",
    "default": 6.0,
    "min": 0.0,

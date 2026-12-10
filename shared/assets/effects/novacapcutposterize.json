@@ -1,13 +1,13 @@
 {
  "id": "novacapcutposterize",
  "name": "Posterize (CapCut)",
- "category": "color",
+ "category": "stylize",
  "suite": "Nova",
  "description": "Per-channel palette reduction.",
  "params": [
   {
    "id": "levels",
-   "label": "Níveis",
+   "label": "Levels",
    "type": "float",
    "default": 6.0,
    "min": 2.0,
@@ -18,5 +18,8 @@
  "novaId": "nova.effect.capcut.posterize",
  "novaSourceSha256": "ea10bbe40cc804cce1c4b63a9061d932a71f65af7df65429915bbfbc6c9b091c",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float levels;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 src=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat3 col=floor(src.rgb*levels)/max(levels-1.0, 1.0);\n{\nfloat4 _nova_out=clamp(float4(col, src.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
- "thumbnail": "thumb/novacapcutposterize.webp"
+ "thumbnail": "thumb/novacapcutposterize.webp",
+ "also": [
+  "capcut"
+ ]
 }

@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoraytracingstar",
  "name": "Raytracing Star (NV)",
- "category": "stylize",
+ "category": "3d",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/RayTracing_star', decompiled do bundle .unity3d.",
  "params": [

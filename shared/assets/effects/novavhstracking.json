@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "bandHeight",
-   "label": "Altura da faixa",
+   "label": "Height of Band",
    "type": "float",
    "default": 0.08,
    "min": 0.01,
@@ -16,7 +16,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 0.1,
    "min": -1.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "displaceAmount",
-   "label": "Deslocamento horizontal",
+   "label": "Offset horizontal",
    "type": "float",
    "default": 0.04,
    "min": 0.0,
@@ -43,7 +43,7 @@
   },
   {
    "id": "softEdges",
-   "label": "Suavidade das bordas",
+   "label": "Softness of Edges",
    "type": "float",
    "default": 0.4,
    "min": 0.0,
@@ -52,7 +52,7 @@
   },
   {
    "id": "seed",
-   "label": "Semente",
+   "label": "Seed",
    "type": "float",
    "default": 0.0,
    "min": 0.0,

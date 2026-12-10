@@ -1,13 +1,13 @@
 {
  "id": "novanodefillcolor",
  "name": "Fill Color (Node Video)",
- "category": "color",
+ "category": "generate",
  "suite": "Node Video",
  "description": "Paints the layer a colour keeping its shape, or multiplies or adds the colour (Node Video's Fill Color).",
  "params": [
   {
    "id": "fillColor",
-   "label": "Cor de preenchimento",
+   "label": "Color of preenchimento",
    "type": "color",
    "default": "#ffffffff"
   },
@@ -18,7 +18,7 @@
    "default": 0,
    "options": [
     "Alpha",
-    "Multiplicação",
+    "Fill Blend 2",
     "Adicionar"
    ]
   }

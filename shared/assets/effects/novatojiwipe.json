@@ -1,7 +1,7 @@
 {
  "id": "novatojiwipe",
  "name": "Wipe (Alight Motion)",
- "category": "color",
+ "category": "keying",
  "suite": "Alight Motion",
  "description": "Applies Wipe to the layer.",
  "params": [

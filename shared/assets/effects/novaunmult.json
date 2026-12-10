@@ -1,7 +1,7 @@
 {
  "id": "novaunmult",
  "name": "Unmult",
- "category": "glow",
+ "category": "keying",
  "suite": "Nova",
  "description": "Turns black into alpha — the classic Knoll Unmult for fire, smoke and flares.",
  "params": [
@@ -11,9 +11,9 @@
    "type": "choice",
    "default": 0,
    "options": [
-    "Canal mais forte",
-    "Luminância",
-    "Média dos canais"
+    "Strongest Channel",
+    "Luminance",
+    "Alpha From 3"
    ]
   },
   {
@@ -36,7 +36,7 @@
   },
   {
    "id": "recoverColor",
-   "label": "Recuperar a cor",
+   "label": "Recuperar the Color",
    "type": "switch",
    "default": true
   },

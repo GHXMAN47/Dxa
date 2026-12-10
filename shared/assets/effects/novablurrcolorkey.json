@@ -1,19 +1,19 @@
 {
  "id": "novablurrcolorkey",
  "name": "Color Key (Blurrr)",
- "category": "color",
+ "category": "keying",
  "suite": "Blurr",
  "description": "Transparency by color similarity — simple chroma key.",
  "params": [
   {
    "id": "keyColor",
-   "label": "Cor Chave",
+   "label": "Color Chave",
    "type": "color",
    "default": "#ff00ff00"
   },
   {
    "id": "tolerance",
-   "label": "Tolerância",
+   "label": "Tolerance",
    "type": "float",
    "default": 0.2,
    "min": 0.0,
@@ -22,7 +22,7 @@
   },
   {
    "id": "softness",
-   "label": "Suavidade",
+   "label": "Softness",
    "type": "float",
    "default": 0.1,
    "min": 0.0,
@@ -31,7 +31,7 @@
   },
   {
    "id": "invert",
-   "label": "Inverter",
+   "label": "Invert",
    "type": "switch",
    "default": false
   }

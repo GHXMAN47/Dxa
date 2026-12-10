@@ -1,7 +1,7 @@
 {
  "id": "novaumdenoisesharpen",
  "name": "Denoise + Sharpen (Ultra Motion)",
- "category": "blur",
+ "category": "stylize",
  "suite": "Ultra Motion",
  "description": "Gaussian blur then unsharp mask — cleans noise, boosts detail.",
  "params": [
@@ -16,7 +16,7 @@
   },
   {
    "id": "sharpen",
-   "label": "Nitidez",
+   "label": "Sharpness",
    "type": "float",
    "default": 0.5,
    "min": 0.0,

@@ -1,7 +1,7 @@
 {
  "id": "novatojibccled",
  "name": "BCC LED (Boris FX)",
- "category": "repeat",
+ "category": "stylize",
  "suite": "Boris FX",
  "description": "LED grid stylizer with shape, tint, flicker, and glow.",
  "params": [

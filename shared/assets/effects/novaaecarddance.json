@@ -1,7 +1,7 @@
 {
  "id": "novaaecarddance",
  "name": "Card Dance (After Effects)",
- "category": "repeat",
+ "category": "stylize",
  "suite": "After Effects",
  "description": "Splits the layer into 3D cards that move, rotate and scale driven by gradient layers, matching After Effects.",
  "params": [

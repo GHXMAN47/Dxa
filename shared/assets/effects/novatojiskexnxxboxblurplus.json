@@ -1,7 +1,7 @@
 {
  "id": "novatojiskexnxxboxblurplus",
  "name": "Box Blur+ (Alight Motion)",
- "category": "3d",
+ "category": "blur",
  "suite": "Alight Motion",
  "description": "Applies Box Blur to the layer.",
  "params": [

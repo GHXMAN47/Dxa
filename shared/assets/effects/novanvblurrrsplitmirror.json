@@ -25,7 +25,7 @@
   },
   {
    "id": "softness",
-   "label": "Suavidade do corte",
+   "label": "Softness of corte",
    "type": "float",
    "default": 0.004,
    "min": 0.0,

@@ -1,7 +1,7 @@
 {
  "id": "novamblooksrangedsaturation",
  "name": "Looks: Ranged Saturation (Red Giant)",
- "category": "color",
+ "category": "mbl",
  "suite": "Red Giant",
  "description": "Magic Bullet Looks' Ranged Saturation tool: one saturation for the shadows, one for the midtones and one for the highlights, with each range's threshold.",
  "params": [

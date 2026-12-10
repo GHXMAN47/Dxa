@@ -1,7 +1,7 @@
 {
  "id": "novaumedgeoutline",
  "name": "Edge Outline (Ultra Motion) [um-edge-outline]",
- "category": "glow",
+ "category": "drawing",
  "suite": "Ultra Motion",
  "description": "Luma Sobel — black line over an optional solid color.",
  "params": [
@@ -16,7 +16,7 @@
   },
   {
    "id": "thickness",
-   "label": "Espessura",
+   "label": "Thickness",
    "type": "float",
    "default": 1.0,
    "min": 0.5,
@@ -25,7 +25,7 @@
   },
   {
    "id": "lineColor",
-   "label": "Cor da linha",
+   "label": "Color of Line",
    "type": "color",
    "default": "#ff000000"
   },

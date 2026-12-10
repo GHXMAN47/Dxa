@@ -1,7 +1,7 @@
 {
  "id": "novasapphiretimewarprgb",
  "name": "S_TimeWarpRGB (Boris FX)",
- "category": "glitch",
+ "category": "time",
  "suite": "Boris FX",
  "description": "Each color channel from a different frame: R, G and B delayed in time, for glitch and colored trails. Lightweight version.",
  "params": [

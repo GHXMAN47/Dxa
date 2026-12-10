@@ -1,7 +1,7 @@
 {
  "id": "novaumledgrid",
  "name": "LED Grid (Ultra Motion)",
- "category": "repeat",
+ "category": "generate",
  "suite": "Ultra Motion",
  "description": "Turns the image into an LED panel — pixel + glow + gap.",
  "params": [
@@ -25,7 +25,7 @@
   },
   {
    "id": "glow",
-   "label": "Brilho",
+   "label": "Brightness",
    "type": "float",
    "default": 0.8,
    "min": 0.0,

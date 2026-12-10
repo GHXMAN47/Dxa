@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "amount",
-   "label": "Força",
+   "label": "Strength",
    "type": "float",
    "default": 0.015,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 4.0,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "frequency",
-   "label": "Frequência",
+   "label": "Frequency",
    "type": "float",
    "default": 6.0,
    "min": 1.0,
@@ -36,5 +36,8 @@
  "novaId": "nova.effect.capcut.wiggle",
  "novaSourceSha256": "7aa6eac12123d38b660cf9f0f0406c3a71c386cd226cb6648ce855f3ed46dc37",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float amount;\nuniform float speed;\nuniform float frequency;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)));\nuv.x+=sin(uv.y*frequency+time*speed)*amount;\nuv.y+=cos(uv.x*frequency*0.9+time*speed*0.85)*amount;\n{\nfloat4 _nova_out=clamp(float4(unpremul(image.eval(clamp((clamp(uv, float2(0.0), float2(1.0)))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
- "thumbnail": "thumb/novacapcutwiggle.webp"
+ "thumbnail": "thumb/novacapcutwiggle.webp",
+ "also": [
+  "capcut"
+ ]
 }

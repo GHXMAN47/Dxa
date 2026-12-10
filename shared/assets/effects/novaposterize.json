@@ -1,13 +1,13 @@
 {
  "id": "novaposterize",
  "name": "Posterize",
- "category": "color",
+ "category": "stylize",
  "suite": "Nova",
  "description": "Reduces the number of colour levels.",
  "params": [
   {
    "id": "levels",
-   "label": "Níveis",
+   "label": "Levels",
    "type": "float",
    "default": 6.0,
    "min": 2.0,

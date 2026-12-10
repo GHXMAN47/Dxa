@@ -1,13 +1,13 @@
 {
  "id": "novaumdreamyglow",
  "name": "Dreamy Glow (Ultra Motion)",
- "category": "glow",
+ "category": "color",
  "suite": "Ultra Motion",
  "description": "Soft pink bloom — dreamlike atmosphere.",
  "params": [
   {
    "id": "radius",
-   "label": "Raio",
+   "label": "Radius",
    "type": "float",
    "default": 0.025,
    "min": 0.005,
@@ -16,7 +16,7 @@
   },
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.7,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "tint",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffffc8e6"
   }

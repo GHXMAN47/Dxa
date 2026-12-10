@@ -1,7 +1,7 @@
 {
  "id": "novatojifbmtimedisplacefade",
  "name": "FBM Time Displace Fade",
- "category": "time",
+ "category": "opacity",
  "suite": "Nova",
  "description": "FBM-driven horizontal/vertical displacement over time with procedural fade mask.",
  "params": [

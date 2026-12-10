@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 1.0,
    "min": -1.0,
@@ -20,19 +20,19 @@
    "type": "choice",
    "default": 2,
    "options": [
-    "Animação",
-    "Conteúdo do vídeo",
-    "Híbrido"
+    "Animation",
+    "Source 2",
+    "Source 3"
    ]
   },
   {
    "id": "vectorQuality",
-   "label": "Qualidade",
+   "label": "Quality",
    "type": "choice",
    "default": 1,
    "options": [
     "Rascunho",
-    "Média",
+    "Vector Quality 2",
     "Alta"
    ]
   },
@@ -69,7 +69,7 @@
   },
   {
    "id": "useDepth",
-   "label": "Profundidade",
+   "label": "Depth",
    "type": "choice",
    "default": 0,
    "options": [

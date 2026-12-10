@@ -13,7 +13,7 @@
   },
   {
    "id": "highlightColor",
-   "label": "Luzes",
+   "label": "Lights",
    "type": "color",
    "default": "#ffff6b6b"
   },

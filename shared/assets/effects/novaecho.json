@@ -16,7 +16,7 @@
   },
   {
    "id": "gap",
-   "label": "Quadros entre um e outro",
+   "label": "Frames between um and outro",
    "type": "float",
    "default": 2.0,
    "min": 1.0,
@@ -38,8 +38,8 @@
    "type": "choice",
    "default": 0,
    "options": [
-    "Por trás",
-    "Somar luz",
+    "Mode 1",
+    "Somar Light",
     "Mais claro"
    ]
   },

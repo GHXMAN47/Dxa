@@ -1,7 +1,7 @@
 {
  "id": "novaaebeam",
  "name": "Beam (After Effects)",
- "category": "procedural",
+ "category": "generate",
  "suite": "After Effects",
  "description": "AE's Beam: segment between two points with inside/outside colors and softness. EXACT.",
  "params": [

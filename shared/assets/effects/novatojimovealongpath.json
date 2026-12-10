@@ -1,7 +1,7 @@
 {
  "id": "novatojimovealongpath",
  "name": "Move Along Path (Alight Motion) [toji-move-along-path]",
- "category": "3d",
+ "category": "transform",
  "suite": "Alight Motion",
  "description": "Applies Movealongpath to the layer.",
  "params": [

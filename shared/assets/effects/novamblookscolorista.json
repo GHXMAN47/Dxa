@@ -1,7 +1,7 @@
 {
  "id": "novamblookscolorista",
  "name": "Looks: Colorista (Red Giant)",
- "category": "color",
+ "category": "mbl",
  "suite": "Red Giant",
  "description": "Magic Bullet Looks' Colorista tool: exposure, shadows/midtones/highlights wheels, temperature and tint, HSL for 8 colors, hue rotation, saturation, contrast, curves and saturation by luma.",
  "params": [

@@ -1,7 +1,7 @@
 {
  "id": "novatojipulsate",
  "name": "Pulse Size (Alight Motion) [toji-pulsate]",
- "category": "3d",
+ "category": "transform",
  "suite": "Alight Motion",
  "description": "Applies Pulsate to the layer.",
  "params": [

@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "distancia",
-   "label": "Distância",
+   "label": "Distance",
    "type": "float",
    "default": 0.03,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "opacity",
-   "label": "Opacidade",
+   "label": "Opacity",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -27,5 +27,8 @@
  "novaId": "nova.effect.capcut.echo.triple",
  "novaSourceSha256": "01f01e7f405723ced6ef573f5bdb5c19e88b0b6487c3603c9d8604c60a1a9393",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float distancia;\nuniform float opacity;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat4 base=float4(unpremul(image.eval(clamp((uv)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat4 e1=float4(unpremul(image.eval(clamp((clamp(uv+float2(distancia, 0.0), float2(0.0), float2(1.0)))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat4 e2=float4(unpremul(image.eval(clamp((clamp(uv+float2(-distancia, 0.0), float2(0.0), float2(1.0)))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat4 e3=float4(unpremul(image.eval(clamp((clamp(uv+float2(0.0, distancia), float2(0.0), float2(1.0)))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat3 col=base.rgb+(e1.rgb+e2.rgb+e3.rgb)*opacity/3.0;\ncol/=float3(1.0+opacity);\n{\nfloat4 _nova_out=clamp(float4(col, base.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
- "thumbnail": "thumb/novacapcutechotriple.webp"
+ "thumbnail": "thumb/novacapcutechotriple.webp",
+ "also": [
+  "capcut"
+ ]
 }

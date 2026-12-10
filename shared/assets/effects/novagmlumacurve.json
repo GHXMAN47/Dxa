@@ -1,7 +1,7 @@
 {
  "id": "novagmlumacurve",
  "name": "Luma Curve (Gold Motion)",
- "category": "color",
+ "category": "stylize",
  "suite": "Gold Motion",
  "description": "Exposure, contrast, gamma, lift and gain in one pass. The precise tonal control effect.",
  "params": [

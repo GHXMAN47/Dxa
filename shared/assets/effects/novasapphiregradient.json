@@ -1,7 +1,7 @@
 {
  "id": "novasapphiregradient",
  "name": "S_Gradient (Boris FX)",
- "category": "procedural",
+ "category": "generate",
  "suite": "Boris FX",
  "description": "Sapphire's Gradient: a linear ramp between two points and two colours, with smooth curve, noise and combine modes.",
  "params": [

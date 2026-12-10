@@ -1,7 +1,7 @@
 {
  "id": "novaaelumakey",
  "name": "Luma Key (After Effects)",
- "category": "color",
+ "category": "keying",
  "suite": "After Effects",
  "description": "AE's Luma Key: Rec. 601 luminance key with 4 modes and tolerance/softness. EXACT.",
  "params": [

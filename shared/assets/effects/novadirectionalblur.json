@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "angle",
-   "label": "Direção",
+   "label": "Direction",
    "type": "angle",
    "default": 0.0,
    "min": -180.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "quality",
-   "label": "Amostras",
+   "label": "Samples",
    "type": "float",
    "default": 48.0,
    "min": 2.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "trail",
-   "label": "Rastro para um lado só",
+   "label": "Trail",
    "type": "switch",
    "default": false
   }

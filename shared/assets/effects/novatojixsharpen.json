@@ -1,7 +1,7 @@
 {
  "id": "novatojixsharpen",
  "name": "Sharpen pro (Alight Motion)",
- "category": "blur",
+ "category": "color",
  "suite": "Alight Motion",
  "description": "Bilateral denoise followed by unsharp mask. Port of Gemini's Shadertoy.",
  "params": [

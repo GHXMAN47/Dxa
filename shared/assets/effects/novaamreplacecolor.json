@@ -7,13 +7,13 @@
  "params": [
   {
    "id": "oldcolor",
-   "label": "Substituir Cor",
+   "label": "Substituir Color",
    "type": "color",
    "default": "#ffff0000"
   },
   {
    "id": "newcolor",
-   "label": "Nova cor",
+   "label": "Nova Color",
    "type": "color",
    "default": "#ff0000ff"
   },
@@ -37,7 +37,7 @@
   },
   {
    "id": "alpha",
-   "label": "Alfa",
+   "label": "Alpha",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -46,7 +46,7 @@
   },
   {
    "id": "lockLuminance",
-   "label": "Luminância de Bloqueio",
+   "label": "Luminance of Bloqueio",
    "type": "switch",
    "default": false
   }

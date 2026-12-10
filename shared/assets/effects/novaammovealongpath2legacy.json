@@ -16,7 +16,7 @@
   },
   {
    "id": "angle",
-   "label": "Orientação",
+   "label": "Orientation",
    "type": "angle",
    "default": 0.0,
    "min": -1800.0,
@@ -31,7 +31,7 @@
   },
   {
    "id": "inset",
-   "label": "Inserção/Desvio",
+   "label": "Inset",
    "type": "float",
    "default": 0.0,
    "min": -500.0,
@@ -40,7 +40,7 @@
   },
   {
    "id": "offset",
-   "label": "Deslocamento",
+   "label": "Offset",
    "type": "point",
    "default": [
     0.0,

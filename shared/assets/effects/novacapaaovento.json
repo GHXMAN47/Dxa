@@ -34,7 +34,7 @@
   },
   {
    "id": "forca",
-   "label": "Força",
+   "label": "Strength",
    "type": "float",
    "default": 100.0,
    "min": 0.0,

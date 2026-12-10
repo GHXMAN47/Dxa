@@ -1,7 +1,7 @@
 {
  "id": "novaaegrid",
  "name": "Grid (After Effects)",
- "category": "repeat",
+ "category": "generate",
  "suite": "After Effects",
  "description": "AE's Grid: horizontal and vertical lines with size, border width and feathering. EXACT.",
  "params": [

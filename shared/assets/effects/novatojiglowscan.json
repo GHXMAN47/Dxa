@@ -1,7 +1,7 @@
 {
  "id": "novatojiglowscan",
  "name": "Glow Scan (Alight Motion) [toji-glowscan]",
- "category": "glow",
+ "category": "drawing",
  "suite": "Alight Motion",
  "description": "Applies Glowscan to the layer.",
  "params": [

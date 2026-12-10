@@ -1,7 +1,7 @@
 {
  "id": "novasapphiredigitaldamage",
  "name": "S_DigitalDamage (Boris FX)",
- "category": "glitch",
+ "category": "distort",
  "suite": "Boris FX",
  "description": "Sapphire's Digital Damage: macroblocking, chroma smear and block loss — DIGITAL video artifacts (bad streaming). APPROXIMATE.",
  "params": [

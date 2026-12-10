@@ -1,7 +1,7 @@
 {
  "id": "novashatter",
  "name": "Shatter (After Effects) [shatter]",
- "category": "3d",
+ "category": "distort",
  "suite": "After Effects",
  "description": "Explodes the layer into extruded 3D pieces — glass, bricks, puzzle — with forces, physics and lighting.",
  "params": [
@@ -18,7 +18,7 @@
   },
   {
    "id": "reverse",
-   "label": "Ao contrário (os pedaços voltam)",
+   "label": "Reverse",
    "type": "switch",
    "default": false
   },
@@ -305,7 +305,7 @@
   },
   {
    "id": "seed",
-   "label": "Semente",
+   "label": "Seed",
    "type": "float",
    "default": 0.0,
    "min": 0.0,

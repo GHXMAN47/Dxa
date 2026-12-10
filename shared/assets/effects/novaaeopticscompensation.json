@@ -1,7 +1,7 @@
 {
  "id": "novaaeopticscompensation",
  "name": "Optics Compensation (AE)",
- "category": "3d",
+ "category": "distort",
  "suite": "After Effects",
  "description": "After Effects' Optics Compensation: adds or removes lens distortion by field of view (FOV).",
  "params": [

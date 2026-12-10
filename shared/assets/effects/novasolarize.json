@@ -16,7 +16,7 @@
   },
   {
    "id": "softness",
-   "label": "Suavidade da emenda",
+   "label": "Softness of emenda",
    "type": "float",
    "default": 0.15,
    "min": 0.001,
@@ -29,11 +29,11 @@
    "type": "choice",
    "default": 0,
    "options": [
-    "Luminância",
-    "Cada canal",
-    "Vermelho",
-    "Verde",
-    "Azul"
+    "Luminance",
+    "Each Channel",
+    "Red",
+    "Green",
+    "Blue"
    ]
   }
  ],

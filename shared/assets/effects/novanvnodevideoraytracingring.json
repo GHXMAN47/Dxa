@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoraytracingring",
  "name": "Raytracing Ring (NV)",
- "category": "stylize",
+ "category": "3d",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/RayTracing_ring', decompiled do bundle .unity3d.",
  "params": [

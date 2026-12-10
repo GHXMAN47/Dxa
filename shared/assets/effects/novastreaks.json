@@ -1,7 +1,7 @@
 {
  "id": "novastreaks",
  "name": "Streaks",
- "category": "blur",
+ "category": "stylize",
  "suite": "Nova",
  "description": "Streaks light from the bright parts of the image — linear, spin or zoom.",
  "params": [
@@ -18,7 +18,7 @@
   },
   {
    "id": "center",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.5,
@@ -30,7 +30,7 @@
   },
   {
    "id": "angle",
-   "label": "Direção (linear)",
+   "label": "Direction (linear)",
    "type": "angle",
    "default": 0.0,
    "min": -90.0,
@@ -39,7 +39,7 @@
   },
   {
    "id": "threshold",
-   "label": "Threshold de brilho",
+   "label": "Threshold of Brightness",
    "type": "float",
    "default": 0.75,
    "min": 0.0,
@@ -48,7 +48,7 @@
   },
   {
    "id": "strength",
-   "label": "Intensidade do rastro",
+   "label": "Intensity of Trail",
    "type": "float",
    "default": 0.4,
    "min": 0.0,
@@ -57,7 +57,7 @@
   },
   {
    "id": "quality",
-   "label": "Amostras",
+   "label": "Samples",
    "type": "float",
    "default": 48.0,
    "min": 4.0,
@@ -75,7 +75,7 @@
   },
   {
    "id": "streakColor",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffffffff"
   }

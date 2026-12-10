@@ -3,7 +3,7 @@
  "name": "Effect Stylize Lightstreak (NV)",
  "category": "stylize",
  "suite": "Node Video",
- "description": "Rastros de luz horizontais saindo das partes claras (o Light Streak do Node Video).",
+ "description": "Trails of Light horizontais saindo of partes Bright (the Light Streak of Node Video).",
  "params": [
   {
    "id": "_threshold",

@@ -1,7 +1,7 @@
 {
  "id": "novaaealphafrommaxcolor",
  "name": "Alpha from Max Color (After Effects)",
- "category": "color",
+ "category": "keying",
  "suite": "After Effects",
  "description": "Builds alpha from the brightest channel (max(R,G,B)), AE-style for black backgrounds. EXACT.",
  "params": [

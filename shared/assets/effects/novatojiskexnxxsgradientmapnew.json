@@ -1,7 +1,7 @@
 {
  "id": "novatojiskexnxxsgradientmapnew",
  "name": "[X] Gradient Map+ (Alight Motion)",
- "category": "procedural",
+ "category": "generate",
  "suite": "Alight Motion",
  "description": "Applies Gradient Map to the layer.",
  "params": [

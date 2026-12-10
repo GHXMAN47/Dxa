@@ -1,7 +1,7 @@
 {
  "id": "novatojitextspacing",
  "name": "Text Spacing (Alight Motion)",
- "category": "stylize",
+ "category": "text",
  "suite": "Alight Motion",
  "description": "Applies Textspacing to the layer.",
  "params": [

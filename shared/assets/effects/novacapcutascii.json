@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "p_size",
-   "label": "Tamanho",
+   "label": "Size",
    "type": "float",
    "default": 80.0,
    "min": 20.0,
@@ -18,5 +18,8 @@
  "novaId": "nova.effect.capcut.ascii",
  "novaSourceSha256": "3c7a1a94a2a32d5dbc482259488fda6c0d73340f91a2b7b4a55d34bad2468d69",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float p_size;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 grid=float2(p_size, p_size*size.y/size.x);\nfloat2 cell=floor((coord/max(size, float2(1.0)))*grid);\nfloat2 inner=fract((coord/max(size, float2(1.0)))*grid);\nfloat4 avg=float4(unpremul(image.eval(clamp(((cell+0.5)/grid)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat y=dot(avg.rgb, float3(0.299, 0.587, 0.114));\nfloat v=0.0;\nif(y>0.2)v=smoothstep(0.4, 0.3, distance(inner, float2(0.5)));\nif(y>0.4)v=max(v, step(0.4, 1.0-abs(inner.y-0.5)*2.0)*step(0.1, inner.x)*step(inner.x, 0.9));\nif(y>0.6)v=max(v, step(0.1, 1.0-abs(inner.x-inner.y)-0.1)+step(0.1, 1.0-abs(1.0-inner.x-inner.y)-0.1));\nif(y>0.8)v=1.0;\n{\nfloat4 _nova_out=clamp(float4(float3(v), avg.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
- "thumbnail": "thumb/novacapcutascii.webp"
+ "thumbnail": "thumb/novacapcutascii.webp",
+ "also": [
+  "capcut"
+ ]
 }

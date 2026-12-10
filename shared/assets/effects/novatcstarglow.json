@@ -1,7 +1,7 @@
 {
  "id": "novatcstarglow",
  "name": "Starglow (Red Giant)",
- "category": "glow",
+ "category": "color",
  "suite": "Red Giant",
  "description": "Star-shaped glow with eight light streaks from the bright spots. Inspired by Trapcode Starglow.",
  "params": [

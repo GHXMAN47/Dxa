@@ -1,7 +1,7 @@
 {
  "id": "novatojisshake",
  "name": "S_shake (Alight Motion)",
- "category": "3d",
+ "category": "transform",
  "suite": "Alight Motion",
  "description": "Advanced shake with per-axis random and wave components, wrap modes, seed, global angle, and optional motion blur.",
  "params": [

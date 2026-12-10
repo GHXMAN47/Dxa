@@ -1,7 +1,7 @@
 {
  "id": "novabcchalftone",
  "name": "BCC Halftone (Boris FX)",
- "category": "procedural",
+ "category": "stylize",
  "suite": "Boris FX",
  "description": "BCC-style halftone: dots, squares or lines in B&W, RGB, CMY or CMYK, like print.",
  "params": [

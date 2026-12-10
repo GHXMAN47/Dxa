@@ -7,13 +7,13 @@
  "params": [
   {
    "id": "paperColor",
-   "label": "Cor do papel",
+   "label": "Color of papel",
    "type": "color",
    "default": "#f5f0e0ff"
   },
   {
    "id": "inkColor",
-   "label": "Cor do traço",
+   "label": "Ink Color",
    "type": "color",
    "default": "#1a1a1aff"
   },
@@ -28,7 +28,7 @@
   },
   {
    "id": "thickness",
-   "label": "Espessura",
+   "label": "Thickness",
    "type": "float",
    "default": 0.7,
    "min": 0.1,
@@ -37,7 +37,7 @@
   },
   {
    "id": "strength",
-   "label": "Mistura",
+   "label": "Mix",
    "type": "float",
    "default": 1.0,
    "min": 0.0,

@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "amount",
-   "label": "Distância",
+   "label": "Distance",
    "type": "float",
    "default": 6.0,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "angle",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "float",
    "default": 0.0,
    "min": -180.0,

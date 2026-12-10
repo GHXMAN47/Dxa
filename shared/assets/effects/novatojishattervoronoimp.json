@@ -1,9 +1,9 @@
 {
  "id": "novatojishattervoronoimp",
  "name": "Shatter (Voronoi MP)",
- "category": "procedural",
+ "category": "keying",
  "suite": "Alight Motion",
- "description": "After Effects‑style shatter using procedural Voronoi cells with edge glow.",
+ "description": "After Effects-style shatter using procedural Voronoi cells with edge glow.",
  "params": [
   {
    "id": "progress",

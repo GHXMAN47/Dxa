@@ -1,7 +1,7 @@
 {
  "id": "novamblooks",
  "name": "Magic Bullet Looks (Red Giant)",
- "category": "color",
+ "category": "mbl",
  "suite": "Red Giant",
  "description": "Red Giant's Magic Bullet Looks: the head of a Look. Its tools follow it in the list; this holds the AE effect's Strength.",
  "params": [

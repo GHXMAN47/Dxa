@@ -1,7 +1,7 @@
 {
  "id": "novamblooksliftgammagain",
  "name": "Looks: Lift-Gamma-Gain (Red Giant)",
- "category": "color",
+ "category": "mbl",
  "suite": "Red Giant",
  "description": "Magic Bullet Looks' Lift-Gamma-Gain tool: the three color wheels (shadows, midtones and highlights) per channel, with strength and exposure compensation.",
  "params": [

@@ -1,7 +1,7 @@
 {
  "id": "novabccraysripply",
  "name": "BCC Rays Ripply (Boris FX)",
- "category": "glow",
+ "category": "procedural",
  "suite": "Boris FX",
  "description": "BCC's Rays Ripply: god rays from a point with radial rippling. APPROXIMATE.",
  "params": [

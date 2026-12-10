@@ -1,7 +1,7 @@
 {
  "id": "novasapphirehalftonecolor",
  "name": "S_HalfToneColor (Boris FX)",
- "category": "procedural",
+ "category": "color",
  "suite": "Boris FX",
  "description": "Sapphire's Half Tone Color: each channel of the image becomes a dot screen, as in After Effects.",
  "params": [

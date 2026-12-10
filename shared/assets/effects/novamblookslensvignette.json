@@ -1,7 +1,7 @@
 {
  "id": "novamblookslensvignette",
  "name": "Looks: Lens Vignette (Red Giant)",
- "category": "color",
+ "category": "mbl",
  "suite": "Red Giant",
  "description": "Magic Bullet Looks' Lens Vignette tool: a lens's edge darkening, protecting the highlights.",
  "params": [

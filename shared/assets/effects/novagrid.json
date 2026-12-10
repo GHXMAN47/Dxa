@@ -1,13 +1,13 @@
 {
  "id": "novagrid",
  "name": "Grid",
- "category": "repeat",
+ "category": "generate",
  "suite": "Nova",
  "description": "A generated grid, with spacing and line width.",
  "params": [
   {
    "id": "gridOnly",
-   "label": "Só a grade (esconde a camada)",
+   "label": "Grid Only",
    "type": "switch",
    "default": true
   },
@@ -25,7 +25,7 @@
   },
   {
    "id": "cells",
-   "label": "Divisões na largura",
+   "label": "Cells",
    "type": "float",
    "default": 10.0,
    "min": 1.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "thickness",
-   "label": "Espessura",
+   "label": "Thickness",
    "type": "float",
    "default": 2.0,
    "min": 0.5,
@@ -43,7 +43,7 @@
   },
   {
    "id": "subdivisions",
-   "label": "Subdivisões",
+   "label": "Subdivisions",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -52,7 +52,7 @@
   },
   {
    "id": "subOpacity",
-   "label": "Opacidade das subdivisões",
+   "label": "Sub Opacity",
    "type": "float",
    "default": 0.35,
    "min": 0.0,
@@ -61,7 +61,7 @@
   },
   {
    "id": "lineColor",
-   "label": "Cor da linha",
+   "label": "Color of Line",
    "type": "color",
    "default": "#ff7aa2f7"
   }

@@ -1,7 +1,7 @@
 {
  "id": "novatojiswarppuff",
  "name": "Warp Puff (Boris FX)",
- "category": "procedural",
+ "category": "distort",
  "suite": "Boris FX",
  "description": "Distorts an image based on its own luminance gradient, creating 'puff' or 'shrivel' effects near bright areas.",
  "params": [

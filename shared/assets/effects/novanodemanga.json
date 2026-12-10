@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 2.0,
    "min": -100.0,

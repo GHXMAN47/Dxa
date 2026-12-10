@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "scale",
-   "label": "Escala",
+   "label": "Scale",
    "type": "float",
    "default": 30.0,
    "min": 5.0,

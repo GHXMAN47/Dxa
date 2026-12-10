@@ -1,7 +1,7 @@
 {
  "id": "novaaeellipse",
  "name": "Ellipse (After Effects)",
- "category": "procedural",
+ "category": "generate",
  "suite": "After Effects",
  "description": "AE's Ellipse: Rx x Ry ellipse with feather, Circle's sibling. EXACT.",
  "params": [

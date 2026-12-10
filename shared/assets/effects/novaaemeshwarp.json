@@ -1,7 +1,7 @@
 {
  "id": "novaaemeshwarp",
  "name": "Mesh Warp (AE)",
- "category": "repeat",
+ "category": "distort",
  "suite": "After Effects",
  "description": "After Effects' Mesh Warp: a Bézier grid over the layer; dragging its points and handles warps the image, matching AE.",
  "params": [

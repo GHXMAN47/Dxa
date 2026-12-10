@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideorendercommandtexturetransform",
  "name": "Rendercommand Texture Transform (NV)",
- "category": "stylize",
+ "category": "transform",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/RenderCommand_texture_transform', decompiled do bundle .unity3d.",
  "params": [

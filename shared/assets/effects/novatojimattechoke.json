@@ -1,7 +1,7 @@
 {
  "id": "novatojimattechoke",
  "name": "Matte Choker (Alight Motion)",
- "category": "color",
+ "category": "keying",
  "suite": "Alight Motion",
  "description": "Applies Mattechoke to the layer.",
  "params": [

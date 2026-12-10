@@ -1,7 +1,7 @@
 {
  "id": "novabccclouds",
  "name": "BCC Clouds (Boris FX)",
- "category": "procedural",
+ "category": "generate",
  "suite": "Boris FX",
  "description": "BCC's Clouds: cloud generator with color stops, evolution and wind. APPROXIMATE.",
  "params": [

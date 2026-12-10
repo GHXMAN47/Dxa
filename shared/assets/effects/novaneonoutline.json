@@ -1,19 +1,19 @@
 {
  "id": "novaneonoutline",
  "name": "Neon Outline",
- "category": "glow",
+ "category": "drawing",
  "suite": "Nova",
  "description": "Sobel edge detection turned into a glowing neon sign.",
  "params": [
   {
    "id": "tubeColor",
-   "label": "Cor do neon",
+   "label": "Color of neon",
    "type": "color",
    "default": "#ff55ddff"
   },
   {
    "id": "edgeStrength",
-   "label": "Força da borda",
+   "label": "Strength of Edge",
    "type": "float",
    "default": 2.0,
    "min": 0.1,
@@ -31,7 +31,7 @@
   },
   {
    "id": "haloStrength",
-   "label": "Intensidade do halo",
+   "label": "Intensity of halo",
    "type": "float",
    "default": 1.5,
    "min": 0.0,

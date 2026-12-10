@@ -1,13 +1,13 @@
 {
  "id": "novaumbevellightsweep",
  "name": "Bevel + Light Sweep (Ultra Motion)",
- "category": "glow",
+ "category": "color",
  "suite": "Ultra Motion",
  "description": "Soft bevel on edges + light sweep across the layer.",
  "params": [
   {
    "id": "radius",
-   "label": "Raio Bisel",
+   "label": "Radius Bevel",
    "type": "float",
    "default": 0.01,
    "min": 0.002,
@@ -16,7 +16,7 @@
   },
   {
    "id": "bevel",
-   "label": "Intensidade Bisel",
+   "label": "Intensity Bevel",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 0.3,
    "min": 0.0,
@@ -43,7 +43,7 @@
   },
   {
    "id": "width",
-   "label": "Largura Faixa",
+   "label": "Width Band",
    "type": "float",
    "default": 0.1,
    "min": 0.02,

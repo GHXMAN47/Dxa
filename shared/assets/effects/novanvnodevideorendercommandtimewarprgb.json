@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideorendercommandtimewarprgb",
  "name": "Time Warp RGB (NV)",
- "category": "glitch",
+ "category": "time",
  "suite": "Node Video",
  "description": "Each color channel of the layer from a different frame: R, G and B shifted in time (Node Video).",
  "params": [

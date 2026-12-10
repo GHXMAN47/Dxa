@@ -1,13 +1,13 @@
 {
  "id": "novaumrainbowflares",
  "name": "Rainbow Flares (Ultra Motion)",
- "category": "glitch",
+ "category": "generate",
  "suite": "Ultra Motion",
  "description": "Colored discs offset from the source — spectral flare.",
  "params": [
   {
    "id": "source",
-   "label": "Fonte",
+   "label": "Font",
    "type": "point",
    "default": [
     0.3,
@@ -19,7 +19,7 @@
   },
   {
    "id": "spacing",
-   "label": "Espaçamento",
+   "label": "Spacing",
    "type": "float",
    "default": 0.15,
    "min": 0.0,
@@ -28,7 +28,7 @@
   },
   {
    "id": "p_size",
-   "label": "Tamanho",
+   "label": "Size",
    "type": "float",
    "default": 0.08,
    "min": 0.01,
@@ -37,7 +37,7 @@
   },
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.5,
    "min": 0.0,

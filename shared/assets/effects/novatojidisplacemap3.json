@@ -1,7 +1,7 @@
 {
  "id": "novatojidisplacemap3",
  "name": "Displacement Map (Alight Motion) [toji-displacemap3]",
- "category": "glitch",
+ "category": "distort",
  "suite": "Alight Motion",
  "description": "Applies Displacemap to the layer.",
  "params": [

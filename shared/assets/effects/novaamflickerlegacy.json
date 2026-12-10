@@ -1,13 +1,13 @@
 {
  "id": "novaamflickerlegacy",
  "name": "Flicker (legacy)",
- "category": "time",
+ "category": "opacity",
  "suite": "Alight Motion",
  "description": "Alight Motion's old Flicker, from projects made before its current version.",
  "params": [
   {
    "id": "freq",
-   "label": "Frequência",
+   "label": "Frequency",
    "type": "float",
    "default": 7.0,
    "min": 0.05,
@@ -16,7 +16,7 @@
   },
   {
    "id": "mag",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.75,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "seed",
-   "label": "Semente",
+   "label": "Seed",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -38,8 +38,8 @@
    "type": "choice",
    "default": 0,
    "options": [
-    "Tempo",
-    "Posição"
+    "Time",
+    "Position"
    ]
   }
  ],

@@ -1,9 +1,9 @@
 {
  "id": "novatojifisheye",
- "name": "Fisheye / Anti‑Fisheye (Alight Motion)",
+ "name": "Fisheye / Anti-Fisheye (Alight Motion)",
  "category": "distort",
  "suite": "Alight Motion",
- "description": "Barrel (fisheye) and pincushion (anti‑fisheye) distortion with center and circular correction.",
+ "description": "Barrel (fisheye) and pincushion (anti-fisheye) distortion with center and circular correction.",
  "params": [
   {
    "id": "power",

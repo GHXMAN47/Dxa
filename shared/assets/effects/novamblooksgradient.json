@@ -1,7 +1,7 @@
 {
  "id": "novamblooksgradient",
  "name": "Looks: Gradient (Red Giant)",
- "category": "procedural",
+ "category": "mbl",
  "suite": "Red Giant",
  "description": "Magic Bullet Looks' Gradient tool: a color gradient along a line, like a graduated filter in front of the lens.",
  "params": [

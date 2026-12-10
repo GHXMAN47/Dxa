@@ -1,7 +1,7 @@
 {
  "id": "novamblooks2stripprocess",
  "name": "Looks: 2-Strip Process (Red Giant)",
- "category": "color",
+ "category": "mbl",
  "suite": "Red Giant",
  "description": "Magic Bullet Looks' 2-Strip Process tool: two-strip Technicolor — red stays, while green and blue become a single color.",
  "params": [

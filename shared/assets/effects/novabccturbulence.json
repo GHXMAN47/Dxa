@@ -1,7 +1,7 @@
 {
  "id": "novabccturbulence",
  "name": "BCC Turbulence (Boris FX)",
- "category": "procedural",
+ "category": "generate",
  "suite": "Boris FX",
  "description": "BCC's Turbulence: turbulent noise (fBm, 3 octaves) over the image. APPROXIMATE.",
  "params": [

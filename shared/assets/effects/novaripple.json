@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "center",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.5,
@@ -19,7 +19,7 @@
   },
   {
    "id": "amplitude",
-   "label": "Altura da onda",
+   "label": "Height of Wave",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -28,7 +28,7 @@
   },
   {
    "id": "frequency",
-   "label": "Quantidade de anéis",
+   "label": "Amount of Rings",
    "type": "float",
    "default": 40.0,
    "min": 2.0,
@@ -37,7 +37,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 1.0,
    "min": -6.0,

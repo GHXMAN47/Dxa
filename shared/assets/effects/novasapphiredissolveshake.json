@@ -1,7 +1,7 @@
 {
  "id": "novasapphiredissolveshake",
  "name": "S_DissolveShake (Boris FX)",
- "category": "time",
+ "category": "transition",
  "suite": "Boris FX",
  "description": "Sapphire's DissolveShake: the layer shakes while it dissolves out (or in) — the shake peaks mid-transition.",
  "params": [

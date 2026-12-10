@@ -10,8 +10,13 @@ import app.absentmotion.platform.Context
 import app.absentmotion.platform.Uri
 import app.absentmotion.compat.EffectMigration
 import app.absentmotion.compat.FlaPart
+import app.absentmotion.compat.convertNovaPresetToScene
+import app.absentmotion.compat.convertNovaProjectToScene
 import app.absentmotion.compat.flaPicture
 import app.absentmotion.compat.flaSound
+import app.absentmotion.compat.isNovaPresetXml
+import app.absentmotion.compat.isNovaProjectXml
+import app.absentmotion.compat.parseNovaJsonPresetScene
 import app.absentmotion.compat.readFla
 import app.absentmotion.effects.AddedEffectBundleLimit
 import app.absentmotion.effects.AddedEffectMaxBytes
@@ -69,6 +74,7 @@ data class ImportReport(
     val template: Boolean = false,
     val community: CommunityInfo? = null,
     val bundledEffects: Map<String, ByteArray> = emptyMap(),
+    val isPreset: Boolean = false,
 ) : Serializable
 
 class CommunityInfo(
@@ -108,6 +114,7 @@ class Importer(
     private val access: MediaAccess = MediaAccess.Unlimited,
     private val limits: ImportLimits = ImportLimits(),
     private val fonts: File? = null,
+    private val catalog: EffectCatalog? = null,
 ) {
     fun import(open: () -> InputStream?): List<ImportReport> = try {
         fun stream() = open() ?: throw ImportFailed(txt(R.string.library_err_no_data))
@@ -117,11 +124,19 @@ class Importer(
         else {
             if (isModel(head)) throw ImportFailed(txt(R.string.library_err_is_model))
             val start = head.toString(Charsets.UTF_8).removePrefix("\uFEFF").trimStart()
-            if (start.isNotEmpty() && !start.startsWith("<") && !start.startsWith("PROXY-CS5")) throw ImportFailed(txt(R.string.library_err_unsupported_type))
-            val text = stream().use { readText(it, MaxXml) }.removePrefix("\uFEFF")
-            if (text.startsWith("PROXY-CS5")) throw ImportFailed(txt(R.string.fla_err_xfl_alone))
-            if (!text.trimStart().startsWith("<")) throw ImportFailed(txt(R.string.library_err_unsupported_type))
-            listOf(add(store.newId(), check(text), emptyMap()))
+            if (start.startsWith("{") || start.startsWith("[")) {
+                val jsonText = stream().use { readText(it, MaxXml) }.removePrefix("\uFEFF").trim()
+                val presetScene = catalog?.let { parseNovaJsonPresetScene(jsonText, it) }
+                    ?: throw ImportFailed(txt(R.string.library_err_unsupported_type))
+                listOf(add(store.newId(), presetScene.node, emptyMap()).copy(isPreset = true))
+            } else {
+                if (start.isNotEmpty() && !start.startsWith("<") && !start.startsWith("PROXY-CS5")) throw ImportFailed(txt(R.string.library_err_unsupported_type))
+                val text = stream().use { readText(it, MaxXml) }.removePrefix("\uFEFF")
+                if (text.startsWith("PROXY-CS5")) throw ImportFailed(txt(R.string.fla_err_xfl_alone))
+                if (!text.trimStart().startsWith("<")) throw ImportFailed(txt(R.string.library_err_unsupported_type))
+                val (checkedRoot, isPreset) = checkOrConvertNova(text)
+                listOf(add(store.newId(), checkedRoot, emptyMap()).copy(isPreset = isPreset))
+            }
         }
     } catch (e: OutOfMemoryError) {
         throw ImportFailed(txt(R.string.crash_reason_memory))
@@ -170,9 +185,12 @@ class Importer(
             }
             if (sigs == null && links == null) {
                 if (files.any { leaf(it) == "DOMDocument.xml" }) return fromFla(open, files)
-                if (files.none { it.endsWith(".xml", ignoreCase = true) }) throw ImportFailed(txt(R.string.library_err_missing_manifest))
+                if (files.none { it.endsWith(".xml", ignoreCase = true) || it.endsWith(".nv", ignoreCase = true) || it.endsWith(".nvproj", ignoreCase = true) || it.endsWith(".json", ignoreCase = true) }) {
+                    throw ImportFailed(txt(R.string.library_err_missing_manifest))
+                }
                 bare = true
             }
+            val presetFlags = ArrayList<Boolean>()
             val declaredProject = projectEntry?.let { find(it, files) ?: throw ImportFailed(txt(R.string.library_err_package_project_missing)) }
             val mediaEntries = (links.orEmpty().values + sigs.orEmpty().values).mapNotNull { find(it, files) }.toSet()
             eachEntry(open, limits) { name, input ->
@@ -181,14 +199,36 @@ class Importer(
                     val bytes = input.readAtMost(cap + 1)
                     effectBytes += bytes.size.coerceAtMost(cap)
                     bundledEffects[name] = if (bytes.size <= cap && name !in bundledEffects) bytes else ByteArray(0)
-                } else if (name == declaredProject || declaredProject == null && name.endsWith(".xml", ignoreCase = true) && name !in mediaEntries) {
+                } else if (name == declaredProject || declaredProject == null && (name.endsWith(".xml", ignoreCase = true) || name.endsWith(".nv", ignoreCase = true) || name.endsWith(".nvproj", ignoreCase = true)) && name !in mediaEntries) {
                     val text = readText(input, MaxXml)
-                    val isScene = declaredProject != null || runCatching { XmlNode.parse(text.removePrefix("\uFEFF"), XmlNode.IMPORT_NODES).name == "scene" }.getOrDefault(false)
-                    if (isScene) {
+                    val parsedRoot = runCatching { XmlNode.parse(text.removePrefix("\uFEFF"), XmlNode.IMPORT_NODES) }.getOrNull()
+                    val isScene = declaredProject != null || parsedRoot?.name == "scene"
+                    val isNova = !isScene && parsedRoot != null && catalog != null && (isNovaProjectXml(parsedRoot) || isNovaPresetXml(parsedRoot))
+                    if (isScene || isNova) {
                         if (scenes.size >= limits.scenes) throw ImportFailed(txt(R.string.library_err_too_many_projects, limits.scenes.toString()))
-                        sceneText += text.length
+                        val finalXmlText = if (isNova) {
+                            val preset = isNovaPresetXml(parsedRoot!!)
+                            val scene = if (preset) convertNovaPresetToScene(parsedRoot, catalog!!) else convertNovaProjectToScene(parsedRoot, catalog!!)
+                            presetFlags += preset
+                            scene.toXml()
+                        } else {
+                            presetFlags += false
+                            text
+                        }
+                        sceneText += finalXmlText.length
                         if (sceneText > limits.sceneText) throw ImportFailed(txt(R.string.library_err_project_files_large))
-                        scenes += text
+                        scenes += finalXmlText
+                    }
+                } else if (declaredProject == null && bare && name.endsWith(".json", ignoreCase = true) && catalog != null) {
+                    val jsonText = readText(input, MaxXml).removePrefix("\uFEFF").trim()
+                    val presetScene = parseNovaJsonPresetScene(jsonText, catalog)
+                    if (presetScene != null) {
+                        if (scenes.size >= limits.scenes) throw ImportFailed(txt(R.string.library_err_too_many_projects, limits.scenes.toString()))
+                        val xml = presetScene.toXml()
+                        sceneText += xml.length
+                        if (sceneText > limits.sceneText) throw ImportFailed(txt(R.string.library_err_project_files_large))
+                        scenes += xml
+                        presetFlags += true
                     }
                 }
             }
@@ -235,7 +275,10 @@ class Importer(
                 }
             }
             val renamedFonts = localFonts.filter { (old, new) -> old != new }
-            scenes.indices.mapTo(saved) { add(ids[it], check(scenes[it]).let { root -> if (renamedFonts.isEmpty()) root else root.mapFonts(renamedFonts) }, moved[it]) }
+            scenes.indices.mapTo(saved) { i ->
+                val report = add(ids[i], check(scenes[i]).let { root -> if (renamedFonts.isEmpty()) root else root.mapFonts(renamedFonts) }, moved[i])
+                if (presetFlags.getOrElse(i) { false }) report.copy(isPreset = true) else report
+            }
             ids.forEach { File(store.mediaDir(it), ImportMarker).delete(); store.mediaDir(it).delete() }
             val shared = community?.takeIf { saved.size == 1 }?.let { CommunityInfo.read(it, communityFiles) }
             return if (!ours) saved.map { if (it.element || bare) it else it.copy(template = true) }
@@ -312,11 +355,25 @@ class Importer(
         }
     }
 
-    private fun check(text: String): XmlNode {
+    private fun checkOrConvertNova(text: String): Pair<XmlNode, Boolean> {
         val root = try { XmlNode.parse(text.removePrefix("\uFEFF"), XmlNode.IMPORT_NODES) } catch (e: Exception) { throw ImportFailed(txt(R.string.library_err_malformed_xml, e.message.toString())) }
+        if (root.name != "scene" && catalog != null) {
+            if (isNovaProjectXml(root)) {
+                val scene = convertNovaProjectToScene(root, catalog)
+                checkScene(scene.node)?.let { throw ImportFailed(it) }
+                return scene.node to false
+            }
+            if (isNovaPresetXml(root)) {
+                val scene = convertNovaPresetToScene(root, catalog)
+                checkScene(scene.node)?.let { throw ImportFailed(it) }
+                return scene.node to true
+            }
+        }
         checkScene(root)?.let { throw ImportFailed(it) }
-        return root
+        return root to (root["preset"] == "true")
     }
+
+    private fun check(text: String): XmlNode = checkOrConvertNova(text).first
 
     private fun add(id: String, root: XmlNode, moved: Map<String, String>, sections: List<Pair<UiText, List<UiText>>> = emptyList()): ImportReport {
         try {
@@ -513,6 +570,7 @@ class Importer(
                 relink = { MediaRelink.relink(context, it) },
                 migration = EffectMigration.read(context, catalog),
                 fonts = File(context.filesDir, "fonts/imported"),
+                catalog = catalog,
             )
         }
     }

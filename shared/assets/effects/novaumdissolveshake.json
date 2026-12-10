@@ -1,13 +1,13 @@
 {
  "id": "novaumdissolveshake",
  "name": "Dissolve Shake (Ultra Motion)",
- "category": "glitch",
+ "category": "transition",
  "suite": "Ultra Motion",
  "description": "Shake that dissolves pixels while shaking the image.",
  "params": [
   {
    "id": "amount",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.015,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 10.0,
    "min": 0.0,

@@ -1,7 +1,7 @@
 {
  "id": "novacccomposite",
  "name": "CC Composite (After Effects)",
- "category": "glow",
+ "category": "stylize",
  "suite": "After Effects",
  "description": "Composites the untouched layer with the result of the effects above it, with After Effects' modes.",
  "params": [

@@ -1,13 +1,13 @@
 {
  "id": "novaumadvancedshake",
  "name": "Advanced Shake (Ultra Motion)",
- "category": "3d",
+ "category": "transform",
  "suite": "Ultra Motion",
  "description": "Two-frequency shake plus rotation — stylized impact.",
  "params": [
   {
    "id": "amount",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.02,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "rot",
-   "label": "Giro máx.",
+   "label": "Rot",
    "type": "float",
    "default": 2.0,
    "min": 0.0,
@@ -43,7 +43,7 @@
   },
   {
    "id": "seed",
-   "label": "Semente",
+   "label": "Seed",
    "type": "float",
    "default": 1.0,
    "min": 0.0,

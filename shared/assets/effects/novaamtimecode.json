@@ -1,7 +1,7 @@
 {
  "id": "novaamtimecode",
  "name": "Timecode (Alight Motion)",
- "category": "time",
+ "category": "text",
  "suite": "Alight Motion",
  "description": "Replaces the text in the layer with a running timecode (Alight Motion's Timecode).",
  "params": [
@@ -13,7 +13,7 @@
   },
   {
    "id": "frames",
-   "label": "Quadros",
+   "label": "Frames",
    "type": "switch",
    "default": true
   }

@@ -1,13 +1,13 @@
 {
  "id": "novaumripplelight",
  "name": "Ripple Light (Ultra Motion)",
- "category": "time",
+ "category": "distort",
  "suite": "Ultra Motion",
  "description": "Light rings expanding from a point — energy pulse.",
  "params": [
   {
    "id": "source",
-   "label": "Fonte",
+   "label": "Font",
    "type": "point",
    "default": [
     0.5,
@@ -19,7 +19,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 0.4,
    "min": 0.0,
@@ -28,7 +28,7 @@
   },
   {
    "id": "spacing",
-   "label": "Espaçamento",
+   "label": "Spacing",
    "type": "float",
    "default": 0.15,
    "min": 0.03,
@@ -37,7 +37,7 @@
   },
   {
    "id": "width",
-   "label": "Espessura",
+   "label": "Thickness",
    "type": "float",
    "default": 0.02,
    "min": 0.002,
@@ -46,7 +46,7 @@
   },
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.8,
    "min": 0.0,
@@ -55,7 +55,7 @@
   },
   {
    "id": "tint",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffc8f0ff"
   }

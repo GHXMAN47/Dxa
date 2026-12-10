@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "radius",
-   "label": "Raio",
+   "label": "Radius",
    "type": "float",
    "default": 14.0,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "threshold",
-   "label": "A partir de que brilho",
+   "label": "partir of que Brightness",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "strength",
-   "label": "Força do brilho",
+   "label": "Strength of Brightness",
    "type": "float",
    "default": 0.75,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "softness",
-   "label": "Suavidade",
+   "label": "Softness",
    "type": "float",
    "default": 0.6,
    "min": 0.0,

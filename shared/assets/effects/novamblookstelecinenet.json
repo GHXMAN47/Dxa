@@ -1,7 +1,7 @@
 {
  "id": "novamblookstelecinenet",
  "name": "Looks: Telecine Net (Red Giant)",
- "category": "color",
+ "category": "mbl",
  "suite": "Red Giant",
  "description": "Magic Bullet Looks' Telecine Net tool: the image multiplied by its own blur, like a net in front of the lens — softens and darkens, with exposure to compensate.",
  "params": [

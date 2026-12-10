@@ -1,7 +1,7 @@
 {
  "id": "novaaeemboss",
  "name": "Emboss (AE)",
- "category": "glow",
+ "category": "stylize",
  "suite": "After Effects",
  "description": "AE's Emboss: directional difference front-minus-back plus 0.5. EXACT.",
  "params": [

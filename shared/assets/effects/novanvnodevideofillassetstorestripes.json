@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideofillassetstorestripes",
  "name": "Fill Assetstore Stripes (NV)",
- "category": "color",
+ "category": "generate",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Fill_AssetStore_stripes', decompiled do bundle .unity3d.",
  "params": [

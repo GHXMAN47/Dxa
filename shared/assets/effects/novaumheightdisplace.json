@@ -1,13 +1,13 @@
 {
  "id": "novaumheightdisplace",
  "name": "Height Displace (Ultra Motion)",
- "category": "3d",
+ "category": "distort",
  "suite": "Ultra Motion",
  "description": "Displaces the image by a height map (own luminance).",
  "params": [
   {
    "id": "strength",
-   "label": "Força",
+   "label": "Strength",
    "type": "float",
    "default": 0.04,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "direction",
-   "label": "Direção",
+   "label": "Direction",
    "type": "point",
    "default": [
     1.0,

@@ -1,7 +1,7 @@
 {
  "id": "novagodrays",
  "name": "Volumetric Flare",
- "category": "glow",
+ "category": "generate",
  "suite": "Nova",
  "description": "Volumetric light: ray marching toward the source, occlusion, dust, scattering and multi-scale glow.",
  "params": [

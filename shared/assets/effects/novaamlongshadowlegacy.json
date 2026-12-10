@@ -1,13 +1,13 @@
 {
  "id": "novaamlongshadowlegacy",
  "name": "Long Shadow (AM, version 1)",
- "category": "3d",
+ "category": "color",
  "suite": "Alight Motion",
  "description": "Renders long parallel shadows extending from opaque parts of the layer (Alight Motion's Long Shadow).",
  "params": [
   {
    "id": "p_size",
-   "label": "Tamanho",
+   "label": "Size",
    "type": "float",
    "default": 0.15,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "angle",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "angle",
    "default": 45.0,
    "min": 0.0,
@@ -25,13 +25,13 @@
   },
   {
    "id": "color",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ff000000"
   },
   {
    "id": "alpha",
-   "label": "Alfa",
+   "label": "Alpha",
    "type": "float",
    "default": 0.1,
    "min": 0.0,
@@ -72,7 +72,7 @@
    "default": 0,
    "options": [
     "Exato",
-    "Ângulo",
+    "Angle",
     "Eixo X",
     "Eixo Y"
    ]

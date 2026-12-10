@@ -1,7 +1,7 @@
 {
  "id": "novalumakey",
  "name": "Luma Key",
- "category": "color",
+ "category": "keying",
  "suite": "Nova",
  "description": "Keys on light or dark instead of on a colour.",
  "params": [
@@ -28,7 +28,7 @@
   },
   {
    "id": "softness",
-   "label": "Suavidade",
+   "label": "Softness",
    "type": "float",
    "default": 0.12,
    "min": 0.0,
@@ -46,7 +46,7 @@
   },
   {
    "id": "band",
-   "label": "Largura da faixa",
+   "label": "Width of Band",
    "type": "float",
    "default": 0.2,
    "min": 0.01,

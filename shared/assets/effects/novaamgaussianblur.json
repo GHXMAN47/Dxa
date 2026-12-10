@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "strength",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.15,
    "min": 0.0,

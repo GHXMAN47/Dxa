@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoraytracingheart",
  "name": "Raytracing Heart (NV)",
- "category": "stylize",
+ "category": "3d",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/RayTracing_heart', decompiled do bundle .unity3d.",
  "params": [

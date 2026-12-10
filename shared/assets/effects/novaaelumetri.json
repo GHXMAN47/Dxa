@@ -1,7 +1,7 @@
 {
  "id": "novaaelumetri",
  "name": "Lumetri Color (After Effects)",
- "category": "3d",
+ "category": "color",
  "suite": "After Effects",
  "description": "After Effects' Lumetri Color, in stages. So far: Input LUT and Look with Intensity, from any .cube file you pick.",
  "params": [

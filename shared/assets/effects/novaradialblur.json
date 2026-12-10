@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "center",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.5,
@@ -19,7 +19,7 @@
   },
   {
    "id": "strength",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.15,
    "min": 0.0,
@@ -28,7 +28,7 @@
   },
   {
    "id": "mode",
-   "label": "Modo",
+   "label": "Mode",
    "type": "choice",
    "default": 0,
    "options": [

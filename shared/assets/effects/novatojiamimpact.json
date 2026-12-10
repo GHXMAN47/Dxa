@@ -1,7 +1,7 @@
 {
  "id": "novatojiamimpact",
  "name": "Impact Shake (Per-Beat Punch)",
- "category": "3d",
+ "category": "transform",
  "suite": "Alight Motion",
  "description": "Damped oscillation shake triggered at a time with position/rotation/scale bias.",
  "params": [

@@ -1,13 +1,13 @@
 {
  "id": "novanodespinblur",
  "name": "Spin Blur (Node Video)",
- "category": "time",
+ "category": "blur",
  "suite": "Node Video",
  "description": "Blurs the layer by spinning it around a center, in linear light (Node Video's Spin Blur).",
  "params": [
   {
    "id": "center",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.5,
@@ -19,7 +19,7 @@
   },
   {
    "id": "angle",
-   "label": "Ângulo",
+   "label": "Angle",
    "type": "angle",
    "default": 40.0,
    "min": -3600.0,
@@ -28,7 +28,7 @@
   },
   {
    "id": "samples",
-   "label": "Amostras",
+   "label": "Samples",
    "type": "float",
    "default": 100.0,
    "min": 1.0,

@@ -1,13 +1,13 @@
 {
  "id": "novaamedgeglow",
  "name": "Edge Glow (Alight Motion)",
- "category": "glow",
+ "category": "color",
  "suite": "Alight Motion",
  "description": "Detects edges in a photo or video and creates a glow around them (Alight Motion's Edge Glow).",
  "params": [
   {
    "id": "smoothing",
-   "label": "Suavização",
+   "label": "Easing",
    "type": "float",
    "default": 5.0,
    "min": 1.0,
@@ -25,13 +25,13 @@
   },
   {
    "id": "invert",
-   "label": "Inverter",
+   "label": "Invert",
    "type": "switch",
    "default": false
   },
   {
    "id": "strength",
-   "label": "Borrão",
+   "label": "Blur",
    "type": "float",
    "default": 0.1,
    "min": 0.0,
@@ -40,7 +40,7 @@
   },
   {
    "id": "spread",
-   "label": "Espalhar",
+   "label": "Scatter",
    "type": "float",
    "default": 1.5,
    "min": 0.0,
@@ -49,7 +49,7 @@
   },
   {
    "id": "fillColor",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ff0088ff"
   },
@@ -64,7 +64,7 @@
   },
   {
    "id": "gamma",
-   "label": "Gama",
+   "label": "Gamma",
    "type": "float",
    "default": 1.0,
    "min": 0.01,
@@ -73,7 +73,7 @@
   },
   {
    "id": "brightness",
-   "label": "Brilho",
+   "label": "Brightness",
    "type": "float",
    "default": 0.0,
    "min": -1.0,

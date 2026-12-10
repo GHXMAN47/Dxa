@@ -1,7 +1,7 @@
 {
  "id": "novamblookssaturation",
  "name": "Looks: Saturation (Red Giant)",
- "category": "color",
+ "category": "mbl",
  "suite": "Red Giant",
  "description": "Magic Bullet Looks' Saturation tool: changes the saturation of every color, with adjustable luma weights and an exposure compensation in stops.",
  "params": [

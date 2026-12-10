@@ -1,7 +1,7 @@
 {
  "id": "novatojilighting",
  "name": "Lightning (Procedural)",
- "category": "glow",
+ "category": "generate",
  "suite": "Alight Motion",
  "description": "Procedural lightning bolt using FBM and distance falloff (ShaderToy port).",
  "params": [

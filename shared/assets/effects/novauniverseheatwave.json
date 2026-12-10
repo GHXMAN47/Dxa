@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "forca",
-   "label": "Força",
+   "label": "Strength",
    "type": "float",
    "default": 0.012,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "frequencia",
-   "label": "Frequência",
+   "label": "Frequency",
    "type": "float",
    "default": 6.0,
    "min": 1.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "velocidade",
-   "label": "Velocidade de subida",
+   "label": "Speed of subida",
    "type": "float",
    "default": 0.35,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "forcaBase",
-   "label": "Peso no chão",
+   "label": "Forca Base",
    "type": "float",
    "default": 0.6,
    "min": 0.0,
@@ -43,7 +43,7 @@
   },
   {
    "id": "inverter",
-   "label": "Inverter direção",
+   "label": "Invert Direction",
    "type": "switch",
    "default": false
   }

@@ -16,7 +16,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 0.3,
    "min": 0.0,
@@ -25,12 +25,15 @@
   },
   {
    "id": "heartColor",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffff5599"
   }
  ],
  "novaId": "nova.effect.capcut.bokeh.hearts",
  "novaSourceSha256": "22a7e53639d5eda4200a53b6e0323ddd91d7de638ad2695191aaf046e9cc9cb0",
- "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float density;\nuniform float speed;\nuniform half4 heartColor;\nfloat hash(float2 p);\n float heart(float2 p);\n float hash(float2 p){\nreturn fract(sin(dot(p, float2(12.9898, 78.233)))*43758.5453);\n}\nfloat heart(float2 p){\np.y+=0.1;\np.y=-p.y;\nfloat a=atan(p.x, p.y)/3.141;\nfloat r=length(p);\nfloat h=abs(a);\nfloat d=(13.0*h-22.0*h*h+10.0*h*h*h)/(6.0-5.0*h);\nreturn r-d*0.1;\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)))*float2((size.x/max(size.y, 1.0)), 1.0);\nfloat4 src=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat3 col=src.rgb;\nfor (int i = 0; i < 8;i++){\nfloat fi=float(i);\nfloat2 pos=float2(hash(float2(fi, 1.0)), fract(hash(float2(fi, 2.0))-time*speed*(0.5+fi*0.08)));\npos.x*=(size.x/max(size.y, 1.0));\nfloat d=heart((uv-pos)*12.0);\ncol+=heartColor.rgb*smoothstep(0.08, 0.0, d)*density;\n}\n{\nfloat4 _nova_out=clamp(float4(col, src.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n"
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float density;\nuniform float speed;\nuniform half4 heartColor;\nfloat hash(float2 p);\n float heart(float2 p);\n float hash(float2 p){\nreturn fract(sin(dot(p, float2(12.9898, 78.233)))*43758.5453);\n}\nfloat heart(float2 p){\np.y+=0.1;\np.y=-p.y;\nfloat a=atan(p.x, p.y)/3.141;\nfloat r=length(p);\nfloat h=abs(a);\nfloat d=(13.0*h-22.0*h*h+10.0*h*h*h)/(6.0-5.0*h);\nreturn r-d*0.1;\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)))*float2((size.x/max(size.y, 1.0)), 1.0);\nfloat4 src=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat3 col=src.rgb;\nfor (int i = 0; i < 8;i++){\nfloat fi=float(i);\nfloat2 pos=float2(hash(float2(fi, 1.0)), fract(hash(float2(fi, 2.0))-time*speed*(0.5+fi*0.08)));\npos.x*=(size.x/max(size.y, 1.0));\nfloat d=heart((uv-pos)*12.0);\ncol+=heartColor.rgb*smoothstep(0.08, 0.0, d)*density;\n}\n{\nfloat4 _nova_out=clamp(float4(col, src.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
+ "also": [
+  "capcut"
+ ]
 }

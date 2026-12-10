@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideofillassetstoreglowingrays",
  "name": "Fill Assetstore Glowing Rays (NV)",
- "category": "glow",
+ "category": "generate",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Fill_AssetStore_glowing_rays', decompiled do bundle .unity3d.",
  "params": [

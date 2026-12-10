@@ -1,7 +1,7 @@
 {
  "id": "novaaurora",
  "name": "Aurora",
- "category": "3d",
+ "category": "generate",
  "suite": "Nova",
  "description": "A 3D northern lights sky with stars and ground reflections that follows the composition camera.",
  "params": [

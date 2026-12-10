@@ -1,7 +1,7 @@
 {
  "id": "novagmrelief",
  "name": "Height Relief (Gold Motion)",
- "category": "3d",
+ "category": "stylize",
  "suite": "Gold Motion",
  "description": "Builds a normal from the luminance gradient and lights it. Real surface relief from a flat image.",
  "params": [

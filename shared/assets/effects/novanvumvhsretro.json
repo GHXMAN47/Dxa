@@ -34,7 +34,7 @@
   },
   {
    "id": "grain",
-   "label": "Grão",
+   "label": "Grain",
    "type": "float",
    "default": 0.15,
    "min": 0.0,
@@ -43,7 +43,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 1.0,
    "min": 0.0,

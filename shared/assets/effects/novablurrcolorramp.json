@@ -1,19 +1,19 @@
 {
  "id": "novablurrcolorramp",
  "name": "Color Ramp (Blurrr)",
- "category": "procedural",
+ "category": "generate",
  "suite": "Blurr",
  "description": "Maps luminance across a two-color ramp.",
  "params": [
   {
    "id": "colorA",
-   "label": "Cor A",
+   "label": "Color the",
    "type": "color",
    "default": "#ff000000"
   },
   {
    "id": "colorB",
-   "label": "Cor B",
+   "label": "Color B",
    "type": "color",
    "default": "#ffffffff"
   },
@@ -37,7 +37,7 @@
   },
   {
    "id": "mistura",
-   "label": "Mistura",
+   "label": "Mix",
    "type": "float",
    "default": 1.0,
    "min": 0.0,

@@ -16,7 +16,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 0.3,
    "min": 0.05,
@@ -34,7 +34,7 @@
   },
   {
    "id": "p_size",
-   "label": "Tamanho",
+   "label": "Size",
    "type": "float",
    "default": 0.5,
    "min": 0.1,
@@ -43,7 +43,7 @@
   },
   {
    "id": "opacity",
-   "label": "Opacidade",
+   "label": "Opacity",
    "type": "float",
    "default": 0.9,
    "min": 0.0,

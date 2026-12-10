@@ -1,7 +1,7 @@
 {
  "id": "novaaeapplycolorlut",
  "name": "Apply Color LUT (After Effects)",
- "category": "3d",
+ "category": "color",
  "suite": "After Effects",
  "description": "After Effects' Apply Color LUT: applies a .cube LUT to the layer. AE presets carry the LUT inside them.",
  "params": [

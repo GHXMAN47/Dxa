@@ -1,7 +1,7 @@
 {
  "id": "novasapphiretexturemoire",
  "name": "S_TextureMoire (Boris FX)",
- "category": "procedural",
+ "category": "generate",
  "suite": "Boris FX",
  "description": "Sapphire's Texture Moire: two sets of rings crossing into a colored moire, as in After Effects.",
  "params": [

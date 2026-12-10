@@ -1,7 +1,7 @@
 {
  "id": "novasapphiregrain",
  "name": "S_Grain (Boris FX)",
- "category": "procedural",
+ "category": "stylize",
  "suite": "Boris FX",
  "description": "Sapphire's film grain: color and black-and-white noise added to the image, as in After Effects.",
  "params": [

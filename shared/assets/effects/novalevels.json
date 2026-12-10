@@ -7,15 +7,15 @@
  "params": [
   {
    "id": "channel",
-   "label": "Canal",
+   "label": "Channel",
    "type": "choice",
    "default": 0,
    "options": [
     "RGB",
-    "Vermelho",
-    "Verde",
-    "Azul",
-    "Alfa"
+    "Red",
+    "Green",
+    "Blue",
+    "Alpha"
    ]
   },
   {
@@ -47,7 +47,7 @@
   },
   {
    "id": "outBlack",
-   "label": "Saída: preto",
+   "label": "Out Black",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -56,7 +56,7 @@
   },
   {
    "id": "outWhite",
-   "label": "Saída: branco",
+   "label": "Out White",
    "type": "float",
    "default": 1.0,
    "min": 0.0,

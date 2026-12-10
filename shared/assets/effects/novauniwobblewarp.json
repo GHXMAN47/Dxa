@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "amount",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.012,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "frequency",
-   "label": "Tamanho",
+   "label": "Size",
    "type": "float",
    "default": 6.0,
    "min": 1.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 1.5,
    "min": 0.0,

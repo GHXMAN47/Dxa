@@ -1,7 +1,7 @@
 {
  "id": "novamblooksfilmprint",
  "name": "Looks: Film Print (Red Giant)",
- "category": "color",
+ "category": "mbl",
  "suite": "Red Giant",
  "description": "Magic Bullet Looks' Film Print tool: the color of a motion-picture print (4 print stocks), with temperature, tint, exposure, contrast, saturation, skin tone, Vintage/Modern and the stock's grain.",
  "params": [

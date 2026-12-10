@@ -1,7 +1,7 @@
 {
  "id": "novagmretrofade",
  "name": "Retro Fade (Gold Motion)",
- "category": "color",
+ "category": "opacity",
  "suite": "Gold Motion",
  "description": "A faded 70s film look: lifted blacks, reduced saturation, warm tint and a soft vignette.",
  "params": [

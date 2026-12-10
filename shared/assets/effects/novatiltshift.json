@@ -16,7 +16,7 @@
   },
   {
    "id": "band",
-   "label": "Largura da faixa nítida",
+   "label": "Band",
    "type": "float",
    "default": 0.2,
    "min": 0.02,
@@ -25,7 +25,7 @@
   },
   {
    "id": "softness",
-   "label": "Transição",
+   "label": "Transition",
    "type": "float",
    "default": 0.15,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "maxBlur",
-   "label": "Desfoque máximo (px)",
+   "label": "Max Blur",
    "type": "float",
    "default": 10.0,
    "min": 0.5,
@@ -43,7 +43,7 @@
   },
   {
    "id": "angleDeg",
-   "label": "Ângulo (°)",
+   "label": "Angle (°)",
    "type": "float",
    "default": 0.0,
    "min": -90.0,

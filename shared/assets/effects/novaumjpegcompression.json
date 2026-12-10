@@ -1,7 +1,7 @@
 {
  "id": "novaumjpegcompression",
  "name": "JPEG Compression (Ultra Motion)",
- "category": "glitch",
+ "category": "stylize",
  "suite": "Ultra Motion",
  "description": "Mimics 8×8 block artifacts and JPEG banding.",
  "params": [

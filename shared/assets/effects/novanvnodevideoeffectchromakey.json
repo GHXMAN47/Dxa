@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoeffectchromakey",
  "name": "Effect Chroma Key (NV)",
- "category": "color",
+ "category": "keying",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/Effect_chroma_key', decompiled do bundle .unity3d.",
  "params": [

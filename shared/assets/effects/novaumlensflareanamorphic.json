@@ -1,13 +1,13 @@
 {
  "id": "novaumlensflareanamorphic",
  "name": "Lens Flare Anamorphic (Ultra Motion)",
- "category": "glow",
+ "category": "generate",
  "suite": "Ultra Motion",
  "description": "Blue horizontal anamorphic cinema flare pulled by bright spot.",
  "params": [
   {
    "id": "source",
-   "label": "Fonte",
+   "label": "Font",
    "type": "point",
    "default": [
     0.3,
@@ -28,7 +28,7 @@
   },
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 1.2,
    "min": 0.0,

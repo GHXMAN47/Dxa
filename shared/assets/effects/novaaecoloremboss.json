@@ -1,7 +1,7 @@
 {
  "id": "novaaecoloremboss",
  "name": "Color Emboss (After Effects)",
- "category": "glow",
+ "category": "color",
  "suite": "After Effects",
  "description": "AE's Color Emboss: emboss on luma while preserving source color. EXACT.",
  "params": [

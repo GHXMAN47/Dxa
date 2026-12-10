@@ -1,7 +1,7 @@
 {
  "id": "novasapphirewarpcornerpin",
  "name": "S_WarpCornerPin (Boris FX)",
- "category": "3d",
+ "category": "transform",
  "suite": "Boris FX",
  "description": "Sapphire's Corner Pin: pins the layer's four corners wherever you want, in perspective, with bulge, as in After Effects.",
  "params": [

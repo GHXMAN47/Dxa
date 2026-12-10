@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "amount",
-   "label": "Deslocamento",
+   "label": "Offset",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "blockCount",
-   "label": "Quantidade de fatias",
+   "label": "Amount of fatias",
    "type": "float",
    "default": 24.0,
    "min": 2.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "rate",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 12.0,
    "min": 0.5,
@@ -43,7 +43,7 @@
   },
   {
    "id": "separation",
-   "label": "Separação de cor",
+   "label": "Separation",
    "type": "float",
    "default": 1.0,
    "min": 0.0,

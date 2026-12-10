@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "centerAt",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.5,
@@ -19,7 +19,7 @@
   },
   {
    "id": "count",
-   "label": "Quantidade",
+   "label": "Amount",
    "type": "float",
    "default": 5.0,
    "min": 1.0,
@@ -28,7 +28,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 0.6,
    "min": 0.05,
@@ -46,7 +46,7 @@
   },
   {
    "id": "thickness",
-   "label": "Espessura",
+   "label": "Thickness",
    "type": "float",
    "default": 0.004,
    "min": 0.001,
@@ -55,7 +55,7 @@
   },
   {
    "id": "ringColor",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffb3e6ff"
   },

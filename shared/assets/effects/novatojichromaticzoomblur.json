@@ -1,7 +1,7 @@
 {
  "id": "novatojichromaticzoomblur",
  "name": "Chromatic Zoom Blur (Alight Motion)",
- "category": "glitch",
+ "category": "blur",
  "suite": "Alight Motion",
  "description": "Applies Chromatic Zoom Blur to the layer.",
  "params": [

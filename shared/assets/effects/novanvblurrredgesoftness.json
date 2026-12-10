@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "radius",
-   "label": "Raio da borda",
+   "label": "Radius of Edge",
    "type": "float",
    "default": 6.0,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "amount",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 1.0,
    "min": 0.0,

@@ -1,9 +1,9 @@
 {
  "id": "novanvnodevideoeffectstylizeglow",
  "name": "Effect Stylize Glow (NV)",
- "category": "glow",
+ "category": "color",
  "suite": "Node Video",
- "description": "Brilho (bloom) nas partes claras, largo e suave (o Glow do Node Video).",
+ "description": "Brightness (bloom) in partes Bright, largo and suave (the Glow of Node Video).",
  "params": [
   {
    "id": "_BloomScattering",

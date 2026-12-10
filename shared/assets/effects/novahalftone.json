@@ -19,18 +19,18 @@
   },
   {
    "id": "colorMode",
-   "label": "Cor",
+   "label": "Color",
    "type": "choice",
    "default": 0,
    "options": [
-    "Duas cores",
-    "Cores da imagem",
+    "Duas Colors",
+    "Colors of imagem",
     "CMYK"
    ]
   },
   {
    "id": "dotSize",
-   "label": "Tamanho da célula",
+   "label": "Dot Size",
    "type": "float",
    "default": 7.0,
    "min": 2.0,
@@ -39,7 +39,7 @@
   },
   {
    "id": "gridAngle",
-   "label": "Ângulo da grade",
+   "label": "Angle of Grid",
    "type": "angle",
    "default": 45.0,
    "min": 0.0,
@@ -48,7 +48,7 @@
   },
   {
    "id": "phase",
-   "label": "Deslocar a grade",
+   "label": "Deslocar the Grid",
    "type": "float",
    "default": 0.0,
    "min": -4.0,
@@ -57,7 +57,7 @@
   },
   {
    "id": "softness",
-   "label": "Borda macia",
+   "label": "Edge macia",
    "type": "float",
    "default": 0.0,
    "min": 0.0,

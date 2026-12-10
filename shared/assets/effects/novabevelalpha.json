@@ -1,13 +1,13 @@
 {
  "id": "novabevelalpha",
  "name": "Bevel Alpha (AE)",
- "category": "glow",
+ "category": "opacity",
  "suite": "After Effects",
  "description": "After Effects' Bevel Alpha: a lit bevel on the layer's alpha edge, with adjustable light direction and intensity.",
  "params": [
   {
    "id": "edgeThickness",
-   "label": "Espessura da borda",
+   "label": "Thickness of Edge",
    "type": "float",
    "default": 2.0,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "lightAngle",
-   "label": "Ângulo da luz",
+   "label": "Angle of Light",
    "type": "angle",
    "default": 135.0,
    "min": -32000.0,
@@ -25,13 +25,13 @@
   },
   {
    "id": "lightColor",
-   "label": "Cor da luz",
+   "label": "Color of Light",
    "type": "color",
    "default": "#ffffffff"
   },
   {
    "id": "lightIntensity",
-   "label": "Intensidade da luz",
+   "label": "Intensity of Light",
    "type": "float",
    "default": 0.5,
    "min": 0.0,

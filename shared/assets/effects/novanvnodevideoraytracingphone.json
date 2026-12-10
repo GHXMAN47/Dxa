@@ -1,7 +1,7 @@
 {
  "id": "novanvnodevideoraytracingphone",
  "name": "Raytracing Phone (NV)",
- "category": "stylize",
+ "category": "3d",
  "suite": "Node Video",
  "description": "NodeVideo effect 'NodeVideo/RayTracing_phone', decompiled do bundle .unity3d.",
  "params": [

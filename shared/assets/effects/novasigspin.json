@@ -20,8 +20,8 @@
    "type": "choice",
    "default": 0,
    "options": [
-    "Horário",
-    "Anti-horário"
+    "Dir 1",
+    "Dir 2"
    ]
   },
   {

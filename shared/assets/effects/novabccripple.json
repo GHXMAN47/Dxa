@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "center",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.6,
@@ -19,7 +19,7 @@
   },
   {
    "id": "radius",
-   "label": "Raio",
+   "label": "Radius",
    "type": "float",
    "default": 200.0,
    "min": 0.0,
@@ -28,7 +28,7 @@
   },
   {
    "id": "height",
-   "label": "Altura",
+   "label": "Height",
    "type": "float",
    "default": 35.0,
    "min": 0.0,
@@ -37,7 +37,7 @@
   },
   {
    "id": "perpHeight",
-   "label": "Altura perpendicular",
+   "label": "Height perpendicular",
    "type": "float",
    "default": 0.0,
    "min": 0.0,
@@ -46,7 +46,7 @@
   },
   {
    "id": "waveWidth",
-   "label": "Largura da onda",
+   "label": "Width of Wave",
    "type": "float",
    "default": 40.0,
    "min": 2.0,
@@ -55,7 +55,7 @@
   },
   {
    "id": "speed",
-   "label": "Velocidade",
+   "label": "Speed",
    "type": "float",
    "default": 1.0,
    "min": -100.0,
@@ -64,7 +64,7 @@
   },
   {
    "id": "phase",
-   "label": "Fase",
+   "label": "Phase",
    "type": "angle",
    "default": 0.0,
    "min": -3600.0,
@@ -108,12 +108,12 @@
    "default": 0,
    "options": [
     "Seno",
-    "Triângulo",
+    "Wave Form 2",
     "Quadrada",
     "Dente de serra",
-    "Círculo",
-    "Semicírculo",
-    "Anticírculo",
+    "Circle",
+    "Wave Form 6",
+    "Wave Form 7",
     "Meio seno",
     "Espectro 1",
     "Espectro 2",
@@ -155,16 +155,16 @@
   },
   {
    "id": "chaosBlend",
-   "label": "Mistura do caos",
+   "label": "Mix of caos",
    "type": "float",
-   "default": 0.0,
+   "default": 20.0,
    "min": 0.0,
    "max": 100.0,
    "step": 0.1
   },
   {
    "id": "waveDistortion",
-   "label": "Distorção da onda",
+   "label": "Distortion of Wave",
    "type": "float",
    "default": 0.0,
    "min": -100.0,
@@ -173,7 +173,7 @@
   },
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "choice",
    "default": 1,
    "options": [
@@ -193,7 +193,7 @@
   },
   {
    "id": "stretchAngle",
-   "label": "Ângulo do esticar",
+   "label": "Angle of esticar",
    "type": "angle",
    "default": 90.0,
    "min": -3600.0,
@@ -202,7 +202,7 @@
   },
   {
    "id": "lightLevel",
-   "label": "Nível da luz",
+   "label": "Light Level",
    "type": "float",
    "default": 50.0,
    "min": 0.0,
@@ -211,13 +211,13 @@
   },
   {
    "id": "lightColor",
-   "label": "Cor da luz",
+   "label": "Color of Light",
    "type": "color",
    "default": "#ffffffbf"
   },
   {
    "id": "lightWidth",
-   "label": "Largura da luz",
+   "label": "Width of Light",
    "type": "float",
    "default": 40.0,
    "min": 0.0,
@@ -226,7 +226,7 @@
   },
   {
    "id": "lightFocus",
-   "label": "Foco da luz",
+   "label": "Foco of Light",
    "type": "float",
    "default": 30.0,
    "min": -100.0,
@@ -235,7 +235,7 @@
   },
   {
    "id": "lightAngle",
-   "label": "Ângulo da luz",
+   "label": "Angle of Light",
    "type": "angle",
    "default": 90.0,
    "min": -3600.0,
@@ -244,7 +244,7 @@
   },
   {
    "id": "lightElevation",
-   "label": "Elevação da luz",
+   "label": "Light Elevation",
    "type": "float",
    "default": 75.0,
    "min": 0.0,
@@ -253,7 +253,7 @@
   },
   {
    "id": "ambientLight",
-   "label": "Luz ambiente",
+   "label": "Light Ambient",
    "type": "float",
    "default": 100.0,
    "min": 0.0,
@@ -262,7 +262,7 @@
   },
   {
    "id": "applyMode",
-   "label": "Modo da luz",
+   "label": "Mode of Light",
    "type": "choice",
    "default": 12,
    "options": [
@@ -271,24 +271,24 @@
     "Escurecer",
     "Multiplicar",
     "Tela",
-    "Diferença",
+    "Apply Mode 6",
     "Mais claro",
     "Mais escuro",
-    "Multiplicar em escala",
-    "Tela em escala",
-    "Diferença ×2",
-    "Diferença ×4",
+    "Multiplicar in Scale",
+    "Tela in Scale",
+    "Apply Mode 11",
+    "Apply Mode 12",
     "Somar",
     "Subtrair",
     "Sobrepor",
-    "Luz suave",
-    "Luz forte",
-    "Matiz",
-    "Saturação",
-    "Cor",
+    "Light suave",
+    "Light forte",
+    "Hue",
+    "Saturation",
+    "Color",
     "Luminosidade",
-    "Transparência",
-    "Opacidade"
+    "Apply Mode 22",
+    "Opacity"
    ]
   },
   {
@@ -297,9 +297,9 @@
    "type": "choice",
    "default": 1,
    "options": [
-    "Não prender",
-    "Bordas",
-    "Centro",
+    "Pin 1",
+    "Edges",
+    "Center",
     "Esquerda",
     "Topo",
     "Direita",
@@ -310,7 +310,7 @@
   },
   {
    "id": "pinWidth",
-   "label": "Largura do prender",
+   "label": "Width of prender",
    "type": "float",
    "default": 50.0,
    "min": 1.0,
@@ -331,7 +331,7 @@
   },
   {
    "id": "point1Strength",
-   "label": "Força do ponto 1",
+   "label": "Strength of Point 1",
    "type": "float",
    "default": 1.0,
    "min": -2.0,
@@ -370,7 +370,7 @@
   },
   {
    "id": "point2Strength",
-   "label": "Força do ponto 2",
+   "label": "Strength of Point 2",
    "type": "float",
    "default": 1.0,
    "min": -2.0,

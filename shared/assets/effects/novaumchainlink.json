@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "scale",
-   "label": "Escala",
+   "label": "Scale",
    "type": "float",
    "default": 20.0,
    "min": 4.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "thick",
-   "label": "Espessura",
+   "label": "Thickness",
    "type": "float",
    "default": 0.12,
    "min": 0.02,
@@ -25,7 +25,7 @@
   },
   {
    "id": "opacity",
-   "label": "Opacidade",
+   "label": "Opacity",
    "type": "float",
    "default": 0.7,
    "min": 0.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "color",
-   "label": "Cor",
+   "label": "Color",
    "type": "color",
    "default": "#ffc0c8d0"
   }

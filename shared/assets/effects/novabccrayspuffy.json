@@ -1,7 +1,7 @@
 {
  "id": "novabccrayspuffy",
  "name": "BCC Rays Puffy (Boris FX)",
- "category": "glow",
+ "category": "procedural",
  "suite": "Boris FX",
  "description": "BCC's Rays Puffy: rays from a center with volumetric puffiness (radial noise). APPROXIMATE.",
  "params": [

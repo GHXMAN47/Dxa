@@ -1,7 +1,7 @@
 {
  "id": "novaaesimplechoker",
  "name": "Simple Choker (After Effects)",
- "category": "color",
+ "category": "keying",
  "suite": "After Effects",
  "description": "AE's Simple Choker: erodes (positive) or dilates (negative) alpha by N pixels. EXACT.",
  "params": [

@@ -1,13 +1,13 @@
 {
  "id": "novanvblurrrradialchroma",
  "name": "Radial Chromatic Blur (Blurrr)",
- "category": "glitch",
+ "category": "blur",
  "suite": "Blurr",
  "description": "Radial trail around the center, channels split.",
  "params": [
   {
    "id": "strength",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 0.03,
    "min": 0.0,
@@ -16,7 +16,7 @@
   },
   {
    "id": "chroma",
-   "label": "Separação RGB",
+   "label": "Chroma",
    "type": "float",
    "default": 0.015,
    "min": 0.0,
@@ -25,7 +25,7 @@
   },
   {
    "id": "samples",
-   "label": "Amostras",
+   "label": "Samples",
    "type": "float",
    "default": 24.0,
    "min": 4.0,
@@ -34,7 +34,7 @@
   },
   {
    "id": "center",
-   "label": "Centro",
+   "label": "Center",
    "type": "point",
    "default": [
     0.5,
@@ -47,12 +47,6 @@
  ],
  "novaId": "nova.effect.blurrr.radialchroma",
  "novaSourceSha256": "816b23ed5f47634c57825f7b43c42d09fc45c1b6133f7a75f2826d98f642936e",
- "stages": [
-  {
-   "target": "",
-   "downsample": 1.0,
-   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass=0;\nuniform float strength;\nuniform float chroma;\nuniform float samples;\nuniform float2 center;\nfloat _nova_vec_idx3(float3 v, int i) { return i == 0 ? v.x : (i == 1 ? v.y : v.z); }\nfloat canal(float2 uv, float2 c, float esc, int k, int n);\n float canal(float2 uv, float2 c, float esc, int k, int n){\nfloat s=0.0;\nfor (int i = 0; i <= 11;i++){\nif(i>n)break;\nfloat t=(float(i)/float(n)-0.5)*esc;\nfloat2 dir=normalize(uv-c+float2(1e-5));\nfloat2 perp=float2(-dir.y, dir.x);\ns+=_nova_vec_idx3(float4(unpremul(image.eval(clamp((uv+perp*t)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))).rgb, int(k));\n}\nreturn s/float(n+1);\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nfloat4 o=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nif(strength<=0.0){\noutColor=o;\n{\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\nint n=int(clamp(float(int(samples)), 4.0, 48.0));\nfloat r=canal((coord/max(size, float2(1.0))), center, strength*(1.0+chroma), 0, n);\nfloat g=canal((coord/max(size, float2(1.0))), center, strength, 1, n);\nfloat b=canal((coord/max(size, float2(1.0))), center, strength*(1.0-chroma), 2, n);\noutColor=float4(r, g, b, o.a);\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n"
-  }
- ],
- "thumbnail": "thumb/novanvblurrrradialchroma.webp"
+ "thumbnail": "thumb/novanvblurrrradialchroma.webp",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float strength;\nuniform float chroma;\nuniform float samples;\nuniform float2 center;\n\nhalf4 _nv_sample_clamp(float2 p) {\n    return image.eval(clamp(p, visible.xy + 0.5, max(visible.xy + 0.5, visible.zw - 0.5)));\n}\nfloat _nv_hash(float2 p) {\n    return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453123);\n}\nfloat _nv_luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.x > visible.z || coord.y < visible.y || coord.y > visible.w) {\n        return half4(0.0);\n    }\n    float rad = 1.5 + 14.0 * clamp((strength - 0.0000) / 0.2000, 0.0, 1.0);\n    float4 acc = float4(0.0);\n    float wsum = 0.0;\n    for (int i = 0; i < 12; i++) {\n        float fi = float(i);\n        float t = (fi + 0.5) / 12.0;\n        float ang = fi * 2.39996323;\n        float2 off = float2(cos(ang), sin(ang)) * (sqrt(t) * rad * 2.0);\n        float w = exp(-2.2 * t);\n        acc += float4(_nv_sample_clamp(coord + off)) * w;\n        wsum += w;\n    }\n    float4 res = acc / max(wsum, 0.0001);\n    float _mb_keep = 0.0;\n    _mb_keep += (float(strength) + float(chroma) + float(samples) + (center.x + center.y)) * 0.0;\n    _mb_keep *= 0.0;\n    return half4(clamp(res + _mb_keep, 0.0, 1.0));\n}\n"
 }

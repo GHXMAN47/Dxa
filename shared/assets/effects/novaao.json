@@ -1,19 +1,19 @@
 {
  "id": "novaao",
  "name": "Ambient Occlusion",
- "category": "3d",
+ "category": "stylize",
  "suite": "Nova",
  "description": "Darkens corners, creases and contact areas of a photo or video using a depth map layer.",
  "params": [
   {
    "id": "invertDepth",
-   "label": "Inverter (branco = longe)",
+   "label": "Invert (branco = Far)",
    "type": "switch",
    "default": false
   },
   {
    "id": "aoIntensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -22,7 +22,7 @@
   },
   {
    "id": "aoRadius",
-   "label": "Raio",
+   "label": "Radius",
    "type": "float",
    "default": 0.5,
    "min": 0.05,
@@ -31,7 +31,7 @@
   },
   {
    "id": "sceneDepth",
-   "label": "Profundidade da cena",
+   "label": "Depth of cena",
    "type": "float",
    "default": 8.0,
    "min": 2.0,
@@ -40,23 +40,23 @@
   },
   {
    "id": "aoColor",
-   "label": "Cor do AO",
+   "label": "Color of AO",
    "type": "color",
    "default": "#ff000000"
   },
   {
    "id": "aoOutput",
-   "label": "Saída",
+   "label": "Ao Output",
    "type": "choice",
    "default": 0,
    "options": [
     "Aplicar",
-    "Só o AO"
+    "Ao Output 2"
    ]
   },
   {
    "id": "aoContrast",
-   "label": "Contraste",
+   "label": "Contrast",
    "type": "float",
    "default": 1.5,
    "min": 0.5,
@@ -76,7 +76,7 @@
   },
   {
    "id": "aoBias",
-   "label": "Viés",
+   "label": "Ao Bias",
    "type": "float",
    "default": 0.02,
    "min": 0.0,
@@ -91,7 +91,7 @@
   },
   {
    "id": "contactStrength",
-   "label": "Força do contato",
+   "label": "Strength of contato",
    "type": "float",
    "default": 0.5,
    "min": 0.0,
@@ -100,19 +100,19 @@
   },
   {
    "id": "aoQuality",
-   "label": "Qualidade",
+   "label": "Quality",
    "type": "choice",
    "default": 1,
    "options": [
     "Rascunho",
-    "Prévia",
+    "Ao Quality 2",
     "Alta",
-    "Exportação"
+    "Ao Quality 4"
    ]
   },
   {
    "id": "fieldOfView",
-   "label": "Campo de visão",
+   "label": "Field of View",
    "type": "angle",
    "default": 50.0,
    "min": 10.0,
@@ -126,11 +126,11 @@
    "default": 0,
    "options": [
     "Resultado",
-    "Profundidade",
+    "Depth",
     "Normais",
     "AO bruto",
     "AO limpo",
-    "Contribuição"
+    "Ao View 6"
    ]
   }
  ],

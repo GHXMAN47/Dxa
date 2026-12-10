@@ -7,7 +7,7 @@
  "params": [
   {
    "id": "intensity",
-   "label": "Intensidade",
+   "label": "Intensity",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
@@ -18,5 +18,8 @@
  "novaId": "nova.effect.capcut.cross.process",
  "novaSourceSha256": "6efc1131bf85f3de99a46479072d9f4d17f60db4fa11d7fcf68a5c30b56c2a72",
  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float intensity;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 src=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat3 c=src.rgb;\nc.r=c.r<0.5?c.r*0.8+0.05:1.0-(1.0-c.r)*0.6;\nc.g=c.g<0.5?c.g*1.1-0.02:1.0-(1.0-c.g)*0.9;\nc.b=c.b<0.5?c.b*0.7+0.15:1.0-(1.0-c.b)*0.7;\nc=clamp(c, float3(0.0), float3(1.0));\nfloat3 out_=mix(src.rgb, c, float3(intensity));\n{\nfloat4 _nova_out=clamp(float4(out_, src.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
- "thumbnail": "thumb/novacapcutcrossprocess.webp"
+ "thumbnail": "thumb/novacapcutcrossprocess.webp",
+ "also": [
+  "capcut"
+ ]
 }

@@ -1,7 +1,7 @@
 {
  "id": "novaoilpaint",
  "name": "Oil Paint",
- "category": "stylize",
+ "category": "drawing",
  "suite": "Nova",
  "description": "Kuwahara: flattened colors in regions, edges preserved.",
  "params": [
@@ -16,7 +16,7 @@
   },
   {
    "id": "strength",
-   "label": "Mistura",
+   "label": "Mix",
    "type": "float",
    "default": 1.0,
    "min": 0.0,
