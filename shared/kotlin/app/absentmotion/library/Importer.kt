@@ -207,8 +207,8 @@ class Importer(
                     if (isScene || isNova) {
                         if (scenes.size >= limits.scenes) throw ImportFailed(txt(R.string.library_err_too_many_projects, limits.scenes.toString()))
                         val finalXmlText = if (isNova) {
-                            val preset = isNovaPresetXml(parsedRoot!!)
-                            val scene = if (preset) convertNovaPresetToScene(parsedRoot, catalog!!) else convertNovaProjectToScene(parsedRoot, catalog!!)
+                            val preset = isNovaPresetXml(parsedRoot)
+                            val scene = if (preset) convertNovaPresetToScene(parsedRoot, catalog) else convertNovaProjectToScene(parsedRoot, catalog)
                             presetFlags += preset
                             scene.toXml()
                         } else {
