@@ -1,0 +1,72 @@
+{
+ "id": "novaaecircle",
+ "name": "Circle (After Effects)",
+ "category": "generate",
+ "suite": "After Effects",
+ "description": "AE's Circle: solid disc or ring with feather and blend mode. EXACT.",
+ "params": [
+  {
+   "id": "circleColor",
+   "label": "circleColor",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "radius",
+   "label": "Radius (px)",
+   "type": "float",
+   "default": 100.0,
+   "min": 1.0,
+   "max": 500.0,
+   "step": 1.0
+  },
+  {
+   "id": "thickness",
+   "label": "Thickness (px)",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 1.0
+  },
+  {
+   "id": "feather",
+   "label": "Feather (px)",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 50.0,
+   "step": 1.0
+  },
+  {
+   "id": "centerX",
+   "label": "Center X",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "centerY",
+   "label": "Center Y",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "blendMode",
+   "label": "Blend (0=None 1=Over 2=Behind)",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nova.effect.ae.circle",
+ "novaSourceSha256": "b931300e9acb097dcd9f9675877f6edc0069edebd0d7b391d0b05dd5e6eae875",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform half4 circleColor;\nuniform float radius;\nuniform float thickness;\nuniform float feather;\nuniform float centerX;\nuniform float centerY;\nuniform float blendMode;\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.x >= visible.z || coord.y < visible.y || coord.y >= visible.w) {\n        return half4(0.0);\n    }\n    float2 safeSize = max(size, float2(1.0));\n    float2 lo = visible.xy + 0.5;\n    float2 hi = max(lo, visible.zw - 0.5);\n    float4 raw = float4(image.eval(clamp(coord, lo, hi)));\n    float srcA = clamp(raw.a, 0.0, 1.0);\n    float3 srcRgb = raw.rgb / max(srcA, 1e-4);\n\n    float2 centroPx = float2(centerX, centerY) * safeSize;\n    float d = distance(coord, centroPx);\n    float r = max(radius, 1.0);\n    float f = max(feather, 0.0);\n    float alfa;\n    if (thickness < 0.5) {\n        alfa = (f > 0.0) ? smoothstep(r + f, r - f, d) : step(d, r);\n    } else {\n        float rI = max(r - thickness, 0.0);\n        float outer = (f > 0.0) ? smoothstep(r + f, r - f, d) : step(d, r);\n        float inner = (f > 0.0) ? smoothstep(rI + f, rI - f, d) : step(d, rI);\n        alfa = max(outer - inner, 0.0);\n    }\n\n    float3 cCol = float3(circleColor.rgb);\n    int bm = int(clamp(blendMode, 0.0, 2.0));\n    float4 outColor;\n    if (bm == 0) {\n        outColor = float4(cCol, alfa);\n    } else if (bm == 1) {\n        outColor = float4(mix(srcRgb, cCol, alfa), max(srcA, alfa));\n    } else {\n        outColor = float4(mix(cCol, srcRgb, srcA), max(srcA, alfa));\n    }\n    float3 outRgb = clamp(outColor.rgb, 0.0, 1.0);\n    float outA = clamp(outColor.a, 0.0, 1.0);\n    return half4(float4(outRgb * outA, outA));\n}\n"
+}

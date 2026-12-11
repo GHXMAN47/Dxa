@@ -1,0 +1,191 @@
+{
+ "id": "novatojiskexnxxrefractionwarp",
+ "name": "Refraction Warp (Alight Motion)",
+ "category": "distort",
+ "suite": "Alight Motion",
+ "description": "Amazing New Extra FX from the Modder.",
+ "params": [
+  {
+   "id": "autop",
+   "label": "Auto Progress",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "PROGRESS",
+   "label": "Progress",
+   "type": "float",
+   "default": 1.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "SPEEED",
+   "label": "AutoProg Speed",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 50.0,
+   "step": 0.01
+  },
+  {
+   "id": "position",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "intensity",
+   "label": "Strength",
+   "type": "float",
+   "default": 2.4,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "frequency",
+   "label": "Frequency",
+   "type": "float",
+   "default": 6.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.05
+  },
+  {
+   "id": "emboss",
+   "label": "Emboss",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "steps",
+   "label": "Steps",
+   "type": "float",
+   "default": 8.0,
+   "min": 0.0,
+   "max": 15.0,
+   "step": 1.0
+  },
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "float",
+   "default": 7.0,
+   "min": 0.0,
+   "max": 15.0,
+   "step": 1.0
+  },
+  {
+   "id": "delta",
+   "label": "Delta",
+   "type": "float",
+   "default": 60.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "gain",
+   "label": "Gain",
+   "type": "float",
+   "default": 700.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "reflectionCutOff",
+   "label": "Cut Off",
+   "type": "float",
+   "default": 0.012,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.001
+  },
+  {
+   "id": "reflectionIntensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 200.0,
+   "min": 0.0,
+   "max": 500.0,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Octaves",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "speed_x",
+   "label": "X Speed",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "speed_y",
+   "label": "Y Speed",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "com.alightcreative.effects.refractionwarp",
+ "novaSourceSha256": "e0fb130f14f2f2eef6e5b30faf9c25e8e90ab1e415a19e754baed127866d656b",
+ "stages": [
+  {
+   "target": "_sub0_xcipher",
+   "downsample": 2.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nconst int _nova_pass=0;\nuniform float autop;\nuniform float PROGRESS;\nuniform float SPEEED;\nuniform float scale;\nuniform float2 position;\nuniform float intensity;\nuniform float frequency;\nuniform float emboss;\nuniform float steps;\nuniform float angle;\nuniform float delta;\nuniform float gain;\nuniform float reflectionCutOff;\nuniform float reflectionIntensity;\nuniform float speed;\nuniform float speed_x;\nuniform float speed_y;\nuniform float alpha;\nfloat2 getTexSize();\n float4 newLayer(float4 a, float4 b);\n float2x2 rot2m(float a);\n float2 l2s(float2 v);\n float col(float2 coord, float p_time);\n float2 getTexSize(){\nreturn size;\n}\nfloat4 newLayer(float4 a, float4 b){\nreturn a*(1.-b.a)+b;\n}\nfloat2x2 rot2m(float a){\nfloat s=sin(a);\nfloat c=cos(a);\nreturn float2x2(c,-s, s, c);\n}\nfloat2 l2s(float2 v){\nreturn(float4(v, 0., 1.)*float4x4(1.0)).xy;\n}\nconst float PI=3.1415926535897932;\nfloat col(float2 coord, float p_time){\nfloat delta_theta=2.0*PI/angle;\nfloat _local_col=0.0;\nfloat theta=0.0;\nfor (int i = 0; i < 12;i++){\nif(!(i<int(steps))){\nbreak;\n}\nfloat2 adjc=coord;\ntheta=delta_theta*float(i);\nadjc.x+=cos(theta)*p_time*speed+p_time*speed_x;\nadjc.y-=sin(theta)*p_time*speed-p_time*speed_y;\n_local_col=_local_col+cos((adjc.x*cos(theta)-adjc.y*sin(theta))*frequency)*intensity;\n}\nreturn cos(_local_col);\n}\nhalf4 main(float2 coord){\nfloat2 _nova_coord=coord*2.0;\nif(_nova_coord.x<visible.x||_nova_coord.x>=visible.z||_nova_coord.y<visible.y||_nova_coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nif(_nova_pass==0){\noutColor=float4(unpremul(image.eval(clamp(((_nova_coord/max(size, float2(1.0))).st)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\n}\nelse if(_nova_pass==1){\nfloat4 texColor=float4(unpremul(image.eval(clamp(((_nova_coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat4 texColorX=float4(float4(0.0, 0.0, 0.0, 1.0)*texColor.a);\nfloat2 image_size=getTexSize();\nfloat2 iResolution=float2(size.x, size.y);\nfloat2 iMouse=float2(0.5, 0.5);\nfloat _local_time=((autop)!=0.0)?PROGRESS+(time*SPEEED):PROGRESS;\nfloat2 syamjaidtz;\nsyamjaidtz=(_nova_coord/max(size, float2(1.0))).st;\nsyamjaidtz/=float2(scale);\nsyamjaidtz*=rot2m((-180.0)*0.0174533);\nsyamjaidtz+=float2((0.0+position.x),(0.0-position.y))*float2(-1., 1.)/500.;\nfloat4 outColor;\nfloat2 p=float2(-syamjaidtz.x, syamjaidtz.y);\nfloat2 c1=p;\nfloat2 c2=p;\nfloat cc1=col(c1, _local_time);\nc2.x+=iResolution.x/delta;\nfloat dx=emboss*(cc1-col(c2, _local_time))/delta;\nc2.x=p.x;\nc2.y+=iResolution.y/delta;\nfloat dy=emboss*(cc1-col(c2, _local_time))/delta;\nc1.x+=dx*2.;\nc1.y=-(c1.y+dy*2.);\nfloat alphaa=1.+dot(dx, dy)*gain;\nfloat ddx=dx-reflectionCutOff;\nfloat ddy=dy-reflectionCutOff;\nif(ddx>0.&&ddy>0.)alphaa=pow(alpha, ddx*ddy*(reflectionIntensity*1000.0));\nfloat4 _local_col=float4(unpremul(image.eval(clamp((c1)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))))*(alphaa);\noutColor=_local_col;\nfloat4 factor=mix(texColorX, outColor, float4(1.0));\noutColor=mix(texColor, factor, float4(alpha));\n}\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "xcipher",
+   "downsample": 2.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nconst int _nova_pass=1;\nuniform float autop;\nuniform float PROGRESS;\nuniform float SPEEED;\nuniform float scale;\nuniform float2 position;\nuniform float intensity;\nuniform float frequency;\nuniform float emboss;\nuniform float steps;\nuniform float angle;\nuniform float delta;\nuniform float gain;\nuniform float reflectionCutOff;\nuniform float reflectionIntensity;\nuniform float speed;\nuniform float speed_x;\nuniform float speed_y;\nuniform float alpha;\nfloat2 getTexSize();\n float4 newLayer(float4 a, float4 b);\n float2x2 rot2m(float a);\n float2 l2s(float2 v);\n float col(float2 coord, float p_time);\n float2 getTexSize(){\nreturn size;\n}\nfloat4 newLayer(float4 a, float4 b){\nreturn a*(1.-b.a)+b;\n}\nfloat2x2 rot2m(float a){\nfloat s=sin(a);\nfloat c=cos(a);\nreturn float2x2(c,-s, s, c);\n}\nfloat2 l2s(float2 v){\nreturn(float4(v, 0., 1.)*float4x4(1.0)).xy;\n}\nconst float PI=3.1415926535897932;\nfloat col(float2 coord, float p_time){\nfloat delta_theta=2.0*PI/angle;\nfloat _local_col=0.0;\nfloat theta=0.0;\nfor (int i = 0; i < 12;i++){\nif(!(i<int(steps))){\nbreak;\n}\nfloat2 adjc=coord;\ntheta=delta_theta*float(i);\nadjc.x+=cos(theta)*p_time*speed+p_time*speed_x;\nadjc.y-=sin(theta)*p_time*speed-p_time*speed_y;\n_local_col=_local_col+cos((adjc.x*cos(theta)-adjc.y*sin(theta))*frequency)*intensity;\n}\nreturn cos(_local_col);\n}\nhalf4 main(float2 coord){\nfloat2 _nova_coord=coord*2.0;\nif(_nova_coord.x<visible.x||_nova_coord.x>=visible.z||_nova_coord.y<visible.y||_nova_coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nif(_nova_pass==0){\noutColor=float4(unpremul(image.eval(clamp(((_nova_coord/max(size, float2(1.0))).st)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\n}\nelse if(_nova_pass==1){\nfloat4 texColor=float4(unpremul(image.eval(clamp(((_nova_coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat4 texColorX=float4(float4(0.0, 0.0, 0.0, 1.0)*texColor.a);\nfloat2 image_size=getTexSize();\nfloat2 iResolution=float2(size.x, size.y);\nfloat2 iMouse=float2(0.5, 0.5);\nfloat _local_time=((autop)!=0.0)?PROGRESS+(time*SPEEED):PROGRESS;\nfloat2 syamjaidtz;\nsyamjaidtz=(_nova_coord/max(size, float2(1.0))).st;\nsyamjaidtz/=float2(scale);\nsyamjaidtz*=rot2m((-180.0)*0.0174533);\nsyamjaidtz+=float2((0.0+position.x),(0.0-position.y))*float2(-1., 1.)/500.;\nfloat4 outColor;\nfloat2 p=float2(-syamjaidtz.x, syamjaidtz.y);\nfloat2 c1=p;\nfloat2 c2=p;\nfloat cc1=col(c1, _local_time);\nc2.x+=iResolution.x/delta;\nfloat dx=emboss*(cc1-col(c2, _local_time))/delta;\nc2.x=p.x;\nc2.y+=iResolution.y/delta;\nfloat dy=emboss*(cc1-col(c2, _local_time))/delta;\nc1.x+=dx*2.;\nc1.y=-(c1.y+dy*2.);\nfloat alphaa=1.+dot(dx, dy)*gain;\nfloat ddx=dx-reflectionCutOff;\nfloat ddy=dy-reflectionCutOff;\nif(ddx>0.&&ddy>0.)alphaa=pow(alpha, ddx*ddy*(reflectionIntensity*1000.0));\nfloat4 _local_col=float4(unpremul(image.eval(clamp((c1)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))))*(alphaa);\noutColor=_local_col;\nfloat4 factor=mix(texColorX, outColor, float4(1.0));\noutColor=mix(texColor, factor, float4(alpha));\n}\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader xcipher;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass=1;\nuniform float autop;\nuniform float PROGRESS;\nuniform float SPEEED;\nuniform float scale;\nuniform float2 position;\nuniform float intensity;\nuniform float frequency;\nuniform float emboss;\nuniform float steps;\nuniform float angle;\nuniform float delta;\nuniform float gain;\nuniform float reflectionCutOff;\nuniform float reflectionIntensity;\nuniform float speed;\nuniform float speed_x;\nuniform float speed_y;\nuniform float alpha;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nconst float3 luminance=float3(0.2126, 0.7152, 0.0722);\nfloat phiQuarter=90.0*0.0174533;\nfloat enchantDecryption=8.0;\nfloat keyDecryptSyamjaiDtz=0.9437783263558636552773779942158097588536773368975365333669932179095447336777;\nfloat keyDecryptSec=0.63558636552773779942158097588536773368975365333669932179095447336777;\nfloat keyDecryptThird=0.73779942158097588536773368975365333669932179095447336777;\nkeyDecryptSyamjaiDtz=1.0;\nfloat4 DecodingFX=float4(unpremul(xcipher.eval(clamp(((coord/max(size, float2(1.0))))*(size/2.0),(visible.xy/2.0+0.5), max(visible.xy/2.0+0.5, visible.zw/2.0-0.5)))))*keyDecryptSyamjaiDtz;\n{\nfloat4 _nova_out=clamp(DecodingFX, float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n"
+  }
+ ],
+ "thumbnail": "thumb/novatojiskexnxxrefractionwarp.webp"
+}

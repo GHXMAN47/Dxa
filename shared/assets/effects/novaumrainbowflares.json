@@ -1,0 +1,58 @@
+{
+ "id": "novaumrainbowflares",
+ "name": "Rainbow Flares (Ultra Motion)",
+ "category": "generate",
+ "suite": "Ultra Motion",
+ "description": "Colored discs offset from the source — spectral flare.",
+ "params": [
+  {
+   "id": "source",
+   "label": "Font",
+   "type": "point",
+   "default": [
+    0.3,
+    0.4
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "spacing",
+   "label": "Spacing",
+   "type": "float",
+   "default": 0.15,
+   "min": 0.0,
+   "max": 0.5,
+   "step": 0.005
+  },
+  {
+   "id": "p_size",
+   "label": "Size",
+   "type": "float",
+   "default": 0.08,
+   "min": 0.01,
+   "max": 0.3,
+   "step": 0.005
+  },
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.02
+  }
+ ],
+ "novaId": "nova.effect.ultramotion.rainbowflares",
+ "novaSourceSha256": "3a790568f39a6126304a7e945df0ac4f0925274ec8de68d5bb49e5626651ee71",
+ "stages": [
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass=0;\nuniform float2 source;\nuniform float spacing;\nuniform float p_size;\nuniform float intensity;\nconst int N_FLARES=7;\nfloat3 corDoDisco(int i);\n float3 corDoDisco(int i){\nif(i==0)return float3(1.0, 0.0, 0.0);\nif(i==1)return float3(1.0, 0.5, 0.0);\nif(i==2)return float3(1.0, 1.0, 0.0);\nif(i==3)return float3(0.0, 1.0, 0.2);\nif(i==4)return float3(0.0, 0.7, 1.0);\nif(i==5)return float3(0.3, 0.2, 1.0);\nreturn float3(0.8, 0.0, 1.0);\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 _local_orig=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat2 centro=float2(0.5);\nfloat2 dir=source-centro;\nfloat3 soma=float3(0.0);\nfor (int _nk_i = 0; _nk_i < 12;_nk_i++){\nint i=(0)+_nk_i;\nif(!(i<(N_FLARES)))break;\nfloat t=(float(i)+1.0)/float(N_FLARES+1);\nfloat2 pos=source-dir*(1.0+t)*spacing*float(N_FLARES);\nfloat2 p=(coord/max(size, float2(1.0)))-pos;\np.x*=(size.x/max(size.y, 1.0));\nfloat d=length(p);\nfloat disco=smoothstep(p_size, 0.0, d);\nsoma+=corDoDisco(i)*disco;\n}\n{\nfloat4 _nova_out=clamp(float4(_local_orig.rgb+soma*intensity, _local_orig.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n"
+  }
+ ],
+ "thumbnail": "thumb/novaumrainbowflares.webp"
+}

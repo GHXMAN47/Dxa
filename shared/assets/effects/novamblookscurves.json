@@ -1,0 +1,1453 @@
+{
+  "id": "novamblookscurves",
+  "name": "Looks: Curves (Red Giant)",
+  "category": "mbl",
+  "suite": "Red Giant",
+  "description": "Magic Bullet Looks' Curves tool: master and per-channel curves (red, green, blue) with contrast, shadows, midtones, highlights and five points.",
+  "params": [
+    {
+      "id": "masterContrast",
+      "label": "Master Contrast",
+      "type": "float",
+      "default": 0.25,
+      "min": -3.0,
+      "max": 3.0,
+      "step": 0.01
+    },
+    {
+      "id": "masterShadows",
+      "label": "Master Shadows",
+      "type": "float",
+      "default": 0.0,
+      "min": -3.0,
+      "max": 3.0,
+      "step": 0.01
+    },
+    {
+      "id": "masterMidtones",
+      "label": "Master Midtones",
+      "type": "float",
+      "default": 0.0,
+      "min": -3.0,
+      "max": 3.0,
+      "step": 0.01
+    },
+    {
+      "id": "masterHighlights",
+      "label": "Master Highlights",
+      "type": "float",
+      "default": 0.0,
+      "min": -3.0,
+      "max": 3.0,
+      "step": 0.01
+    },
+    {
+      "id": "masterPoint1",
+      "label": "Master Point 1",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.001
+    },
+    {
+      "id": "masterPoint2",
+      "label": "Master Point 2",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.001
+    },
+    {
+      "id": "masterPoint3",
+      "label": "Master Point 3",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.001
+    },
+    {
+      "id": "masterPoint4",
+      "label": "Master Point 4",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.001
+    },
+    {
+      "id": "masterPoint5",
+      "label": "Master Point 5",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.001
+    },
+    {
+      "id": "redContrast",
+      "label": "Red Contrast",
+      "type": "float",
+      "default": 0.0,
+      "min": -3.0,
+      "max": 3.0,
+      "step": 0.01
+    },
+    {
+      "id": "redShadows",
+      "label": "Red Shadows",
+      "type": "float",
+      "default": 0.0,
+      "min": -3.0,
+      "max": 3.0,
+      "step": 0.01
+    },
+    {
+      "id": "redMidtones",
+      "label": "Red Midtones",
+      "type": "float",
+      "default": 0.0,
+      "min": -3.0,
+      "max": 3.0,
+      "step": 0.01
+    },
+    {
+      "id": "redHighlights",
+      "label": "Red Highlights",
+      "type": "float",
+      "default": 0.0,
+      "min": -3.0,
+      "max": 3.0,
+      "step": 0.01
+    },
+    {
+      "id": "redPoint1",
+      "label": "Red Point 1",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.001
+    },
+    {
+      "id": "redPoint2",
+      "label": "Red Point 2",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.001
+    },
+    {
+      "id": "redPoint3",
+      "label": "Red Point 3",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.001
+    },
+    {
+      "id": "redPoint4",
+      "label": "Red Point 4",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.001
+    },
+    {
+      "id": "redPoint5",
+      "label": "Red Point 5",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.001
+    },
+    {
+      "id": "greenContrast",
+      "label": "Green Contrast",
+      "type": "float",
+      "default": 0.0,
+      "min": -3.0,
+      "max": 3.0,
+      "step": 0.01
+    },
+    {
+      "id": "greenShadows",
+      "label": "Green Shadows",
+      "type": "float",
+      "default": 0.0,
+      "min": -3.0,
+      "max": 3.0,
+      "step": 0.01
+    },
+    {
+      "id": "greenMidtones",
+      "label": "Green Midtones",
+      "type": "float",
+      "default": 0.0,
+      "min": -3.0,
+      "max": 3.0,
+      "step": 0.01
+    },
+    {
+      "id": "greenHighlights",
+      "label": "Green Highlights",
+      "type": "float",
+      "default": 0.0,
+      "min": -3.0,
+      "max": 3.0,
+      "step": 0.01
+    },
+    {
+      "id": "greenPoint1",
+      "label": "Green Point 1",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.001
+    },
+    {
+      "id": "greenPoint2",
+      "label": "Green Point 2",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.001
+    },
+    {
+      "id": "greenPoint3",
+      "label": "Green Point 3",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.001
+    },
+    {
+      "id": "greenPoint4",
+      "label": "Green Point 4",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.001
+    },
+    {
+      "id": "greenPoint5",
+      "label": "Green Point 5",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.001
+    },
+    {
+      "id": "blueContrast",
+      "label": "Blue Contrast",
+      "type": "float",
+      "default": 0.0,
+      "min": -3.0,
+      "max": 3.0,
+      "step": 0.01
+    },
+    {
+      "id": "blueShadows",
+      "label": "Blue Shadows",
+      "type": "float",
+      "default": 0.0,
+      "min": -3.0,
+      "max": 3.0,
+      "step": 0.01
+    },
+    {
+      "id": "blueMidtones",
+      "label": "Blue Midtones",
+      "type": "float",
+      "default": 0.0,
+      "min": -3.0,
+      "max": 3.0,
+      "step": 0.01
+    },
+    {
+      "id": "blueHighlights",
+      "label": "Blue Highlights",
+      "type": "float",
+      "default": 0.0,
+      "min": -3.0,
+      "max": 3.0,
+      "step": 0.01
+    },
+    {
+      "id": "bluePoint1",
+      "label": "Blue Point 1",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.001
+    },
+    {
+      "id": "bluePoint2",
+      "label": "Blue Point 2",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.001
+    },
+    {
+      "id": "bluePoint3",
+      "label": "Blue Point 3",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.001
+    },
+    {
+      "id": "bluePoint4",
+      "label": "Blue Point 4",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.001
+    },
+    {
+      "id": "bluePoint5",
+      "label": "Blue Point 5",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.001
+    },
+    {
+      "id": "gammaSpace",
+      "label": "Gamma Space",
+      "type": "float",
+      "default": 2.2,
+      "min": 0.1,
+      "max": 10.0,
+      "step": 0.01
+    },
+    {
+      "id": "pointsMasterCount",
+      "label": "Master Points",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 15.0,
+      "step": 1.0
+    },
+    {
+      "id": "pointsMasterX1",
+      "label": "Master Point 1 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterY1",
+      "label": "Master Point 1 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterX2",
+      "label": "Master Point 2 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterY2",
+      "label": "Master Point 2 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterX3",
+      "label": "Master Point 3 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterY3",
+      "label": "Master Point 3 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterX4",
+      "label": "Master Point 4 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterY4",
+      "label": "Master Point 4 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterX5",
+      "label": "Master Point 5 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterY5",
+      "label": "Master Point 5 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterX6",
+      "label": "Master Point 6 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterY6",
+      "label": "Master Point 6 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterX7",
+      "label": "Master Point 7 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterY7",
+      "label": "Master Point 7 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterX8",
+      "label": "Master Point 8 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterY8",
+      "label": "Master Point 8 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterX9",
+      "label": "Master Point 9 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterY9",
+      "label": "Master Point 9 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterX10",
+      "label": "Master Point 10 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterY10",
+      "label": "Master Point 10 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterX11",
+      "label": "Master Point 11 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterY11",
+      "label": "Master Point 11 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterX12",
+      "label": "Master Point 12 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterY12",
+      "label": "Master Point 12 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterX13",
+      "label": "Master Point 13 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterY13",
+      "label": "Master Point 13 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterX14",
+      "label": "Master Point 14 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterY14",
+      "label": "Master Point 14 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterX15",
+      "label": "Master Point 15 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsMasterY15",
+      "label": "Master Point 15 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedCount",
+      "label": "Red Points",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 15.0,
+      "step": 1.0
+    },
+    {
+      "id": "pointsRedX1",
+      "label": "Red Point 1 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedY1",
+      "label": "Red Point 1 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedX2",
+      "label": "Red Point 2 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedY2",
+      "label": "Red Point 2 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedX3",
+      "label": "Red Point 3 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedY3",
+      "label": "Red Point 3 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedX4",
+      "label": "Red Point 4 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedY4",
+      "label": "Red Point 4 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedX5",
+      "label": "Red Point 5 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedY5",
+      "label": "Red Point 5 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedX6",
+      "label": "Red Point 6 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedY6",
+      "label": "Red Point 6 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedX7",
+      "label": "Red Point 7 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedY7",
+      "label": "Red Point 7 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedX8",
+      "label": "Red Point 8 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedY8",
+      "label": "Red Point 8 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedX9",
+      "label": "Red Point 9 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedY9",
+      "label": "Red Point 9 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedX10",
+      "label": "Red Point 10 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedY10",
+      "label": "Red Point 10 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedX11",
+      "label": "Red Point 11 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedY11",
+      "label": "Red Point 11 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedX12",
+      "label": "Red Point 12 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedY12",
+      "label": "Red Point 12 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedX13",
+      "label": "Red Point 13 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedY13",
+      "label": "Red Point 13 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedX14",
+      "label": "Red Point 14 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedY14",
+      "label": "Red Point 14 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedX15",
+      "label": "Red Point 15 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsRedY15",
+      "label": "Red Point 15 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenCount",
+      "label": "Green Points",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 15.0,
+      "step": 1.0
+    },
+    {
+      "id": "pointsGreenX1",
+      "label": "Green Point 1 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenY1",
+      "label": "Green Point 1 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenX2",
+      "label": "Green Point 2 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenY2",
+      "label": "Green Point 2 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenX3",
+      "label": "Green Point 3 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenY3",
+      "label": "Green Point 3 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenX4",
+      "label": "Green Point 4 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenY4",
+      "label": "Green Point 4 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenX5",
+      "label": "Green Point 5 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenY5",
+      "label": "Green Point 5 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenX6",
+      "label": "Green Point 6 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenY6",
+      "label": "Green Point 6 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenX7",
+      "label": "Green Point 7 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenY7",
+      "label": "Green Point 7 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenX8",
+      "label": "Green Point 8 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenY8",
+      "label": "Green Point 8 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenX9",
+      "label": "Green Point 9 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenY9",
+      "label": "Green Point 9 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenX10",
+      "label": "Green Point 10 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenY10",
+      "label": "Green Point 10 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenX11",
+      "label": "Green Point 11 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenY11",
+      "label": "Green Point 11 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenX12",
+      "label": "Green Point 12 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenY12",
+      "label": "Green Point 12 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenX13",
+      "label": "Green Point 13 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenY13",
+      "label": "Green Point 13 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenX14",
+      "label": "Green Point 14 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenY14",
+      "label": "Green Point 14 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenX15",
+      "label": "Green Point 15 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsGreenY15",
+      "label": "Green Point 15 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueCount",
+      "label": "Blue Points",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 15.0,
+      "step": 1.0
+    },
+    {
+      "id": "pointsBlueX1",
+      "label": "Blue Point 1 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueY1",
+      "label": "Blue Point 1 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueX2",
+      "label": "Blue Point 2 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueY2",
+      "label": "Blue Point 2 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueX3",
+      "label": "Blue Point 3 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueY3",
+      "label": "Blue Point 3 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueX4",
+      "label": "Blue Point 4 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueY4",
+      "label": "Blue Point 4 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueX5",
+      "label": "Blue Point 5 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueY5",
+      "label": "Blue Point 5 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueX6",
+      "label": "Blue Point 6 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueY6",
+      "label": "Blue Point 6 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueX7",
+      "label": "Blue Point 7 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueY7",
+      "label": "Blue Point 7 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueX8",
+      "label": "Blue Point 8 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueY8",
+      "label": "Blue Point 8 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueX9",
+      "label": "Blue Point 9 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueY9",
+      "label": "Blue Point 9 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueX10",
+      "label": "Blue Point 10 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueY10",
+      "label": "Blue Point 10 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueX11",
+      "label": "Blue Point 11 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueY11",
+      "label": "Blue Point 11 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueX12",
+      "label": "Blue Point 12 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueY12",
+      "label": "Blue Point 12 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueX13",
+      "label": "Blue Point 13 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueY13",
+      "label": "Blue Point 13 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueX14",
+      "label": "Blue Point 14 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueY14",
+      "label": "Blue Point 14 Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "step": 0.0001
+    },
+    {
+      "id": "pointsBlueX15",
+      "label": "Blue Point 15 X",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+    }
+  ],
+  "novaId": "nova.effect.mblooks.curves",
+  "novaSourceSha256": "e987b8d4ce5be00c7eb29c5ed8a2db6bfd431724945e2835a8df9e6369731d9e",
+  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float masterContrast;\nuniform float masterShadows;\nuniform float masterMidtones;\nuniform float masterHighlights;\nuniform float masterPoint1;\nuniform float masterPoint2;\nuniform float masterPoint3;\nuniform float masterPoint4;\nuniform float masterPoint5;\nuniform float redContrast;\nuniform float redShadows;\nuniform float redMidtones;\nuniform float redHighlights;\nuniform float redPoint1;\nuniform float redPoint2;\nuniform float redPoint3;\nuniform float redPoint4;\nuniform float redPoint5;\nuniform float greenContrast;\nuniform float greenShadows;\nuniform float greenMidtones;\nuniform float greenHighlights;\nuniform float greenPoint1;\nuniform float greenPoint2;\nuniform float greenPoint3;\nuniform float greenPoint4;\nuniform float greenPoint5;\nuniform float blueContrast;\nuniform float blueShadows;\nuniform float blueMidtones;\nuniform float blueHighlights;\nuniform float bluePoint1;\nuniform float bluePoint2;\nuniform float bluePoint3;\nuniform float bluePoint4;\nuniform float bluePoint5;\nuniform float gammaSpace;\nuniform float pointsMasterCount;\nuniform float pointsMasterX1;\nuniform float pointsMasterY1;\nuniform float pointsMasterX2;\nuniform float pointsMasterY2;\nuniform float pointsMasterX3;\nuniform float pointsMasterY3;\nuniform float pointsMasterX4;\nuniform float pointsMasterY4;\nuniform float pointsMasterX5;\nuniform float pointsMasterY5;\nuniform float pointsMasterX6;\nuniform float pointsMasterY6;\nuniform float pointsMasterX7;\nuniform float pointsMasterY7;\nuniform float pointsMasterX8;\nuniform float pointsMasterY8;\nuniform float pointsMasterX9;\nuniform float pointsMasterY9;\nuniform float pointsMasterX10;\nuniform float pointsMasterY10;\nuniform float pointsMasterX11;\nuniform float pointsMasterY11;\nuniform float pointsMasterX12;\nuniform float pointsMasterY12;\nuniform float pointsMasterX13;\nuniform float pointsMasterY13;\nuniform float pointsMasterX14;\nuniform float pointsMasterY14;\nuniform float pointsMasterX15;\nuniform float pointsMasterY15;\nuniform float pointsRedCount;\nuniform float pointsRedX1;\nuniform float pointsRedY1;\nuniform float pointsRedX2;\nuniform float pointsRedY2;\nuniform float pointsRedX3;\nuniform float pointsRedY3;\nuniform float pointsRedX4;\nuniform float pointsRedY4;\nuniform float pointsRedX5;\nuniform float pointsRedY5;\nuniform float pointsRedX6;\nuniform float pointsRedY6;\nuniform float pointsRedX7;\nuniform float pointsRedY7;\nuniform float pointsRedX8;\nuniform float pointsRedY8;\nuniform float pointsRedX9;\nuniform float pointsRedY9;\nuniform float pointsRedX10;\nuniform float pointsRedY10;\nuniform float pointsRedX11;\nuniform float pointsRedY11;\nuniform float pointsRedX12;\nuniform float pointsRedY12;\nuniform float pointsRedX13;\nuniform float pointsRedY13;\nuniform float pointsRedX14;\nuniform float pointsRedY14;\nuniform float pointsRedX15;\nuniform float pointsRedY15;\nuniform float pointsGreenCount;\nuniform float pointsGreenX1;\nuniform float pointsGreenY1;\nuniform float pointsGreenX2;\nuniform float pointsGreenY2;\nuniform float pointsGreenX3;\nuniform float pointsGreenY3;\nuniform float pointsGreenX4;\nuniform float pointsGreenY4;\nuniform float pointsGreenX5;\nuniform float pointsGreenY5;\nuniform float pointsGreenX6;\nuniform float pointsGreenY6;\nuniform float pointsGreenX7;\nuniform float pointsGreenY7;\nuniform float pointsGreenX8;\nuniform float pointsGreenY8;\nuniform float pointsGreenX9;\nuniform float pointsGreenY9;\nuniform float pointsGreenX10;\nuniform float pointsGreenY10;\nuniform float pointsGreenX11;\nuniform float pointsGreenY11;\nuniform float pointsGreenX12;\nuniform float pointsGreenY12;\nuniform float pointsGreenX13;\nuniform float pointsGreenY13;\nuniform float pointsGreenX14;\nuniform float pointsGreenY14;\nuniform float pointsGreenX15;\nuniform float pointsGreenY15;\nuniform float pointsBlueCount;\nuniform float pointsBlueX1;\nuniform float pointsBlueY1;\nuniform float pointsBlueX2;\nuniform float pointsBlueY2;\nuniform float pointsBlueX3;\nuniform float pointsBlueY3;\nuniform float pointsBlueX4;\nuniform float pointsBlueY4;\nuniform float pointsBlueX5;\nuniform float pointsBlueY5;\nuniform float pointsBlueX6;\nuniform float pointsBlueY6;\nuniform float pointsBlueX7;\nuniform float pointsBlueY7;\nuniform float pointsBlueX8;\nuniform float pointsBlueY8;\nuniform float pointsBlueX9;\nuniform float pointsBlueY9;\nuniform float pointsBlueX10;\nuniform float pointsBlueY10;\nuniform float pointsBlueX11;\nuniform float pointsBlueY11;\nuniform float pointsBlueX12;\nuniform float pointsBlueY12;\nuniform float pointsBlueX13;\nuniform float pointsBlueY13;\nuniform float pointsBlueX14;\nuniform float pointsBlueY14;\nuniform float pointsBlueX15;\nfloat _b(float x,float c){float d=abs(x-c)/0.22;return max(0.0,1.0-d*d);}\nfloat _ap(float v,float con,float shd,float mid,float hlt,float p1,float p2,float p3,float p4,float p5){\nfloat x=clamp(v,0.0,1.0);\nfloat wS=(1.0-x)*(1.0-x);float wH=x*x;float wM=4.0*x*(1.0-x);\nx+=shd*0.25*wS+mid*0.25*wM+hlt*0.25*wH;\nx+=p1*0.2*_b(v,0.17)+p2*0.2*_b(v,0.33)+p3*0.2*_b(v,0.50)+p4*0.2*_b(v,0.67)+p5*0.2*_b(v,0.83);\nfloat s=x*x*(3.0-2.0*x);\nreturn clamp(mix(x,s,clamp(con,-1.0,1.0)),0.0,1.0);\n}\nfloat _sg(float v,float x0,float y0,float x1,float y1){return mix(y0,y1,clamp((v-x0)/max(x1-x0,1e-4),0.0,1.0));}\nfloat _sp(float v,float cnt,float x1,float y1,float x2,float y2,float x3,float y3,float x4,float y4,float x5,float y5,float x6,float y6,float x7,float y7,float x8,float y8,float x9,float y9,float x10,float y10,float x11,float y11,float x12,float y12,float x13,float y13,float x14,float y14,float x15,float y15){\nif(cnt<2.0)return v;\nif(v<=x1)return y1;\nif(v<=x2||cnt<3.0)return _sg(v,x1,y1,x2,y2);\nif(v<=x3||cnt<4.0)return _sg(v,x2,y2,x3,y3);\nif(v<=x4||cnt<5.0)return _sg(v,x3,y3,x4,y4);\nif(v<=x5||cnt<6.0)return _sg(v,x4,y4,x5,y5);\nif(v<=x6||cnt<7.0)return _sg(v,x5,y5,x6,y6);\nif(v<=x7||cnt<8.0)return _sg(v,x6,y6,x7,y7);\nif(v<=x8||cnt<9.0)return _sg(v,x7,y7,x8,y8);\nif(v<=x9||cnt<10.0)return _sg(v,x8,y8,x9,y9);\nif(v<=x10||cnt<11.0)return _sg(v,x9,y9,x10,y10);\nif(v<=x11||cnt<12.0)return _sg(v,x10,y10,x11,y11);\nif(v<=x12||cnt<13.0)return _sg(v,x11,y11,x12,y12);\nif(v<=x13||cnt<14.0)return _sg(v,x12,y12,x13,y13);\nif(v<=x14||cnt<15.0)return _sg(v,x13,y13,x14,y14);\nreturn clamp(_sg(v,x14,y14,x15,y15),0.0,1.0);\n}\nfloat _spM(float v){return _sp(v,pointsMasterCount,pointsMasterX1,pointsMasterY1,pointsMasterX2,pointsMasterY2,pointsMasterX3,pointsMasterY3,pointsMasterX4,pointsMasterY4,pointsMasterX5,pointsMasterY5,pointsMasterX6,pointsMasterY6,pointsMasterX7,pointsMasterY7,pointsMasterX8,pointsMasterY8,pointsMasterX9,pointsMasterY9,pointsMasterX10,pointsMasterY10,pointsMasterX11,pointsMasterY11,pointsMasterX12,pointsMasterY12,pointsMasterX13,pointsMasterY13,pointsMasterX14,pointsMasterY14,pointsMasterX15,pointsMasterY15);}\nhalf4 main(float2 coord){\n    float _mb_dummy = (float(pointsMasterCount) + float(pointsMasterX1) + float(pointsMasterY1) + float(pointsMasterX2) + float(pointsMasterY2) + float(pointsMasterX3) + float(pointsMasterY3) + float(pointsMasterX4) + float(pointsMasterY4) + float(pointsMasterX5) + float(pointsMasterY5) + float(pointsMasterX6) + float(pointsMasterY6) + float(pointsMasterX7) + float(pointsMasterY7) + float(pointsMasterX8) + float(pointsMasterY8) + float(pointsMasterX9) + float(pointsMasterY9) + float(pointsMasterX10) + float(pointsMasterY10) + float(pointsMasterX11) + float(pointsMasterY11) + float(pointsMasterX12) + float(pointsMasterY12) + float(pointsMasterX13) + float(pointsMasterY13) + float(pointsMasterX14) + float(pointsMasterY14) + float(pointsMasterX15) + float(pointsMasterY15)) * 0.0;\n\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w)return half4(0.0);\nfloat2 lo=visible.xy+0.5;float2 hi=max(lo,visible.zw-0.5);\nfloat4 raw=float4(image.eval(clamp(coord,lo,hi)));\nfloat a=clamp(raw.a,0.0,1.0);\nfloat3 src=clamp(raw.rgb/max(a,1e-4),0.0,1.0);\nfloat g=clamp(gammaSpace,0.2,4.0);\nfloat3 c=pow(max(src,float3(0.0)),float3(1.0/g));\nc.r=_ap(c.r,redContrast,redShadows,redMidtones,redHighlights,redPoint1,redPoint2,redPoint3,redPoint4,redPoint5);\nc.g=_ap(c.g,greenContrast,greenShadows,greenMidtones,greenHighlights,greenPoint1,greenPoint2,greenPoint3,greenPoint4,greenPoint5);\nc.b=_ap(c.b,blueContrast,blueShadows,blueMidtones,blueHighlights,bluePoint1,bluePoint2,bluePoint3,bluePoint4,bluePoint5);\nc.r=_sp(c.r,pointsRedCount,pointsRedX1,pointsRedY1,pointsRedX2,pointsRedY2,pointsRedX3,pointsRedY3,pointsRedX4,pointsRedY4,pointsRedX5,pointsRedY5,pointsRedX6,pointsRedY6,pointsRedX7,pointsRedY7,pointsRedX8,pointsRedY8,pointsRedX9,pointsRedY9,pointsRedX10,pointsRedY10,pointsRedX11,pointsRedY11,pointsRedX12,pointsRedY12,pointsRedX13,pointsRedY13,pointsRedX14,pointsRedY14,pointsRedX15,pointsRedY15);\nc.g=_sp(c.g,pointsGreenCount,pointsGreenX1,pointsGreenY1,pointsGreenX2,pointsGreenY2,pointsGreenX3,pointsGreenY3,pointsGreenX4,pointsGreenY4,pointsGreenX5,pointsGreenY5,pointsGreenX6,pointsGreenY6,pointsGreenX7,pointsGreenY7,pointsGreenX8,pointsGreenY8,pointsGreenX9,pointsGreenY9,pointsGreenX10,pointsGreenY10,pointsGreenX11,pointsGreenY11,pointsGreenX12,pointsGreenY12,pointsGreenX13,pointsGreenY13,pointsGreenX14,pointsGreenY14,pointsGreenX15,pointsGreenY15);\nc.b=_sp(c.b,pointsBlueCount,pointsBlueX1,pointsBlueY1,pointsBlueX2,pointsBlueY2,pointsBlueX3,pointsBlueY3,pointsBlueX4,pointsBlueY4,pointsBlueX5,pointsBlueY5,pointsBlueX6,pointsBlueY6,pointsBlueX7,pointsBlueY7,pointsBlueX8,pointsBlueY8,pointsBlueX9,pointsBlueY9,pointsBlueX10,pointsBlueY10,pointsBlueX11,pointsBlueY11,pointsBlueX12,pointsBlueY12,pointsBlueX13,pointsBlueY13,pointsBlueX14,pointsBlueY14,pointsBlueX15,pointsBlueX15);\nc.r=_spM(_ap(c.r,masterContrast,masterShadows,masterMidtones,masterHighlights,masterPoint1,masterPoint2,masterPoint3,masterPoint4,masterPoint5));\nc.g=_spM(_ap(c.g,masterContrast,masterShadows,masterMidtones,masterHighlights,masterPoint1,masterPoint2,masterPoint3,masterPoint4,masterPoint5));\nc.b=_spM(_ap(c.b,masterContrast,masterShadows,masterMidtones,masterHighlights,masterPoint1,masterPoint2,masterPoint3,masterPoint4,masterPoint5));\nfloat3 outRgb=clamp(pow(max(c,float3(0.0)),float3(g)),0.0,1.0);\nreturn half4(float4(outRgb*a,a));\n}\n",
+  "thumbnail": "thumb/novamblookscurves.webp"
+}

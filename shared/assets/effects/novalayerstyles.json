@@ -1,0 +1,1060 @@
+{
+ "id": "novalayerstyles",
+ "name": "Layer Styles (Node Video)",
+ "category": "stylize",
+ "suite": "Node Video",
+ "description": "Drop and inner shadow, outer and inner glow, bevel and emboss, stroke and colour, gradient and pattern overlays, as in Photoshop.",
+ "params": [
+  {
+   "id": "fillOpacity",
+   "label": "Opacity of preenchimento",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "dsOn",
+   "label": "Shadow projetada",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "dsBlend",
+   "label": "Blend Mode",
+   "type": "choice",
+   "default": 2,
+   "options": [
+    "Normal",
+    "Escurecer",
+    "Multiplicar",
+    "Queima of Color",
+    "Queima linear",
+    "Clarear",
+    "Tela",
+    "Ds Blend 8",
+    "Ds Blend 9",
+    "Ds Blend 10",
+    "Light suave",
+    "Light intensa",
+    "Light forte",
+    "Light linear",
+    "Point of Light",
+    "Ds Blend 16",
+    "Ds Blend 17",
+    "Subtrair",
+    "Dividir",
+    "Color mais clara",
+    "Color mais escura",
+    "Ds Blend 22",
+    "Hue",
+    "Saturation",
+    "Color",
+    "Luminance",
+    "Ds Blend 27",
+    "Excluir"
+   ]
+  },
+  {
+   "id": "dsColor",
+   "label": "Color",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "dsOpacity",
+   "label": "Opacity",
+   "type": "float",
+   "default": 75.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "dsAngle",
+   "label": "Angle",
+   "type": "float",
+   "default": 120.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "dsDistance",
+   "label": "Distance",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "dsSpread",
+   "label": "Scatter",
+   "type": "float",
+   "default": 20.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "dsSize",
+   "label": "Size",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 250.0,
+   "step": 1.0
+  },
+  {
+   "id": "dsNoise",
+   "label": "Noise",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "dsKnockout",
+   "label": "Layer vaza the Shadow",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "isOn",
+   "label": "Shadow Inner",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "isBlend",
+   "label": "Blend Mode",
+   "type": "choice",
+   "default": 2,
+   "options": [
+    "Normal",
+    "Escurecer",
+    "Multiplicar",
+    "Queima of Color",
+    "Queima linear",
+    "Clarear",
+    "Tela",
+    "Is Blend 8",
+    "Is Blend 9",
+    "Is Blend 10",
+    "Light suave",
+    "Light intensa",
+    "Light forte",
+    "Light linear",
+    "Point of Light",
+    "Is Blend 16",
+    "Is Blend 17",
+    "Subtrair",
+    "Dividir",
+    "Color mais clara",
+    "Color mais escura",
+    "Is Blend 22",
+    "Hue",
+    "Saturation",
+    "Color",
+    "Luminance",
+    "Is Blend 27",
+    "Excluir"
+   ]
+  },
+  {
+   "id": "isColor",
+   "label": "Color",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "isOpacity",
+   "label": "Opacity",
+   "type": "float",
+   "default": 75.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "isAngle",
+   "label": "Angle",
+   "type": "float",
+   "default": 120.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "isDistance",
+   "label": "Distance",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "isChoke",
+   "label": "Reduzir",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "isSize",
+   "label": "Size",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 250.0,
+   "step": 1.0
+  },
+  {
+   "id": "isNoise",
+   "label": "Noise",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "ogOn",
+   "label": "Outer Glow",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "ogBlend",
+   "label": "Blend Mode",
+   "type": "choice",
+   "default": 6,
+   "options": [
+    "Normal",
+    "Escurecer",
+    "Multiplicar",
+    "Queima of Color",
+    "Queima linear",
+    "Clarear",
+    "Tela",
+    "Og Blend 8",
+    "Og Blend 9",
+    "Og Blend 10",
+    "Light suave",
+    "Light intensa",
+    "Light forte",
+    "Light linear",
+    "Point of Light",
+    "Og Blend 16",
+    "Og Blend 17",
+    "Subtrair",
+    "Dividir",
+    "Color mais clara",
+    "Color mais escura",
+    "Og Blend 22",
+    "Hue",
+    "Saturation",
+    "Color",
+    "Luminance",
+    "Og Blend 27",
+    "Excluir"
+   ]
+  },
+  {
+   "id": "ogOpacity",
+   "label": "Opacity",
+   "type": "float",
+   "default": 75.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "ogNoise",
+   "label": "Noise",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "ogFill",
+   "label": "Preenchimento",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Color",
+    "Gradiente"
+   ]
+  },
+  {
+   "id": "ogColor",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffffffbe"
+  },
+  {
+   "id": "ogColor2",
+   "label": "Color End of gradiente",
+   "type": "color",
+   "default": "#00ffffbe"
+  },
+  {
+   "id": "ogTechnique",
+   "label": "Og Technique",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Mais suave",
+    "Precisa"
+   ]
+  },
+  {
+   "id": "ogSpread",
+   "label": "Scatter",
+   "type": "float",
+   "default": 20.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "ogSize",
+   "label": "Size",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 250.0,
+   "step": 1.0
+  },
+  {
+   "id": "ogRange",
+   "label": "Faixa",
+   "type": "float",
+   "default": 50.0,
+   "min": 1.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "ogJitter",
+   "label": "Og Jitter",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "igOn",
+   "label": "Inner Glow",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "igBlend",
+   "label": "Blend Mode",
+   "type": "choice",
+   "default": 6,
+   "options": [
+    "Normal",
+    "Escurecer",
+    "Multiplicar",
+    "Queima of Color",
+    "Queima linear",
+    "Clarear",
+    "Tela",
+    "Ig Blend 8",
+    "Ig Blend 9",
+    "Ig Blend 10",
+    "Light suave",
+    "Light intensa",
+    "Light forte",
+    "Light linear",
+    "Point of Light",
+    "Ig Blend 16",
+    "Ig Blend 17",
+    "Subtrair",
+    "Dividir",
+    "Color mais clara",
+    "Color mais escura",
+    "Ig Blend 22",
+    "Hue",
+    "Saturation",
+    "Color",
+    "Luminance",
+    "Ig Blend 27",
+    "Excluir"
+   ]
+  },
+  {
+   "id": "igOpacity",
+   "label": "Opacity",
+   "type": "float",
+   "default": 75.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "igNoise",
+   "label": "Noise",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "igFill",
+   "label": "Preenchimento",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Color",
+    "Gradiente"
+   ]
+  },
+  {
+   "id": "igColor",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffffffbe"
+  },
+  {
+   "id": "igColor2",
+   "label": "Color End of gradiente",
+   "type": "color",
+   "default": "#00ffffbe"
+  },
+  {
+   "id": "igTechnique",
+   "label": "Ig Technique",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Mais suave",
+    "Precisa"
+   ]
+  },
+  {
+   "id": "igSource",
+   "label": "Origem",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Center",
+    "Edge"
+   ]
+  },
+  {
+   "id": "igChoke",
+   "label": "Reduzir",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "igSize",
+   "label": "Size",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 250.0,
+   "step": 1.0
+  },
+  {
+   "id": "igRange",
+   "label": "Faixa",
+   "type": "float",
+   "default": 50.0,
+   "min": 1.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "igJitter",
+   "label": "Ig Jitter",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "bvOn",
+   "label": "Bevel and entalhe",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "bvStyle",
+   "label": "Estilo",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Bevel Inner",
+    "Outer Bevel",
+    "Entalhe",
+    "Entalhe em almofada"
+   ]
+  },
+  {
+   "id": "bvTechnique",
+   "label": "Bv Technique",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Suave",
+    "Cinzel duro",
+    "Cinzel suave"
+   ]
+  },
+  {
+   "id": "bvDepth",
+   "label": "Depth",
+   "type": "float",
+   "default": 100.0,
+   "min": 1.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "bvDirection",
+   "label": "Direction",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Para cima",
+    "Para baixo"
+   ]
+  },
+  {
+   "id": "bvSize",
+   "label": "Size",
+   "type": "float",
+   "default": 5.0,
+   "min": 0.0,
+   "max": 250.0,
+   "step": 1.0
+  },
+  {
+   "id": "bvSoften",
+   "label": "Suavizar",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 16.0,
+   "step": 1.0
+  },
+  {
+   "id": "bvAngle",
+   "label": "Angle of Light",
+   "type": "float",
+   "default": 120.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "bvAltitude",
+   "label": "Altitude of Light",
+   "type": "float",
+   "default": 30.0,
+   "min": 0.0,
+   "max": 90.0,
+   "step": 1.0
+  },
+  {
+   "id": "bvHighlightBlend",
+   "label": "Modo do realce",
+   "type": "choice",
+   "default": 6,
+   "options": [
+    "Normal",
+    "Escurecer",
+    "Multiplicar",
+    "Queima of Color",
+    "Queima linear",
+    "Clarear",
+    "Tela",
+    "Bv Highlight Blend 8",
+    "Bv Highlight Blend 9",
+    "Bv Highlight Blend 10",
+    "Light suave",
+    "Light intensa",
+    "Light forte",
+    "Light linear",
+    "Point of Light",
+    "Bv Highlight Blend 16",
+    "Bv Highlight Blend 17",
+    "Subtrair",
+    "Dividir",
+    "Color mais clara",
+    "Color mais escura",
+    "Bv Highlight Blend 22",
+    "Hue",
+    "Saturation",
+    "Color",
+    "Luminance",
+    "Bv Highlight Blend 27",
+    "Excluir"
+   ]
+  },
+  {
+   "id": "bvHighlightColor",
+   "label": "Color of realce",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "bvHighlightOpacity",
+   "label": "Opacity of realce",
+   "type": "float",
+   "default": 75.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "bvShadowBlend",
+   "label": "Mode of Shadow",
+   "type": "choice",
+   "default": 2,
+   "options": [
+    "Normal",
+    "Escurecer",
+    "Multiplicar",
+    "Queima of Color",
+    "Queima linear",
+    "Clarear",
+    "Tela",
+    "Bv Shadow Blend 8",
+    "Bv Shadow Blend 9",
+    "Bv Shadow Blend 10",
+    "Light suave",
+    "Light intensa",
+    "Light forte",
+    "Light linear",
+    "Point of Light",
+    "Bv Shadow Blend 16",
+    "Bv Shadow Blend 17",
+    "Subtrair",
+    "Dividir",
+    "Color mais clara",
+    "Color mais escura",
+    "Bv Shadow Blend 22",
+    "Hue",
+    "Saturation",
+    "Color",
+    "Luminance",
+    "Bv Shadow Blend 27",
+    "Excluir"
+   ]
+  },
+  {
+   "id": "bvShadowColor",
+   "label": "Shadow Color",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "bvShadowOpacity",
+   "label": "Opacity of Shadow",
+   "type": "float",
+   "default": 75.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "stOn",
+   "label": "St On",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "stSize",
+   "label": "Size",
+   "type": "float",
+   "default": 3.0,
+   "min": 1.0,
+   "max": 250.0,
+   "step": 1.0
+  },
+  {
+   "id": "stPosition",
+   "label": "Position",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Fora",
+    "Dentro",
+    "Center"
+   ]
+  },
+  {
+   "id": "stBlend",
+   "label": "Blend Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Normal",
+    "Escurecer",
+    "Multiplicar",
+    "Queima of Color",
+    "Queima linear",
+    "Clarear",
+    "Tela",
+    "St Blend 8",
+    "St Blend 9",
+    "St Blend 10",
+    "Light suave",
+    "Light intensa",
+    "Light forte",
+    "Light linear",
+    "Point of Light",
+    "St Blend 16",
+    "St Blend 17",
+    "Subtrair",
+    "Dividir",
+    "Color mais clara",
+    "Color mais escura",
+    "St Blend 22",
+    "Hue",
+    "Saturation",
+    "Color",
+    "Luminance",
+    "St Blend 27",
+    "Excluir"
+   ]
+  },
+  {
+   "id": "stOpacity",
+   "label": "Opacity",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "stFill",
+   "label": "Tipo de preenchimento",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Color",
+    "Gradiente",
+    "St Fill 3"
+   ]
+  },
+  {
+   "id": "stColor",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffff0000"
+  },
+  {
+   "id": "stColor2",
+   "label": "Color End of gradiente",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "stGradientStyle",
+   "label": "Estilo do gradiente",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Linear",
+    "Radial",
+    "Angle",
+    "Refletido",
+    "Losango",
+    "St Gradient Style 6"
+   ]
+  },
+  {
+   "id": "stGradientAngle",
+   "label": "Angle of gradiente",
+   "type": "float",
+   "default": 90.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "stGradientScale",
+   "label": "Scale of gradiente",
+   "type": "float",
+   "default": 100.0,
+   "min": 10.0,
+   "max": 150.0,
+   "step": 1.0
+  },
+  {
+   "id": "stPatternScale",
+   "label": "St Pattern Scale",
+   "type": "float",
+   "default": 100.0,
+   "min": 1.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "coOn",
+   "label": "Co On",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "coBlend",
+   "label": "Blend Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Normal",
+    "Escurecer",
+    "Multiplicar",
+    "Queima of Color",
+    "Queima linear",
+    "Clarear",
+    "Tela",
+    "Co Blend 8",
+    "Co Blend 9",
+    "Co Blend 10",
+    "Light suave",
+    "Light intensa",
+    "Light forte",
+    "Light linear",
+    "Point of Light",
+    "Co Blend 16",
+    "Co Blend 17",
+    "Subtrair",
+    "Dividir",
+    "Color mais clara",
+    "Color mais escura",
+    "Co Blend 22",
+    "Hue",
+    "Saturation",
+    "Color",
+    "Luminance",
+    "Co Blend 27",
+    "Excluir"
+   ]
+  },
+  {
+   "id": "coColor",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffff0000"
+  },
+  {
+   "id": "coOpacity",
+   "label": "Opacity",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "goOn",
+   "label": "Go On",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "goBlend",
+   "label": "Blend Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Normal",
+    "Escurecer",
+    "Multiplicar",
+    "Queima of Color",
+    "Queima linear",
+    "Clarear",
+    "Tela",
+    "Go Blend 8",
+    "Go Blend 9",
+    "Go Blend 10",
+    "Light suave",
+    "Light intensa",
+    "Light forte",
+    "Light linear",
+    "Point of Light",
+    "Go Blend 16",
+    "Go Blend 17",
+    "Subtrair",
+    "Dividir",
+    "Color mais clara",
+    "Color mais escura",
+    "Go Blend 22",
+    "Hue",
+    "Saturation",
+    "Color",
+    "Luminance",
+    "Go Blend 27",
+    "Excluir"
+   ]
+  },
+  {
+   "id": "goOpacity",
+   "label": "Opacity",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "goColor1",
+   "label": "Start Color",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "goColor2",
+   "label": "End Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "goReverse",
+   "label": "Invert",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "goStyle",
+   "label": "Estilo",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Linear",
+    "Radial",
+    "Angle",
+    "Refletido",
+    "Losango"
+   ]
+  },
+  {
+   "id": "goAngle",
+   "label": "Angle",
+   "type": "float",
+   "default": 90.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "goScale",
+   "label": "Scale",
+   "type": "float",
+   "default": 100.0,
+   "min": 10.0,
+   "max": 150.0,
+   "step": 1.0
+  },
+  {
+   "id": "goCenter",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "poOn",
+   "label": "Po On",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "poBlend",
+   "label": "Blend Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Normal",
+    "Escurecer",
+    "Multiplicar",
+    "Queima of Color",
+    "Queima linear",
+    "Clarear",
+    "Tela",
+    "Po Blend 8",
+    "Po Blend 9",
+    "Po Blend 10",
+    "Light suave",
+    "Light intensa",
+    "Light forte",
+    "Light linear",
+    "Point of Light",
+    "Po Blend 16",
+    "Po Blend 17",
+    "Subtrair",
+    "Dividir",
+    "Color mais clara",
+    "Color mais escura",
+    "Po Blend 22",
+    "Hue",
+    "Saturation",
+    "Color",
+    "Luminance",
+    "Po Blend 27",
+    "Excluir"
+   ]
+  },
+  {
+   "id": "poOpacity",
+   "label": "Opacity",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "poScale",
+   "label": "Scale",
+   "type": "float",
+   "default": 100.0,
+   "min": 1.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "poOrigin",
+   "label": "Origem",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "nova.effect.layerstyles",
+ "novaSourceSha256": "18ecbb28bc5b5a010c73d0c995011f345ed00d2a5fbfdf4a14bd282fd4bc89c9",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float fillOpacity;\nuniform float dsOn;\nuniform float dsBlend;\nuniform half4 dsColor;\nuniform float dsOpacity;\nuniform float dsAngle;\nuniform float dsDistance;\nuniform float dsSpread;\nuniform float dsSize;\nuniform float dsNoise;\nuniform float dsKnockout;\nuniform float isOn;\nuniform float isBlend;\nuniform half4 isColor;\nuniform float isOpacity;\nuniform float isAngle;\nuniform float isDistance;\nuniform float isChoke;\nuniform float isSize;\nuniform float isNoise;\nuniform float ogOn;\nuniform float ogBlend;\nuniform float ogOpacity;\nuniform float ogNoise;\nuniform float ogFill;\nuniform half4 ogColor;\nuniform half4 ogColor2;\nuniform float ogTechnique;\nuniform float ogSpread;\nuniform float ogSize;\nuniform float ogRange;\nuniform float ogJitter;\nuniform float igOn;\nuniform float igBlend;\nuniform float igOpacity;\nuniform float igNoise;\nuniform float igFill;\nuniform half4 igColor;\nuniform half4 igColor2;\nuniform float igTechnique;\nuniform float igSource;\nuniform float igChoke;\nuniform float igSize;\nuniform float igRange;\nuniform float igJitter;\nuniform float bvOn;\nuniform float bvStyle;\nuniform float bvTechnique;\nuniform float bvDepth;\nuniform float bvDirection;\nuniform float bvSize;\nuniform float bvSoften;\nuniform float bvAngle;\nuniform float bvAltitude;\nuniform float bvHighlightBlend;\nuniform half4 bvHighlightColor;\nuniform float bvHighlightOpacity;\nuniform float bvShadowBlend;\nuniform half4 bvShadowColor;\nuniform float bvShadowOpacity;\nuniform float stOn;\nuniform float stSize;\nuniform float stPosition;\nuniform float stBlend;\nuniform float stOpacity;\nuniform float stFill;\nuniform half4 stColor;\nuniform half4 stColor2;\nuniform float stGradientStyle;\nuniform float stGradientAngle;\nuniform float stGradientScale;\nuniform float stPatternScale;\nuniform float coOn;\nuniform float coBlend;\nuniform half4 coColor;\nuniform float coOpacity;\nuniform float goOn;\nuniform float goBlend;\nuniform float goOpacity;\nuniform half4 goColor1;\nuniform half4 goColor2;\nuniform float goReverse;\nuniform float goStyle;\nuniform float goAngle;\nuniform float goScale;\nuniform float2 goCenter;\nuniform float poOn;\nuniform float poBlend;\nuniform float poOpacity;\nuniform float poScale;\nuniform float2 poOrigin;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\n        float _mb_dummy = 0.0;\n    _mb_dummy += float(fillOpacity) + float(dsOn) + float(dsBlend) + dot(dsColor, float4(1.0, 0.0, 0.0, 0.0)) + float(dsOpacity) + float(dsAngle) + float(dsDistance) + float(dsSpread) + float(dsSize) + float(dsNoise) + float(dsKnockout) + float(isOn) + float(isBlend) + dot(isColor, float4(1.0, 0.0, 0.0, 0.0)) + float(isOpacity) + float(isAngle) + float(isDistance) + float(isChoke) + float(isSize) + float(isNoise) + float(ogOn) + float(ogBlend) + float(ogOpacity) + float(ogNoise) + float(ogFill) + dot(ogColor, float4(1.0, 0.0, 0.0, 0.0)) + dot(ogColor2, float4(1.0, 0.0, 0.0, 0.0)) + float(ogTechnique) + float(ogSpread) + float(ogSize) + float(ogRange) + float(ogJitter) + float(igOn) + float(igBlend) + float(igOpacity) + float(igNoise) + float(igFill) + dot(igColor, float4(1.0, 0.0, 0.0, 0.0)) + dot(igColor2, float4(1.0, 0.0, 0.0, 0.0)) + float(igTechnique) + float(igSource) + float(igChoke) + float(igSize) + float(igRange) + float(igJitter) + float(bvOn) + float(bvStyle) + float(bvTechnique) + float(bvDepth) + float(bvDirection) + float(bvSize) + float(bvSoften) + float(bvAngle) + float(bvAltitude) + float(bvHighlightBlend) + dot(bvHighlightColor, float4(1.0, 0.0, 0.0, 0.0)) + float(bvHighlightOpacity) + float(bvShadowBlend) + dot(bvShadowColor, float4(1.0, 0.0, 0.0, 0.0)) + float(bvShadowOpacity) + float(stOn) + float(stSize) + float(stPosition) + float(stBlend) + float(stOpacity) + float(stFill) + dot(stColor, float4(1.0, 0.0, 0.0, 0.0)) + dot(stColor2, float4(1.0, 0.0, 0.0, 0.0)) + float(stGradientStyle) + float(stGradientAngle) + float(stGradientScale) + float(stPatternScale) + float(coOn) + float(coBlend) + dot(coColor, float4(1.0, 0.0, 0.0, 0.0)) + float(coOpacity) + float(goOn) + float(goBlend) + float(goOpacity) + dot(goColor1, float4(1.0, 0.0, 0.0, 0.0)) + dot(goColor2, float4(1.0, 0.0, 0.0, 0.0)) + float(goReverse) + float(goStyle) + float(goAngle) + float(goScale) + dot(goCenter, float2(1.0, 0.0)) + float(poOn) + float(poBlend) + float(poOpacity) + float(poScale) + dot(poOrigin, float2(1.0, 0.0));\n\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, dsColor.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((fillOpacity-0.0000)/100.0000, 0.0, 1.0)));\nfloat3 outc=clamp(graded, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
+ "thumbnail": "thumb/novalayerstyles.webp"
+}

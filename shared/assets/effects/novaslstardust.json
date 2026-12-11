@@ -1,0 +1,494 @@
+{
+ "id": "novaslstardust",
+ "name": "Stardust",
+ "category": "generate",
+ "suite": "Nova",
+ "description": "3D particles with a camera, trails, turbulence, vortex and emission from the layer itself. Inspired by Superluminal Stardust.",
+ "params": [
+  {
+   "id": "center",
+   "label": "Emitter Position",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "emitterType",
+   "label": "Emitter Type",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Point",
+    "Sphere",
+    "Box",
+    "Ring",
+    "Grid",
+    "Layer"
+   ]
+  },
+  {
+   "id": "emitterSize",
+   "label": "Emitter Size (% height)",
+   "type": "float",
+   "default": 20.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "emitterDepth",
+   "label": "Emitter Depth %",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 400.0,
+   "step": 1.0
+  },
+  {
+   "id": "layerThreshold",
+   "label": "Layer Threshold %",
+   "type": "float",
+   "default": 20.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "emissionMode",
+   "label": "Emission",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Continuous",
+    "Burst"
+   ]
+  },
+  {
+   "id": "particlesPerSec",
+   "label": "Particles / sec",
+   "type": "float",
+   "default": 30.0,
+   "min": 1.0,
+   "max": 400.0,
+   "step": 1.0
+  },
+  {
+   "id": "burstCount",
+   "label": "Burst Count",
+   "type": "float",
+   "default": 128.0,
+   "min": 1.0,
+   "max": 128.0,
+   "step": 1.0
+  },
+  {
+   "id": "burstTime",
+   "label": "Burst Time (sec)",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 60.0,
+   "step": 0.05
+  },
+  {
+   "id": "lifeSec",
+   "label": "Life (sec)",
+   "type": "float",
+   "default": 4.0,
+   "min": 0.1,
+   "max": 20.0,
+   "step": 0.1
+  },
+  {
+   "id": "lifeRandom",
+   "label": "Life Random %",
+   "type": "float",
+   "default": 30.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "directionMode",
+   "label": "Direction Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Outward",
+    "Directional"
+   ]
+  },
+  {
+   "id": "velocity",
+   "label": "Velocity (% height/sec)",
+   "type": "float",
+   "default": 6.0,
+   "min": 0.0,
+   "max": 300.0,
+   "step": 0.5
+  },
+  {
+   "id": "velocityRandom",
+   "label": "Velocity Random %",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "direction",
+   "label": "Direction",
+   "type": "angle",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 1.0
+  },
+  {
+   "id": "directionZ",
+   "label": "Elevation (Z)",
+   "type": "angle",
+   "default": 0.0,
+   "min": -90.0,
+   "max": 90.0,
+   "step": 1.0
+  },
+  {
+   "id": "spread",
+   "label": "Spread",
+   "type": "float",
+   "default": 27.0,
+   "min": 0.0,
+   "max": 180.0,
+   "step": 1.0
+  },
+  {
+   "id": "gravity",
+   "label": "Gravity (+ falls)",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "wind",
+   "label": "Wind (+ right)",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.5
+  },
+  {
+   "id": "airResistance",
+   "label": "Air Resistance",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.05
+  },
+  {
+   "id": "turbulence",
+   "label": "Turbulence",
+   "type": "float",
+   "default": 4.0,
+   "min": 0.0,
+   "max": 40.0,
+   "step": 0.1
+  },
+  {
+   "id": "turbScale",
+   "label": "Turbulence Scale",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 10.0,
+   "step": 0.05
+  },
+  {
+   "id": "turbSpeed",
+   "label": "Turbulence Speed",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.05
+  },
+  {
+   "id": "vortex",
+   "label": "Vortex (\u00b0/sec)",
+   "type": "float",
+   "default": 15.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "attract",
+   "label": "Attractor (+ pulls, - pushes)",
+   "type": "float",
+   "default": 0.0,
+   "min": -5.0,
+   "max": 5.0,
+   "step": 0.05
+  },
+  {
+   "id": "camTilt",
+   "label": "Camera Tilt",
+   "type": "angle",
+   "default": 15.0,
+   "min": -90.0,
+   "max": 90.0,
+   "step": 1.0
+  },
+  {
+   "id": "camPan",
+   "label": "Camera Pan",
+   "type": "angle",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 1.0
+  },
+  {
+   "id": "camSpin",
+   "label": "Auto Orbit (\u00b0/sec)",
+   "type": "float",
+   "default": 10.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 1.0
+  },
+  {
+   "id": "camDist",
+   "label": "Camera Distance",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.3,
+   "max": 10.0,
+   "step": 0.05
+  },
+  {
+   "id": "dof",
+   "label": "Depth of Field",
+   "type": "float",
+   "default": 20.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "focusDist",
+   "label": "Focus Offset",
+   "type": "float",
+   "default": 0.0,
+   "min": -3.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "depthFade",
+   "label": "Depth Fade",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.05
+  },
+  {
+   "id": "particleType",
+   "label": "Particle Type",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Glow",
+    "Sphere",
+    "Star",
+    "Bokeh Ring"
+   ]
+  },
+  {
+   "id": "p_size",
+   "label": "Size (% height)",
+   "type": "float",
+   "default": 0.8,
+   "min": 0.05,
+   "max": 20.0,
+   "step": 0.05
+  },
+  {
+   "id": "sizeRandom",
+   "label": "Size Random %",
+   "type": "float",
+   "default": 60.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "sizeOverLife",
+   "label": "Size over Life",
+   "type": "choice",
+   "default": 3,
+   "options": [
+    "Constant",
+    "Grow",
+    "Shrink",
+    "Grow then Shrink"
+   ]
+  },
+  {
+   "id": "opacity",
+   "label": "Opacity",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "fadeOut",
+   "label": "Fade Out %",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "colorSource",
+   "label": "Color",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Over Life",
+    "From Layer"
+   ]
+  },
+  {
+   "id": "colorStart",
+   "label": "Color at Birth",
+   "type": "color",
+   "default": "#ffcfefff"
+  },
+  {
+   "id": "colorEnd",
+   "label": "Color at Death",
+   "type": "color",
+   "default": "#ff6f6bff"
+  },
+  {
+   "id": "colorRandom",
+   "label": "Hue Random %",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "trailSegments",
+   "label": "Trail Segments",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 8.0,
+   "step": 1.0
+  },
+  {
+   "id": "trailLength",
+   "label": "Trail Length (sec)",
+   "type": "float",
+   "default": 0.3,
+   "min": 0.01,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "trailWidth",
+   "label": "Trail Width %",
+   "type": "float",
+   "default": 60.0,
+   "min": 5.0,
+   "max": 200.0,
+   "step": 1.0
+  },
+  {
+   "id": "trailOpacity",
+   "label": "Trail Opacity",
+   "type": "float",
+   "default": 80.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 500.0,
+   "step": 1.0
+  },
+  {
+   "id": "glow",
+   "label": "Glow",
+   "type": "float",
+   "default": 40.0,
+   "min": 0.0,
+   "max": 300.0,
+   "step": 1.0
+  },
+  {
+   "id": "glowSize",
+   "label": "Glow Size (% height)",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.2,
+   "max": 15.0,
+   "step": 0.1
+  },
+  {
+   "id": "preRoll",
+   "label": "Pre-roll (sec)",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 30.0,
+   "step": 0.1
+  },
+  {
+   "id": "seed",
+   "label": "Random Seed",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "transferMode",
+   "label": "Transfer Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Add",
+    "Screen",
+    "Normal",
+    "Particles Only"
+   ]
+  }
+ ],
+ "novaId": "nova.effect.sl-stardust",
+ "novaSourceSha256": "88827c61b7f7131a877b82840178147627f77b619f31675556e806f3d8523018",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 center;\nuniform float emitterType;\nuniform float emitterSize;\nuniform float emitterDepth;\nuniform float layerThreshold;\nuniform float emissionMode;\nuniform float particlesPerSec;\nuniform float burstCount;\nuniform float burstTime;\nuniform float lifeSec;\nuniform float lifeRandom;\nuniform float directionMode;\nuniform float velocity;\nuniform float velocityRandom;\nuniform float direction;\nuniform float directionZ;\nuniform float spread;\nuniform float gravity;\nuniform float wind;\nuniform float airResistance;\nuniform float turbulence;\nuniform float turbScale;\nuniform float turbSpeed;\nuniform float vortex;\nuniform float attract;\nuniform float camTilt;\nuniform float camPan;\nuniform float camSpin;\nuniform float camDist;\nuniform float dof;\nuniform float focusDist;\nuniform float depthFade;\nuniform float particleType;\nuniform float p_size;\nuniform float sizeRandom;\nuniform float sizeOverLife;\nuniform float opacity;\nuniform float fadeOut;\nuniform float colorSource;\nuniform half4 colorStart;\nuniform half4 colorEnd;\nuniform float colorRandom;\nuniform float trailSegments;\nuniform float trailLength;\nuniform float trailWidth;\nuniform float trailOpacity;\nuniform float intensity;\nuniform float glow;\nuniform float glowSize;\nuniform float preRoll;\nuniform float seed;\nuniform float transferMode;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\n        float _mb_dummy = 0.0;\n    _mb_dummy += dot(center, float2(1.0, 0.0)) + float(emitterType) + float(emitterSize) + float(emitterDepth) + float(layerThreshold) + float(emissionMode) + float(particlesPerSec) + float(burstCount) + float(burstTime) + float(lifeSec) + float(lifeRandom) + float(directionMode) + float(velocity) + float(velocityRandom) + float(direction) + float(directionZ) + float(spread) + float(gravity) + float(wind) + float(airResistance) + float(turbulence) + float(turbScale) + float(turbSpeed) + float(vortex) + float(attract) + float(camTilt) + float(camPan) + float(camSpin) + float(camDist) + float(dof) + float(focusDist) + float(depthFade) + float(particleType) + float(p_size) + float(sizeRandom) + float(sizeOverLife) + float(opacity) + float(fadeOut) + float(colorSource) + dot(colorStart, float4(1.0, 0.0, 0.0, 0.0)) + dot(colorEnd, float4(1.0, 0.0, 0.0, 0.0)) + float(colorRandom) + float(trailSegments) + float(trailLength) + float(trailWidth) + float(trailOpacity) + float(intensity) + float(glow) + float(glowSize) + float(preRoll) + float(seed) + float(transferMode);\n\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, colorStart.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((emitterSize-0.0000)/200.0000, 0.0, 1.0)));\nfloat3 outc=clamp(graded, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n"
+}

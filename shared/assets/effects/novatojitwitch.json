@@ -1,0 +1,55 @@
+{
+ "id": "novatojitwitch",
+ "name": "Twitch (Alight Motion)",
+ "category": "blur",
+ "suite": "Alight Motion",
+ "description": "Shake-based blur with adjustable angle and amplitude.",
+ "params": [
+  {
+   "id": "amplitude",
+   "label": "Shake Amplitude",
+   "type": "float",
+   "default": 0.115,
+   "min": 0.0,
+   "max": 1000.0,
+   "step": 0.001
+  },
+  {
+   "id": "shakeInterval",
+   "label": "Shake Interval (sec)",
+   "type": "float",
+   "default": 0.03,
+   "min": 0.01,
+   "max": 1000.0,
+   "step": 0.001
+  },
+  {
+   "id": "samples",
+   "label": "Blur Quality (Samples)",
+   "type": "float",
+   "default": 16.0,
+   "min": 4.0,
+   "max": 300.0,
+   "step": 1.0
+  },
+  {
+   "id": "angle",
+   "label": "Shake Angle",
+   "type": "float",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 1800.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "com.alightcreative.effects.smartMotionBlurShake",
+ "novaSourceSha256": "364556b8c37a5f84edde6ce8c860bdd063ec18e77f71688a01a2e9e24c350ea0",
+ "stages": [
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nconst int _nova_pass=0;\nuniform float amplitude;\nuniform float shakeInterval;\nuniform float samples;\nuniform float angle;\nfloat rand(float2 co);\n float ruido(float2 p);\n float rand(float2 co){\nreturn fract(sin(dot(co.xy, float2(12.9898, 78.233)))*43758.5453);\n}\nfloat ruido(float2 p){\nfloat3 p3=fract(float3(p.xyx)*0.1031);\np3+=float3(dot(p3, p3.yzx+33.33));\nreturn fract((p3.x+p3.y)*p3.z);\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat t=floor(time/max(shakeInterval, 0.001));\nfloat rad=radians(angle);\nfloat2 dir=float2(cos(rad), sin(rad));\nfloat jitter=(rand(float2(t, 0.0))-0.5)*2.0;\nfloat2 shakeVec=dir*jitter*amplitude;\nconst int MAX_SAMPLES=64;\nfloat rastroPx=length(shakeVec*size);\nint N=int(clamp(max(float(samples), rastroPx), 2.0, float(MAX_SAMPLES)));\nfloat desvio=ruido(float4(coord, 0.0, 1.0).xy);\nfloat4 soma=float4(0.0);\nfor (int _nk_i = 0; _nk_i < 12;_nk_i++){\nint i=(0)+_nk_i;\nif(!(i<(MAX_SAMPLES)))break;\nif(i>=N)break;\nfloat f=(float(i)+desvio)/float(N);\nsoma+=float4(unpremul(image.eval(clamp((clamp(uv+shakeVec*f, float2(0.0), float2(1.0)))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\n}\n{\nfloat4 _nova_out=clamp(soma/float(N), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n"
+  }
+ ],
+ "thumbnail": "thumb/novatojitwitch.webp"
+}

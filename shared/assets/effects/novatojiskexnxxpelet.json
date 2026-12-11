@@ -1,0 +1,295 @@
+{
+ "id": "novatojiskexnxxpelet",
+ "name": "Free Palette Color (Alight Motion)",
+ "category": "drawing",
+ "suite": "Alight Motion",
+ "description": "Copy some unique color combinations.",
+ "params": [
+  {
+   "id": "color35",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ff1e2239"
+  },
+  {
+   "id": "color36",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ff00ffa8"
+  },
+  {
+   "id": "colora",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ff684c41"
+  },
+  {
+   "id": "colorb",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ff4fa3a5"
+  },
+  {
+   "id": "colorc",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#fffdae38"
+  },
+  {
+   "id": "colord",
+   "label": "Color 4",
+   "type": "color",
+   "default": "#fff75435"
+  },
+  {
+   "id": "colore",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ffffe3b3"
+  },
+  {
+   "id": "colorf",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ffffc973"
+  },
+  {
+   "id": "colorg",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#ff30a0e0"
+  },
+  {
+   "id": "colorh",
+   "label": "Color 4",
+   "type": "color",
+   "default": "#ff006bb9"
+  },
+  {
+   "id": "colori",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ffed6b5b"
+  },
+  {
+   "id": "colorj",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ff3a3e59"
+  },
+  {
+   "id": "colork",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#fff9ac66"
+  },
+  {
+   "id": "colorl",
+   "label": "Color 4",
+   "type": "color",
+   "default": "#ffece6ce"
+  },
+  {
+   "id": "colorm",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#fffb948f"
+  },
+  {
+   "id": "colorn",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#fff2cac8"
+  },
+  {
+   "id": "coloro",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#ffc36b84"
+  },
+  {
+   "id": "colorp",
+   "label": "Color 4",
+   "type": "color",
+   "default": "#fffebb75"
+  },
+  {
+   "id": "color12",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#fffff8e8"
+  },
+  {
+   "id": "color13",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#fffbd580"
+  },
+  {
+   "id": "color14",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#ffd52941"
+  },
+  {
+   "id": "color15",
+   "label": "Color 4",
+   "type": "color",
+   "default": "#ff9a0c34"
+  },
+  {
+   "id": "color16",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ff272f42"
+  },
+  {
+   "id": "color6",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ff979cb3"
+  },
+  {
+   "id": "color7",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#fff12e3c"
+  },
+  {
+   "id": "color8",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ff246a72"
+  },
+  {
+   "id": "color9",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ff368f8b"
+  },
+  {
+   "id": "color10",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#fff4dfc4"
+  },
+  {
+   "id": "color11",
+   "label": "Color 4",
+   "type": "color",
+   "default": "#ffdebea9"
+  },
+  {
+   "id": "color17",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ff1fbf55"
+  },
+  {
+   "id": "color18",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ff0c4f6c"
+  },
+  {
+   "id": "color19",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#ff01baf0"
+  },
+  {
+   "id": "color20",
+   "label": "Color 4",
+   "type": "color",
+   "default": "#ff757575"
+  },
+  {
+   "id": "color21",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ff462737"
+  },
+  {
+   "id": "color22",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#fff7b924"
+  },
+  {
+   "id": "color23",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#ffe78627"
+  },
+  {
+   "id": "color24",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ff494675"
+  },
+  {
+   "id": "color27",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ff79799d"
+  },
+  {
+   "id": "color25",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#ffffc114"
+  },
+  {
+   "id": "color26",
+   "label": "Color 4",
+   "type": "color",
+   "default": "#ffffd454"
+  },
+  {
+   "id": "color28",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ffffb6a3"
+  },
+  {
+   "id": "color29",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#fff5d7cc"
+  },
+  {
+   "id": "color30",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#ff4e4e4a"
+  },
+  {
+   "id": "color31",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#fffa6a80"
+  },
+  {
+   "id": "color32",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ffff304f"
+  },
+  {
+   "id": "color33",
+   "label": "Color 3",
+   "type": "color",
+   "default": "#ff518ce7"
+  },
+  {
+   "id": "color34",
+   "label": "Color 4",
+   "type": "color",
+   "default": "#ff00ffff"
+  }
+ ],
+ "novaId": "com.alightcreative.effects.freepalette",
+ "novaSourceSha256": "8b8dd6a899ecd5522758886665334254f55e8f8034db2d23a73706eaa4ad78bb",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform half4 color35;\nuniform half4 color36;\nuniform half4 colora;\nuniform half4 colorb;\nuniform half4 colorc;\nuniform half4 colord;\nuniform half4 colore;\nuniform half4 colorf;\nuniform half4 colorg;\nuniform half4 colorh;\nuniform half4 colori;\nuniform half4 colorj;\nuniform half4 colork;\nuniform half4 colorl;\nuniform half4 colorm;\nuniform half4 colorn;\nuniform half4 coloro;\nuniform half4 colorp;\nuniform half4 color12;\nuniform half4 color13;\nuniform half4 color14;\nuniform half4 color15;\nuniform half4 color16;\nuniform half4 color6;\nuniform half4 color7;\nuniform half4 color8;\nuniform half4 color9;\nuniform half4 color10;\nuniform half4 color11;\nuniform half4 color17;\nuniform half4 color18;\nuniform half4 color19;\nuniform half4 color20;\nuniform half4 color21;\nuniform half4 color22;\nuniform half4 color23;\nuniform half4 color24;\nuniform half4 color27;\nuniform half4 color25;\nuniform half4 color26;\nuniform half4 color28;\nuniform half4 color29;\nuniform half4 color30;\nuniform half4 color31;\nuniform half4 color32;\nuniform half4 color33;\nuniform half4 color34;\nfloat3 _mb_srgb_to_lin(float3 c);\n float3 _mb_lin_to_srgb(float3 l);\n float _mb_luma(float3 c);\n float3 _mb_rgb_to_hsl(float3 c);\n float _mb_hue_chan(float p, float q, float t);\n float3 _mb_hsl_to_rgb(float3 hsl);\n float2 _nv_bounds_lo();\n float2 _nv_bounds_hi();\n half4 _nv_sample_clamp(float2 p);\n float2 _nv_wrap_uv(float2 uv, float wx, float wy);\n half4 _nv_sample_wrap_uv(float2 uv, float wx, float wy);\n float _nv_hash21(float2 p);\n float _nv_noise1(float x);\n float _nv_noise2(float2 p);\n float _nv_wave(float ph, float kind);\n float3 _mb_srgb_to_lin(float3 c){\nfloat3 lo=max(c, float3(0.0))*0.07739938;\nfloat3 hi=pow((max(c, float3(0.04045))+0.055)/1.055, float3(2.4));\nreturn mix(lo, hi, step(float3(0.04045), c));\n}\nfloat3 _mb_lin_to_srgb(float3 l){\nfloat3 c=max(l, float3(0.0));\nfloat3 lo=c*12.92;\nfloat3 hi=pow(max(c, float3(0.0031308)), float3(0.41666667))*1.055-0.055;\nreturn clamp(mix(lo, hi, step(float3(0.0031308), c)), float3(0.0), float3(1.0));\n}\nfloat _mb_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nfloat3 _mb_rgb_to_hsl(float3 c){\nfloat mx=max(c.r, max(c.g, c.b));\nfloat mn=min(c.r, min(c.g, c.b));\nfloat l=(mx+mn)*0.5;\nfloat d=mx-mn;\nif(d<1e-6)return float3(0.0, 0.0, l);\nfloat s=l<=0.5?d/max(mx+mn, 1e-6):d/max(2.0-mx-mn, 1e-6);\nfloat h=0.0;\nif(mx==c.r)h=mod((c.g-c.b)/d+6.0, 6.0);\nelse if(mx==c.g)h=(c.b-c.r)/d+2.0;\nelse h=(c.r-c.g)/d+4.0;\nreturn float3(h/6.0, s, l);\n}\nfloat _mb_hue_chan(float p, float q, float t){\nt=fract(t);\nif(t<1.0/6.0)return p+(q-p)*6.0*t;\nif(t<0.5)return q;\nif(t<2.0/3.0)return p+(q-p)*(2.0/3.0-t)*6.0;\nreturn p;\n}\nfloat3 _mb_hsl_to_rgb(float3 hsl){\nfloat h=fract(hsl.x);\nfloat s=clamp(hsl.y, 0.0, 1.0);\nfloat l=hsl.z;\nif(s<1e-6)return float3(l);\nfloat q=l<0.5?l*(1.0+s):l+s-l*s;\nfloat p=2.0*l-q;\nreturn float3(_mb_hue_chan(p, q, h+1.0/3.0), _mb_hue_chan(p, q, h), _mb_hue_chan(p, q, h-1.0/3.0));\n}\nfloat2 _nv_bounds_lo(){\nreturn visible.xy+0.5;\n}\nfloat2 _nv_bounds_hi(){\nreturn max(visible.xy+0.5, visible.zw-0.5);\n}\nhalf4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, _nv_bounds_lo(), _nv_bounds_hi()));\n}\nfloat2 _nv_wrap_uv(float2 uv, float wx, float wy){\nfloat2 outUv=uv;\nif(wx>1.5){\nfloat t=mod(uv.x, 2.0);\noutUv.x=t>1.0?2.0-t:t;\n}\nelse if(wx>0.5){\noutUv.x=fract(uv.x);\n}\nif(wy>1.5){\nfloat t=mod(uv.y, 2.0);\noutUv.y=t>1.0?2.0-t:t;\n}\nelse if(wy>0.5){\noutUv.y=fract(uv.y);\n}\nreturn outUv;\n}\nhalf4 _nv_sample_wrap_uv(float2 uv, float wx, float wy){\nfloat2 wuv=_nv_wrap_uv(uv, wx, wy);\nif((wx<0.5&&(wuv.x<0.0||wuv.x>1.0))||(wy<0.5&&(wuv.y<0.0||wuv.y>1.0))){\nreturn half4(0.0);\n}\nreturn _nv_sample_clamp(wuv*size);\n}\nfloat _nv_hash21(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453);\n}\nfloat _nv_noise1(float x){\nfloat i=floor(x);\nfloat f=fract(x);\nfloat u=f*f*(3.0-2.0*f);\nreturn mix(_nv_hash21(float2(i, 0.37)), _nv_hash21(float2(i+1.0, 0.37)), u)*2.0-1.0;\n}\nfloat _nv_noise2(float2 p){\nfloat2 i=floor(p);\nfloat2 f=fract(p);\nfloat2 u=f*f*(3.0-2.0*f);\nfloat a=_nv_hash21(i);\nfloat b=_nv_hash21(i+float2(1.0, 0.0));\nfloat c=_nv_hash21(i+float2(0.0, 1.0));\nfloat d=_nv_hash21(i+float2(1.0, 1.0));\nreturn mix(mix(a, b, u.x), mix(c, d, u.x), u.y);\n}\nfloat _nv_wave(float ph, float kind){\nfloat f=fract(ph);\nif(kind<0.5)return sin(ph*6.2831853);\nif(kind<1.5)return 1.0-4.0*abs(f-0.5);\nif(kind<2.5)return f<0.5?1.0:-1.0;\nif(kind<3.5)return 2.0*f-1.0;\nreturn _nv_noise1(ph*2.0);\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nhalf4 raw=image.eval(coord);\nfloat4 src=float4(unpremul(raw));\nfloat l=_mb_luma(src.rgb);\nfloat3 _nova_acc0=float3(0.0);\n_nova_acc0+=(color35.rgb*max(0.0, 1.0-abs(l*46.0-0.0)));\n_nova_acc0+=(color36.rgb*max(0.0, 1.0-abs(l*46.0-1.0)));\n_nova_acc0+=(colora.rgb*max(0.0, 1.0-abs(l*46.0-2.0)));\n_nova_acc0+=(colorb.rgb*max(0.0, 1.0-abs(l*46.0-3.0)));\n_nova_acc0+=(colorc.rgb*max(0.0, 1.0-abs(l*46.0-4.0)));\n_nova_acc0+=(colord.rgb*max(0.0, 1.0-abs(l*46.0-5.0)));\n_nova_acc0+=(colore.rgb*max(0.0, 1.0-abs(l*46.0-6.0)));\n_nova_acc0+=(colorf.rgb*max(0.0, 1.0-abs(l*46.0-7.0)));\n_nova_acc0+=(colorg.rgb*max(0.0, 1.0-abs(l*46.0-8.0)));\n_nova_acc0+=(colorh.rgb*max(0.0, 1.0-abs(l*46.0-9.0)));\n_nova_acc0+=(colori.rgb*max(0.0, 1.0-abs(l*46.0-10.0)));\n_nova_acc0+=(colorj.rgb*max(0.0, 1.0-abs(l*46.0-11.0)));\n_nova_acc0+=(colork.rgb*max(0.0, 1.0-abs(l*46.0-12.0)));\n_nova_acc0+=(colorl.rgb*max(0.0, 1.0-abs(l*46.0-13.0)));\n_nova_acc0+=(colorm.rgb*max(0.0, 1.0-abs(l*46.0-14.0)));\n_nova_acc0+=(colorn.rgb*max(0.0, 1.0-abs(l*46.0-15.0)));\n_nova_acc0+=(coloro.rgb*max(0.0, 1.0-abs(l*46.0-16.0)));\n_nova_acc0+=(colorp.rgb*max(0.0, 1.0-abs(l*46.0-17.0)));\n_nova_acc0+=(color12.rgb*max(0.0, 1.0-abs(l*46.0-18.0)));\n_nova_acc0+=(color13.rgb*max(0.0, 1.0-abs(l*46.0-19.0)));\n_nova_acc0+=(color14.rgb*max(0.0, 1.0-abs(l*46.0-20.0)));\n_nova_acc0+=(color15.rgb*max(0.0, 1.0-abs(l*46.0-21.0)));\n_nova_acc0+=(color16.rgb*max(0.0, 1.0-abs(l*46.0-22.0)));\n_nova_acc0+=(color6.rgb*max(0.0, 1.0-abs(l*46.0-23.0)));\n_nova_acc0+=(color7.rgb*max(0.0, 1.0-abs(l*46.0-24.0)));\n_nova_acc0+=(color8.rgb*max(0.0, 1.0-abs(l*46.0-25.0)));\n_nova_acc0+=(color9.rgb*max(0.0, 1.0-abs(l*46.0-26.0)));\n_nova_acc0+=(color10.rgb*max(0.0, 1.0-abs(l*46.0-27.0)));\n_nova_acc0+=(color11.rgb*max(0.0, 1.0-abs(l*46.0-28.0)));\n_nova_acc0+=(color17.rgb*max(0.0, 1.0-abs(l*46.0-29.0)));\n_nova_acc0+=(color18.rgb*max(0.0, 1.0-abs(l*46.0-30.0)));\n_nova_acc0+=(color19.rgb*max(0.0, 1.0-abs(l*46.0-31.0)));\n_nova_acc0+=(color20.rgb*max(0.0, 1.0-abs(l*46.0-32.0)));\n_nova_acc0+=(color21.rgb*max(0.0, 1.0-abs(l*46.0-33.0)));\n_nova_acc0+=(color22.rgb*max(0.0, 1.0-abs(l*46.0-34.0)));\n_nova_acc0+=(color23.rgb*max(0.0, 1.0-abs(l*46.0-35.0)));\n_nova_acc0+=(color24.rgb*max(0.0, 1.0-abs(l*46.0-36.0)));\n_nova_acc0+=(color27.rgb*max(0.0, 1.0-abs(l*46.0-37.0)));\n_nova_acc0+=(color25.rgb*max(0.0, 1.0-abs(l*46.0-38.0)));\n_nova_acc0+=(color26.rgb*max(0.0, 1.0-abs(l*46.0-39.0)));\n_nova_acc0+=(color28.rgb*max(0.0, 1.0-abs(l*46.0-40.0)));\n_nova_acc0+=(color29.rgb*max(0.0, 1.0-abs(l*46.0-41.0)));\n_nova_acc0+=(color30.rgb*max(0.0, 1.0-abs(l*46.0-42.0)));\n_nova_acc0+=(color31.rgb*max(0.0, 1.0-abs(l*46.0-43.0)));\n_nova_acc0+=(color32.rgb*max(0.0, 1.0-abs(l*46.0-44.0)));\n_nova_acc0+=(color33.rgb*max(0.0, 1.0-abs(l*46.0-45.0)));\n_nova_acc0+=(color34.rgb*max(0.0, 1.0-abs(l*46.0-46.0)));\nfloat3 pal=clamp(_nova_acc0/max(1.0, max(0.0, 1.0-abs(l*46.0-0.0))+max(0.0, 1.0-abs(l*46.0-1.0))+max(0.0, 1.0-abs(l*46.0-2.0))+max(0.0, 1.0-abs(l*46.0-3.0))+max(0.0, 1.0-abs(l*46.0-4.0))+max(0.0, 1.0-abs(l*46.0-5.0))+max(0.0, 1.0-abs(l*46.0-6.0))+max(0.0, 1.0-abs(l*46.0-7.0))+max(0.0, 1.0-abs(l*46.0-8.0))+max(0.0, 1.0-abs(l*46.0-9.0))+max(0.0, 1.0-abs(l*46.0-10.0))+max(0.0, 1.0-abs(l*46.0-11.0))+max(0.0, 1.0-abs(l*46.0-12.0))+max(0.0, 1.0-abs(l*46.0-13.0))+max(0.0, 1.0-abs(l*46.0-14.0))+max(0.0, 1.0-abs(l*46.0-15.0))+max(0.0, 1.0-abs(l*46.0-16.0))+max(0.0, 1.0-abs(l*46.0-17.0))+max(0.0, 1.0-abs(l*46.0-18.0))+max(0.0, 1.0-abs(l*46.0-19.0))+max(0.0, 1.0-abs(l*46.0-20.0))+max(0.0, 1.0-abs(l*46.0-21.0))+max(0.0, 1.0-abs(l*46.0-22.0))+max(0.0, 1.0-abs(l*46.0-23.0))+max(0.0, 1.0-abs(l*46.0-24.0))+max(0.0, 1.0-abs(l*46.0-25.0))+max(0.0, 1.0-abs(l*46.0-26.0))+max(0.0, 1.0-abs(l*46.0-27.0))+max(0.0, 1.0-abs(l*46.0-28.0))+max(0.0, 1.0-abs(l*46.0-29.0))+max(0.0, 1.0-abs(l*46.0-30.0))+max(0.0, 1.0-abs(l*46.0-31.0))+max(0.0, 1.0-abs(l*46.0-32.0))+max(0.0, 1.0-abs(l*46.0-33.0))+max(0.0, 1.0-abs(l*46.0-34.0))+max(0.0, 1.0-abs(l*46.0-35.0))+max(0.0, 1.0-abs(l*46.0-36.0))+max(0.0, 1.0-abs(l*46.0-37.0))+max(0.0, 1.0-abs(l*46.0-38.0))+max(0.0, 1.0-abs(l*46.0-39.0))+max(0.0, 1.0-abs(l*46.0-40.0))+max(0.0, 1.0-abs(l*46.0-41.0))+max(0.0, 1.0-abs(l*46.0-42.0))+max(0.0, 1.0-abs(l*46.0-43.0))+max(0.0, 1.0-abs(l*46.0-44.0))+max(0.0, 1.0-abs(l*46.0-45.0))+max(0.0, 1.0-abs(l*46.0-46.0))), float3(0.0), float3(1.0));\nfloat3 outc=mix(src.rgb, pal, float3(0.35));\nreturn half4(half3(outc*src.a), half(src.a));\n}\n",
+ "thumbnail": "thumb/novatojiskexnxxpelet.webp"
+}

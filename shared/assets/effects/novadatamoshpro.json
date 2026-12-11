@@ -1,0 +1,657 @@
+{
+ "id": "novadatamoshpro",
+ "name": "Datamosh Pro (motion)",
+ "category": "glitch",
+ "suite": "Nova",
+ "description": "Real datamosh: the old picture is dragged by the new picture's motion, with blocks, residual and chroma errors.",
+ "params": [
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "motionStrength",
+   "label": "Motion",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.01
+  },
+  {
+   "id": "persistence",
+   "label": "Persistence",
+   "type": "float",
+   "default": 0.92,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "blocks",
+   "label": "Blocks",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "residual",
+   "label": "Residual",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "colorAmt",
+   "label": "Color",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "referenceMode",
+   "label": "Trigger",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Always",
+    "Periodic",
+    "Motion-Based",
+    "On Cut",
+    "On Beat"
+   ]
+  },
+  {
+   "id": "direction",
+   "label": "Direction",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Free",
+    "Horizontal",
+    "Vertical",
+    "Custom Angle",
+    "Radial",
+    "Mirror X",
+    "Mirror Y"
+   ]
+  },
+  {
+   "id": "mapSource",
+   "label": "Mosh Map",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Off",
+    "Motion",
+    "Luma",
+    "Inverse Luma",
+    "Alpha",
+    "Layer Luma",
+    "Layer Alpha"
+   ]
+  },
+  {
+   "id": "motionAverage",
+   "label": "Average (frames)",
+   "type": "float",
+   "default": 3.0,
+   "min": 0.0,
+   "max": 30.0,
+   "step": 1.0
+  },
+  {
+   "id": "deadZone",
+   "label": "Threshold (px)",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.1
+  },
+  {
+   "id": "directionAngle",
+   "label": "Angle",
+   "type": "angle",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 1.0
+  },
+  {
+   "id": "stretchX",
+   "label": "Stretch X",
+   "type": "float",
+   "default": 1.0,
+   "min": -3.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "stretchY",
+   "label": "Stretch Y",
+   "type": "float",
+   "default": 1.0,
+   "min": -3.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "pixelSnap",
+   "label": "Pixel Snap",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "blockSize",
+   "label": "Block Size (px)",
+   "type": "float",
+   "default": 16.0,
+   "min": 4.0,
+   "max": 64.0,
+   "step": 1.0
+  },
+  {
+   "id": "blockSoftness",
+   "label": "Block Softness",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "warpMode",
+   "label": "Warp",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Forward",
+    "Reverse",
+    "Bidirectional"
+   ]
+  },
+  {
+   "id": "warpSteps",
+   "label": "Multi-step",
+   "type": "float",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 3.0,
+   "step": 1.0
+  },
+  {
+   "id": "edgeMode",
+   "label": "Edges",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Clamp",
+    "Mirror",
+    "Repeat",
+    "Transparent"
+   ]
+  },
+  {
+   "id": "refreshEvery",
+   "label": "Refresh Every (frames)",
+   "type": "float",
+   "default": 24.0,
+   "min": 2.0,
+   "max": 240.0,
+   "step": 1.0
+  },
+  {
+   "id": "refreshMotion",
+   "label": "Hold Above Motion (px)",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 20.0,
+   "step": 0.1
+  },
+  {
+   "id": "holdTime",
+   "label": "Hold (s)",
+   "type": "float",
+   "default": 0.8,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "releaseTime",
+   "label": "Release (s)",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "cooldown",
+   "label": "Cooldown (s)",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "cutSensitivity",
+   "label": "Cut Sensitivity",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "maxAge",
+   "label": "Max Reference Age (s)",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.05
+  },
+  {
+   "id": "ageCurve",
+   "label": "Age To Full Corruption (s)",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.05
+  },
+  {
+   "id": "feedbackBlur",
+   "label": "Feedback Blur",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "feedbackSharpen",
+   "label": "Feedback Sharpen",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "blockEdge",
+   "label": "Block Edges",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Hard",
+    "Soft",
+    "Organic"
+   ]
+  },
+  {
+   "id": "blockCarry",
+   "label": "Carry (frames)",
+   "type": "float",
+   "default": 6.0,
+   "min": 1.0,
+   "max": 30.0,
+   "step": 1.0
+  },
+  {
+   "id": "blockJump",
+   "label": "Jump (px)",
+   "type": "float",
+   "default": 16.0,
+   "min": 0.0,
+   "max": 64.0,
+   "step": 1.0
+  },
+  {
+   "id": "residualThreshold",
+   "label": "Skip Below",
+   "type": "float",
+   "default": 0.04,
+   "min": 0.0,
+   "max": 0.5,
+   "step": 0.005
+  },
+  {
+   "id": "residualQuant",
+   "label": "Quantization",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "dctNoise",
+   "label": "DCT Amount",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "dctFrequency",
+   "label": "DCT Frequency",
+   "type": "float",
+   "default": 2.0,
+   "min": 1.0,
+   "max": 3.0,
+   "step": 1.0
+  },
+  {
+   "id": "chromaLag",
+   "label": "Chroma Lag",
+   "type": "float",
+   "default": 0.4,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "chromaBlock",
+   "label": "Chroma Block (px)",
+   "type": "float",
+   "default": 16.0,
+   "min": 1.0,
+   "max": 64.0,
+   "step": 1.0
+  },
+  {
+   "id": "lumaMode",
+   "label": "Luma / Chroma",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Full RGB",
+    "Luma Stable",
+    "Color Melt",
+    "Monochrome",
+    "Chroma Burst"
+   ]
+  },
+  {
+   "id": "bitDepth",
+   "label": "Bit Depth",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Off",
+    "6-bit",
+    "5-bit",
+    "4-bit",
+    "3-bit"
+   ]
+  },
+  {
+   "id": "driftX",
+   "label": "Drift X (px/frame)",
+   "type": "float",
+   "default": 0.0,
+   "min": -40.0,
+   "max": 40.0,
+   "step": 0.1
+  },
+  {
+   "id": "driftY",
+   "label": "Drift Y (px/frame)",
+   "type": "float",
+   "default": 0.0,
+   "min": -40.0,
+   "max": 40.0,
+   "step": 0.1
+  },
+  {
+   "id": "zoomMotion",
+   "label": "Zoom (px/frame)",
+   "type": "float",
+   "default": 0.0,
+   "min": -20.0,
+   "max": 20.0,
+   "step": 0.1
+  },
+  {
+   "id": "rotateMotion",
+   "label": "Rotate (\u00b0/frame)",
+   "type": "float",
+   "default": 0.0,
+   "min": -10.0,
+   "max": 10.0,
+   "step": 0.05
+  },
+  {
+   "id": "shake",
+   "label": "Shake (px)",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 40.0,
+   "step": 0.1
+  },
+  {
+   "id": "waveMode",
+   "label": "Wave",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Off",
+    "Sin X",
+    "Sin Y",
+    "Sin XY",
+    "Radial"
+   ]
+  },
+  {
+   "id": "waveAmount",
+   "label": "Wave Amount (px)",
+   "type": "float",
+   "default": 8.0,
+   "min": 0.0,
+   "max": 40.0,
+   "step": 0.1
+  },
+  {
+   "id": "waveFrequency",
+   "label": "Wave Frequency",
+   "type": "float",
+   "default": 3.0,
+   "min": 0.1,
+   "max": 30.0,
+   "step": 0.1
+  },
+  {
+   "id": "waveSpeed",
+   "label": "Wave Speed",
+   "type": "float",
+   "default": 1.0,
+   "min": -10.0,
+   "max": 10.0,
+   "step": 0.05
+  },
+  {
+   "id": "randomVector",
+   "label": "Random Blocks (px)",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 40.0,
+   "step": 0.1
+  },
+  {
+   "id": "taper",
+   "label": "Taper",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "mapAmount",
+   "label": "Map Amount",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "mapFeather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "mapInvert",
+   "label": "Invert",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "sweepOn",
+   "label": "Sweep",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "sweepProgress",
+   "label": "Sweep Progress",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "sweepSpeed",
+   "label": "Sweep Speed (/s)",
+   "type": "float",
+   "default": 0.0,
+   "min": -3.0,
+   "max": 3.0,
+   "step": 0.01
+  },
+  {
+   "id": "sweepAngle",
+   "label": "Sweep Angle",
+   "type": "angle",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 1.0
+  },
+  {
+   "id": "sweepSoftness",
+   "label": "Sweep Softness",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 0.5,
+   "step": 0.005
+  },
+  {
+   "id": "pixelsFrom",
+   "label": "Pixels From",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "This Layer",
+    "Other Layer"
+   ]
+  },
+  {
+   "id": "audioAmount",
+   "label": "Audio Drives Intensity",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "beatThreshold",
+   "label": "Beat Threshold",
+   "type": "float",
+   "default": 0.6,
+   "min": 0.05,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "audioSensitivity",
+   "label": "Sensitivity",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.1,
+   "max": 4.0,
+   "step": 0.01
+  },
+  {
+   "id": "quality",
+   "label": "Quality",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Performance",
+    "Balanced",
+    "Quality",
+    "Ultra"
+   ]
+  },
+  {
+   "id": "view",
+   "label": "View",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Result",
+    "Motion Vectors",
+    "Confidence",
+    "Reference",
+    "Mosh Map",
+    "Block Grid",
+    "Current vs Reference",
+    "Motion Magnitude",
+    "Reference Age"
+   ]
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nova.effect.datamoshpro",
+ "novaSourceSha256": "18c138dca5d6551397b131ffb78a9125ea2477e88bb93bebce871af582f8339b",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float intensity;\nuniform float motionStrength;\nuniform float persistence;\nuniform float blocks;\nuniform float residual;\nuniform float colorAmt;\nuniform float referenceMode;\nuniform float direction;\nuniform float mapSource;\nuniform float motionAverage;\nuniform float deadZone;\nuniform float directionAngle;\nuniform float stretchX;\nuniform float stretchY;\nuniform float pixelSnap;\nuniform float blockSize;\nuniform float blockSoftness;\nuniform float warpMode;\nuniform float warpSteps;\nuniform float edgeMode;\nuniform float refreshEvery;\nuniform float refreshMotion;\nuniform float holdTime;\nuniform float releaseTime;\nuniform float cooldown;\nuniform float cutSensitivity;\nuniform float maxAge;\nuniform float ageCurve;\nuniform float feedbackBlur;\nuniform float feedbackSharpen;\nuniform float blockEdge;\nuniform float blockCarry;\nuniform float blockJump;\nuniform float residualThreshold;\nuniform float residualQuant;\nuniform float dctNoise;\nuniform float dctFrequency;\nuniform float chromaLag;\nuniform float chromaBlock;\nuniform float lumaMode;\nuniform float bitDepth;\nuniform float driftX;\nuniform float driftY;\nuniform float zoomMotion;\nuniform float rotateMotion;\nuniform float shake;\nuniform float waveMode;\nuniform float waveAmount;\nuniform float waveFrequency;\nuniform float waveSpeed;\nuniform float randomVector;\nuniform float taper;\nuniform float mapAmount;\nuniform float mapFeather;\nuniform float mapInvert;\nuniform float sweepOn;\nuniform float sweepProgress;\nuniform float sweepSpeed;\nuniform float sweepAngle;\nuniform float sweepSoftness;\nuniform float pixelsFrom;\nuniform float audioAmount;\nuniform float beatThreshold;\nuniform float audioSensitivity;\nuniform float quality;\nuniform float view;\nuniform float seed;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\n        float _mb_dummy = 0.0;\n    _mb_dummy += float(time) + float(intensity) + float(motionStrength) + float(persistence) + float(blocks) + float(residual) + float(colorAmt) + float(referenceMode) + float(direction) + float(mapSource) + float(motionAverage) + float(deadZone) + float(directionAngle) + float(stretchX) + float(stretchY) + float(pixelSnap) + float(blockSize) + float(blockSoftness) + float(warpMode) + float(warpSteps) + float(edgeMode) + float(refreshEvery) + float(refreshMotion) + float(holdTime) + float(releaseTime) + float(cooldown) + float(cutSensitivity) + float(maxAge) + float(ageCurve) + float(feedbackBlur) + float(feedbackSharpen) + float(blockEdge) + float(blockCarry) + float(blockJump) + float(residualThreshold) + float(residualQuant) + float(dctNoise) + float(dctFrequency) + float(chromaLag) + float(chromaBlock) + float(lumaMode) + float(bitDepth) + float(driftX) + float(driftY) + float(zoomMotion) + float(rotateMotion) + float(shake) + float(waveMode) + float(waveAmount) + float(waveFrequency) + float(waveSpeed) + float(randomVector) + float(taper) + float(mapAmount) + float(mapFeather) + float(mapInvert) + float(sweepOn) + float(sweepProgress) + float(sweepSpeed) + float(sweepAngle) + float(sweepSoftness) + float(pixelsFrom) + float(audioAmount) + float(beatThreshold) + float(audioSensitivity) + float(quality) + float(view) + float(seed);\n\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=coord/max(size, float2(1.0));\nfloat amt=0.005+0.045*clamp((intensity-0.0000)/1.0000, 0.0, 1.0);\nfloat band=floor(uv.y*(12.0+36.0*clamp((motionStrength-0.0000)/4.0000, 0.0, 1.0))+time*4.0);\nfloat shift=(_nv_hash(float2(band, floor(time*8.0)))-0.5)*2.0*amt*size.x;\nfloat4 cR=float4(_nv_sample_clamp(coord+float2(shift+amt*size.x*0.4, 0.0)));\nfloat4 cG=float4(_nv_sample_clamp(coord+float2(shift, 0.0)));\nfloat4 cB=float4(_nv_sample_clamp(coord+float2(shift-amt*size.x*0.4, 0.0)));\nfloat scan=0.9+0.1*sin(coord.y*1.5);\nfloat3 rgb=clamp(float3(cR.r, cG.g, cB.b)*scan, float3(0.0), float3(1.0));\nfloat a=clamp(max(cG.a, max(cR.a, cB.a)), 0.0, 1.0);\nreturn half4(half3(rgb), half(a));\n}\n",
+ "thumbnail": "thumb/novadatamoshpro.webp"
+}

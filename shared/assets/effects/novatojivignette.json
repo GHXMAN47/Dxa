@@ -1,0 +1,70 @@
+{
+ "id": "novatojivignette",
+ "name": "Vignette (Alight Motion)",
+ "category": "keying",
+ "suite": "Alight Motion",
+ "description": "Applies Vignette to the layer.",
+ "params": [
+  {
+   "id": "scale",
+   "label": "Size",
+   "type": "float",
+   "default": 0.95,
+   "min": 0.001,
+   "max": 2.0,
+   "step": 0.001
+  },
+  {
+   "id": "roundness",
+   "label": "Roundness",
+   "type": "float",
+   "default": 1.5,
+   "min": 0.0,
+   "max": 9.9,
+   "step": 0.01
+  },
+  {
+   "id": "feather",
+   "label": "Feather",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.001,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 0.8,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "tint",
+   "label": "Tint",
+   "type": "float",
+   "default": 0.2,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "overlaycolor",
+   "label": "Color",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "punchout",
+   "label": "Punchout",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "novaId": "com.alightcreative.effects.vignette",
+ "novaSourceSha256": "78ade037cfb56dbefffd186341b71b7d2eac00b91138279e5edf6e149f7cee83",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float scale;\nuniform float roundness;\nuniform float feather;\nuniform float strength;\nuniform float tint;\nuniform half4 overlaycolor;\nuniform float punchout;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nfloat2 st=(coord/max(size, float2(1.0)));\nst-=float2(0.5, 0.5);\nst*=float2(2.);\nst/=float2((scale+(feather/4.0)));\nfloat n=roundness+1.;\nfloat d=pow(abs(st.x), n)+pow(abs(st.y), n);\nfloat p=smoothstep(1.-feather, 1., d);\nfloat4 color=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))).st)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat4 darkColor=color;\ndarkColor.rgb*=darkColor.rgb;\ndarkColor.rgb=mix(darkColor.rgb, float3(overlaycolor.rgb*color.a), float3(tint));\nif(((punchout)!=0.0)){\noutColor=mix(color, float4(0.), float4(p*strength));\n}\nelse{\noutColor=mix(color, darkColor, float4(p*strength));\n}\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n",
+ "thumbnail": "thumb/novatojivignette.webp"
+}

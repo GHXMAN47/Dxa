@@ -1,0 +1,25 @@
+{
+ "id": "novacapcutpixelate",
+ "name": "Pixel (CapCut)",
+ "category": "stylize",
+ "suite": "Nova",
+ "description": "Square pixelate.",
+ "params": [
+  {
+   "id": "p_size",
+   "label": "Size",
+   "type": "float",
+   "default": 60.0,
+   "min": 4.0,
+   "max": 200.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nova.effect.capcut.pixelate",
+ "novaSourceSha256": "a0ac6a7fdaa8d39bc030c53283bf70dfede9871f91438257dc0467739c35c6bd",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float p_size;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 grid=float2(p_size, p_size*size.y/size.x);\nfloat2 uv=(floor((coord/max(size, float2(1.0)))*grid)+0.5)/grid;\n{\nfloat4 _nova_out=clamp(float4(unpremul(image.eval(clamp((uv)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5))))), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
+ "thumbnail": "thumb/novacapcutpixelate.webp",
+ "also": [
+  "capcut"
+ ]
+}

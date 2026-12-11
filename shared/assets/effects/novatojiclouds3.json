@@ -1,0 +1,97 @@
+{
+ "id": "novatojiclouds3",
+ "name": "Clouds (Alight Motion) [toji-clouds3]",
+ "category": "procedural",
+ "suite": "Alight Motion",
+ "description": "Applies Clouds to the layer.",
+ "params": [
+  {
+   "id": "parr",
+   "label": "Parallax",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "offs",
+   "label": "Offset",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 50.0,
+   "step": 0.01
+  },
+  {
+   "id": "stretch",
+   "label": "Stretch",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "intensity",
+   "label": "Intensity",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.25,
+   "max": 0.75,
+   "step": 0.01
+  },
+  {
+   "id": "seed",
+   "label": "Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "color1",
+   "label": "Color 1",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "color2",
+   "label": "Color 2",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "octaves",
+   "label": "Octaves",
+   "type": "float",
+   "default": 6.0,
+   "min": 1.0,
+   "max": 9.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "com.alightcreative.effects.clouds3",
+ "novaSourceSha256": "b2185b1de5e8281256ece3fd371e830825d06950fbbd99fa77cc6ac3520488c5",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float2 layer;\nuniform float2 parr;\nuniform float2 offs;\nuniform float scale;\nuniform float2 stretch;\nuniform float intensity;\nuniform float seed;\nuniform half4 color1;\nuniform half4 color2;\nuniform float octaves;\nfloat random(in float2 st);\n float noise(float2 st);\n float fbm(float2 st, float2 parallax, int octaveCount, float intens);\n float random(in float2 st){\nreturn fract(sin(dot(st.xy, float2(12.9898, 78.233)))*43758.5453123);\n}\nfloat noise(float2 st){\nfloat2 i=floor(st);\nfloat2 f=fract(st);\nfloat a=random(i);\nfloat b=random(i+float2(1.0, 0.0));\nfloat c=random(i+float2(0.0, 1.0));\nfloat d=random(i+float2(1.0, 1.0));\nfloat2 u=f*f*(3.0-2.0*f);\nreturn mix(a, b, u.x)+(c-a)*u.y*(1.0-u.x)+(d-b)*u.x*u.y;\n}\nfloat fbm(float2 st, float2 parallax, int octaveCount, float intens){\nfloat value=0.;\nfloat amplitude=0.5;\nfloat frequency=0.;\nfor (int i = 0; i < 12;i++){\nif(!(i<octaveCount)){\nbreak;\n}\nvalue+=amplitude*noise(st);\nst*=float2(2.0);\nst+=parallax;\namplitude*=intens;\n}\nreturn value;\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 texColor=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat2 st=(coord/max(size, float2(1.0)));\nst.x*=layer.x/layer.y;\nst+=offs*float2(-1., 1.)/500.;\nst+=mod(float2(821.921*seed, 437.317*seed), float2(4.365, 7.701));\nfloat2 parallax=parr*float2(-1., 1.)/100.;\nfloat2 scaleVec;\nscaleVec=float2(scale*stretch.x, scale*stretch.y);\nfloat4 rcolor=float4(mix(color1, color2, half4(fbm((st-float2(0.5, 0.5))*3.0/scaleVec+float2(0.5, 0.5), parallax, int(octaves), intensity))));\nrcolor*=float4(texColor.a);\n{\nfloat4 _nova_out=clamp(rcolor+texColor*(1.0-rcolor.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
+ "thumbnail": "thumb/novatojiclouds3.webp"
+}

@@ -1,0 +1,96 @@
+{
+ "id": "novaaebeam",
+ "name": "Beam (After Effects)",
+ "category": "generate",
+ "suite": "After Effects",
+ "description": "AE's Beam: segment between two points with inside/outside colors and softness. EXACT.",
+ "params": [
+  {
+   "id": "startX",
+   "label": "Start X",
+   "type": "float",
+   "default": 0.1,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "startY",
+   "label": "Start Y",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "endX",
+   "label": "End X",
+   "type": "float",
+   "default": 0.9,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "endY",
+   "label": "End Y",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "beamLength",
+   "label": "Length",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "startingThickness",
+   "label": "Start Thickness (px)",
+   "type": "float",
+   "default": 6.0,
+   "min": 0.0,
+   "max": 80.0,
+   "step": 0.5
+  },
+  {
+   "id": "endingThickness",
+   "label": "End Thickness (px)",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 80.0,
+   "step": 0.5
+  },
+  {
+   "id": "softness",
+   "label": "Softness (px)",
+   "type": "float",
+   "default": 4.0,
+   "min": 0.0,
+   "max": 40.0,
+   "step": 0.5
+  },
+  {
+   "id": "insideColor",
+   "label": "insideColor",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "outsideColor",
+   "label": "outsideColor",
+   "type": "color",
+   "default": "#ffff6020"
+  }
+ ],
+ "novaId": "nova.effect.ae.beam",
+ "novaSourceSha256": "69856718bc932a7a332a994fbfb594007171f71fe9e696862cef3ceedc57697f",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float startX;\nuniform float startY;\nuniform float endX;\nuniform float endY;\nuniform float beamLength;\nuniform float startingThickness;\nuniform float endingThickness;\nuniform float softness;\nuniform half4 insideColor;\nuniform half4 outsideColor;\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.x >= visible.z || coord.y < visible.y || coord.y >= visible.w) {\n        return half4(0.0);\n    }\n    float2 safeSize = max(size, float2(1.0));\n    float2 lo = visible.xy + 0.5;\n    float2 hi = max(lo, visible.zw - 0.5);\n    float4 raw = float4(image.eval(clamp(coord, lo, hi)));\n    float srcA = clamp(raw.a, 0.0, 1.0);\n    float3 srcRgb = raw.rgb / max(srcA, 1e-4);\n\n    float2 A = float2(startX, startY) * safeSize;\n    float2 B = float2(endX, endY) * safeSize;\n    float2 AB = B - A;\n    float compAB = length(AB);\n    if (compAB < 1e-3) {\n        return half4(float4(clamp(srcRgb, 0.0, 1.0) * srcA, srcA));\n    }\n    float2 dir = AB / max(compAB, 1e-4);\n    float t = dot(coord - A, dir) / max(compAB, 1e-4);\n    float perp = abs(dot(coord - A, float2(-dir.y, dir.x)));\n    float esp = mix(startingThickness, endingThickness, clamp(t, 0.0, 1.0)) * 0.5;\n    float s = max(softness, 0.0);\n    float alfaDist = (s > 0.0) ? smoothstep(esp + s, max(esp - s, 0.0), perp) : step(perp, esp);\n    float alfaComp = step(0.0, t) * step(t, clamp(beamLength, 0.0, 1.0));\n    float alfa = alfaDist * alfaComp;\n    float core = clamp(1.0 - perp / max(esp, 1e-3), 0.0, 1.0);\n    float3 cor = mix(float3(outsideColor.rgb), float3(insideColor.rgb), core);\n    float3 outRgb = clamp(mix(srcRgb, cor, alfa), 0.0, 1.0);\n    float outA = clamp(max(srcA, alfa), 0.0, 1.0);\n    return half4(float4(outRgb * outA, outA));\n}\n"
+}

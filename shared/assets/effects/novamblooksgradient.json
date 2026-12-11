@@ -1,0 +1,103 @@
+{
+ "id": "novamblooksgradient",
+ "name": "Looks: Gradient (Red Giant)",
+ "category": "mbl",
+ "suite": "Red Giant",
+ "description": "Magic Bullet Looks' Gradient tool: a color gradient along a line, like a graduated filter in front of the lens.",
+ "params": [
+  {
+   "id": "x1",
+   "label": "X1",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "y1",
+   "label": "Y1",
+   "type": "float",
+   "default": 100.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "x2",
+   "label": "X2",
+   "type": "float",
+   "default": 0.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "y2",
+   "label": "Y2",
+   "type": "float",
+   "default": -100.0,
+   "min": -100.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "falloff",
+   "label": "Falloff",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "strength",
+   "label": "Strength",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "exposure",
+   "label": "Exposure Compensation",
+   "type": "float",
+   "default": 0.0,
+   "min": -5.0,
+   "max": 5.0,
+   "step": 0.01
+  },
+  {
+   "id": "red",
+   "label": "Red",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "green",
+   "label": "Green",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "blue",
+   "label": "Blue",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  }
+ ],
+ "novaId": "nova.effect.mblooks.gradient",
+ "novaSourceSha256": "085f89766d490fe6000d0972d049c45263d522b39827a9b2bc7b68f5a88b2a6b",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float x1;\nuniform float y1;\nuniform float x2;\nuniform float y2;\nuniform float falloff;\nuniform float strength;\nuniform float exposure;\nuniform float red;\nuniform float green;\nuniform float blue;\n\nfloat3 _mb_srgb_to_lin(float3 c) {\n    float3 lo = max(c, float3(0.0)) * 0.07739938;\n    float3 hi = pow((max(c, float3(0.04045)) + 0.055) / 1.055, float3(2.4));\n    return mix(lo, hi, step(float3(0.04045), c));\n}\n\nfloat3 _mb_lin_to_srgb(float3 l) {\n    float3 c = max(l, float3(0.0));\n    float3 lo = c * 12.92;\n    float3 hi = pow(max(c, float3(0.0031308)), float3(0.41666667)) * 1.055 - 0.055;\n    return clamp(mix(lo, hi, step(float3(0.0031308), c)), float3(0.0), float3(1.0));\n}\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.x >= visible.z || coord.y < visible.y || coord.y >= visible.w) {\n        return half4(0.0);\n    }\n    float2 lo = visible.xy + 0.5;\n    float2 hi = max(lo, visible.zw - 0.5);\n    float4 raw = float4(image.eval(clamp(coord, lo, hi)));\n    float a = clamp(raw.a, 0.0, 1.0);\n    float3 src = raw.rgb / max(a, 1e-4);\n\n    float3 lin = _mb_srgb_to_lin(src);\n    float2 safeSize = max(size, float2(1.0));\n    float2 uv = (coord / safeSize - 0.5) * 200.0;\n    float2 p1 = float2(x1, y1);\n    float2 p2 = float2(x2, y2);\n    float2 dir = p2 - p1;\n    float len2 = max(dot(dir, dir), 1e-4);\n    float t = clamp(dot(uv - p1, dir) / len2, 0.0, 1.0);\n    float f = pow(max(t, 1e-4), max(0.05, 1.0 + (falloff - 0.5) * 2.0));\n    float k = clamp(strength * 0.01, 0.0, 1.0) * f;\n    float3 tint = float3(red, green, blue) * exp2(clamp(exposure, -8.0, 8.0));\n    lin = mix(lin, tint, float3(k));\n    float3 srgb = _mb_lin_to_srgb(lin);\n    return half4(float4(srgb * a, a));\n}\n",
+ "thumbnail": "thumb/novamblooksgradient.webp"
+}

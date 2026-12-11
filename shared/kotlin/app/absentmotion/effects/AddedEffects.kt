@@ -26,6 +26,8 @@ import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import java.util.zip.ZipFile
+import app.absentmotion.effects.NovaEffect
+import app.absentmotion.effects.NovaEffectParser
 
 internal const val AddedEffectMaxBytes = 512 * 1024
 internal const val AddedEffectStoredBytes = AddedEffectMaxBytes + 16 * 1024
@@ -88,7 +90,7 @@ internal fun List<AddedEffectPreview>.withPictures(pictures: Map<String, Pair<By
     preview.copy(picture = small ?: preview.picture, hero = large)
 }
 
-internal fun isAddedEffectFile(name: String): Boolean = name.substringAfterLast('.', "").lowercase(Locale.ROOT) in setOf("json", "abmfx")
+internal fun isAddedEffectFile(name: String): Boolean = name.substringAfterLast('.', "").lowercase(Locale.ROOT) in setOf("json", "abmfx", "xml")
 
 private fun InputStream.effectBytes(limit: Int = AddedEffectMaxBytes): ByteArray = ByteArrayOutputStream().use { out ->
     val buffer = ByteArray(8192)
@@ -136,6 +138,157 @@ private fun parseAddedEffect(bytes: ByteArray, keepSource: Boolean = false): Add
         id = AddedEffectPrefix + deviceKey, key = deviceKey, addedAuthor = author, addedCreator = slug, addedVersion = version,
     ), json)
     return if (keepSource) AddedEffectSource.read(source.optJSONObject("source"))?.let(effect::from) ?: effect else effect
+}
+
+/**
+ * Convert a parsed NovaEffect (from XML) to an EffectDefinition.
+ */
+private fun novaEffectToDefinition(nova: NovaEffect): EffectDefinition {
+    val key = nova.id.takeIf { it.isNotBlank() } ?: "nova_${Math.abs(nova.shader.hashCode())}"
+    val name = nova.nameEn?.takeIf { it.isNotBlank() } ?: nova.name
+    val category = mapNovaCategory(nova.category)
+    val author = ""
+    val slug = creatorSlug(author)
+
+    // Convert NovaParam to EffectParam
+    val params = nova.params.map { p ->
+        when (p) {
+            is NovaSliderParam -> EffectParam(
+                id = p.id,
+                label = p.label,
+                kind = "float",
+                default = p.defaultValue.toString(),
+                min = p.min,
+                max = p.max,
+                step = p.step,
+                options = p.snap.map { it.toString() }.distinct(),
+                section = "Parameters",
+            )
+            is NovaSwitchParam -> EffectParam(
+                id = p.id,
+                label = p.label,
+                kind = "switch",
+                default = p.defaultValue.toString(),
+                section = "Parameters",
+            )
+            is NovaSelectorParam -> EffectParam(
+                id = p.id,
+                label = p.label,
+                kind = "choice",
+                default = p.defaultValue,
+                options = p.options,
+                section = "Parameters",
+            )
+            is NovaColorParam -> EffectParam(
+                id = p.id,
+                label = p.label,
+                kind = "color",
+                default = normalizeColor(p.defaultValue) ?: "#ffffffff",
+                section = "Parameters",
+            )
+            is NovaTextureParam -> EffectParam(
+                id = p.id,
+                label = p.label,
+                kind = "float", // textures handled specially, use float as placeholder
+                default = "1",
+                section = "Textures",
+            )
+        }
+    }
+
+    // Build stages from passes + shader
+    val stages = if (nova.passes.isNotEmpty()) {
+        nova.passes.map { pass ->
+            EffectStage(
+                target = pass.target,
+                downsample = 1.0f,
+                sksl = nova.shader,
+            )
+        }
+    } else {
+        listOf(EffectStage(target = "", downsample = 1.0f, sksl = nova.shader))
+    }
+
+    val deviceKey = "$slug.$key"
+    val json = JSONObject().apply {
+        put("id", key)
+        put("name", name)
+        put("category", category)
+        put("params", JSONArray(params.map { paramToJson(it) }))
+        put("sksl", nova.shader)
+        put("stages", JSONArray(stages.map { stageToJson(it) }))
+        put("version", 1)
+        put("description", nova.descriptionEn ?: nova.description ?: "")
+    }
+
+    val parsed = EffectDefinition.parse(json, category)
+    require(parsed.params.all { it.safe() })
+    return parsed.copy(
+        id = AddedEffectPrefix + deviceKey,
+        key = deviceKey,
+        addedAuthor = author,
+        addedCreator = slug,
+        addedVersion = 1L,
+        novaId = nova.id,
+    )
+}
+
+private fun mapNovaCategory(category: String?): String {
+    return when (category?.lowercase()) {
+        "blur", "blur/sharpen" -> "blur"
+        "distort", "warp" -> "distort"
+        "color", "color correction", "grade", "grading" -> "color"
+        "glitch", "video" -> "glitch"
+        "generate", "generator" -> "generate"
+        "procedural", "generative" -> "procedural"
+        "3d", "3d/" -> "3d"
+        "transform", "transform/" -> "transform"
+        "drawing", "draw" -> "drawing"
+        "opacity", "alpha" -> "opacity"
+        "time", "motion" -> "time"
+        "transition", "wipe" -> "transition"
+        "repeat", "tile" -> "repeat"
+        "keying", "key" -> "keying"
+        "text" -> "text"
+        "mbl", "mblooks" -> "mbl"
+        else -> "stylize"
+    }
+}
+
+private fun paramToJson(param: EffectParam): JSONObject {
+    return JSONObject().apply {
+        put("id", param.id)
+        put("type", param.kind)
+        put("label", param.label)
+        put("default", param.default)
+        if (param.kind in setOf("float", "angle", "point")) {
+            put("min", param.min)
+            put("max", param.max)
+            put("step", param.step)
+            if (param.percent) put("percent", true)
+            if (param.pixels) put("pixels", true)
+            if (param.unit.isNotBlank()) put("unit", param.unit)
+        }
+        if (param.kind == "choice") put("options", JSONArray(param.options))
+        if (param.section != null) put("section", param.section)
+    }
+}
+
+private fun stageToJson(stage: EffectStage): JSONObject {
+    return JSONObject().apply {
+        put("target", stage.target)
+        put("downsample", stage.downsample)
+        put("sksl", stage.sksl)
+    }
+}
+
+private fun normalizeColor(raw: String): String? {
+    val s = raw.strip().lowercase()
+    return when {
+        s.matches(Regex("#[0-9a-f]{6}")) -> "#ff${s.drop(1)}"
+        s.matches(Regex("#[0-9a-f]{8}")) -> s
+        else -> null
+    }
 }
 
 internal fun readAddedEffects(name: String, input: InputStream, cacheDir: File): List<AddedEffect> =
@@ -200,6 +353,7 @@ internal fun readAddedEffectUri(context: Context, uri: Uri, fromPicker: Boolean 
         isAddedEffectFile(path) -> path
         type == "application/x-abmfx" -> "effect.abmfx"
         type == "application/json" -> "effect.json"
+        type == "application/xml" || type == "text/xml" -> "effect.xml"
         fromPicker -> return Result.failure(IllegalArgumentException())
         else -> return null
     }
@@ -211,7 +365,25 @@ internal fun readAddedEffectUri(context: Context, uri: Uri, fromPicker: Boolean 
             else text.trimStart().startsWith("{") && "\"sksl\"" in text && "\"id\"" in text
         if (!looksLikeEffect) return null
     }
-    return bytes.mapCatching { readAddedEffects(filename, it, context.cacheDir) }
+    if (!fromPicker && filename.endsWith(".xml", ignoreCase = true)) {
+        val text = bytes.getOrNull()?.toString(Charsets.UTF_8) ?: return null
+        val looksLikeEffect = text.trimStart().startsWith("<effect") && "<shader" in text
+        if (!looksLikeEffect) return null
+    }
+    return bytes.mapCatching {
+        if (filename.endsWith(".xml", ignoreCase = true)) {
+            parseXmlEffect(it, context.cacheDir)
+        } else {
+            readAddedEffects(filename, it, context.cacheDir)
+        }
+    }
+}
+
+private fun parseXmlEffect(bytes: ByteArray, cacheDir: File): List<AddedEffect> {
+    val xmlText = bytes.toString(Charsets.UTF_8)
+    val nova = NovaEffectParser.parseString(xmlText)
+    val definition = novaEffectToDefinition(nova)
+    return listOf(AddedEffect(definition, JSONObject()))
 }
 
 internal class AddedEffectStore(private val filesDir: File, private val preferences: SharedPreferences? = null) {

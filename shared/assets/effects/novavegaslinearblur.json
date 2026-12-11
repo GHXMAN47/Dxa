@@ -1,0 +1,30 @@
+{
+ "id": "novavegaslinearblur",
+ "name": "Linear Blur (VEGAS)",
+ "category": "blur",
+ "suite": "Nova",
+ "description": "VEGAS Pro's Linear Blur: a gaussian streak in one direction, with the same measure.",
+ "params": [
+  {
+   "id": "angle",
+   "label": "Angle",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "amount",
+   "label": "Amount",
+   "type": "float",
+   "default": 0.35,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  }
+ ],
+ "novaId": "nova.effect.vegaslinearblur",
+ "novaSourceSha256": "afdde613c3e53ac8c825e3d86f11a900f45c7f1ab6aec4654943ab6685287812",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float angle;\nuniform float amount;\nfloat4 ler(float2 uv);\n float4 ler(float2 uv){\nreturn float4(unpremul(image.eval(clamp((clamp(uv, 0.5*(1.0/max(size, float2(1.0))), 1.0-0.5*(1.0/max(size, float2(1.0)))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat sigma=0.31*max(amount, 0.0)*max(size.x, size.y);\nif(sigma<0.2){\noutColor=ler(uv);\n{\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\nfloat a=radians(angle);\nfloat2 passo=float2(cos(a), 1==1?sin(a):-sin(a))*(1.0/max(size, float2(1.0)));\nint n=int(clamp(ceil(4.0*sigma), 1.0, 64.0));\nfloat d=4.0*sigma/float(n);\nfloat4 soma=float4(0.0);\nfloat peso=0.0;\nfor (int i = -64; i <= -53;i++){\nif(i<-n||i>n)continue;\nfloat x=float(i)*d;\nfloat w=exp(-0.5*x*x/(sigma*sigma));\nsoma+=w*ler(uv+x*passo);\npeso+=w;\n}\noutColor=soma/peso;\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n"
+}

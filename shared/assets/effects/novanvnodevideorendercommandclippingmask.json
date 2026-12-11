@@ -1,0 +1,30 @@
+{
+ "id": "novanvnodevideorendercommandclippingmask",
+ "name": "Rendercommand  Clipping Mask (NV)",
+ "category": "stylize",
+ "suite": "Node Video",
+ "description": "NodeVideo effect 'NodeVideo/RenderCommand__clipping_mask', decompiled do bundle .unity3d.",
+ "params": [
+  {
+   "id": "_clipping_channel",
+   "label": "Clipping Channel",
+   "type": "float",
+   "default": 2.5,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  },
+  {
+   "id": "_clipping_invert",
+   "label": "Clipping Invert",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nv.effect.nodevideo-rendercommand-clipping-mask",
+ "novaSourceSha256": "60d2190a4b43569fca52056988fd1c08bafae1127a72fb2b35dd58c1e5f2cc25",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float _clipping_channel;\nuniform float _clipping_invert;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 ImmCB_0[4];\nfloat4 u_xlat0;\nfloat4 u_xlat1;\nint u_xlati1;\nfloat u_xlat2;\nbool u_xlatb4;\nImmCB_0[0]=float4(1.0, 0.0, 0.0, 0.0);\nImmCB_0[1]=float4(0.0, 1.0, 0.0, 0.0);\nImmCB_0[2]=float4(0.0, 0.0, 1.0, 0.0);\nImmCB_0[3]=float4(0.0, 0.0, 0.0, 1.0);\nu_xlat0=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))).xy)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nu_xlati1=int(_clipping_channel);\nu_xlat0.x=dot(u_xlat0,((u_xlati1)<=1?((u_xlati1)<=0?ImmCB_0[0]:ImmCB_0[1]):((u_xlati1)<=2?ImmCB_0[2]:ImmCB_0[3])));\nu_xlat2=(-u_xlat0.x)+1.0;\nu_xlatb4=int(_clipping_invert)==1;\nu_xlat0.x=(u_xlatb4)?u_xlat2:u_xlat0.x;\nu_xlat1=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))).xy)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\n{\nfloat4 _nova_out=clamp(u_xlat0.xxxx*u_xlat1, float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\nreturn half4(0.0);\n}\n"
+}

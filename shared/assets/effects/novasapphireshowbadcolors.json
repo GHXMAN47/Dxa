@@ -1,0 +1,102 @@
+{
+ "id": "novasapphireshowbadcolors",
+ "name": "S_ShowBadColors (Boris FX)",
+ "category": "stylize",
+ "suite": "Boris FX",
+ "description": "Paints pixels outside the color, brightness and saturation limits, just like Sapphire's S_ShowBadColors.",
+ "params": [
+  {
+   "id": "minimo",
+   "label": "Min",
+   "type": "float",
+   "default": 0.08,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "maximo",
+   "label": "Max",
+   "type": "float",
+   "default": 0.85,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "minLuma",
+   "label": "Min Luma",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "maxLuma",
+   "label": "Max Luma",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "minChroma",
+   "label": "Min Chroma",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "maxChroma",
+   "label": "Max Chroma",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "minRgb",
+   "label": "Min RGB",
+   "type": "color",
+   "default": "#ff000000"
+  },
+  {
+   "id": "maxRgb",
+   "label": "Max RGB",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "highColor",
+   "label": "High Color",
+   "type": "color",
+   "default": "#ffff0000"
+  },
+  {
+   "id": "lowColor",
+   "label": "Low Color",
+   "type": "color",
+   "default": "#ff0000ff"
+  },
+  {
+   "id": "outputMatte",
+   "label": "Output Matte",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "invertMatte",
+   "label": "Invert Matte",
+   "type": "switch",
+   "default": false
+  }
+ ],
+ "novaId": "nova.effect.sshowbadcolors",
+ "novaSourceSha256": "804ae77abe12a65daba26ab9a750a6f5de449c27340bf80605ed5044969f0c03",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float minimo;\nuniform float maximo;\nuniform float minLuma;\nuniform float maxLuma;\nuniform float minChroma;\nuniform float maxChroma;\nuniform half4 minRgb;\nuniform half4 maxRgb;\nuniform half4 highColor;\nuniform half4 lowColor;\nuniform float outputMatte;\nuniform float invertMatte;\n\nhalf4 main(float2 coord) {\n    if (coord.x < visible.x || coord.x >= visible.z || coord.y < visible.y || coord.y >= visible.w) {\n        return half4(0.0);\n    }\n    float2 lo = visible.xy + 0.5;\n    float2 hi = max(lo, visible.zw - 0.5);\n    float4 raw = float4(image.eval(clamp(coord, lo, hi)));\n    float a = clamp(raw.a, 0.0, 1.0);\n    float3 c = clamp(raw.rgb / max(a, 1e-4), 0.0, 1.0);\n\n    float3 mx3 = min(float3(maximo), float3(maxRgb.rgb));\n    float3 mn3 = max(float3(minimo), float3(minRgb.rgb));\n    float lum = dot(c, float3(0.3125, 0.5, 0.1875));\n    float croma = max(max(c.r, c.g), c.b) - min(min(c.r, c.g), c.b);\n\n    bool alto = any(greaterThan(c, mx3)) || lum > maxLuma || croma > maxChroma;\n    bool baixo = !alto && (any(lessThan(c, mn3)) || lum < minLuma || croma < minChroma);\n\n    float3 o;\n    if (outputMatte != 0.0) {\n        float m = (alto || baixo) ? 1.0 : 0.0;\n        if (invertMatte != 0.0) m = 1.0 - m;\n        o = float3(m);\n    } else {\n        o = alto ? float3(highColor.rgb) : (baixo ? float3(lowColor.rgb) : c);\n    }\n    float3 outRgb = clamp(o, 0.0, 1.0);\n    return half4(float4(outRgb * a, a));\n}\n"
+}

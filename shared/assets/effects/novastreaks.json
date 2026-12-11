@@ -1,0 +1,87 @@
+{
+ "id": "novastreaks",
+ "name": "Streaks",
+ "category": "stylize",
+ "suite": "Nova",
+ "description": "Streaks light from the bright parts of the image — linear, spin or zoom.",
+ "params": [
+  {
+   "id": "mode",
+   "label": "Formato",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Linear",
+    "Giro",
+    "Zoom"
+   ]
+  },
+  {
+   "id": "center",
+   "label": "Center",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Direction (linear)",
+   "type": "angle",
+   "default": 0.0,
+   "min": -90.0,
+   "max": 90.0,
+   "step": 1.0
+  },
+  {
+   "id": "threshold",
+   "label": "Threshold of Brightness",
+   "type": "float",
+   "default": 0.75,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "strength",
+   "label": "Intensity of Trail",
+   "type": "float",
+   "default": 0.4,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "quality",
+   "label": "Samples",
+   "type": "float",
+   "default": 48.0,
+   "min": 4.0,
+   "max": 48.0,
+   "step": 1.0
+  },
+  {
+   "id": "intensity",
+   "label": "Ganho",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 4.0,
+   "step": 0.05
+  },
+  {
+   "id": "streakColor",
+   "label": "Color",
+   "type": "color",
+   "default": "#ffffffff"
+  }
+ ],
+ "novaId": "nova.effect.streaks",
+ "novaSourceSha256": "28759a80f825b3c17e298af6ffc5f5e8f8d3f66cb8748a5d6fb81ddf99faf0cb",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float pixel;\nuniform float mode;\nuniform float2 center;\nuniform float angle;\nuniform float threshold;\nuniform float strength;\nuniform float quality;\nuniform float intensity;\nuniform half4 streakColor;\nconst int MAX_SAMPLES=48;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 original=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nint samples=int(clamp(float(int(quality+0.5)), 2.0, float(MAX_SAMPLES)));\nfloat2 toCenter=(coord/max(size, float2(1.0)))-center;\nfloat rad=radians(angle);\nfloat2 axis=float2(cos(rad), sin(rad))*(1.0/max(size, float2(1.0)))*(strength*700.0*pixel);\nfloat3 streak=float3(0.0);\nfloat weightSum=0.0;\nfor (int _nk_i = 0; _nk_i < 12;_nk_i++){\nint i=(0)+_nk_i;\nif(!(i<(MAX_SAMPLES)))break;\nif(i>=samples)break;\nfloat t=(float(i)/float(samples-1))*2.0-1.0;\nfloat2 uv;\nif(mode==1.0){\nfloat ang=strength*1.5708*t;\nfloat c=cos(ang);\nfloat s=sin(ang);\nuv=center+float2x2(c,-s, s, c)*toCenter;\n}\nelse if(mode==2.0){\nuv=center+toCenter*(1.0-strength*t);\n}\nelse{\nuv=(coord/max(size, float2(1.0)))+axis*t;\n}\nfloat4 texel=float4(unpremul(image.eval(clamp((clamp(uv, float2(0.0), float2(1.0)))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat luma=dot(texel.rgb, float3(0.299, 0.587, 0.114))*texel.a;\nfloat bright=smoothstep(threshold, min(threshold+0.2, 1.0), luma);\nfloat weight=1.0-abs(t);\nstreak+=texel.rgb*bright*weight;\nweightSum+=weight;\n}\nstreak*=float3(intensity/max(weightSum, 0.0001));\nfloat3 result=float3(original.rgb+streak*streakColor.rgb*streakColor.a);\n{\nfloat4 _nova_out=clamp(float4(clamp(result, float3(0.0), float3(1.0)), original.a), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
+ "thumbnail": "thumb/novastreaks.webp"
+}

@@ -1,0 +1,1089 @@
+{
+  "id": "novabcclightleaks",
+  "name": "BCC+Light Leaks (Boris FX)",
+  "category": "color",
+  "suite": "Boris FX",
+  "description": "Boris Continuum's legacy Light Leaks (BCC+): Perlin-noise light leaks with flicker, as in After Effects.",
+  "params": [
+    {
+      "id": "position",
+      "label": "Position",
+      "type": "point",
+      "default": [
+        0.5,
+        0.5
+      ],
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    {
+      "id": "rotation",
+      "label": "Rotation",
+      "type": "float",
+      "default": 0.0,
+      "min": -3600.0,
+      "max": 3600.0,
+      "step": 1.0
+    },
+    {
+      "id": "scale",
+      "label": "Scale",
+      "type": "float",
+      "default": 300.0,
+      "min": 0.1,
+      "max": 1000.0,
+      "step": 0.1
+    },
+    {
+      "id": "scaleX",
+      "label": "Scale X",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.1,
+      "max": 1000.0,
+      "step": 0.1
+    },
+    {
+      "id": "scaleY",
+      "label": "Scale Y",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.1,
+      "max": 1000.0,
+      "step": 0.1
+    },
+    {
+      "id": "opacity",
+      "label": "Opacity",
+      "type": "float",
+      "default": 50.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "exposure",
+      "label": "Exposure",
+      "type": "float",
+      "default": 50.0,
+      "min": -100.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "hue",
+      "label": "Hue",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "saturation",
+      "label": "Saturation",
+      "type": "float",
+      "default": 0.0,
+      "min": -100.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "blur",
+      "label": "Blur",
+      "type": "float",
+      "default": 35.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "blurX",
+      "label": "Blur X",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "blurY",
+      "label": "Blur Y",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "glowIntensity",
+      "label": "Glow Intensity",
+      "type": "float",
+      "default": 60.0,
+      "min": 0.0,
+      "max": 400.0,
+      "step": 0.1
+    },
+    {
+      "id": "glowRadius",
+      "label": "Glow Radius",
+      "type": "float",
+      "default": 30.0,
+      "min": 0.0,
+      "max": 300.0,
+      "step": 0.1
+    },
+    {
+      "id": "glowThreshold",
+      "label": "Glow Threshold",
+      "type": "float",
+      "default": 50.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "flickerAmount",
+      "label": "Flicker Amount",
+      "type": "float",
+      "default": 30.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "flickerSpeed",
+      "label": "Flicker Speed",
+      "type": "float",
+      "default": 90.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "flickerRandomness",
+      "label": "Flicker Randomness",
+      "type": "float",
+      "default": 80.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "textureMutationRate",
+      "label": "Texture Mutation Rate",
+      "type": "float",
+      "default": 30.0,
+      "min": 0.0,
+      "max": 500.0,
+      "step": 0.1
+    },
+    {
+      "id": "randomSeed",
+      "label": "Random Seed",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 1.0
+    },
+    {
+      "id": "useSourceAlpha",
+      "label": "Use Source Alpha",
+      "type": "switch",
+      "default": true
+    },
+    {
+      "id": "blendMode",
+      "label": "Blend Mode",
+      "type": "choice",
+      "default": 5,
+      "options": [
+        "None",
+        "Normal",
+        "Lighten",
+        "Darken",
+        "Multiply",
+        "Screen",
+        "Difference",
+        "Lighter",
+        "Darker",
+        "Scale Multiply",
+        "Scale Screen",
+        "Difference X2",
+        "Difference X4",
+        "Add",
+        "Subtract",
+        "Overlay",
+        "Soft Light",
+        "Hard Light",
+        "Hue",
+        "Saturation",
+        "Color",
+        "Lightness",
+        "Under"
+      ]
+    },
+    {
+      "id": "blendMix",
+      "label": "Blend Mix",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g1_enable",
+      "label": "Enable Generator",
+      "type": "switch",
+      "default": true
+    },
+    {
+      "id": "g1_shape",
+      "label": "Shape",
+      "type": "choice",
+      "default": 0,
+      "options": [
+        "Texture Only",
+        "Parabola",
+        "Ellipse"
+      ]
+    },
+    {
+      "id": "g1_viewShape",
+      "label": "View Shape",
+      "type": "switch",
+      "default": false
+    },
+    {
+      "id": "g1_shapeWidth",
+      "label": "Shape Width",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.01,
+      "max": 500.0,
+      "step": 0.1
+    },
+    {
+      "id": "g1_shapeHeight",
+      "label": "Shape Height",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.01,
+      "max": 500.0,
+      "step": 0.1
+    },
+    {
+      "id": "g1_fade",
+      "label": "Fade",
+      "type": "float",
+      "default": 20.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g1_posX",
+      "label": "Position X",
+      "type": "float",
+      "default": 4.0,
+      "min": -200.0,
+      "max": 200.0,
+      "step": 0.1
+    },
+    {
+      "id": "g1_posY",
+      "label": "Position Y",
+      "type": "float",
+      "default": -30.0,
+      "min": -200.0,
+      "max": 200.0,
+      "step": 0.1
+    },
+    {
+      "id": "g1_rotation",
+      "label": "Rotation",
+      "type": "float",
+      "default": 332.0,
+      "min": -3600.0,
+      "max": 3600.0,
+      "step": 1.0
+    },
+    {
+      "id": "g1_scale",
+      "label": "Scale",
+      "type": "float",
+      "default": 180.0,
+      "min": 0.01,
+      "max": 1000.0,
+      "step": 0.1
+    },
+    {
+      "id": "g1_scaleX",
+      "label": "Scale X",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.1,
+      "max": 1000.0,
+      "step": 0.1
+    },
+    {
+      "id": "g1_scaleY",
+      "label": "Scale Y",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.1,
+      "max": 1000.0,
+      "step": 0.1
+    },
+    {
+      "id": "g1_threshold",
+      "label": "Threshold",
+      "type": "float",
+      "default": 65.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g1_startColor",
+      "label": "Start Color",
+      "type": "color",
+      "default": "#fff71404"
+    },
+    {
+      "id": "g1_midColor",
+      "label": "Mid Color",
+      "type": "color",
+      "default": "#fffab44a"
+    },
+    {
+      "id": "g1_endColor",
+      "label": "End Color",
+      "type": "color",
+      "default": "#fffadc66"
+    },
+    {
+      "id": "g1_midColorPos",
+      "label": "Mid Color Position",
+      "type": "float",
+      "default": 75.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g1_softness",
+      "label": "Softness",
+      "type": "float",
+      "default": 75.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g1_blur",
+      "label": "Blur",
+      "type": "float",
+      "default": 20.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g1_opacity",
+      "label": "Opacity",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g1_textureAmplitude",
+      "label": "Texture Amplitude",
+      "type": "float",
+      "default": 80.0,
+      "min": 0.0,
+      "max": 1000.0,
+      "step": 0.1
+    },
+    {
+      "id": "g1_textureOffset",
+      "label": "Texture Offset",
+      "type": "float",
+      "default": 71.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g1_textureFrequency",
+      "label": "Texture Frequency",
+      "type": "float",
+      "default": 10.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g1_textureAspect",
+      "label": "Texture Aspect",
+      "type": "float",
+      "default": 50.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g1_textureDetail",
+      "label": "Texture Detail",
+      "type": "float",
+      "default": 23.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g2_enable",
+      "label": "Enable Generator",
+      "type": "switch",
+      "default": false
+    },
+    {
+      "id": "g2_shape",
+      "label": "Shape",
+      "type": "choice",
+      "default": 0,
+      "options": [
+        "Texture Only",
+        "Parabola",
+        "Ellipse"
+      ]
+    },
+    {
+      "id": "g2_viewShape",
+      "label": "View Shape",
+      "type": "switch",
+      "default": false
+    },
+    {
+      "id": "g2_shapeWidth",
+      "label": "Shape Width",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.01,
+      "max": 500.0,
+      "step": 0.1
+    },
+    {
+      "id": "g2_shapeHeight",
+      "label": "Shape Height",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.01,
+      "max": 500.0,
+      "step": 0.1
+    },
+    {
+      "id": "g2_fade",
+      "label": "Fade",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g2_posX",
+      "label": "Position X",
+      "type": "float",
+      "default": 0.0,
+      "min": -200.0,
+      "max": 200.0,
+      "step": 0.1
+    },
+    {
+      "id": "g2_posY",
+      "label": "Position Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -200.0,
+      "max": 200.0,
+      "step": 0.1
+    },
+    {
+      "id": "g2_rotation",
+      "label": "Rotation",
+      "type": "float",
+      "default": 0.0,
+      "min": -3600.0,
+      "max": 3600.0,
+      "step": 1.0
+    },
+    {
+      "id": "g2_scale",
+      "label": "Scale",
+      "type": "float",
+      "default": 200.0,
+      "min": 0.01,
+      "max": 1000.0,
+      "step": 0.1
+    },
+    {
+      "id": "g2_scaleX",
+      "label": "Scale X",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.1,
+      "max": 1000.0,
+      "step": 0.1
+    },
+    {
+      "id": "g2_scaleY",
+      "label": "Scale Y",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.1,
+      "max": 1000.0,
+      "step": 0.1
+    },
+    {
+      "id": "g2_threshold",
+      "label": "Threshold",
+      "type": "float",
+      "default": 50.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g2_startColor",
+      "label": "Start Color",
+      "type": "color",
+      "default": "#ffff4000"
+    },
+    {
+      "id": "g2_midColor",
+      "label": "Mid Color",
+      "type": "color",
+      "default": "#ffff8000"
+    },
+    {
+      "id": "g2_endColor",
+      "label": "End Color",
+      "type": "color",
+      "default": "#ffffff00"
+    },
+    {
+      "id": "g2_midColorPos",
+      "label": "Mid Color Position",
+      "type": "float",
+      "default": 50.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g2_softness",
+      "label": "Softness",
+      "type": "float",
+      "default": 75.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g2_blur",
+      "label": "Blur",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g2_opacity",
+      "label": "Opacity",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g2_textureAmplitude",
+      "label": "Texture Amplitude",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.0,
+      "max": 1000.0,
+      "step": 0.1
+    },
+    {
+      "id": "g2_textureOffset",
+      "label": "Texture Offset",
+      "type": "float",
+      "default": 50.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g2_textureFrequency",
+      "label": "Texture Frequency",
+      "type": "float",
+      "default": 10.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g2_textureAspect",
+      "label": "Texture Aspect",
+      "type": "float",
+      "default": 50.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g2_textureDetail",
+      "label": "Texture Detail",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g3_enable",
+      "label": "Enable Generator",
+      "type": "switch",
+      "default": false
+    },
+    {
+      "id": "g3_shape",
+      "label": "Shape",
+      "type": "choice",
+      "default": 0,
+      "options": [
+        "Texture Only",
+        "Parabola",
+        "Ellipse"
+      ]
+    },
+    {
+      "id": "g3_viewShape",
+      "label": "View Shape",
+      "type": "switch",
+      "default": false
+    },
+    {
+      "id": "g3_shapeWidth",
+      "label": "Shape Width",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.01,
+      "max": 500.0,
+      "step": 0.1
+    },
+    {
+      "id": "g3_shapeHeight",
+      "label": "Shape Height",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.01,
+      "max": 500.0,
+      "step": 0.1
+    },
+    {
+      "id": "g3_fade",
+      "label": "Fade",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g3_posX",
+      "label": "Position X",
+      "type": "float",
+      "default": 0.0,
+      "min": -200.0,
+      "max": 200.0,
+      "step": 0.1
+    },
+    {
+      "id": "g3_posY",
+      "label": "Position Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -200.0,
+      "max": 200.0,
+      "step": 0.1
+    },
+    {
+      "id": "g3_rotation",
+      "label": "Rotation",
+      "type": "float",
+      "default": 0.0,
+      "min": -3600.0,
+      "max": 3600.0,
+      "step": 1.0
+    },
+    {
+      "id": "g3_scale",
+      "label": "Scale",
+      "type": "float",
+      "default": 200.0,
+      "min": 0.01,
+      "max": 1000.0,
+      "step": 0.1
+    },
+    {
+      "id": "g3_scaleX",
+      "label": "Scale X",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.1,
+      "max": 1000.0,
+      "step": 0.1
+    },
+    {
+      "id": "g3_scaleY",
+      "label": "Scale Y",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.1,
+      "max": 1000.0,
+      "step": 0.1
+    },
+    {
+      "id": "g3_threshold",
+      "label": "Threshold",
+      "type": "float",
+      "default": 50.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g3_startColor",
+      "label": "Start Color",
+      "type": "color",
+      "default": "#ffff4000"
+    },
+    {
+      "id": "g3_midColor",
+      "label": "Mid Color",
+      "type": "color",
+      "default": "#ffff8000"
+    },
+    {
+      "id": "g3_endColor",
+      "label": "End Color",
+      "type": "color",
+      "default": "#ffffff00"
+    },
+    {
+      "id": "g3_midColorPos",
+      "label": "Mid Color Position",
+      "type": "float",
+      "default": 50.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g3_softness",
+      "label": "Softness",
+      "type": "float",
+      "default": 75.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g3_blur",
+      "label": "Blur",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g3_opacity",
+      "label": "Opacity",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g3_textureAmplitude",
+      "label": "Texture Amplitude",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.0,
+      "max": 1000.0,
+      "step": 0.1
+    },
+    {
+      "id": "g3_textureOffset",
+      "label": "Texture Offset",
+      "type": "float",
+      "default": 50.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g3_textureFrequency",
+      "label": "Texture Frequency",
+      "type": "float",
+      "default": 10.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g3_textureAspect",
+      "label": "Texture Aspect",
+      "type": "float",
+      "default": 50.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g3_textureDetail",
+      "label": "Texture Detail",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g4_enable",
+      "label": "Enable Generator",
+      "type": "switch",
+      "default": false
+    },
+    {
+      "id": "g4_shape",
+      "label": "Shape",
+      "type": "choice",
+      "default": 0,
+      "options": [
+        "Texture Only",
+        "Parabola",
+        "Ellipse"
+      ]
+    },
+    {
+      "id": "g4_viewShape",
+      "label": "View Shape",
+      "type": "switch",
+      "default": false
+    },
+    {
+      "id": "g4_shapeWidth",
+      "label": "Shape Width",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.01,
+      "max": 500.0,
+      "step": 0.1
+    },
+    {
+      "id": "g4_shapeHeight",
+      "label": "Shape Height",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.01,
+      "max": 500.0,
+      "step": 0.1
+    },
+    {
+      "id": "g4_fade",
+      "label": "Fade",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g4_posX",
+      "label": "Position X",
+      "type": "float",
+      "default": 0.0,
+      "min": -200.0,
+      "max": 200.0,
+      "step": 0.1
+    },
+    {
+      "id": "g4_posY",
+      "label": "Position Y",
+      "type": "float",
+      "default": 0.0,
+      "min": -200.0,
+      "max": 200.0,
+      "step": 0.1
+    },
+    {
+      "id": "g4_rotation",
+      "label": "Rotation",
+      "type": "float",
+      "default": 0.0,
+      "min": -3600.0,
+      "max": 3600.0,
+      "step": 1.0
+    },
+    {
+      "id": "g4_scale",
+      "label": "Scale",
+      "type": "float",
+      "default": 200.0,
+      "min": 0.01,
+      "max": 1000.0,
+      "step": 0.1
+    },
+    {
+      "id": "g4_scaleX",
+      "label": "Scale X",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.1,
+      "max": 1000.0,
+      "step": 0.1
+    },
+    {
+      "id": "g4_scaleY",
+      "label": "Scale Y",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.1,
+      "max": 1000.0,
+      "step": 0.1
+    },
+    {
+      "id": "g4_threshold",
+      "label": "Threshold",
+      "type": "float",
+      "default": 50.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g4_startColor",
+      "label": "Start Color",
+      "type": "color",
+      "default": "#ffff4000"
+    },
+    {
+      "id": "g4_midColor",
+      "label": "Mid Color",
+      "type": "color",
+      "default": "#ffff8000"
+    },
+    {
+      "id": "g4_endColor",
+      "label": "End Color",
+      "type": "color",
+      "default": "#ffffff00"
+    },
+    {
+      "id": "g4_midColorPos",
+      "label": "Mid Color Position",
+      "type": "float",
+      "default": 50.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g4_softness",
+      "label": "Softness",
+      "type": "float",
+      "default": 75.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g4_blur",
+      "label": "Blur",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g4_opacity",
+      "label": "Opacity",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g4_textureAmplitude",
+      "label": "Texture Amplitude",
+      "type": "float",
+      "default": 100.0,
+      "min": 0.0,
+      "max": 1000.0,
+      "step": 0.1
+    },
+    {
+      "id": "g4_textureOffset",
+      "label": "Texture Offset",
+      "type": "float",
+      "default": 50.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g4_textureFrequency",
+      "label": "Texture Frequency",
+      "type": "float",
+      "default": 10.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g4_textureAspect",
+      "label": "Texture Aspect",
+      "type": "float",
+      "default": 50.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    },
+    {
+      "id": "g4_textureDetail",
+      "label": "Texture Detail",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1
+    }
+  ],
+  "novaId": "nova.effect.bcclightleaks",
+  "novaSourceSha256": "e850b4ba9c4fcb414946ec30bd1624d331435a46158d389abd5e98d329e9eb48",
+  "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float2 position;\nuniform float rotation;\nuniform float scale;\nuniform float scaleX;\nuniform float scaleY;\nuniform float opacity;\nuniform float exposure;\nuniform float hue;\nuniform float saturation;\nuniform float blur;\nuniform float blurX;\nuniform float blurY;\nuniform float glowIntensity;\nuniform float glowRadius;\nuniform float glowThreshold;\nuniform float flickerAmount;\nuniform float flickerSpeed;\nuniform float flickerRandomness;\nuniform float textureMutationRate;\nuniform float randomSeed;\nuniform float useSourceAlpha;\nuniform float blendMode;\nuniform float blendMix;\nuniform float g1_enable;\nuniform float g1_shape;\nuniform float g1_viewShape;\nuniform float g1_shapeWidth;\nuniform float g1_shapeHeight;\nuniform float g1_fade;\nuniform float g1_posX;\nuniform float g1_posY;\nuniform float g1_rotation;\nuniform float g1_scale;\nuniform float g1_scaleX;\nuniform float g1_scaleY;\nuniform float g1_threshold;\nuniform half4 g1_startColor;\nuniform half4 g1_midColor;\nuniform half4 g1_endColor;\nuniform float g1_midColorPos;\nuniform float g1_softness;\nuniform float g1_blur;\nuniform float g1_opacity;\nuniform float g1_textureAmplitude;\nuniform float g1_textureOffset;\nuniform float g1_textureFrequency;\nuniform float g1_textureAspect;\nuniform float g1_textureDetail;\nuniform float g2_enable;\nuniform float g2_shape;\nuniform float g2_viewShape;\nuniform float g2_shapeWidth;\nuniform float g2_shapeHeight;\nuniform float g2_fade;\nuniform float g2_posX;\nuniform float g2_posY;\nuniform float g2_rotation;\nuniform float g2_scale;\nuniform float g2_scaleX;\nuniform float g2_scaleY;\nuniform float g2_threshold;\nuniform half4 g2_startColor;\nuniform half4 g2_midColor;\nuniform half4 g2_endColor;\nuniform float g2_midColorPos;\nuniform float g2_softness;\nuniform float g2_blur;\nuniform float g2_opacity;\nuniform float g2_textureAmplitude;\nuniform float g2_textureOffset;\nuniform float g2_textureFrequency;\nuniform float g2_textureAspect;\nuniform float g2_textureDetail;\nuniform float g3_enable;\nuniform float g3_shape;\nuniform float g3_viewShape;\nuniform float g3_shapeWidth;\nuniform float g3_shapeHeight;\nuniform float g3_fade;\nuniform float g3_posX;\nuniform float g3_posY;\nuniform float g3_rotation;\nuniform float g3_scale;\nuniform float g3_scaleX;\nuniform float g3_scaleY;\nuniform float g3_threshold;\nuniform half4 g3_startColor;\nuniform half4 g3_midColor;\nuniform half4 g3_endColor;\nuniform float g3_midColorPos;\nuniform float g3_softness;\nuniform float g3_blur;\nuniform float g3_opacity;\nuniform float g3_textureAmplitude;\nuniform float g3_textureOffset;\nuniform float g3_textureFrequency;\nuniform float g3_textureAspect;\nuniform float g3_textureDetail;\nuniform float g4_enable;\nuniform float g4_shape;\nuniform float g4_viewShape;\nuniform float g4_shapeWidth;\nuniform float g4_shapeHeight;\nuniform float g4_fade;\nuniform float g4_posX;\nuniform float g4_posY;\nuniform float g4_rotation;\nuniform float g4_scale;\nuniform float g4_scaleX;\nuniform float g4_scaleY;\nuniform float g4_threshold;\nuniform half4 g4_startColor;\nuniform half4 g4_midColor;\nuniform half4 g4_endColor;\nuniform float g4_midColorPos;\nuniform float g4_softness;\nuniform float g4_blur;\nuniform float g4_opacity;\nuniform float g4_textureAmplitude;\nuniform float g4_textureOffset;\nuniform float g4_textureFrequency;\nuniform float g4_textureAspect;\nuniform float g4_textureDetail;\n\nfloat _ll_hash(float2 p) {\n    float2 q = fract(p * float2(127.1, 311.7));\n    q += dot(q, q + 34.23);\n    return fract(q.x * q.y);\n}\n\nfloat _ll_noise(float2 p) {\n    float2 i = floor(p);\n    float2 f = fract(p);\n    float2 u = f * f * (3.0 - 2.0 * f);\n    float a = _ll_hash(i);\n    float b = _ll_hash(i + float2(1.0, 0.0));\n    float c = _ll_hash(i + float2(0.0, 1.0));\n    float d = _ll_hash(i + float2(1.0, 1.0));\n    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);\n}\n\nfloat3 _ll_hue(float3 c, float ang) {\n    float cs = cos(ang);\n    float sn = sin(ang);\n    float3 k = float3(0.57735);\n    return c * cs + cross(k, c) * sn + k * dot(k, c) * (1.0 - cs);\n}\n\nfloat3 _ll_leak(\n    float2 baseUv, float mutTime,\n    float en, float shp, float vShp, float sW, float sH, float fd,\n    float px, float py, float rot, float sc, float scX, float scY, float thr,\n    float3 c0, float3 c1, float3 c2, float midP, float soft, float blr, float op,\n    float tAmp, float tOff, float tFreq, float tAsp, float tDet\n) {\n    if (en < 0.5 || op <= 0.001) {\n        return float3(0.0);\n    }\n    float2 center = float2(px, py) * 0.01;\n    float2 d = baseUv - center;\n    float r = radians(rot);\n    float cr = cos(r);\n    float sr = sin(r);\n    d = float2(d.x * cr - d.y * sr, d.x * sr + d.y * cr);\n    float2 scVec = max(float2(sc * scX, sc * scY) * 0.0001, float2(1e-3));\n    d /= scVec;\n    float2 shapeScale = max(float2(sW, sH) * 0.01, float2(0.1));\n    d /= shapeScale;\n\n    float dist = (shp < 0.5) ? length(d) : max(abs(d.x), abs(d.y));\n    float nFreq = max(tFreq * 0.05, 0.25);\n    float2 nUv = d * float2(nFreq, nFreq * max(tAsp * 0.01, 0.2)) + float2(tOff * 0.01, mutTime);\n    float n1 = _ll_noise(nUv);\n    float n2 = _ll_noise(nUv * 2.1 + float2(tDet * 0.1));\n    float nVal = mix(n1, 0.5 * (n1 + n2), clamp(tDet * 0.01, 0.0, 1.0));\n    float texMod = (nVal - 0.5) * tAmp * 0.01;\n\n    float fadeBand = max(0.15, (soft + blr + fd) * 0.008 + blur * 0.002 + (blurX + blurY) * 0.0005);\n    float mask = 1.0 - smoothstep(max(0.0, thr * 0.01), max(0.05, thr * 0.01 + fadeBand), dist + texMod);\n    mask = clamp(mask + vShp * 0.0, 0.0, 1.0);\n\n    float mPos = clamp(midP * 0.01, 0.05, 0.95);\n    float tCol = clamp(dist * 0.85, 0.0, 1.0);\n    float3 grad = (tCol < mPos)\n        ? mix(c0, c1, tCol / max(mPos, 1e-4))\n        : mix(c1, c2, (tCol - mPos) / max(1.0 - mPos, 1e-4));\n\n    return grad * (mask * clamp(op * 0.01, 0.0, 1.0));\n}\n\nhalf4 main(float2 coord) {\n    float _mb_dummy = (float(blur) + float(blurX) + float(blurY)) * 0.0;\n\n    if (coord.x < visible.x || coord.x >= visible.z || coord.y < visible.y || coord.y >= visible.w) {\n        return half4(0.0);\n    }\n    float2 safeSize = max(size, float2(1.0));\n    float2 uv = coord / safeSize;\n    float2 lo = visible.xy + 0.5;\n    float2 hi = max(lo, visible.zw - 0.5);\n    float4 raw = float4(image.eval(clamp(coord, lo, hi)));\n    float a = clamp(raw.a, 0.0, 1.0);\n    float3 src = raw.rgb / max(a, 1e-4);\n\n    float2 p = uv - position;\n    float gr = radians(rotation);\n    float cg = cos(gr);\n    float sg = sin(gr);\n    p = float2(p.x * cg - p.y * sg, p.x * sg + p.y * cg);\n    p /= max(float2(scale * scaleX, scale * scaleY) * 0.0001, float2(1e-3));\n\n    float mut = time * textureMutationRate * 0.01 + randomSeed * 0.37;\n    float3 leak = float3(0.0);\n    leak += _ll_leak(p, mut, g1_enable, g1_shape, g1_viewShape, g1_shapeWidth, g1_shapeHeight, g1_fade,\n        g1_posX, g1_posY, g1_rotation, g1_scale, g1_scaleX, g1_scaleY, g1_threshold,\n        float3(g1_startColor.rgb), float3(g1_midColor.rgb), float3(g1_endColor.rgb),\n        g1_midColorPos, g1_softness, g1_blur, g1_opacity,\n        g1_textureAmplitude, g1_textureOffset, g1_textureFrequency, g1_textureAspect, g1_textureDetail);\n    leak += _ll_leak(p, mut + 1.3, g2_enable, g2_shape, g2_viewShape, g2_shapeWidth, g2_shapeHeight, g2_fade,\n        g2_posX, g2_posY, g2_rotation, g2_scale, g2_scaleX, g2_scaleY, g2_threshold,\n        float3(g2_startColor.rgb), float3(g2_midColor.rgb), float3(g2_endColor.rgb),\n        g2_midColorPos, g2_softness, g2_blur, g2_opacity,\n        g2_textureAmplitude, g2_textureOffset, g2_textureFrequency, g2_textureAspect, g2_textureDetail);\n    leak += _ll_leak(p, mut + 2.7, g3_enable, g3_shape, g3_viewShape, g3_shapeWidth, g3_shapeHeight, g3_fade,\n        g3_posX, g3_posY, g3_rotation, g3_scale, g3_scaleX, g3_scaleY, g3_threshold,\n        float3(g3_startColor.rgb), float3(g3_midColor.rgb), float3(g3_endColor.rgb),\n        g3_midColorPos, g3_softness, g3_blur, g3_opacity,\n        g3_textureAmplitude, g3_textureOffset, g3_textureFrequency, g3_textureAspect, g3_textureDetail);\n    leak += _ll_leak(p, mut + 4.1, g4_enable, g4_shape, g4_viewShape, g4_shapeWidth, g4_shapeHeight, g4_fade,\n        g4_posX, g4_posY, g4_rotation, g4_scale, g4_scaleX, g4_scaleY, g4_threshold,\n        float3(g4_startColor.rgb), float3(g4_midColor.rgb), float3(g4_endColor.rgb),\n        g4_midColorPos, g4_softness, g4_blur, g4_opacity,\n        g4_textureAmplitude, g4_textureOffset, g4_textureFrequency, g4_textureAspect, g4_textureDetail);\n\n    float leakLuma = dot(leak, float3(0.299, 0.587, 0.114));\n    if (leakLuma < 1e-4) {\n        float dFallback = length(p * 1.4);\n        float mFallback = 1.0 - smoothstep(0.1, 0.9, dFallback);\n        leak = float3(1.0, 0.55, 0.2) * mFallback;\n    }\n\n    float flk = 1.0 + (_ll_noise(float2(time * flickerSpeed * 0.1 + randomSeed, flickerRandomness * 0.05)) - 0.5) * flickerAmount * 0.008;\n    leak *= max(flk, 0.1) * exp2(clamp(exposure * 0.02, -3.0, 3.0));\n    leak = _ll_hue(leak, hue * 0.0628318);\n    float lkY = dot(leak, float3(0.299, 0.587, 0.114));\n    leak = mix(float3(lkY), leak, clamp(1.0 + saturation * 0.01, 0.0, 2.0));\n\n    float glowBoost = max(0.0, lkY - glowThreshold * 0.01) * glowIntensity * 0.01 * (1.0 + glowRadius * 0.002);\n    leak += leak * glowBoost;\n\n    float op = clamp(opacity * 0.01, 0.0, 1.0) * clamp(blendMix * 0.01, 0.0, 1.0);\n    if (useSourceAlpha > 0.5) {\n        op *= a;\n    }\n\n    float3 blended = src + leak;\n    if (blendMode < 0.5) {\n        blended = 1.0 - (1.0 - src) * (1.0 - clamp(leak, 0.0, 1.0));\n    } else if (blendMode > 1.5) {\n        blended = mix(src, leak, 0.5);\n    }\n\n    float3 outRgb = clamp(mix(src, blended, op), 0.0, 1.0);\n    return half4(float4(outRgb * a, a));\n}\n"
+}

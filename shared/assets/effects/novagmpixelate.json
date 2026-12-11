@@ -1,0 +1,37 @@
+{
+ "id": "novagmpixelate",
+ "name": "Pixelate (Gold Motion)",
+ "category": "stylize",
+ "suite": "Gold Motion",
+ "description": "Quantises UVs into square blocks. Block size in pixels, so it stays consistent across resolutions.",
+ "params": [
+  {
+   "id": "p_size",
+   "label": "Block Size (px)",
+   "type": "float",
+   "default": 8.0,
+   "min": 1.0,
+   "max": 128.0,
+   "step": 1.0
+  },
+  {
+   "id": "square",
+   "label": "Square Blocks",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "mixAmt",
+   "label": "Effect Strength",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  }
+ ],
+ "novaId": "gm.custom.pixelate",
+ "novaSourceSha256": "3a9f912937273dce0b7bfe0733929997c12db9a76edaed7c2521fd33e30a7c61",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float p_size;\nuniform float square;\nuniform float mixAmt;\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat2 uv=(coord/max(size, float2(1.0)));\nfloat2 sz=float2(p_size);\nif(((square)!=0.0))sz=float2(p_size*(size.y/max(size.x, 1.0)), p_size);\nfloat2 grid=size/max(sz, float2(1.0));\nfloat2 p=(floor(uv*grid)+0.5)/grid;\nfloat4 a=float4(unpremul(image.eval(clamp((uv)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat4 b=float4(unpremul(image.eval(clamp((p)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\n{\nfloat4 _nova_out=clamp(mix(a, b, float4(mixAmt)), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n}\n",
+ "thumbnail": "thumb/novagmpixelate.webp"
+}

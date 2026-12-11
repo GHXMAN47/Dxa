@@ -1,0 +1,171 @@
+{
+ "id": "novatojiskexnxxdith",
+ "name": "Dithering (Alight Motion)",
+ "category": "stylize",
+ "suite": "Alight Motion",
+ "description": "Amazing New Extra FX from the Modder.",
+ "params": [
+  {
+   "id": "type",
+   "label": "Type",
+   "type": "choice",
+   "default": 2,
+   "options": [
+    "LINE",
+    "DOTS",
+    "DITHERING"
+   ]
+  },
+  {
+   "id": "scale",
+   "label": "Scale",
+   "type": "float",
+   "default": 1.5,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "amount",
+   "label": "Amount",
+   "type": "float",
+   "default": 4.0,
+   "min": 2.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "angle",
+   "label": "Angle Texture",
+   "type": "angle",
+   "default": 20.0,
+   "min": -3600.0,
+   "max": 3600.0,
+   "step": 0.5
+  },
+  {
+   "id": "satt",
+   "label": "Intensify",
+   "type": "float",
+   "default": 1.2,
+   "min": 0.5,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "exposure",
+   "label": "exposure",
+   "type": "float",
+   "default": 0.0,
+   "min": -2.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "gamma",
+   "label": "gamma",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.01,
+   "max": 9.99,
+   "step": 0.005
+  },
+  {
+   "id": "brightness",
+   "label": "brightness",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.005
+  },
+  {
+   "id": "contrast",
+   "label": "contrast",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 3.0,
+   "step": 0.005
+  },
+  {
+   "id": "highlights",
+   "label": "highlights",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "shadows",
+   "label": "shadows",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 2.0,
+   "step": 0.01
+  },
+  {
+   "id": "offset",
+   "label": "offset",
+   "type": "float",
+   "default": 0.0,
+   "min": -0.9,
+   "max": 0.9,
+   "step": 0.01
+  },
+  {
+   "id": "alpha",
+   "label": "Alpha",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "greyscale",
+   "label": "Greyscale",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "inv",
+   "label": "Invert Color",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "blendMode",
+   "label": "blendmode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "NORMAL",
+    "MULTIPLY",
+    "SCREEN"
+   ]
+  }
+ ],
+ "novaId": "com.alightcreative.effects.dithh",
+ "novaSourceSha256": "f35abd5bbf2f88f6bbe908a5b770dd0b6df53a996862f01c84db8ed1a1a4135c",
+ "stages": [
+  {
+   "target": "_sub0_xdist",
+   "downsample": 2.0,
+   "sksl": "uniform shader image;\nuniform shader below;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass=0;\nuniform float type;\nuniform float scale;\nuniform float amount;\nuniform float angle;\nuniform float satt;\nuniform float exposure;\nuniform float gamma;\nuniform float brightness;\nuniform float contrast;\nuniform float highlights;\nuniform float shadows;\nuniform float offset;\nuniform float alpha;\nuniform float greyscale;\nuniform float inv;\nuniform float blendMode;\nconst float _nova_sub_mode=0.0;\nconst float _nova_sub_saturation=0.0;\nconst float _nova_sub_vib=1.0;\nconst float _nova_sub_hue=360.0;\nconst float _nova_sub_temperature=6.5;\nconst float _nova_sub_redGamma=1.0;\nconst float _nova_sub_greenGamma=1.0;\nconst float _nova_sub_blueGamma=1.0;\nconst float _nova_sub_red=0.0;\nconst float _nova_sub_green=1.0;\nconst float _nova_sub_blue=2.0;\nconst float _nova_sub_alphay=3.0;\nconst float _nova_sub_alphax=1.0;\nconst float3 luminanceWeighting=float3(0.2126, 0.7152, 0.0722);\nfloat3 colorTemperatureToRGB(const in float _nova_sub_temperature);\n float3 rotUV(float3 yuv, float degrees);\n float3 hsv2rgb(float3 c);\n float3 colorTemperatureToRGB(const in float _nova_sub_temperature){\nfloat3x3 m=(_nova_sub_temperature<=6500.0)?float3x3(float3(0.0,-2902.1955373783176,-8257.7997278925690), float3(0.0, 1669.5803561666639, 2575.2827530017594), float3(1.0, 1.3302673723350029, 1.8993753891711275)):float3x3(float3(1745.0425298314172, 1216.6168361476490,-8257.7997278925690), float3(-2666.3474220535695,-2173.1012343082230, 2575.2827530017594), float3(0.55995389139931482, 0.70381203140554553, 1.8993753891711275));\nreturn mix(clamp(float3(m[0]/(float3(clamp(_nova_sub_temperature, 1000.0, 40000.0))+m[1])+m[2]), float3(0.0), float3(1.0)), float3(1.0), float3(smoothstep(1000.0, 0.0, _nova_sub_temperature)));\n}\nfloat3 rotUV(float3 yuv, float degrees){\nfloat rad=degrees*0.0174533;\nfloat3x3 rmat=float3x3(1.0, 0.0, 0.0, 0.0, cos(rad), sin(rad), 0.0,-sin(rad), cos(rad));\nreturn yuv*rmat;\n}\nfloat3 hsv2rgb(float3 c){\nfloat4 K=float4(1.0, 2.0/3.0, 1.0/3.0, 3.0);\nfloat3 p=abs(fract(c.xxx+K.xyz)*6.0-K.www);\nreturn c.z*mix(K.xxx, clamp(p-K.xxx, float3(0.0), float3(1.0)), float3(c.y));\n}\nhalf4 main(float2 coord){\nfloat2 _nova_coord=coord*2.0;\nif(_nova_coord.x<visible.x||_nova_coord.x>=visible.z||_nova_coord.y<visible.y||_nova_coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nif(_nova_pass==0){\noutColor=float4(unpremul(image.eval(clamp(((_nova_coord/max(size, float2(1.0))).st)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\n}\nelse if(_nova_pass==1){\nfloat3x3 rgb2yuv=float3x3(0.299, 0.587, 0.114,-0.14713,-0.28886, 0.436, 0.615,-0.51499,-0.10001);\nfloat3x3 yuv2rgb=float3x3(1.0, 0.0, 1.13983, 1.0,-0.39465,-0.58060, 1.0, 2.03211, 0.0);\nfloat rad=_nova_sub_hue*0.0174533;\nfloat3x3 huemat=float3x3(1.0, 0.0, 0.0, 0.0, cos(rad), sin(rad), 0.0,-sin(rad), cos(rad));\nfloat4 channel;\nfloat4 texColor=float4(unpremul(image.eval(clamp(((_nova_coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat4 lift=mix(float4(float4(unpremul(below.eval(clamp(((_nova_coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))))*texColor.a), texColor, float4(0.0));\nfloat4 realTexture=((_nova_sub_mode)!=0.0)?lift:texColor;\nfloat luminanceX=dot(realTexture.rgb, luminanceWeighting);\nfloat2 s=step(float2(0., 0.),(_nova_coord/max(size, float2(1.0))))-step(float2(1., 1.),(_nova_coord/max(size, float2(1.0))));\nfloat maskFactor=s.x*s.y;\nfloat4 outColor=float4(0.0);\nif(realTexture.a>0.0)realTexture.rgb/=float3(realTexture.a);\nif(_nova_sub_red==0.0){\noutColor.r=realTexture.r;\n}\nelse if(_nova_sub_red==1.0){\noutColor.r=realTexture.g;\n}\nelse if(_nova_sub_red==2.0){\noutColor.r=realTexture.b;\n}\nelse if(_nova_sub_red==3.0){\noutColor.r=realTexture.a;\n}\nelse if(_nova_sub_red==4.0){\noutColor.r=luminanceX;\n}\nelse if(_nova_sub_red==5.0){\noutColor.r=0.0;\n}\nelse{\noutColor.r=1.0;\n}\nif(_nova_sub_green==0.0){\noutColor.g=realTexture.r;\n}\nelse if(_nova_sub_green==1.0){\noutColor.g=realTexture.g;\n}\nelse if(_nova_sub_green==2.0){\noutColor.g=realTexture.b;\n}\nelse if(_nova_sub_green==3.0){\noutColor.g=realTexture.a;\n}\nelse if(_nova_sub_green==4.0){\noutColor.g=luminanceX;\n}\nelse if(_nova_sub_green==5.0){\noutColor.g=0.0;\n}\nelse{\noutColor.g=1.0;\n}\nif(_nova_sub_blue==0.0){\noutColor.b=realTexture.r;\n}\nelse if(_nova_sub_blue==1.0){\noutColor.b=realTexture.g;\n}\nelse if(_nova_sub_blue==2.0){\noutColor.b=realTexture.b;\n}\nelse if(_nova_sub_blue==3.0){\noutColor.b=realTexture.a;\n}\nelse if(_nova_sub_blue==4.0){\noutColor.b=luminanceX;\n}\nelse if(_nova_sub_blue==5.0){\noutColor.b=0.0;\n}\nelse{\noutColor.b=1.0;\n}\nif(_nova_sub_alphay==0.0){\noutColor.a=realTexture.r;\n}\nelse if(_nova_sub_alphay==1.0){\noutColor.a=realTexture.g;\n}\nelse if(_nova_sub_alphay==2.0){\noutColor.a=realTexture.b;\n}\nelse if(_nova_sub_alphay==3.0){\noutColor.a=realTexture.a;\n}\nelse if(_nova_sub_alphay==4.0){\noutColor.a=luminanceX;\n}\nelse if(_nova_sub_alphay==5.0){\noutColor.a=0.0;\n}\nelse{\noutColor.a=1.0;\n}\noutColor.rgb*=float3(outColor.a);\nchannel=outColor*maskFactor;\nfloat4 highshadow;\nfloat luminance=dot(channel.rgb, luminanceWeighting);\nfloat clampedShadows=clamp(shadows, 1.0, 2.0);\nfloat shadow=clamp((pow(luminance, 1.0/clampedShadows)+(-0.76)*pow(luminance, 2.0/clampedShadows))-luminance, 0.0, 1.0);\nfloat highlight=clamp((1.0-(pow(1.0-luminance, 1.0/(2.0-highlights))+(-0.8)*pow(1.0-luminance, 2.0/(2.0-highlights))))-luminance,-1.0, 0.0);\nfloat3 result=float3(0.0, 0.0, 0.0)+((luminance+shadow+highlight)-0.0)*((channel.rgb-float3(0.0, 0.0, 0.0))/(luminance-0.0));\nfloat contrastedLuminance=((luminance-0.5)*1.5)+0.5;\nfloat whiteInterp=contrastedLuminance*contrastedLuminance*contrastedLuminance;\nfloat whiteTarget=clamp(highlights, 1.0, 2.0)-1.0;\nresult=mix(result, float3(1.0), float3(whiteInterp*whiteTarget));\nfloat invContrastedLuminance=1.0-contrastedLuminance;\nfloat blackInterp=invContrastedLuminance*invContrastedLuminance*invContrastedLuminance;\nfloat blackTarget=1.0-clamp(shadows, 0.0, 1.0);\nresult=mix(result, float3(0.0), float3(blackInterp*blackTarget));\nhighshadow=float4(result.rgb, channel.a);\nfloat4 exsat;\nfloat4 afterHs=float4(mix(channel, highshadow, float4(1.0))*channel.a);\nafterHs.rgb=pow(afterHs.rgb, float3(1.0/_nova_sub_redGamma, 1.0/_nova_sub_greenGamma, 1.0/_nova_sub_blueGamma));\nfloat3 rgb=afterHs.rgb;\nfloat a=afterHs.a;\nfloat3 yuv=rgb*rgb2yuv;\nfloat origSat=min(1.0, length(yuv.yz)*2.5);\nfloat2 satUV=yuv.yz*_nova_sub_vib;\nyuv.yz=mix(satUV, yuv.yz, float2(origSat));\nyuv.yz=yuv.yz*(_nova_sub_saturation+1.0);\nrgb=yuv*yuv2rgb;\nrgb=rgb+float3(offset)*a;\nrgb=pow(rgb, float3(1.0/gamma));\nrgb=rgb*pow(2.0, exposure);\nrgb=mix(rgb, rgb*colorTemperatureToRGB(_nova_sub_temperature*1000.0), float3(0.8));\nexsat=float4(rgb, a);\nfloat4 bright;\nfloat3 rgbx=exsat.rgb;\nfloat ax=exsat.a;\nfloat3 yuvbc=rgbx*rgb2yuv;\nyuvbc.x=(yuvbc.x-0.5*ax)*(contrast+1.0)+0.5*ax+brightness*ax;\nrgbx=yuvbc*yuv2rgb;\nbright=float4(rgbx, a);\nfloat4 huecolor;\nfloat3 rgbxx=bright.rgb;\nfloat axx=bright.a;\nfloat3 yuvhue=rgbxx*rgb2yuv;\nyuvhue=yuvhue*huemat;\nrgbxx=yuvhue*yuv2rgb;\nhuecolor=float4(rgbxx, a);\noutColor=huecolor;\n}\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "xdist",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader below;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass=1;\nuniform float type;\nuniform float scale;\nuniform float amount;\nuniform float angle;\nuniform float satt;\nuniform float exposure;\nuniform float gamma;\nuniform float brightness;\nuniform float contrast;\nuniform float highlights;\nuniform float shadows;\nuniform float offset;\nuniform float alpha;\nuniform float greyscale;\nuniform float inv;\nuniform float blendMode;\nconst float _nova_sub_mode=0.0;\nconst float _nova_sub_saturation=0.0;\nconst float _nova_sub_vib=1.0;\nconst float _nova_sub_hue=360.0;\nconst float _nova_sub_temperature=6.5;\nconst float _nova_sub_redGamma=1.0;\nconst float _nova_sub_greenGamma=1.0;\nconst float _nova_sub_blueGamma=1.0;\nconst float _nova_sub_red=0.0;\nconst float _nova_sub_green=1.0;\nconst float _nova_sub_blue=2.0;\nconst float _nova_sub_alphay=3.0;\nconst float _nova_sub_alphax=1.0;\nconst float3 luminanceWeighting=float3(0.2126, 0.7152, 0.0722);\nfloat3 colorTemperatureToRGB(const in float _nova_sub_temperature);\n float3 rotUV(float3 yuv, float degrees);\n float3 hsv2rgb(float3 c);\n float3 colorTemperatureToRGB(const in float _nova_sub_temperature){\nfloat3x3 m=(_nova_sub_temperature<=6500.0)?float3x3(float3(0.0,-2902.1955373783176,-8257.7997278925690), float3(0.0, 1669.5803561666639, 2575.2827530017594), float3(1.0, 1.3302673723350029, 1.8993753891711275)):float3x3(float3(1745.0425298314172, 1216.6168361476490,-8257.7997278925690), float3(-2666.3474220535695,-2173.1012343082230, 2575.2827530017594), float3(0.55995389139931482, 0.70381203140554553, 1.8993753891711275));\nreturn mix(clamp(float3(m[0]/(float3(clamp(_nova_sub_temperature, 1000.0, 40000.0))+m[1])+m[2]), float3(0.0), float3(1.0)), float3(1.0), float3(smoothstep(1000.0, 0.0, _nova_sub_temperature)));\n}\nfloat3 rotUV(float3 yuv, float degrees){\nfloat rad=degrees*0.0174533;\nfloat3x3 rmat=float3x3(1.0, 0.0, 0.0, 0.0, cos(rad), sin(rad), 0.0,-sin(rad), cos(rad));\nreturn yuv*rmat;\n}\nfloat3 hsv2rgb(float3 c){\nfloat4 K=float4(1.0, 2.0/3.0, 1.0/3.0, 3.0);\nfloat3 p=abs(fract(c.xxx+K.xyz)*6.0-K.www);\nreturn c.z*mix(K.xxx, clamp(p-K.xxx, float3(0.0), float3(1.0)), float3(c.y));\n}\nhalf4 main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nif(_nova_pass==0){\noutColor=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))).st)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\n}\nelse if(_nova_pass==1){\nfloat3x3 rgb2yuv=float3x3(0.299, 0.587, 0.114,-0.14713,-0.28886, 0.436, 0.615,-0.51499,-0.10001);\nfloat3x3 yuv2rgb=float3x3(1.0, 0.0, 1.13983, 1.0,-0.39465,-0.58060, 1.0, 2.03211, 0.0);\nfloat rad=_nova_sub_hue*0.0174533;\nfloat3x3 huemat=float3x3(1.0, 0.0, 0.0, 0.0, cos(rad), sin(rad), 0.0,-sin(rad), cos(rad));\nfloat4 channel;\nfloat4 texColor=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat4 lift=mix(float4(float4(unpremul(below.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))))*texColor.a), texColor, float4(0.0));\nfloat4 realTexture=((_nova_sub_mode)!=0.0)?lift:texColor;\nfloat luminanceX=dot(realTexture.rgb, luminanceWeighting);\nfloat2 s=step(float2(0., 0.),(coord/max(size, float2(1.0))))-step(float2(1., 1.),(coord/max(size, float2(1.0))));\nfloat maskFactor=s.x*s.y;\nfloat4 outColor=float4(0.0);\nif(realTexture.a>0.0)realTexture.rgb/=float3(realTexture.a);\nif(_nova_sub_red==0.0){\noutColor.r=realTexture.r;\n}\nelse if(_nova_sub_red==1.0){\noutColor.r=realTexture.g;\n}\nelse if(_nova_sub_red==2.0){\noutColor.r=realTexture.b;\n}\nelse if(_nova_sub_red==3.0){\noutColor.r=realTexture.a;\n}\nelse if(_nova_sub_red==4.0){\noutColor.r=luminanceX;\n}\nelse if(_nova_sub_red==5.0){\noutColor.r=0.0;\n}\nelse{\noutColor.r=1.0;\n}\nif(_nova_sub_green==0.0){\noutColor.g=realTexture.r;\n}\nelse if(_nova_sub_green==1.0){\noutColor.g=realTexture.g;\n}\nelse if(_nova_sub_green==2.0){\noutColor.g=realTexture.b;\n}\nelse if(_nova_sub_green==3.0){\noutColor.g=realTexture.a;\n}\nelse if(_nova_sub_green==4.0){\noutColor.g=luminanceX;\n}\nelse if(_nova_sub_green==5.0){\noutColor.g=0.0;\n}\nelse{\noutColor.g=1.0;\n}\nif(_nova_sub_blue==0.0){\noutColor.b=realTexture.r;\n}\nelse if(_nova_sub_blue==1.0){\noutColor.b=realTexture.g;\n}\nelse if(_nova_sub_blue==2.0){\noutColor.b=realTexture.b;\n}\nelse if(_nova_sub_blue==3.0){\noutColor.b=realTexture.a;\n}\nelse if(_nova_sub_blue==4.0){\noutColor.b=luminanceX;\n}\nelse if(_nova_sub_blue==5.0){\noutColor.b=0.0;\n}\nelse{\noutColor.b=1.0;\n}\nif(_nova_sub_alphay==0.0){\noutColor.a=realTexture.r;\n}\nelse if(_nova_sub_alphay==1.0){\noutColor.a=realTexture.g;\n}\nelse if(_nova_sub_alphay==2.0){\noutColor.a=realTexture.b;\n}\nelse if(_nova_sub_alphay==3.0){\noutColor.a=realTexture.a;\n}\nelse if(_nova_sub_alphay==4.0){\noutColor.a=luminanceX;\n}\nelse if(_nova_sub_alphay==5.0){\noutColor.a=0.0;\n}\nelse{\noutColor.a=1.0;\n}\noutColor.rgb*=float3(outColor.a);\nchannel=outColor*maskFactor;\nfloat4 highshadow;\nfloat luminance=dot(channel.rgb, luminanceWeighting);\nfloat clampedShadows=clamp(shadows, 1.0, 2.0);\nfloat shadow=clamp((pow(luminance, 1.0/clampedShadows)+(-0.76)*pow(luminance, 2.0/clampedShadows))-luminance, 0.0, 1.0);\nfloat highlight=clamp((1.0-(pow(1.0-luminance, 1.0/(2.0-highlights))+(-0.8)*pow(1.0-luminance, 2.0/(2.0-highlights))))-luminance,-1.0, 0.0);\nfloat3 result=float3(0.0, 0.0, 0.0)+((luminance+shadow+highlight)-0.0)*((channel.rgb-float3(0.0, 0.0, 0.0))/(luminance-0.0));\nfloat contrastedLuminance=((luminance-0.5)*1.5)+0.5;\nfloat whiteInterp=contrastedLuminance*contrastedLuminance*contrastedLuminance;\nfloat whiteTarget=clamp(highlights, 1.0, 2.0)-1.0;\nresult=mix(result, float3(1.0), float3(whiteInterp*whiteTarget));\nfloat invContrastedLuminance=1.0-contrastedLuminance;\nfloat blackInterp=invContrastedLuminance*invContrastedLuminance*invContrastedLuminance;\nfloat blackTarget=1.0-clamp(shadows, 0.0, 1.0);\nresult=mix(result, float3(0.0), float3(blackInterp*blackTarget));\nhighshadow=float4(result.rgb, channel.a);\nfloat4 exsat;\nfloat4 afterHs=float4(mix(channel, highshadow, float4(1.0))*channel.a);\nafterHs.rgb=pow(afterHs.rgb, float3(1.0/_nova_sub_redGamma, 1.0/_nova_sub_greenGamma, 1.0/_nova_sub_blueGamma));\nfloat3 rgb=afterHs.rgb;\nfloat a=afterHs.a;\nfloat3 yuv=rgb*rgb2yuv;\nfloat origSat=min(1.0, length(yuv.yz)*2.5);\nfloat2 satUV=yuv.yz*_nova_sub_vib;\nyuv.yz=mix(satUV, yuv.yz, float2(origSat));\nyuv.yz=yuv.yz*(_nova_sub_saturation+1.0);\nrgb=yuv*yuv2rgb;\nrgb=rgb+float3(offset)*a;\nrgb=pow(rgb, float3(1.0/gamma));\nrgb=rgb*pow(2.0, exposure);\nrgb=mix(rgb, rgb*colorTemperatureToRGB(_nova_sub_temperature*1000.0), float3(0.8));\nexsat=float4(rgb, a);\nfloat4 bright;\nfloat3 rgbx=exsat.rgb;\nfloat ax=exsat.a;\nfloat3 yuvbc=rgbx*rgb2yuv;\nyuvbc.x=(yuvbc.x-0.5*ax)*(contrast+1.0)+0.5*ax+brightness*ax;\nrgbx=yuvbc*yuv2rgb;\nbright=float4(rgbx, a);\nfloat4 huecolor;\nfloat3 rgbxx=bright.rgb;\nfloat axx=bright.a;\nfloat3 yuvhue=rgbxx*rgb2yuv;\nyuvhue=yuvhue*huemat;\nrgbxx=yuvhue*yuv2rgb;\nhuecolor=float4(rgbxx, a);\noutColor=huecolor;\n}\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n"
+  },
+  {
+   "target": "",
+   "downsample": 1.0,
+   "sksl": "uniform shader image;\nuniform shader xdist;\nuniform float2 size;\nuniform float4 visible;\nconst int _nova_pass=1;\nuniform float type;\nuniform float scale;\nuniform float amount;\nuniform float angle;\nuniform float satt;\nuniform float exposure;\nuniform float gamma;\nuniform float brightness;\nuniform float contrast;\nuniform float highlights;\nuniform float shadows;\nuniform float offset;\nuniform float alpha;\nuniform float greyscale;\nuniform float inv;\nuniform float blendMode;\nfloat2 getTexSize();\n float4 newLayer(float4 a, float4 b);\n float2x2 rot2m(float a);\n float2 l2s(float2 v);\n float greyScale(in float3 col);\n float2x2 rotate2d(float p_angle);\n float2 getTexSize(){\nreturn size;\n}\nfloat4 newLayer(float4 a, float4 b){\nreturn a*(1.-b.a)+b;\n}\nfloat2x2 rot2m(float a){\nfloat s=sin(a);\nfloat c=cos(a);\nreturn float2x2(c,-s, s, c);\n}\nfloat2 l2s(float2 v){\nreturn(float4(v, 0., 1.)*float4x4(1.0)).xy;\n}\nfloat greyScale(in float3 col){\nreturn dot(col, float3(0.2126, 0.7152, 0.0722));\n}\nfloat2x2 rotate2d(float p_angle){\nreturn float2x2(cos(p_angle),-sin(p_angle), sin(p_angle), cos(p_angle));\n}\nhalf4 _nova_fx_main(float2 coord){\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nfloat4 texColor=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat4 texColorX=float4(float4(0.0, 0.0, 0.0, 1.0)*texColor.a);\nfloat2 image_size=getTexSize();\nfloat2 iRes=float2(size.x, size.y);\nfloat2 syamjaidtz;\nsyamjaidtz=(coord/max(size, float2(1.0))).st;\nfloat2 uv=syamjaidtz;\nfloat4 colX=float4(unpremul(xdist.eval(clamp((uv)*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat4 col=colX;\nif(((greyscale)!=0.0))col.rgb=float3(greyScale(col.rgb));\nif(((greyscale)!=0.0))col.rgb=float3(1.0)-col.rgb;\nuv*=iRes.xy;\nfloat2 p=rotate2d(angle)*uv*scale;\nfloat pattern;\nfloat3 xnxx;\nif(type==0.0){\npattern=sin(p.x)*amount;\nxnxx=col.rgb*10.*satt-5.+pattern;\n}\nelse if(type==1.0){\npattern=sin(p.x)*sin(p.y)*amount;\nxnxx=col.rgb*10.*satt-5.+pattern;\n}\nelse if(type==2.0){\npattern=float4(0.0).r*amount/5.;\nxnxx=step(float3(pattern), col.rgb);\n}\noutColor=float4(xnxx, 1.0);\nfloat4 factor=mix(texColorX, outColor, float4(1.0));\nfloat4 resultfinal;\nif(blendMode==0.0){\nresultfinal=float4((factor*1.0)*texColor.a);\n}\nelse if(blendMode==1.0){\nfactor*=float4(1.0);\nfloat4 c=factor+float4(1.)*(1.-factor.a);\nresultfinal=float4(float4((texColor.rgb/max(texColor.a, 1e-5))*c.rgb, 1.0)*texColor.a);\n}\nelse if(blendMode==2.0){\nfactor*=float4(1.0);\nresultfinal=float4(float4(1.-((1.-(texColor.rgb/max(texColor.a, 1e-5)))*(1.-factor.rgb)), 1.0)*texColor.a);\n}\noutColor=mix(texColor, resultfinal, float4(alpha));\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n\nhalf4 main(float2 coord) {\n    half4 _base = image.eval(coord);\n    half4 _fx = _nova_fx_main(coord);\n    _fx.rgb = mix(_fx.rgb, clamp(_fx.rgb * half(1.12), half3(0.0), half3(max(_fx.a, 0.0001))), step(0.5, inv));\n    return _fx;\n}\n"
+  }
+ ],
+ "thumbnail": "thumb/novatojiskexnxxdith.webp"
+}

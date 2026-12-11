@@ -1,0 +1,193 @@
+{
+ "id": "novabandfill",
+ "name": "KO BandFill",
+ "category": "generate",
+ "suite": "Nova",
+ "description": "Linear, elliptical, rectangular, polygonal or angular bands that fill up: transitions, mattes and patterns.",
+ "params": [
+  {
+   "id": "geometry",
+   "label": "Band Geometry",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Linear",
+    "Ellipse",
+    "Rectangle",
+    "Polygon",
+    "Angular"
+   ]
+  },
+  {
+   "id": "center",
+   "label": "Band Center",
+   "type": "point",
+   "default": [
+    0.5,
+    0.5
+   ],
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "id": "rotation",
+   "label": "Band Rotation",
+   "type": "angle",
+   "default": 0.0,
+   "min": -360.0,
+   "max": 360.0,
+   "step": 1.0
+  },
+  {
+   "id": "p_size",
+   "label": "Band Size",
+   "type": "float",
+   "default": 500.0,
+   "min": 1.0,
+   "max": 3000.0,
+   "step": 1.0
+  },
+  {
+   "id": "divisions",
+   "label": "Band Divisions",
+   "type": "float",
+   "default": 8.0,
+   "min": 1.0,
+   "max": 128.0,
+   "step": 1.0
+  },
+  {
+   "id": "offset",
+   "label": "Band Offset",
+   "type": "float",
+   "default": 0.0,
+   "min": -20.0,
+   "max": 20.0,
+   "step": 0.01
+  },
+  {
+   "id": "speed",
+   "label": "Band Speed",
+   "type": "float",
+   "default": 0.0,
+   "min": -20.0,
+   "max": 20.0,
+   "step": 0.01
+  },
+  {
+   "id": "aspect",
+   "label": "Form Aspect Ratio",
+   "type": "float",
+   "default": 100.0,
+   "min": 5.0,
+   "max": 1000.0,
+   "step": 1.0
+  },
+  {
+   "id": "points",
+   "label": "Form Points",
+   "type": "float",
+   "default": 5.0,
+   "min": 3.0,
+   "max": 64.0,
+   "step": 1.0
+  },
+  {
+   "id": "field",
+   "label": "Vector Field",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Positive",
+    "Negative"
+   ]
+  },
+  {
+   "id": "progress",
+   "label": "Fill Progress",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "startLine",
+   "label": "Fill Start Line",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "fillColor",
+   "label": "Fill Color",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "opacity",
+   "label": "Fill Opacity",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 1.0
+  },
+  {
+   "id": "blend",
+   "label": "Blend Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "None",
+    "Normal",
+    "Stencil Alpha",
+    "Silhouette Alpha"
+   ]
+  },
+  {
+   "id": "rangeMode",
+   "label": "Range Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Infinite",
+    "Limited"
+   ]
+  },
+  {
+   "id": "rangeStart",
+   "label": "Range Start Index",
+   "type": "float",
+   "default": 0.0,
+   "min": -512.0,
+   "max": 512.0,
+   "step": 1.0
+  },
+  {
+   "id": "rangeEnd",
+   "label": "Range End Index",
+   "type": "float",
+   "default": 0.0,
+   "min": -512.0,
+   "max": 512.0,
+   "step": 1.0
+  },
+  {
+   "id": "feather",
+   "label": "Feather Distance",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  }
+ ],
+ "novaId": "nova.effect.bandfill",
+ "novaSourceSha256": "eb9065d7700ec03bbf125580e3e338fffef1036dbadee0c92f3164e5ef15aecf",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float time;\nuniform float pixel;\nuniform float geometry;\nuniform float2 center;\nuniform float rotation;\nuniform float p_size;\nuniform float divisions;\nuniform float offset;\nuniform float speed;\nuniform float aspect;\nuniform float points;\nuniform float field;\nuniform float progress;\nuniform float startLine;\nuniform half4 fillColor;\nuniform float opacity;\nuniform float blend;\nuniform float rangeMode;\nuniform float rangeStart;\nuniform float rangeEnd;\nuniform float feather;\nconst float PI=3.14159265;\nfloat coordenada(float2 d, float tam);\n float degrau(float d, float largura, float aa);\n float coordenada(float2 d, float tam){\nfloat th=radians(rotation);\nfloat c=cos(th);\nfloat s=sin(th);\nfloat2 u=float2(d.x*c+d.y*s,-d.x*s+d.y*c);\nfloat a=aspect/100.0;\nfloat2 e=float2(u.x, u.y/a);\nif(geometry==0.0)return-u.y/tam+0.5;\nif(geometry==1.0)return length(e)/tam;\nif(geometry==2.0)return max(abs(e.x), abs(e.y))/tam;\nif(geometry==3.0){\nfloat n=max(points, 3.0);\nfloat setor=2.0*PI/n;\nfloat ang=atan(u.x,-u.y);\nfloat m=mod(ang, setor)-0.5*setor;\nreturn length(u)*cos(m)/cos(PI/n)/tam;\n}\nfloat ang=mod(atan(u.x,-u.y), 2.0*PI);\nreturn ang/(2.0*PI)*divisions;\n}\nfloat degrau(float d, float largura, float aa){\nfloat w=max(largura, aa);\nreturn clamp(d/w+0.5, 0.0, 1.0);\n}\nhalf4 main(float2 coord){\n        float _mb_dummy = 0.0;\n    _mb_dummy += float(time) + float(pixel) + float(geometry) + dot(center, float2(1.0, 0.0)) + float(rotation) + float(p_size) + float(divisions) + float(offset) + float(speed) + float(aspect) + float(points) + float(field) + float(progress) + float(startLine) + dot(fillColor, float4(1.0, 0.0, 0.0, 0.0)) + float(opacity) + float(blend) + float(rangeMode) + float(rangeStart) + float(rangeEnd) + float(feather);\n\nif(coord.x<visible.x||coord.x>=visible.z||coord.y<visible.y||coord.y>=visible.w){\nreturn half4(0.0);\n}\nfloat4 outColor=float4(0.0);\nfloat4 fonte=float4(unpremul(image.eval(clamp(((coord/max(size, float2(1.0))))*size, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)))));\nfloat2 _local_res=size;\nfloat esc=max(pixel, 1e-4);\nfloat2 d=(coord/max(size, float2(1.0)))*_local_res-center*_local_res;\nfloat tam=max(p_size, 1.0)*esc;\nfloat v=coordenada(d, tam);\nif(field==1.0)v=-v;\nv-=offset+speed*time;\nfloat aa=(length(float2(1.0)/max(size, float2(1.0))));\nif(geometry==4.0){\nfloat th=radians(rotation);\nfloat2 u=float2(d.x*cos(th)+d.y*sin(th),-d.x*sin(th)+d.y*cos(th));\nfloat outro=atan(u.x,-u.y)/(2.0*PI)*divisions;\naa=min(aa,(length(float2(1.0)/max(size, float2(1.0)))));\n}\naa=max(aa, 1e-5);\nfloat k=floor(v);\nfloat f=v-k;\nfloat s=startLine/100.0;\nfloat p=progress/100.0;\nfloat F=feather/100.0;\nfloat pl=F>0.0?p*(1.0+F)-0.5*F:p;\nfloat e0=s*(1.0-pl);\nfloat e1=e0+pl;\nfloat m=0.0;\nif(p>0.0){\nm=min(degrau(f-e0, s*F, aa), degrau(e1-f,(1.0-s)*F, aa));\nif(e0<=aa&&e1>=1.0-aa)m=1.0;\nif(rangeMode==1.0&&(k<rangeStart-0.5||k>rangeEnd+0.5))m=0.0;\n}\nm*=opacity/100.0;\nif(blend==0.0){\noutColor=float4(fillColor.rgb, m*fonte.a);\n}\nelse if(blend==1.0){\noutColor=float4(mix(fonte.rgb, fillColor.rgb, float3(m)), fonte.a);\n}\nelse if(blend==2.0){\noutColor=float4(fonte.rgb, fonte.a*m);\n}\nelse{\noutColor=float4(fonte.rgb, fonte.a*(1.0-m));\n}\nfloat4 _nova_out=clamp(float4(outColor), float4(0.0), float4(1.0));\nreturn half4(half3(_nova_out.rgb*_nova_out.a), half(_nova_out.a));\n}\n",
+ "thumbnail": "thumb/novabandfill.webp"
+}

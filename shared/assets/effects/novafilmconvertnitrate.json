@@ -1,0 +1,1038 @@
+{
+ "id": "novafilmconvertnitrate",
+ "name": "FilmConvert Nitrate",
+ "category": "color",
+ "suite": "Nova",
+ "description": "FilmConvert Nitrate from After Effects: the color and grain of 19 real film stocks, with exposure, temperature, wheels and levels.",
+ "params": [
+  {
+   "id": "filmEnable",
+   "label": "Film",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "filmStock",
+   "label": "Film Stock",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "KD 5207 Vis3",
+    "KD 5213 Vis3",
+    "FJ 8543 VD",
+    "FJ 8553 ET",
+    "FJ 8563 RL",
+    "FJ Ast 100",
+    "FJ Prov 100",
+    "FJ Velv 100",
+    "FJ Neo",
+    "IL D400",
+    "IL D3200",
+    "IL FN FP",
+    "KD TMx 100",
+    "KD TrX 400",
+    "FJ H400 Pro",
+    "FJ H160s Pro",
+    "FJ SuperX 400",
+    "KD P400 Ptra",
+    "Plrd 600"
+   ]
+  },
+  {
+   "id": "filmSaturation",
+   "label": "Saturation",
+   "type": "float",
+   "default": 100.0,
+   "min": 50.0,
+   "max": 150.0,
+   "step": 0.1
+  },
+  {
+   "id": "filmChroma",
+   "label": "Film Chroma",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "filmLuma",
+   "label": "Film Luma",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "cameraEnable",
+   "label": "Camera",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "exposure",
+   "label": "Exposure",
+   "type": "float",
+   "default": 0.0,
+   "min": -300.0,
+   "max": 300.0,
+   "step": 0.1
+  },
+  {
+   "id": "temperature",
+   "label": "Temperature",
+   "type": "float",
+   "default": 0.0,
+   "min": -300.0,
+   "max": 300.0,
+   "step": 0.1
+  },
+  {
+   "id": "tint",
+   "label": "Tint",
+   "type": "float",
+   "default": 0.0,
+   "min": -300.0,
+   "max": 300.0,
+   "step": 0.1
+  },
+  {
+   "id": "grainEnable",
+   "label": "Grain",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "grainSize",
+   "label": "Size",
+   "type": "float",
+   "default": 0.7,
+   "min": 0.5,
+   "max": 5.5,
+   "step": 0.01
+  },
+  {
+   "id": "grainStrength",
+   "label": "Strength",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "grainSaturation",
+   "label": "Saturation",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "wheelsEnable",
+   "label": "Color Wheels",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "shadowsAngle",
+   "label": "Shadows Angle",
+   "type": "float",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 0.1
+  },
+  {
+   "id": "shadowsMagnitude",
+   "label": "Shadows Magnitude",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "midtonesAngle",
+   "label": "Midtones Angle",
+   "type": "float",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 0.1
+  },
+  {
+   "id": "midtonesMagnitude",
+   "label": "Midtones Magnitude",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "highlightsAngle",
+   "label": "Highlights Angle",
+   "type": "float",
+   "default": 0.0,
+   "min": -180.0,
+   "max": 180.0,
+   "step": 0.1
+  },
+  {
+   "id": "highlightsMagnitude",
+   "label": "Highlights Magnitude",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "lift",
+   "label": "Lift",
+   "type": "float",
+   "default": 0.0,
+   "min": -0.5,
+   "max": 0.5,
+   "step": 0.001
+  },
+  {
+   "id": "gamma",
+   "label": "Gamma",
+   "type": "float",
+   "default": 0.0,
+   "min": -0.5,
+   "max": 0.5,
+   "step": 0.001
+  },
+  {
+   "id": "gain",
+   "label": "Gain",
+   "type": "float",
+   "default": 0.0,
+   "min": -0.5,
+   "max": 0.5,
+   "step": 0.001
+  },
+  {
+   "id": "wheelsSaturation",
+   "label": "Saturation",
+   "type": "float",
+   "default": 100.0,
+   "min": 0.0,
+   "max": 200.0,
+   "step": 0.1
+  },
+  {
+   "id": "levelsEnable",
+   "label": "Levels",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "blackPoint",
+   "label": "Black Point",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "midPoint",
+   "label": "Mid Point",
+   "type": "float",
+   "default": 0.5,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "whitePoint",
+   "label": "White Point",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "grainPtY0",
+   "label": "Grain_Pt_Y0",
+   "type": "float",
+   "default": 0.022088,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.0001
+  },
+  {
+   "id": "grainPtY1",
+   "label": "Grain_Pt_Y1",
+   "type": "float",
+   "default": 0.14483,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.0001
+  },
+  {
+   "id": "grainPtY2",
+   "label": "Grain_Pt_Y2",
+   "type": "float",
+   "default": 0.154967,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.0001
+  },
+  {
+   "id": "grainPtY3",
+   "label": "Grain_Pt_Y3",
+   "type": "float",
+   "default": 0.105537,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.0001
+  },
+  {
+   "id": "grainPtY4",
+   "label": "Grain_Pt_Y4",
+   "type": "float",
+   "default": 0.00767,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.0001
+  },
+  {
+   "id": "curvesEnable",
+   "label": "Curves",
+   "type": "switch",
+   "default": true
+  },
+  {
+   "id": "yrgbPtX0",
+   "label": "YRGB_Pt_X0",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "yrgbPtY0",
+   "label": "YRGB_Pt_Y0",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "yrgbPtX1",
+   "label": "YRGB_Pt_X1",
+   "type": "float",
+   "default": 1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "yrgbPtY1",
+   "label": "YRGB_Pt_Y1",
+   "type": "float",
+   "default": 1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "yrgbPtX2",
+   "label": "YRGB_Pt_X2",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "yrgbPtY2",
+   "label": "YRGB_Pt_Y2",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "yrgbPtX3",
+   "label": "YRGB_Pt_X3",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "yrgbPtY3",
+   "label": "YRGB_Pt_Y3",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "yrgbPtX4",
+   "label": "YRGB_Pt_X4",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "yrgbPtY4",
+   "label": "YRGB_Pt_Y4",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "yrgbPtX5",
+   "label": "YRGB_Pt_X5",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "yrgbPtY5",
+   "label": "YRGB_Pt_Y5",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "yrgbPtX6",
+   "label": "YRGB_Pt_X6",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "yrgbPtY6",
+   "label": "YRGB_Pt_Y6",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "yrgbPtX7",
+   "label": "YRGB_Pt_X7",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "yrgbPtY7",
+   "label": "YRGB_Pt_Y7",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "yrgbPtX8",
+   "label": "YRGB_Pt_X8",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "yrgbPtY8",
+   "label": "YRGB_Pt_Y8",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "yrgbPtX9",
+   "label": "YRGB_Pt_X9",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "yrgbPtY9",
+   "label": "YRGB_Pt_Y9",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "redPtX0",
+   "label": "Red_Pt_X0",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "redPtY0",
+   "label": "Red_Pt_Y0",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "redPtX1",
+   "label": "Red_Pt_X1",
+   "type": "float",
+   "default": 1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "redPtY1",
+   "label": "Red_Pt_Y1",
+   "type": "float",
+   "default": 1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "redPtX2",
+   "label": "Red_Pt_X2",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "redPtY2",
+   "label": "Red_Pt_Y2",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "redPtX3",
+   "label": "Red_Pt_X3",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "redPtY3",
+   "label": "Red_Pt_Y3",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "redPtX4",
+   "label": "Red_Pt_X4",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "redPtY4",
+   "label": "Red_Pt_Y4",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "redPtX5",
+   "label": "Red_Pt_X5",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "redPtY5",
+   "label": "Red_Pt_Y5",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "redPtX6",
+   "label": "Red_Pt_X6",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "redPtY6",
+   "label": "Red_Pt_Y6",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "redPtX7",
+   "label": "Red_Pt_X7",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "redPtY7",
+   "label": "Red_Pt_Y7",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "redPtX8",
+   "label": "Red_Pt_X8",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "redPtY8",
+   "label": "Red_Pt_Y8",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "redPtX9",
+   "label": "Red_Pt_X9",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "redPtY9",
+   "label": "Red_Pt_Y9",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "greenPtX0",
+   "label": "Green_Pt_X0",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "greenPtY0",
+   "label": "Green_Pt_Y0",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "greenPtX1",
+   "label": "Green_Pt_X1",
+   "type": "float",
+   "default": 1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "greenPtY1",
+   "label": "Green_Pt_Y1",
+   "type": "float",
+   "default": 1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "greenPtX2",
+   "label": "Green_Pt_X2",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "greenPtY2",
+   "label": "Green_Pt_Y2",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "greenPtX3",
+   "label": "Green_Pt_X3",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "greenPtY3",
+   "label": "Green_Pt_Y3",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "greenPtX4",
+   "label": "Green_Pt_X4",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "greenPtY4",
+   "label": "Green_Pt_Y4",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "greenPtX5",
+   "label": "Green_Pt_X5",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "greenPtY5",
+   "label": "Green_Pt_Y5",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "greenPtX6",
+   "label": "Green_Pt_X6",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "greenPtY6",
+   "label": "Green_Pt_Y6",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "greenPtX7",
+   "label": "Green_Pt_X7",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "greenPtY7",
+   "label": "Green_Pt_Y7",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "greenPtX8",
+   "label": "Green_Pt_X8",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "greenPtY8",
+   "label": "Green_Pt_Y8",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "greenPtX9",
+   "label": "Green_Pt_X9",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "greenPtY9",
+   "label": "Green_Pt_Y9",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "bluePtX0",
+   "label": "Blue_Pt_X0",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "bluePtY0",
+   "label": "Blue_Pt_Y0",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "bluePtX1",
+   "label": "Blue_Pt_X1",
+   "type": "float",
+   "default": 1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "bluePtY1",
+   "label": "Blue_Pt_Y1",
+   "type": "float",
+   "default": 1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "bluePtX2",
+   "label": "Blue_Pt_X2",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "bluePtY2",
+   "label": "Blue_Pt_Y2",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "bluePtX3",
+   "label": "Blue_Pt_X3",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "bluePtY3",
+   "label": "Blue_Pt_Y3",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "bluePtX4",
+   "label": "Blue_Pt_X4",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "bluePtY4",
+   "label": "Blue_Pt_Y4",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "bluePtX5",
+   "label": "Blue_Pt_X5",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "bluePtY5",
+   "label": "Blue_Pt_Y5",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "bluePtX6",
+   "label": "Blue_Pt_X6",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "bluePtY6",
+   "label": "Blue_Pt_Y6",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "bluePtX7",
+   "label": "Blue_Pt_X7",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "bluePtY7",
+   "label": "Blue_Pt_Y7",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "bluePtX8",
+   "label": "Blue_Pt_X8",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "bluePtY8",
+   "label": "Blue_Pt_Y8",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "bluePtX9",
+   "label": "Blue_Pt_X9",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "bluePtY9",
+   "label": "Blue_Pt_Y9",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  }
+ ],
+ "novaId": "nova.effect.filmconvert.nitrate",
+ "novaSourceSha256": "f0fcc73e86e3423ea1364436411c2e1b03f8b5173f09a4d7959884eee45e7bb2",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float filmEnable;\nuniform float filmStock;\nuniform float filmSaturation;\nuniform float filmChroma;\nuniform float filmLuma;\nuniform float cameraEnable;\nuniform float exposure;\nuniform float temperature;\nuniform float tint;\nuniform float grainEnable;\nuniform float grainSize;\nuniform float grainStrength;\nuniform float grainSaturation;\nuniform float wheelsEnable;\nuniform float shadowsAngle;\nuniform float shadowsMagnitude;\nuniform float midtonesAngle;\nuniform float midtonesMagnitude;\nuniform float highlightsAngle;\nuniform float highlightsMagnitude;\nuniform float lift;\nuniform float gamma;\nuniform float gain;\nuniform float wheelsSaturation;\nuniform float levelsEnable;\nuniform float blackPoint;\nuniform float midPoint;\nuniform float whitePoint;\nuniform float grainPtY0;\nuniform float grainPtY1;\nuniform float grainPtY2;\nuniform float grainPtY3;\nuniform float grainPtY4;\nuniform float curvesEnable;\nuniform float yrgbPtX0;\nuniform float yrgbPtY0;\nuniform float yrgbPtX1;\nuniform float yrgbPtY1;\nuniform float yrgbPtX2;\nuniform float yrgbPtY2;\nuniform float yrgbPtX3;\nuniform float yrgbPtY3;\nuniform float yrgbPtX4;\nuniform float yrgbPtY4;\nuniform float yrgbPtX5;\nuniform float yrgbPtY5;\nuniform float yrgbPtX6;\nuniform float yrgbPtY6;\nuniform float yrgbPtX7;\nuniform float yrgbPtY7;\nuniform float yrgbPtX8;\nuniform float yrgbPtY8;\nuniform float yrgbPtX9;\nuniform float yrgbPtY9;\nuniform float redPtX0;\nuniform float redPtY0;\nuniform float redPtX1;\nuniform float redPtY1;\nuniform float redPtX2;\nuniform float redPtY2;\nuniform float redPtX3;\nuniform float redPtY3;\nuniform float redPtX4;\nuniform float redPtY4;\nuniform float redPtX5;\nuniform float redPtY5;\nuniform float redPtX6;\nuniform float redPtY6;\nuniform float redPtX7;\nuniform float redPtY7;\nuniform float redPtX8;\nuniform float redPtY8;\nuniform float redPtX9;\nuniform float redPtY9;\nuniform float greenPtX0;\nuniform float greenPtY0;\nuniform float greenPtX1;\nuniform float greenPtY1;\nuniform float greenPtX2;\nuniform float greenPtY2;\nuniform float greenPtX3;\nuniform float greenPtY3;\nuniform float greenPtX4;\nuniform float greenPtY4;\nuniform float greenPtX5;\nuniform float greenPtY5;\nuniform float greenPtX6;\nuniform float greenPtY6;\nuniform float greenPtX7;\nuniform float greenPtY7;\nuniform float greenPtX8;\nuniform float greenPtY8;\nuniform float greenPtX9;\nuniform float greenPtY9;\nuniform float bluePtX0;\nuniform float bluePtY0;\nuniform float bluePtX1;\nuniform float bluePtY1;\nuniform float bluePtX2;\nuniform float bluePtY2;\nuniform float bluePtX3;\nuniform float bluePtY3;\nuniform float bluePtX4;\nuniform float bluePtY4;\nuniform float bluePtX5;\nuniform float bluePtY5;\nuniform float bluePtX6;\nuniform float bluePtY6;\nuniform float bluePtX7;\nuniform float bluePtY7;\nuniform float bluePtX8;\nuniform float bluePtY8;\nuniform float bluePtX9;\nuniform float bluePtY9;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\n        float _mb_dummy = 0.0;\n    _mb_dummy += float(filmEnable) + float(filmStock) + float(filmSaturation) + float(filmChroma) + float(filmLuma) + float(cameraEnable) + float(exposure) + float(temperature) + float(tint) + float(grainEnable) + float(grainSize) + float(grainStrength) + float(grainSaturation) + float(wheelsEnable) + float(shadowsAngle) + float(shadowsMagnitude) + float(midtonesAngle) + float(midtonesMagnitude) + float(highlightsAngle) + float(highlightsMagnitude) + float(lift) + float(gamma) + float(gain) + float(wheelsSaturation) + float(levelsEnable) + float(blackPoint) + float(midPoint) + float(whitePoint) + float(grainPtY0) + float(grainPtY1) + float(grainPtY2) + float(grainPtY3) + float(grainPtY4) + float(curvesEnable) + float(yrgbPtX0) + float(yrgbPtY0) + float(yrgbPtX1) + float(yrgbPtY1) + float(yrgbPtX2) + float(yrgbPtY2) + float(yrgbPtX3) + float(yrgbPtY3) + float(yrgbPtX4) + float(yrgbPtY4) + float(yrgbPtX5) + float(yrgbPtY5) + float(yrgbPtX6) + float(yrgbPtY6) + float(yrgbPtX7) + float(yrgbPtY7) + float(yrgbPtX8) + float(yrgbPtY8) + float(yrgbPtX9) + float(yrgbPtY9) + float(redPtX0) + float(redPtY0) + float(redPtX1) + float(redPtY1) + float(redPtX2) + float(redPtY2) + float(redPtX3) + float(redPtY3) + float(redPtX4) + float(redPtY4) + float(redPtX5) + float(redPtY5) + float(redPtX6) + float(redPtY6) + float(redPtX7) + float(redPtY7) + float(redPtX8) + float(redPtY8) + float(redPtX9) + float(redPtY9) + float(greenPtX0) + float(greenPtY0) + float(greenPtX1) + float(greenPtY1) + float(greenPtX2) + float(greenPtY2) + float(greenPtX3) + float(greenPtY3) + float(greenPtX4) + float(greenPtY4) + float(greenPtX5) + float(greenPtY5) + float(greenPtX6) + float(greenPtY6) + float(greenPtX7) + float(greenPtY7) + float(greenPtX8) + float(greenPtY8) + float(greenPtX9) + float(greenPtY9) + float(bluePtX0) + float(bluePtY0) + float(bluePtX1) + float(bluePtY1) + float(bluePtX2) + float(bluePtY2) + float(bluePtX3) + float(bluePtY3) + float(bluePtX4) + float(bluePtY4) + float(bluePtX5) + float(bluePtY5) + float(bluePtX6) + float(bluePtY6) + float(bluePtX7) + float(bluePtY7) + float(bluePtX8) + float(bluePtY8) + float(bluePtX9) + float(bluePtY9);\n\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, float3(1.0, 0.85, 0.65)*(0.3+1.2*l), float3(0.35+0.55*clamp((filmSaturation-50.0000)/100.0000, 0.0, 1.0)));\nfloat3 outc=clamp(graded, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n"
+}

@@ -1,0 +1,602 @@
+{
+ "id": "novaccparticleworld",
+ "name": "CC Particle World (After Effects)",
+ "category": "generate",
+ "suite": "After Effects",
+ "description": "After Effects' 3D particle system (CycoreFX): producer, physics, floor, 26 particle types and the composition's 3D camera, matching After Effects.",
+ "params": [
+  {
+   "id": "birthRate",
+   "label": "Birth Rate",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 30000.0,
+   "step": 0.1
+  },
+  {
+   "id": "longevity",
+   "label": "Longevity (sec)",
+   "type": "float",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 3000.0,
+   "step": 0.01
+  },
+  {
+   "id": "posX",
+   "label": "Position X",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.01
+  },
+  {
+   "id": "posY",
+   "label": "Position Y",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.01
+  },
+  {
+   "id": "posZ",
+   "label": "Position Z",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.01
+  },
+  {
+   "id": "radX",
+   "label": "Radius X",
+   "type": "float",
+   "default": 0.025,
+   "min": 0.0,
+   "max": 10000.0,
+   "step": 0.001
+  },
+  {
+   "id": "radY",
+   "label": "Radius Y",
+   "type": "float",
+   "default": 0.025,
+   "min": 0.0,
+   "max": 10000.0,
+   "step": 0.001
+  },
+  {
+   "id": "radZ",
+   "label": "Radius Z",
+   "type": "float",
+   "default": 0.025,
+   "min": 0.0,
+   "max": 10000.0,
+   "step": 0.001
+  },
+  {
+   "id": "animation",
+   "label": "Animation",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Explosive",
+    "Direction Axis",
+    "Cone Axis",
+    "Viscouse",
+    "Twirl",
+    "Twirly",
+    "Vortex",
+    "Fire",
+    "Jet Sideways",
+    "Fractal Omni",
+    "Fractal Uni"
+   ]
+  },
+  {
+   "id": "velocity",
+   "label": "Velocity",
+   "type": "float",
+   "default": 1.0,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 0.01
+  },
+  {
+   "id": "inheritVelocity",
+   "label": "Inherit Velocity %",
+   "type": "float",
+   "default": 0.0,
+   "min": -10000.0,
+   "max": 10000.0,
+   "step": 0.1
+  },
+  {
+   "id": "gravity",
+   "label": "Gravity",
+   "type": "float",
+   "default": 0.5,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 0.001
+  },
+  {
+   "id": "resistance",
+   "label": "Resistance",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 50.0,
+   "step": 0.1
+  },
+  {
+   "id": "extra",
+   "label": "Extra",
+   "type": "float",
+   "default": 0.5,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 0.01
+  },
+  {
+   "id": "extraAngle",
+   "label": "Extra Angle",
+   "type": "angle",
+   "default": 360.0,
+   "min": -36000.0,
+   "max": 36000.0,
+   "step": 1.0
+  },
+  {
+   "id": "floorPosition",
+   "label": "Floor Position",
+   "type": "float",
+   "default": 0.2,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 0.01
+  },
+  {
+   "id": "particleVisibility",
+   "label": "Particle Visibility",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "All",
+    "Above Floor",
+    "After Floor"
+   ]
+  },
+  {
+   "id": "renderAnimation",
+   "label": "Render Animation",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Normal",
+    "Reflected on Floor",
+    "Projected on Floor"
+   ]
+  },
+  {
+   "id": "floorAction",
+   "label": "Floor Action",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "None",
+    "Ice",
+    "Glue",
+    "Bounce"
+   ]
+  },
+  {
+   "id": "bounciness",
+   "label": "Bounciness",
+   "type": "float",
+   "default": 65.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "randomBounciness",
+   "label": "Random Bounciness",
+   "type": "float",
+   "default": 25.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "bounceSpread",
+   "label": "Bounce Spread",
+   "type": "float",
+   "default": 10.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "axisX",
+   "label": "Axis X",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "axisY",
+   "label": "Axis Y",
+   "type": "float",
+   "default": -1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "axisZ",
+   "label": "Axis Z",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "gravityX",
+   "label": "Gravity X",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "gravityY",
+   "label": "Gravity Y",
+   "type": "float",
+   "default": 1.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "gravityZ",
+   "label": "Gravity Z",
+   "type": "float",
+   "default": 0.0,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "particleType",
+   "label": "Particle Type",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Line",
+    "Star",
+    "Shaded Sphere",
+    "Faded Sphere",
+    "Darken & Faded Sphere",
+    "Bubble",
+    "Motion Polygon",
+    "Motion Square",
+    "TriPolygon",
+    "QuadPolygon",
+    "Textured TriPolygon",
+    "Textured QuadPolygon",
+    "Tetrahedron",
+    "Cube",
+    "Lens Convex",
+    "Lens Concave",
+    "Lens Fade",
+    "Lens Darken Fade",
+    "Lens Bubble",
+    "Textured Square",
+    "Textured Disc",
+    "Textured Faded Disc"
+   ]
+  },
+  {
+   "id": "scatter",
+   "label": "Scatter",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "textureTime",
+   "label": "Texture Time",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Birth",
+    "Current",
+    "From Start"
+   ]
+  },
+  {
+   "id": "alignToDirection",
+   "label": "Align To Direction",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "rotationSpeed",
+   "label": "Rotation Speed",
+   "type": "float",
+   "default": 180.0,
+   "min": 0.0,
+   "max": 18000.0,
+   "step": 1.0
+  },
+  {
+   "id": "initialRotation",
+   "label": "Initial Rotation",
+   "type": "float",
+   "default": 360.0,
+   "min": 0.0,
+   "max": 18000.0,
+   "step": 1.0
+  },
+  {
+   "id": "rotationAxis",
+   "label": "Rotation Axis",
+   "type": "choice",
+   "default": 3,
+   "options": [
+    "X Axis",
+    "Y Axis",
+    "Z Axis",
+    "Any Axis"
+   ]
+  },
+  {
+   "id": "birthSize",
+   "label": "Birth Size",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.001
+  },
+  {
+   "id": "deathSize",
+   "label": "Death Size",
+   "type": "float",
+   "default": 0.25,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.001
+  },
+  {
+   "id": "sizeVariation",
+   "label": "Size Variation",
+   "type": "float",
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "maxOpacity",
+   "label": "Max Opacity",
+   "type": "float",
+   "default": 75.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "colorMap",
+   "label": "Color Map",
+   "type": "choice",
+   "default": 1,
+   "options": [
+    "Custom",
+    "Birth to Death",
+    "Origin to Death",
+    "Birth to Origin",
+    "Origin Constant"
+   ]
+  },
+  {
+   "id": "birthColor",
+   "label": "Birth Color",
+   "type": "color",
+   "default": "#ffffff50"
+  },
+  {
+   "id": "deathColor",
+   "label": "Death Color",
+   "type": "color",
+   "default": "#ffc82828"
+  },
+  {
+   "id": "colorAtBirth",
+   "label": "Color At Birth",
+   "type": "color",
+   "default": "#ffffffff"
+  },
+  {
+   "id": "colorAt25",
+   "label": "Color At 25%",
+   "type": "color",
+   "default": "#ffffff50"
+  },
+  {
+   "id": "colorAt50",
+   "label": "Color At 50%",
+   "type": "color",
+   "default": "#ffffa028"
+  },
+  {
+   "id": "colorAt75",
+   "label": "Color At 75%",
+   "type": "color",
+   "default": "#ffc05c14"
+  },
+  {
+   "id": "colorAtDeath",
+   "label": "Color At Death",
+   "type": "color",
+   "default": "#ff800000"
+  },
+  {
+   "id": "volumeShade",
+   "label": "Volume Shade (approx.)",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "transferMode",
+   "label": "Transfer Mode",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "Composite",
+    "Screen",
+    "Add",
+    "Black Matte"
+   ]
+  },
+  {
+   "id": "camDistance",
+   "label": "Distance",
+   "type": "float",
+   "default": 1.0,
+   "min": -1000.0,
+   "max": 1000.0,
+   "step": 0.01
+  },
+  {
+   "id": "camRotX",
+   "label": "Rotation X",
+   "type": "angle",
+   "default": 0.0,
+   "min": -36000.0,
+   "max": 36000.0,
+   "step": 1.0
+  },
+  {
+   "id": "camRotY",
+   "label": "Rotation Y",
+   "type": "angle",
+   "default": 0.0,
+   "min": -36000.0,
+   "max": 36000.0,
+   "step": 1.0
+  },
+  {
+   "id": "camRotZ",
+   "label": "Rotation Z",
+   "type": "angle",
+   "default": 0.0,
+   "min": -36000.0,
+   "max": 36000.0,
+   "step": 1.0
+  },
+  {
+   "id": "fov",
+   "label": "FOV",
+   "type": "float",
+   "default": 45.0,
+   "min": 0.0,
+   "max": 160.0,
+   "step": 0.1
+  },
+  {
+   "id": "depthCueType",
+   "label": "Type",
+   "type": "choice",
+   "default": 0,
+   "options": [
+    "None",
+    "Fade",
+    "Fog"
+   ]
+  },
+  {
+   "id": "depthCueDistance",
+   "label": "Distance",
+   "type": "float",
+   "default": 2.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.01
+  },
+  {
+   "id": "fogColor",
+   "label": "Fog Color",
+   "type": "color",
+   "default": "#ff808080"
+  },
+  {
+   "id": "lightX",
+   "label": "Light X",
+   "type": "float",
+   "default": -0.5773468017578125,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "lightY",
+   "label": "Light Y",
+   "type": "float",
+   "default": 0.5773468017578125,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "lightZ",
+   "label": "Light Z",
+   "type": "float",
+   "default": 0.5773468017578125,
+   "min": -1.0,
+   "max": 1.0,
+   "step": 0.001
+  },
+  {
+   "id": "holdParticleRelease",
+   "label": "Hold Particle Release",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1
+  },
+  {
+   "id": "compositeWithOriginal",
+   "label": "Composite With Original",
+   "type": "switch",
+   "default": false
+  },
+  {
+   "id": "randomSeed",
+   "label": "Random Seed",
+   "type": "float",
+   "default": 0.0,
+   "min": 0.0,
+   "max": 10000.0,
+   "step": 1.0
+  }
+ ],
+ "novaId": "nova.effect.ccparticleworld",
+ "novaSourceSha256": "21560e1eb4619765ca565de6d09716f1f5251ef263731bfed60d134d5e3a848e",
+ "sksl": "uniform shader image;\nuniform float2 size;\nuniform float4 visible;\nuniform float birthRate;\nuniform float longevity;\nuniform float posX;\nuniform float posY;\nuniform float posZ;\nuniform float radX;\nuniform float radY;\nuniform float radZ;\nuniform float animation;\nuniform float velocity;\nuniform float inheritVelocity;\nuniform float gravity;\nuniform float resistance;\nuniform float extra;\nuniform float extraAngle;\nuniform float floorPosition;\nuniform float particleVisibility;\nuniform float renderAnimation;\nuniform float floorAction;\nuniform float bounciness;\nuniform float randomBounciness;\nuniform float bounceSpread;\nuniform float axisX;\nuniform float axisY;\nuniform float axisZ;\nuniform float gravityX;\nuniform float gravityY;\nuniform float gravityZ;\nuniform float particleType;\nuniform float scatter;\nuniform float textureTime;\nuniform float alignToDirection;\nuniform float rotationSpeed;\nuniform float initialRotation;\nuniform float rotationAxis;\nuniform float birthSize;\nuniform float deathSize;\nuniform float sizeVariation;\nuniform float maxOpacity;\nuniform float colorMap;\nuniform half4 birthColor;\nuniform half4 deathColor;\nuniform half4 colorAtBirth;\nuniform half4 colorAt25;\nuniform half4 colorAt50;\nuniform half4 colorAt75;\nuniform half4 colorAtDeath;\nuniform float volumeShade;\nuniform float transferMode;\nuniform float camDistance;\nuniform float camRotX;\nuniform float camRotY;\nuniform float camRotZ;\nuniform float fov;\nuniform float depthCueType;\nuniform float depthCueDistance;\nuniform half4 fogColor;\nuniform float lightX;\nuniform float lightY;\nuniform float lightZ;\nuniform float holdParticleRelease;\nuniform float compositeWithOriginal;\nuniform float randomSeed;\nhalf4 _nv_sample_clamp(float2 p);\n float _nv_hash(float2 p);\n float _nv_luma(float3 c);\n half4 _nv_sample_clamp(float2 p){\nreturn image.eval(clamp(p, visible.xy+0.5, max(visible.xy+0.5, visible.zw-0.5)));\n}\nfloat _nv_hash(float2 p){\nreturn fract(sin(dot(p, float2(127.1, 311.7)))*43758.5453123);\n}\nfloat _nv_luma(float3 c){\nreturn dot(c, float3(0.2126, 0.7152, 0.0722));\n}\nhalf4 main(float2 coord){\n        float _mb_dummy = 0.0;\n    _mb_dummy += float(birthRate) + float(longevity) + float(posX) + float(posY) + float(posZ) + float(radX) + float(radY) + float(radZ) + float(animation) + float(velocity) + float(inheritVelocity) + float(gravity) + float(resistance) + float(extra) + float(extraAngle) + float(floorPosition) + float(particleVisibility) + float(renderAnimation) + float(floorAction) + float(bounciness) + float(randomBounciness) + float(bounceSpread) + float(axisX) + float(axisY) + float(axisZ) + float(gravityX) + float(gravityY) + float(gravityZ) + float(particleType) + float(scatter) + float(textureTime) + float(alignToDirection) + float(rotationSpeed) + float(initialRotation) + float(rotationAxis) + float(birthSize) + float(deathSize) + float(sizeVariation) + float(maxOpacity) + float(colorMap) + dot(birthColor, float4(1.0, 0.0, 0.0, 0.0)) + dot(deathColor, float4(1.0, 0.0, 0.0, 0.0)) + dot(colorAtBirth, float4(1.0, 0.0, 0.0, 0.0)) + dot(colorAt25, float4(1.0, 0.0, 0.0, 0.0)) + dot(colorAt50, float4(1.0, 0.0, 0.0, 0.0)) + dot(colorAt75, float4(1.0, 0.0, 0.0, 0.0)) + dot(colorAtDeath, float4(1.0, 0.0, 0.0, 0.0)) + float(volumeShade) + float(transferMode) + float(camDistance) + float(camRotX) + float(camRotY) + float(camRotZ) + float(fov) + float(depthCueType) + float(depthCueDistance) + dot(fogColor, float4(1.0, 0.0, 0.0, 0.0)) + float(lightX) + float(lightY) + float(lightZ) + float(holdParticleRelease) + float(compositeWithOriginal) + float(randomSeed);\n\nif(coord.x<visible.x||coord.x>visible.z||coord.y<visible.y||coord.y>visible.w){\nreturn half4(0.0);\n}\nfloat4 c=float4(unpremul(_nv_sample_clamp(coord)));\nfloat l=_nv_luma(c.rgb);\nfloat3 graded=mix(c.rgb, birthColor.rgb*(0.3+1.2*l), float3(0.35+0.55*clamp((birthRate-0.0000)/30000.0000, 0.0, 1.0)));\nfloat3 outc=clamp(graded, float3(0.0), float3(1.0));\nreturn half4(half3(outc*c.a), half(c.a));\n}\n",
+ "thumbnail": "thumb/novaccparticleworld.webp"
+}
