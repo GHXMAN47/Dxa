@@ -386,6 +386,27 @@ private fun parseXmlEffect(bytes: ByteArray, cacheDir: File): List<AddedEffect> 
     return listOf(AddedEffect(definition, JSONObject()))
 }
 
+fun loadBundledNovaXmlEffects(assets: android.content.res.AssetManager): List<EffectDefinition> {
+    val files = try {
+        assets.list("effects/xml")?.sorted().orEmpty()
+    } catch (e: Exception) {
+        android.util.Log.w("AddedEffects", "Failed to list assets/effects/xml", e)
+        return emptyList()
+    }
+    val loaded = ArrayList<EffectDefinition>(files.size)
+    for (fileName in files) {
+        if (!fileName.endsWith(".xml", ignoreCase = true)) continue
+        try {
+            val xmlText = assets.open("effects/xml/$fileName").bufferedReader(Charsets.UTF_8).use { it.readText() }
+            val nova = NovaEffectParser.parseString(xmlText)
+            loaded.add(novaEffectToDefinition(nova))
+        } catch (e: Exception) {
+            android.util.Log.w("AddedEffects", "Skipping broken Nova XML effect: $fileName", e)
+        }
+    }
+    return loaded
+}
+
 internal class AddedEffectStore(private val filesDir: File, private val preferences: SharedPreferences? = null) {
     constructor(context: Context) : this(context.filesDir, context.getSharedPreferences("effects", 0))
 

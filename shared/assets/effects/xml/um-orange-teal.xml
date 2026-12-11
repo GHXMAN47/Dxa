@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.orange_teal"
+    name="Orange &amp; Teal (Ultra Motion)"
+    name-en="Orange and Teal (Ultra Motion)"
+    desc="Grade cinematográfico — laranja nas peles, teal nas sombras."
+    desc-en="Hollywood grade — orange skin, teal shadows."
+    category="color"
+    tags="ultramotion,orange,teal,grade,hollywood,cinematic">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="strength" label="Força"    default="0.7" min="0.0" max="1.5" step="0.01" />
+        <slider id="split"    label="Divisão"  default="0.5" min="0.0" max="1.0" step="0.005" />
+    </params>
+
+    <shader><![CDATA[
+const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+
+void main() {
+    vec4 src = texture(inputImg, acScreenNorm);
+    float l = dot(src.rgb, LUMA);
+    vec3 orange = vec3(1.1, 0.75, 0.4);
+    vec3 teal   = vec3(0.45, 0.85, 1.05);
+    vec3 tint = mix(teal, orange, smoothstep(split - 0.3, split + 0.3, l));
+    vec3 col = src.rgb * mix(vec3(1.0), tint, strength);
+    fragColor = vec4(col, src.a);
+}
+    ]]></shader>
+</effect>

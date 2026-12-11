@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.glint_luma"
+    alcance="0"
+    name="Glint por Luminância (Ultra Motion)"
+    name-en="Glint Luma Threshold (Ultra Motion)"
+    desc="Faíscas cruciformes nos pontos mais brilhantes."
+    desc-en="Cross-shaped sparkles on the brightest spots."
+    category="stylize"
+    tags="ultramotion,glint,sparkle,star,highlight">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="threshold" label="Limiar"     default="0.75" min="0.0" max="1.0" step="0.01" />
+        <slider id="comprimento"    label="Comprimento" default="0.04" min="0.005" max="0.15" step="0.001" />
+        <slider id="intensity" label="Intensidade" default="1.5"  min="0.0" max="4.0" step="0.05" />
+    </params>
+
+    <shader><![CDATA[
+const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+
+void main() {
+    vec2 uv = acScreenNorm;
+    vec4 src = texture(inputImg, uv);
+    vec3 acc = vec3(0.0);
+    const int N = 10;
+    for (int i = -10; i <= 10; i++) {
+        if (i == 0) continue;
+        if (i >= -N && i <= N) {
+            float t = float(i) / float(N);
+            vec3 h = texture(inputImg, uv + vec2(t * comprimento, 0.0)).rgb;
+            vec3 v = texture(inputImg, uv + vec2(0.0, t * comprimento)).rgb;
+            float wh = smoothstep(threshold, 1.0, dot(h, LUMA));
+            float wv = smoothstep(threshold, 1.0, dot(v, LUMA));
+            float fade = 1.0 - abs(t);
+            acc += (h * wh + v * wv) * fade;
+        }
+    }
+    acc /= float(N * 2);
+    fragColor = vec4(src.rgb + acc * intensity, src.a);
+}
+    ]]></shader>
+</effect>

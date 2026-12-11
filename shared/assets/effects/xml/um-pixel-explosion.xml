@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.pixel_explosion"
+    name="Explosão de Pixels (Ultra Motion)"
+    name-en="Pixel Explosion (Ultra Motion)"
+    desc="Pixels se afastando do centro com o tempo."
+    desc-en="Pixels flying away from center over time."
+    category="distort"
+    tags="ultramotion,pixel,explosion,burst,shatter">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="size"     label="Tamanho"  default="40.0" min="8.0" max="160.0" step="1.0" />
+        <slider id="progress" label="Progresso" default="0.3" min="0.0" max="1.0"  step="0.005" />
+        <point  id="center"   label="Centro"  defaultX="0.5" defaultY="0.5" min="0" max="1" step="0.001" />
+    </params>
+
+    <shader><![CDATA[
+float h12(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+
+void main() {
+    vec2 uv = acScreenNorm;
+    vec2 cell = floor(uv * size);
+    vec2 cellUv = (cell + 0.5) / size;
+    vec2 dir = normalize(cellUv - center + 1e-5);
+    float seed = h12(cell);
+    float speed = mix(0.2, 1.0, seed);
+    vec2 drift = -dir * progress * speed;
+    vec2 sampleCenter = cellUv + drift;
+    vec2 cellOff = (fract(uv * size) - 0.5) / size;
+    vec4 c = texture(inputImg, clamp(sampleCenter + cellOff, 0.0, 1.0));
+    float alpha = c.a * (1.0 - smoothstep(0.7, 1.0, progress));
+    fragColor = vec4(c.rgb, alpha);
+}
+    ]]></shader>
+</effect>

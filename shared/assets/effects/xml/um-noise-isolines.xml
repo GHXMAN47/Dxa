@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.noise_isolines"
+    name="Isolinhas de Ruído (Ultra Motion)"
+    name-en="Noise Isolines (Ultra Motion)"
+    desc="Linhas de contorno sobre o relevo de ruído Perlin."
+    desc-en="Contour lines over Perlin noise relief."
+    category="generate"
+    tags="ultramotion,noise,isolines,contour,topographic">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="scale"   label="Escala"    default="4.0"  min="0.5" max="20.0" step="0.1" />
+        <slider id="layers"  label="Camadas"   default="10.0" min="2.0" max="40.0" step="1.0" />
+        <slider id="thick"   label="Espessura" default="0.05" min="0.005" max="0.3" step="0.005" />
+        <slider id="speed"   label="Velocidade" default="0.2" min="0.0" max="2.0" step="0.01" />
+        <color  id="color"   label="Cor"       default="#ff80ffe0" />
+    </params>
+
+    <shader><![CDATA[
+float h12(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float vnoise(vec2 p) {
+    vec2 i = floor(p); vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(h12(i), h12(i + vec2(1,0)), u.x),
+               mix(h12(i + vec2(0,1)), h12(i + vec2(1,1)), u.x), u.y);
+}
+
+void main() {
+    vec2 uv = acScreenNorm;
+    vec4 src = texture(inputImg, uv);
+    float n = vnoise(uv * scale + acTime * speed);
+    float f = fract(n * layers);
+    float line = smoothstep(thick, 0.0, abs(f - 0.5));
+    vec3 col = src.rgb + color.rgb * color.a * line * 0.9;
+    fragColor = vec4(col, max(src.a, line));
+}
+    ]]></shader>
+</effect>

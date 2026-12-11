@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.light_streak_horizontal"
+    alcance="0"
+    name="Rastro Horizontal (Ultra Motion)"
+    name-en="Light Streak Horizontal (Ultra Motion)"
+    desc="Estria horizontal nos realces — movimento fake de obturador lento."
+    desc-en="Horizontal streak on highlights — slow-shutter motion fake."
+    category="stylize"
+    tags="ultramotion,streak,light,horizontal,shutter">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="comprimento"    label="Comprimento" default="0.15" min="0.0" max="0.6" step="0.005" />
+        <slider id="threshold" label="Limiar"     default="0.5"  min="0.0" max="1.0" step="0.01" />
+        <slider id="intensity" label="Intensidade" default="1.2" min="0.0" max="4.0" step="0.05" />
+    </params>
+
+    <shader><![CDATA[
+const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+
+void main() {
+    vec2 uv = acScreenNorm;
+    vec4 src = texture(inputImg, uv);
+    vec3 acc = vec3(0.0);
+    const int N = 24;
+    for (int i = -N; i <= N; i++) {
+        float t = float(i) / float(N);
+        vec3 c = texture(inputImg, uv + vec2(t * comprimento, 0.0)).rgb;
+        float g = smoothstep(threshold, 1.0, dot(c, LUMA));
+        acc += c * g * (1.0 - abs(t));
+    }
+    acc /= float(N * 2);
+    fragColor = vec4(src.rgb + acc * intensity, src.a);
+}
+    ]]></shader>
+</effect>

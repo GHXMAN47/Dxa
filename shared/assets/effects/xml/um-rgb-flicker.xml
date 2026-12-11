@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.rgb_flicker"
+    name="Flicker RGB (Ultra Motion)"
+    name-en="Flicker Brightness RGB (Ultra Motion)"
+    desc="Flicker aleatório no brilho + ruído de cor nos canais R/G/B."
+    desc-en="Random brightness flicker + per-channel R/G/B noise."
+    category="stylize"
+    tags="ultramotion,flicker,brightness,rgb,noise">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="brightness" label="Brilho"   default="0.3" min="0.0" max="1.0" step="0.01" />
+        <slider id="chroma"     label="Croma"    default="0.2" min="0.0" max="1.0" step="0.01" />
+        <slider id="speed"      label="Velocidade" default="12.0" min="0.0" max="40.0" step="0.5" />
+        <slider id="seed"       label="Semente"  default="1.0" min="0.0" max="100.0" step="0.5" />
+    </params>
+    <!-- Na vitrine: na foto, com o tremor de cor forte. -->
+    <preview amostra="foto">
+        <set param="brightness" value="0.8" />
+        <set param="chroma" value="0.8" />
+    </preview>
+
+    <shader><![CDATA[
+float h11(float x) { return fract(sin(x * 523.713) * 17345.133); }
+
+void main() {
+    vec4 src = texture(inputImg, acScreenNorm);
+    float ti = floor(acTime * speed + seed);
+    float bFlick = 1.0 + (h11(ti) - 0.5) * brightness;
+    float rN = (h11(ti + 1.0) - 0.5) * chroma * 0.3;
+    float gN = (h11(ti + 2.0) - 0.5) * chroma * 0.3;
+    float bN = (h11(ti + 3.0) - 0.5) * chroma * 0.3;
+    vec3 col = src.rgb * bFlick + vec3(rN, gN, bN);
+    fragColor = vec4(col, src.a);
+}
+    ]]></shader>
+</effect>

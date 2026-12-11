@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.floor_grid_360"
+    name="Grade de Chão (Ultra Motion)"
+    name-en="360° Floor Grid (Ultra Motion)"
+    desc="Grade perspectiva descendo ao horizonte — piso infinito."
+    desc-en="Perspective grid receding to the horizon — infinite floor."
+    category="generate"
+    tags="ultramotion,grid,floor,perspective,synthwave">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="horizon" label="Horizonte" default="0.5" min="0.0" max="1.0" step="0.01" />
+        <slider id="density" label="Densidade" default="20.0" min="4.0" max="60.0" step="1.0" />
+        <slider id="speed"   label="Velocidade" default="0.5" min="-4.0" max="4.0" step="0.05" />
+        <slider id="thick"   label="Espessura" default="0.02" min="0.002" max="0.1" step="0.001" />
+        <color  id="color"   label="Cor"       default="#ffff40aa" />
+    </params>
+    <!-- Na vitrine: gerador — no escuro, sem a foto, com a grade mais aberta e grossa. -->
+    <preview amostra="escuro">
+        <set param="density" value="12.0" />
+        <set param="thick" value="0.05" />
+    </preview>
+
+    <shader><![CDATA[
+void main() {
+    vec2 uv = acScreenNorm;
+    vec4 src = texture(inputImg, uv);
+    if (uv.y < horizon) { fragColor = src; return; }
+    float yAbove = (uv.y - horizon) / max(1.0 - horizon, 0.001);
+    float z = 1.0 / max(yAbove, 0.001);
+    float u = (uv.x - 0.5) * z;
+    float v = z + acTime * speed;
+    vec2 g = fract(vec2(u, v) * density * 0.1);
+    float line = smoothstep(thick, 0.0, min(min(g.x, 1.0 - g.x), min(g.y, 1.0 - g.y)));
+    float fade = smoothstep(1.0, 0.1, yAbove);
+    vec3 col = src.rgb + color.rgb * color.a * line * fade;
+    fragColor = vec4(col, max(src.a, line * fade));
+}
+    ]]></shader>
+</effect>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.lightning_flash"
+    alcance="0"
+    name="Flash de Relâmpago (Ultra Motion)"
+    name-en="Lightning Flash (Ultra Motion)"
+    desc="Clarões brancos aleatórios imitando relâmpagos próximos."
+    desc-en="Random white flashes mimicking nearby lightning."
+    category="stylize"
+    tags="ultramotion,lightning,flash,storm,strobe">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="frequency" label="Frequência" default="0.5" min="0.0" max="3.0" step="0.01" />
+        <slider id="intensity" label="Intensidade" default="1.5" min="0.0" max="4.0" step="0.05" />
+        <slider id="seed"      label="Semente"    default="1.0" min="0.0" max="100.0" step="0.5" />
+    </params>
+    <!-- Na vitrine: a semente 34 cai um clarão no quadro parado e pisca no laço. -->
+    <preview>
+        <set param="seed" value="34.0" />
+    </preview>
+
+    <shader><![CDATA[
+float h11(float x) { return fract(sin(x * 523.713) * 17345.133); }
+
+void main() {
+    vec4 src = texture(inputImg, acScreenNorm);
+    float t = acTime * (1.0 + frequency * 2.0) + seed;
+    float ti = floor(t * 3.0);
+    float strike = step(0.85, h11(ti * 1.37));
+    float fade = exp(-fract(t * 3.0) * 6.0);
+    float flash = strike * fade * intensity;
+    fragColor = vec4(src.rgb + vec3(flash), src.a);
+}
+    ]]></shader>
+</effect>

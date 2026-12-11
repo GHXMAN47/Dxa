@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.cartoon_outline"
+    name="Contorno Cartoon (Ultra Motion)"
+    name-en="Cartoon Outline (Ultra Motion)"
+    desc="Detector de bordas Sobel escurecendo as linhas da camada."
+    desc-en="Sobel edge detector darkening lines in the layer."
+    category="stylize"
+    tags="ultramotion,cartoon,outline,sobel,edges">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="thickness" label="Espessura" default="1.0" min="0.2" max="3.0" step="0.05" />
+        <slider id="threshold" label="Limiar"    default="0.2" min="0.0" max="1.0" step="0.01" />
+        <color  id="color"     label="Cor"       default="#ff000000" />
+    </params>
+
+    <shader><![CDATA[
+const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+
+void main() {
+    vec2 uv = acScreenNorm;
+    vec2 e = acTexelSize * thickness;
+    float tl = dot(texture(inputImg, uv + vec2(-e.x, -e.y)).rgb, LUMA);
+    float tm = dot(texture(inputImg, uv + vec2( 0.0, -e.y)).rgb, LUMA);
+    float tr = dot(texture(inputImg, uv + vec2( e.x, -e.y)).rgb, LUMA);
+    float ml = dot(texture(inputImg, uv + vec2(-e.x,  0.0)).rgb, LUMA);
+    float mr = dot(texture(inputImg, uv + vec2( e.x,  0.0)).rgb, LUMA);
+    float bl = dot(texture(inputImg, uv + vec2(-e.x,  e.y)).rgb, LUMA);
+    float bm = dot(texture(inputImg, uv + vec2( 0.0,  e.y)).rgb, LUMA);
+    float br = dot(texture(inputImg, uv + vec2( e.x,  e.y)).rgb, LUMA);
+    float gx = -tl - 2.0*ml - bl + tr + 2.0*mr + br;
+    float gy = -tl - 2.0*tm - tr + bl + 2.0*bm + br;
+    float edge = smoothstep(threshold, threshold + 0.1, length(vec2(gx, gy)));
+    vec4 src = texture(inputImg, uv);
+    vec3 col = mix(src.rgb, color.rgb * color.a, edge);
+    fragColor = vec4(col, src.a);
+}
+    ]]></shader>
+</effect>

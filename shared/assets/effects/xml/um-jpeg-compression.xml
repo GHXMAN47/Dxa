@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.jpeg_compression"
+    name="Compressão JPEG (Ultra Motion)"
+    name-en="JPEG Compression (Ultra Motion)"
+    desc="Simula artefatos de blocos 8×8 e banding de JPEG."
+    desc-en="Mimics 8×8 block artifacts and JPEG banding."
+    category="stylize"
+    tags="ultramotion,jpeg,compression,blocky,artifact">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="blockSize" label="Bloco"    default="8.0"  min="4.0" max="40.0" step="1.0" />
+        <slider id="posterize" label="Posterize" default="12.0" min="2.0" max="32.0" step="1.0" />
+        <slider id="bleed"     label="Sangria"  default="0.3"  min="0.0" max="1.0"  step="0.01" />
+    </params>
+
+    <shader><![CDATA[
+void main() {
+    vec2 uv = acScreenNorm;
+    vec2 cell = floor(uv * acResolution / blockSize) * blockSize / acResolution;
+    vec2 center = cell + blockSize * 0.5 / acResolution;
+    vec3 c = texture(inputImg, center).rgb;
+    vec3 n = texture(inputImg, center + vec2(blockSize / acResolution.x, 0.0)).rgb;
+    c = mix(c, (c + n) * 0.5, bleed);
+    c = floor(c * posterize) / posterize;
+    fragColor = vec4(c, texture(inputImg, center).a);
+}
+    ]]></shader>
+</effect>

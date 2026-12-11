@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  "About Us" do pacote Toji Motion (10/11/2026). O arquivo original não era um efeito: só texto de propaganda do APK
+  modificado de onde o pacote veio, sem <shader> — o catálogo inteiro deixava de abrir nos testes (o parser recusa
+  efeito sem shader) e, no app, ele só ocupava uma linha de erro no registro. Fica aqui, sem a propaganda, como um
+  efeito neutro fora do catálogo (catalog="false"): um projeto antigo que o cite abre sem buraco, e ninguém o
+  encontra na lista.
+-->
+<effect
+    id="nova.effect.toji.sobre"
+    name="Sobre o pacote Toji"
+    name-en="About the Toji pack"
+    desc="Sem efeito na imagem."
+    desc-en="Does not change the image."
+    category="other"
+    catalog="false"
+    tags="other">
+
+    <params>
+        <texture id="inputImg" src="content" />
+    </params>
+
+    <shader><![CDATA[
+
+void main() {
+    fragColor = texture(inputImg, acScreenNorm);
+}
+
+    ]]></shader>
+</effect>

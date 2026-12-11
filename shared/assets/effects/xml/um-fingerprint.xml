@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.fingerprint"
+    name="Impressão Digital (Ultra Motion)"
+    name-en="Fingerprint (Ultra Motion)"
+    desc="Linhas espirais imitando impressão digital."
+    desc-en="Spiral lines mimicking a fingerprint."
+    category="generate"
+    tags="ultramotion,fingerprint,lines,pattern,biometric">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="density"  label="Densidade"  default="40.0" min="5.0" max="120.0" step="1.0" />
+        <slider id="swirl"    label="Redemoinho" default="3.0" min="0.0" max="12.0" step="0.1" />
+        <slider id="thick"    label="Espessura"  default="0.3" min="0.05" max="0.6" step="0.01" />
+        <color  id="color"    label="Cor"        default="#ff1a1a1a" />
+        <slider id="opacity"  label="Opacidade"  default="0.8" min="0.0" max="1.0" step="0.01" />
+    </params>
+
+    <preview>
+        <set param="color" color="#FFFFE8F0" />
+        <set param="opacity" value="1.0" />
+    </preview>
+
+    <shader><![CDATA[
+void main() {
+    vec2 uv = acScreenNorm - 0.5;
+    vec4 src = texture(inputImg, acScreenNorm);
+    float r = length(uv);
+    float a = atan(uv.y, uv.x);
+    float spiral = sin(r * density + a * swirl);
+    float line = smoothstep(thick, 0.0, abs(spiral));
+    line *= smoothstep(0.5, 0.3, r);
+    vec3 col = mix(src.rgb, color.rgb * color.a, line * opacity);
+    fragColor = vec4(col, src.a);
+}
+    ]]></shader>
+</effect>

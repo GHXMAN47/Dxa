@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.dna"
+    name="Hélice DNA (Ultra Motion)"
+    name-en="DNA (Ultra Motion)"
+    desc="Dupla hélice senoidal — símbolo biológico animado."
+    desc-en="Sinusoidal double helix — animated biology symbol."
+    category="generate"
+    tags="ultramotion,dna,helix,biology,animated">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="freq"   label="Frequência" default="6.0"  min="1.0" max="20.0" step="0.5" />
+        <slider id="amp"    label="Amplitude"  default="0.2"  min="0.0" max="0.5"  step="0.005" />
+        <slider id="thick"  label="Espessura"  default="0.01" min="0.002" max="0.03" step="0.0005" />
+        <slider id="speed"  label="Velocidade" default="1.5"  min="0.0" max="6.0"  step="0.05" />
+        <color  id="colorA" label="Fita A"     default="#ffff66cc" />
+        <color  id="colorB" label="Fita B"     default="#ff66ccff" />
+    </params>
+    <!-- Na vitrine: gerador — no escuro, sem a foto, com as fitas mais grossas. -->
+    <preview amostra="escuro">
+        <set param="thick" value="0.025" />
+        <set param="amp" value="0.3" />
+    </preview>
+
+    <shader><![CDATA[
+void main() {
+    vec2 uv = acScreenNorm;
+    vec4 src = texture(inputImg, uv);
+    float t = acTime * speed;
+    float a = 0.5 + sin(uv.y * freq + t) * amp;
+    float b = 0.5 - sin(uv.y * freq + t) * amp;
+    float dA = abs(uv.x - a);
+    float dB = abs(uv.x - b);
+    float sA = smoothstep(thick, thick * 0.3, dA);
+    float sB = smoothstep(thick, thick * 0.3, dB);
+    float rung = step(0.9, abs(fract(uv.y * freq * 0.5) * 2.0 - 1.0));
+    float bar = smoothstep(0.02, 0.005, abs(uv.x - mix(a, b, 0.5))) * rung * step(min(dA, dB), 0.5);
+    vec3 col = src.rgb + colorA.rgb * colorA.a * sA + colorB.rgb * colorB.a * sB + vec3(bar);
+    fragColor = vec4(col, max(src.a, max(sA, sB)));
+}
+    ]]></shader>
+</effect>

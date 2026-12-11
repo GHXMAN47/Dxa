@@ -1952,6 +1952,34 @@ std::string EffectRuntime::load(const std::string& xml) {
             st.target = c->attr("target") ? c->attr("target") : "";
             st.downsample = ds;
             d.stages.push_back(std::move(st));
+        } else if (c->name == "passes") {
+            for (const auto& p : c->children) {
+                if (p->name != "pass") continue;
+                nova_gl::PassConfig pass;
+                pass.name = p->attr("name") ? p->attr("name") : ("pass_" + std::to_string(d.novaPasses.size()));
+                pass.outputBuffer = p->attr("output") ? p->attr("output") : "output";
+                if (const char* rawScale = p->attr("scale"); rawScale && *rawScale) {
+                    const float parsed = std::strtof(rawScale, nullptr);
+                    if (std::isfinite(parsed) && parsed > 0.0f) pass.scale = parsed;
+                } else if (const char* rawDs = p->attr("downsample"); rawDs && *rawDs) {
+                    const float parsed = std::strtof(rawDs, nullptr);
+                    if (std::isfinite(parsed) && parsed > 0.0f) pass.scale = parsed;
+                }
+                if (const char* rawIn = p->attr("input"); rawIn && *rawIn) {
+                    pass.inputBuffers.push_back(rawIn);
+                }
+                for (const auto& pc : p->children) {
+                    if (pc->name == "fragment" || pc->name == "glsl") {
+                        pass.fragmentBody = pc->text;
+                    }
+                }
+                if (pass.fragmentBody.empty() && p->attr("fragment")) {
+                    pass.fragmentBody = p->attr("fragment");
+                }
+                if (!pass.fragmentBody.empty()) {
+                    d.novaPasses.push_back(std::move(pass));
+                }
+            }
         }
     }
     if (const char* iter = root->attr("iterations"); iter && *iter) {
@@ -2329,6 +2357,36 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
                 f = OutlineFilter(value, f);
             } else {
                 f = BuiltInFilter(e.id, value, f, SkRect::MakeXYWH(-area.left(), -area.top(), scene.width, scene.height));
+            }
+        } else if (d && !d->novaPasses.empty()) {
+            // Nova XML multi-pass OpenGL ES 3.0 path
+            std::map<std::string, nova_gl::ParamValue> novaParams;
+            for (const std::string& pName : d->paramOrder) {
+                nova_gl::ParamValue pv;
+                if (d->colorParams.count(pName)) {
+                    pv.type = nova_gl::ParamValue::VEC4;
+                    pv.f[0] = Value(e, defaults, pName, 0, t, 1.0f);
+                    pv.f[1] = Value(e, defaults, pName, 1, t, 1.0f);
+                    pv.f[2] = Value(e, defaults, pName, 2, t, 1.0f);
+                    pv.f[3] = Value(e, defaults, pName, 3, t, 1.0f);
+                } else {
+                    pv.type = nova_gl::ParamValue::FLOAT;
+                    pv.f[0] = Value(e, defaults, pName, 0, t, 0.0f);
+                }
+                novaParams[pName] = pv;
+            }
+            const int w = std::max(1, (int)std::lround(bounds.width()));
+            const int h = std::max(1, (int)std::lround(bounds.height()));
+            std::vector<uint8_t> inPixels((size_t)w * h * 4, 0);
+            std::vector<uint8_t> outPixels;
+            if (nova_gl::RenderMultiPass(w, h, inPixels.data(), d->novaPasses, novaParams, outPixels) &&
+                outPixels.size() == (size_t)w * h * 4) {
+                SkImageInfo outInfo = SkImageInfo::Make(w, h, kRGBA_8888_SkColorType, kPremul_SkAlphaType);
+                sk_sp<SkImage> outImg = SkImages::RasterFromData(
+                    outInfo, SkData::MakeWithCopy(outPixels.data(), outPixels.size()), (size_t)w * 4);
+                if (outImg) {
+                    f = SkImageFilters::Image(std::move(outImg), SkSamplingOptions(SkFilterMode::kLinear));
+                }
             }
         } else if (d && !d->stages.empty()) {
             const int maxIter = interactivePreview ? 4 : 6;

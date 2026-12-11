@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.capsule"
+    name="Cápsula (Ultra Motion)"
+    name-en="Capsule (Ultra Motion)"
+    desc="Recorta a camada no formato de cápsula com borda."
+    desc-en="Masks the layer into a capsule shape with border."
+    category="stylize"
+    tags="ultramotion,capsule,mask,pill,shape">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="width"   label="Largura"  default="0.7" min="0.1" max="1.0" step="0.01" />
+        <slider id="height"  label="Altura"   default="0.3" min="0.05" max="0.6" step="0.01" />
+        <slider id="softness" label="Suavidade" default="0.02" min="0.0" max="0.1" step="0.001" />
+        <slider id="border"  label="Borda"    default="0.01" min="0.0" max="0.05" step="0.001" />
+        <color  id="borderColor" label="Cor Borda" default="#ffffffff" />
+    </params>
+
+    <shader><![CDATA[
+void main() {
+    vec2 uv = acScreenNorm - 0.5;
+    vec4 src = texture(inputImg, acScreenNorm);
+    float halfW = width * 0.5;
+    float halfH = height * 0.5;
+    vec2 d = abs(uv) - vec2(max(halfW - halfH, 0.0), 0.0);
+    float dist = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - halfH;
+    float mask = 1.0 - smoothstep(0.0, softness + 0.001, dist);
+    float rim = smoothstep(-border - softness, -border, dist) * (1.0 - smoothstep(0.0, softness + 0.001, dist));
+    vec3 col = mix(src.rgb, borderColor.rgb * borderColor.a, rim);
+    fragColor = vec4(col * mask, src.a * mask);
+}
+    ]]></shader>
+</effect>

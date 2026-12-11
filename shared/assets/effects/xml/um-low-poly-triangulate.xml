@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.low_poly_triangulate"
+    name="Triangulação Low Poly (Ultra Motion)"
+    name-en="Low Poly Triangulate (Ultra Motion)"
+    desc="Estiliza a imagem em malha de triângulos chapados."
+    desc-en="Stylizes the image into a flat triangle mesh."
+    category="stylize"
+    tags="ultramotion,lowpoly,triangle,mesh,geometric">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="scale" label="Escala" default="30.0" min="5.0" max="100.0" step="1.0" />
+    </params>
+
+    <shader><![CDATA[
+void main() {
+    vec2 uv = acScreenNorm;
+    vec2 p = uv * scale;
+    vec2 ip = floor(p);
+    vec2 fp = fract(p);
+    vec2 tri;
+    if (fp.x + fp.y < 1.0) {
+        tri = (ip + vec2(0.33, 0.33)) / scale;
+    } else {
+        tri = (ip + vec2(0.67, 0.67)) / scale;
+    }
+    fragColor = texture(inputImg, tri);
+}
+    ]]></shader>
+</effect>

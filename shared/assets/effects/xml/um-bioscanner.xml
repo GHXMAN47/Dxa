@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.bioscanner"
+    name="Bioescâner (Ultra Motion)"
+    name-en="Bioscanner (Ultra Motion)"
+    desc="Linha de escaneamento percorrendo a camada — overlay futurista."
+    desc-en="Scan line sweeping across the layer — futuristic overlay."
+    category="stylize"
+    tags="ultramotion,scanner,scanline,sci-fi,futuristic">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="speed"     label="Velocidade" default="0.4" min="0.0" max="3.0" step="0.01" />
+        <slider id="thick"     label="Espessura"  default="0.05" min="0.005" max="0.3" step="0.001" />
+        <slider id="intensity" label="Intensidade" default="1.2" min="0.0" max="3.0" step="0.05" />
+        <color  id="color"     label="Cor"        default="#ff00ff80" />
+    </params>
+
+    <shader><![CDATA[
+void main() {
+    vec2 uv = acScreenNorm;
+    vec4 src = texture(inputImg, uv);
+    float scan = fract(acTime * speed);
+    float line = smoothstep(thick, 0.0, abs(uv.y - scan));
+    float tint = 1.0 - smoothstep(0.0, 0.3, abs(uv.y - scan));
+    vec3 col = src.rgb + color.rgb * color.a * (line * intensity + tint * 0.2);
+    fragColor = vec4(col, src.a);
+}
+    ]]></shader>
+</effect>

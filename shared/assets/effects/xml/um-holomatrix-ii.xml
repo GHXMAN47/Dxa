@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.holomatrix_ii"
+    name="Holomatrix II (Ultra Motion)"
+    name-en="Holomatrix II (Ultra Motion)"
+    desc="Hologramazinho — scanlines, flicker e sangria de crominância verde."
+    desc-en="Mini hologram — scanlines, flicker and green chroma bleed."
+    category="stylize"
+    tags="ultramotion,holo,hologram,scanlines,sci-fi">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="scanDensity" label="Scanlines" default="300.0" min="40.0" max="900.0" step="10.0" />
+        <slider id="flicker"     label="Flicker"   default="0.3" min="0.0" max="1.0" step="0.01" />
+        <slider id="bleed"       label="Sangria"   default="0.004" min="0.0" max="0.02" step="0.0005" />
+        <color  id="tint"        label="Cor"       default="#ff80ffc8" />
+    </params>
+
+    <shader><![CDATA[
+float h12(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+
+void main() {
+    vec2 uv = acScreenNorm;
+    vec3 r = texture(inputImg, uv + vec2(bleed, 0.0)).rgb;
+    vec3 g = texture(inputImg, uv).rgb;
+    vec3 b = texture(inputImg, uv - vec2(bleed, 0.0)).rgb;
+    vec3 col = vec3(r.r, g.g, b.b);
+    float scan = 0.5 + 0.5 * sin(uv.y * scanDensity);
+    col *= 0.6 + 0.4 * scan;
+    float fk = (1.0 - flicker * 0.4) + flicker * 0.4 * h12(vec2(floor(acTime * 15.0)));
+    col *= fk;
+    col *= tint.rgb * tint.a * 2.0;
+    fragColor = vec4(col, texture(inputImg, uv).a);
+}
+    ]]></shader>
+</effect>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.bokeh_lens_blur"
+    name="Bokeh em Disco (Ultra Motion)"
+    name-en="Bokeh Lens Blur (Ultra Motion)"
+    desc="Desfoque em disco hexagonal — forma de íris de lente real."
+    desc-en="Hexagonal disk blur — real lens iris shape."
+    category="blur"
+    tags="ultramotion,bokeh,lens,blur,disk,dof">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="radius"  label="Raio"     default="0.015" min="0.001" max="0.05" step="0.0005" />
+        <slider id="samples" label="Amostras" default="24.0"  min="8.0"  max="48.0"  step="2.0" />
+    </params>
+
+    <shader><![CDATA[
+void main() {
+    vec2 uv = acScreenNorm;
+    vec4 acc = vec4(0.0);
+    float wt = 0.0;
+    int n = int(samples);
+    for (int r = 0; r < 48; r++) {
+        if (r >= n) break;
+        float fr = float(r) / float(n - 1);
+        float ang = fr * 6.28318530718 * 6.0;
+        float rad = sqrt(fr) * radius;
+        vec2 off = vec2(cos(ang), sin(ang)) * rad;
+        acc += texture(inputImg, uv + off);
+        wt += 1.0;
+    }
+    fragColor = acc / wt;
+}
+    ]]></shader>
+</effect>

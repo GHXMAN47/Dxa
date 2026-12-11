@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.heat_flames"
+    name="Chamas de Calor (Ultra Motion)"
+    name-en="Heat Flames (Ultra Motion)"
+    desc="Chamas procedurais subindo pela parte inferior da camada."
+    desc-en="Procedural flames rising from the bottom of the layer."
+    category="stylize"
+    tags="ultramotion,fire,flames,heat,burn">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="height"    label="Altura"    default="0.5" min="0.1" max="1.0" step="0.01" />
+        <slider id="turbulence" label="Turbulência" default="2.5" min="0.0" max="8.0" step="0.1" />
+        <slider id="speed"     label="Velocidade" default="1.5" min="0.0" max="6.0" step="0.05" />
+        <slider id="intensity" label="Intensidade" default="1.0" min="0.0" max="2.5" step="0.05" />
+    </params>
+
+    <shader><![CDATA[
+float h12(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float vnoise(vec2 p) {
+    vec2 i = floor(p); vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(h12(i), h12(i + vec2(1,0)), u.x),
+               mix(h12(i + vec2(0,1)), h12(i + vec2(1,1)), u.x), u.y);
+}
+float fbm(vec2 p) {
+    float v = 0.0; float a = 0.5;
+    for (int i = 0; i < 5; i++) { v += a * vnoise(p); p *= 2.0; a *= 0.5; }
+    return v;
+}
+
+void main() {
+    vec2 uv = acScreenNorm;
+    vec4 src = texture(inputImg, uv);
+    float t = acTime * speed;
+    vec2 p = vec2(uv.x * turbulence, (1.0 - uv.y) * turbulence - t);
+    float n = fbm(p);
+    float mask = smoothstep(1.0, 1.0 - height, uv.y);
+    float flame = smoothstep(0.35, 0.8, n) * mask * intensity;
+    vec3 fire = mix(vec3(0.4, 0.0, 0.0), vec3(1.0, 0.8, 0.2), flame);
+    vec3 col = src.rgb + fire * flame;
+    fragColor = vec4(col, src.a);
+}
+    ]]></shader>
+</effect>

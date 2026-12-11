@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.brush_sketch"
+    name="Esboço a Lápis (Ultra Motion)"
+    name-en="Brush Sketch (Ultra Motion)"
+    desc="Converte a camada em esboço com hachuras diagonais."
+    desc-en="Converts the layer into a sketch with diagonal hatching."
+    category="stylize"
+    tags="ultramotion,sketch,pencil,drawing,hatch">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="density"   label="Densidade" default="150.0" min="30.0" max="500.0" step="5.0" />
+        <slider id="strength"  label="Força"     default="1.0"   min="0.0" max="2.0"  step="0.05" />
+    </params>
+
+    <shader><![CDATA[
+const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+
+void main() {
+    vec4 src = texture(inputImg, acScreenNorm);
+    float l = dot(src.rgb, LUMA);
+    float h1 = sin((acScreenNorm.x + acScreenNorm.y) * density);
+    float h2 = sin((acScreenNorm.x - acScreenNorm.y) * density * 0.7);
+    float sketch = 1.0;
+    if (l < 0.75) sketch -= smoothstep(0.0, 0.3, 0.75 - l) * step(0.0, h1) * 0.3;
+    if (l < 0.5)  sketch -= smoothstep(0.0, 0.3, 0.5 - l)  * step(0.0, h2) * 0.4;
+    if (l < 0.25) sketch -= smoothstep(0.0, 0.25, 0.25 - l) * 0.5;
+    sketch = clamp(mix(1.0, sketch, strength), 0.0, 1.0);
+    fragColor = vec4(vec3(sketch), src.a);
+}
+    ]]></shader>
+</effect>

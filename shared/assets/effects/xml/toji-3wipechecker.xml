@@ -1,0 +1,113 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<effect id="com.alightcreative.effects.wipe_checker"
+        name="Wipe Checker"
+        desc="Checkerboard wipe using rotated squares (diamonds). Transparent by default; optional fill color if desired."
+        category="transition"
+        tags="wipe,checker,grid,transition"
+        thumb="thumb/wipechecker.webp"
+        overdraw="true" max-overdraw="0.10">
+
+  <params>
+    <texture id="inputImg" srcType="content" />
+
+    <section text="Wipe" />
+    <spinner id="wipe_percent" default="72.0" min="0.0" max="100.0" step="0.1" label="Wipe Percent" type="percent" />
+    <selector id="mode" style="dropdown" default="1" label="Checkers">
+      <choice label="Grow" value="1" />
+      <choice label="Shrink" value="2" />
+    </selector>
+    <spinner id="edge_softness" default="0.00" min="0.0" max="0.20" step="0.001" label="Edge Softness" />
+
+    <section text="Grid" />
+    <spinner id="angle" default="-45.0" min="-180.0" max="180.0" step="0.01" label="Angle (deg)" />
+    <spinner id="frequency" default="6.0" min="1.0" max="40.0" step="0.01" label="Frequency" />
+    <spinner id="rel_width" default="1.0" min="0.2" max="3.0" step="0.01" label="Rel Width" />
+    <spinner id="rel_width_pre" default="1.0" min="0.2" max="3.0" step="0.01" label="Rel Wid Pre Rot" />
+    <spinner id="shift_x" default="960.0" min="-4000.0" max="4000.0" step="1.0" label="Shift X (px)" />
+    <spinner id="shift_y" default="540.0" min="-4000.0" max="4000.0" step="1.0" label="Shift Y (px)" />
+
+    <section text="Gradient" />
+    <spinner id="grad_add" default="0.0" min="-1.0" max="1.0" step="0.01" label="Grad Add" />
+    <spinner id="grad_angle" default="0.0" min="0.0" max="360.0" step="0.01" label="Grad Angle" />
+    <spinner id="size_grad" default="0.25" min="0.0" max="1.0" step="0.01" label="Size Gradient" />
+
+    <section text="Fill" />
+    <color id="fill_color" default="#000000" label="Unrevealed Fill Color" />
+    <spinner id="fill_alpha" default="0.0" min="0.0" max="1.0" step="0.01" label="Unrevealed Fill Opacity" type="percent" />
+  </params>
+
+  <passes>
+    <pass />
+  </passes>
+
+  <shader type="fragment" precision="high"><![CDATA[
+    // Checkerboard wipe using rotated squares in a grid.
+    // Reveals the source where the wipe progresses; unrevealed can be transparent or filled.
+
+    mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
+
+    void main(){
+      vec2 uv = acScreenNorm;
+
+      // Shift in pixels -> UV
+      vec2 shiftUV = vec2(shift_x / max(acScreenSize.x,1.0), shift_y / max(acScreenSize.y,1.0));
+      uv += shiftUV;
+
+      float ang = radians(angle);
+      float freq = max(frequency, 0.0001);
+
+      // Pre-rotation anisotropy
+      vec2 preScale = vec2(rel_width_pre, 1.0);
+      vec2 p = uv * preScale;
+      // Rotate grid
+      p = rot(ang) * p;
+      // Post-rotation anisotropy (squash/expand diamonds)
+      vec2 postScale = vec2(rel_width, 1.0);
+      p *= postScale;
+
+      // Grid coordinate
+      vec2 g = p * freq;
+      // Center within a cell
+      vec2 f = fract(g) - 0.5;
+
+      // Diamond/square distance using L-infinity norm
+      float d = max(abs(f.x), abs(f.y)); // 0..0.5
+
+      // Wipe progression mapped to shape size
+      float s = clamp(wipe_percent/100.0, 0.0, 1.0) * 0.5;
+      if (float(mode) > 1.5) {
+        // Shrink: invert progression (start full squares, shrink holes)
+        s = 0.5 - s;
+      }
+
+      // Gradient‑driven threshold with edge softness
+      float es = max(edge_softness, 0.0);
+
+      // Project UV onto gradient direction; normalize to [-0.5, 0.5]
+      // so a value of 1.0 shifts the threshold roughly from one corner to the opposite.
+      float gAng = radians(grad_angle);
+      vec2 gdir = normalize(vec2(cos(gAng), sin(gAng)));
+      float grad = dot(uv - 0.5, gdir) * (1.0 / 0.7071067811865476); // 1/sqrt(2)
+
+      // Positive grad_add pushes the wipe in +gdir; negative reverses it
+      float sBias = s + grad_add * grad;
+
+      vec2 res = acScreenSize;
+      vec2 uvC = (acScreenNorm * res - 0.5 * res) / min(res.x, res.y);
+      float rad = clamp(length(uvC) * 2.0, 0.0, 1.0);
+      float sRadial = (rad - 0.5) * 2.0 * size_grad;
+      float sAll = sBias + sRadial;
+
+      float t = d - sAll;
+      // smoothstep(e0, e1, x) com e0 >= e1 não é definido no GLSL: com a borda 0 muitas GPUs devolvem lixo.
+      // Sem borda, o corte é seco (step); com borda, o smoothstep de sempre.
+      float inside = es > 1e-6 ? 1.0 - smoothstep(-es, es, t) : 1.0 - step(0.0, t);
+
+      // Revealed content (premultiplied) vs unrevealed fill
+      vec4 src = texture2DCv(inputImg.texture, acScreenNorm);
+      vec4 revealed = vec4(src.rgb * src.a, src.a) * inside;
+      vec4 fill = vec4(fill_color.rgb * fill_alpha, fill_alpha) * (1.0 - inside);
+      gl_FragColor = revealed + fill;
+    }
+  ]]></shader>
+</effect>

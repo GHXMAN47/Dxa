@@ -209,9 +209,14 @@ data class EffectCatalog(
         fun read(context: Context): EffectCatalog {
             val tag = currentLanguage(context).tag
             app.absentmotion.i18n.LanguagePacks.prepare(context, tag)
-            return parse(tag) { app.absentmotion.i18n.LanguagePacks.open(context, tag, "effects/$it") }
+            val base = parse(tag) { app.absentmotion.i18n.LanguagePacks.open(context, tag, "effects/$it") }
                 .let { if (it.message != null) it.copy(message = context.getString(R.string.effects_not_loaded)) else it }
                 .withAdded(AddedEffectStore(context))
+            val novaEffects = loadBundledNovaXmlEffects(context.assets)
+            if (novaEffects.isEmpty()) return base
+            val existingIds = base.definitions.mapTo(HashSet()) { it.id }
+            val merged = base.definitions + novaEffects.filter { it.id !in existingIds }
+            return base.copy(definitions = merged)
         }
 
         fun parse(language: String = "en", open: (String) -> InputStream): EffectCatalog = runCatching {

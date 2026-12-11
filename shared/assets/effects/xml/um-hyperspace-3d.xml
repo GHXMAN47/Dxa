@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.hyperspace_3d"
+    name="Hiperespaço 3D (Ultra Motion)"
+    name-en="Hyperspace 3D (Ultra Motion)"
+    desc="Estrelas correndo em direção ao espectador — salto no hiperespaço."
+    desc-en="Stars streaking toward the viewer — hyperspace jump."
+    category="stylize"
+    tags="ultramotion,hyperspace,stars,warp,space,sci-fi">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="speed"    label="Velocidade" default="2.0" min="0.0" max="10.0" step="0.1" />
+        <slider id="density"  label="Densidade"  default="200.0" min="50.0" max="800.0" step="10.0" />
+        <slider id="intensity" label="Intensidade" default="1.3" min="0.0" max="3.0" step="0.05" />
+    </params>
+
+    <shader><![CDATA[
+float h12(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+
+void main() {
+    vec2 uv = acScreenNorm - 0.5;
+    vec4 src = texture(inputImg, acScreenNorm);
+    float r = length(uv);
+    float a = atan(uv.y, uv.x);
+    float t = acTime * speed;
+    float acc = 0.0;
+    for (int i = 0; i < 6; i++) {
+        float fi = float(i);
+        float z = fract(fi * 0.17 + t * 0.1 + fi);
+        float radius = z * 1.2;
+        vec2 streak = vec2(cos(a), sin(a)) * radius;
+        float sang = h12(vec2(floor(a * density * 0.1), fi));
+        float trail = exp(-(radius - r) * 30.0 * (1.0 - z + 0.1)) * step(0.5, sang);
+        acc += trail * (1.0 - z);
+    }
+    vec3 col = src.rgb + vec3(acc) * intensity;
+    fragColor = vec4(col, src.a);
+}
+    ]]></shader>
+</effect>

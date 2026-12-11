@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.led_grid"
+    name="Painel de LED (Ultra Motion)"
+    name-en="LED Grid (Ultra Motion)"
+    desc="Converte a imagem em painel LED — pixel + glow + lacuna."
+    desc-en="Turns the image into an LED panel — pixel + glow + gap."
+    category="stylize"
+    tags="ultramotion,led,grid,pixel,panel">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="pixel"  label="Pixels"    default="80.0" min="20.0" max="300.0" step="1.0" />
+        <slider id="gap"    label="Lacuna"    default="0.2"  min="0.0"  max="0.5"   step="0.01" />
+        <slider id="glow"   label="Brilho"    default="0.8"  min="0.0"  max="2.0"   step="0.01" />
+    </params>
+
+    <shader><![CDATA[
+void main() {
+    vec2 uv = acScreenNorm;
+    vec2 cell = floor(uv * pixel) / pixel;
+    vec2 center = cell + 0.5 / pixel;
+    vec4 c = texture(inputImg, center);
+    vec2 local = fract(uv * pixel) - 0.5;
+    float d = length(local);
+    float led = smoothstep(0.5 - gap * 0.5, 0.5 - gap, d);
+    float halo = smoothstep(0.7, 0.0, d) * glow;
+    vec3 col = c.rgb * (led + halo * 0.3);
+    fragColor = vec4(col, c.a);
+}
+    ]]></shader>
+</effect>

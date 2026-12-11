@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.luminance_fog"
+    alcance="0"
+    name="Névoa por Luminância (Ultra Motion)"
+    name-en="Luminance Fog (Ultra Motion)"
+    desc="Névoa aplicada mais forte nas áreas escuras — atmosfera."
+    desc-en="Fog applied stronger on darker areas — atmosphere."
+    category="color"
+    tags="ultramotion,fog,luminance,atmosphere,mood">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <color  id="color"    label="Cor"    default="#ffb0c0d0" />
+        <slider id="density"  label="Densidade" default="0.4" min="0.0" max="1.5" step="0.01" />
+        <slider id="low"      label="Base" default="0.1" min="0.0" max="1.0" step="0.01" />
+        <slider id="high"     label="Topo" default="0.7" min="0.0" max="1.0" step="0.01" />
+    </params>
+
+    <!-- Na vitrine: a névoa enche as partes ESCURAS — na foto (a amostra de cor quase não tem escuro), mais densa. -->
+    <preview amostra="foto">
+        <set param="density" value="1.0" />
+    </preview>
+
+    <shader><![CDATA[
+const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+
+void main() {
+    vec4 src = texture(inputImg, acScreenNorm);
+    float l = dot(src.rgb, LUMA);
+    float fog = 1.0 - smoothstep(low, high, l);
+    vec3 col = mix(src.rgb, color.rgb * color.a, fog * density);
+    fragColor = vec4(col, src.a);
+}
+    ]]></shader>
+</effect>

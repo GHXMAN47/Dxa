@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.floating_rings"
+    name="Anéis Flutuantes (Ultra Motion)"
+    name-en="Floating Rings (Ultra Motion)"
+    desc="Anéis concêntricos pulsando a partir do centro."
+    desc-en="Concentric rings pulsing from the center."
+    category="generate"
+    tags="ultramotion,rings,concentric,pulse,animated">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <point id="center" label="Centro" defaultX="0.5" defaultY="0.5" min="0" max="1" step="0.001" />
+        <slider id="count"  label="Anéis"     default="8.0"  min="1.0" max="40.0" step="1.0" />
+        <slider id="thick"  label="Espessura" default="0.02" min="0.002" max="0.1" step="0.001" />
+        <slider id="speed"  label="Velocidade" default="0.5" min="-4.0" max="4.0" step="0.05" />
+        <color  id="color"  label="Cor"       default="#ff80e0ff" />
+    </params>
+    <!-- Na vitrine: gerador — no escuro, sem a foto, com os anéis mais grossos. -->
+    <preview amostra="escuro">
+        <set param="count" value="10.0" />
+        <set param="thick" value="0.04" />
+    </preview>
+
+    <shader><![CDATA[
+void main() {
+    vec2 uv = acScreenNorm;
+    vec4 src = texture(inputImg, uv);
+    float r = length(uv - center);
+    float f = fract(r * count - acTime * speed);
+    float ring = smoothstep(thick, 0.0, abs(f - 0.5));
+    vec3 col = src.rgb + color.rgb * color.a * ring * 0.8;
+    fragColor = vec4(col, max(src.a, ring));
+}
+    ]]></shader>
+</effect>

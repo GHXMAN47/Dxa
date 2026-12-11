@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.fluid_warp"
+    name="Deformação Fluida (Ultra Motion)"
+    name-en="Fluid Warp (Ultra Motion)"
+    desc="Deslocamento tipo correnteza — ruído rotacional aplicado à camada."
+    desc-en="Current-like displacement — curl noise applied to the layer."
+    category="distort"
+    tags="ultramotion,fluid,curl,noise,warp,flow">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="strength" label="Força"      default="0.03" min="0.0" max="0.15" step="0.001" />
+        <slider id="scale"    label="Escala"     default="3.0"  min="0.5" max="12.0" step="0.1" />
+        <slider id="speed"    label="Velocidade" default="0.5"  min="0.0" max="4.0"  step="0.05" />
+    </params>
+
+    <shader><![CDATA[
+float h12(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float vnoise(vec2 p) {
+    vec2 i = floor(p); vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(h12(i), h12(i + vec2(1,0)), u.x),
+               mix(h12(i + vec2(0,1)), h12(i + vec2(1,1)), u.x), u.y);
+}
+
+void main() {
+    vec2 uv = acScreenNorm;
+    float t = acTime * speed;
+    vec2 p = uv * scale + vec2(t, -t * 0.7);
+    float eps = 0.01;
+    float nx = vnoise(p + vec2(eps, 0.0)) - vnoise(p - vec2(eps, 0.0));
+    float ny = vnoise(p + vec2(0.0, eps)) - vnoise(p - vec2(0.0, eps));
+    vec2 curl = vec2(ny, -nx) / (2.0 * eps);
+    vec2 s = uv + curl * strength;
+    fragColor = texture(inputImg, clamp(s, 0.0, 1.0));
+}
+    ]]></shader>
+</effect>

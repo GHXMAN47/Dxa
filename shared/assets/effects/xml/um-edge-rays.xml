@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.edge_rays"
+    alcance="0"
+    name="Raios na Borda (Ultra Motion)"
+    name-en="Edge Rays (Ultra Motion)"
+    desc="Raios de luz saindo das bordas brilhantes da imagem."
+    desc-en="Light rays spreading from bright edges of the image."
+    category="stylize"
+    tags="ultramotion,rays,edges,light,godrays">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="reach"     label="Alcance"    default="0.2" min="0.0" max="1.0" step="0.005" />
+        <slider id="threshold" label="Limiar"     default="0.6" min="0.0" max="1.0" step="0.01" />
+        <slider id="intensity" label="Intensidade" default="1.0" min="0.0" max="3.0" step="0.05" />
+        <point  id="center"    label="Centro" defaultX="0.5" defaultY="0.5" min="0" max="1" step="0.001" />
+    </params>
+
+    <shader><![CDATA[
+const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+
+void main() {
+    vec2 uv = acScreenNorm;
+    vec4 src = texture(inputImg, uv);
+    vec2 dir = uv - center;
+    vec3 acc = vec3(0.0);
+    const int N = 32;
+    for (int i = 0; i < N; i++) {
+        float t = float(i) / float(N - 1);
+        vec2 s = center + dir * (1.0 - t * reach);
+        vec3 c = texture(inputImg, s).rgb;
+        float g = smoothstep(threshold, 1.0, dot(c, LUMA));
+        acc += c * g * (1.0 - t);
+    }
+    acc /= float(N);
+    fragColor = vec4(src.rgb + acc * intensity, src.a);
+}
+    ]]></shader>
+</effect>

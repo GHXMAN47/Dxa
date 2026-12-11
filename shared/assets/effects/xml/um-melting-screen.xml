@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.melting_screen"
+    name="Tela Derretendo (Ultra Motion)"
+    name-en="Melting Screen (Ultra Motion)"
+    desc="Imagem escorre para baixo como se derretesse."
+    desc-en="Image drips downward as if melting."
+    category="distort"
+    tags="ultramotion,melt,drip,displace">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="amount" label="Intensidade" default="0.2" min="0.0" max="1.0" step="0.005" />
+        <slider id="speed"  label="Velocidade" default="0.3" min="0.0" max="2.0" step="0.01" />
+        <slider id="noise"  label="Variação"   default="4.0" min="1.0" max="20.0" step="0.5" />
+    </params>
+
+    <shader><![CDATA[
+float h11(float x) { return fract(sin(x * 523.713) * 17345.133); }
+
+void main() {
+    vec2 uv = acScreenNorm;
+    float col = floor(uv.x * noise);
+    float drip = h11(col) * amount;
+    float dy = drip * (0.5 + 0.5 * sin(acTime * speed + col));
+    fragColor = texture(inputImg, vec2(uv.x, clamp(uv.y - dy, 0.0, 1.0)));
+}
+    ]]></shader>
+</effect>

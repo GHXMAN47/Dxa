@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.denoise_sharpen"
+    name="Denoise + Nitidez (Ultra Motion)"
+    name-en="Denoise + Sharpen (Ultra Motion)"
+    desc="Blur gaussiano seguido de unsharp mask — limpa ruído e realça detalhe."
+    desc-en="Gaussian blur then unsharp mask — cleans noise, boosts detail."
+    category="stylize"
+    tags="ultramotion,denoise,sharpen,unsharp,detail">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="denoise" label="Denoise"  default="0.002" min="0.0" max="0.01" step="0.0001" />
+        <slider id="sharpen" label="Nitidez"  default="0.5"   min="0.0" max="2.0"  step="0.01" />
+    </params>
+    <!-- Na vitrine: na foto (o logotipo chapado não tem ruído nem detalhe), com o efeito no talo. -->
+    <preview amostra="foto">
+        <set param="denoise" value="0.006" />
+        <set param="sharpen" value="2.0" />
+    </preview>
+
+    <shader><![CDATA[
+void main() {
+    vec2 uv = acScreenNorm;
+    vec4 src = texture(inputImg, uv);
+    vec3 blur = vec3(0.0);
+    const int N = 8;
+    for (int i = 0; i < N; i++) {
+        float a = float(i) * (6.28318530718 / float(N));
+        vec2 off = vec2(cos(a), sin(a)) * denoise;
+        blur += texture(inputImg, uv + off).rgb;
+    }
+    blur /= float(N);
+    vec3 unsharp = src.rgb + (src.rgb - blur) * sharpen;
+    vec3 col = mix(blur, unsharp, 0.5);
+    fragColor = vec4(col, src.a);
+}
+    ]]></shader>
+</effect>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.cc_glow"
+    alcance="0"
+    name="CC Glow (Ultra Motion)"
+    name-en="CC Glow (Ultra Motion)"
+    desc="Glow clássico com limiar e ganho — padrão Cycore."
+    desc-en="Classic threshold-gain glow — Cycore style."
+    category="stylize"
+    tags="ultramotion,glow,bloom,cycore,cc">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="radius"    label="Raio"       default="0.03" min="0.005" max="0.1" step="0.001" />
+        <slider id="threshold" label="Limiar"     default="0.5"  min="0.0"   max="1.0" step="0.01" />
+        <slider id="gain"      label="Ganho"      default="1.5"  min="0.0"   max="4.0" step="0.05" />
+    </params>
+
+    <shader><![CDATA[
+const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+
+void main() {
+    vec2 uv = acScreenNorm;
+    vec4 src = texture(inputImg, uv);
+    vec3 acc = vec3(0.0);
+    float wt = 0.0;
+    const int N = 16;
+    for (int i = 0; i < N; i++) {
+        float a = float(i) * (6.28318530718 / float(N));
+        for (int k = 1; k <= 3; k++) {
+            float r = float(k) / 3.0 * radius;
+            vec3 c = texture(inputImg, uv + vec2(cos(a), sin(a)) * r).rgb;
+            float g = smoothstep(threshold, 1.0, dot(c, LUMA));
+            acc += c * g;
+            wt += 1.0;
+        }
+    }
+    acc /= wt;
+    fragColor = vec4(src.rgb + acc * gain, src.a);
+}
+    ]]></shader>
+</effect>

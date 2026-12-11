@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.rainbowflares"
+    alcance="0"
+    name="Flares Arco-Íris (Ultra Motion)"
+    name-en="Rainbow Flares (Ultra Motion)"
+    desc="Discos coloridos a partir da fonte — flare espectral."
+    desc-en="Colored discs offset from the source — spectral flare."
+    category="stylize"
+    tags="ultramotion,rainbow,flare,lens,chromatic,glow">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <point  id="source"    label="Fonte"     defaultX="0.3" defaultY="0.4" />
+        <slider id="spacing"   label="Espaçamento" default="0.15" min="0.0" max="0.5" step="0.005" />
+        <slider id="size"      label="Tamanho"   default="0.08" min="0.01" max="0.3" step="0.005" />
+        <slider id="intensity" label="Intensidade" default="0.5" min="0.0" max="2.0" step="0.02" />
+    </params>
+
+    <!-- Na vitrine: sete discos de 0,08 somem em 320 px. -->
+    <preview>
+        <set param="size" value="0.17" />
+        <set param="spacing" value="0.1" />
+        <set param="intensity" value="1.6" />
+    </preview>
+
+
+    <passes><pass /></passes>
+
+    <shader><![CDATA[
+const int N_FLARES = 7;
+
+vec3 corDoDisco(int i) {
+    if (i == 0) return vec3(1.0, 0.0, 0.0);
+    if (i == 1) return vec3(1.0, 0.5, 0.0);
+    if (i == 2) return vec3(1.0, 1.0, 0.0);
+    if (i == 3) return vec3(0.0, 1.0, 0.2);
+    if (i == 4) return vec3(0.0, 0.7, 1.0);
+    if (i == 5) return vec3(0.3, 0.2, 1.0);
+    return vec3(0.8, 0.0, 1.0);
+}
+
+void main() {
+    vec4 orig = texture(inputImg, acScreenNorm);
+    vec2 centro = vec2(0.5);
+    vec2 dir = source - centro;
+    vec3 soma = vec3(0.0);
+    for (int i = 0; i < N_FLARES; i++) {
+        float t = (float(i) + 1.0) / float(N_FLARES + 1);
+        vec2 pos = source - dir * (1.0 + t) * spacing * float(N_FLARES);
+        vec2 p = acScreenNorm - pos;
+        p.x *= acAspect;
+        float d = length(p);
+        float disco = smoothstep(size, 0.0, d);
+        soma += corDoDisco(i) * disco;
+    }
+    fragColor = vec4(orig.rgb + soma * intensity, orig.a);
+}
+    ]]></shader>
+</effect>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.lightning_sky"
+    alcance="0"
+    name="Céu de Relâmpagos (Ultra Motion)"
+    name-en="Lightning Sky (Ultra Motion)"
+    desc="Ramos de raio brilhando no topo da cena — tempestade."
+    desc-en="Branching lightning bolts flashing across the top of the scene."
+    category="stylize"
+    tags="ultramotion,lightning,bolt,storm,sky">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="intensity" label="Intensidade" default="1.3" min="0.0" max="3.0" step="0.05" />
+        <slider id="speed"     label="Velocidade" default="2.0" min="0.0" max="10.0" step="0.1" />
+        <slider id="seed"      label="Semente"    default="1.0" min="0.0" max="100.0" step="0.5" />
+    </params>
+    <!-- Na vitrine: no escuro, com o raio caindo no quadro parado (semente 3) e o clarão no começo da fase. -->
+    <preview amostra="escuro">
+        <set param="speed" value="2.3" />
+        <set param="intensity" value="2.0" />
+        <set param="seed" value="3.0" />
+    </preview>
+
+    <shader><![CDATA[
+float h11(float x) { return fract(sin(x * 523.713) * 17345.133); }
+float h12(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float vnoise(vec2 p) {
+    vec2 i = floor(p); vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(h12(i), h12(i + vec2(1,0)), u.x),
+               mix(h12(i + vec2(0,1)), h12(i + vec2(1,1)), u.x), u.y);
+}
+
+void main() {
+    vec2 uv = acScreenNorm;
+    vec4 src = texture(inputImg, uv);
+    float ti = floor(acTime * speed * 0.5);
+    float strike = step(0.6, h11(ti + seed));
+    float phase = fract(acTime * speed * 0.5);
+    float fade = exp(-phase * 4.0) * strike;
+    float bolt = 0.5 - uv.x + vnoise(vec2(uv.y * 25.0, ti)) * 0.1;
+    float line = smoothstep(0.015, 0.0, abs(bolt));
+    line *= smoothstep(0.7, 0.0, uv.y);
+    float flash = fade * 0.3;
+    vec3 col = src.rgb + vec3(0.9, 0.9, 1.0) * (line * fade * 2.0 + flash) * intensity;
+    fragColor = vec4(col, src.a);
+}
+    ]]></shader>
+</effect>

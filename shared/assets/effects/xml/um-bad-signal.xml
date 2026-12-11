@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<effect
+    id="nova.effect.ultramotion.bad_signal"
+    name="Sinal Ruim (Ultra Motion)"
+    name-en="Bad Signal (Ultra Motion)"
+    desc="TV antiga pegando mal — chuvisco, rolagem e fantasma."
+    desc-en="Old TV receiving badly — snow, roll and ghost."
+    category="stylize"
+    tags="ultramotion,badsignal,tv,vhs,noise,retro">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="noise"  label="Chuvisco"   default="0.3" min="0.0" max="1.0" step="0.01" />
+        <slider id="roll"   label="Rolagem"    default="0.3" min="0.0" max="1.0" step="0.01" />
+        <slider id="ghost"  label="Fantasma"   default="0.03" min="0.0" max="0.1" step="0.001" />
+        <slider id="speed"  label="Velocidade" default="1.0" min="0.0" max="4.0" step="0.05" />
+    </params>
+
+    <shader><![CDATA[
+float h12(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+
+void main() {
+    vec2 uv = acScreenNorm;
+    float t = acTime * speed;
+    uv.y = fract(uv.y + t * roll * 0.3);
+    vec3 col = texture(inputImg, uv).rgb;
+    vec3 g = texture(inputImg, uv + vec2(ghost, 0.0)).rgb;
+    col = mix(col, (col + g) * 0.5, ghost * 15.0);
+    float snow = (h12(uv * 800.0 + t) - 0.5) * noise;
+    col += snow;
+    float band = smoothstep(0.98, 1.0, sin(uv.y * 400.0)) * noise * 0.5;
+    col += band;
+    fragColor = vec4(col, texture(inputImg, uv).a);
+}
+    ]]></shader>
+</effect>

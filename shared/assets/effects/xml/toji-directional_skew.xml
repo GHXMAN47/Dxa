@@ -1,0 +1,69 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!--
+  Directional Skew (Toji) — conserto de 27/11/2026 (relato do Discord: "tiles and directional skew bug").
+
+  O shader antigo (GLSL ES 1.00 do Toji) misturava dois espaços: a conta era na UV do BUFFER da camada
+  (`acScreenNorm`, antes de mover/girar/escalar, Y para baixo), mas o pivô era o `acLayerCenterNorm` do AM — na TELA
+  e com o Y para CIMA. Com a camada movida, escalada ou com Posição/Escala animadas, o pivô do cisalhamento ficava
+  noutro lugar e a imagem "pulava"; logo depois do Azulejos (cadeia na tela) o pivô saía espelhado em Y; e o que o
+  cisalhamento buscava fora da tela virava a borda esticada em vez dos ladrilhos que continuam.
+
+  Agora a conta é sempre na TELA, como no Toji/AM: o pixel vai à tela (`acTela`), cisalha em volta do centro da
+  camada no mesmo espaço do AM (Y para cima, coordenada normalizada — o mesmo número do arquivo original, então os
+  projetos antigos não mudam de cara), e o ponto buscado volta ao buffer pela inversa do `acParaTela`. Com o Azulejos
+  logo antes, a entrada tem a folga de ladrilhos além da tela (`acEntradaAlemDaTela`, `render/AzulejosAlemDaTela.kt`).
+-->
+<effect id="com.creative.directional_skew"
+        name="Directional Skew"
+        desc="Applies a directional shear/skew effect based on a scale and angle."
+        category="distort"
+        tags="distort,skew,shear,warp"
+        thumb="thumb/skew.webp">
+
+    <params>
+        <texture id="inputImg" src="content"/>
+
+        <spinner id="skewScale" default="0.5" min="-2.0" max="2.0" step="0.01" label="Skew Scale" />
+        <spinner id="skewAngle" default="0.0" min="-180.0" max="180.0" step="1.0" label="Skew Angle" />
+    </params>
+
+    <shader><![CDATA[
+// A UV da tela → a UV do buffer desta cadeia (a volta do `acTela`). Na parte "na tela" da cadeia, a identidade.
+vec2 naEntrada(vec2 t) {
+    if (acParaTela == mat3(1.0)) return t;
+    vec3 c = inverse(acParaTela) * vec3(t, 1.0);
+    float w = abs(c.z) < 1e-6 ? 1e-6 : c.z;
+    return c.xy / w;
+}
+
+void main() {
+    // O pixel na tela, no espaço do AM/Toji: 0..1 com o Y para CIMA (o do `acCentroDaCamadaNorm`).
+    vec2 naTela = acTela(acScreenNorm);
+    vec2 uv = vec2(naTela.x, 1.0 - naTela.y);
+
+    // A conta do arquivo original, sem mudar um número.
+    vec2 centered = uv - acCentroDaCamadaNorm;
+    float rad = radians(skewAngle);
+    float c = cos(rad);
+    float s = sin(rad);
+    mat2 toSkewAxis = mat2(c, -s, s, c);
+    mat2 fromSkewAxis = mat2(c, s, -s, c);
+    vec2 temp = centered * toSkewAxis;
+    temp.x += temp.y * skewScale;
+    centered = temp * fromSkewAxis;
+    uv = centered + acCentroDaCamadaNorm;
+
+    // De volta ao Y para baixo, ao buffer, e à folga do Azulejos logo antes (se houver).
+    vec2 b = naEntrada(vec2(uv.x, 1.0 - uv.y));
+    vec2 alem = max(acEntradaAlemDaTela, vec2(1.0));
+    bool comFolga = alem.x > 1.0 || alem.y > 1.0;
+    vec2 p = 0.5 + (b - 0.5) / alem;
+    // Além da folga não há ladrilho: transparente, e não a borda esticada. Sem folga, preso à borda como no AM.
+    if (comFolga && (any(lessThan(p, vec2(0.0))) || any(greaterThan(p, vec2(1.0))))) {
+        fragColor = vec4(0.0);
+        return;
+    }
+    fragColor = texture(inputImg, p);
+}
+    ]]></shader>
+</effect>

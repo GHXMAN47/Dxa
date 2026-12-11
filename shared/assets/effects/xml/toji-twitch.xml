@@ -1,0 +1,61 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<effect thumb="thumb/twitch.webp" thumb-laco="thumb/laco/twitch.webp" thumb-laco-ms="67" id="com.alightcreative.effects.smartMotionBlurShake"
+    name="Twitch"
+    desc="Shake-based blur with adjustable angle and amplitude"
+    category="blur"
+    tags="motion,blur,shake"
+    experimental="false">
+
+  <params>
+    <texture id="inputImg" srcType="content"/>
+    <spinner id="amplitude" default="0.115" min="0.0" max="1000.0" step="0.001" label="Shake Amplitude"/>
+    <spinner id="shakeInterval" default="0.03" min="0.01" max="1000.0" step="0.001" label="Shake Interval (sec)"/>
+    <spinner id="samples" default="16" min="4" max="300" step="1" label="Blur Quality (Samples)"/>
+    <spinner id="angle" default="0.0" min="-180.0" max="1800.0" step="1.0" label="Shake Angle"/>
+  </params>
+
+  <passes>
+    <pass/>
+  </passes>
+
+  <shader type="fragment" precision="high"><![CDATA[
+    // O quadro do tremor: o mesmo sorteio do Twitch do AM (o tremor anda igual).
+    float rand(vec2 co) {
+        return fract(sin(dot(co.xy, vec2(12.9898, 78.233))) * 43758.5453);
+    }
+
+    // Ruido por pixel para espalhar as amostras (sem seno: estavel em mediump).
+    float ruido(vec2 p) {
+        vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+        p3 += dot(p3, p3.yzx + 33.33);
+        return fract((p3.x + p3.y) * p3.z);
+    }
+
+    void main() {
+        vec2 uv = acScreenNorm;
+        float t = floor(acTime / max(shakeInterval, 0.001));
+
+        float rad = radians(angle);
+        vec2 dir = vec2(cos(rad), sin(rad));
+        float jitter = (rand(vec2(t, 0.0)) - 0.5) * 2.0;
+        vec2 shakeVec = dir * jitter * amplitude;
+
+        // Amostras: as pedidas, ou uma por pixel do rastro quando o rastro e maior (ate 64). Com 16 amostras
+        // num rastro de 120 px saiam 16 copias em degraus — o "efeito bugado" (relato de 14/11/2026).
+        const int MAX_SAMPLES = 64;
+        float rastroPx = length(shakeVec * acResolution);
+        int N = int(clamp(max(float(samples), rastroPx), 2.0, float(MAX_SAMPLES)));
+        // Cada pixel comeca num ponto diferente do passo: o que sobra de degrau vira um grao fino.
+        float desvio = ruido(gl_FragCoord.xy);
+
+        vec4 soma = vec4(0.0);
+        for (int i = 0; i < MAX_SAMPLES; i++) {
+            if (i >= N) break;
+            float f = (float(i) + desvio) / float(N);
+            soma += texture2DCv(inputImg.texture, clamp(uv + shakeVec * f, 0.0, 1.0));
+        }
+        // Com o alfa da camada: o recorte (PNG, texto) nao vira um quadro preto.
+        gl_FragColor = soma / float(N);
+    }
+  ]]></shader>
+</effect>

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "scene.h"
+#include "nova_gl_renderer.h"
 #include "include/core/SkMatrix.h"
 #include "include/core/SkRect.h"
 #include "include/effects/SkRuntimeEffect.h"
@@ -72,6 +73,7 @@ private:
     struct Definition {
         sk_sp<SkRuntimeEffect> shader;
         std::vector<Stage> stages;
+        std::vector<nova_gl::PassConfig> novaPasses;
         std::string iterParam;
         int iterFixed = 1;
         std::string padExpr;
@@ -92,7 +94,7 @@ private:
         std::map<std::string, Anim> defaults;
         std::map<std::string, std::string> texts;
         std::set<std::string> colorParams;
-        bool hasShader() const { return shader != nullptr || !stages.empty(); }
+        bool hasShader() const { return shader != nullptr || !stages.empty() || !novaPasses.empty(); }
     };
     const Definition* find(const std::string& id) const;
     int liftAt(const Layer& layer) const;
