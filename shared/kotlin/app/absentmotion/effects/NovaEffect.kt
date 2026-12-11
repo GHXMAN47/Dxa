@@ -18,14 +18,12 @@ sealed interface NovaParam {
 /**
  * Represents a texture parameter in a Nova effect (src="buffer", "content", or a buffer name, optional scale).
  */
-@JvmInline
-value class NovaTextureParam(override val id: String, override val label: String, val src: String, val scale: Float = 1.0f) : NovaParam
+data class NovaTextureParam(override val id: String, override val label: String, val src: String, val scale: Float = 1.0f) : NovaParam
 
 /**
  * Represents a slider parameter in a Nova effect.
  */
-@JvmInline
-value class NovaSliderParam(
+data class NovaSliderParam(
     override val id: String,
     override val label: String,
     val defaultValue: Float,
@@ -38,20 +36,17 @@ value class NovaSliderParam(
 /**
  * Represents a switch (boolean) parameter in a Nova effect.
  */
-@JvmInline
-value class NovaSwitchParam(override val id: String, override val label: String, val defaultValue: Boolean) : NovaParam
+data class NovaSwitchParam(override val id: String, override val label: String, val defaultValue: Boolean) : NovaParam
 
 /**
  * Represents a selector (choice) parameter in a Nova effect.
  */
-@JvmInline
-value class NovaSelectorParam(override val id: String, override val label: String, val defaultValue: String, val options: List<String>) : NovaParam
+data class NovaSelectorParam(override val id: String, override val label: String, val defaultValue: String, val options: List<String>) : NovaParam
 
 /**
  * Represents a color parameter in a Nova effect (hex color like "#FF0000" or "#FFFF0000").
  */
-@JvmInline
-value class NovaColorParam(override val id: String, override val label: String, val defaultValue: String) : NovaParam
+data class NovaColorParam(override val id: String, override val label: String, val defaultValue: String) : NovaParam
 
 /**
  * Represents a single render pass in a Nova effect.

@@ -4,6 +4,7 @@ import android.opengl.GLES30
 import android.util.Log
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.nio.FloatBuffer
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -51,7 +52,7 @@ class MultiPassRenderer {
     private var inputWidth = 0
     private var inputHeight = 0
 
-    private val quadBuffer: ByteBuffer = ByteBuffer.allocateDirect(8 * 4)
+    private val quadBuffer: FloatBuffer = ByteBuffer.allocateDirect(8 * 4)
         .order(ByteOrder.nativeOrder())
         .asFloatBuffer()
         .apply {
@@ -86,7 +87,7 @@ class MultiPassRenderer {
         for (pass in passes) {
             // Create or get program
             val programKey = "${pass.vertexShader.hashCode()}_${pass.fragmentShader.hashCode()}"
-            if (programKey !in programCache) {
+            if (!programCache.containsKey(programKey)) {
                 programCache[programKey] = createProgram(pass.vertexShader, pass.fragmentShader)
             }
 

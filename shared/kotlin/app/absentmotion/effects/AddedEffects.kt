@@ -283,7 +283,7 @@ private fun stageToJson(stage: EffectStage): JSONObject {
 }
 
 private fun normalizeColor(raw: String): String? {
-    val s = raw.strip().lowercase()
+    val s = raw.trim().lowercase()
     return when {
         s.matches(Regex("#[0-9a-f]{6}")) -> "#ff${s.drop(1)}"
         s.matches(Regex("#[0-9a-f]{8}")) -> s
