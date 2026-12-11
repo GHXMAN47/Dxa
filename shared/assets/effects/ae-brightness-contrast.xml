@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Brightness & Contrast (After Effects nativo, modo Legacy = false).
+  EXATO — formula publica (Adobe AE Effects Reference § Color Correction):
+    Modo nao-legacy (padrao desde CS5):
+      brilho:  c' = c + brightness/255 * (1 - |2c - 1|)        // nao lava pretos/brancos
+      contraste: c'' = (c' - 0.5) * (1 + contrast/100) + 0.5
+    Modo legacy (checkbox "Use Legacy"):
+      brilho:  c' = c + brightness/255
+      contraste: c'' = (c' - 0.5) * (1 + contrast/100) + 0.5
+-->
+<effect
+    id="nova.effect.ae.brightnesscontrast"
+    name="Brightness &amp; Contrast (AE)"
+    name-en="Brightness &amp; Contrast (AE)"
+    desc="O Brightness and Contrast do AE: nova conta (nao lava pretos/brancos) ou Legacy. EXATO."
+    desc-en="AE's Brightness and Contrast: new math (doesn't wash black/white) or Legacy. EXACT."
+    category="color"
+    tags="brightness contrast,brilho,contraste,ae,adobe">
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="brightness" label="Brightness" default="0.0" min="-150.0" max="150.0" step="1.0" snap="0.0" />
+        <slider id="contrast"   label="Contrast"   default="0.0" min="-50.0" max="100.0" step="1.0" snap="0.0" />
+        <slider id="legacy"     label="Use Legacy" default="0.0" min="0.0" max="1.0" step="1.0" snap="0.0,1.0" />
+    </params>
+    <preview amostra="personagem" />
+    <shader><![CDATA[
+vec3 aplicar(vec3 c, float br, float ct, float leg) {
+    vec3 brilhoNaoLava = c + br/255.0 * (1.0 - abs(2.0 * c - 1.0));
+    vec3 brilhoLegacy  = c + vec3(br/255.0);
+    vec3 b = mix(brilhoNaoLava, brilhoLegacy, leg);
+    vec3 r = (b - 0.5) * (1.0 + ct/100.0) + 0.5;
+    return clamp(r, 0.0, 1.0);
+}
+void main() {
+    vec4 src = texture(inputImg, acScreenNorm);
+    fragColor = vec4(aplicar(src.rgb, brightness, contrast, step(0.5, legacy)), src.a);
+}
+    ]]></shader>
+</effect>

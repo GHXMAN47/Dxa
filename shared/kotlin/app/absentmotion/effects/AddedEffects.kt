@@ -143,7 +143,7 @@ private fun parseAddedEffect(bytes: ByteArray, keepSource: Boolean = false): Add
 /**
  * Convert a parsed NovaEffect (from XML) to an EffectDefinition.
  */
-private fun novaEffectToDefinition(nova: NovaEffect): EffectDefinition {
+internal fun novaEffectToDefinition(nova: NovaEffect): EffectDefinition {
     val key = nova.id.takeIf { it.isNotBlank() } ?: "nova_${Math.abs(nova.shader.hashCode())}"
     val name = nova.nameEn?.takeIf { it.isNotBlank() } ?: nova.name
     val category = mapNovaCategory(nova.category)

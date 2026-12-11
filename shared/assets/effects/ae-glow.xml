@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ============================================================================
+   GLOW (ADBE Glo2, nativo do After Effects) — a conta do plugin
+  ============================================================================
+  O Glow do AE, conta por conta. Da fila da pasta Desktop\Presets (docs/PRESETS-DA-PASTA-DO-SNOW.md): 63 presets usam,
+  20 só esperavam por ele (os do Particular, ENI CC, Red Frame v2, TextureFlux, XENOZ TRIPPY TEXT…) — todos com Color
+  Channels, Behind, Add, Original Colors e H e V; mudam só Threshold, Radius e Intensity.
+
+  A conta foi LIDA do Glow.aex e do ImageRenderer.dll do AE 2023 (tools/glow/leitura: Ghidra e capstone), reescrita
+  em Python (tools/glow/benchmark/modelo.py) e conferida com o After Effects em 8 bpc (81 casos, rodada r1): máx. 1
+  nível de diferença, 97–99,9 % dos pixels idênticos (os outros são empates de ,5 no float) — tools/glow/LEIAME.md.
+
+  O QUE O PLUGIN FAZ (o render de 8 bpc, 0x1800015e0):
+  1. o LIMIAR (render/GlowDoAeGpu, assets/glowae/limiar.comp): na cor RETA, rampa de t − 16 a t + 16 (0 abaixo, 255
+     acima; t < 16: começa em 0; t > 239: termina em 255), em double; vezes o alfa. Alpha Channel: cor 0, alfa = rampa.
+  2. o DESFOQUE (assets/glowae/deriche.comp): o IR_GaussianBlur — Deriche de 2ª ordem em float32, σ = Radius / 2,5,
+     horizontal e depois vertical, zero fora do mundo do efeito (a camada + ceil(Radius) + 2 px).
+  3. a INTENSIDADE (aqui): multiplica a cor do brilho (o alfa só no Alpha Channel), em float — sem arredondar entre
+     limiar, desfoque e intensidade; a cor pré-multiplicada fica presa no alfa.
+  4. a MISTURA (aqui): o Glow Operation (Add do AE: cor = mín(original + brilho, 1) sem teto no alfa da união; alfa =
+     união) e o Composite Original (Behind: a original atrás; On Top: na frente); a saída com a cor reta ≤ 1.
+
+  O QUE NÃO ENTROU (ver docs/PENDENCIAS-DOS-EFEITOS-AE.md):
+  - Glow Colors "A & B Colors" e "Arbitrary Map" (Color Looping, Loops, Phase, Midpoint, Color A/B): o efeito usa as
+    cores originais e o conversor avisa (2 presets da pasta, nenhum dos 20 que o Glow destrava).
+  - Glow Operation além de None, Normal, Add e Screen: o conversor troca por Add e avisa (nenhum preset da pasta).
+  - Glow Based On = Alpha Channel: o alfa do brilho é o do AE; a COR no que era transparente não (o AE dá cor reta
+    = 2 · alfa ali, medido, e a conta disso não foi achada) — nenhum preset usa.
+  - Qualidade Draft do AE (a folga do mundo vira 0,6 · Radius): o app é sempre Best.
+  - Sem compute (GLES 3.1) a camada passa sem brilho.
+-->
+<effect
+    id="nova.effect.aeglow"
+    alcance="radius+3"
+    name="Brilho (AE)"
+    name-en="Glow (AE)"
+    desc="O Glow do After Effects, conta por conta: as partes claras vazam luz em volta."
+    desc-en="After Effects' Glow, step by step: the bright parts bleed light around them."
+    category="stylize"
+    tags="glow,brilho,bloom,luz,neon,after effects,ae">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <!-- O brilho já limiarizado e desfocado (render/GlowDoAeGpu), 4 canais lado a lado em R32F, escala 0–255. -->
+        <texture id="brilho" src="glow-ae" precision="highp" />
+        <selector id="basedOn" label="Brilho a partir de" default="1" options="Canal alfa|Canais de cor" />
+        <!-- Em % como no AE (o .ffx guarda 0–255; o conversor divide por 2,55). -->
+        <slider id="threshold" label="Limiar (%)" default="60.0" min="0.0" max="100.0" step="0.1" />
+        <slider id="radius" label="Raio" default="10.0" min="0.0" max="1000.0" step="0.1" ticks="0,10,50,100,250,500" />
+        <slider id="intensity" label="Intensidade" default="1.0" min="0.0" max="4.0" step="0.01" snap="1.0" />
+        <selector id="composite" label="Original" default="1" options="Por cima|Atrás|Nenhum" />
+        <selector id="operation" label="Mistura do brilho" default="2" options="Nenhuma|Normal|Somar|Tela" />
+        <selector id="dimensions" label="Direção" default="0" options="Horizontal e vertical|Horizontal|Vertical" />
+    </params>
+
+    <preview>
+        <set param="threshold" value="45.0" />
+        <set param="radius" value="40.0" />
+        <set param="intensity" value="1.5" />
+    </preview>
+
+    <passes>
+        <pass />
+    </passes>
+
+    <shader><![CDATA[
+const int OP_NENHUMA = 0;
+const int OP_NORMAL = 1;
+const int OP_SOMAR = 2;
+const int OP_TELA = 3;
+const int ORIGINAL_POR_CIMA = 0;
+const int ORIGINAL_ATRAS = 1;
+
+/** O brilho no pixel p do buffer (0–1, pré-multiplicado): os quatro canais lado a lado na R32F. */
+vec4 brilhoEm(ivec2 p) {
+    ivec2 q = ivec2(p.x * 4, p.y);
+    return vec4(texelFetch(brilho, q, 0).r, texelFetch(brilho, q + ivec2(1, 0), 0).r,
+                texelFetch(brilho, q + ivec2(2, 0), 0).r, texelFetch(brilho, q + ivec2(3, 0), 0).r) / 255.0;
+}
+
+void main() {
+    vec4 o = texture(inputImg, acScreenNorm);
+    ivec2 tam = textureSize(brilho, 0);
+    if (tam.x <= 1) {           // sem compute: a camada como está
+        fragColor = o;
+        return;
+    }
+    ivec2 p = clamp(ivec2(floor(acScreenNorm * vec2(float(tam.x / 4), float(tam.y)))), ivec2(0), ivec2(tam.x / 4 - 1, tam.y - 1));
+    vec4 g = brilhoEm(p);
+    // a intensidade: a cor (o alfa só no Alpha Channel), em float; a cor pré-multiplicada presa no alfa
+    g.rgb *= intensity;
+    if (basedOn == 0) g.a = min(g.a * intensity, 1.0);
+    g = clamp(g, 0.0, 1.0);
+    g.rgb = min(g.rgb, vec3(g.a));
+
+    vec4 r;
+    if (operation == OP_NENHUMA) {
+        r = g;
+    } else if (operation == OP_NORMAL) {        // a original sobre o brilho
+        r = o + g * (1.0 - o.a);
+    } else if (operation == OP_SOMAR) {         // o Add do AE: sem teto no alfa da união (só em 1)
+        float uniao = o.a + g.a - o.a * g.a;
+        r = vec4(min(o.rgb + g.rgb, vec3(1.0)), uniao);
+    } else {                                    // Tela
+        r = o + g - o * g;
+    }
+    if (composite == ORIGINAL_POR_CIMA) r = o + r * (1.0 - o.a);
+    else if (composite == ORIGINAL_ATRAS) r = r + o * (1.0 - r.a);
+    r = clamp(r, 0.0, 1.0);
+    r.rgb = min(r.rgb, vec3(r.a));              // a saída: cor reta ≤ 1
+    fragColor = r;
+}
+]]></shader>
+</effect>

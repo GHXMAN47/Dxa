@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Tracery (DRAGOY) — item 7 da LISTA-100 (10 presets usam, 10 destravam).
+  APROXIMADO, NAO MEDIDO (04/12/2026). Rodar `tools/dragoytracery/benchmark`.
+  DRAGOY Tracery = plugin de "linework" japones: a imagem vira contornos tracados a mao, com cor
+  de fundo + cor de linha. Aqui usamos Sobel 3x3 + limiar + anti-alias leve.
+-->
+<effect
+    id="nova.effect.dragoy.tracery"
+    name="Tracery (DRAGOY)"
+    name-en="Tracery (DRAGOY)"
+    desc="O Tracery da DRAGOY: a imagem vira linework tracado a mao, fundo plano + linhas. APROXIMADO."
+    desc-en="DRAGOY's Tracery: image becomes hand-traced linework with flat fill + outlines. APPROXIMATE."
+    category="stylize"
+    tags="dragoy tracery,tracery,linework,contorno,traco,sobel,anime,dragoy">
+    <params>
+        <texture id="inputImg" src="content" />
+        <slider id="thickness" label="Thickness" default="0.5" min="0.0" max="1.0" step="0.01" snap="0.5" />
+        <slider id="threshold" label="Threshold" default="0.25" min="0.0" max="1.0" step="0.01" snap="0.25" />
+        <color  id="lineColor" label="Line Color" default="#101010" />
+        <color  id="fillColor" label="Fill Color" default="#FDF6E3" />
+        <slider id="useImage"  label="Use Image Fill" default="0.0" min="0.0" max="1.0" step="1.0" snap="0.0,1.0" />
+    </params>
+    <preview amostra="personagem" />
+    <shader><![CDATA[
+float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+void main() {
+    vec4 src = texture(inputImg, acScreenNorm);
+    vec2 px = (thickness * 1.5 + 0.5) / max(acResolution, vec2(1.0));
+    float l00 = luma(texture(inputImg, acScreenNorm + vec2(-px.x, -px.y)).rgb);
+    float l10 = luma(texture(inputImg, acScreenNorm + vec2( 0.0,  -px.y)).rgb);
+    float l20 = luma(texture(inputImg, acScreenNorm + vec2( px.x, -px.y)).rgb);
+    float l01 = luma(texture(inputImg, acScreenNorm + vec2(-px.x,  0.0)).rgb);
+    float l21 = luma(texture(inputImg, acScreenNorm + vec2( px.x,  0.0)).rgb);
+    float l02 = luma(texture(inputImg, acScreenNorm + vec2(-px.x,  px.y)).rgb);
+    float l12 = luma(texture(inputImg, acScreenNorm + vec2( 0.0,   px.y)).rgb);
+    float l22 = luma(texture(inputImg, acScreenNorm + vec2( px.x,  px.y)).rgb);
+    float gx = -l00 - 2.0*l01 - l02 + l20 + 2.0*l21 + l22;
+    float gy = -l00 - 2.0*l10 - l20 + l02 + 2.0*l12 + l22;
+    float g = sqrt(gx*gx + gy*gy);
+    float linha = smoothstep(threshold - 0.05, threshold + 0.05, g);
+    vec3 fundo = mix(fillColor.rgb, src.rgb, step(0.5, useImage));
+    vec3 saida = mix(fundo, lineColor.rgb, linha);
+    fragColor = vec4(saida, src.a);
+}
+    ]]></shader>
+</effect>

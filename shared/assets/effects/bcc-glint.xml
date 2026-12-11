@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ============================================================================
+   BCC GLINT — o Glint do Boris Continuum (BCC3Glint), lido do plugin e medido no AE
+  ============================================================================
+
+  DE ONDE VEIO (tools/bccglint): a classe GlintFilter / OGLGlintRenderer da Continuum_AE_8Bit.dll, lida no Ghidra
+  (leitura/ogl.c, 0xa49350 → 0xa47de0, variâncias em 0xa48ee0), as três texturas tiradas da memória do AE
+  (assets/bccglint/texturas.png, já com a pirâmide do glGenerateMipmap: o motor não gera mipmap) e o que a leitura
+  não fecha MEDIDO no AE em 8 bpc (benchmark/r1…r9, modelo/modelo.py é a referência em numpy).
+
+  O QUE O PLUGIN FAZ:
+  1. LUMA 4× menor: a média dos 2×2 pixels do meio de cada bloco 4×4, canal vermelho, linha 0 EMBAIXO.
+  2. GRADE: célula = max(10, int((0,08 − Frequency·0,0008)·largura da luma)); cada célula tem os quatro lados
+     deslocados por um sorteio do LCG do plugin (x·1103515245 + 12345, semente 1, até 500 valores).
+  3. EM CADA CÉLULA: os pixels com luma > 0,031708·Threshold (medido: com o Threshold de fábrica, 50, nada acende)
+     dão o centro (média das posições) e o brilho médio; vira estrela com MAIS de 5 pixels, energia·n > 0,05 e o
+     centro a mais de 5 px (da luma) da última estrela aceita — por isso a cadeia é em ordem.
+  4. A ESTRELA: no centro, girada pelo Angle, Scale·largura (× Aspect na altura). Cada raio (Counts) é a textura
+     do raio (Shape 1: um plano 0,004·Width × 0,05·Height; Shape 2: o triângulo 0,02·Height) somada, de cor
+     brilho médio × Color × 0,09·Brightness/100; o miolo branco 0,102 × 0,2·Brightness/100. Scale Variance e Color
+     Variance sorteiam POR RAIO (o mesmo para todas as estrelas) com as sementes.
+  5. SAÍDA (medida): o glint soma na cor pré-multiplicada e no alfa (1,46·raios + 1,20·miolo), as duas coisas ×
+     (p + (1 − p)·alfa da camada), p = Preserve Alpha/100; Mix With Original tira o glint (100 = só a camada).
+
+  CONTRA O AE (modelo, rodada 9, 37 casos): até 9 níveis de 8 bits e média ≤ 0,7 nível; Shape 2 até 24 níveis
+  num pixel da ponta do triângulo.
+
+  Fora: Background Map Layer, o PixelChooser/Mocha, o Beat Reactor e o Apply.
+-->
+<effect
+    id="nova.effect.bccglint"
+    alcance="uv:0.12*glintScale*max(1,scaleAspect)*rayHeight+0.0012*glintScale*max(1,scaleAspect)*rayHeight*scaleVariance"
+    name="BCC Glint"
+    name-en="BCC Glint"
+    desc="O BCC Glint do After Effects (Boris Continuum): estrelas de brilho nos pontos mais claros da imagem, com as texturas do plugin."
+    desc-en="After Effects' BCC Glint (Boris Continuum): sparkle stars on the brightest spots of the image, with the plugin's own textures."
+    category="stylize"
+    tags="bcc,boris,continuum,glint,bcc glint,estrela,star,brilho,sparkle,cintilar,twinkle,glitter,flare">
+
+    <params>
+        <texture id="inputImg" src="content" />
+        <texture id="texturas" src="image" files="bccglint/texturas.png" />
+        <texture id="celA" src="buffer" width="64" height="64" filter="nearest" />
+        <texture id="celB" src="buffer" width="64" height="64" filter="nearest" />
+        <texture id="celC" src="buffer" width="64" height="64" filter="nearest" />
+        <texture id="cadeia" src="buffer" width="64" height="64" filter="nearest" />
+        <texture id="lista" src="buffer" width="64" height="64" filter="nearest" />
+
+        <slider id="threshold" label="Limiar" default="50.0" min="0.0" max="100.0" step="0.1" snap="50.0,10.0" />
+        <slider id="brightness" label="Brilho" default="100.0" min="0.0" max="300.0" step="0.1" snap="100.0" />
+        <slider id="glintScale" label="Escala" default="1.0" min="0.0" max="5.0" step="0.01" snap="1.0" />
+        <slider id="scaleAspect" label="Proporção da escala" default="1.0" min="0.0" max="5.0" step="0.01" snap="1.0" />
+        <slider id="angle" label="Ângulo" default="45.0" min="-35999.0" max="35999.0" step="1.0" type="angle" snap="45.0" />
+        <color id="glintColor" label="Cor" default="#FFFFFF" />
+        <selector id="shape" label="Forma" default="0" options="Plano|Triângulo" />
+        <slider id="rayWidth" group="Raios" label="Largura do raio" default="1.0" min="0.0" max="20.0" step="0.01" snap="1.0" />
+        <slider id="rayHeight" group="Raios" label="Altura do raio" default="1.0" min="0.0" max="10.0" step="0.01" snap="1.0" />
+        <slider id="rayCount" group="Raios" label="Quantidade de raios" default="4.0" min="0.0" max="100.0" step="1.0" snap="4.0" />
+        <slider id="scaleVariance" group="Variação" label="Variação da escala" default="0.0" min="0.0" max="100.0" step="0.1" snap="0.0" />
+        <slider id="scaleSeed" group="Variação" label="Semente da escala" default="300.0" min="0.0" max="2000.0" step="1.0" snap="300.0" />
+        <slider id="colorVariance" group="Variação" label="Variação da cor" default="0.0" min="0.0" max="100.0" step="0.1" snap="0.0" />
+        <slider id="colorSeed" group="Variação" label="Semente da cor" default="300.0" min="0.0" max="2000.0" step="1.0" snap="300.0" />
+        <slider id="frequency" label="Frequência" default="50.0" min="0.0" max="100.0" step="0.1" snap="50.0" />
+        <slider id="preserveAlpha" label="Preservar alfa" default="100.0" min="0.0" max="100.0" step="0.1" snap="100.0,0.0" />
+        <slider id="mixWithOriginal" label="Misturar com o original" default="0.0" min="0.0" max="100.0" step="0.1" snap="0.0" />
+    </params>
+
+    <passes>
+        <pass target="celA,celB,celC" />   <!-- 0: cada célula da grade: soma de x, de y, da luma e quantos pixels -->
+        <pass target="cadeia" />           <!-- 1: a cadeia (mais de 5 px da última estrela) e quantas até aqui -->
+        <pass target="lista" />            <!-- 2: a n-ésima estrela → a célula dela -->
+        <pass />                           <!-- 3: o desenho e a saída -->
+    </passes>
+
+    <shader><![CDATA[
+const int LADO = 64;                 // os buffers das células: 64 × 64 = 4096 células no máximo
+
+ivec2 tamanho() { return textureSize(inputImg, 0); }
+ivec2 tamLuma() { return max(tamanho() / 4, ivec2(1)); }
+
+/** A luma do plugin em 1/1020 (a soma dos quatro bytes do vermelho); y = 0 é a linha de BAIXO. */
+int luma4(int x, int y) {
+    int h = tamLuma().y;
+    ivec2 b = ivec2(4 * x + 1, 4 * (h - 1 - y) + 1);
+    int s = 0;
+    for (int dy = 0; dy < 2; dy++)
+        for (int dx = 0; dx < 2; dx++)
+            s += int(floor(texelFetch(inputImg, b + ivec2(dx, dy), 0).r * 255.0 + 0.5));
+    return s;
+}
+
+// ---------------------------------------------------------------- o LCG do plugin, com salto
+uint lcgSalto(uint s, int k) {
+    uint am = 1u, ap = 0u, cm = 1103515245u, cp = 12345u;
+    uint n = uint(k);
+    for (int i = 0; i < 32; i++) {
+        if (n == 0u) break;
+        if ((n & 1u) != 0u) { am *= cm; ap = ap * cm + cp; }
+        cp = (cm + 1u) * cp; cm *= cm; n >>= 1;
+    }
+    return am * s + ap;
+}
+/** O k-ésimo sorteio (k ≥ 1) a partir da semente: (s >> 16) & 0x7fff. */
+int sorteio(uint semente, int k) { return int((lcgSalto(semente, k) >> 16) & 0x7fffu); }
+
+// ---------------------------------------------------------------- a grade
+int celula() { return max(10, int((0.08 - frequency * 0.0008) * float(tamLuma().x))); }
+ivec2 grade() { int c = celula(); ivec2 l = tamLuma(); return (l + c - 1) / c; }
+int nCelulas() { ivec2 g = grade(); return min(g.x * g.y, LADO * LADO); }
+int nSorteios() { int c = celula(); ivec2 l = tamLuma(); return max(1, min(500, (l.x * l.y) / (c * c))); }
+int desloc(int i) { int c = celula(); return (sorteio(1u, i % nSorteios() + 1) % c) - (c >> 1); }
+ivec2 pxDe(int c) { return ivec2(c % LADO, c / LADO); }
+float limiar() { return 0.031708 * threshold; }
+
+// ---------------------------------------------------------------- bytes
+vec4 empacota24(int v, int extra) {
+    return vec4(float(v & 255), float((v >> 8) & 255), float((v >> 16) & 255), float(extra & 255)) / 255.0;
+}
+ivec4 bytes(vec4 c) { return ivec4(floor(c * 255.0 + 0.5)); }
+int de24(ivec4 b) { return b.r | (b.g << 8) | (b.b << 16); }
+
+// ---------------------------------------------------------------- a média em float32 IEEE, igual ao plugin
+// O plugin faz fl(fl(soma) × fl(1/k)) e a cadeia compara |anterior − centro| > 5: um centro que dá 131,0 exato
+// (5,0 do anterior, recusado) vira 131,00001 com o 1/k aproximado da GPU (aceito). Então a conta é em inteiros:
+// 1/k por divisão longa com arredondamento ao par, e o produto de 24 × 24 bits em pedaços de 12.
+int bitsDe(uint v) { int n = 0; for (int i = 0; i < 32; i++) { if (v == 0u) break; v >>= 1; n++; } return n; }
+float media(int soma, int k) {
+    if (k <= 0) return 0.0;
+    int e = bitsDe(uint(k)) - 1;                    // 2^e ≤ k < 2^(e+1)
+    uint q = 0u, r = 1u, uk = uint(k);
+    for (int i = 0; i < 64; i++) {                  // q = ⌊2^(24+e) / k⌋
+        if (i >= 24 + e) break;
+        r <<= 1; q <<= 1;
+        if (r >= uk) { r -= uk; q |= 1u; }
+    }
+    if (2u * r > uk || (2u * r == uk && (q & 1u) == 1u)) q++;
+    int ei = 24 + e;                                // 1/k = q·2^−ei
+    if (q >= 16777216u) { q >>= 1; ei--; }
+    if (soma <= 0) return 0.0;
+    uint a = uint(soma), a1 = a >> 12, a0 = a & 4095u, b1 = q >> 12, b0 = q & 4095u;
+    uint meio = a1 * b0 + a0 * b1;
+    uint lo = a0 * b0 + ((meio & 4095u) << 12);
+    uint hi = a1 * b1 + (meio >> 12) + (lo >> 24);
+    lo &= 16777215u;
+    if (hi == 0u) return float(lo) * uintBitsToFloat(uint(127 - ei) << 23);
+    int nb = bitsDe(hi);
+    uint m = (hi << (24 - nb)) | (lo >> nb);
+    uint fora = lo & ((1u << nb) - 1u), metade = 1u << (nb - 1);
+    if (fora > metade || (fora == metade && (m & 1u) == 1u)) m++;
+    int ex = nb - 1 - ei + 24;                      // m·2^(nb − ei) com m em [2^23, 2^24)
+    if (m >= 16777216u) { m >>= 1; ex++; }
+    return uintBitsToFloat((uint(ex + 127) << 23) | (m & 8388607u));
+}
+
+struct Cel { int sx; int sy; int sv; int k; bool ok; };
+Cel lerCel(int c) {
+    ivec2 p = pxDe(c);
+    ivec4 a = bytes(texelFetch(celA, p, 0)), b = bytes(texelFetch(celB, p, 0)), d = bytes(texelFetch(celC, p, 0));
+    return Cel(de24(a), de24(b), de24(d), a.a | (b.a << 8), d.a > 127);
+}
+int lerOrdem(int c) { ivec4 b = bytes(texelFetch(cadeia, pxDe(c), 0)); return b.r | (b.g << 8); }
+
+// ---------------------------------------------------------------- os raios
+const float U = 3.0518509447574615e-05;
+
+vec3 corDoRaio(int i) {
+    vec3 c = glintColor.rgb;
+    float vc = colorVariance * 0.01;
+    if (vc == 0.0) return c;
+    uint s = uint(int(colorSeed));
+    for (int ch = 0; ch < 3; ch++) {
+        float u = float(sorteio(s, 3 * i + ch + 1)) * U;
+        c[ch] = max(0.0, (u + u - 1.0) * vc + c[ch]);
+    }
+    return c;
+}
+vec2 escalaDoRaio(int i) {
+    float ve = scaleVariance * 0.01;
+    if (ve == 0.0) return vec2(1.0);
+    uint s = uint(int(scaleSeed));
+    float a = float(sorteio(s, 2 * i + 1)) * U, b = float(sorteio(s, 2 * i + 2)) * U;
+    return vec2((a + a - 1.0) * ve + 1.0, (b + b - 1.0) * ve + 1.0);
+}
+
+/** A textura `t` (0 = raio do Shape 1, 1 = raio do Shape 2, 2 = miolo) no nível `l`, em bilinear com borda presa. */
+float nivel(int t, int l, vec2 uv) {
+    float w = float(128 >> l), h = float((t == 2 ? 128 : 512) >> l);
+    float ox = float(256 * t + 256 - (256 >> l));
+    float x = clamp(uv.x * w - 0.5, 0.0, w - 1.0), y = clamp((1.0 - uv.y) * h - 0.5, 0.0, h - 1.0);
+    return texture(texturas, (vec2(ox + x, y) + 0.5) / vec2(768.0, 512.0)).r;
+}
+/** Trilinear: o nível pelo maior passo em texels por pixel (ex, ey = a derivada do plano pelo pixel). */
+float amostra(int t, vec2 uv, vec2 ex, vec2 ey) {
+    vec2 ts = vec2(128.0, t == 2 ? 128.0 : 512.0) * 0.5;
+    float rho = max(length(ex * ts), length(ey * ts));
+    float lod = max(0.0, log2(max(rho, 1e-9)));
+    int l0 = min(int(lod), 7), l1 = min(l0 + 1, 7);
+    float f = lod - floor(lod);
+    float a = nivel(t, l0, uv);
+    return f > 0.0 ? mix(a, nivel(t, l1, uv), f) : a;
+}
+
+vec2 gira(vec2 v, float graus) {
+    float a = radians(graus), c = cos(a), s = sin(a);
+    return vec2(c * v.x - s * v.y, s * v.x + c * v.y);
+}
+
+void main() {
+    // ------------------------------------------------ 0: as somas de cada célula
+    if (acPass == 0) {
+        ivec2 q = ivec2(gl_FragCoord.xy);
+        int c = q.y * LADO + q.x;
+        fragColor = vec4(0.0); fragColor1 = vec4(0.0); fragColor2 = vec4(0.0);
+        if (c >= nCelulas()) return;
+        ivec2 g = grade(), l = tamLuma();
+        int cel = celula(), x = (c % g.x) * cel, y = (c / g.x) * cel, i = 4 * c;
+        int x0 = max(desloc(i) + x, 0), x1 = min(desloc(i + 1) + x + cel, l.x);
+        int y0 = max(desloc(i + 2) + y, 0), y1 = min(desloc(i + 3) + y + cel, l.y);
+        float thr = limiar();
+        int k = 0, sx = 0, sy = 0, sv = 0;
+        for (int yy = y0; yy < y1; yy++)
+            for (int xx = x0; xx < x1; xx++) {
+                int v = luma4(xx, yy);
+                if (float(v) / 1020.0 > thr) { k++; sx += xx; sy += yy; sv += v; }
+            }
+        bool ok = k > 5 && float(k) * (float(sv) / 1020.0 - float(k) * thr) > 0.05;
+        fragColor = empacota24(sx, k);
+        fragColor1 = empacota24(sy, k >> 8);
+        fragColor2 = empacota24(sv, ok ? 255 : 0);
+        return;
+    }
+
+    // ------------------------------------------------ 1: a cadeia, em ordem (estrela só a mais de 5 px da última)
+    if (acPass == 1) {
+        ivec2 q = ivec2(gl_FragCoord.xy);
+        int c = q.y * LADO + q.x;
+        fragColor = vec4(0.0);
+        if (c >= nCelulas()) return;
+        float px = -1000.0, py = -1000.0;
+        int n = 0; bool aceita = false;
+        for (int j = 0; j <= c; j++) {
+            Cel e = lerCel(j);
+            if (!e.ok) continue;
+            float mx = media(e.sx, e.k), my = media(e.sy, e.k);
+            if (abs(px - mx) > 5.0 || abs(py - my) > 5.0) { px = mx; py = my; n++; aceita = j == c; }
+        }
+        fragColor = vec4(float(n & 255), float((n >> 8) & 255), aceita ? 255.0 : 0.0, 0.0) / 255.0;
+        return;
+    }
+
+    // ------------------------------------------------ 2: a s-ésima estrela → a célula (busca binária na ordem)
+    if (acPass == 2) {
+        ivec2 q = ivec2(gl_FragCoord.xy);
+        int s = q.y * LADO + q.x;
+        fragColor = vec4(0.0);
+        int nc = nCelulas();
+        if (nc == 0 || s >= lerOrdem(nc - 1)) return;
+        int lo = 0, hi = nc - 1;
+        for (int it = 0; it < 13 && lo < hi; it++) {
+            int m = (lo + hi) / 2;
+            if (lerOrdem(m) >= s + 1) hi = m; else lo = m + 1;
+        }
+        fragColor = vec4(float(lo & 255), float((lo >> 8) & 255), 0.0, 0.0) / 255.0;
+        return;
+    }
+
+    // ------------------------------------------------ 3: o desenho
+    vec4 fonte = texture(inputImg, acScreenNorm);
+    float sa = fonte.a;
+    vec2 tam = vec2(tamanho()), tl = vec2(tamLuma());
+    vec2 p = acScreenNorm * tam;                       // centro do pixel, y para baixo
+    float W = tam.x;
+    float sc = glintScale * W, sca = glintScale * scaleAspect * W;
+    vec3 raios = vec3(0.0), miolo = vec3(0.0);
+    int nc = nCelulas();
+    int estrelas = nc > 0 ? lerOrdem(nc - 1) : 0;
+    int n = int(rayCount);
+    float vm = (100.0 - mixWithOriginal) / 100.0 * brightness / 100.0;
+    float corM = 0.2 * vm, corR = 0.09 * vm;
+    bool tri = shape == 1;
+    if (sc > 0.0 && sca > 0.0 && vm > 0.0) {
+        // o alcance da estrela (para pular as longe)
+        float ve = 1.0 + scaleVariance * 0.01;
+        float alc = tri ? 0.02 * rayHeight * length(vec2(0.5 * rayWidth * ve, 2.0 * (ve + 1.0)))
+                        : length(vec2(0.004 * rayWidth * ve, 0.1 * rayHeight * ve));
+        alc = max(alc, 0.102 * 1.4143) * max(sc, sca) + 2.0;
+        for (int s = 0; s < LADO * LADO; s++) {
+            if (s >= estrelas) break;
+            ivec4 lb = bytes(texelFetch(lista, pxDe(s), 0));
+            Cel e = lerCel(lb.r | (lb.g << 8));
+            float inv = 1.0 / float(e.k);
+            float mx = media(e.sx, e.k), my = media(e.sy, e.k), med = inv * (float(e.sv) / 1020.0);
+            vec2 centro = vec2(mx * W / tl.x, tam.y - (my * tam.y / tl.y + 0.125));
+            vec2 d = p - centro;
+            if (dot(d, d) > alc * alc) continue;
+            // pixel → plano da estrela: S⁻¹·F·R(−Angle)
+            vec2 q = gira(d, -angle);
+            q = vec2(q.x / sc, -q.y / sca);
+            vec2 qx = gira(vec2(1.0, 0.0), -angle), qy = gira(vec2(0.0, 1.0), -angle);
+            qx = vec2(qx.x / sc, -qx.y / sca); qy = vec2(qy.x / sc, -qy.y / sca);
+            for (int i = 0; i < 100; i++) {
+                if (i >= n) break;
+                vec2 ev = escalaDoRaio(i);
+                float th = float(i) * 360.0 / float(n);
+                vec2 sr = tri ? vec2(rayWidth * ev.x, ev.y + 1.0) * 0.02 * rayHeight
+                              : vec2(0.004 * rayWidth * ev.x, 0.05 * rayHeight * ev.y);
+                if (sr.x <= 0.0 || sr.y <= 0.0) continue;
+                vec2 u = gira(q, th) / sr - vec2(0.0, 1.0);
+                bool dentro = tri ? (abs(u.y) <= 1.0 && abs(u.x) <= (u.y + 1.0) * 0.25)
+                                  : (abs(u.x) <= 1.0 && abs(u.y) <= 1.0);
+                if (!dentro) continue;
+                vec2 uv = tri ? vec2(u.x + 0.5, (u.y + 1.0) * 0.5) : (u + 1.0) * 0.5;
+                float t = amostra(tri ? 1 : 0, uv, gira(qx, th) / sr, gira(qy, th) / sr);
+                raios += t * med * corR * corDoRaio(i);
+            }
+            vec2 um = q / 0.102;
+            if (abs(um.x) <= 1.0 && abs(um.y) <= 1.0)
+                miolo += vec3(amostra(2, (um + 1.0) * 0.5, qx / 0.102, qy / 0.102) * corM);
+        }
+    }
+    float pA = preserveAlpha / 100.0;
+    float w = pA + (1.0 - pA) * sa;
+    float a = clamp(sa + (1.46 * max(raios.r, max(raios.g, raios.b)) + 1.2 * max(miolo.r, max(miolo.g, miolo.b))) * w, 0.0, 1.0);
+    vec3 pre = fonte.rgb * sa + (raios + miolo) * w;
+    fragColor = a > 0.0 ? vec4(clamp(pre / a, 0.0, 1.0), a) : vec4(0.0);
+}
+]]></shader>
+</effect>
