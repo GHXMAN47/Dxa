@@ -143,7 +143,7 @@ private fun parseAddedEffect(bytes: ByteArray, keepSource: Boolean = false): Add
 /**
  * Convert a parsed NovaEffect (from XML) to an EffectDefinition.
  */
-internal fun novaEffectToDefinition(nova: NovaEffect): EffectDefinition {
+internal fun novaEffectToDefinition(nova: NovaEffect, bundled: Boolean = false): EffectDefinition {
     val key = nova.id.takeIf { it.isNotBlank() } ?: "nova_${Math.abs(nova.shader.hashCode())}"
     val name = nova.nameEn?.takeIf { it.isNotBlank() } ?: nova.name
     val category = mapNovaCategory(nova.category)
@@ -223,6 +223,13 @@ internal fun novaEffectToDefinition(nova: NovaEffect): EffectDefinition {
 
     val parsed = EffectDefinition.parse(json, category)
     require(parsed.params.all { it.safe() })
+    if (bundled) {
+        return parsed.copy(
+            id = key,
+            key = key,
+            novaId = nova.id,
+        )
+    }
     return parsed.copy(
         id = AddedEffectPrefix + deviceKey,
         key = deviceKey,
@@ -399,7 +406,7 @@ fun loadBundledNovaXmlEffects(assets: android.content.res.AssetManager): List<Ef
         try {
             val xmlText = assets.open("effects/xml/$fileName").bufferedReader(Charsets.UTF_8).use { it.readText() }
             val nova = NovaEffectParser.parseString(xmlText)
-            loaded.add(novaEffectToDefinition(nova))
+            loaded.add(novaEffectToDefinition(nova, bundled = true))
         } catch (e: Exception) {
             android.util.Log.w("AddedEffects", "Skipping broken Nova XML effect: $fileName", e)
         }
