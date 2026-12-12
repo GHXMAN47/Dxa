@@ -408,9 +408,10 @@ internal fun closedText(time: Long, now: Long = System.currentTimeMillis(), loca
     versionMoment(time, now, R.string.crash_closed_today, R.string.crash_closed_yesterday, R.string.crash_closed_on_date, locale)
 
 @Composable
-internal fun OpenFailedDialog(onHistory: (() -> Unit)?, outdated: Outdated?, onDismiss: () -> Unit) {
+internal fun OpenFailedDialog(onHistory: (() -> Unit)?, outdated: Outdated?, errorDetail: String? = null, onDismiss: () -> Unit) {
     var reporting by remember { mutableStateOf(false) }
-    if (reporting) ReportDialog(stringResource(R.string.report_open_failed)) { reporting = false }
+    val baseReport = stringResource(R.string.report_open_failed)
+    if (reporting) ReportDialog(if (errorDetail.isNullOrBlank()) baseReport else "$baseReport\n\n$errorDetail") { reporting = false }
     if (adaptiveWindowIsWide()) {
         SafetyNotice(stringResource(R.string.could_not_open_this_project), onDismiss, body = {
             Text(stringResource(if (onHistory != null) R.string.safety_open_failed_with_history else R.string.the_project_file_is_missing_or), color = Am.Navy)

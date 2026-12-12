@@ -165,6 +165,7 @@ class MainActivity : ComponentActivity() {
     private var opening by mutableStateOf(false)
     private var openingProject by mutableStateOf(false)
     private var openFailed by mutableStateOf<String?>(null)
+    private var openFailedDetail by mutableStateOf<String?>(null)
     private var openJob: kotlinx.coroutines.Job? = null
     private var closeAnyway = false
     private var saveFailed by mutableStateOf(false)
@@ -405,7 +406,7 @@ class MainActivity : ComponentActivity() {
                 app.absentmotion.ui.home.DeviceSendHost()
                 deskSheet?.let { sheet -> DeskSheetHost(sheet) { deskSheet = null } }
                 engineProblem?.takeIf { problemShown }?.let { UnsupportedPhone(it) { problemShown = false } }
-                openFailed?.let { id -> OpenFailedDialog({ openFailed = null; historyFor = Triple(id, "", false) }, outdated) { openFailed = null } }
+                openFailed?.let { id -> OpenFailedDialog({ openFailed = null; openFailedDetail = null; historyFor = Triple(id, "", false) }, outdated, openFailedDetail) { openFailed = null; openFailedDetail = null } }
                 importFailed?.let { reason ->
                     AlertDialog(
                         onDismissRequest = { importFailed = null },
@@ -691,6 +692,7 @@ class MainActivity : ComponentActivity() {
         opening = true
         val started = SystemClock.elapsedRealtime()
         var tip = false
+        var openError: String? = null
         val scene = try {
             val loaded = CrashLogs.during("opening a project") {
                 withContext(DiskThread.dispatcher) {
@@ -711,11 +713,15 @@ class MainActivity : ComponentActivity() {
             throw e
         } catch (e: Throwable) {
             Log.e("AMStore", "cannot open project $id", e)
+            openError = e.stackTraceToString().take(1500)
             null
         } finally {
             opening = false
         }
-        if (scene == null) openFailed = id
+        if (scene == null) {
+            openFailed = id
+            openFailedDetail = openError
+        }
         if (tip) Toast.makeText(this, getString(R.string.alight_reimport_tip), Toast.LENGTH_LONG).show()
         return scene
     }
