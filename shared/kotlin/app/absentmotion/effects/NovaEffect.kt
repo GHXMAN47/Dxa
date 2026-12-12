@@ -177,62 +177,69 @@ object NovaEffectParser {
         throw XmlPullParserException("Unexpected end of document in <params>")
     }
 
+    private fun skipToEndTag(parser: XmlPullParser, tagName: String) {
+        var depth = 1
+        while (depth > 0) {
+            when (parser.next()) {
+                XmlPullParser.START_TAG -> depth++
+                XmlPullParser.END_TAG -> depth--
+                XmlPullParser.END_DOCUMENT -> throw XmlPullParserException("Unexpected end of document in <$tagName>")
+            }
+        }
+    }
+
     private fun parseTexture(parser: XmlPullParser): NovaTextureParam {
         val id = requireAttribute(parser, "id")
-        val src = requireAttribute(parser, "src")
-        val scale = parser.getAttributeValue(null, "scale")?.toFloat() ?: 1.0f
-        // Skip to end tag
-        parser.nextTag()
-        require(parser.name == "texture" && parser.eventType == XmlPullParser.END_TAG) { "Expected </texture>" }
+        val src = parser.getAttributeValue(null, "src")
+            ?: parser.getAttributeValue(null, "srcType")
+            ?: "content"
+        val scale = parser.getAttributeValue(null, "scale")?.toFloatOrNull() ?: 1.0f
+        skipToEndTag(parser, "texture")
         return NovaTextureParam(id, id, src, scale)
     }
 
     private fun parseSlider(parser: XmlPullParser): NovaSliderParam {
         val id = requireAttribute(parser, "id")
         val label = parser.getAttributeValue(null, "label") ?: id
-        val defaultValue = requireAttribute(parser, "default").toFloat()
-        val min = requireAttribute(parser, "min").toFloat()
-        val max = requireAttribute(parser, "max").toFloat()
-        val step = parser.getAttributeValue(null, "step")?.toFloat() ?: 0.01f
+        val defaultValue = parser.getAttributeValue(null, "default")?.toFloatOrNull() ?: 0.0f
+        val min = parser.getAttributeValue(null, "min")?.toFloatOrNull() ?: 0.0f
+        val max = parser.getAttributeValue(null, "max")?.toFloatOrNull() ?: 1.0f
+        val step = parser.getAttributeValue(null, "step")?.toFloatOrNull() ?: 0.01f
         val snapStr = parser.getAttributeValue(null, "snap") ?: ""
         val snap = if (snapStr.isNotBlank()) {
-            snapStr.split(",").map { it.trim().toFloat() }
+            snapStr.split(",").mapNotNull { it.trim().toFloatOrNull() }
         } else emptyList()
-        // Skip to end tag
-        parser.nextTag()
-        require(parser.name == "slider" && parser.eventType == XmlPullParser.END_TAG) { "Expected </slider>" }
+        skipToEndTag(parser, "slider")
         return NovaSliderParam(id, label, defaultValue, min, max, step, snap)
     }
 
     private fun parseSwitch(parser: XmlPullParser): NovaSwitchParam {
         val id = requireAttribute(parser, "id")
         val label = parser.getAttributeValue(null, "label") ?: id
-        val defaultValue = requireAttribute(parser, "default").toBoolean()
-        // Skip to end tag
-        parser.nextTag()
-        require(parser.name == "switch" && parser.eventType == XmlPullParser.END_TAG) { "Expected </switch>" }
+        val rawDefault = parser.getAttributeValue(null, "default")?.trim()?.lowercase()
+        val defaultValue = rawDefault == "true" || rawDefault == "1"
+        skipToEndTag(parser, "switch")
         return NovaSwitchParam(id, label, defaultValue)
     }
 
     private fun parseSelector(parser: XmlPullParser): NovaSelectorParam {
         val id = requireAttribute(parser, "id")
         val label = parser.getAttributeValue(null, "label") ?: id
-        val defaultValue = requireAttribute(parser, "default")
-        val optionsStr = requireAttribute(parser, "options")
-        val options = optionsStr.split(",").map { it.trim() }
-        // Skip to end tag
-        parser.nextTag()
-        require(parser.name == "selector" && parser.eventType == XmlPullParser.END_TAG) { "Expected </selector>" }
+        val defaultValue = parser.getAttributeValue(null, "default") ?: ""
+        val optionsStr = parser.getAttributeValue(null, "options") ?: ""
+        val sep = if ('|' in optionsStr) '|' else ','
+        val options = if (optionsStr.isNotBlank()) {
+            optionsStr.split(sep).map { it.trim() }.filter { it.isNotEmpty() }
+        } else emptyList()
+        skipToEndTag(parser, "selector")
         return NovaSelectorParam(id, label, defaultValue, options)
     }
 
     private fun parseColor(parser: XmlPullParser): NovaColorParam {
         val id = requireAttribute(parser, "id")
         val label = parser.getAttributeValue(null, "label") ?: id
-        val defaultValue = requireAttribute(parser, "default")
-        // Skip to end tag
-        parser.nextTag()
-        require(parser.name == "color" && parser.eventType == XmlPullParser.END_TAG) { "Expected </color>" }
+        val defaultValue = parser.getAttributeValue(null, "default") ?: "#ffffffff"
+        skipToEndTag(parser, "color")
         return NovaColorParam(id, label, defaultValue)
     }
 
@@ -245,9 +252,7 @@ object NovaEffectParser {
                     if (parser.name == "pass") {
                         val target = parser.getAttributeValue(null, "target") ?: ""
                         passes.add(NovaPass(target))
-                        // Skip to end tag
-                        parser.nextTag()
-                        require(parser.name == "pass" && parser.eventType == XmlPullParser.END_TAG) { "Expected </pass>" }
+                        skipToEndTag(parser, "pass")
                     }
                 }
                 XmlPullParser.END_TAG -> {

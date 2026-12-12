@@ -1929,6 +1929,27 @@ std::string EffectRuntime::load(const std::string& xml) {
             if (const char* sh = c->attr("shader"); sh && *sh) d.paramMap[sh] = c->attr("name");
         } else if (c->name == "stage" && c->attr("sksl")) {
             const char* sSksl = c->attr("sksl");
+            auto isNovaGlsl = [](const char* src) {
+                if (!src || !*src) return false;
+                std::string_view sv(src);
+                return sv.find("#define") != std::string_view::npos ||
+                       sv.find("void main(") != std::string_view::npos ||
+                       sv.find("void main (") != std::string_view::npos ||
+                       sv.find("gl_FragColor") != std::string_view::npos ||
+                       sv.find("uniform sampler2D") != std::string_view::npos;
+            };
+            if (isNovaGlsl(sSksl)) {
+                nova_gl::PassConfig pass;
+                pass.name = "stage_" + std::to_string(stageCounter++);
+                pass.outputBuffer = (c->attr("target") && *c->attr("target")) ? c->attr("target") : "output";
+                if (const char* rawDs = c->attr("downsample"); rawDs && *rawDs) {
+                    const float parsed = std::strtof(rawDs, nullptr);
+                    if (std::isfinite(parsed) && parsed > 0.0f) pass.scale = parsed;
+                }
+                pass.fragmentBody = sSksl;
+                d.novaPasses.push_back(std::move(pass));
+                continue;
+            }
             const std::string stageKey = id + "#s" + std::to_string(stageCounter++);
             std::string compileErr;
             sk_sp<SkRuntimeEffect> shader = CompileCachedShader(stageKey, sSksl, &compileErr);
@@ -1999,8 +2020,23 @@ std::string EffectRuntime::load(const std::string& xml) {
         return "ok";
     }
     const char* sksl = root->attr("sksl");
-    if (!d.stages.empty()) {
-        // Multi-pass stages compiled above
+    auto isNovaGlsl = [](const char* src) {
+        if (!src || !*src) return false;
+        std::string_view sv(src);
+        return sv.find("#define") != std::string_view::npos ||
+               sv.find("void main(") != std::string_view::npos ||
+               sv.find("void main (") != std::string_view::npos ||
+               sv.find("gl_FragColor") != std::string_view::npos ||
+               sv.find("uniform sampler2D") != std::string_view::npos;
+    };
+    if (!d.stages.empty() || !d.novaPasses.empty()) {
+        // Multi-pass stages or Nova GLES 3.0 passes compiled above
+    } else if (isNovaGlsl(sksl)) {
+        nova_gl::PassConfig pass;
+        pass.name = "main";
+        pass.outputBuffer = "output";
+        pass.fragmentBody = sksl;
+        d.novaPasses.push_back(std::move(pass));
     } else if (!sksl || !*sksl) {
         if (!BuiltIn(id) && !pieces3d::IsEffect(id) && !MotionEffect(id) && !RepeatEffect(id) && !TextEffect(id) && !DrawingEffect(id) && !ParticleEffect(id)) return "shader error: no shader and no built-in called " + id;
         d.backdrop = id == "absent.glow";

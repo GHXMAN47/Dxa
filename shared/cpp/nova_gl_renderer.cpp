@@ -270,8 +270,11 @@ std::string BuildFragmentShader(
         "out vec4 fragColor;\n"
         "uniform int acPass;\n"
         "uniform vec2 acResolution;\n"
+        "uniform vec2 acScreenSize;\n"
         "uniform float acEscalaDePixel;\n"
         "uniform vec2 acScreenNorm;\n"
+        "uniform float acTime;\n"
+        "uniform float audio_level;\n"
         "uniform vec2 uResolution;\n"
         "uniform vec2 uInputResolution;\n";
 
@@ -283,6 +286,13 @@ std::string BuildFragmentShader(
     }
 
     for (const auto& kv : params) {
+        if (kv.first == "acTime" || kv.first == "audio_level" ||
+            kv.first == "acPass" || kv.first == "acResolution" ||
+            kv.first == "acScreenSize" || kv.first == "acEscalaDePixel" ||
+            kv.first == "acScreenNorm" || kv.first == "uResolution" ||
+            kv.first == "uInputResolution") {
+            continue;
+        }
         const char* typeStr = "float";
         switch (kv.second.type) {
             case ParamValue::FLOAT: typeStr = "float"; break;
@@ -380,8 +390,11 @@ bool RenderMultiPass(
         // Built-in Nova uniforms
         if (GLint loc = glGetUniformLocation(prog, "acPass"); loc >= 0) glUniform1i(loc, static_cast<int>(i));
         if (GLint loc = glGetUniformLocation(prog, "acResolution"); loc >= 0) glUniform2f(loc, static_cast<float>(scaledW), static_cast<float>(scaledH));
+        if (GLint loc = glGetUniformLocation(prog, "acScreenSize"); loc >= 0) glUniform2f(loc, static_cast<float>(width), static_cast<float>(height));
         if (GLint loc = glGetUniformLocation(prog, "acEscalaDePixel"); loc >= 0) glUniform1f(loc, pass.scale);
         if (GLint loc = glGetUniformLocation(prog, "acScreenNorm"); loc >= 0) glUniform2f(loc, 1.0f / scaledW, 1.0f / scaledH);
+        if (GLint loc = glGetUniformLocation(prog, "acTime"); loc >= 0) glUniform1f(loc, 0.0f);
+        if (GLint loc = glGetUniformLocation(prog, "audio_level"); loc >= 0) glUniform1f(loc, 0.0f);
         if (GLint loc = glGetUniformLocation(prog, "uResolution"); loc >= 0) glUniform2f(loc, static_cast<float>(scaledW), static_cast<float>(scaledH));
         if (GLint loc = glGetUniformLocation(prog, "uInputResolution"); loc >= 0) glUniform2f(loc, static_cast<float>(width), static_cast<float>(height));
 
