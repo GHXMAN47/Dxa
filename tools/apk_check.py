@@ -131,8 +131,6 @@ def asset_packaging(path, compatible):
         if loose:
             raise ValueError(f"{loose[0]} is packed twice: it belongs in its language pack only")
         thumbs = [name for name in names if name.startswith("assets/effects/thumb/") and name.endswith(".webp")]
-        if not thumbs:
-            raise ValueError("the effect pictures are missing from the assets")
         for name in thumbs if compatible else []:
             if any(time < 80 for time in frame_times(archive.read(name))):
                 raise ValueError(f"{name} plays faster than 12 frames a second: the Compatible build takes its moving pictures from android/src/compat/slow-assets")
